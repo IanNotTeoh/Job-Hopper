@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>Form Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/index.css}">
+
+
+</head>
+<body>
+<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
+ <div class="w-100">
+  <div class="jumbotron text-center">
+    <h1>Home Helper</h1>
+  </div>
+
+  <div class="d-flex justify-content-center " >
+    <div class="d-grid gap-5 " >
+      <a th:href="@{form}"
+         class="btn text-center btn-primary rounded-4 p-3 ">
+        Log In </a>
+
+      <a th:href="@{fragments/main}" class="btn btn-primary rounded-4 p-3" >
+        Register</a>
+    </div>
+  </div>
+ </div>
+
+</div>
+</body>
+</html>
