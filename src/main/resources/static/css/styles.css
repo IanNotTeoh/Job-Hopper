@@ -1,0 +1,23 @@
+h1 {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+}
+
+a.btn {
+    font-size: 2.3rem;
+    background: #FD3735;
+    border: none;
+    font-weight:400;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+}
+
+
+a.btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+
+body {
+    background: #F2F3F5;
+}
