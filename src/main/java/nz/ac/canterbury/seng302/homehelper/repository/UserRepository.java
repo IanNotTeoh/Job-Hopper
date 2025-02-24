@@ -1,16 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Note;
+import nz.ac.canterbury.seng302.homehelper.entity.LoginInfo;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Note repository accessor using Spring's @link{CrudRepository}.
- * These (basic) methods are provided for us without the need to write our own implementations
  */
 @Repository
-public interface NoteRepository extends CrudRepository<Note, Long> {
-    // todo: add required functions
+public interface UserRepository extends CrudRepository<LoginInfo, Long> {
+    Optional<LoginInfo> findById(long id);
+    List<LoginInfo> findAll();
+
+    @Query("SELECT f FROM LoginInfo f WHERE LOWER(f.email) LIKE LOWER(CONCAT('%', :email, '%'))")
+    List<LoginInfo> findByNameContainingIgnoreCase(@Param("email") String email);
 }

@@ -5,20 +5,19 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /**
- * Entity class reflecting an entry of name, and favourite programming language
- * Note the @link{Entity} annotation required for declaring this as a persistence entity
+ * Entity class reflecting an entry of user email and password
  */
 @Entity
-public class FormResult {
+public class LoginInfo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
-    private String name;
+    private String email;
 
     @Column(nullable = false)
-    private String language;
+    private String password;
 
     @Column
     private LocalDateTime createdTimestamp;
@@ -26,28 +25,28 @@ public class FormResult {
     /**
      * JPA required no-args constructor
      */
-    protected FormResult() {}
+    protected LoginInfo() {}
 
     /**
-     * Creates a new FormResult object
-     * @param name name of user
-     * @param language user's favourite programming language
+     * Creates a new LoginInfo object
+     * @param email of user
+     * @param password of user
      */
-    public FormResult(String name, String language) {
-        this.name = name;
-        this.language = language;
+    public LoginInfo(String email, String password) {
+        this.email = email;
+        this.password = password;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getName() {
-        return name;
+    public String getUsername() {
+        return email;
     }
 
-    public String getLanguage() {
-        return language;
+    public String getPassword() {
+        return password;
     }
 
     public LocalDateTime getCreatedTimestamp() {
@@ -62,8 +61,8 @@ public class FormResult {
     public String toString() {
         return "FormResult{" +
                 "id=" + id +
-                ", name='" + name + '\'' +
-                ", language='" + language + '\'' +
+                ", email='" + email + '\'' +
+                ", password='" + password + '\'' +
                 ", createdTimestamp=" + createdTimestamp +
                 '}';
     }

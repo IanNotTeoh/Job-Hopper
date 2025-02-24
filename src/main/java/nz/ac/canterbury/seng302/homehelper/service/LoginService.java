@@ -1,31 +1,28 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Note;
-import nz.ac.canterbury.seng302.homehelper.repository.NoteRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.LoginInfo;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class NoteService {
+public class LoginService {
 
-    private final NoteRepository noteRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public NoteService(NoteRepository noteRepository) {
-        this.noteRepository = noteRepository;
+    public LoginService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    public List<Note> getNotes(){
-        // todo: implement get notes function
-        return null;
-    }
+    public List<LoginInfo> getLogin(String email){
+        if (email == null || email.trim().isEmpty()) {
+            return userRepository.findAll();
+        }
+        return userRepository.findByNameContainingIgnoreCase(email);
 
-    public Note createNote(Note note) throws IllegalArgumentException {
-        // todo: implement create note function with validation
-        return null;
     }
 
 }
