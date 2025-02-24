@@ -41,7 +41,7 @@ public class LoginInfo {
         return id;
     }
 
-    public String getUsername() {
+    public String getEmail() {
         return email;
     }
 
