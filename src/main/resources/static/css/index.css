@@ -1,0 +1,41 @@
+h1  {
+    color: #001A59 ;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+    font-size: clamp(8rem,10rem, 12rem);
+    margin: 0 2rem 3rem ;
+    text-align: center;
+}
+/*
+   This ensures that after hovering over a link (button), it returns to its original style.
+   To make the transition smooth and avoid abrupt changes, we use the `transition` property.
+*/
+a.btn {
+    font-size: 2.3rem;
+    background:#FD3735;
+    border-style: none;
+    font-family: 'Source Sans Pro ', sans-serif;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    font-weight: lighter;
+    width: 100%;
+    max-width: 400px;
+}
+/*
+   Please use this for buttons. The color can be customized as needed,
+   but the transform effect (scaling on hover) should remain consistent.
+*/
+a.btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+body {
+    background: #F2F3F5;
+}
+
+div.d-grid {
+    width: 35%;
+    height:13rem;
+}
+
+
+

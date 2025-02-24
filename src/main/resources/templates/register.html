@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>Thymeleaf Spring Boot Demo</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="card p-4 shadow-sm">
+        <h4 class="card-title mb-4">Register</h4>
+        <form th:action="@{form}" method="post">
+            <div class="mb-3">
+<!--       TODO: add th:value=${} to each field to link field values once backend set up         -->
+                <label for="firstName" class="form-label">First Name:</label>
+                <input type="text" class="form-control" id="firstName" placeholder="..."
+                       th:name="firstName"  data-cy="firstName" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="lastName" class="form-label">Last Name:</label>
+                <input type="text" class="form-control" id="lastName" placeholder="..."
+                       th:name="lastName" data-cy="lastName" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email:</label>
+                <input type="text" class="form-control" id="email" placeholder="..."
+                       th:name="email"  data-cy="email" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password:</label>
+                <input type="text" class="form-control" id="password" placeholder="..."
+                       th:name="password"  data-cy="password" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="rePassword" class="form-label">Re-enter Password:</label>
+                <input type="text" class="form-control" id="rePassword" placeholder="..."
+                       th:name="rePassword"  data-cy="rePassword" required autofocus>
+            </div>
+            <!-- Error Messages -->
+            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+                <span th:text="${errorMessage}"></span>
+            </div>
+            <a th:href="@{index}" class="btn btn-primary rounded-4 p-3">Submit</a>
+            <a th:href="@{index}" class="btn btn-primary rounded-4 p-3">Cancel</a>
+
+        </form>
+    </div>
+
+<!--TODO: add error checking for invalid entries-->
+    <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
+        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayFavouriteLanguage} + ' is a pretty good language.'"></h4>
+        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our favourite language!</h4>
+    </div>
+
+</div>
+</body>
+</html>
