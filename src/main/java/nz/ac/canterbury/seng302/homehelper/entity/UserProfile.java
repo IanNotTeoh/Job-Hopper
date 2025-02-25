@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-public class User {
+public class UserProfile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long uid;
@@ -36,7 +36,7 @@ public class User {
      * @param profilePic the string file name of the profile picture
      * @param password the hashed password of the user
      */
-    public User(String firstName, String lastName, String email, String profilePic, String password) {
+    public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -50,16 +50,17 @@ public class User {
      * @param email the string user email
      * @param password the hashed password of the user
      */
-    public User(String firstName, String lastName, String email, String password) {
+    public UserProfile(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.profilePic = "default.png";
     }
     /**
      * JPA required no-args constructor
      */
-    public User() {
+    public UserProfile() {
     }
 
     public Long getUid() {
