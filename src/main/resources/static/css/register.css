@@ -13,15 +13,37 @@ label.form-label {
     font-size: clamp(0.8rem, 2vw, 1.5rem);
 
 }
-
-a.btn {
-    justify-content: space-between;
-    font-size: 1.6rem;
+a.cancel-btn {
+    font-size: 1.5rem;
     background: #FD3735;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight:400;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    text-decoration-line: none;
+    color: #F2F3F5;
+
+}
+a.cancel-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+
+
+button.submit-btn {
+    font-size: 2rem;
+    background: #0c712a;
     border: none;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight:300;
     transition: background-color 0.4s ease, transform 0.3s ease;
+    color: #F2F3F5;
+
+}
+
+button.submit-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
 }
 
 
@@ -31,4 +53,11 @@ div.container-fluid {
     padding-left: 2vw;
     padding-right: 2vw;
     padding-bottom: 5vw;
+}
+
+.register-buttons{
+    display: flex;
+    flex-direction: column;
+    max-width: 10rem;
+    text-align: center;
 }

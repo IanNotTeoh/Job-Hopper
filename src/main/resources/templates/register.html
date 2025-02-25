@@ -13,41 +13,41 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-sm container-fluid">
         <h2 class="card-title mb-4 text-center">Register</h2>
-        <form th:action="@{form}" method="post">
+        <form th:action="@{register}" method="post">
             <div class="mb-3">
-<!--       TODO: add th:value=${} to each field to link field values once backend set up         -->
                 <label for="firstName" class="form-label">First Name:</label>
                 <input type="text" class="form-control" id="firstName" placeholder="John"
-                       th:name="firstName"  data-cy="firstName" required autofocus>
+                       th:name="firstName" th:value="*{firstName}" data-cy="firstName" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name:</label>
                 <input type="text" class="form-control" id="lastName" placeholder="Doe"
-                       th:name="lastName" data-cy="lastName" required autofocus>
+                       th:name="lastName" th:value="*{lastName}" data-cy="lastName" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email:</label>
                 <input type="text" class="form-control" id="email" placeholder="johndoe@gmail.com"
-                       th:name="email"  data-cy="email" required autofocus>
+                       th:name="email" th:value="*{email}" data-cy="email" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password:</label>
                 <input type="password" class="form-control" id="password" placeholder="..."
-                       th:name="password"  data-cy="password" required autofocus>
+                       th:name="password" th:value="*{password}" data-cy="password" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="rePassword" class="form-label">Re-enter Password:</label>
                 <input type="password" class="form-control" id="rePassword" placeholder="..."
-                       th:name="rePassword"  data-cy="rePassword" required autofocus>
+                       th:name="rePassword" th:value="*{rePassword}" data-cy="rePassword" required autofocus>
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <div class="text-center">
-                <a th:href="@{index}" class="btn btn-primary rounded-4 p-3 font-size= " >Submit</a>
-                <a th:href="@{index}" class="btn btn-primary rounded-4 p-3">Cancel</a>
+            <div class="text-center m-5 register-buttons" >
+                <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Submit!</button>
+                <a th:href="@{index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
             </div>
+
 
 
         </form>
