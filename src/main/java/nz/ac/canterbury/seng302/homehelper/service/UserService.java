@@ -44,7 +44,7 @@ public class UserService {
         //TODO: Remove this password part if encryption and checking is done on controller instead
         validatePassword(user.getPassword(), errors);
         if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
+            throw new IllegalArgumentException(String.join("\n", errors));
         }
         //TODO: Set the user object password to the encrypted version here.
         user.setCreatedTimestamp(LocalDateTime.now());
@@ -58,7 +58,7 @@ public class UserService {
      * @param errors list of error messages
      */
     private void validateEmail(String email, List<String> errors) {
-        if (email == null || isValidEmail(email)) {
+        if (!isValidEmail(email)) {
             errors.add("Email address must be in the form ‘jane@doe.nz");
         }
         if (this.userRepository.findByEmail(email).isPresent()) {
@@ -79,11 +79,12 @@ public class UserService {
     private void validatePassword(String password, List<String> errors) {
         if (password != null) {
             String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
-            if (!Pattern.compile(regex).matcher(password).matches()) {
-                errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
-                        " letter, one lowercase letter, one number, and one special character.");
+            if (Pattern.compile(regex).matcher(password).matches()) {
+                return;
             }
         }
+        errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
+                " letter, one lowercase letter, one number, and one special character.");
     }
 
     /**
@@ -128,8 +129,7 @@ public class UserService {
         if (email == null ) {
             return false;
         }
-        String regexPattern = "^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@"
-                + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$";
+            String regexPattern = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
         return Pattern.compile(regexPattern).matcher(email).matches();
     }
 
