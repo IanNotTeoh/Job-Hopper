@@ -22,10 +22,19 @@ public class RegisterController {
     public RegisterController(UserService userService ) {
         this.userService = userService;
     }
+
     /**
-     * Gets the register page
-     * @return register page
+     * Gets the user registration page
+     * @param displayFirstName previous first name entered into form to be displayed
+     * @param displayLastName previous last name entered into form to be displayed
+     * @param displayEmail previous email entered into form to be displayed
+     * @param displayPassword previous password entered into form to be displayed
+     * @param displayRePassword previous password entered into form to be displayed
+     * @param errorMessage
+     * @param model representation of registration fields to be used in thymeleaf
+     * @return thymeleaf register page
      */
+
 //    TODO: make required fields, add errors checks
     @GetMapping("/register")
     public String getRegister(@RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
@@ -45,12 +54,23 @@ public class RegisterController {
         return "register";
     }
 
+    /**
+     * Posts a form with user registration information
+     * @param firstName first name of user
+     * @param lastName last name of user
+     * @param email email of user
+     * @param password users password
+     * @param rePassword password user re-entered
+     * @param errorMessage any relevant error messages
+     * @param model representation of relevant registration values set to parameters
+     * @return thymeleaf register page
+     */
     @PostMapping("/register")
-    public String submitForm( @RequestParam(name="firstName", required = false, defaultValue = "") String firstName,
-                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
-                              @RequestParam(name="email", required = false) String email,
-                              @RequestParam(name="password", required = false) String password,
-                              @RequestParam(name="rePassword", required = false) String rePassword,
+    public String submitForm( @RequestParam(name="firstName", required = true) String firstName,
+                              @RequestParam(name="lastName", required = false, defaultValue ="") String lastName,
+                              @RequestParam(name="email", required = true) String email,
+                              @RequestParam(name="password", required = true) String password,
+                              @RequestParam(name="rePassword", required = true) String rePassword,
                               @RequestParam(name="errorMessage", required = false) String errorMessage,
                               Model model) {
         logger.info("POST /register");

@@ -16,17 +16,17 @@
         <form th:action="@{register}" method="post">
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name:</label>
-                <input type="text" class="form-control" id="firstName" placeholder="John"
+                <input type="text" class="form-control" id="firstName" placeholder="Jane"
                        th:name="firstName" th:value="*{firstName}" data-cy="firstName" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name:</label>
                 <input type="text" class="form-control" id="lastName" placeholder="Doe"
-                       th:name="lastName" th:value="*{lastName}" data-cy="lastName" required autofocus>
+                       th:name="lastName" th:value="*{lastName}" data-cy="lastName"  autofocus>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email:</label>
-                <input type="text" class="form-control" id="email" placeholder="johndoe@gmail.com"
+                <input type="text" class="form-control" id="email" placeholder="jane@doe.nz"
                        th:name="email" th:value="*{email}" data-cy="email" required autofocus>
             </div>
             <div class="mb-3">
@@ -44,7 +44,7 @@
                 <span th:text="${errorMessage}"></span>
             </div>
             <div class="text-center m-5 register-buttons" >
-                <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Submit!</button>
+                <button type="Sign Up" class="submit-btn btn-primary rounded-4 p-3 ">Submit!</button>
                 <a th:href="@{index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
             </div>
 
