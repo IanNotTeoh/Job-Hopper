@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
@@ -13,6 +16,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
+    private final UserService userService;
+
+    @Autowired
+    public RegisterController(UserService userService ) {
+        this.userService = userService;
+    }
     /**
      * Gets the register page
      * @return register page
@@ -46,8 +55,8 @@ public class RegisterController {
                               Model model) {
         logger.info("POST /register");
         try {
-            // TODO: add to userService class
-           // formService.addFormResult(new FormResult(name, favouriteLanguage));
+            userService.validateReEnteredPassword(password, rePassword);
+            userService.addUser(new UserProfile(firstName, lastName, email, password));
             model.addAttribute("firstName", firstName);
             model.addAttribute("lastName", lastName);
             model.addAttribute("email", email);

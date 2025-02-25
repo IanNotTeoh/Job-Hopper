@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -24,7 +25,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<User> getUserByEmail(String email) {
+    public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
     }
 
@@ -33,7 +34,7 @@ public class UserService {
      * @param user object to persist
      * @return the saved user object
      */
-    public User addUser(User user) throws IllegalArgumentException{
+    public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
         //TODO: Sammy if you're reading this, make sure to implement AC7 in the Controller.
         List<String> errors = new ArrayList<>();
 
@@ -64,6 +65,8 @@ public class UserService {
             errors.add("This email address is already in use.");
         }
     }
+
+
 
     /**
      * Checks to see if unencrypted password is at least 8 characters long, has at least one uppercase, lowercase,
@@ -144,5 +147,17 @@ public class UserService {
             return Pattern.compile(regexPattern).matcher(name).matches();
         }
         return false;
+    }
+
+    /**
+     * Check to see if re-entered password matches the first password input
+     * @param rePassword re-entered password
+     * @param password inital input of password
+     *
+     */
+    public void validateReEnteredPassword(String rePassword, String password) {
+        if (!Objects.equals(rePassword, password)) {
+            throw new IllegalArgumentException("Passwords do not match");
+        }
     }
 }
