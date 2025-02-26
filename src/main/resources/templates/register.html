@@ -15,7 +15,7 @@
         <h2 class="card-title mb-4 text-center">Register</h2>
         <form th:action="@{register}" method="post">
             <div class="mb-3">
-                <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required field</span></label>
+                <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName" placeholder="Jane"
                        th:name="firstName" th:value="*{firstName}" data-cy="firstName" oninput="checkInput(this,'firstName-required')" required autofocus>
             </div>
@@ -31,6 +31,9 @@
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password <span class="requiredText" id="password-required">*</span></label>
+                <div class="alert alert-info">
+                    Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.
+                </div>
                 <input type="password" class="form-control" id="password" placeholder="..."
                        th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" required autofocus>
             </div>
