@@ -25,6 +25,7 @@ public class Controller {
     public String home() {
         logger.info("GET /"); // Logs when the endpoint is accessed ,helps
         // track when this endpoint is accessed
+
         return "redirect:./index"; // Instead of serving a page, it redirects
         // users to /index
     }

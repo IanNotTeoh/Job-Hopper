@@ -7,8 +7,10 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 /**
  * Home Helper web app entry-point
  * Note @link{SpringBootApplication} annotation
+ * The Spring Security's auto-configurations
  */
 @SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
+// We exclude the Security's auto-configurations so we can implement our own Spring Security configuration manually
 public class HomeHelperApplication {
 
 	/**

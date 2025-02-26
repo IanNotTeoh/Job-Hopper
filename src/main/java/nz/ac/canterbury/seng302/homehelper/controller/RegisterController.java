@@ -1,22 +1,58 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+
+
 
 @Controller
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
+    private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+
+    @Autowired
+    public RegisterController(UserService userService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager ) {
+        this.userService = userService;
+        this.passwordEncoder=passwordEncoder;
+        this.authenticationManager = authenticationManager;
+    }
+
     /**
-     * Gets the register page
-     * @return register page
+     * Gets the user registration page
+     * @param displayFirstName previous first name entered into form to be displayed
+     * @param displayLastName previous last name entered into form to be displayed
+     * @param displayEmail previous email entered into form to be displayed
+     * @param displayPassword previous password entered into form to be displayed
+     * @param displayRePassword previous password entered into form to be displayed
+     * @param errorMessage
+     * @param model representation of registration fields to be used in thymeleaf
+     * @return thymeleaf register page
      */
+
 //    TODO: make required fields, add errors checks
     @GetMapping("/register")
     public String getRegister(@RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
@@ -36,24 +72,47 @@ public class RegisterController {
         return "register";
     }
 
+    /**
+     * Posts a form with user registration information
+     * @param firstName first name of user
+     * @param lastName last name of user
+     * @param email email of user
+     * @param password users password
+     * @param rePassword password user re-entered
+     * @param errorMessage any relevant error messages
+     * @param model representation of relevant registration values set to parameters
+     * @return thymeleaf register page
+     */
     @PostMapping("/register")
-    public String submitForm( @RequestParam(name="firstName", required = false, defaultValue = "") String firstName,
-                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
-                              @RequestParam(name="email", required = false) String email,
-                              @RequestParam(name="password", required = false) String password,
-                              @RequestParam(name="rePassword", required = false) String rePassword,
-                              @RequestParam(name="errorMessage", required = false) String errorMessage,
-                              Model model) {
-        logger.info("POST /register");
+    public String submitForm(@RequestParam(name="firstName", required = true) String firstName,
+                             @RequestParam(name="lastName", required = false, defaultValue ="") String lastName,
+                             @RequestParam(name="email", required = true) String email,
+                             @RequestParam(name="password", required = true) String password,
+                             @RequestParam(name="rePassword", required = true) String rePassword,
+                             @RequestParam(name="errorMessage", required = false) String errorMessage,
+                             Model model,
+                             HttpServletRequest request) {  // ✅ Add this parameter
+
+        logger.info("POST /register/g");
+
         try {
-            // TODO: add to userService class
-           // formService.addFormResult(new FormResult(name, favouriteLanguage));
-            model.addAttribute("firstName", firstName);
-            model.addAttribute("lastName", lastName);
-            model.addAttribute("email", email);
-            model.addAttribute("password", password);
-            model.addAttribute("rePassword", rePassword);
-            model.addAttribute("errorMessage", errorMessage);
+            logger.info("POST /register/1");
+            userService.validateReEnteredPassword(password, rePassword);
+            String encodedPassword = passwordEncoder.encode(password);
+            UserProfile newUser = new UserProfile(firstName, lastName, email, encodedPassword);
+            newUser.grantAuthority("ROLE_USER");
+            userService.addUser(newUser);
+
+
+            Authentication key = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email,
+                            password));
+
+            SecurityContextHolder.getContext().setAuthentication(key);
+
+            logger.info("User authenticated: " + key.getName());
+
+            return "index.html";
 
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
@@ -66,4 +125,6 @@ public class RegisterController {
         }
         return "register";
     }
+
 }
+
