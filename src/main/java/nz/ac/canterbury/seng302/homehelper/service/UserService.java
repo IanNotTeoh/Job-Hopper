@@ -44,7 +44,7 @@ public class UserService {
         //TODO: Remove this password part if encryption and checking is done on controller instead
         validatePassword(user.getPassword(), errors);
         if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("\n", errors));
+            throw new IllegalArgumentException(String.join("<br>", errors));
         }
         //TODO: Set the user object password to the encrypted version here.
         user.setCreatedTimestamp(LocalDateTime.now());

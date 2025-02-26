@@ -14,11 +14,13 @@ label.form-label {
 
 }
 a.cancel-btn {
-    font-size: 1.5rem;
+    width: 30%;
+    font-size: 2rem;
     background: #FD3735;
     font-family: 'Source Sans Pro', sans-serif;
     border: none;
     font-weight:400;
+    align-items: center;
     transition: background-color 0.4s ease, transform 0.3s ease;
     text-decoration-line: none;
     color: #F2F3F5;
@@ -31,6 +33,7 @@ a.cancel-btn:hover {
 
 
 button.submit-btn {
+    width: 30%;
     font-size: 2rem;
     background: #0c712a;
     border: none;
@@ -56,8 +59,13 @@ div.container-fluid {
 }
 
 .register-buttons{
+    justify-content: space-evenly;
     display: flex;
-    flex-direction: column;
-    max-width: 10rem;
-    text-align: center;
+    flex-direction: row;
+}
+
+.requiredText {
+    color: #FD3735;
+    font-size: 1.2rem;
+    font-weight:100;
 }
