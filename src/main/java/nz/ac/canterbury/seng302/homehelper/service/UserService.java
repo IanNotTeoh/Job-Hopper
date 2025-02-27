@@ -100,11 +100,11 @@ public class UserService {
      * @param errors the list of error messages
      */
     private void validateLastName(String lastName, List<String> errors) {
-        if (!isValidName(lastName)) {
-            errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
-        }
-        if (lastName != null) {
-            if (lastName.length() > 64) {
+        if (!lastName.isEmpty()) {
+            String regexPattern = "^[A-Za-z-' ]+$";
+            if (!Pattern.compile(regexPattern).matcher(lastName).matches()) {
+                errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
+            } else if (lastName.length() > 64) {
                 errors.add("Last name must be 64 characters long or less");
             }
         }
@@ -148,11 +148,8 @@ public class UserService {
      * @return true if name matches the regex
      */
     private boolean isValidName(String name) {
-        if (name != null) {
-            String regexPattern = "^[A-Za-z-' ]+$";
-            return Pattern.compile(regexPattern).matcher(name).matches();
-        }
-        return false;
+        String regexPattern = "^[A-Za-z-' ]+$";
+        return Pattern.compile(regexPattern).matcher(name).matches();
     }
 
     /**

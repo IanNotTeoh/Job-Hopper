@@ -92,7 +92,7 @@ public class RegisterController {
      * @return thymeleaf register page
      */
     @PostMapping("/register")
-    public String submitForm(@RequestParam(name="firstName", required = false, defaultValue = "") String firstName,
+    public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
                              @RequestParam(name="password", required = false) String password,
