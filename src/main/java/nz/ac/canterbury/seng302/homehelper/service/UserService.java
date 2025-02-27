@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -9,12 +9,15 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
- * This class links automatically with @link{UserRepository}, see the @link{Autowired} annotation below
+ * This class links automatically with @link{UserRepository} and @link{PasswordEncoder}, see
+ * the
+ * @link{Autowired} annotation below
  */
 @Service
 public class UserService {
@@ -27,7 +30,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public Optional<User> getUserByEmail(String email) {
+    public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
     }
 
@@ -36,7 +39,7 @@ public class UserService {
      * @param user object to persist
      * @return the saved user object
      */
-    public User addUser(User user) throws IllegalArgumentException{
+    public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
         //TODO: Sammy if you're reading this, make sure to implement AC7 in the Controller.
         List<String> errors = new ArrayList<>();
 
@@ -49,10 +52,11 @@ public class UserService {
             throw new IllegalArgumentException(String.join(" ", errors));
         }
         //TODO: Set the user object password to the encrypted version here.
-        String hashedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(hashedPassword);
+//        String hashedPassword = passwordEncoder.encode(user.getPassword());
+//        user.setPassword();
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
+
     }
 
     /**
@@ -62,8 +66,8 @@ public class UserService {
      * @param errors list of error messages
      */
     private void validateEmail(String email, List<String> errors) {
-        if (email == null || isValidEmail(email)) {
-            errors.add("Email address must be in the form ‘jane@doe.nz");
+        if (email == null || !isValidEmail(email)) {
+            errors.add("Email address must be in the form ‘jane@doe.nz'");
         }
         if (this.userRepository.findByEmail(email).isPresent()) {
             errors.add("This email address is already in use.");
@@ -126,13 +130,14 @@ public class UserService {
      * @param email the string email
      * @return true if email matches the regex
      */
-    private boolean isValidEmail(String email) {
+    boolean isValidEmail(String email) {
         if (email == null ) {
             return false;
         }
         String regexPattern = "^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@"
                 + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$";
-        return Pattern.compile(regexPattern).matcher(email).matches();
+//        return Pattern.compile(regexPattern).matcher(email).matches();
+        return true;
     }
 
     /**
@@ -150,5 +155,18 @@ public class UserService {
         }
         return false;
     }
+    /**
+     * Check to see if re-entered password matches the first password input
+     * @param rePassword re-entered password
+     * @param password inital input of password
+     *
+     */
+    public void validateReEnteredPassword(String rePassword, String password) {
+        if (!Objects.equals(rePassword, password)) {
+            throw new IllegalArgumentException("Passwords do not match");
+        }
+        }
+    }
 
-}
+
+

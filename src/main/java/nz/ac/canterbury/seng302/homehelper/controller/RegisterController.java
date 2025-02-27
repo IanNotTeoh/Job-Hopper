@@ -96,7 +96,7 @@ public class RegisterController {
         logger.info("POST /register/g");
 
         try {
-            logger.info("POST /register/1");
+            logger.info("POST/register");
             userService.validateReEnteredPassword(password, rePassword);
             String encodedPassword = passwordEncoder.encode(password);
             UserProfile newUser = new UserProfile(firstName, lastName, email, encodedPassword);

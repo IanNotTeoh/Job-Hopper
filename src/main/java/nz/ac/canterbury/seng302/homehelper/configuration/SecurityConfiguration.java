@@ -93,9 +93,9 @@ public class SecurityConfiguration {
                         .loginPage("/login") // current login page using Get
                         // /login
                         .loginProcessingUrl("/login") //// Specifies what url to validate the credentials, in this case POST /login is handled for us by Spring Security
-                                .usernameParameter("email")  // ✅ Matches login
+                                .usernameParameter("email")  //Matches login
                                 // form input name
-                                .passwordParameter("password")  // ✅ Matches login form input name
+                                .passwordParameter("password")  //Matches login form input name
                         //// Redirect to /user if log in is successful
                         .defaultSuccessUrl("/main")
 //                        .failureHandler(failureHandler)

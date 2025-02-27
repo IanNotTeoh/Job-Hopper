@@ -12,7 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 @Entity
 @Table(name = "tab_user")
-public class User {
+public class UserProfile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
@@ -41,7 +41,8 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
-    protected User() {
+    /** Constructor required by JPA for entity instantiation**/
+    protected UserProfile() {
         //JPA empty constructor
     }
 
@@ -54,7 +55,7 @@ public class User {
      * @param profilePic the string file name of the profile picture
      * @param password   the hashed password of the user
      */
-    public User(String firstName, String lastName, String email, String profilePic, String password) {
+    public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -62,29 +63,37 @@ public class User {
         this.password = password;
     }
 
-    //    /**
-//     * Creates a user object without a profile picture
-//     * @param firstName the string user first name
-//     * @param lastName the string user last name
-//     * @param email the string user email
-//     * @param password the hashed password of the user
-//     */
-//    public User(String firstName, String lastName, String email, String password) {
-//        this.firstName = firstName;
-//        this.lastName = lastName;
-//        this.email = email;
-//        this.password = password;
-//    }
-//    /**
-//     * JPA required no-args constructor
-//     */
-//    public User() {
-//    }
+        /**
+     * Creates a user object without a profile picture
+     * @param firstName the string user first name
+     * @param lastName the string user last name
+     * @param email the string user email
+     * @param password the hashed password of the user
+     */
+    public UserProfile(String firstName, String lastName, String email, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+    }
+    /**
+     * Grants the specified authority to the user by adding it to the userRoles list.
+     * If the list is null, it initializes a new list before adding the authority.
+     *  @param authority the authority to be granted to the user, represented as a String.
+     */
+
     public void grantAuthority(String authority) {
         if (userRoles == null)
             userRoles = new ArrayList<>();
         userRoles.add(new Authority(authority));
     }
+    /**
+     * Retrieves a list of granted authorities for the user.
+     * Converts user roles into Spring Security's "GrantedAuthority"
+     * format.
+     * @return the users authorities as a list of GrantedAuthority
+     * which Spring Security can understand.
+     */
 
     public List<GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> authorities = new ArrayList<>();
@@ -120,7 +129,8 @@ public class User {
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
-
+/**Sets the user's password.
+ * @param hashedPassword the hashed password to be stored.**/
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }

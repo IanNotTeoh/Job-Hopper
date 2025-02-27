@@ -18,7 +18,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'com.h2database:h2'
-	// ad the dependency to Spring Security
+	// add the dependency to Spring Security
 	implementation "org.springframework.boot:spring-boot-starter-security"
 
 
