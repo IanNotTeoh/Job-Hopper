@@ -12,18 +12,19 @@ import org.springframework.web.bind.annotation.RequestParam;
  * This controller defines endpoints as functions with specific HTTP mappings
  */
 @Controller
+
 public class DemoController {
     Logger logger = LoggerFactory.getLogger(DemoController.class);
 
-    /**
-     * Redirects GET default url '/' to '/demo'
-     * @return redirect to /demo
-     */
-    @GetMapping("/")
-    public String home() {
-        logger.info("GET /");
-        return "redirect:./demo";
-    }
+//    /**
+//     * Redirects GET default url '/' to '/demo'
+//     * @return redirect to /demo
+//     */
+////    @GetMapping("/")
+////    public String home() {
+////        logger.info("GET /");
+////        return "redirect:./demo";
+////    }
 
     /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)
