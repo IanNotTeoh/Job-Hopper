@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.LoginInfo;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -10,13 +10,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Note repository accessor using Spring's @link{CrudRepository}.
+ * User repository accessor using Spring's @link{CrudRepository}.
  */
 @Repository
-public interface UserRepository extends CrudRepository<LoginInfo, Long> {
-    Optional<LoginInfo> findById(long id);
-    List<LoginInfo> findAll();
+public interface UserRepository extends CrudRepository<User, Long> {
+    List<User> findAll();
 
-    @Query("SELECT f FROM LoginInfo f WHERE LOWER(f.email) LIKE LOWER(CONCAT('%', :email, '%'))")
-    List<LoginInfo> findByNameContainingIgnoreCase(@Param("email") String email);
+    /**
+     * Queries the database for a user based on email.
+     * @param email the string email to search by
+     * @return User object if found else null
+     */
+    @Query("SELECT user FROM User user WHERE user.email LIKE (CONCAT('%', :name, '%'))")
+    Optional<User> findByEmail(@Param("email") String email);
 }

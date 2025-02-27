@@ -1,0 +1,106 @@
+/* Container styles */
+.container {
+    max-width: 41.67vw;
+    height: 42.85vw;
+    margin: 0 auto; /* Center horizontally */
+    padding: 1.04vw;
+    background-color: #f8f9fa; /* Light grey background */
+    border: 0.05vw solid #dee2e6; /* Subtle border */
+    border-radius: 0.42vw; /* Rounded corners */
+    box-shadow: 0 0.21vw 0.31vw rgba(0, 0, 0, 0.1); /* Light shadow */
+    font-family: 'Arial', sans-serif; /* Fallback font */
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centers horizontally */
+}
+
+/* Headings */
+h4.card-title {
+    text-align: center;
+    font-weight: 600;
+    color: #343a40; /* Dark grey */
+    margin-bottom: 3.13vw;
+    font-size: 2.6rem;
+}
+
+/* Form styles */
+form.login-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Label styles */
+label.form-label {
+    font-weight: 600;
+    color: #495057; /* Dark grey */
+    margin-bottom: 0.26vw;
+    font-size: 1rem;
+}
+
+/* Input fields */
+input.form-control {
+    border: 0.05vw solid #ced4da; /* Light grey border */
+    border-radius: 0.26vw;
+    padding: 0.52vw;
+    font-size: 0.73vw;
+    margin: 3.08vw auto;
+    color: #495057; /* Dark grey for input text */
+    background-color: #fff; /* White background */
+    transition: border-color 0.3s ease-in-out;
+}
+
+input.form-control:focus {
+    outline: none;
+    border-color: #007bff; /* Highlight input on focus */
+    box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
+}
+
+/* Error message styling */
+.alert.alert-danger {
+    margin-top: 0.78vw;
+    font-size: 0.73vw;
+    font-weight: bold;
+    color: #dc3545; /* Bootstrap red */
+    background-color: #f8d7da; /* Light red background */
+    border-color: #f5c6cb; /* Red border */
+    border-radius: 0.26vw;
+    padding: 0.52vw;
+}
+
+/* Button styles */
+button.btn-primary {
+    font-size: 1.5rem;
+    padding: 0.52vw 1.04vw;
+    background: #FD3735;
+    border-radius: 0.52vw;
+    border: none;
+    color: #fff;
+    font-weight:400;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    width: 29vw;
+    height: auto;
+    margin: 1.04vw auto;
+}
+
+button.btn-primary:hover {
+    background-color: #0056b3; /* Slightly darker blue on hover */
+    transform: scale(1.02); /* Subtle zoom effect */
+}
+
+button.btn-primary:active {
+    transform: scale(0.98); /* Pressed effect */
+}
+
+/* Forgot password link */
+a.btn-link {
+    font-size: 0.73vw;
+    color: #007bff; /* Bootstrap link blue */
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+}
+
+a.btn-link:hover {
+    color: #0056b3; /* Darker blue on hover */
+    text-decoration: underline; /* Add underline on hover */
+}
