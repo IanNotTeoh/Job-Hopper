@@ -85,7 +85,7 @@ button.btn-primary {
 
 button.btn-primary:hover {
     background-color: #0056b3; /* Slightly darker blue on hover */
-    transform: scale(1.02); /* Subtle zoom effect */
+    transform: scale(1.02); /* Zoom effect */
 }
 
 button.btn-primary:active {
