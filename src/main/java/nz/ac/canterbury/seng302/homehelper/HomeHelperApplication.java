@@ -2,12 +2,15 @@ package nz.ac.canterbury.seng302.homehelper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 
 /**
  * Home Helper web app entry-point
  * Note @link{SpringBootApplication} annotation
+ * The Spring Security's auto-configurations
  */
-@SpringBootApplication
+@SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
+// We exclude the Security's auto-configurations so we can implement our own Spring Security configuration manually
 public class HomeHelperApplication {
 
 	/**

@@ -3,11 +3,19 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+
 
 @Entity
+@Table(name = "tab_user")
 public class UserProfile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
     private Long uid;
 
     @Column(nullable = false)
@@ -27,6 +35,16 @@ public class UserProfile {
 
     @Column
     private LocalDateTime createdTimestamp;
+
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<Authority> userRoles;
+
+    /** Constructor required by JPA for entity instantiation**/
+    protected UserProfile() {
+        //JPA empty constructor
+    }
 
     /**
      * Creates a user object
@@ -58,14 +76,30 @@ public class UserProfile {
         this.profilePic = "default.png";
     }
     /**
-     * JPA required no-args constructor
+     * Grants the specified authority to the user by adding it to the userRoles list.
+     * If the list is null, it initializes a new list before adding the authority.
+     *  @param authority the authority to be granted to the user, represented as a String.
      */
-    public UserProfile() {
+
+    public void grantAuthority(String authority) {
+        if (userRoles == null)
+            userRoles = new ArrayList<>();
+        userRoles.add(new Authority(authority));
+    }
+    /**
+     * Retrieves a list of granted authorities for the user.
+     * Converts user roles into Spring Security's "GrantedAuthority"
+     * format.
+     * @return the users authorities as a list of GrantedAuthority
+     * which Spring Security can understand.
+     */
+
+    public List<GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        this.userRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
+        return authorities;
     }
 
-    public Long getUid() {
-        return uid;
-    }
 
     public String getFirstName() {
         return firstName;
@@ -84,6 +118,10 @@ public class UserProfile {
     }
 
     public String getPassword() { return password; }
+    
+    public Long getUid() {
+        return uid;
+    }
 
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
@@ -92,6 +130,12 @@ public class UserProfile {
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
-
-
+/**Sets the user's password.
+ * @param hashedPassword the hashed password to be stored.**/
+    public void setPassword(String hashedPassword) {
+        password = hashedPassword;
+    }
 }
+
+
+
