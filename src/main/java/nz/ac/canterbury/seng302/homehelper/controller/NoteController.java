@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 /**
  * Partially implemented controller to implement to 'get your feet wet' with Spring and Thymeleaf
  */
@@ -29,16 +31,29 @@ public class NoteController {
     @GetMapping("/notes")
     public String getNotesHome(Model model) {
         logger.info("GET /notes");
+
+        List<Note> noteList= noteService.getNotes();
+        model.addAttribute("noteList", noteList);
         // todo: add code to return all notes to be displayed
-        return "";
+        return "demoNodeTemplate"; // to add
     }
 
 
     @PostMapping("/notes")
     public String addNote(@RequestParam String title, @RequestParam String content, Model model) {
         logger.info("POST /notes");
+        try {
+           noteService.createNote(new Note(title, content));
+           model.addAttribute("displayTitle", title);
+           model.addAttribute("content", content);
+        } catch (Exception e) {
+            logger.warn("Note submission error: " + e.getMessage());
+            model.addAttribute("displayTitle", title);
+            model.addAttribute("content", content);
+            model.addAttribute("errorMessageNote", e.getMessage());
+        }
         // todo: add code to save a note
-        return "";
+        return "demoFormTemplate"; // to add
     }
 
 

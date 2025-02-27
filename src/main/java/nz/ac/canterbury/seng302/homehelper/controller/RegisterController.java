@@ -101,11 +101,11 @@ public class RegisterController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-            String encodedPassword = passwordEncoder.encode(password);
-            UserProfile newUser = new UserProfile(firstName, lastName, email, encodedPassword);
+//            String encodedPassword = passwordEncoder.encode(password);
+            UserProfile newUser = new UserProfile(firstName, lastName, email,
+                    password);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
-
 
             Authentication key = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email,

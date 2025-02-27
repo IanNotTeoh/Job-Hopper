@@ -52,8 +52,8 @@ public class UserService {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
         //TODO: Set the user object password to the encrypted version here.
-//        String hashedPassword = passwordEncoder.encode(user.getPassword());
-//        user.setPassword();
+        String hashedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
 
