@@ -48,12 +48,11 @@ public class UserProfile {
 
     /**
      * Creates a user object
-     *
-     * @param firstName  the string user first name
-     * @param lastName   the string user last name
-     * @param email      the string user email
+     * @param firstName the string user first name
+     * @param lastName the string user last name
+     * @param email the string user email
      * @param profilePic the string file name of the profile picture
-     * @param password   the hashed password of the user
+     * @param password the hashed password of the user
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
         this.firstName = firstName;
@@ -62,8 +61,7 @@ public class UserProfile {
         this.profilePic = profilePic;
         this.password = password;
     }
-
-        /**
+    /**
      * Creates a user object without a profile picture
      * @param firstName the string user first name
      * @param lastName the string user last name
@@ -75,6 +73,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.profilePic = "default.png";
     }
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
@@ -118,8 +117,10 @@ public class UserProfile {
         return profilePic;
     }
 
-    public String getPassword() {
-        return password;
+    public String getPassword() { return password; }
+    
+    public Long getUid() {
+        return uid;
     }
 
     public LocalDateTime getCreatedTimestamp() {
