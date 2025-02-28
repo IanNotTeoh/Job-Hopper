@@ -83,6 +83,7 @@ public class SecurityConfiguration {
                                 "/main"
                                 ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/profile/**", "/redirectToUserProfile").permitAll()
                         //// Any other request requires authentication
                         .anyRequest().authenticated()
                 )

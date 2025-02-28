@@ -101,7 +101,6 @@ public class RegisterController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-//            String encodedPassword = passwordEncoder.encode(password);
             UserProfile newUser = new UserProfile(firstName, lastName, email,
                     password);
             newUser.grantAuthority("ROLE_USER");
@@ -114,8 +113,8 @@ public class RegisterController {
             SecurityContextHolder.getContext().setAuthentication(key);
 
             logger.info("User authenticated: " + key.getName());
-
-            return "index.html";
+            logger.info("user id" + userService.getUserByEmail(email).get().getUid());
+            return "redirectToUserProfile";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
