@@ -21,6 +21,7 @@ dependencies {
 	// add the dependency to Spring Security
 	implementation "org.springframework.boot:spring-boot-starter-security"
 
+	testImplementation'org.springframework.security:spring-security-test'
 
 	implementation 'org.webjars:webjars-locator:0.52'
 	implementation 'org.webjars:bootstrap:5.3.3'
