@@ -29,7 +29,7 @@ public class UserProfileController {
     public String redirectToUserProfile() {
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Long id = this.userService.getUserByEmail(userEmail).get().getUid();
-        return "redirect:./profile/" + id;
+        return "redirect:profile/" + id;
     }
 
     @GetMapping("/profile/{id}")
