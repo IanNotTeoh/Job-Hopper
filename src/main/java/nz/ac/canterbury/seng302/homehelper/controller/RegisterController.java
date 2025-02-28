@@ -114,7 +114,8 @@ public class RegisterController {
 
             logger.info("User authenticated: " + key.getName());
             logger.info("user id" + userService.getUserByEmail(email).get().getUid());
-            return "redirectToUserProfile";
+            return "redirect:redirectToUserProfile";
+
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
