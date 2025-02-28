@@ -112,7 +112,7 @@ public class RegisterController {
 
             SecurityContextHolder.getContext().setAuthentication(key);
 
-            logger.info("User authenticated: " + key.getName());
+            logger.info("User authenticated: " + SecurityContextHolder.getContext().getAuthentication().getName());
             logger.info("user id" + userService.getUserByEmail(email).get().getUid());
             return "redirect:redirectToUserProfile";
 
