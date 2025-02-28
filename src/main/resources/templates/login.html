@@ -19,8 +19,8 @@
     </div>
     <div class="mb-3">
       <label for="password" class="form-label">Password:</label>
-      <input type="text" class="form-control" id="password" placeholder=""
-             th:name="password" th:value="*{password}" data-cy="password" required autofocus>
+      <input type="password" class="form-control" id="password"
+             th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" required autofocus>
     </div>
 
     <!-- Show error message if authentication fails -->
