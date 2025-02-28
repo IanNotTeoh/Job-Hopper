@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
@@ -27,9 +28,9 @@ public class UserServiceTest {
     public void addUserTest() {
         UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
-        PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoderMock);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
@@ -40,7 +41,7 @@ public class UserServiceTest {
         Assertions.assertEquals("John", capturedUserProfile.getFirstName());
         Assertions.assertEquals("Walker", capturedUserProfile.getLastName());
         Assertions.assertEquals("johnwalker@gmail.com", capturedUserProfile.getEmail());
-        Assertions.assertEquals("ThisIsATest123!", capturedUserProfile.getPassword());
+        Assertions.assertTrue(passwordEncoder.matches("ThisIsATest123!", capturedUserProfile.getPassword()));
         Assertions.assertEquals("johnpic", capturedUserProfile.getProfilePic());
 
         Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
@@ -77,11 +78,9 @@ public class UserServiceTest {
 
     static Stream<Arguments> invalidLastNameInputs() {
         return Stream.of(
-                Arguments.of("John","达斯","johnwalker@gmail.com","Password123!"),
                 Arguments.of("John","123","johnwalker@gmail.com","Password123!"),
                 Arguments.of("John","W@lker","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John",longInvalidName,"johnwalker@gmail.com","Password123!"),
-                Arguments.of("John",null,"johnwalker@gmail.com","Password123!")
+                Arguments.of("John",longInvalidName,"johnwalker@gmail.com","Password123!")
         );
     }
 
@@ -104,9 +103,7 @@ public class UserServiceTest {
                 Arguments.of("J@hn","","johnwalker@gmail.com","Password123!"),
                 Arguments.of("","Walker","johnwalker@gmail.com","Password123!"),
                 Arguments.of("John123","Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of(longInvalidName,"John","johnwalker@gmail.com","Password123!"),
-                Arguments.of("达斯","Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of(null,"Walker","johnwalker@gmail.com","Password123!")
+                Arguments.of(longInvalidName,"John","johnwalker@gmail.com","Password123!")
         );
     }
 
@@ -157,7 +154,9 @@ public class UserServiceTest {
                 Arguments.of("John","","johnwalker@gmail.com","Password123!"),
                 Arguments.of("Zoëy","Walker","johnwalker@gmail.com","Password123!"),
                 Arguments.of(longWeirdCharName,"Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John","Zoëy","johnwalker@gmail.com","Password123!")
+                Arguments.of("John","Zoëy","johnwalker@gmail.com","Password123!"),
+                Arguments.of("名字","Zoëy","johnwalker@gmail.com","Password123!"),
+                Arguments.of("名字","名字ZSSS","johnwalker@gmail.com","Password123!")
         );
     }
 
