@@ -147,7 +147,7 @@ public class UserService {
      * @return true if name matches the regex
      */
     private boolean isValidCharacterName(String name) {
-        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' -]{1,64}$";
+        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' - \\p{Lo}]{1,64}$";
         return Pattern.compile(regexPattern).matcher(name).matches();
     }
 
