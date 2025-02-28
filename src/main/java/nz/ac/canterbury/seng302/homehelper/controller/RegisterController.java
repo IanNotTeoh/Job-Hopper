@@ -40,13 +40,11 @@ public class RegisterController {
 
 
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager ) {
+    public RegisterController(UserService userService, AuthenticationManager authenticationManager ) {
         this.userService = userService;
-        this.passwordEncoder=passwordEncoder;
         this.authenticationManager = authenticationManager;
     }
 
@@ -98,10 +96,10 @@ public class RegisterController {
                              @RequestParam(name="password", required = false) String password,
                              @RequestParam(name="rePassword", required = false) String rePassword,
                              @RequestParam(name="errorMessage", required = false) String errorMessage,
-                             Model model, HttpServletRequest request) {
+                             Model model) {
         logger.info("POST /register");
         try {
-//            String encodedPassword = passwordEncoder.encode(password);
+            userService.validateReEnteredPassword(password, rePassword);
             UserProfile newUser = new UserProfile(firstName, lastName, email,
                     password);
             newUser.grantAuthority("ROLE_USER");
@@ -115,7 +113,7 @@ public class RegisterController {
 
             logger.info("User authenticated: " + key.getName());
 
-            return "index.html";
+            return "index";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
@@ -124,7 +122,7 @@ public class RegisterController {
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            return "register";
         }
-        return "register";
     }
 }
