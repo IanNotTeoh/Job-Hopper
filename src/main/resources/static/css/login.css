@@ -52,7 +52,7 @@ input.form-control {
     border: 0.05vw solid #ced4da; /* Light grey border */
     border-radius: 0.26vw;
     padding: 0.52vw;
-    font-size: 0.73vw;
+    font-size: 1rem;
     margin-top: 1vw;
     color: #495057; /* Dark grey for input text */
     background-color: #fff; /* White background */
