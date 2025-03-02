@@ -31,7 +31,7 @@ public class RegisterControllerTest {
         model = Mockito.mock(Model.class);
     }
 
-
+    // Basic tests display values
     @Test
     void testGetRegister() {
         String viewEntries = registerController.getRegister("", "", "", "", "", null, model);
@@ -45,6 +45,7 @@ public class RegisterControllerTest {
         Mockito.verify(model).addAttribute("errorMessage", null);
     }
 
+    // test valid entries
     @Test
     void testPostRegisterSuccess() {
         Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class))).thenReturn(null);
@@ -67,35 +68,27 @@ public class RegisterControllerTest {
     }
 
 
-//
-@Test
-public void testPostRegisterPasswordMismatch() {
-    String firstName = "Jane";
-    String lastName = "Doe";
-    String email = "jane.doe@gmail.com";
-    String password = "Hello123!";
-    String rePassword = "Hello456!";
+    // test mis matching passwords
+    @Test
+    public void testPostRegisterPasswordMismatch() {
+        String firstName = "Jane";
+        String lastName = "Doe";
+        String email = "jane.doe@gmail.com";
+        String password = "Hello123!";
+        String rePassword = "Hello456!";
 
-    Mockito.doThrow(new IllegalArgumentException("Passwords do not match"))
-            .when(userServiceSpy).validateReEnteredPassword(password, rePassword);
+        Mockito.doThrow(new IllegalArgumentException("Passwords do not match"))
+                .when(userServiceSpy).validateReEnteredPassword(password, rePassword);
 
-    String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model);
+        String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model);
 
-    Assertions.assertEquals("register", view);
+        Assertions.assertEquals("register", view);
 
-    Mockito.verify(model).addAttribute("firstName", firstName);
-    Mockito.verify(model).addAttribute("lastName", lastName);
-    Mockito.verify(model).addAttribute("email", email);
-    Mockito.verify(model).addAttribute("password", password);
-    Mockito.verify(model).addAttribute("rePassword", rePassword);
-    Mockito.verify(model).addAttribute(Mockito.eq("errorMessage"), Mockito.eq("Invalid input: Passwords do not match"));
-}
-
-
-
-
-//
-//
-//
-//
+        Mockito.verify(model).addAttribute("firstName", firstName);
+        Mockito.verify(model).addAttribute("lastName", lastName);
+        Mockito.verify(model).addAttribute("email", email);
+        Mockito.verify(model).addAttribute("password", password);
+        Mockito.verify(model).addAttribute("rePassword", rePassword);
+        Mockito.verify(model).addAttribute(Mockito.eq("errorMessage"), Mockito.eq("Invalid input: Passwords do not match"));
+    }
 }
