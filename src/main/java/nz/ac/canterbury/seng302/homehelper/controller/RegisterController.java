@@ -75,7 +75,7 @@ public class RegisterController {
         model.addAttribute("displayPassword", displayPassword.trim());
         model.addAttribute("displayRePassword", displayRePassword.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
-        return "register";
+        return "register.html";
     }
 
     /**
@@ -113,7 +113,7 @@ public class RegisterController {
 
             logger.info("User authenticated: " + key.getName());
 
-            return "index";
+            return "index.html";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
