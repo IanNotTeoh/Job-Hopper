@@ -12,6 +12,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -28,6 +29,8 @@ public class RegisterControllerIntegrationTest {
 
     @Autowired
     private UserService userService;
+
+    private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @MockBean
     private UserRepository userRepository;
@@ -48,38 +51,36 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("errorMessage"));
     }
 
-//    @Test
-//    void testPostRegisterSuccess() throws Exception {
-//        mockMvc.perform(post("/register")
-//                        .param("firstName", "Jane")
-//                        .param("lastName", "Doe")
-//                        .param("email", "janedoe@ho.com")
-//                        .param("password", "Pa$$word1")
-//                        .param("rePassword", "Pa$$word1")
-//                        .param("errorMessage", ""))
-//                .andExpect(status().isOk())
-//                //TODO: update to relevant page once userprofile merged
-//                .andExpect(view().name("index.html"))
-////                .andExpect(model().attributeExists("displayFirstName", "Jane"))
-////                .andExpect(model().attributeExists("displayLastName","Doe"))
-////                .andExpect(model().attributeExists("displayEmail","janedoe@gmail.com"))
-////                .andExpect(model().attributeExists("displayPassword","Pa$$word1"))
-////                .andExpect(model().attributeExists("displayRePassword","Pa$$word1"))
-//                .andExpect(model().attributeExists("errorMessage"));
-//
-//        ArgumentCaptor<UserProfile> userProfileArgumentCaptor = ArgumentCaptor.forClass(UserProfile.class);
-//        Mockito.verify(userRepository).save(userProfileArgumentCaptor.capture());
-//
-//        UserProfile capturedUserProfile = userProfileArgumentCaptor.getValue();
-//        Assertions.assertEquals("Jane", capturedUserProfile.getFirstName());
-//        Assertions.assertEquals("Doe", capturedUserProfile.getLastName());
-//        Assertions.assertEquals("janedoe@gmail.com", capturedUserProfile.getEmail());
-//        // Check for hashed password??
-//        Assertions.assertNotNull(capturedUserProfile.getPassword());
-//        Assertions.assertNotEquals("Pa$$w0rd", capturedUserProfile.getPassword());
-//        Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
-//
-//    }
+    @Test
+    void testPostRegisterSuccess() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", "Jane")
+                        .param("lastName", "Doe")
+                        .param("email", "janedoe@gmail.com")
+                        .param("password", "Pa$$word1")
+                        .param("rePassword", "Pa$$word1")
+                        .param("errorMessage", ""))
+                .andExpect(status().isOk())
+                //TODO: update to relevant page once userprofile merged
+                .andExpect(view().name("index.html"))
+                .andExpect(model().attributeExists("displayFirstName", "Jane"))
+                .andExpect(model().attributeExists("displayLastName","Doe"))
+                .andExpect(model().attributeExists("displayEmail","janedoe@gmail.com"))
+                .andExpect(model().attributeExists("displayPassword","Pa$$word1"))
+                .andExpect(model().attributeExists("displayRePassword","Pa$$word1"))
+                .andExpect(model().attributeExists("errorMessage"));
+
+        ArgumentCaptor<UserProfile> userProfileArgumentCaptor = ArgumentCaptor.forClass(UserProfile.class);
+        Mockito.verify(userRepository).save(userProfileArgumentCaptor.capture());
+
+        UserProfile capturedUserProfile = userProfileArgumentCaptor.getValue();
+        Assertions.assertEquals("Jane", capturedUserProfile.getFirstName());
+        Assertions.assertEquals("Doe", capturedUserProfile.getLastName());
+        Assertions.assertEquals("janedoe@gmail.com", capturedUserProfile.getEmail());
+        Assertions.assertTrue(passwordEncoder.matches("ThisIsATest123!", capturedUserProfile.getPassword()));
+        Assertions.assertNotEquals("Pa$$w0rd", capturedUserProfile.getPassword());
+        Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
+    }
 
 
 }
