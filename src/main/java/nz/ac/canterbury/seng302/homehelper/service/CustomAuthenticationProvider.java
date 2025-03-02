@@ -59,7 +59,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         // Validates email
         // TODO: userService.isValidEmail(email) PRODUCES AN error
 //        if (email == null ||email.isEmpty() || userService.isValidEmail(email)) {
-        if (email == null ||email.isEmpty()) {
+        if (email == null ||email.isEmpty() || !userService.isValidEmail(email)) {
             throw new BadCredentialsException("Email address must be in the " +
                     "form ‘jane@doe.nz'");
         }
