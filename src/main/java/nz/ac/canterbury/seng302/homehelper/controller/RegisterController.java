@@ -63,7 +63,8 @@ public class RegisterController {
      */
 //    TODO: make required fields, add errors checks
     @GetMapping("/register")
-    public String getRegister(@RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
+    public String getRegister(
+            @RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
                               @RequestParam(name="displayLastName", required = false, defaultValue = "") String displayLastName,
                               @RequestParam(name="displayEmail", required = false, defaultValue = "") String displayEmail,
                               @RequestParam(name="displayPassword", required = false, defaultValue = "") String displayPassword,
@@ -77,7 +78,7 @@ public class RegisterController {
         model.addAttribute("displayPassword", displayPassword.trim());
         model.addAttribute("displayRePassword", displayRePassword.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
-        return "register";
+        return "register.html";
     }
 
     /**
@@ -101,7 +102,7 @@ public class RegisterController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-//            String encodedPassword = passwordEncoder.encode(password);
+            userService.validateReEnteredPassword(password, rePassword);
             UserProfile newUser = new UserProfile(firstName, lastName, email,
                     password);
             newUser.grantAuthority("ROLE_USER");
@@ -115,7 +116,8 @@ public class RegisterController {
 
             logger.info("User authenticated: " + key.getName());
 
-            return "index.html";
+            return "index";
+
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
@@ -125,6 +127,6 @@ public class RegisterController {
             model.addAttribute("rePassword", rePassword);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         }
-        return "register";
+        return "redirect:/register.html";
     }
 }
