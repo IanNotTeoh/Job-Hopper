@@ -29,7 +29,14 @@ public class UserProfileController {
     public String redirectToUserProfile() {
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         logger.info("USER EMAIL: " + userEmail);
+        if (userEmail.equals("anonymousUser")) {
+            return "redirect:/login";
+        }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
+        Optional<UserProfile> user =userService.getUserById(id);
+        if (user.isEmpty()) {
+            return "redirect:/login";
+        }
         return "redirect:profile/" + id;
     }
 

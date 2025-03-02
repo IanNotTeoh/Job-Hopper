@@ -40,13 +40,11 @@ public class RegisterController {
 
 
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager ) {
+    public RegisterController(UserService userService, AuthenticationManager authenticationManager ) {
         this.userService = userService;
-        this.passwordEncoder=passwordEncoder;
         this.authenticationManager = authenticationManager;
     }
 
@@ -112,9 +110,17 @@ public class RegisterController {
 
             SecurityContextHolder.getContext().setAuthentication(key);
 
-            logger.info("User authenticated: " + SecurityContextHolder.getContext().getAuthentication().getName());
-            logger.info("user id" + userService.getUserByEmail(email).get().getUid());
-            return "redirect:redirectToUserProfile";
+//            logger.info("User authenticated: " + SecurityContextHolder.getContext().getAuthentication().getName());
+//            logger.info("user id" + userService.getUserByEmail(email).get().getUid());
+            HttpSession session = request.getSession();
+            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    SecurityContextHolder.getContext());
+            // puts the current security context (which has the logged-in user’s details) into the session.
+            // store it under this exact key, if not the next request will act
+            // like the user is not logged in.
+            return "redirect:/redirectToUserProfile";
+
 
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
