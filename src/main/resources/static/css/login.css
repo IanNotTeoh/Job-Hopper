@@ -3,6 +3,22 @@ body {
 background-color: #f8f9fa;
 }
 
+h1.card-title {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+    font-size: 2.6rem;
+    margin: 0 2rem 3rem;
+    text-align: center;
+}
+label.form-label {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: normal;
+    font-size: 1.5rem;
+
+}
+
 /* Container styles */
 .container {
     max-width: 41.67vw;
@@ -23,7 +39,6 @@ background-color: #f8f9fa;
     align-items: center; /* Centers horizontally */
 }
 
-/* Headings */
 h1 {
     font-weight: 1000;
     text-align: center;
@@ -38,6 +53,7 @@ form.login-form {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    margin: 3vw;
 }
 
 /* Label styles */
@@ -65,6 +81,7 @@ input.form-control:focus {
     box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
 }
 
+
 /* Error message styling */
 .alert.alert-danger {
     margin-top: 0.78vw;
@@ -79,17 +96,17 @@ input.form-control:focus {
 
 /* Button styles */
 button.btn-primary {
+
+    width: 30%;
+    min-width: fit-content;
+    min-height: fit-content;
     font-size: 1.5rem;
-    padding: 0.52vw 1.04vw;
     background: #FD3735;
-    border-radius: 0.52vw;
     border: none;
-    color: #fff;
-    font-weight:800;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight:300;
     transition: background-color 0.4s ease, transform 0.3s ease;
-    width: 29vw;
-    height: auto;
-    margin: 4.04vw auto;
+    color: #F2F3F5;
 }
 
 button.btn-primary:hover {
@@ -103,10 +120,50 @@ a.btn-link {
     color: #007bff; /* Bootstrap link blue */
     text-decoration: none;
     transition: color 0.2s ease-in-out;
-    margin-top: -6.25vw;
+    /*margin-top: -6.25vw;*/
 }
 
+label.form-label {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+    font-size: 1.5rem;
+
+}
 a.btn-link:hover {
     color: #0056b3; /* Darker blue on hover */
     text-decoration: underline; /* Add underline on hover */
+}
+div.container-fluid {
+    height: 100%;
+    width: 50%;
+    padding-bottom: 5vw;
+    margin-top: 2vw;
+    margin-bottom: 2vw;
+    font-size: 1rem;
+    padding: 5vw !important;
+}
+.register-buttons{
+    justify-content: space-evenly;
+    display: flex;
+    flex-direction: row;
+}
+a.cancel-btn {
+    width: 30%;
+    min-width: fit-content;
+    min-height: fit-content;
+    font-size: 1.5rem;
+    background: #6699CC;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight:400;
+    align-items: center;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    text-decoration-line: none;
+    color: #F2F3F5;
+
+}
+a.cancel-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
 }
