@@ -78,8 +78,8 @@ class UserRepositoryTest {
                         .param("password", "John1234@")
                         .param("rePassword", "John1234@")
                         .param("errorMessage", "Invalid input"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("index"));
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/redirectToUserProfile"));
 
         // Check the data in the repository.
         List<UserProfile> users = userRepository.findAll();
