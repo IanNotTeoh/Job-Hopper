@@ -131,7 +131,7 @@ public class UserService {
      * @param email the string email
      * @return true if email matches the regex
      */
-    boolean isValidEmail(String email) {
+    public boolean isValidEmail(String email) {
         if (email == null ) {
             return false;
         }
