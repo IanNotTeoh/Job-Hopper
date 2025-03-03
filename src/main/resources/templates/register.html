@@ -34,12 +34,12 @@
                     Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.
                 </div>
                 <input type="password" class="form-control" id="password" placeholder="..."
-                       th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" required autofocus>
+                       th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" autofocus>
             </div>
             <div class="mb-3">
                 <label for="rePassword" class="form-label">Re-enter Password <span class="requiredText" id="rePassword-required">*</span></label>
                 <input type="password" class="form-control" id="rePassword" placeholder="..."
-                       th:name="rePassword" th:value="*{rePassword}" data-cy="rePassword" oninput="checkInput(this,'rePassword-required')" required autofocus>
+                       th:name="rePassword" th:value="*{rePassword}" data-cy="rePassword" oninput="checkInput(this,'rePassword-required')" autofocus>
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">

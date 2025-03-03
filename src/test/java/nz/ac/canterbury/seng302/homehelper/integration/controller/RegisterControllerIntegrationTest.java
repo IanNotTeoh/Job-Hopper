@@ -124,7 +124,7 @@ public class RegisterControllerIntegrationTest {
     @Test
     void RegisterUser_PostDuplicateEmail_RegisterFail() throws Exception {
         UserProfile user1 = new UserProfile("janice", "doe", "janicedoe@gmail.com", "janespic", "Pa$$word1");
-        userService.addUser(user1);
+        userService.addUser(user1, "Pa$$word1");
 
         mockMvc.perform(post("/register")
                         .param("firstName", "Jock")

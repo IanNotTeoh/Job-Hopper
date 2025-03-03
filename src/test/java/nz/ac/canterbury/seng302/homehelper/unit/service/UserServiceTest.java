@@ -31,7 +31,7 @@ public class UserServiceTest {
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
         UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder);
-        userService.addUser(validUser);
+        userService.addUser(validUser, validUser.getPassword());
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
         Mockito.verify(userProfileRepositorySpy).save(userProfileCaptor.capture());
@@ -69,7 +69,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password))
+                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -91,7 +91,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password))
+                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -114,7 +114,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password))
+                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -142,7 +142,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password))
+                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -167,7 +167,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertDoesNotThrow(() ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password))
+                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -189,7 +189,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertDoesNotThrow(() ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password))
+                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
