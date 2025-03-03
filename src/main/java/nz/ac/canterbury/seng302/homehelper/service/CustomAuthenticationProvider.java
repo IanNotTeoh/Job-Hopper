@@ -57,8 +57,6 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String email= String.valueOf(authentication.getName());
         String password= String.valueOf(authentication.getCredentials());
         // Validates email
-        // TODO: userService.isValidEmail(email) PRODUCES AN error
-//        if (email == null ||email.isEmpty() || userService.isValidEmail(email)) {
         if (email == null ||email.isEmpty() || !userService.isValidEmail(email)) {
             throw new BadCredentialsException("Email address must be in the " +
                     "form ‘jane@doe.nz'");

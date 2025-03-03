@@ -4,11 +4,13 @@
   <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
   <title>Log In</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <div class="container mt-5">
-  <h4 class="card-title mb-4">Log In</h4>
+  <h1 class="card-title mb-4">Log in</h1>
   <form th:action="@{/login}" method="post">
     <div class="mb-3">
       <label for="email" class="form-label">Email:</label>
@@ -17,19 +19,20 @@
     </div>
     <div class="mb-3">
       <label for="password" class="form-label">Password:</label>
-      <input type="text" class="form-control" id="password" placeholder=""
-             th:name="password" th:value="*{password}" data-cy="password" required autofocus>
+      <input type="password" class="form-control" id="password"
+             th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" required autofocus>
     </div>
 
     <!-- Show error message if authentication fails -->
     <div th:if="${loginError}" class="error-message">
       <p th:text="${loginError}" style="color:red;"></p>
     </div>
-    <button type="submit" class="btn btn-primary">Continue</button>
+    <button type="submit" class="btn btn-primary">Log in</button>
   </form>
 
   <div class="mt-4">
-    <a th:href="@{form/responses}" class="btn btn-link">forgot password?</a>
+    <a th:href="@{form/responses}" class="btn btn-link">Forgotten password?</a>
+    <a th:href="@{/register}" class="btn btn-link">Register</a>
   </div>
 </div>
 </body>

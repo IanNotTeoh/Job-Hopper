@@ -40,13 +40,11 @@ public class RegisterController {
 
 
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager ) {
+    public RegisterController(UserService userService, AuthenticationManager authenticationManager ) {
         this.userService = userService;
-        this.passwordEncoder=passwordEncoder;
         this.authenticationManager = authenticationManager;
     }
 
@@ -77,7 +75,7 @@ public class RegisterController {
         model.addAttribute("displayPassword", displayPassword.trim());
         model.addAttribute("displayRePassword", displayRePassword.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
-        return "register";
+        return "register.html";
     }
 
     /**
@@ -92,7 +90,7 @@ public class RegisterController {
      * @return thymeleaf register page
      */
     @PostMapping("/register")
-    public String submitForm(@RequestParam(name="firstName", required = false, defaultValue = "") String firstName,
+    public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
                              @RequestParam(name="password", required = false) String password,
@@ -101,11 +99,11 @@ public class RegisterController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-            String encodedPassword = passwordEncoder.encode(password);
-            UserProfile newUser = new UserProfile(firstName, lastName, email, encodedPassword);
+            userService.validateReEnteredPassword(password, rePassword);
+            UserProfile newUser = new UserProfile(firstName, lastName, email,
+                    password);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
-
 
             Authentication key = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email,
@@ -113,9 +111,16 @@ public class RegisterController {
 
             SecurityContextHolder.getContext().setAuthentication(key);
 
-            logger.info("User authenticated: " + key.getName());
+            HttpSession session = request.getSession();
+            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    SecurityContextHolder.getContext());
+            // puts the current security context (which has the logged-in user’s details) into the session.
+            // store it under this exact key, if not the next request will act
+            // like the user is not logged in.
+            return "redirect:/redirectToUserProfile";
 
-            return "index.html";
+
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
@@ -124,7 +129,7 @@ public class RegisterController {
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            return "register";
         }
-        return "register";
     }
 }

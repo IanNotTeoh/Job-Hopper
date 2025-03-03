@@ -34,26 +34,27 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
+    public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
+
     /**
      * Adds a user to persistence, checks the fields according to U1 AC3, AC4, AC5, AC6, AC8
      * @param user object to persist
      * @return the saved user object
      */
     public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
-        //TODO: Sammy if you're reading this, make sure to implement AC7 in the Controller.
         List<String> errors = new ArrayList<>();
 
         validateFirstName(user.getFirstName(), errors);
         validateLastName(user.getLastName(), errors);
         validateEmail(user.getEmail(), errors);
-        //TODO: Remove this password part if encryption and checking is done on controller instead
         validatePassword(user.getPassword(), errors);
+
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
-        //TODO: Set the user object password to the encrypted version here.
-//        String hashedPassword = passwordEncoder.encode(user.getPassword());
-//        user.setPassword();
+
+        String hashedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
 
@@ -67,7 +68,7 @@ public class UserService {
      */
     private void validateEmail(String email, List<String> errors) {
         if (!isValidEmail(email)) {
-            errors.add("Email address must be in the form ‘jane@doe.nz");
+            errors.add("Email address must be in the form `jane@doe.nz`");
         }
         if (this.userRepository.findByEmail(email).isPresent()) {
             errors.add("This email address is already in use.");
@@ -100,11 +101,10 @@ public class UserService {
      * @param errors the list of error messages
      */
     private void validateLastName(String lastName, List<String> errors) {
-        if (!isValidName(lastName)) {
-            errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
-        }
-        if (lastName != null) {
-            if (lastName.length() > 64) {
+        if (!lastName.isEmpty()) {
+            if (!isValidCharacterName(lastName)) {
+                errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
+            } else if (!isValidLength(lastName)) {
                 errors.add("Last name must be 64 characters long or less");
             }
         }
@@ -118,16 +118,16 @@ public class UserService {
     private void validateFirstName(String firstName, List<String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
             errors.add("First name cannot be empty");
-        } else if (!isValidName(firstName)) {
+        } else if (!isValidCharacterName(firstName)) {
             errors.add("First name must only include letters, spaces, hyphens or apostrophes");
-        } else if (firstName.length() > 64) {
+        } else if (!isValidLength(firstName)) {
             errors.add("First name must be 64 characters long or less");
         }
     }
 
     /**
      * Checks and validates the input email via regex.
-     * Note: This regex expression was obtained from Baeldung Java Email Validation guide
+     * Note: This regex expression was obtained from regex101: <a href="https://regex101.com/r/mX1xW0/1">...</a>
      * @param email the string email
      * @return true if email matches the regex
      */
@@ -135,7 +135,7 @@ public class UserService {
         if (email == null ) {
             return false;
         }
-            String regexPattern = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+        String regexPattern = "^([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)$";
         return Pattern.compile(regexPattern).matcher(email).matches();
     }
 
@@ -143,16 +143,23 @@ public class UserService {
      * Checks the input name to see that it contains no special characters except
      * for spaces, hyphens and apostrophes.
      *
-     * Note: This regex expression was obtained from ChatGPT
+     * Note: This regex expression was obtained from ChatGPT and regex101
      * @param name the input string name
      * @return true if name matches the regex
      */
-    private boolean isValidName(String name) {
-        if (name != null) {
-            String regexPattern = "^[A-Za-z-' ]+$";
-            return Pattern.compile(regexPattern).matcher(name).matches();
-        }
-        return false;
+    private boolean isValidCharacterName(String name) {
+        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' - \\p{Lo}]{1,64}$";
+        return Pattern.compile(regexPattern).matcher(name).matches();
+    }
+
+    /**
+     * Checks to see if a string is between 1 and 64 characters in length
+     * @param string the string to be tested
+     * @return true if the string is between 1 and 64 characters in length
+     */
+    private boolean isValidLength(String string) {
+        String regexPattern = "^.{1,64}$";
+        return Pattern.compile(regexPattern).matcher(string).matches();
     }
 
     /**
