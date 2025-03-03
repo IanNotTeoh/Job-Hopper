@@ -111,8 +111,6 @@ public class RegisterController {
 
             SecurityContextHolder.getContext().setAuthentication(key);
 
-//            logger.info("User authenticated: " + SecurityContextHolder.getContext().getAuthentication().getName());
-//            logger.info("user id" + userService.getUserByEmail(email).get().getUid());
             HttpSession session = request.getSession();
             //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
