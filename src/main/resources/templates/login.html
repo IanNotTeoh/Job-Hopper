@@ -11,7 +11,7 @@
 
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
   <div class="card p-4 shadow-sm container-fluid">
-  <h1 class="card-title mb-4">Log in</h1>
+  <h1 class="card-title mb-4">Log In</h1>
   <form th:action="@{/login}" method="post">
     <div class="mb-3">
       <label for="email" class="form-label">Email:</label>
@@ -29,13 +29,14 @@
       <p th:text="${loginError}" style="color:red;"></p>
     </div>
     <div class="text-center m-6 register-buttons" >
-    <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Log in</button>
-    <a th:href="@{/register}" class="cancel-btn btn-primary rounded-4 p-3">Register</a>
+    <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Sign In</button>
+    <a th:href="@{/index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
     </div>
   </form>
 
   <div class="mt-4 text-center">
-    <a th:href="@{form/responses}" class="btn btn-link">Forgotten password?</a>
+    <a th:href="@{/register}" class="btn btn-link">Not registered? Create an
+      account</a>
   </div>
 </div>
 </body>
