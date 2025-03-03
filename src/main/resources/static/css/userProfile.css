@@ -1,0 +1,20 @@
+
+span.span-text {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: lighter;
+    font-size: clamp(0.7rem, 1.9vw, 1.4rem);
+}
+p {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: normal;
+    font-size: clamp(0.8rem, 2vw, 1.5rem);
+    display: inline;
+
+}
+
+
+.profile-card {
+    width:60%
+}

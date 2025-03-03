@@ -34,6 +34,8 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
+    public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
+
     /**
      * Adds a user to persistence, checks the fields according to U1 AC3, AC4, AC5, AC6, AC8
      * @param user object to persist

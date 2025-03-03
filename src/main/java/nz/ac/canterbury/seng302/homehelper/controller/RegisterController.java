@@ -96,7 +96,7 @@ public class RegisterController {
                              @RequestParam(name="password", required = false) String password,
                              @RequestParam(name="rePassword", required = false) String rePassword,
                              @RequestParam(name="errorMessage", required = false) String errorMessage,
-                             Model model) {
+                             Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
             userService.validateReEnteredPassword(password, rePassword);
@@ -111,9 +111,16 @@ public class RegisterController {
 
             SecurityContextHolder.getContext().setAuthentication(key);
 
-            logger.info("User authenticated: " + key.getName());
+            HttpSession session = request.getSession();
+            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    SecurityContextHolder.getContext());
+            // puts the current security context (which has the logged-in user’s details) into the session.
+            // store it under this exact key, if not the next request will act
+            // like the user is not logged in.
+            return "redirect:/redirectToUserProfile";
 
-            return "index.html";
+
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
