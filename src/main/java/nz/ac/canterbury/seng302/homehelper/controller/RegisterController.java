@@ -127,7 +127,7 @@ public class RegisterController {
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-            return "register";
+            return "register.html";
         }
     }
 }
