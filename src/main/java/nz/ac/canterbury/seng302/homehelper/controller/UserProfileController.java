@@ -56,6 +56,7 @@ public class UserProfileController {
                 model.addAttribute("firstName", user.getFirstName());
                 model.addAttribute("lastName", user.getLastName());
                 model.addAttribute("email", user.getEmail());
+                model.addAttribute("timeStamp", user.getCreatedTimestamp());
 
                 return "userProfile";
             }

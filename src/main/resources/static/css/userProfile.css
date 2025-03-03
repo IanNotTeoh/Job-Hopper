@@ -1,4 +1,9 @@
-
+.header{
+    text-align: center;
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+}
 span.span-text {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
@@ -13,8 +18,34 @@ p {
     display: inline;
 
 }
+.profile-btn {
+    justify-content: space-evenly;
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    width: 20vw;
+    min-width: fit-content;
+    font-size: 2rem;
+    background: #FD3735;
+    border: none;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: 300;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    color: #F2F3F5;
+    text-decoration-line: none;
 
+}
+.profile-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
 
 .profile-card {
     width:60%
+}
+
+span{
+    color: black !important;;
+    font-family: 'Source Sans Pro', sans-serif !important; ;
+    font-weight: 100 !important;;
 }

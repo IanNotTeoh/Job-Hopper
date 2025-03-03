@@ -3,7 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +31,9 @@ public class UserProfileIntegrationTest {
     private UserService userService;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private final AuthenticationManager authenticationManager;
 
     @Autowired
@@ -36,6 +42,11 @@ public class UserProfileIntegrationTest {
     @Autowired
     public UserProfileIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
+    }
+
+    @AfterEach
+    void resetRepository() {
+        userRepository.deleteAll();
     }
 
     @PostConstruct
@@ -87,7 +98,8 @@ public class UserProfileIntegrationTest {
                 .andExpect(view().name(("userProfile")))
                 .andExpect(model().attribute("firstName", validUser.getFirstName()))
                 .andExpect(model().attribute("lastName", validUser.getLastName()))
-                .andExpect(model().attribute("email", validUser.getEmail()));
+                .andExpect(model().attribute("email", validUser.getEmail()))
+                .andExpect(model().attribute("timeStamp", validUser.getCreatedTimestamp()));
 
     }
 }
