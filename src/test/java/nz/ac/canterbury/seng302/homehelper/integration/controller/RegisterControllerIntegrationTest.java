@@ -182,10 +182,74 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(model().attribute("errorMessage", "Invalid input: First name must be 64 characters long or less"))
                 .andExpect(view().name("register.html"));
         // empty first name
-        //invalid first name
-        // long first name
-        // passwords dont match
-
-
     }
+    @Test
+    void RegisterUser_PostEmptyFirstName_RegisterFail() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", " ")
+                        .param("lastName", "")
+                        .param("email", "janicedope@gmail.com")
+                        .param("password", "Pa$$word1")
+                        .param("rePassword", "Pa$$word1")
+                        .param("errorMessage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("errorMessage", "Invalid input: First name cannot be empty"))
+                .andExpect(view().name("register.html"));
+    }
+        //invalid first name
+        @Test
+        void RegisterUser_PostInvalidFirstName_RegisterFail() throws Exception {
+            mockMvc.perform(post("/register")
+                            .param("firstName", "J@n1c3")
+                            .param("lastName", "")
+                            .param("email", "janicedope@gmail.com")
+                            .param("password", "Pa$$word1")
+                            .param("rePassword", "Pa$$word1")
+                            .param("errorMessage", ""))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes"))
+                    .andExpect(view().name("register.html"));
+    }
+    @Test
+    void RegisterUser_PostMisMatchPassword_RegisterFail() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", "Janice")
+                        .param("lastName", "Dope")
+                        .param("email", "janicedope@gmail.com")
+                        .param("password", "Pa$$word1")
+                        .param("rePassword", "P4ssw0rd")
+                        .param("errorMessage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("errorMessage", "Invalid input: Passwords do not match"))
+                .andExpect(view().name("register.html"));
+    }
+
+    @Test
+    void RegisterUser_PostInvalidNameAndEmail_RegisterFail() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", "J4nice")
+                        .param("lastName", "Dope")
+                        .param("email", "janice@dope")
+                        .param("password", "Pa$$word1")
+                        .param("rePassword", "Pa$$word1")
+                        .param("errorMessage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes<br>Email address must be in the form `jane@doe.nz`"))
+                .andExpect(view().name("register.html"));
+    }
+
+    @Test
+    void RegisterUser_PostInvalidEmailAndPassword_RegisterFail() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", "J4nice")
+                        .param("lastName", "Dope")
+                        .param("email", "janice@dope")
+                        .param("password", "Password")
+                        .param("rePassword", "Password")
+                        .param("errorMessage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes<br>Email address must be in the form `jane@doe.nz`<br>Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."))
+                .andExpect(view().name("register.html"));
+    }
+
 }
