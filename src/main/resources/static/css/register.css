@@ -20,7 +20,7 @@ label.form-label {
 a.cancel-btn {
     width: 30%;
     font-size: 1.5rem;
-    background: #FD3735;
+    background: #6699CC;
     font-family: 'Source Sans Pro', sans-serif;
     border: none;
     font-weight:400;
@@ -39,7 +39,7 @@ a.cancel-btn:hover {
 button.submit-btn {
     width: 30%;
     font-size: 1.5rem;
-    background: #0c712a;
+    background: #FD3735;
     border: none;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight:300;
