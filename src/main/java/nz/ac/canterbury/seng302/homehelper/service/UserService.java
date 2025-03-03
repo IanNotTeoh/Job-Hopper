@@ -34,24 +34,25 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
+    public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
+
     /**
      * Adds a user to persistence, checks the fields according to U1 AC3, AC4, AC5, AC6, AC8
      * @param user object to persist
      * @return the saved user object
      */
     public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
-        //TODO: Sammy if you're reading this, make sure to implement AC7 in the Controller.
         List<String> errors = new ArrayList<>();
 
         validateFirstName(user.getFirstName(), errors);
         validateLastName(user.getLastName(), errors);
         validateEmail(user.getEmail(), errors);
-        //TODO: Remove this password part if encryption and checking is done on controller instead
         validatePassword(user.getPassword(), errors);
+
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
-        //TODO: Set the user object password to the encrypted version here.
+
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now());

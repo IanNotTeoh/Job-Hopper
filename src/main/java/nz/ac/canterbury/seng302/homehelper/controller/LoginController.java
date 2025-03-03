@@ -27,53 +27,33 @@ public class LoginController {
     }
 
 
-//    @GetMapping("/login")
-//    public String getLoginConfirmation(@RequestParam(value = "error",
-//            required = false) String error, Model model, HttpServletRequest request) {
-//        logger.info("GET /login");
-//        if (error != null ) {
-//            HttpSession session = request.getSession(false);
-//
-//            if (session != null) {
-//                AuthenticationException authException =
-//                        (AuthenticationException) session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION");
-//                if (authException != null) {
-//                    String errorSecurity = authException.getMessage();
-//                    model.addAttribute("loginError", errorSecurity);
-//                }
-//
-//            }
-//
-//
-//        }
     /**This code was generated with the help of ChatGpt and**/
-@GetMapping("/login")
-public String getLoginConfirmation(@RequestParam(value = "error", required = false) String error,
-                                   Model model,
-                                   HttpServletRequest request) {
+    @GetMapping("/login")
+    public String getLoginConfirmation(@RequestParam(value = "error", required = false) String error,
+                                       Model model,
+                                       HttpServletRequest request) {
 
-    logger.info("GET /login");
+        logger.info("GET /login");
 
-    if (error != null) {
+        if (error != null) {
 
-        HttpSession session = request.getSession(false);
+            HttpSession session = request.getSession(false);
 
-        if (session != null) {
-            Object exception = session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION");
+            if (session != null) {
+                Object exception = session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION");
 
-            if (exception instanceof BadCredentialsException) {
-                String errorSecurity = ((BadCredentialsException) exception).getMessage();
-                model.addAttribute("loginError", errorSecurity);
-                logger.warn("Login failed: " + errorSecurity);
-            } else {
-                logger.warn("Login failed: Unknown authentication error");
-                model.addAttribute("loginError", "Invalid credentials.");
+                if (exception instanceof BadCredentialsException) {
+                    String errorSecurity = ((BadCredentialsException) exception).getMessage();
+                    model.addAttribute("loginError", errorSecurity);
+                    logger.warn("Login failed: " + errorSecurity);
+                } else {
+                    logger.warn("Login failed: Unknown authentication error");
+                    model.addAttribute("loginError", "Invalid credentials.");
+                }
             }
         }
+        return "login.html";
     }
-
-    return "login.html";
-}
 
 }
 

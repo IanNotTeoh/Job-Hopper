@@ -40,13 +40,11 @@ public class RegisterController {
 
 
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager ) {
+    public RegisterController(UserService userService, AuthenticationManager authenticationManager ) {
         this.userService = userService;
-        this.passwordEncoder=passwordEncoder;
         this.authenticationManager = authenticationManager;
     }
 
@@ -63,8 +61,7 @@ public class RegisterController {
      */
 //    TODO: make required fields, add errors checks
     @GetMapping("/register")
-    public String getRegister(
-            @RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
+    public String getRegister(@RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
                               @RequestParam(name="displayLastName", required = false, defaultValue = "") String displayLastName,
                               @RequestParam(name="displayEmail", required = false, defaultValue = "") String displayEmail,
                               @RequestParam(name="displayPassword", required = false, defaultValue = "") String displayPassword,
@@ -114,10 +111,14 @@ public class RegisterController {
 
             SecurityContextHolder.getContext().setAuthentication(key);
 
-            logger.info("User authenticated: " + key.getName());
-
-            return "index";
-
+            HttpSession session = request.getSession();
+            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    SecurityContextHolder.getContext());
+            // puts the current security context (which has the logged-in user’s details) into the session.
+            // store it under this exact key, if not the next request will act
+            // like the user is not logged in.
+            return "redirect:/redirectToUserProfile";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
@@ -126,7 +127,7 @@ public class RegisterController {
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            return "register";
         }
-        return "redirect:/register.html";
     }
 }
