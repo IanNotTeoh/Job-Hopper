@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 /**
  * Custom Security Configuration
-* Such functionality was previously handled by WebSecurityConfigurerAdapter
+ * Such functionality was previously handled by WebSecurityConfigurerAdapter
  4 */
 @Configuration
 @EnableWebSecurity
@@ -79,26 +79,24 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to H2 database
-                        .requestMatchers("/", "/register", "/login","/index",
-                                "/main"
+                        .requestMatchers("/", "/register", "/login","/index"
                                 ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
-                        .requestMatchers("/profile/**", "/redirectToUserProfile").permitAll()
-                        //// Any other request requires authentication
-                        .anyRequest().authenticated()
+                        .requestMatchers("/main").hasRole("USER")
+                        .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
-                        .loginPage("/login") // current login page using Get
-                        // /login
-                        .loginProcessingUrl("/login") //// Specifies what url to validate the credentials, in this case POST /login is handled for us by Spring Security
+                                .loginPage("/login") // current login page using Get
+                                // /login
+                                .loginProcessingUrl("/login") //// Specifies what url to validate the credentials, in this case POST /login is handled for us by Spring Security
                                 .usernameParameter("email")  //Matches login
                                 // form input name
                                 .passwordParameter("password")  //Matches login form input name
-                        //// Redirect to /user if log in is successful
-                        .defaultSuccessUrl("/main")
+                                //// Redirect to /user if log in is successful
+                                .defaultSuccessUrl("/main")
 //                        .failureHandler(failureHandler)
                 )
                 // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/login", invalidate

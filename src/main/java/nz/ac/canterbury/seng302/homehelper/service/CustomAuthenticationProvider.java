@@ -63,20 +63,19 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         }
         //Check if the password is empty
         if (password == null || password.isEmpty()){
-            throw new BadCredentialsException("The email address is unknown, " +
-                    "or the password is invalid");
+            throw new BadCredentialsException("The password is empty or null");
         }
         //Retrieve the user profile from the database using the email
         Optional<UserProfile> u = userService.getUserByEmail(email);
         // Check if user exists
         if (u.isEmpty()) {
-            throw new BadCredentialsException("The email address is unknown, or the password is invalid");
+            throw new BadCredentialsException("The email address is unknown");
             }
         // If not empty we will get the user profile
         UserProfile user = u.get();
         //Validate password
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new BadCredentialsException("The email address is unknown, or the password is invalid");
+            throw new BadCredentialsException("The password does not match the fetched user");
         }
         //Return authenticated token with user authorities
         return new UsernamePasswordAuthenticationToken(user.getEmail(), null, user.getAuthorities());

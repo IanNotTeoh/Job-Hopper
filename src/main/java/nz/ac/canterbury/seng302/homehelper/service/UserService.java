@@ -42,18 +42,17 @@ public class UserService {
      * @return the saved user object
      */
     public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
-        //TODO: Sammy if you're reading this, make sure to implement AC7 in the Controller.
         List<String> errors = new ArrayList<>();
 
         validateFirstName(user.getFirstName(), errors);
         validateLastName(user.getLastName(), errors);
         validateEmail(user.getEmail(), errors);
-        //TODO: Remove this password part if encryption and checking is done on controller instead
         validatePassword(user.getPassword(), errors);
+
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
-        //TODO: Set the user object password to the encrypted version here.
+
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now());
@@ -149,7 +148,7 @@ public class UserService {
      * @return true if name matches the regex
      */
     private boolean isValidCharacterName(String name) {
-        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' -]{1,64}$";
+        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' - \\p{Lo}]{1,64}$";
         return Pattern.compile(regexPattern).matcher(name).matches();
     }
 
