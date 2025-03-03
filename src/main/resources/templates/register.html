@@ -16,7 +16,7 @@
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName" placeholder="Jane"
-                       th:name="firstName" th:value="*{firstName}" data-cy="firstName" oninput="checkInput(this,'firstName-required')" required autofocus>
+                       th:name="firstName" th:value="*{firstName}" data-cy="firstName" oninput="checkInput(this,'firstName-required')"  autofocus>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name </label>
@@ -26,7 +26,7 @@
             <div class="mb-3">
                 <label for="email" class="form-label">Email <span class="requiredText" id="email-required">*</span></label>
                 <input type="text" class="form-control" id="email" placeholder="jane@doe.nz"
-                       th:name="email" th:value="*{email}" data-cy="email" oninput="checkInput(this,'email-required')" required autofocus>
+                       th:name="email" th:value="*{email}" data-cy="email" oninput="checkInput(this,'email-required')"  autofocus>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password <span class="requiredText" id="password-required">*</span></label>
