@@ -27,8 +27,13 @@ public class UserProfileController {
 
     @GetMapping("/redirectToUserProfile")
     public String redirectToUserProfile() {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        logger.info("USER EMAIL: " + userEmail);
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error("Unable to obtain user email");
+            return "redirect:/login";
+        }
         if (userEmail.equals("anonymousUser")) {
             return "redirect:/login";
         }
@@ -55,7 +60,7 @@ public class UserProfileController {
                 return "userProfile";
             }
         }
-
-        return "error";
+        model.addAttribute("error", "Oops you're not allowed to that!");
+        return "forward:/error";
     }
 }
