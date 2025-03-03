@@ -119,8 +119,6 @@ public class RegisterController {
             // store it under this exact key, if not the next request will act
             // like the user is not logged in.
             return "redirect:/redirectToUserProfile";
-
-
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
