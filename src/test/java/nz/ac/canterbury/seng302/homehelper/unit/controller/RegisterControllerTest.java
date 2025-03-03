@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -55,7 +56,7 @@ public class RegisterControllerTest {
     // test valid entries
     @Test
     void testPostRegisterSuccess() {
-        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class))).thenReturn(null);
+        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString())).thenReturn(null);
 
         String firstName = "Jane";
         String lastName = "Doe";
@@ -63,8 +64,7 @@ public class RegisterControllerTest {
         String password = "Hello123!";
         String rePassword = "Hello123!";
 
-        Mockito.doNothing().when(userServiceSpy).validateReEnteredPassword(password, rePassword);
-        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class))).thenReturn(null);
+        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString())).thenReturn(null);
 
         Authentication mockAuthentication = Mockito.mock(Authentication.class);
         Mockito.when(authenticationManagerMock.authenticate(Mockito.any())).thenReturn(mockAuthentication);
@@ -85,12 +85,10 @@ public class RegisterControllerTest {
         String email = "jane.doe@gmail.com";
         String password = "Hello123!";
         String rePassword = "Hello456!";
-
-        Mockito.doThrow(new IllegalArgumentException("Passwords do not match"))
-                .when(userServiceSpy).validateReEnteredPassword(password, rePassword);
+        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString()))
+                .thenThrow(new IllegalArgumentException("Passwords do not match"));
 
         String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model,request);
-
         Assertions.assertEquals("register.html", view);
 
         Mockito.verify(model).addAttribute("firstName", firstName);

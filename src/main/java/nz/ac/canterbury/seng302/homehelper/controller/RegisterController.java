@@ -99,11 +99,10 @@ public class RegisterController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-            userService.validateReEnteredPassword(password, rePassword);
             UserProfile newUser = new UserProfile(firstName, lastName, email,
                     password);
             newUser.grantAuthority("ROLE_USER");
-            userService.addUser(newUser);
+            userService.addUser(newUser, rePassword);
 
             Authentication key = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email,

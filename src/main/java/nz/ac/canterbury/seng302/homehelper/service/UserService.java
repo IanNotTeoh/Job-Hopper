@@ -39,15 +39,19 @@ public class UserService {
     /**
      * Adds a user to persistence, checks the fields according to U1 AC3, AC4, AC5, AC6, AC8
      * @param user object to persist
+     * @param reEnteredPassword the re-entered password from registration form
      * @return the saved user object
      */
-    public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
+    public UserProfile addUser(UserProfile user, String reEnteredPassword) throws IllegalArgumentException{
         List<String> errors = new ArrayList<>();
 
         validateFirstName(user.getFirstName(), errors);
         validateLastName(user.getLastName(), errors);
         validateEmail(user.getEmail(), errors);
         validatePassword(user.getPassword(), errors);
+        if (!Objects.equals(reEnteredPassword, user.getPassword())) {
+            errors.add("Passwords do not match");
+        }
 
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
@@ -160,17 +164,5 @@ public class UserService {
     private boolean isValidLength(String string) {
         String regexPattern = "^.{1,64}$";
         return Pattern.compile(regexPattern).matcher(string).matches();
-    }
-
-    /**
-     * Check to see if re-entered password matches the first password input
-     * @param rePassword re-entered password
-     * @param password inital input of password
-     *
-     */
-    public void validateReEnteredPassword(String rePassword, String password) {
-        if (!Objects.equals(rePassword, password)) {
-            throw new IllegalArgumentException("Passwords do not match");
-        }
     }
 }
