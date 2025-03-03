@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.apache.el.parser.AstSetData;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,7 @@ public class RegisterControllerIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(registerController).build();
     }
 
-    @BeforeEach
+    @AfterEach
     void resetRepository() {
         userRepository.deleteAll();
     }

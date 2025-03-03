@@ -34,16 +34,16 @@ public class CustomAuthenticationProviderTest {
         String email = "user@example.com";
         String password = "password123";
         UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode(password));
-//
-//        Mockito.when(userService.isValidEmail(email)).thenReturn(true);
-//        Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
+        mockUser.grantAuthority("ROLE_USER");
+        Mockito.when(userService.isValidEmail(email)).thenReturn(true);
+        Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
 
-//        Authentication auth = authProvider.authenticate(
-//                new UsernamePasswordAuthenticationToken(email, password)
-//        );
-//
-//        assertNotNull(auth);
-//        assertEquals(email, auth.getName());
+        Authentication auth = authProvider.authenticate(
+                new UsernamePasswordAuthenticationToken(email, password)
+        );
+
+        assertNotNull(auth);
+        assertEquals(email, auth.getName());
     }
 
     @Test

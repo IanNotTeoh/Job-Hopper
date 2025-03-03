@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.LoginController;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,6 +51,11 @@ class UserRepositoryTest {
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(registerController).build();
+    }
+
+    @AfterEach
+    void resetRepository() {
+        userRepository.deleteAll();
     }
 
     @Test
