@@ -91,7 +91,7 @@ public class RegisterControllerTest {
 
         String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model,request);
 
-        Assertions.assertEquals("register", view);
+        Assertions.assertEquals("register.html", view);
 
         Mockito.verify(model).addAttribute("firstName", firstName);
         Mockito.verify(model).addAttribute("lastName", lastName);

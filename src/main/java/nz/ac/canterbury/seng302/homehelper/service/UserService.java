@@ -55,7 +55,7 @@ public class UserService {
 
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
-        user.setCreatedTimestamp(LocalDateTime.now());
+        user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         return userRepository.save(user);
 
     }
@@ -148,7 +148,7 @@ public class UserService {
      * @return true if name matches the regex
      */
     private boolean isValidCharacterName(String name) {
-        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' - \\p{Lo}]+$";
+        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' \\- \\p{Lo}]+$";
         return Pattern.compile(regexPattern).matcher(name).matches();
     }
 

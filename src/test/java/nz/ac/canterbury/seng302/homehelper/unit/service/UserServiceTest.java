@@ -45,8 +45,7 @@ public class UserServiceTest {
         Assertions.assertEquals("johnpic", capturedUserProfile.getProfilePic());
 
         Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
-        Assertions.assertTrue(capturedUserProfile.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
-        Assertions.assertTrue(capturedUserProfile.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
+        Assertions.assertEquals(LocalDateTime.now().toLocalDate(), capturedUserProfile.getCreatedTimestamp());
     }
 
     static Stream<Arguments> invalidPasswordInputs() {
@@ -151,7 +150,7 @@ public class UserServiceTest {
 
     static Stream<Arguments> validNameInputs() {
         return Stream.of(
-                Arguments.of("John","","johnwalker@gmail.com","Password123!"),
+                Arguments.of("Jo-hn","","johnwalker@gmail.com","Password123!"),
                 Arguments.of("Zoëy","Walker","johnwalker@gmail.com","Password123!"),
                 Arguments.of(longWeirdCharName,"Walker","johnwalker@gmail.com","Password123!"),
                 Arguments.of("John","Zoëy","johnwalker@gmail.com","Password123!"),

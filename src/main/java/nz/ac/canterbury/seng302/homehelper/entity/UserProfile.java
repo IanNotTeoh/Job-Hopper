@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.security.core.GrantedAuthority;
@@ -34,7 +34,7 @@ public class UserProfile {
     private String password;
 
     @Column
-    private LocalDateTime createdTimestamp;
+    private LocalDate createdTimestamp;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -123,11 +123,11 @@ public class UserProfile {
         return uid;
     }
 
-    public LocalDateTime getCreatedTimestamp() {
+    public LocalDate getCreatedTimestamp() {
         return createdTimestamp;
     }
 
-    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+    public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
 /**Sets the user's password.

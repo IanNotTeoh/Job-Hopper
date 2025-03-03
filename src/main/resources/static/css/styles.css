@@ -9,7 +9,8 @@ a.btn {
     background: #FD3735;
     font-family: 'Source Sans Pro', sans-serif;
     border: none;
-    font-weight:300;
+    font-weight:200;
+    width: 30%;
     transition: background-color 0.4s ease, transform 0.3s ease;
 }
 
@@ -18,22 +19,6 @@ a.btn:hover {
     transform: scale(1.05);
 }
 
-.profile-btn {
-    width: 30%;
-    font-size: 2rem;
-    background: #FD3735;
-    border: none;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: 300;
-    transition: background-color 0.4s ease, transform 0.3s ease;
-    color: #F2F3F5;
-    text-decoration-line: none;
-
-}
-.profile-btn:hover {
-    background-color: #001A59 !important;
-    transform: scale(1.05);
-}
 
 
 body {
