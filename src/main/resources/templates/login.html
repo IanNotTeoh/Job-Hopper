@@ -21,7 +21,7 @@
     <div class="mb-3">
       <label for="password" class="form-label">Password:</label>
       <input type="password" class="form-control" id="password"
-             th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" required autofocus>
+             th:name="password" th:value="*{password}" data-cy="password">
     </div>
 
     <!-- Show error message if authentication fails -->
@@ -38,6 +38,7 @@
     <a th:href="@{/register}" class="btn btn-link">Not registered? Create an
       account</a>
   </div>
+</div>
 </div>
 </body>
 </html>
