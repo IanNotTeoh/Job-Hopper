@@ -82,21 +82,8 @@ input.form-control:focus {
 }
 
 
-/* Error message styling */
-.alert.alert-danger {
-    margin-top: 0.78vw;
-    font-size: 0.73vw;
-    font-weight: bold;
-    color: #dc3545; /* Bootstrap red */
-    background-color: #f8d7da; /* Light red background */
-    border-color: #f5c6cb; /* Red border */
-    border-radius: 0.26vw;
-    padding: 0.52vw;
-}
-
 /* Button styles */
-button.btn-primary {
-
+button.submit-btn {
     width: 30%;
     min-width: fit-content;
     min-height: fit-content;
@@ -104,7 +91,7 @@ button.btn-primary {
     background: #FD3735;
     border: none;
     font-family: 'Source Sans Pro', sans-serif;
-    font-weight:300;
+    font-weight:400;!important;
     transition: background-color 0.4s ease, transform 0.3s ease;
     color: #F2F3F5;
 }
@@ -147,6 +134,7 @@ div.container-fluid {
     justify-content: space-evenly;
     display: flex;
     flex-direction: row;
+    font-weight: bold;
 }
 a.cancel-btn {
     width: 30%;
@@ -161,7 +149,6 @@ a.cancel-btn {
     transition: background-color 0.4s ease, transform 0.3s ease;
     text-decoration-line: none;
     color: #F2F3F5;
-
 }
 a.cancel-btn:hover {
     background-color: #001A59 !important;
