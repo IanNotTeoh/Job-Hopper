@@ -21,6 +21,6 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
      * @param email the string email to search by
      * @return User object if found else null
      */
-    @Query("SELECT user FROM UserProfile user WHERE user.email LIKE (CONCAT('%', :email, '%'))")
+    @Query("SELECT user FROM UserProfile user WHERE user.email = :email")
     Optional<UserProfile> findByEmail(@Param("email") String email);
 }
