@@ -14,10 +14,10 @@
 <div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
     <div class="card p-4 shadow-sm profile-card">
         <h1 class="header">My Profile</h1>
-        <p>First Name:<br /><span th:text="${firstName}" class="span-text"></span></p>
-        <p>Last Name:   <br /><span th:text="${lastName}"> </span></p>
-        <p>Email:      <br /> <span th:text="${email}"></span></p>
-        <p>Date my account was created:      <br /> <span th:text="${timeStamp}"></span></p>
+        <p>First Name:<br /><span th:text="${firstName}" class="span-text" ></span></p>
+        <p>Last Name:   <br /><span th:text="${lastName}" class="span-text"> </span></p>
+        <p>Email:      <br /> <span th:text="${email}" class="span-text"></span></p>
+        <p>Date my account was created:      <br /> <span th:text="${timeStamp}" class="span-text"></span></p>
         <div class="container-fluid d-flex justify-content-center align-items-center" ><a th:href="@{/main}" class="profile-btn btn-primary rounded-4 p-3 ">Return to Main</a></div>
 
     </div>
