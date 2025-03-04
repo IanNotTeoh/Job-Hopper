@@ -8,15 +8,10 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
-
-import static org.mockito.ArgumentMatchers.anyString;
-
 
 public class RegisterControllerTest {
 
@@ -41,7 +36,7 @@ public class RegisterControllerTest {
 
     // Basic tests display values
     @Test
-    void testGetRegister() {
+    void GetRegister_EmptyParamPassed_ParamAddedToModelAndRegisterReturned() {
         String viewEntries = registerController.getRegister("", "", "", "", "", null, model);
 
         Assertions.assertEquals("register.html", viewEntries);
@@ -55,7 +50,7 @@ public class RegisterControllerTest {
 
     // test valid entries
     @Test
-    void testPostRegisterSuccess() {
+    void PostRegister_ValidUserProvided_RegisterSuccess() {
         Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString())).thenReturn(null);
 
         String firstName = "Jane";
@@ -79,7 +74,7 @@ public class RegisterControllerTest {
 
     // test mis matching passwords
     @Test
-    public void testPostRegisterPasswordMismatch() {
+    public void PostRegister_PasswordMismatched_ErrorDisplayed() {
         String firstName = "Jane";
         String lastName = "Doe";
         String email = "jane.doe@gmail.com";

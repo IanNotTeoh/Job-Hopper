@@ -25,7 +25,7 @@ public class UserServiceTest {
     static String longInvalidName = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     static String longWeirdCharName = "ëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëë";
     @Test
-    public void addUserTest() {
+    public void AddUser_ValidUser_UserAddedToRepo() {
         UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
@@ -63,7 +63,7 @@ public class UserServiceTest {
 
     @ParameterizedTest
     @MethodSource("invalidPasswordInputs")
-    public void checkPasswordValidity_invalidInputs(String firstName, String lastName, String email, String password) {
+    public void CheckPasswordValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
@@ -85,7 +85,7 @@ public class UserServiceTest {
 
     @ParameterizedTest
     @MethodSource("invalidLastNameInputs")
-    public void checkLastNameValidity_invalidInputs(String firstName, String lastName, String email, String password) {
+    public void CheckLastNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
@@ -108,7 +108,7 @@ public class UserServiceTest {
 
     @ParameterizedTest
     @MethodSource("invalidFirstNameInputs")
-    public void checkFirstNameValidity_invalidInputs(String firstName, String lastName, String email, String password) {
+    public void CheckFirstNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
@@ -136,7 +136,7 @@ public class UserServiceTest {
 
     @ParameterizedTest
     @MethodSource("invalidEmailInputs")
-    public void checkEmailValidity_invalidInputs(String firstName, String lastName, String email, String password) {
+    public void CheckEmailValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
@@ -161,7 +161,7 @@ public class UserServiceTest {
 
     @ParameterizedTest
     @MethodSource("validNameInputs")
-    public void checkNameValidity_validInputs(String firstName, String lastName, String email, String password) {
+    public void CheckNameValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
@@ -183,7 +183,7 @@ public class UserServiceTest {
 
     @ParameterizedTest
     @MethodSource("validEmailInputs")
-    public void checkEmailValidity_validInputs(String firstName, String lastName, String email, String password) {
+    public void CheckEmailValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);

@@ -33,7 +33,7 @@ class LogInControllerIntegrationTest {
     }
 
     @Test
-    void test_get_login_with_no_error() throws Exception {
+    void LoggingIn_NoErrors_ReturnLoginHtml() throws Exception {
         mockMvc.perform(get("/login").param("error", "false"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("login.html"))
@@ -42,7 +42,7 @@ class LogInControllerIntegrationTest {
     }
 
     @Test
-    void test_get_login_with_bad_Credentials_error_catches_the_error() throws Exception {
+    void LoggingIn_BadCredentials_ErrorCaughtAndDisplayed() throws Exception {
         HttpSession session = Mockito.mock(HttpSession.class);
         when(session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION"))
                 .thenReturn(new BadCredentialsException("Invalid username or password"));
@@ -57,7 +57,7 @@ class LogInControllerIntegrationTest {
 
 
     @Test
-    void test_get_login_with_no_error_parameter() throws Exception {
+    void LoggingIn_NoError_LoginHtmlReturned() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("login.html"))
@@ -65,7 +65,7 @@ class LogInControllerIntegrationTest {
     }
 
     @Test
-    void test_get_login_with_long_error_message() throws Exception {
+    void LoggingIn_LongErrorMessage_MessageDisplayed() throws Exception {
         String longMessage = "Invalid".repeat(100);
         mockMvc.perform(get("/login")
                         .param("error", "true")
@@ -78,7 +78,7 @@ class LogInControllerIntegrationTest {
 
 
     @Test
-    void test_get_login_with_multiple_exceptions() throws Exception {
+    void LoggingIn_MultipleExceptions_OnlyBadCredentialsShown() throws Exception {
         mockMvc.perform(get("/login")
                         .param("error", "true")
                         .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION",

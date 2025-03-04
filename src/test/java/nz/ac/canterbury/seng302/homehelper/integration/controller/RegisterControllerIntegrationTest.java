@@ -5,21 +5,14 @@ import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.apache.el.parser.AstSetData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.restdocs.AutoConfigureRestDocs;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Optional;
 
@@ -36,8 +29,6 @@ public class RegisterControllerIntegrationTest {
 
     @Autowired
     private UserService userService;
-
-    private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @Autowired
     private UserRepository userRepository;
@@ -198,18 +189,18 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(view().name("register.html"));
     }
         //invalid first name
-        @Test
-        void RegisterUser_PostInvalidFirstName_RegisterFail() throws Exception {
-            mockMvc.perform(post("/register")
-                            .param("firstName", "J@n1c3")
-                            .param("lastName", "")
-                            .param("email", "janicedope@gmail.com")
-                            .param("password", "Pa$$word1")
-                            .param("rePassword", "Pa$$word1")
-                            .param("errorMessage", ""))
-                    .andExpect(status().isOk())
-                    .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes"))
-                    .andExpect(view().name("register.html"));
+    @Test
+    void RegisterUser_PostInvalidFirstName_RegisterFail() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", "J@n1c3")
+                        .param("lastName", "")
+                        .param("email", "janicedope@gmail.com")
+                        .param("password", "Pa$$word1")
+                        .param("rePassword", "Pa$$word1")
+                        .param("errorMessage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes"))
+                .andExpect(view().name("register.html"));
     }
     @Test
     void RegisterUser_PostMisMatchPassword_RegisterFail() throws Exception {

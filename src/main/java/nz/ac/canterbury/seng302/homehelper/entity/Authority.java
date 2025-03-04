@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-/** Object Authority stores UserProfile roles , it holds the string
- * representation of the user's role**/
+/**
+ * Object Authority stores UserProfile roles , it holds the string
+ * representation of the user's role
+ */
 @Entity
 public class Authority {
     @Id
@@ -17,9 +19,7 @@ public class Authority {
     @Column()
     private String role;
     /** Constructor required by JPA for entity instantiation**/
-    protected Authority() {
-// JPA empty constructor
-    }
+    protected Authority() {}
     /**
      * Creates an Authority object
      * @param role the string Authority role.
