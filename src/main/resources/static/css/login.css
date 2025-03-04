@@ -160,7 +160,6 @@ a.cancel-btn {
     transition: background-color 0.4s ease, transform 0.3s ease;
     text-decoration-line: none;
     color: #F2F3F5;
-
 }
 a.cancel-btn:hover {
     background-color: #001A59 !important;
