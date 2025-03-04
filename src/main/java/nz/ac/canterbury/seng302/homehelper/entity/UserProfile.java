@@ -9,7 +9,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 
-
+/**
+ * The UserProfile class that stores information about Users.
+ */
 @Entity
 @Table(name = "tab_user")
 public class UserProfile {
@@ -21,15 +23,18 @@ public class UserProfile {
     @Column(nullable = false)
     private String firstName;
 
-    @Column(nullable = true)
+    @Column()
     private String lastName;
 
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = true)
+    @Column()
     private String profilePic;
 
+    /**
+     * The hashed version of the password
+     */
     @Column(nullable = false)
     private String password;
 
@@ -130,8 +135,10 @@ public class UserProfile {
     public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
-/**Sets the user's password.
- * @param hashedPassword the hashed password to be stored.**/
+    /**
+     * Sets the user's password.
+     * @param hashedPassword the hashed password to be stored.
+     */
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }

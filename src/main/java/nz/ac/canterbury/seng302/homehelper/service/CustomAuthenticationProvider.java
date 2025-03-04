@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -12,13 +11,11 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 /**
  * Custom Authentication Provider for handling authentication using a custom
- * user profile object.
+ * user profile object. This overrides Spring Security's default authentication mechanism
  * This class implements {@link AuthenticationProvider} to authenticate users based on
  * their email and password, leveraging {@link UserProfile}, {@link UserService}, and {@link PasswordEncoder}.
  *
  */
-//It allows for flexible authentication logic, overriding Spring Security's default authentication mechanism.
-
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
     /**
@@ -30,11 +27,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      * Autowired PasswordEncoder to verify hashed password during verification .
      */
     @Autowired
-    private PasswordEncoder passwordEncoder; // inject PasswordEncoder
-//    /**Autowired UserRepository to access userProfile data **/
-//    @Autowired
-//    private UserRepository userRepository;
-
+    private PasswordEncoder passwordEncoder;
     /**Default Constructor **/
     public CustomAuthenticationProvider() {
         super();
@@ -48,8 +41,6 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      * @return A new {@link UsernamePasswordAuthenticationToken} if email and password are valid with users authorities
      * @throws BadCredentialsException if authentication fails due to incorrect credentials.
       */
-
-
     @Override
     public Authentication authenticate(Authentication authentication) {
         // Retrieve the email and the hashed password form authentication
@@ -57,7 +48,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String email= String.valueOf(authentication.getName());
         String password= String.valueOf(authentication.getCredentials());
         // Validates email
-        if (email == null ||email.isEmpty() || !userService.isValidEmail(email)) {
+        if (email == null ||email.isEmpty() || !this.userService.isValidEmail(email)) {
             throw new BadCredentialsException("Email address must be in the " +
                     "form ‘jane@doe.nz'");
         }
@@ -67,7 +58,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
                     "or the password is invalid");
         }
         //Retrieve the user profile from the database using the email
-        Optional<UserProfile> u = userService.getUserByEmail(email);
+        Optional<UserProfile> u = this.userService.getUserByEmail(email);
         // Check if user exists
         if (u.isEmpty()) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
@@ -75,23 +66,23 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         // If not empty we will get the user profile
         UserProfile user = u.get();
         //Validate password
-        if (!passwordEncoder.matches(password, user.getPassword())) {
+        if (!this.passwordEncoder.matches(password, user.getPassword())) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }
         //Return authenticated token with user authorities
         return new UsernamePasswordAuthenticationToken(user.getEmail(), null, user.getAuthorities());
     }
-/**This method checks if the provider used supports teh authentication type,
- * makes sure Customer provider only handles
- * UsernamePasswordAuthenticationToken authentication request
- * It is used before calling authenticate()
- * @param authentication class to authenticate the userprofile email and the
- *                       password
- * @return boolean , true if the provider support the given authentication
- *  **/
+
+    /**This method checks if the provider used supports teh authentication type,
+     * makes sure Customer provider only handles
+     * UsernamePasswordAuthenticationToken authentication request
+     * It is used before calling authenticate()
+     * @param authentication class to authenticate the userprofile email and the
+     *                       password
+     * @return boolean true if the provider support the given authentication
+     */
     @Override
     public boolean supports(Class<?> authentication) {
         return authentication.equals(UsernamePasswordAuthenticationToken.class);
     }
-
 }

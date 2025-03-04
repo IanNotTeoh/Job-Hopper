@@ -16,17 +16,14 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 @WebMvcTest(Controller.class)
 public class ControllerTest {
 
-
     private static final Logger logger = LoggerFactory.getLogger(ControllerTest.class);
-
 
     @Autowired
     private MockMvc mockMvc;
 
-
     @Test
     @WithMockUser(username = "testUser")
-    void testHomeRedirect() throws Exception {
+    void IndexRedirect_DefaultUrl_RedirectToIndex() throws Exception {
         logger.info("Testing: GET / should redirect to /index");
 
 
@@ -37,7 +34,7 @@ public class ControllerTest {
 
     @Test
     @WithMockUser(username = "testUser")
-    void testIndexPage() throws Exception {
+    void ViewIndex_IndexUrl_IndexPageLoaded() throws Exception {
         logger.info("Testing: GET /index should return the index page");
 
 

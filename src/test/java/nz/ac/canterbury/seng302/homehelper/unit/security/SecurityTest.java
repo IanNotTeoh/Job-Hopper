@@ -21,42 +21,39 @@ public class SecurityTest {
 
     @Test
     @WithMockUser
-    void test_index_access_usable_to_everyone() throws Exception {
+    void IndexAccess_AllUsers_IndexAccessible() throws Exception {
         mockMvc.perform(get("/index")).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser
-    void test_register_access_usable_to_everyone() throws Exception {
+    void RegisterAccess_AllUsers_RegisterAccessible() throws Exception {
         mockMvc.perform(get("/register")).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser
-    void test_login_access_usable_to_everyone() throws Exception {
+    void LoginAccess_AllUsers_LoginAccessible() throws Exception {
         mockMvc.perform(get("/login")).andExpect(status().isOk());
     }
 
-
     @Test
     @WithMockUser(username = "userh", roles = {"USER"})
-    void test_main_access_to_users_with_role_USER() throws Exception {
+    void MainAccess_RoleUser_MainAccessible() throws Exception {
         mockMvc.perform(get("/main")).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(username = "userh", roles = {"ADMI"})
-    void test_main_does_not_let_access_to_users_with_role_different_of_USER() throws Exception {
+    void MainAccess_RoleNotUser_MainNotAccessible() throws Exception {
         mockMvc.perform(get("/main")).andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(username = "userh", roles = {})
-    void test_main_does_not_let_access_to_users_with_role_no_role() throws Exception {
+    void MainAccess_RoleEmpty_MainNotAccessible() throws Exception {
         mockMvc.perform(get("/main")).andExpect(status().isForbidden());
     }
-
-
 }
 
 

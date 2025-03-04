@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.configuration.SecurityConfiguration;
-import nz.ac.canterbury.seng302.homehelper.controller.LoginController;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -10,9 +8,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -30,15 +25,6 @@ class UserRepositoryTest {
     // Injecting the dependencies of the following auto wired beans into this test file
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private AuthenticationManager authenticationManager;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private LoginController loginController;
 
     @Autowired
     private RegisterController registerController;
@@ -59,7 +45,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void addUserThroughRegisterControllerTest() throws Exception{
+    public void GetRegisterReq_ValidParamProvided_ParamAddedToModel() throws Exception{
         mockMvc.perform(get("/register")
                         .param("displayFirstName", "John")
                         .param("displayLastName", "Smith")
@@ -76,7 +62,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void inputsAddedToUserRepositoryTest() throws Exception {
+    public void RegisterUser_ValidUserParamProvided_UserAddedToRepo() throws Exception {
         mockMvc.perform(post("/register")
                         .param("firstName", "John")
                         .param("lastName", "Smith")

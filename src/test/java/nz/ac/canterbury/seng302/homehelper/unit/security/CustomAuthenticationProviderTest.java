@@ -30,7 +30,7 @@ public class CustomAuthenticationProviderTest {
     private PasswordEncoder passwordEncoder;
 
     @Test
-    void authenticate_validCredentials_returnsAuthentication() {
+    void Authenticate_ValidCredentials_ReturnsAuthentication() {
         String email = "user@example.com";
         String password = "password123";
         UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode(password));
@@ -47,7 +47,7 @@ public class CustomAuthenticationProviderTest {
     }
 
     @Test
-    void authenticate_invalidEmailFormat_throwsException() {
+    void Authenticate_InvalidEmailFormat_ThrowsException() {
         String email = "invalid-email";
         String password = "password123";
 
@@ -59,7 +59,7 @@ public class CustomAuthenticationProviderTest {
     }
 
     @Test
-    void authenticate_userNotFound_throwsException() {
+    void Authenticate_UserNotFound_ThrowsException() {
         String email = "nonexistent@example.com";
         String password = "password123";
 
@@ -72,7 +72,7 @@ public class CustomAuthenticationProviderTest {
     }
 
     @Test
-    void authenticate_wrongPassword_throwsException() {
+    void Authenticate_WrongPassword_ThrowsException() {
         String email = "user@example.com";
         String password = "wrongPassword";
         UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode("correctPassword"));

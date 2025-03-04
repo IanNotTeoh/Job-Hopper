@@ -14,7 +14,7 @@ public class MainController {
 
     @GetMapping("/main")
     public String getMainPage(Model model) {
-        logger.info("GET /notes");
+        logger.info("GET /main");
 
         return "main";
     }

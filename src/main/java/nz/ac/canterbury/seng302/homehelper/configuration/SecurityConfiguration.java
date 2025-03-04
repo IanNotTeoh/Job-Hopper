@@ -1,32 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.configuration;
 
 import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 /**
  * Custom Security Configuration
  * Such functionality was previously handled by WebSecurityConfigurerAdapter
  4 */
 @Configuration
 @EnableWebSecurity
-//@ComponentScan("nz.ac.canterbury.seng302.homehelper.security")
-//check
 public class SecurityConfiguration {
-
-//    @Autowired
-//    private CustomAuthenticationProvider authProvider;
     /** Defines the password encoder bean using BCrypt hashing.
      * @return an instance of {@link BCryptPasswordEncoder}
      **/
@@ -44,7 +34,7 @@ public class SecurityConfiguration {
 // it is disposable for authenticating users, it injects and register the
 // CustomAuthenticationProvider  our custom logic fo r authenticating user
 // email and password. This function is used when Spring Security processes
-// login requests (POST /login), it inside using the default authenticator
+// login requests (POST /login), it is inside using the default authenticator
 // provider it users teh custom authenticator we made
 
 
@@ -74,8 +64,7 @@ public class SecurityConfiguration {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // Allow h2 console through security. Note: Spring 6 broke the nicer
-        // way to do this (i.e. how the authorisation is handled below)
+        // Allow h2 console through security.
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to H2 database
@@ -97,7 +86,6 @@ public class SecurityConfiguration {
                                 .passwordParameter("password")  //Matches login form input name
                                 //// Redirect to /user if log in is successful
                                 .defaultSuccessUrl("/main")
-//                        .failureHandler(failureHandler)
                 )
                 // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/login", invalidate
                 //session and remove cookie
@@ -109,6 +97,4 @@ public class SecurityConfiguration {
                 );
         return http.build();
     }
-
-
 }
