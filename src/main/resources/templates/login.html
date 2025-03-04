@@ -3,9 +3,9 @@
 <head>
   <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
   <title>Log In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <link rel="stylesheet" th:href="@{/css/login.css}">
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -25,9 +25,10 @@
     </div>
 
     <!-- Show error message if authentication fails -->
-    <div th:if="${loginError}" class="error-message">
-      <p th:text="${loginError}" style="color:red;"></p>
+    <div th:if="${loginError}" >
+      <p th:text="${loginError}"class="alert alert-danger mt-3" role="alert" ></p>
     </div>
+
     <div class="text-center m-6 register-buttons" >
     <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Sign In</button>
     <a th:href="@{/index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
