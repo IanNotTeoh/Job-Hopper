@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>User Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/userProfile.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+
+</head>
+<body>
+
+<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card p-4 shadow-sm profile-card">
+        <h1 class="header">My Profile</h1>
+        <p>First Name:<br /><span th:text="${firstName}" class="span-text" ></span></p>
+        <p>Last Name:   <br /><span th:text="${lastName}" class="span-text"> </span></p>
+        <p>Email:      <br /> <span th:text="${email}" class="span-text"></span></p>
+        <p>Date my account was created:      <br /> <span th:text="${timeStamp}" class="span-text"></span></p>
+        <div class="container-fluid d-flex justify-content-center align-items-center" ><a th:href="@{/main}" class="profile-btn btn-primary rounded-4 p-3 ">Return to Main</a></div>
+
+    </div>
+</div>
+
+</body>
+</html>
