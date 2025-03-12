@@ -20,6 +20,14 @@
         <p>Date my account was created:      <br /> <span th:text="${timeStamp}" class="span-text"></span></p>
         <div class="container-fluid d-flex justify-content-center align-items-center" ><a th:href="@{/main}" class="profile-btn btn-primary rounded-4 p-3 ">Return to Main</a></div>
 
+        <form method="POST" enctype="multipart/form-data" action="/">
+            <input type="file" name="file"/>
+            <button type="submit">Upload></button>
+        </form>
+
+    </div>
+    <div>
+
     </div>
 </div>
 
