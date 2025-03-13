@@ -4,22 +4,18 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.RecordService;
 import nz.ac.canterbury.seng302.homehelper.utility.Validation;
 import org.springframework.ui.Model;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Controller for the New Record Page.
+ * Controller for the Renovation Records.
  * This controller takes its base code from the original template, with modifications.
  * Original comments below.
  * -
@@ -27,18 +23,17 @@ import java.util.Optional;
  * This controller defines endpoints as functions with specific HTTP mappings
  */
 @Controller
-public class NewRecordController {
+public class RenovationController {
     private final RecordService recordService;
     private Validation validation;
-    //private List<String> roomList = new ArrayList<>();
 
     @Autowired
-    public NewRecordController(RecordService recordService) {
+    public RenovationController(RecordService recordService) {
         this.recordService = recordService;
     }
 
     /**
-     * Redirects GET default url '/' to '/demo'
+     * Redirects GET default url '/' to '/home'
      * @return redirect to /demo
      */
     @GetMapping("/record/new")
@@ -49,7 +44,6 @@ public class NewRecordController {
         model.addAttribute("userId", userId);
         return "newRecord";
     }
-
 
     /**
      * Gets the renovation details from url parameters, validates and creates new record
@@ -156,44 +150,74 @@ public class NewRecordController {
     }
 
     /**
-     * Chatgpt wrote some (the code that interacts with html) as still learning
-     *
-     * @param roomName Name of the room being added
-     * @return returns name of Thymeleaf template
+     * Displays the details of a newly created renovation record
+     * @param recordId the id of the renovation record
+     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the html for displaying the new renovation record
      */
-    /*
-    @ResponseBody
-    public List<String> addRoom(@RequestParam("name_room") String roomName) {
-        validation = new Validation(recordService);
-        List<String> response = new ArrayList<>();
-        try {
-            // Re-using code for renovation records and changing it for rooms
-            if (!validation.checkString(roomName)) {
-                throw new IllegalArgumentException("Room name must only include letters,\n" +
-                        "numbers, spaces, dots, hyphens or apostrophes");
-            } if (!validation.checkDuplicateRoom(roomName, roomList)) {
-                throw new IllegalArgumentException("Room called " + roomName + " is not unique");
-            }
-            roomList.add(roomName);
-            logger.info("Added room: " + roomName);
-            response.add(roomName);
-        } catch (IllegalArgumentException e) {
-            logger.warn("Room add error: " + e.getMessage());
+    @GetMapping("/record/edit")
+    public String editRecord(@RequestParam(value = "recordId", required = false) Integer recordId,
+                             @RequestParam(value = "userId", required = false) Integer userId,
+                             Model model) {
+
+        Optional<RenovationRecord> recordOptional = recordService.getOneRenovationRecord(recordId);
+        if (recordOptional.isEmpty()) {
+            return "notFound";
         }
-        return response;
+        RenovationRecord record = recordOptional.get();
+        // Update HTML to display details of the record
+        model.addAttribute("name", record.getName());
+        model.addAttribute("recordId", record.getId());
+        model.addAttribute("description", record.getDescription());
+        model.addAttribute("renovationRecords", recordService.getRenovationRecords(null));
+        model.addAttribute("userId", userId);
+        return "editRecord";
     }
 
     /**
-     * @param roomName Name of the room being removed
-     * @return returns name of Thymeleaf template
+     * Displays the details of a newly created renovation record
+     * @param recordId the id of the renovation record
+     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the html for displaying the new renovation record
      */
-    /*
-    @ResponseBody
-    public List<String> removeRoom(@RequestParam("name_room") String roomName) {
-        roomList.remove(roomName);
-        List<String> response = new ArrayList<>();
-        logger.info("Removed room: " + roomName);
-        response.add(roomName);
-        return response;
-    }*/
+    @GetMapping("/record/view")
+    public String viewRecord(@RequestParam(value = "recordId", required = false) Integer recordId,
+                             @RequestParam(value = "userId", required = false) Integer userId,
+                             Model model) {
+
+        // Get renovation record details
+        Optional<RenovationRecord> recordOptional = recordService.getOneRenovationRecord(recordId);
+        if (userId == null ) {
+            return "mainWindow";  // User is not logged in
+        }
+        if (recordOptional.isEmpty()) {
+            return "notFound";
+        }
+        RenovationRecord record = recordOptional.get();
+        if (!(userId == record.getUserId())) {
+            return "notFound";  // User not allowed to view other user renovations
+        }
+
+        // Update html to display details of record
+        model.addAttribute("name", record.getName());
+        model.addAttribute("description", record.getDescription());
+        model.addAttribute("renovationRecords", recordService.getRenovationRecords(null));
+        model.addAttribute("userId", userId);
+        model.addAttribute("recordId", record.getId());
+        model.addAttribute("rooms", record.getRooms());
+        return "viewRecord";
+    }
+
+    /**
+     * Populate html all records page with the renovation records in a grid
+     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the html for displaying all renovation records in a grid
+     */
+    @GetMapping("/records")
+    public String viewAllRecords(@RequestParam(value = "userId", required = false) Integer userId, Model model) {
+        List<RenovationRecord> records = recordService.getRenovationRecords(null);
+        model.addAttribute("renovationRecords", records);
+        model.addAttribute("userId", userId);
+        return "allRecords";
+    }
 }

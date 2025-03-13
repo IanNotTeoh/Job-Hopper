@@ -13,18 +13,18 @@ import org.springframework.web.bind.annotation.GetMapping;
  * This controller defines endpoints as functions with specific HTTP mappings
  */
 @Controller
-public class DemoController {
-    Logger logger = LoggerFactory.getLogger(DemoController.class);
+public class MainController {
+    Logger logger = LoggerFactory.getLogger(MainController.class);
     private final RecordService recordService;
 
     @Autowired
-    public DemoController(RecordService recordService) {
+    public MainController(RecordService recordService) {
         this.recordService = recordService;
     }
 
     /**
-     * Redirects GET default url '/' to '/demo'
-     * @return redirect to /demo
+     * Redirects GET default url '/' to '/home'
+     * @return redirect to /home
      */
     @GetMapping("/")
     public String home() {
