@@ -3,7 +3,7 @@ h1 {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: bold;
-    font-size: clamp(2.6rem, 2.6vw, 2.6rem); /* Adjusted for better responsiveness */
+    font-size: clamp(2.6rem, 2.6vw, 2.6rem);
 }
 
 span.span-text {
@@ -12,17 +12,15 @@ span.span-text {
     font-size: clamp(1.3rem, 1.3vw, 1.3rem);
 }
 
-
 p {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: 100;
     font-size: clamp(1.5rem, 1.5vw, 1.5rem);
-    display: block; /* Ensures proper spacing */
+    display: block;
     padding-top: 3px;
     padding-bottom: 3px;
 }
-
 
 a.btn {
     font-family: 'Source Sans Pro', sans-serif;
@@ -42,19 +40,16 @@ a.btn.btn-primary {
     background: #6699CC;
 }
 
-/* Danger Button */
 a.btn.btn-danger {
     font-size: clamp(1.5rem, 1.5vw, 2rem);
     background: #FD3735;
     margin-left: auto;
 }
 
-
 a.btn:hover {
     transform: scale(1.05);
     background-color: #001A59 !important;
 }
-
 
 .profile-card {
 
