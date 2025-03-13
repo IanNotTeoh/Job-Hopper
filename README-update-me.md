@@ -1,4 +1,4 @@
-# SENG302 Example Project
+# SENG302 Team E Project
 basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
 > This should be your project's README (renamed to `README.md`) that your team will continually update as your team progresses throughout the year.
@@ -49,6 +49,9 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 ## Contributors
 
 - SENG302 teaching team
+- Nathan Smith (nsm96)
+- Dylan Spackman (dsp64)
+- Levi Murdoch (lmu58)
 
 ## References
 
