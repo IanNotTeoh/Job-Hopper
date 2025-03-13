@@ -10,7 +10,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -22,6 +28,9 @@ public class UserProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
+
+    // path where users profile photo will be stored locally
+    private final String uploadDir = Paths.get("src", "main", "resources", "images").toString();
 
     @Autowired
     public UserProfileController(UserService userService) {
@@ -82,5 +91,37 @@ public class UserProfileController {
         }
         model.addAttribute("error", "Oops you're not allowed to that!");
         return "forward:/error";
+    }
+
+    /**
+     * Handles uploading of image for user profile photo.
+     * Saves the files to relevant folder - src/main/resources/images/...
+     * Gets the users filepath name and sends it to userService to deal with storage
+     * @param file image user uploads for profile photo
+     * @param model representation of values to pass to view ( err messages )
+     */
+    @PostMapping("/upload")
+    public void handleFileUpload(@RequestParam("file")MultipartFile file, Model model) {
+        try {
+            File uploadDirectory = new File(uploadDir);
+
+            // save file to resources/images folder
+            String originalFilename = file.getOriginalFilename();
+            String filePath = uploadDir + File.separator + originalFilename;
+            File destinationFile = new File(filePath);
+            file.transferTo(destinationFile);
+
+            // store filepath in database
+            String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+            Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
+            Long userId = loggedInUser.get().getUid();
+            String relativeFilePath = "/images/"+ originalFilename;
+            this.userService.updateProfilePhoto(userId, relativeFilePath);
+
+        } catch (IOException e) {
+            // transfer exception
+            throw new RuntimeException(e);
+        }
+        return;
     }
 }

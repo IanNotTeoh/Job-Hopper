@@ -142,6 +142,8 @@ public class UserProfile {
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }
+
+    public void setProfilePic(String imagePath) {profilePic = imagePath;}
 }
 
 

@@ -164,4 +164,18 @@ public class UserService {
         String regexPattern = "^.{1,64}$";
         return Pattern.compile(regexPattern).matcher(string).matches();
     }
+
+    /**
+     * Updates the users profile photo for a user in the database
+     *
+     * @param userId of user wanting to change profile photo
+     * @param photoPath relative filepath of users desired photo
+     */
+    public void updateProfilePhoto(Long userId, String photoPath){
+        Optional<UserProfile> user = this.userRepository.findById(userId);
+        if (user != null){
+            user.get().setProfilePic(photoPath);
+            this.userRepository.save(user.get());
+        }
+    }
 }
