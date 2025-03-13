@@ -11,12 +11,13 @@
 <body>
 
 <div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
-    <div class="card p-4 shadow-sm profile-card">
+    <div class="card p-4 shadow-sm profile-card flex flex-col justify-between gap-4 align-items-center">
 
         <!-- Header with Edit Button -->
         <div class="container d-flex align-items-center">
             <div class="flex-grow-1 text-center">
                 <h1 class="header mb-0">My Profile</h1>
+
             </div>
             <a th:href="@{/editProfile}" class="btn btn-primary btn-lg rounded-4 d-inline-flex align-items-center shadow-sm px-3 py-2 ms-auto" >
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
@@ -29,7 +30,8 @@
 
 
         <!-- Profile Information -->
-        <div>
+        <div class ="container">
+            <img src="https://www.w3schools.com/images/w3schools_green.jpg" alt="HTML5 Icon" width="128" height="auto">
             <div class="mb-2">
                 <p class="mb-0">First Name:<br></p>
                 <span th:text="${firstName}" class="span-text"></span>
