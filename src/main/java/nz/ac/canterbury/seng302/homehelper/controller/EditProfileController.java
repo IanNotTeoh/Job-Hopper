@@ -1,16 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 
 import java.util.Objects;
@@ -24,13 +32,13 @@ import java.util.Optional;
 public class EditProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
-
     private final UserService userService;
-
+    private final UserRepository userRepository;
 
     @Autowired
-    public EditProfileController(UserService userService) {
+    public EditProfileController(UserService userService, UserRepository userRepository) {
         this.userService = userService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -109,5 +117,39 @@ public class EditProfileController {
 
         model.addAttribute("error", "User not found");
         return "forward:/error";
+    }
+    @PostMapping("/profile/{id}/editProfile")
+    public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
+                             @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
+                             @RequestParam(name="email", required = false) String email,
+                             Model model, HttpServletRequest request) {
+        logger.info("POST /editProfile");
+        try {
+            // database query to update data
+            userService.updateUserFirstName(firstName, email);
+
+            HttpSession session = request.getSession();
+            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    SecurityContextHolder.getContext());
+            // puts the current security context (which has the logged-in user’s details) into the session.
+            // store it under this exact key, if not the next request will act
+            // like the user is not logged in.
+
+            // Taken from user profile controller
+            String userEmail;
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+            Long id = userService.getUserByEmail(userEmail).get().getUid();
+            Optional<UserProfile> user =userService.getUserById(id);
+
+            return "redirect:/redirectToUserProfile";
+        } catch (IllegalArgumentException e) {
+            logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("firstName", firstName.trim());
+            model.addAttribute("lastName", lastName.trim());
+            model.addAttribute("email", email.trim());
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            return "editProfile.html";
+        }
     }
 }

@@ -1,11 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,4 +26,9 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
      */
     @Query("SELECT user FROM UserProfile user WHERE user.email = :email")
     Optional<UserProfile> findByEmail(@Param("email") String email);
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE UserProfile user SET user.firstName = :firstName WHERE user.email = :email")
+    void updateFirstName(@Param("firstName") String firstName, @Param("email") String email);
 }
