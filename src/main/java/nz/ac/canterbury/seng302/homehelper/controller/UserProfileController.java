@@ -5,6 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,6 +19,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.Optional;
@@ -29,8 +34,6 @@ public class UserProfileController {
 
     private final UserService userService;
 
-    // path where users profile photo will be stored locally
-    private final String uploadDir = Paths.get("src", "main", "resources", "images").toString();
 
     @Autowired
     public UserProfileController(UserService userService) {
@@ -100,28 +103,16 @@ public class UserProfileController {
      * @param file image user uploads for profile photo
      * @param model representation of values to pass to view ( err messages )
      */
-    @PostMapping("/upload")
-    public void handleFileUpload(@RequestParam("file")MultipartFile file, Model model) {
-        try {
-            File uploadDirectory = new File(uploadDir);
 
-            // save file to resources/images folder
-            String originalFilename = file.getOriginalFilename();
-            String filePath = uploadDir + File.separator + originalFilename;
-            File destinationFile = new File(filePath);
-            file.transferTo(destinationFile);
-
-            // store filepath in database
-            String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-            Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-            Long userId = loggedInUser.get().getUid();
-            String relativeFilePath = "/images/"+ originalFilename;
-            this.userService.updateProfilePhoto(userId, relativeFilePath);
-
-        } catch (IOException e) {
-            // transfer exception
-            throw new RuntimeException(e);
+    @PostMapping
+    public ResponseEntity<?> uploadPhoto(@RequestParam("image") MultipartFile file, Model model) throws IOException{
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        UserProfile loggedInUser = this.userService.getUserByEmail(userEmail).orElse(null);
+        if(loggedInUser) {
+            byte[] imageData = userService.updateProfilePic(loggedInUser, file);
+            return ResponseEntity.status(HttpStatus.OK).contentType(MediaType.valueOf("image/png"))
+                    .body(imageData);
         }
-        return;
+
     }
 }

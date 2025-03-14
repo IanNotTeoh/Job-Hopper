@@ -5,7 +5,11 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -165,17 +169,30 @@ public class UserService {
         return Pattern.compile(regexPattern).matcher(string).matches();
     }
 
+    private final String FOLDER_PATH = "src/main/resources/";
     /**
      * Updates the users profile photo for a user in the database
      *
      * @param userId of user wanting to change profile photo
      * @param photoPath relative filepath of users desired photo
      */
-    public void updateProfilePhoto(Long userId, String photoPath){
-        Optional<UserProfile> user = this.userRepository.findById(userId);
-        if (user != null){
-            user.get().setProfilePic(photoPath);
-            this.userRepository.save(user.get());
+    public String updateProfilePic(UserProfile user, MultipartFile file) throws IOException {
+        String filePath = FOLDER_PATH+file.getOriginalFilename();
+        user.setProfilePicFilePath(UserProfile.builder().filepath(filePath).build());
+        UserProfile userProfile = userRepository.save(user);
+
+        file.transferTo(new File(filePath));
+        if(userProfile != null) {
+            return "file uploaded successfully: " + filePath;
+
         }
+        return null;
+    }
+
+    public byte[] getUserImage(UserProfile user, String fileName) throws IOException {
+
+        String filePath = user.getProfilePicFilePath();
+        byte[] photo = Files.readAllBytes(new File(filePath).toPath());
+        return photo;
     }
 }

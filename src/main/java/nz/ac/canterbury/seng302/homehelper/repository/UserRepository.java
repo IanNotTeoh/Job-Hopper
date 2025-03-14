@@ -23,4 +23,5 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
      */
     @Query("SELECT user FROM UserProfile user WHERE user.email = :email")
     Optional<UserProfile> findByEmail(@Param("email") String email);
+
 }
