@@ -27,6 +27,13 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
     @Query("SELECT user FROM UserProfile user WHERE user.email = :email")
     Optional<UserProfile> findByEmail(@Param("email") String email);
 
+    /**
+     * Queries the database for a user based on email.
+     * The firstName and lastName are then updated.
+     * @param email the string email to search by
+     * @param firstName the first name of the user which is available to update
+     * @param lastName the last name of the user which is available to update
+     */
     @Transactional
     @Modifying
     @Query("UPDATE UserProfile user SET user.firstName = :firstName, user.lastName = :lastName WHERE user.email = :email")

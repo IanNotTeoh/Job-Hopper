@@ -118,10 +118,30 @@ public class EditProfileController {
         model.addAttribute("error", "User not found");
         return "forward:/error";
     }
+
+
+    /**
+     * Makes changes in the profile fields update the {@link UserRepository}.
+     * Ensures that the requested user ID matches the currently logged-in user
+     * as tracked by {@link SecurityContextHolder}.
+     * <br><br>
+     * If the user IDs do not match, the request is forwarded to the error page.
+     * <br><br>
+     * On success, the model is populated with the user's first name, last name,
+     * and email. Any altered values are updated in the {@link UserRepository}.
+     *
+     * @param firstName first name of user
+     * @param lastName last name of user
+     * @param email email of user
+     * @param errorMessage any relevant error messages
+     * @param model  The model containing user details for record updating.
+     * @return "userProfile.html" if successful; otherwise, forwards to "/error".
+     */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
+                             @RequestParam(name="errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /editProfile");
         try {
@@ -129,20 +149,11 @@ public class EditProfileController {
             userService.updateUserFirstName(firstName, lastName, email);
 
             HttpSession session = request.getSession();
-            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                     SecurityContextHolder.getContext());
-            // puts the current security context (which has the logged-in user’s details) into the session.
-            // store it under this exact key, if not the next request will act
-            // like the user is not logged in.
-
-            // Taken from user profile controller
-            String userEmail;
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-            Long id = userService.getUserByEmail(userEmail).get().getUid();
-            Optional<UserProfile> user =userService.getUserById(id);
 
             return "redirect:/redirectToUserProfile";
+
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName.trim());
