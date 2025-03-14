@@ -34,8 +34,8 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
-    public void updateUserFirstName(String firstName, String email){
-        this.userRepository.updateFirstName(firstName, email);
+    public void updateUserFirstName(String firstName, String lastName, String email){
+        this.userRepository.updateFirstName(firstName, lastName, email);
     }
 
     public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }

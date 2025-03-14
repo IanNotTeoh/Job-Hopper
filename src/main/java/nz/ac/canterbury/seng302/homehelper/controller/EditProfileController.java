@@ -126,7 +126,7 @@ public class EditProfileController {
         logger.info("POST /editProfile");
         try {
             // database query to update data
-            userService.updateUserFirstName(firstName, email);
+            userService.updateUserFirstName(firstName, lastName, email);
 
             HttpSession session = request.getSession();
             //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.

@@ -29,6 +29,6 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
 
     @Transactional
     @Modifying
-    @Query("UPDATE UserProfile user SET user.firstName = :firstName WHERE user.email = :email")
-    void updateFirstName(@Param("firstName") String firstName, @Param("email") String email);
+    @Query("UPDATE UserProfile user SET user.firstName = :firstName, user.lastName = :lastName WHERE user.email = :email")
+    void updateFirstName(@Param("firstName") String firstName, @Param("lastName") String lastName, @Param("email") String email);
 }
