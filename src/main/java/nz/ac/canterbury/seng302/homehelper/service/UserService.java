@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.utility.FileValidation;
 import org.aspectj.weaver.reflect.InternalUseOnlyPointcutParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,10 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
@@ -29,15 +27,15 @@ import java.util.regex.Pattern;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FileUploadService fileUploadService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, FileUploadService fileUploadService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.fileUploadService = fileUploadService;
     }
-    // Fileppath for upload of profile pic storage on external directory
-    @Value("${upload.path}")
-    private String uploadPath;
+
 
     public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
@@ -184,23 +182,10 @@ public class UserService {
      * @throws IOException if file upload fails
      */
     public String uploadProfilePicToFileSystem(UserProfile user, MultipartFile file) throws IOException {
-        //TODO: check for errors - byte size, wrong file type, failed upload
-        File uploadDir = new File(uploadPath);
-        if (!uploadDir.exists()) {
-            uploadDir.mkdirs();
-        }
-        String filePath = this.uploadPath + file.getOriginalFilename();
+        String filePath = fileUploadService.uploadFile(file);
         user.setProfilePicFilePath(filePath);
-        UserProfile userProfile = userRepository.save(user);
-
-        //copy file to filesystem
-        file.transferTo(new File(filePath));
-
-        if (userProfile != null) {
-            return filePath;
-        }
+        userRepository.save(user);
         return null;
-
     }
 
     /**
