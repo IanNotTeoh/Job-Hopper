@@ -2,7 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.aspectj.weaver.reflect.InternalUseOnlyPointcutParser;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,6 +35,9 @@ public class UserService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
+    // Fileppath for upload of profile pic storage on external directory
+    @Value("${upload.path}")
+    private String uploadPath;
 
     public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
@@ -169,30 +174,47 @@ public class UserService {
         return Pattern.compile(regexPattern).matcher(string).matches();
     }
 
-    private final String FOLDER_PATH = "src/main/resources/";
     /**
-     * Updates the users profile photo for a user in the database
+     * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
+     * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
-     * @param userId of user wanting to change profile photo
-     * @param photoPath relative filepath of users desired photo
+     * @param user to upload profile pic of
+     * @param file uploaded profile picture
+     * @return filepath of where pic was saved
+     * @throws IOException if file upload fails
      */
-    public String updateProfilePic(UserProfile user, MultipartFile file) throws IOException {
-        String filePath = FOLDER_PATH+file.getOriginalFilename();
-        user.setProfilePicFilePath(UserProfile.builder().filepath(filePath).build());
+    public String uploadProfilePicToFileSystem(UserProfile user, MultipartFile file) throws IOException {
+        //TODO: check for errors - byte size, wrong file type, failed upload
+        File uploadDir = new File(uploadPath);
+        if (!uploadDir.exists()) {
+            uploadDir.mkdirs();
+        }
+        String filePath = this.uploadPath + file.getOriginalFilename();
+        user.setProfilePicFilePath(filePath);
         UserProfile userProfile = userRepository.save(user);
 
+        //copy file to filesystem
         file.transferTo(new File(filePath));
-        if(userProfile != null) {
-            return "file uploaded successfully: " + filePath;
 
+        if (userProfile != null) {
+            return filePath;
         }
         return null;
+
     }
 
-    public byte[] getUserImage(UserProfile user, String fileName) throws IOException {
-
-        String filePath = user.getProfilePicFilePath();
-        byte[] photo = Files.readAllBytes(new File(filePath).toPath());
-        return photo;
+    /**
+     * Downloads the profile pic / retrieves filepath for the given user
+     * Reads file from saved path then returns img data as byte array
+     *
+     * @param user obj representing whose profile pic we want to download
+     * @param fileName name of profile pic to download
+     * @return byte array of profile pic data, null if doesnt exist
+     * @throws IOException is reading of profile pic fails
+     */
+    public byte[] downloadProfilePicFromFileSystem(UserProfile user, String fileName) throws IOException {
+        String profilePicData = user.getProfilePicFilePath();
+        byte[] profilePic = Files.readAllBytes(new File(profilePicData).toPath());
+        return profilePic;
     }
 }
