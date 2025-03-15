@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.service.RecordService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class MainController {
     Logger logger = LoggerFactory.getLogger(MainController.class);
-    private final RecordService recordService;
+    private final RenovationService renovationService;
 
     @Autowired
-    public MainController(RecordService recordService) {
-        this.recordService = recordService;
+    public MainController(RenovationService renovationService) {
+        this.renovationService = renovationService;
     }
 
     /**
@@ -40,7 +40,7 @@ public class MainController {
     @GetMapping("/home")
     public String mainWindow(Model model) {
         logger.info("GET /home");
-        model.addAttribute("renovationRecords", recordService.getRenovationRecords(null));
+        model.addAttribute("renovationRecords", renovationService.getRenovationRecords(null));
         return "mainWindow";
     }
 }

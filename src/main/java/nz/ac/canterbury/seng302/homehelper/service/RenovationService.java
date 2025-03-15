@@ -14,11 +14,11 @@ import java.util.Optional;
  * This class links automatically with @link{RecordRepository}, see the @link{Autowired} annotation below
  */
 @Service
-public class RecordService {
+public class RenovationService {
     private final RecordRepository recordRepository;
 
     @Autowired
-    public RecordService(RecordRepository recordRepository) {
+    public RenovationService(RecordRepository recordRepository) {
         this.recordRepository = recordRepository;
     }
 

@@ -1,15 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.service.RecordService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 
 import java.util.List;
 
-public class Validation {
+public class RenovationValidation {
 
-    private final RecordService recordService;
+    private final RenovationService recordService;
 
-    public Validation(RecordService recordService) {
+    public RenovationValidation(RenovationService recordService) {
         this.recordService = recordService;
     }
 

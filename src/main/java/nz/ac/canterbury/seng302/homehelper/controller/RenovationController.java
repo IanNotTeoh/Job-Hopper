@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.service.RecordService;
-import nz.ac.canterbury.seng302.homehelper.utility.Validation;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.utility.RenovationValidation;
 import org.springframework.ui.Model;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -25,13 +25,13 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/renovation")
 public class RenovationController {
-    private final RecordService recordService;
-    private Validation validation;
+    private final RenovationService recordService;
+    private RenovationValidation renovationValidation;
 
     @Autowired
-    public RenovationController(RecordService recordService) {
-        this.recordService = recordService;
-        validation = new Validation(recordService);
+    public RenovationController(RenovationService renovationService) {
+        this.recordService = renovationService;
+        renovationValidation = new RenovationValidation(renovationService);
     }
 
     /**
@@ -183,14 +183,14 @@ public class RenovationController {
      * @param description the renovation description to validate
      */
     private void validateRecord(String name, String description) {
-        if (!validation.checkString(name.trim())) {
+        if (!renovationValidation.checkString(name.trim())) {
             throw new IllegalArgumentException("Renovation record name must only include letters,\n" +
                     "numbers, spaces, dots, hyphens or apostrophes");
         }
-        if (!validation.checkDuplicate(name.trim())) {
+        if (!renovationValidation.checkDuplicate(name.trim())) {
             throw new IllegalArgumentException("Renovation record called " + name + " is not unique");
         }
-        if (!validation.checkDescriptionNotLong(description.trim())) {
+        if (!renovationValidation.checkDescriptionNotLong(description.trim())) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
         }
     }
