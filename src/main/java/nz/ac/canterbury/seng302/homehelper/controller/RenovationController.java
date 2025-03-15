@@ -89,13 +89,13 @@ public class RenovationController {
     public String submitRecord(@RequestParam String name,
                                @RequestParam String description,
                                @RequestParam int userId,
-                               @RequestParam("name_room") String[] rooms,
+                               @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
         try {
             validateRecord(name, description);
             // Create and save new renovation record
             RenovationRecord renovationRecord = new RenovationRecord(name.trim(), description.trim(), userId);
-            renovationRecord.setRoomsList(List.of(rooms));
+            renovationRecord.setRoomsList(rooms);
             recordService.newRenovationRecord(renovationRecord);
             // Update html model attributes
             addModelAttributes(model, renovationRecord, userId);
