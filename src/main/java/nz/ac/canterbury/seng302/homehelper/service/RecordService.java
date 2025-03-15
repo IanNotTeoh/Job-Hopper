@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,7 +21,6 @@ public class RecordService {
     public RecordService(RecordRepository recordRepository) {
         this.recordRepository = recordRepository;
     }
-
 
     /**
      * Gets all RenovationRecords from persistence
@@ -46,26 +44,10 @@ public class RecordService {
     }
 
     /**
-     * Adds a RenovationRecord to persistence
-     * @param renovationRecord object to persist
-     * @return the saved renovationRecord object
+     * Adds a given RenovationRecord to persistence
      */
-    public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException{
-
-        // Save the new renovation record in persistent database
+    public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException{
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        RenovationRecord savedRecord = recordRepository.save(renovationRecord);
-        return savedRecord;
-    }
-
-    /**
-     * Removes a RenovationRecord from persistence
-     * @param id renovation record identifier to use to delete
-     */
-    public void deleteRenovationRecord(Long id) throws IllegalArgumentException {
-        if (!recordRepository.existsById(id)) {
-            throw new IllegalArgumentException("Renovation record with ID " + id + " not found.");
-        }
-        recordRepository.deleteById(id);
+        recordRepository.save(renovationRecord);
     }
 }

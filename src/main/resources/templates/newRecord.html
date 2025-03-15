@@ -7,20 +7,14 @@
   <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
   <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
   <script>
-
     function descriptionCount()
     {
       console.log('e');
       const counter = document.getElementById("counter");
       const desc = document.getElementById("description");
-      //if (desc.innerHTML !== '') {
         const charNum = desc.value.length.toString();
         counter.innerHTML = (charNum) + "/512";
-      //} else {
-      //  counter.innerHTML = "0/512";
-      //}
     }
-
   </script>
 </head>
 <body>
@@ -38,11 +32,11 @@
     My Renovations
   </button>
   <div class="dropdown-menu" aria-labelledby="renoListDropdown">
-    <a class="dropdown-item" th:href="@{/record/new(userId=${userId})}">Create new renovation record</a>
-    <a class="dropdown-item" th:href="@{/records(userId=${userId})}">View All Records</a>
+    <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
+    <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
 
-    <div th:each="record : ${renovationRecords}">
-      <a class="dropdown-item" th:href="@{/record/view(recordId=${record.id}, userId=${userId})}" th:text="${record.name}"></a>
+    <div th:each="renovation : ${renovationRecords}">
+      <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}" th:text="${renovation.name}"></a>
     </div>
   </div>
 </div>
@@ -52,14 +46,14 @@
    -->
 <div class="card p-4 shadow-sm">
   <h4 class="card-title mb-4">Create a new renovation record:</h4>
-  <form th:action="@{/record/view(userId=${userId})}" method="post">
+  <form th:action="@{/renovation/submit(userId=${userId})}" method="post">
     <div class="mb-3">
       <label for="name" class="form-label">Name:</label>
-      <input type="text" class="form-control" id="name" name="name" placeholder="Name" required>
+      <input type="text" class="form-control" id="name" name="name" placeholder="Name" required th:value="${name}">
     </div>
       <div class="mb-3">
           <label for="description" class="form-label">Description:</label>
-          <input type="text" class="form-control" id="description" oninput="descriptionCount()" name="description" placeholder="Description" required>
+          <input type="text" class="form-control" id="description" oninput="descriptionCount()" name="description" placeholder="Description" required th:value="${description}">
           <span id="counter"></span>
       </div>
       <div>

@@ -29,7 +29,7 @@ public class MainController {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
-        return "redirect:./home";
+        return "redirect:/home";
     }
 
     /**
@@ -38,7 +38,7 @@ public class MainController {
      * @return thymeleaf mainWindow
      */
     @GetMapping("/home")
-    public String getTemplate(Model model) {
+    public String mainWindow(Model model) {
         logger.info("GET /home");
         model.addAttribute("renovationRecords", recordService.getRenovationRecords(null));
         return "mainWindow";

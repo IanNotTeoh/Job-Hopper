@@ -1,14 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RecordService;
 
 import java.util.List;
 
 public class Validation {
 
-    private RecordService recordService;
+    private final RecordService recordService;
 
     public Validation(RecordService recordService) {
         this.recordService = recordService;
@@ -22,7 +21,6 @@ public class Validation {
     public boolean checkString(String string){
         // Check for blanks
         if (string.trim().isEmpty()) return false;
-
         // Match valid characters
         return string.matches("[a-zA-Z0-9 .,'-]+");  // Used Chat-gpt to help create regular expression
     }
@@ -34,7 +32,6 @@ public class Validation {
      */
     public boolean checkDuplicate(String renovationRecordName) {
         List<RenovationRecord> records = recordService.getRenovationRecords(renovationRecordName);
-
         return records.stream()
                 .noneMatch(record -> record.getName().equalsIgnoreCase(renovationRecordName));
     }
@@ -46,7 +43,7 @@ public class Validation {
      */
     public boolean checkDescriptionNotLong(String renovationRecordDescription)
     {
-        int DescriptionLimit = 512; // Avoiding 'magic numbers' in the code as best I can
+        int DescriptionLimit = 512;
         return renovationRecordDescription.length() <= DescriptionLimit;
     }
 }

@@ -1,4 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.utility;
+
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.RecordService;
 import nz.ac.canterbury.seng302.homehelper.utility.Validation;
@@ -9,8 +10,6 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
-
-
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -70,7 +69,7 @@ public class ValidationTest {
     }
 
     @Test
-    void testCheckDescriptionNotValid() {
+    void testCheckDescriptionValid() {
         String shortDescription = "This is a short renovation record description.";
         assertTrue(validation.checkDescriptionNotLong(shortDescription));
     }
