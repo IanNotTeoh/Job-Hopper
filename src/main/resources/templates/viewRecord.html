@@ -24,7 +24,7 @@
   </button>
   <div class="dropdown-menu" aria-labelledby="renoListDropdown">
     <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
-    <a class="dropdown-item" th:href="@{/renovations(userId=${userId})}">View All Records</a>
+    <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
 
     <div th:each="renovation : ${renovationRecords}">
       <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}" th:text="${renovation.name}"></a>

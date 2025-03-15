@@ -35,7 +35,7 @@ public class RenovationController {
     }
 
     /**
-     * When user wants to create a new record
+     * When user wants to create a new- record
      * If user signed in, method loads the new record page
      * If not signed in, method redirects to home page
      * @param userId the userId of user
@@ -101,7 +101,7 @@ public class RenovationController {
             addModelAttributes(model, renovationRecord, userId);
             return "redirect:/renovation/view?recordId=" + renovationRecord.getId() + "&userId=" + userId;
         } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userId, name, description, null);
+            handleValidationError(e, model, userId, name, description, rooms);
         }
         return "newRecord";
     }
@@ -215,7 +215,7 @@ public class RenovationController {
      * @param e IllegalArgumentException to display type of error that occurred
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      */
-    private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, String[] rooms) {
+    private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, List<String> rooms) {
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
         model.addAttribute("errorMessage", e.getMessage());
