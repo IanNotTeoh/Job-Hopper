@@ -68,7 +68,7 @@ public class RegisterControllerTest {
                 firstName, lastName, email, password, rePassword, null, model, request
         );
 
-        Assertions.assertEquals("redirect:/redirectToUserProfile", view);
+        Assertions.assertEquals("redirect:/signupCode", view);
     }
 
 
