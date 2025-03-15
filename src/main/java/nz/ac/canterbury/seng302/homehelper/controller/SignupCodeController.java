@@ -8,7 +8,9 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-
+/**
+ * The controller for the SignupCode page.
+ */
 @Controller
 public class SignupCodeController {
     private final Logger logger = LoggerFactory.getLogger(SignupCodeController.class);
