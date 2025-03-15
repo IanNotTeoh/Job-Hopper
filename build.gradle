@@ -18,8 +18,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'com.h2database:h2'
-	// add the dependency to Spring Security
+	// dependency to Spring Security
 	implementation "org.springframework.boot:spring-boot-starter-security"
+	// email implementation
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
 
 	testImplementation 'org.springframework.security:spring-security-test'
 

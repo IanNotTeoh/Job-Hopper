@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
@@ -31,11 +32,14 @@ public class RegisterController {
 
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
+    private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager) {
+    public RegisterController(UserService userService,
+                              AuthenticationManager authenticationManager, SendEmailService sendEmailService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
+        this.sendEmailService = sendEmailService;
     }
 
     /**
@@ -109,6 +113,11 @@ public class RegisterController {
             // puts the current security context (which has the logged-in user’s details) into the session.
             // store it under this exact key, if not the next request will act
             // like the user is not logged in.
+
+            //send email
+            sendEmailService.sendEmail("homehelper942@gmail.com", "test body","testSubject");
+            logger.info("SEND Email Success");
+
             return "redirect:/signupCode";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
