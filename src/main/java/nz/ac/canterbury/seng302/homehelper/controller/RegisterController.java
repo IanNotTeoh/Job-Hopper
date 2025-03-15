@@ -78,7 +78,8 @@ public class RegisterController {
      * @param rePassword   password user re-entered
      * @param errorMessage any relevant error messages
      * @param model        representation of relevant registration values set to parameters
-     * @return thymeleaf register page
+     * @return The Thymeleaf registration page if there are validation errors;
+     *          otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
     @PostMapping("/register")
     public String submitForm(@RequestParam(name = "firstName", required = false) String firstName,
