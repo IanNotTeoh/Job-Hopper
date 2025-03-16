@@ -194,4 +194,6 @@ public class UserServiceTest {
 
         Mockito.verify(userRepositorySpy, never()).findAll();
     }
+
+
 }

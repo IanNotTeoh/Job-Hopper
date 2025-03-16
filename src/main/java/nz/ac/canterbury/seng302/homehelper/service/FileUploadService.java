@@ -10,9 +10,17 @@ import java.io.IOException;
 public class FileUploadService {
 
     // Filepath for upload of profile pic storage on external directory
+    // default valie from application.properties is /tmp/uploads
     @Value("${upload.path}")
-    private String uploadPath;
+    protected String uploadPath;
 
+    /**
+     * Set the specific upload path to upload file to
+     * @param uploadPath directory for desired file upload
+     */
+    public void setUploadPath(String uploadPath) {
+        this.uploadPath = uploadPath;
+    }
     /**
      * Uploads files into external directory /tmp/uploads
      * Filepath is saved in local storage. If directory doesn't exist, its created
@@ -22,6 +30,9 @@ public class FileUploadService {
      * @throws IOException if file upload fails
      */
     public String uploadFile(MultipartFile file) throws IOException {
+        if(uploadPath == null || uploadPath.isEmpty()) {
+            throw new IllegalArgumentException("Upload path is empty");
+        }
         // Check directory exists, otherwise make one
         File uploadDir = new File(uploadPath);
         if (!uploadDir.exists()) {
