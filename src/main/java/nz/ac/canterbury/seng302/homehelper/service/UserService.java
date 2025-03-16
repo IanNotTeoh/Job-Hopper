@@ -2,13 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-
-import org.aspectj.weaver.reflect.InternalUseOnlyPointcutParser;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +29,6 @@ public class UserService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
-
 
     public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
@@ -191,7 +186,7 @@ public class UserService {
      *
      * @param user obj representing whose profile pic we want to download
      * @param fileName name of profile pic to download
-     * @return byte array of profile pic data, null if doesnt exist
+     * @return byte array of profile pic data, null if doesn't exist
      * @throws IOException is reading of profile pic fails
      */
     public byte[] downloadProfilePicFromFileSystem(UserProfile user, String fileName) throws IOException {

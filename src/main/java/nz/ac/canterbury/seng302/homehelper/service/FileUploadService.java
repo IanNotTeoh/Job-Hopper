@@ -10,7 +10,7 @@ import java.io.IOException;
 public class FileUploadService {
 
     // Filepath for upload of profile pic storage on external directory
-    // default valie from application.properties is /tmp/uploads
+    // default value from application.properties is /tmp/uploads
     @Value("${upload.path}")
     protected String uploadPath;
 
