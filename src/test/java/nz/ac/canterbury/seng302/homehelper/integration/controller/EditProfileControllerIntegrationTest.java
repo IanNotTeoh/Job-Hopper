@@ -55,7 +55,7 @@ public class EditProfileControllerIntegrationTest {
 
 
     @Autowired
-    public EditProfileControllerIntegrationTest(AuthenticationManager authenticationManager, EntityManager entityManager) {
+    public EditProfileControllerIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -74,7 +74,7 @@ public class EditProfileControllerIntegrationTest {
 
 
     private void saveUser1() {
-        userService.addUser(validUser_1, validUserPassword_1);
+        userService.addUser(validUser_1);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
                         validUserPassword_1));
@@ -83,7 +83,7 @@ public class EditProfileControllerIntegrationTest {
 
 
     private void saveUser2() {
-        userService.addUser(validUser_2, validUserPassword_2);
+        userService.addUser(validUser_2);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_2.getEmail(),
                         validUserPassword_2));
