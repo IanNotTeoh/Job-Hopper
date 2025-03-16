@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,11 +10,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -24,16 +18,14 @@ import java.util.Optional;
  */
 @Controller
 public class UserProfileController {
-    private final FileUploadService fileUploadService;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
 
 
     @Autowired
-    public UserProfileController(UserService userService, FileUploadService fileUploadService) {
+    public UserProfileController(UserService userService) {
         this.userService = userService;
-        this.fileUploadService = fileUploadService;
     }
 
     /**
@@ -92,52 +84,5 @@ public class UserProfileController {
         return "forward:/error";
     }
 
-    /**
-     * Handles upload of profile pic to file system
-     * Triggered when user uploads profile pic from user profile. Retrieves logged in user
-     * Then attempts to upload to file system via fileUploadService and save the filepath
-     * to the logged in user attribute profilePicPath
-     * @param file of image to be uploaded
-     * @param model representation of obj for display of err messages - pass attributes to view
-     * @return
-     */
-    @PostMapping("/upload")
-    public String uploadProfilePicToFileSystem(@RequestParam("image") MultipartFile file, Model model) {
-        logger.info("POST /filesystem");
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-        if(loggedInUser.isPresent()) {
-            try{
-                String filePath = fileUploadService.uploadFile(file);
-                userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
-            } catch (IOException e) { // TODO personalise error messages depending on reason of failure
-                model.addAttribute("error", "File upload failed");
-            }
-            return "redirect:profile/" + loggedInUser.get().getUid();
-        }
-        model.addAttribute("error", "Oops you're not allowed to that!");
-        return "forward:/error";
-    }
 
-    /**
-     * Handles downloading of the users profile pic for display
-     *
-     * @param fileName image user uploads for profile photo
-     */
-    @GetMapping("/fileSystem/{fileName}")
-    public String downloadProfilePicFromFileSystem(@PathVariable("fileName") String fileName, Model model){
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-        if(loggedInUser.isPresent()) {
-            try{
-                byte[] profilePicData = userService.downloadProfilePicFromFileSystem(loggedInUser.get(), fileName);
-                model.addAttribute("profilePicData", profilePicData);
-            } catch (IOException e) { // TODO personalise error messages depending on reason of failure
-                model.addAttribute("imageError", "File download failed");
-            }
-            return "redirect:profile/" + loggedInUser.get().getUid();
-        }
-        model.addAttribute("error", "Oops you're not allowed to that!");
-        return "forward:/error";
-    }
 }
