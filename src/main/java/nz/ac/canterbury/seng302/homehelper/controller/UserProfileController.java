@@ -83,6 +83,4 @@ public class UserProfileController {
         model.addAttribute("error", "Oops you're not allowed to that!");
         return "forward:/error";
     }
-
-
 }

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.FileUploadValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,12 +32,14 @@ public class EditProfileController {
     private final FileUploadService fileUploadService;
 
     private final UserService userService;
+    private final FileUploadValidation fileUploadValidation;
 
 
     @Autowired
-    public EditProfileController(UserService userService, FileUploadService fileUploadService) {
+    public EditProfileController(UserService userService, FileUploadService fileUploadService, FileUploadValidation fileUploadValidation) {
         this.userService = userService;
         this.fileUploadService = fileUploadService;
+        this.fileUploadValidation = fileUploadValidation;
     }
 
     /**
@@ -131,12 +134,16 @@ public class EditProfileController {
         logger.info("POST /upload");
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
+
         if(loggedInUser.isPresent()) {
             try{
+                fileUploadValidation.validateFile(file);
                 String filePath = fileUploadService.uploadFile(file);
                 userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
                 model.addAttribute("successMessage", "Successfully Uploaded Image!");
-            } catch (IOException e) {// TODO personalise error messages depending on reason of failure
+            } catch (IllegalArgumentException e) {
+                model.addAttribute("errorMessage", e.getMessage());
+            } catch (IOException e) {
                 model.addAttribute("errorMessage", "Image Upload Failed");
             }
             return "editProfile.html";
