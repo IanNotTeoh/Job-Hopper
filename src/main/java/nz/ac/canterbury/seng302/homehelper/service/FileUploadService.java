@@ -6,11 +6,12 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 
+/**
+ * Service class for business logic of uploading files
+ */
 @Service
 public class FileUploadService {
-
-    // Filepath for upload of profile pic storage on external directory
-    // default value from application.properties is /tmp/uploads
+    // Filepath for upload of profile pic storage on external directory default value /tmp/uploads
     @Value("${upload.path}")
     protected String uploadPath;
 
@@ -38,13 +39,10 @@ public class FileUploadService {
         if (!uploadDir.exists()) {
             uploadDir.mkdirs();
         }
-
         // Get filepath name, and save this to user entity
         String filePath = this.uploadPath + file.getOriginalFilename();
-
         //copy file to filesystem
         file.transferTo(new File(filePath));
-
         return filePath;
     }
 }
