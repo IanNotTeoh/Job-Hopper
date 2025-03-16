@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.utility.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -27,25 +28,43 @@ public class RenovationValidationTest {
     }
 
     @Test
-    void testValidStrings() {
-        // Should pass for [a-zA-Z0-9 .,'-]
-        assertTrue(renovationValidation.checkString("hello"));
-        assertTrue(renovationValidation.checkString("HELLO"));
-        assertTrue(renovationValidation.checkString("123"));
-        assertTrue(renovationValidation.checkString("commaTest,"));
-        assertTrue(renovationValidation.checkString("apostropheTest'"));
-        assertTrue(renovationValidation.checkString("dotTest."));
-        assertTrue(renovationValidation.checkString("hyphensTest-"));
-        assertTrue(renovationValidation.checkString("aZ 0 . , ' -"));
+    void testValidRenovationName() {
+        // Should pass for [\\p{L} .,'-]+
+        assertTrue(renovationValidation.validateRenovationName("hello"));
+        assertTrue(renovationValidation.validateRenovationName("HELLO"));
+        assertTrue(renovationValidation.validateRenovationName("commaTest,"));
+        assertTrue(renovationValidation.validateRenovationName("apostropheTest'"));
+        assertTrue(renovationValidation.validateRenovationName("dotTest."));
+        assertTrue(renovationValidation.validateRenovationName("hyphen-Test"));
+        assertTrue(renovationValidation.validateRenovationName("Name With Spaces"));
+        // Accented characters
+        assertTrue(renovationValidation.validateRenovationName("Café"));
+        assertTrue(renovationValidation.validateRenovationName("Māori"));
+        assertTrue(renovationValidation.validateRenovationName("São Paulo"));
+        assertTrue(renovationValidation.validateRenovationName("École"));
+        // Kanji characters
+        assertTrue(renovationValidation.validateRenovationName("東京"));
+        assertTrue(renovationValidation.validateRenovationName("漢字テスト"));
+        // Numbers are valid
+        assertTrue(renovationValidation.validateRenovationName("0123456789"));
+        // Mix of valid characters
+        assertTrue(renovationValidation.validateRenovationName("École Internationale, Tokyo123"));
+        assertTrue(renovationValidation.validateRenovationName("Ngāti Raukawa - Māori Heritage"));
     }
 
     @Test
-    void testInvalidStrings() {
-        assertFalse(renovationValidation.checkString(""));
-        assertFalse(renovationValidation.checkString("   "));
-        assertFalse(renovationValidation.checkString("Hello@World"));
-        assertFalse(renovationValidation.checkString("Test#String"));
-        assertFalse(renovationValidation.checkString("\nNewline"));
+    void testInvalidRenovationName() {
+        // Empty or whitespace-only
+        assertFalse(renovationValidation.validateRenovationName(""));
+        assertFalse(renovationValidation.validateRenovationName("   "));
+        // Special characters that are not allowed
+        assertFalse(renovationValidation.validateRenovationName("Hello@World"));
+        assertFalse(renovationValidation.validateRenovationName("Test#String"));
+        assertFalse(renovationValidation.validateRenovationName("Dollar$ign"));
+        assertFalse(renovationValidation.validateRenovationName("Percent%Value"));
+        assertFalse(renovationValidation.validateRenovationName("Ampersand&Test"));
+        assertFalse(renovationValidation.validateRenovationName("\nNewline"));
+        assertFalse(renovationValidation.validateRenovationName("Tab\tCharacter"));
     }
 
     @Test
@@ -78,5 +97,43 @@ public class RenovationValidationTest {
     void testCheckDescriptionInvalid() {
         String longDescription = "a".repeat(513);
         assertFalse(renovationValidation.checkDescriptionNotLong(longDescription));
+    }
+
+    @Test
+    public void testValidRoomNames() {
+        List<String> validRooms = Arrays.asList("Living Room", "Bedroom", "Office", "Salle à manger", "Espaço Zen", "Büro", "Kinderzimmer");
+        assertTrue(renovationValidation.validateRoomName(validRooms));
+    }
+
+    @Test
+    public void testKanjiRoomNames() {
+        List<String> kanjiRooms = Arrays.asList("寝室", "書斎", "台所");
+        assertTrue(renovationValidation.validateRoomName(kanjiRooms));
+    }
+
+    @Test
+    public void testEmptyRoomName() {
+        List<String> rooms = Arrays.asList("Living Room", null, " ");
+        assertFalse(renovationValidation.validateRoomName(rooms));
+    }
+
+    @Test
+    public void testInvalidCharacters() {
+        List<String> rooms = Arrays.asList("Room%", "B@throom", "Bedroom!");
+        assertFalse(renovationValidation.validateRoomName(rooms));
+    }
+
+    @Test
+    public void testNumbersInRoomName() {
+        List<String> rooms = Arrays.asList("0123456789", "Room 2");
+        assertTrue(renovationValidation.validateRoomName(rooms));
+    }
+
+    @Test
+    public void testEmptyList() {
+        // User can create renovation record without any rooms
+        List<String> rooms = Collections.emptyList();
+        assertTrue(renovationValidation.validateRoomName(rooms));
+        assertTrue(renovationValidation.validateRoomName(null));
     }
 }

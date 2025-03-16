@@ -15,14 +15,34 @@ public class RenovationValidation {
 
     /**
      * validates a given string for empty white space, and non--alphanumeric characters
-     * @param string the given string to run validation on
+     * @param renovationName the given string to run validation on
      * @return true if validation passes, else false
      */
-    public boolean checkString(String string){
+    public boolean validateRenovationName(String renovationName) {
         // Check for blanks
-        if (string.trim().isEmpty()) return false;
-        // Match valid characters
-        return string.matches("[a-zA-Z0-9 .,'-]+");  // Used Chat-gpt to help create regular expression
+        if (renovationName.trim().isEmpty()) return false;
+        return renovationName.matches("[\\p{L}0-9 .,'-]+");
+    }
+
+    /**
+     * Validates room names for empty white space and non-alphanumeric characters
+     * @param rooms list of room names to be validated
+     * @return true if validation passes, else false
+     */
+    public boolean validateRoomName(List<String> rooms) {
+        if (rooms == null) {  // User can create renovation record without any rooms
+            return true;
+        }
+        for (String room : rooms) {
+            // Check for blanks
+            if (room == null || room.trim().isEmpty()) {
+                return false;
+            }
+            if (!room.matches("[\\p{L}0-9 .,'-]+")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

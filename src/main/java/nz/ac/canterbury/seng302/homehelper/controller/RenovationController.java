@@ -92,7 +92,7 @@ public class RenovationController {
                                @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
         try {
-            validateRecord(name, description);
+            validateRecord(name, description, rooms);
             // Create and save new renovation record
             RenovationRecord renovationRecord = new RenovationRecord(name.trim(), description.trim(), userId);
             renovationRecord.setRoomsList(rooms);
@@ -126,7 +126,7 @@ public class RenovationController {
         RenovationRecord renovationRecord = recordOptional.get();
         try {
             if (!name.equals(renovationRecord.getName())) {
-                validateRecord(name, description);
+                validateRecord(name, description, null);
             }
             // Update renovation record details
             renovationRecord.setName(name.trim());
@@ -182,8 +182,8 @@ public class RenovationController {
      * @param name the renovation record name to validate
      * @param description the renovation description to validate
      */
-    private void validateRecord(String name, String description) {
-        if (!renovationValidation.checkString(name.trim())) {
+    private void validateRecord(String name, String description, List<String> rooms) {
+        if (!renovationValidation.validateRenovationName(name.trim())) {
             throw new IllegalArgumentException("Renovation record name must only include letters,\n" +
                     "numbers, spaces, dots, hyphens or apostrophes");
         }
@@ -192,6 +192,10 @@ public class RenovationController {
         }
         if (!renovationValidation.checkDescriptionNotLong(description.trim())) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
+        }
+        if (!renovationValidation.validateRoomName(rooms)) {
+            throw new IllegalArgumentException("Renovation record room names must only include letters,\n" +
+                    "numbers, spaces, dots, hyphens or apostrophes");
         }
     }
 

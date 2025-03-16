@@ -4,29 +4,7 @@ document.getElementById("add_room").addEventListener("click", function() {
     const roomName = roomInput.value.trim();
     const errorDiv = document.getElementById("roomNameError");
     errorDiv.textContent = "";
-
-    const regex = /^[a-zA-Z0-9 .,'-]+$/;
     const roomList = document.getElementById("roomList");
-    let name_list = document.querySelectorAll("#roomList li");
-
-    // Room Validation
-    function validateRoomName(roomName) {
-        try {
-            if (roomName === "" || !regex.test(roomName)) {
-                throw new Error("Room name must only include letters, numbers, spaces, dots, hyphens or apostrophes");
-            }
-
-            for (let element of name_list) {
-                if (element.firstChild.nodeValue.trim() === roomName) {
-                    throw new Error(`Room "${roomName}" already exists.`);
-                }
-            }
-
-        } catch (e){
-            errorDiv.textContent = e.message;
-            return;
-        }
-    }
 
     // Adds room to front end as well as a hidden field for backend to access
     function addRoom(roomName) {
@@ -48,14 +26,23 @@ document.getElementById("add_room").addEventListener("click", function() {
             li.remove();
             hiddenInput.remove();
         });
-
         li.appendChild(removeButton);
         roomList.appendChild(li);
         roomList.appendChild(hiddenInput);
         roomInput.value = "";
     }
-
-    validateRoomName(roomName);
     addRoom(roomName)
-
+    toggleAddButton();
 });
+
+// Disable "Add Room" button if the input is empty
+const addRoomButton = document.getElementById("add_room");
+const roomInput = document.getElementById("name_room");
+
+function toggleAddButton() {
+    addRoomButton.disabled = roomInput.value.trim() === "";
+}
+// Check input initially and on each keystroke
+roomInput.addEventListener("input", toggleAddButton);
+// Ensure it's properly set on page load
+toggleAddButton();
