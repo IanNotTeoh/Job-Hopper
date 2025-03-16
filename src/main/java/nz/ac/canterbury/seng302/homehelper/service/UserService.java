@@ -27,13 +27,11 @@ import java.util.regex.Pattern;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final FileUploadService fileUploadService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, FileUploadService fileUploadService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.fileUploadService = fileUploadService;
     }
 
 
@@ -177,12 +175,11 @@ public class UserService {
      * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
      * @param user to upload profile pic of
-     * @param file uploaded profile picture
+     * @param filePath string of where to upload image to
      * @return filepath of where pic was saved
      * @throws IOException if file upload fails
      */
-    public String uploadProfilePicToFileSystem(UserProfile user, MultipartFile file) throws IOException {
-        String filePath = fileUploadService.uploadFile(file);
+    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
         user.setProfilePicFilePath(filePath);
         userRepository.save(user);
         return null;
