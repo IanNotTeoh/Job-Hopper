@@ -31,13 +31,6 @@ public class SecurityConfiguration {
      * @return a new authentication manager instance
      * @throws Exception if the AuthenticationManager can not be built
      */
-// it is disposable for authenticating users, it injects and register the
-// CustomAuthenticationProvider  our custom logic fo r authenticating user
-// email and password. This function is used when Spring Security processes
-// login requests (POST /login), it is inside using the default authenticator
-// provider it users teh custom authenticator we made
-
-
     @Bean
     public AuthenticationManager authManager(HttpSecurity http , CustomAuthenticationProvider customAuthenticationProvider) throws Exception {
         //HttpSecurity http is to configure security settings in Spring

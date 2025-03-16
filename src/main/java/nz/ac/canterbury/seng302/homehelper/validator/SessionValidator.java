@@ -10,6 +10,11 @@ import org.springframework.stereotype.Service;
 import java.util.Objects;
 import java.util.Optional;
 
+
+/**
+ * The validator class responsible for checking if the user is logged in and
+ * has the right permissions
+ */
 @Service
 public class SessionValidator {
     private final UserService userService;
