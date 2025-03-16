@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,14 +24,16 @@ import java.util.Optional;
  */
 @Controller
 public class UserProfileController {
+    private final FileUploadService fileUploadService;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
 
 
     @Autowired
-    public UserProfileController(UserService userService) {
+    public UserProfileController(UserService userService, FileUploadService fileUploadService) {
         this.userService = userService;
+        this.fileUploadService = fileUploadService;
     }
 
     /**
@@ -87,6 +90,40 @@ public class UserProfileController {
         }
         model.addAttribute("error", "Oops you're not allowed to that!");
         return "forward:/error";
+    }
+
+    @PostMapping("/upload")
+    public String uploadProfilePicToFileSystem(@RequestParam("image") MultipartFile file, Model model) throws IOException {
+        logger.info("POST /filesystem");
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
+
+        try{
+            String filePath = fileUploadService.uploadFile(file);
+            userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
+        } catch (IOException e) { // TODO personalise error messages depending on reason of failure
+            model.addAttribute("error", "File upload failed");
+        }
+        return "redirect:profile/" + loggedInUser.get().getUid();
+    }
+
+    /**
+     * Handles downloading of the users profile pic for display
+     *
+     * @param fileName image user uploads for profile photo
+     */
+    @GetMapping("/fileSystem/{fileName}")
+    public String downloadProfilePicFromFileSystem(@PathVariable("fileName") String fileName, Model model) throws IOException {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
+
+        try{
+            byte[] profilePicData = userService.downloadProfilePicFromFileSystem(loggedInUser.get(), fileName);
+            model.addAttribute("profilePicData", profilePicData);
+        } catch (IOException e) { // TODO personalise error messages depending on reason of failure
+            model.addAttribute("imageError", "File download failed");
+        }
+        return "redirect:profile/" + loggedInUser.get().getUid();
     }
 
 }
