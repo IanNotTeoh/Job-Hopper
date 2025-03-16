@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.security;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,9 @@ public class CustomAuthenticationProviderTest {
     @MockBean
     private UserService userService;
 
+    @MockBean
+    private UserValidator userValidator;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -35,7 +39,7 @@ public class CustomAuthenticationProviderTest {
         String password = "password123";
         UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode(password));
         mockUser.grantAuthority("ROLE_USER");
-        Mockito.when(userService.isValidEmail(email)).thenReturn(true);
+        Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
 
         Authentication auth = authProvider.authenticate(
@@ -51,7 +55,7 @@ public class CustomAuthenticationProviderTest {
         String email = "invalid-email";
         String password = "password123";
 
-        Mockito.when(userService.isValidEmail(email)).thenReturn(false);
+        Mockito.when(userValidator.isValidEmail(email)).thenReturn(false);
 
         assertThrows(BadCredentialsException.class, () ->
                 authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))
@@ -63,7 +67,7 @@ public class CustomAuthenticationProviderTest {
         String email = "nonexistent@example.com";
         String password = "password123";
 
-        Mockito.when(userService.isValidEmail(email)).thenReturn(true);
+        Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.empty());
 
         assertThrows(BadCredentialsException.class, () ->
@@ -77,7 +81,7 @@ public class CustomAuthenticationProviderTest {
         String password = "wrongPassword";
         UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode("correctPassword"));
 
-        Mockito.when(userService.isValidEmail(email)).thenReturn(true);
+        Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
 
         assertThrows(BadCredentialsException.class, () ->
