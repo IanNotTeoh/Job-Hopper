@@ -92,19 +92,31 @@ public class UserProfileController {
         return "forward:/error";
     }
 
+    /**
+     * Handles upload of profile pic to file system
+     * Triggered when user uploads profile pic from user profile. Retrieves logged in user
+     * Then attempts to upload to file system via fileUploadService and save the filepath
+     * to the logged in user attribute profilePicPath
+     * @param file of image to be uploaded
+     * @param model representation of obj for display of err messages - pass attributes to view
+     * @return
+     */
     @PostMapping("/upload")
-    public String uploadProfilePicToFileSystem(@RequestParam("image") MultipartFile file, Model model) throws IOException {
+    public String uploadProfilePicToFileSystem(@RequestParam("image") MultipartFile file, Model model) {
         logger.info("POST /filesystem");
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-
-        try{
-            String filePath = fileUploadService.uploadFile(file);
-            userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
-        } catch (IOException e) { // TODO personalise error messages depending on reason of failure
-            model.addAttribute("error", "File upload failed");
+        if(loggedInUser.isPresent()) {
+            try{
+                String filePath = fileUploadService.uploadFile(file);
+                userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
+            } catch (IOException e) { // TODO personalise error messages depending on reason of failure
+                model.addAttribute("error", "File upload failed");
+            }
+            return "redirect:profile/" + loggedInUser.get().getUid();
         }
-        return "redirect:profile/" + loggedInUser.get().getUid();
+        model.addAttribute("error", "Oops you're not allowed to that!");
+        return "forward:/error";
     }
 
     /**
@@ -113,17 +125,19 @@ public class UserProfileController {
      * @param fileName image user uploads for profile photo
      */
     @GetMapping("/fileSystem/{fileName}")
-    public String downloadProfilePicFromFileSystem(@PathVariable("fileName") String fileName, Model model) throws IOException {
+    public String downloadProfilePicFromFileSystem(@PathVariable("fileName") String fileName, Model model){
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-
-        try{
-            byte[] profilePicData = userService.downloadProfilePicFromFileSystem(loggedInUser.get(), fileName);
-            model.addAttribute("profilePicData", profilePicData);
-        } catch (IOException e) { // TODO personalise error messages depending on reason of failure
-            model.addAttribute("imageError", "File download failed");
+        if(loggedInUser.isPresent()) {
+            try{
+                byte[] profilePicData = userService.downloadProfilePicFromFileSystem(loggedInUser.get(), fileName);
+                model.addAttribute("profilePicData", profilePicData);
+            } catch (IOException e) { // TODO personalise error messages depending on reason of failure
+                model.addAttribute("imageError", "File download failed");
+            }
+            return "redirect:profile/" + loggedInUser.get().getUid();
         }
-        return "redirect:profile/" + loggedInUser.get().getUid();
+        model.addAttribute("error", "Oops you're not allowed to that!");
+        return "forward:/error";
     }
-
 }
