@@ -17,8 +17,6 @@ public class FileUploadServiceTest {
 
     private FileUploadService fileUploadService;
 
-    @Value("${upload.path}")
-    private String uploadPath;
 
     @Mock
     private MockMultipartFile mockFile;
@@ -26,14 +24,11 @@ public class FileUploadServiceTest {
     void setUp() {
         this.mockFile= new MockMultipartFile(
                 "file", "testProfilePic.png", "image/png", "test content".getBytes());
-        this.uploadPath = "tmp/uploads/";
         fileUploadService = new FileUploadService();
-        fileUploadService.setUploadPath(uploadPath);
    }
 
     @Test
     void UploadFile_SuccessfulUpload() throws IOException {
-        Assertions.assertNotNull(uploadPath, "Upload path should be injected");
         String filepath = fileUploadService.uploadFile(mockFile);
 
         Assertions.assertTrue(filepath.contains("testProfilePic.png"));
@@ -42,24 +37,7 @@ public class FileUploadServiceTest {
     }
 
     @Test
-    void UploadFile_UploadPathNull_FailedUpload(){
-        fileUploadService.setUploadPath(null);
-        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () ->
-                fileUploadService.uploadFile(mockFile));
-        Assertions.assertTrue(exception.getMessage().contains("Upload path is empty"));
-    }
-
-    @Test
-    void UploadFile_UploadPathEmpty_FailedUpload(){
-        fileUploadService.setUploadPath("");
-        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () ->
-                fileUploadService.uploadFile(mockFile));
-        Assertions.assertTrue(exception.getMessage().contains("Upload path is empty"));
-    }
-
-    @Test
     void UploadFile_DirectoryNotExist_DirectoryCreated() throws IOException {
-        fileUploadService.setUploadPath("/tmp/nonExistentDirectory/");
         String filePath = fileUploadService.uploadFile(mockFile);
         File dir = new File(filePath);
         Assertions.assertTrue(dir.exists());

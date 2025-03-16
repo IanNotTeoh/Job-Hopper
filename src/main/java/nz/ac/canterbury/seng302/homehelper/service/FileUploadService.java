@@ -6,23 +6,14 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Objects;
 
 /**
  * Service class for business logic of uploading files
  */
 @Service
 public class FileUploadService {
-    // Filepath for upload of profile pic storage on external directory default value /tmp/uploads
-    @Value("${upload.path}")
-    protected String uploadPath;
 
-    /**
-     * Set the specific upload path to upload file to
-     * @param uploadPath directory for desired file upload
-     */
-    public void setUploadPath(String uploadPath) {
-        this.uploadPath = uploadPath;
-    }
     /**
      * Uploads files into external directory /tmp/uploads
      * Filepath is saved in local storage. If directory doesn't exist, its created
@@ -32,18 +23,22 @@ public class FileUploadService {
      * @throws IOException if file upload fails
      */
     public String uploadFile(MultipartFile file) throws IOException {
-        if(uploadPath == null || uploadPath.isEmpty()) {
-            throw new IllegalArgumentException("Upload path is empty");
-        }
+        String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
+
         // Check directory exists, otherwise make one
-        File uploadDir = new File(uploadPath);
+        File uploadDir = new File(currentDir,"/resources/static/images/");
         if (!uploadDir.exists()) {
             uploadDir.mkdirs();
         }
-        // Get filepath name, and save this to user entity
-        String filePath = this.uploadPath + file.getOriginalFilename();
-        //copy file to filesystem
-        file.transferTo(new File(filePath));
-        return filePath;
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isEmpty()) {
+            throw new IOException("Invalid file name");
+        }
+        File destinationFile = new File(uploadDir, originalFilename);
+
+        // Copy the file to the destination directory
+        file.transferTo(destinationFile);
+
+        return destinationFile.getAbsolutePath();
     }
 }
