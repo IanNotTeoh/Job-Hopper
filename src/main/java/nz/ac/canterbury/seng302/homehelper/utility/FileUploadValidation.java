@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.Arrays;
 /**
  * Validation class for upload of images
  */
+@Service
 public class FileUploadValidation {
 
     private final long MAX_FILE_BYTES= 10 * 1024 * 1024;
