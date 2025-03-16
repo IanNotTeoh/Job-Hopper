@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.utility.FileUploadValidation;
+import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,9 +12,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import static org.mockito.Mockito.when;
 
-@Import(FileUploadValidation.class)
-public class FileUploadValidationTest {
-    private FileUploadValidation fileUploadValidation;
+@Import(FileUploadValidator.class)
+public class FileUploadValidatorTest {
+    private FileUploadValidator fileUploadValidation;
 
     @Mock
     private MockMultipartFile mockFile;
@@ -22,7 +22,7 @@ public class FileUploadValidationTest {
     public void setUp() {
         this.mockFile= new MockMultipartFile(
                 "file", "testProfilePic.png", "image/png", "test content".getBytes());
-        fileUploadValidation = new FileUploadValidation();
+        fileUploadValidation = new FileUploadValidator();
     }
 
     @Test
@@ -32,7 +32,7 @@ public class FileUploadValidationTest {
         Exception exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
             fileUploadValidation.validateFile(mockFile);
         });
-        Assertions.assertEquals("File is empty<br>Image must be of type png, jpg or svg", exception.getMessage());
+        Assertions.assertEquals("Error: File is empty<br>Image must be of type png, jpg or svg", exception.getMessage());
     }
 
     @Test
@@ -42,7 +42,7 @@ public class FileUploadValidationTest {
         Exception exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
             fileUploadValidation.validateFile(mockFile);
         });
-        Assertions.assertEquals("Image must be of type png, jpg or svg",exception.getMessage());
+        Assertions.assertEquals("Error: Image must be of type png, jpg or svg",exception.getMessage());
     }
 
     @Test

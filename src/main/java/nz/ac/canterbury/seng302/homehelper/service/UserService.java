@@ -46,4 +46,19 @@ public class UserService {
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         return userRepository.save(user);
     }
+
+    /**
+     * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
+     * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
+     *
+     * @param user to upload profile pic of
+     * @param filePath string of where to upload image to
+     * @return filepath of where pic was saved
+     * @throws IOException if file upload fails
+     */
+    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
+        user.setProfilePicFilePath(filePath);
+        userRepository.save(user);
+        return null;
+    }
 }

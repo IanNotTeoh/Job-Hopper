@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.utility.FileUploadValidation;
+import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,10 +11,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 
@@ -32,11 +30,11 @@ public class EditProfileController {
     private final FileUploadService fileUploadService;
 
     private final UserService userService;
-    private final FileUploadValidation fileUploadValidation;
+    private final FileUploadValidator fileUploadValidation;
 
 
     @Autowired
-    public EditProfileController(UserService userService, FileUploadService fileUploadService, FileUploadValidation fileUploadValidation) {
+    public EditProfileController(UserService userService, FileUploadService fileUploadService, FileUploadValidator fileUploadValidation) {
         this.userService = userService;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
@@ -121,6 +119,19 @@ public class EditProfileController {
     }
 
     /**
+     * Handles MaxUploadSizeExceededException as specified in application.properties
+     * Catches exception before image is dealt with at all
+     * @param exception for when upload file too large
+     * @param model represents view for  error messages
+     * @return string for url redirection
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public String handleMaxSizeException(MaxUploadSizeExceededException exception, Model model) {
+        model.addAttribute("fileErrorMessage", "Error: Image must be less than 10MB");
+        return "editProfile.html";
+    }
+
+    /**
      * Handles upload of profile pic to file system
      * Triggered when user uploads profile pic from user profile. Retrieves logged in user
      * Then attempts to upload to file system via fileUploadService and save the filepath
@@ -137,14 +148,15 @@ public class EditProfileController {
 
         if(loggedInUser.isPresent()) {
             try{
+                logger.info(String.valueOf(file.getSize()));
                 fileUploadValidation.validateFile(file);
                 String filePath = fileUploadService.uploadFile(file);
                 userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
                 model.addAttribute("successMessage", "Successfully Uploaded Image!");
             } catch (IllegalArgumentException e) {
-                model.addAttribute("errorMessage", e.getMessage());
+                model.addAttribute("fileErrorMessage", e.getMessage());
             } catch (IOException e) {
-                model.addAttribute("errorMessage", "Image Upload Failed");
+                model.addAttribute("fileErrorMessage", "Image Upload Failed");
             }
             return "editProfile.html";
         }
