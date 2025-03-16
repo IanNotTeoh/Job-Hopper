@@ -144,26 +144,4 @@ public class EditProfileController {
         model.addAttribute("error", "Oops you're not allowed to that!");
         return "forward:/error";
     }
-
-    /**
-     * Handles downloading of the users profile pic for display
-     *
-     * @param fileName image user uploads for profile photo
-     */
-    @GetMapping("/fileSystem/{fileName}")
-    public String downloadProfilePicFromFileSystem(@PathVariable("fileName") String fileName, Model model){
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-        if(loggedInUser.isPresent()) {
-            try{
-                byte[] profilePicData = userService.downloadProfilePicFromFileSystem(loggedInUser.get(), fileName);
-                model.addAttribute("profilePicData", profilePicData);
-            } catch (IOException e) { // TODO personalise error messages depending on reason of failure
-                model.addAttribute("imageError", "File download failed");
-            }
-            return "redirect:profile/" + loggedInUser.get().getUid();
-        }
-        model.addAttribute("error", "Oops you're not allowed to that!");
-        return "forward:/error";
-    }
 }

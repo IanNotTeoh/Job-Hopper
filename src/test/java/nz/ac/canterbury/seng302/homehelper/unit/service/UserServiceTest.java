@@ -165,11 +165,9 @@ public class UserServiceTest {
         UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
         PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
-
         Assertions.assertDoesNotThrow(() ->
                 userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
-
         Mockito.verify(userRepositorySpy, never()).findAll();
     }
 
@@ -191,9 +189,6 @@ public class UserServiceTest {
         Assertions.assertDoesNotThrow(() ->
                 userService.addUser(new UserProfile(firstName,lastName,email,password), password)
         );
-
         Mockito.verify(userRepositorySpy, never()).findAll();
     }
-
-
 }
