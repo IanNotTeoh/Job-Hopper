@@ -13,7 +13,7 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-sm container-fluid">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
-        <form th:action="@{editProfile}" method="post"> <!-- TODO: Change register to a new edit action -->
+        <form th:action="@{editProfile}" method="post">
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName"
@@ -47,7 +47,7 @@
 
             <div class="text-center m-6 register-buttons">
                 <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Submit</button>
-                <a th:href="@{/redirectToUserProfile}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
+                <a th:href="@{/profile/{id}/editProfile}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
             </div>
         </form>
     </div>

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,9 +24,12 @@ public class UserProfileController {
 
     private final UserService userService;
 
+    private final SessionValidator sessionValidator;
+
     @Autowired
-    public UserProfileController(UserService userService) {
+    public UserProfileController(UserService userService, SessionValidator sessionValidator) {
         this.userService = userService;
+        this.sessionValidator = sessionValidator;
     }
 
     /**
@@ -66,9 +70,7 @@ public class UserProfileController {
      */
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model) {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-        if (loggedInUser.isPresent() && Objects.equals(userId, loggedInUser.get().getUid())) {
+        if (sessionValidator.isUserLoggedIn(userId)) {
             Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();

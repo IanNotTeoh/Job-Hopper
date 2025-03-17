@@ -5,10 +5,14 @@ import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.h2.engine.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -18,7 +22,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 
 
 import java.util.ArrayList;
@@ -34,15 +37,20 @@ import java.util.Optional;
 public class EditProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
+
     private final UserService userService;
-    private final UserRepository userRepository;
+
+    private final SessionValidator sessionValidator;
+
     private final UserValidator userValidator;
 
+    private final AuthenticationManager authenticationManager;
     @Autowired
-    public EditProfileController(UserService userService, UserRepository userRepository, UserValidator userValidator) {
+    public EditProfileController(UserService userService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager) {
         this.userService = userService;
-        this.userRepository = userRepository;
+        this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
+        this.authenticationManager = authenticationManager;
     }
 
     /**
@@ -68,7 +76,6 @@ public class EditProfileController {
         if (userEmail.equals("anonymousUser")) {
             return "redirect:/login";
         }
-
         Long id = userService.getUserByEmail(userEmail).get().getUid();
         Optional<UserProfile> user = userService.getUserById(id);
 
@@ -113,9 +120,7 @@ public class EditProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            model.addAttribute("firstName", user.getFirstName());
-            model.addAttribute("lastName", user.getLastName());
-            model.addAttribute("email", user.getEmail());
+            populateFields(model,user.getFirstName(),user.getLastName(),user.getEmail());
             return "editProfile.html";
         }
 
@@ -123,16 +128,15 @@ public class EditProfileController {
         return "forward:/error";
     }
 
-
     /**
-     * Makes changes in the profile fields update the {@link UserRepository}.
+     * Makes changes in the profile fields update the user repo.
      * Ensures that the requested user ID matches the currently logged-in user
      * as tracked by {@link SecurityContextHolder}.
      * <br><br>
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
      * On success, the model is populated with the user's first name, last name,
-     * and email. Any altered values are updated in the {@link UserRepository}.
+     * and email. Any altered values are updated in the user repo.
      *
      * @param firstName first name of user
      * @param lastName last name of user
@@ -142,37 +146,65 @@ public class EditProfileController {
      * @return "userProfile.html" if successful; otherwise, forwards to "/error".
      */
     @PostMapping("/profile/{id}/editProfile")
-    public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
+    public String submitForm(@PathVariable("id") Long userId,
+                             @RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
                              @RequestParam(name="errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /editProfile");
         try {
-
-            // validation checks
+            if (!this.sessionValidator.isUserLoggedIn(userId)) {
+                model.addAttribute("error", "Oops you're not allowed to that!");
+                return "forward:/error";
+            }
             List<String> errors = new ArrayList<>();
+            this.userValidator.validateEmail(email, errors);
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            // database query to update data
-            userService.updateUserFirstName(firstName, lastName, email);
-
-            HttpSession session = request.getSession();
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    SecurityContextHolder.getContext());
-
+            this.userService.updateUserById(firstName, lastName, email, userId);
+            //update the authentication key for the security context holder in case email changes
+            updateHttpSecurityContext(email, request);
             return "redirect:/redirectToUserProfile";
-
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("firstName", firstName.trim());
-            model.addAttribute("lastName", lastName.trim());
-            model.addAttribute("email", email.trim());
+            populateFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "editProfile.html";
         }
     }
+
+    /**
+     * Updates the security context holder to hold the new user's email
+     * @param email the newly updated user email
+     * @param request the current {@link HttpServletRequest}
+     */
+    private void updateHttpSecurityContext(String email, HttpServletRequest request) {
+        Optional<UserProfile> user = this.userService.getUserByEmail(email);
+        if (user.isPresent()) {
+            Authentication key = new UsernamePasswordAuthenticationToken(email, null, user.get().getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(key);
+
+            HttpSession session = request.getSession();
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    SecurityContextHolder.getContext());
+        }
+    }
+
+    /**
+     * Sets the firstName, lastName, email fields of the model
+     * @param model the model to set the fields to
+     * @param firstName first name of user
+     * @param lastName last name of user
+     * @param email email of user
+     */
+    private static void populateFields(Model model, String firstName, String lastName, String email) {
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+        model.addAttribute("email", email);
+    }
+
 }
