@@ -44,22 +44,23 @@ public class RegisterController {
 
     /**
      * Gets the user registration page
-     * @param displayFirstName previous first name entered into form to be displayed
-     * @param displayLastName previous last name entered into form to be displayed
-     * @param displayEmail previous email entered into form to be displayed
-     * @param displayPassword previous password entered into form to be displayed
+     *
+     * @param displayFirstName  previous first name entered into form to be displayed
+     * @param displayLastName   previous last name entered into form to be displayed
+     * @param displayEmail      previous email entered into form to be displayed
+     * @param displayPassword   previous password entered into form to be displayed
      * @param displayRePassword previous password entered into form to be displayed
-     * @param errorMessage A error messages containing all the different error causes seperated with a breakline
-     * @param model representation of registration fields to be used in thymeleaf
+     * @param errorMessage      A error messages containing all the different error causes seperated with a breakline
+     * @param model             representation of registration fields to be used in thymeleaf
      * @return thymeleaf register page
      */
     @GetMapping("/register")
-    public String getRegister(@RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
-                              @RequestParam(name="displayLastName", required = false, defaultValue = "") String displayLastName,
-                              @RequestParam(name="displayEmail", required = false, defaultValue = "") String displayEmail,
-                              @RequestParam(name="displayPassword", required = false, defaultValue = "") String displayPassword,
-                              @RequestParam(name="displayRePassword", required = false, defaultValue = "") String displayRePassword,
-                              @RequestParam(name="errorMessage", required = false) String errorMessage,
+    public String getRegister(@RequestParam(name = "displayFirstName", required = false, defaultValue = "") String displayFirstName,
+                              @RequestParam(name = "displayLastName", required = false, defaultValue = "") String displayLastName,
+                              @RequestParam(name = "displayEmail", required = false, defaultValue = "") String displayEmail,
+                              @RequestParam(name = "displayPassword", required = false, defaultValue = "") String displayPassword,
+                              @RequestParam(name = "displayRePassword", required = false, defaultValue = "") String displayRePassword,
+                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                               Model model) {
         logger.info("GET /register");
         model.addAttribute("displayFirstName", displayFirstName.trim());
@@ -73,22 +74,24 @@ public class RegisterController {
 
     /**
      * Posts a form with user registration information
-     * @param firstName first name of user
-     * @param lastName last name of user
-     * @param email email of user
-     * @param password users password
-     * @param rePassword password user re-entered
+     *
+     * @param firstName    first name of user
+     * @param lastName     last name of user
+     * @param email        email of user
+     * @param password     users password
+     * @param rePassword   password user re-entered
      * @param errorMessage any relevant error messages
-     * @param model representation of relevant registration values set to parameters
-     * @return thymeleaf register page
+     * @param model        representation of relevant registration values set to parameters
+     * @return The Thymeleaf registration page if there are validation errors;
+     * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
     @PostMapping("/register")
-    public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
-                             @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
-                             @RequestParam(name="email", required = false) String email,
-                             @RequestParam(name="password", required = false) String password,
-                             @RequestParam(name="rePassword", required = false) String rePassword,
-                             @RequestParam(name="errorMessage", required = false) String errorMessage,
+    public String submitForm(@RequestParam(name = "firstName", required = false) String firstName,
+                             @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
+                             @RequestParam(name = "email", required = false) String email,
+                             @RequestParam(name = "password", required = false) String password,
+                             @RequestParam(name = "rePassword", required = false) String rePassword,
+                             @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
@@ -112,7 +115,7 @@ public class RegisterController {
             // puts the current security context (which has the logged-in user’s details) into the session.
             // store it under this exact key, if not the next request will act
             // like the user is not logged in.
-            return "redirect:/redirectToUserProfile";
+            return "redirect:/signupCode";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
