@@ -28,7 +28,6 @@ public class NewRenovationRecordController {
     private final UserService userService;
     private final SessionValidator sessionValidator;
 
-
     @Autowired
     public NewRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator) {
         this.renovationService = renovationService;
@@ -39,8 +38,8 @@ public class NewRenovationRecordController {
 
     /**
      * When user wants to create a new-record
-     * If user signed in, method loads the new record page
-     * If not signed in, method redirects to home page
+     * If user signed in, method loads the form page
+     * If not signed in, method redirects to login page
      *
      * @return Either redirect to home, or return new record page
      */
@@ -61,7 +60,6 @@ public class NewRenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        //model.addAttribute("renovationRecords", renovationService.getRenovationRecords(null));
         return "redirect:new/" + id;
     }
 

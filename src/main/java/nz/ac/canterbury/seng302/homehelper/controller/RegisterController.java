@@ -28,8 +28,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
-
-
     private final UserService userService;
     private final UserValidator userValidator;
     private final AuthenticationManager authenticationManager;
@@ -42,6 +40,10 @@ public class RegisterController {
         createTestUser(userService);
     }
 
+    /**
+     * Method registers a new user, for testing purposes
+     * @param userService used to save the new user to repository
+     */
     private static void createTestUser(UserService userService) {
         UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
         newUser.grantAuthority("ROLE_USER");
