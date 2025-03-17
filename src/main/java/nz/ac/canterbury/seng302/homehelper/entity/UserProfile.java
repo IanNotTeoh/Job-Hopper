@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
@@ -38,26 +39,33 @@ public class UserProfile {
     @Column(nullable = false)
     private String password;
 
-    @Column
+    @Column()
     private LocalDate createdTimestamp;
 
-    @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
-    /** Constructor required by JPA for entity instantiation**/
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<RenovationRecord> renovationRecords;
+
+    /**
+     * Constructor required by JPA for entity instantiation
+     **/
     protected UserProfile() {
         //JPA empty constructor
     }
 
     /**
      * Creates a user object
-     * @param firstName the string user first name
-     * @param lastName the string user last name
-     * @param email the string user email
+     *
+     * @param firstName  the string user first name
+     * @param lastName   the string user last name
+     * @param email      the string user email
      * @param profilePic the string file name of the profile picture
-     * @param password the hashed password of the user
+     * @param password   the hashed password of the user
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
         this.firstName = firstName;
@@ -65,13 +73,16 @@ public class UserProfile {
         this.email = email;
         this.profilePic = profilePic;
         this.password = password;
+        this.renovationRecords = new ArrayList<>();
     }
+
     /**
      * Creates a user object without a profile picture
+     *
      * @param firstName the string user first name
-     * @param lastName the string user last name
-     * @param email the string user email
-     * @param password the hashed password of the user
+     * @param lastName  the string user last name
+     * @param email     the string user email
+     * @param password  the hashed password of the user
      */
     public UserProfile(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
@@ -80,10 +91,12 @@ public class UserProfile {
         this.password = password;
         this.profilePic = "default.png";
     }
+
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
      * If the list is null, it initializes a new list before adding the authority.
-     *  @param authority the authority to be granted to the user, represented as a String.
+     *
+     * @param authority the authority to be granted to the user, represented as a String.
      */
 
     public void grantAuthority(String authority) {
@@ -91,10 +104,12 @@ public class UserProfile {
             userRoles = new ArrayList<>();
         userRoles.add(new Authority(authority));
     }
+
     /**
      * Retrieves a list of granted authorities for the user.
      * Converts user roles into Spring Security's "GrantedAuthority"
      * format.
+     *
      * @return the users authorities as a list of GrantedAuthority
      * which Spring Security can understand.
      */
@@ -105,6 +120,13 @@ public class UserProfile {
         return authorities;
     }
 
+    public void addRenovationRecord(RenovationRecord record) {
+        this.renovationRecords.add(record);
+    }
+
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
 
     public String getFirstName() {
         return firstName;
@@ -122,8 +144,10 @@ public class UserProfile {
         return profilePic;
     }
 
-    public String getPassword() { return password; }
-    
+    public String getPassword() {
+        return password;
+    }
+
     public Long getUid() {
         return uid;
     }
@@ -135,8 +159,10 @@ public class UserProfile {
     public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
+
     /**
      * Sets the user's password.
+     *
      * @param hashedPassword the hashed password to be stored.
      */
     public void setPassword(String hashedPassword) {

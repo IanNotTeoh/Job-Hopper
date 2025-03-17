@@ -31,7 +31,6 @@ public class RegisterController {
 
 
     private final UserService userService;
-
     private final UserValidator userValidator;
     private final AuthenticationManager authenticationManager;
 
@@ -40,6 +39,13 @@ public class RegisterController {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.userValidator = userValidator;
+        createTestUser(userService);
+    }
+
+    private static void createTestUser(UserService userService) {
+        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
+        newUser.grantAuthority("ROLE_USER");
+        userService.addUser(newUser);
     }
 
     /**

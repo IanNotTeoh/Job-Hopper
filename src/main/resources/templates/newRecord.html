@@ -1,26 +1,25 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-  <title>Home Helper</title>
-  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-  <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
-  <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
-  <script>
-    function descriptionCount()
-    {
-      console.log('e');
-      const counter = document.getElementById("counter");
-      const desc = document.getElementById("description");
-        const charNum = desc.value.length.toString();
-        counter.innerHTML = (charNum) + "/512";
-    }
-  </script>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>Home Helper</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
+    <script>
+        function descriptionCount() {
+            console.log('e');
+            const counter = document.getElementById("counter");
+            const desc = document.getElementById("description");
+            const charNum = desc.value.length.toString();
+            counter.innerHTML = (charNum) + "/512";
+        }
+    </script>
 </head>
 <body>
 <h4 class="card-title mb-4">Create a new Record:</h4>
 <div class="mb-4">
-  <label>Logged in: User <span th:text="${userId}"></span></label>
+    <label>Logged in: User <span th:text="${userId}"></span></label>
 </div>
 <!-- Dropdown button for navigating and creating renovation records.
    This will need to be altered later, first to be expandable with a dynamic number of records, and then again
@@ -28,62 +27,68 @@
    For now, the same code can be found in the mainWindow page.
    -->
 <div class="dropdown">
-  <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-    My Renovations
-  </button>
-  <div class="dropdown-menu" aria-labelledby="renoListDropdown">
-    <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
-    <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
+    <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown" data-bs-toggle="dropdown"
+            aria-haspopup="true" aria-expanded="false">
+        My Renovations
+    </button>
+    <div class="dropdown-menu" aria-labelledby="renoListDropdown">
+        <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
+        <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
 
-    <div th:each="renovation : ${renovationRecords}">
-      <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}" th:text="${renovation.name}"></a>
+        <div th:each="renovation : ${renovationRecords}">
+            <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}"
+               th:text="${renovation.name}"></a>
+        </div>
     </div>
-  </div>
 </div>
 
 <!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
      to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
    -->
 <div class="card p-4 shadow-sm">
-  <h4 class="card-title mb-4">Create a new renovation record:</h4>
-  <form th:action="@{/renovation/submit(userId=${userId})}" method="post">
-    <div class="mb-3">
-      <label for="name" class="form-label">Name:</label>
-      <input type="text" class="form-control" id="name" name="name" placeholder="Name" required th:value="${name}">
-    </div>
-      <div class="mb-3">
-          <label for="description" class="form-label">Description:</label>
-          <input type="text" class="form-control" id="description" oninput="descriptionCount()" name="description" placeholder="Description" required th:value="${description}">
-          <span id="counter"></span>
-      </div>
-      <div>
-          <div id="addRoomForm">
-              <h2>Add Room</h2>
-              <label for="name" class="form-label">Room Name:</label>
-              <label for="name_room"></label><input type="text" class="form-control" id="name_room" name = "name_room" placeholder="Name">
-              <button id="add_room" type="button" class="btn btn-primary">Add Room</button>
-          </div>
-          <div id="roomNameError" style="color: red; margin-bottom: 10px;"></div>
-      </div>
-      <div>
-          <h2>Room List</h2>
-          <ul id="roomList">
-              <li th:each="room : ${rooms}">
-                  <span th:text="${room}"></span>
-                  <div>
-                      <input type="hidden" name="name_room" th:value="${room}" />
-                      <button type="submit" class="btn btn-primary">x</button>
-                  </div>
-              </li>
-          </ul>
-      </div>
-      <!-- Error Messages -->
-      <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
-          <span th:text="${errorMessage}"></span>
-      </div>
-      <button type="submit" class="btn btn-primary"> Create</button>
-      <a class="btn btn-secondary" href="javascript:history.back()">Cancel</a>
-  </form>
+    <h4 class="card-title mb-4">Create a new renovation record:</h4>
+    <form th:action="@{/renovation/submit(userId=${userId})}" method="post">
+        <div class="mb-3">
+            <label for="name" class="form-label">Name:</label>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Name" required
+                   th:value="${name}">
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description:</label>
+            <input type="text" class="form-control" id="description" oninput="descriptionCount()" name="description"
+                   placeholder="Description" th:value="${description}">
+            <span id="counter"></span>
+        </div>
+        <div>
+            <div id="addRoomForm">
+                <h2>Add Room</h2>
+                <label for="name" class="form-label">Room Name:</label>
+                <label for="name_room"></label><input type="text" class="form-control" id="name_room" name="name_room"
+                                                      placeholder="Name">
+                <button id="add_room" type="button" class="btn btn-primary">Add Room</button>
+            </div>
+            <div id="roomNameError" style="color: red; margin-bottom: 10px;"></div>
+        </div>
+        <div>
+            <h2>Room List</h2>
+            <ul id="roomList">
+                <li th:each="room : ${rooms}">
+                    <span th:text="${room}"></span>
+                    <div>
+                        <input type="hidden" name="name_room" th:value="${room}"/>
+                        <button type="submit" class="btn btn-primary">x</button>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <!-- Error Messages -->
+        <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3"
+             role="alert">
+            <span th:text="${errorMessage}"></span>
+        </div>
+        <button type="submit" class="btn btn-primary"> Create</button>
+        <a class="btn btn-secondary" href="javascript:history.back()">Cancel</a>
+    </form>
 </div>
 
 <script th:src="@{/roomList.js}"></script>

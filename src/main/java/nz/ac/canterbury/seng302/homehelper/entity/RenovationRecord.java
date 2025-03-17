@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.h2.engine.User;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,40 +15,80 @@ public class RenovationRecord {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;  // Used to uniquely identify a renovation record
+    @Column(name = "renovation_id", nullable = false)
+    private Long renovationId;  // Used to uniquely identify a renovation record\
+
+    @Column(nullable = false)
     private String name;
+
     private String description;
+
     @ElementCollection
     private List<String> rooms;
+
     private LocalDateTime createdTimestamp;
-    private int userId;  // To control which records belong to a user, this is optional on record creation
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private UserProfile userProfile;
 
     /**
      * Creates a new RenovationRecord with specified detail
-     * @param name the name of the renovation project
+     *
+     * @param name        the name of the renovation project
      * @param description a details of the renovation project
-     * @param userId unique identifier to keep RenovationRecord under a certain user
+     * @param userProfile unique user to keep RenovationRecord belonging to it
      */
-    public RenovationRecord(String name, String description, int userId) {
+    public RenovationRecord(String name, String description, UserProfile userProfile) {
         this.name = name;
         this.description = description;
-        this.userId = userId;
+        this.userProfile = userProfile;
         this.rooms = new ArrayList<>();
     }
 
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {}
+    public RenovationRecord() {
+    }
 
-    public Long getId() {return id;}
-    public String getName() {return name;}
-    public String getDescription() {return description;}
-    public List<String> getRooms() {return rooms;}
-    public int getNumOfRooms() {return rooms.size();}
-    public int getUserId() {return userId;}
-    public void setName(String name) {this.name = name;}
-    public void setDescription(String description) {this.description = description;}
-    public void setRoomsList(List<String> rooms) {this.rooms = rooms;}
-    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {this.createdTimestamp = createdTimestamp;}
+    public Long getRenovationId() {
+        return renovationId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public List<String> getRooms() {
+        return rooms;
+    }
+
+    public int getNumOfRooms() {
+        return rooms.size();
+    }
+
+    public UserProfile getUserProfile() {
+        return userProfile;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setRoomsList(List<String> rooms) {
+        this.rooms = rooms;
+    }
+
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
+    }
 }
