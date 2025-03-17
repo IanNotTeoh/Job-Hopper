@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -116,9 +118,7 @@ public class EditProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            model.addAttribute("firstName", user.getFirstName());
-            model.addAttribute("lastName", user.getLastName());
-            model.addAttribute("email", user.getEmail());
+            populateFields(model,user.getFirstName(),user.getLastName(),user.getEmail());
             return "editProfile.html";
         }
 
@@ -156,8 +156,12 @@ public class EditProfileController {
                 model.addAttribute("error", "Oops you're not allowed to that!");
                 return "forward:/error";
             }
-            this.userValidator.isValidEmail(email);
-            // TODO: sammy add name validations here in U4T3
+            List<String> errors = new ArrayList<>();
+            this.userValidator.validateEmail(email, errors);
+            if (!errors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("<br>", errors));
+            }
+
             this.userService.updateUserById(firstName, lastName, email, userId);
 
             //update the authentication key for the security context holder in case email changes
@@ -167,9 +171,7 @@ public class EditProfileController {
 
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("firstName", firstName.trim());
-            model.addAttribute("lastName", lastName.trim());
-            model.addAttribute("email", email.trim());
+            populateFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "editProfile.html";
         }
@@ -183,16 +185,26 @@ public class EditProfileController {
     private void updateHttpSecurityContext(String email, HttpServletRequest request) {
         Optional<UserProfile> user = this.userService.getUserByEmail(email);
         if (user.isPresent()) {
-            Authentication key = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(email,
-                            user.get().getPassword()));
-
+            Authentication key = new UsernamePasswordAuthenticationToken(email, null, user.get().getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(key);
 
             HttpSession session = request.getSession();
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                     SecurityContextHolder.getContext());
         }
-
     }
+
+    /**
+     * Sets the firstName, lastName, email fields of the model
+     * @param model the model to set the fields to
+     * @param firstName first name of user
+     * @param lastName last name of user
+     * @param email email of user
+     */
+    private static void populateFields(Model model, String firstName, String lastName, String email) {
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+        model.addAttribute("email", email);
+    }
+
 }

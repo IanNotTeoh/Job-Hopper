@@ -74,7 +74,6 @@ public class UserProfileIntegrationTest {
 
     @Test
     public void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
-        System.out.println("1");
         saveUser1();
 
         mockMvc.perform(get("/redirectToUserProfile"))
@@ -84,7 +83,6 @@ public class UserProfileIntegrationTest {
 
     @Test
     public void TryToViewUserProfile2_UserLoggedInIsNotUser2_RedirectedToErrorPage() throws Exception {
-        System.out.println("2");
         saveUser1();
 
         String errorMessage = "Oops you're not allowed to that!";
@@ -97,7 +95,6 @@ public class UserProfileIntegrationTest {
 
     @Test
     public void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
-        System.out.println("3");
         saveUser1();
         System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
         mockMvc.perform(get("/profile/1"))
