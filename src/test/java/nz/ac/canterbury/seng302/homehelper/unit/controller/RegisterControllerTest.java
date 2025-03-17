@@ -18,11 +18,10 @@ public class RegisterControllerTest {
 
     private RegisterController registerController;
     private UserService userServiceSpy;
-
     private UserValidator userValidatorSpy;
     private AuthenticationManager authenticationManagerMock;
     private Model model;
-    private HttpServletRequest request ;
+    private HttpServletRequest request;
     private HttpSession session;
 
     @BeforeEach
@@ -72,9 +71,8 @@ public class RegisterControllerTest {
                 firstName, lastName, email, password, rePassword, null, model, request
         );
 
-        Assertions.assertEquals("redirect:/redirectToUserProfile", view);
+        Assertions.assertEquals("redirect:/signupCode", view);
     }
-
 
     // test mis matching passwords
     @Test
@@ -87,7 +85,7 @@ public class RegisterControllerTest {
         Mockito.when(userValidatorSpy.validateUser(Mockito.any(UserProfile.class), Mockito.any(String.class)))
                 .thenThrow(new IllegalArgumentException("Passwords do not match"));
 
-        String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model,request);
+        String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model, request);
         Assertions.assertEquals("register.html", view);
 
         Mockito.verify(model).addAttribute("firstName", firstName);

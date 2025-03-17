@@ -69,7 +69,7 @@ public class RegisterControllerIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().is(302))
-                .andExpect(view().name("redirect:/redirectToUserProfile"));
+                .andExpect(view().name("redirect:/signupCode"));
 
         Optional<UserProfile> userProfileCaptor = userRepository.findByEmail("janedoe@gmail.com");
         Assertions.assertNotNull(userProfileCaptor);
