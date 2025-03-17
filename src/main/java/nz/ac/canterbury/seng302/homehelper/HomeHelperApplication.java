@@ -17,5 +17,4 @@ public class HomeHelperApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(HomeHelperApplication.class, args);
 	}
-
 }
