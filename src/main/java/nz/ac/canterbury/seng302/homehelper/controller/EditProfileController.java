@@ -161,14 +161,10 @@ public class EditProfileController {
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-
             this.userService.updateUserById(firstName, lastName, email, userId);
-
             //update the authentication key for the security context holder in case email changes
             updateHttpSecurityContext(email, request);
-
             return "redirect:/redirectToUserProfile";
-
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             populateFields(model, firstName, lastName, email);
