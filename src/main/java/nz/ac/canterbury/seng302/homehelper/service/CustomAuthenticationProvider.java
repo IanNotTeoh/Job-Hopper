@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -19,10 +20,15 @@ import java.util.Optional;
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
     /**
-     * Autowired UserService for fetching user details and handling authentication logic.
+     * Autowired UserService for fetching user details.
      */
     @Autowired
     private UserService userService;
+    /**
+     * Autowired UserValidator for handling user field validation checks
+     */
+    @Autowired
+    private UserValidator userValidator;
     /**
      * Autowired PasswordEncoder to verify hashed password during verification .
      */
@@ -48,7 +54,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String email= String.valueOf(authentication.getName());
         String password= String.valueOf(authentication.getCredentials());
         // Validates email
-        if (email == null ||email.isEmpty() || !this.userService.isValidEmail(email)) {
+        if (email == null ||email.isEmpty() || !this.userValidator.isValidEmail(email)) {
             throw new BadCredentialsException("Email address must be in the " +
                     "form ‘jane@doe.nz'");
         }
