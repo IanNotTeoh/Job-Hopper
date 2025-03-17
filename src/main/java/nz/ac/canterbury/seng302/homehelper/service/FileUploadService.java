@@ -36,9 +36,21 @@ public class FileUploadService {
         }
         File destinationFile = new File(uploadDir, originalFilename);
 
+
         // Copy the file to the destination directory
         file.transferTo(destinationFile);
 
         return destinationFile.getAbsolutePath();
+    }
+
+    /**
+     * Delete existing profile pic off of filesystem
+     * @param filePath of file to delete
+     */
+    public void deleteExistingProfilePicFromFileSystem(String filePath) {
+        File existingProfilePic = new File(filePath);
+        if (existingProfilePic.exists()) {
+            existingProfilePic.delete();
+        }
     }
 }

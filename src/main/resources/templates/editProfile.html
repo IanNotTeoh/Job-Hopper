@@ -5,6 +5,7 @@
     <title>Edit User Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.8.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/register.css}">
 </head>
 
@@ -18,8 +19,10 @@
         <div class="mb-4 mt-5">
             <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
                 <div class="form-group">
-                    <input type="file" name="image" id="image" accept="image/*" class="form-control" required style="display: none;" onchange="submitForm()"/>
-                    <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('image').click();">Edit Profile Picture</button>
+                    <input type="file" name="image" id="image" accept="image/*" class="form-control" required style="display: none;" onchange="displayFileName()"/>
+                    <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('image').click();">
+                        <i class="bi bi-upload"></i> Edit Profile Picture</button>
+                    <p id="fileName" class="mt-2"></p>
                     <button type="submit" class="btn btn-success mt-3">Upload Photo</button>
                 </div>
                 <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
@@ -83,6 +86,14 @@
             requiredText.style.display = "inline"; //  show required * again if empty input
         }
     }
+
+    //  display the file name when a file is selected
+    function displayFileName() {
+        var input = document.getElementById('image');
+        var fileName = input.files[0]?.name || "No file selected";
+        document.getElementById('fileName').innerText = "Selected file: " + fileName;
+    }
+</script>
 </script>
 
 </body>

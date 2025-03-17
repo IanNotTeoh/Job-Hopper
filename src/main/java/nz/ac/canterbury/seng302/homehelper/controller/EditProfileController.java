@@ -132,9 +132,16 @@ public class EditProfileController {
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
         if(loggedInUser.isPresent()) {
-            try{
-                String filePath = fileUploadService.uploadFile(file);
-                userService.uploadProfilePicToFileSystem(loggedInUser.get(), filePath);
+            try {
+                UserProfile userProfile = loggedInUser.get();
+                String currentFilePath = userProfile.getProfilePicFilePath();
+
+                if (currentFilePath != null) {
+                    fileUploadService.deleteExistingProfilePicFromFileSystem(currentFilePath);
+                }
+
+                String newFilePath = fileUploadService.uploadFile(file);
+                userService.uploadProfilePicToFileSystem(loggedInUser.get(), newFilePath);
                 model.addAttribute("successMessage", "Successfully Uploaded Image!");
             } catch (IOException e) {// TODO personalise error messages depending on reason of failure
                 model.addAttribute("errorMessage", "Image Upload Failed");

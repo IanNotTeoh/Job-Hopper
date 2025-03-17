@@ -179,19 +179,4 @@ public class UserService {
         userRepository.save(user);
         return null;
     }
-
-    /**
-     * Downloads the profile pic / retrieves filepath for the given user
-     * Reads file from saved path then returns img data as byte array
-     *
-     * @param user obj representing whose profile pic we want to download
-     * @param fileName name of profile pic to download
-     * @return byte array of profile pic data, null if doesn't exist
-     * @throws IOException is reading of profile pic fails
-     */
-    public byte[] downloadProfilePicFromFileSystem(UserProfile user, String fileName) throws IOException {
-        String profilePicData = user.getProfilePicFilePath();
-        byte[] profilePic = Files.readAllBytes(new File(profilePicData).toPath());
-        return profilePic;
-    }
 }
