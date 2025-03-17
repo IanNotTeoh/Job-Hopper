@@ -24,9 +24,7 @@ public class UserProfileController {
     private final UserService userService;
 
     @Autowired
-    public UserProfileController(UserService userService) {
-        this.userService = userService;
-    }
+    public UserProfileController(UserService userService) { this.userService = userService; }
 
     /**
      * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
@@ -76,6 +74,7 @@ public class UserProfileController {
                 model.addAttribute("lastName", user.getLastName());
                 model.addAttribute("email", user.getEmail());
                 model.addAttribute("timeStamp", user.getCreatedTimestamp());
+                model.addAttribute("loggedIn", true);
 
                 return "userProfile";
             }

@@ -1,13 +1,21 @@
+<html xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+
 <div th:fragment="navbar">
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container-fluid">
             <a class="navbar-brand" href="#">Navbar</a>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <!--<div class="d-flex" sec:authorize="isAuthenticated()">
-                    <div sec:authentication="name"></div>
+                <div class="d-flex" th:if="${loggedIn}">
+                    <span th:text="${firstName}"></span>
                     <a class="btn btn-outline-success" th:href="@{/redirectToUserProfile}">My Profile</a>
-                </div>-->
+                </div>
+                <div class="d-flex" th:unless="${loggedIn}">
+                    <a th:href="@{login}" class="btn btn-primary rounded-5 p-3">Sign In</a>
+                    <a th:href="@{register}" class="btn btn-primary rounded-5 p-3">Register</a>
+                </div>
             </div>
         </div>
     </nav>
 </div>
+
+</html>
