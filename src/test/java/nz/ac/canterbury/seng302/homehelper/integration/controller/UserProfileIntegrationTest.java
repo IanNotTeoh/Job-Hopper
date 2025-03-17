@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.controller.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -42,7 +41,7 @@ public class UserProfileIntegrationTest {
     private UserProfileController userProfileController;
 
     @Autowired
-    public UserProfileIntegrationTest(AuthenticationManager authenticationManager, EntityManager entityManager) {
+    public UserProfileIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -59,7 +58,7 @@ public class UserProfileIntegrationTest {
     }
 
     private void saveUser1() {
-        userService.addUser(validUser, validUserPassword);
+        userService.addUser(validUser);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));
