@@ -36,7 +36,7 @@ public class RegisterController {
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager) {
+    public RegisterController(UserService userService, AuthenticationManager authenticationManager, UserValidator userValidator) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.userValidator = userValidator;
@@ -83,7 +83,7 @@ public class RegisterController {
      * @param errorMessage any relevant error messages
      * @param model        representation of relevant registration values set to parameters
      * @return The Thymeleaf registration page if there are validation errors;
-     *          otherwise, it returns the Thymeleaf sign-up confirmation page.
+     * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
     @PostMapping("/register")
     public String submitForm(@RequestParam(name = "firstName", required = false) String firstName,
