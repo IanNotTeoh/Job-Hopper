@@ -10,7 +10,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -18,7 +17,6 @@ import java.util.Optional;
  * For the moment, this page has been extended in a similar fashion to other, more complex, controllers
  * for the sake of making it able to pass model attributes to the navigation bar.
  * This behaviour may be altered in time.
- *
  * Original controller by Caitlin Tam, extended by Dylan Spackman.
  */
 @Controller
