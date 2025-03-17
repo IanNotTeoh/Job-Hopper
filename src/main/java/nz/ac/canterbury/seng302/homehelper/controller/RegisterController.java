@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,15 +30,12 @@ public class RegisterController {
 
 
     private final UserService userService;
-
-    private final UserValidator userValidator;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager, UserValidator userValidator) {
+    public RegisterController(UserService userService, AuthenticationManager authenticationManager ) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
-        this.userValidator = userValidator;
     }
 
     /**
@@ -94,10 +90,8 @@ public class RegisterController {
         try {
             UserProfile newUser = new UserProfile(firstName, lastName, email,
                     password);
-            userValidator.validateUser(newUser, rePassword);
             newUser.grantAuthority("ROLE_USER");
-
-            userService.addUser(newUser);
+            userService.addUser(newUser, rePassword);
 
             Authentication key = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email,
