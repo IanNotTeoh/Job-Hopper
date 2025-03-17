@@ -52,7 +52,7 @@ public class UserValidator {
      * @param email string email
      * @param errors list of error messages
      */
-    private void validateEmail(String email, List<String> errors) {
+    public void validateEmail(String email, List<String> errors) {
         if (!isValidEmail(email)) {
             errors.add("Email address must be in the form `jane@doe.nz`");
         }
