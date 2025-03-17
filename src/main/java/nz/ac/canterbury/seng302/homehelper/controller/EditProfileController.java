@@ -5,13 +5,12 @@ import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.h2.engine.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,8 +18,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -34,11 +36,13 @@ public class EditProfileController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final UserValidator userValidator;
 
     @Autowired
-    public EditProfileController(UserService userService, UserRepository userRepository) {
+    public EditProfileController(UserService userService, UserRepository userRepository, UserValidator userValidator) {
         this.userService = userService;
         this.userRepository = userRepository;
+        this.userValidator = userValidator;
     }
 
     /**
@@ -145,6 +149,14 @@ public class EditProfileController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /editProfile");
         try {
+
+            // validation checks
+            List<String> errors = new ArrayList<>();
+            userValidator.validateFirstName(firstName, errors);
+            userValidator.validateLastName(lastName, errors);
+            if (!errors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("<br>", errors));
+            }
             // database query to update data
             userService.updateUserFirstName(firstName, lastName, email);
 

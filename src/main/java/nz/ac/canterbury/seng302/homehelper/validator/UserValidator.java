@@ -86,7 +86,7 @@ public class UserValidator {
      * @param lastName the string last name
      * @param errors the list of error messages
      */
-    private void validateLastName(String lastName, List<String> errors) {
+    public void validateLastName(String lastName, List<String> errors) {
         if (!lastName.isEmpty()) {
             if (!isValidCharacterName(lastName)) {
                 errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
@@ -101,7 +101,7 @@ public class UserValidator {
      * @param firstName the string first name
      * @param errors the list of error messages
      */
-    private void validateFirstName(String firstName, List<String> errors) {
+    public void validateFirstName(String firstName, List<String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
             errors.add("First name cannot be empty");
         } else if (!isValidCharacterName(firstName)) {
