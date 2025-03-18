@@ -23,9 +23,9 @@ public class RenovationValidation {
      * @param name        the renovation record name to validate
      * @param description the renovation description to validate
      */
-    public boolean validateRecord(String name, String description, List<String> rooms) {
+    public boolean validateRecord(String name, String description, int uid, List<String> rooms) {
         List<String> errors = new ArrayList<>();
-        validateRenovationName(name, errors);
+        validateRenovationName(name, uid, errors);
         validateRoomName(rooms, errors);
         checkDescriptionNotLong(description, errors);
 
@@ -39,9 +39,10 @@ public class RenovationValidation {
      * validates a given string for empty white space, and non--alphanumeric characters
      *
      * @param renovationName the given string to run validation on
+     * @param uid the user uid
      * @return true if validation passes, else false
      */
-    public void validateRenovationName(String renovationName, List<String> errors) {
+    public void validateRenovationName(String renovationName, int uid, List<String> errors) {
         String regexPattern = "^[\\p{L}0-9 .,'-]+$";
         if (renovationName.trim().isEmpty()) {
             errors.add("Renovation name cannot be empty");
@@ -50,7 +51,7 @@ public class RenovationValidation {
             errors.add("Renovation record name must only include letters,\n" +
                     "numbers, spaces, dots, hyphens or apostrophes");
         }
-        if (!checkDuplicate(renovationName)) {
+        if (!checkDuplicate(renovationName, uid)) {
             errors.add("Renovation record name already in use");
         }
     }
@@ -77,12 +78,12 @@ public class RenovationValidation {
      * checks the user inputted record name to renovation records to see if there is already a record with that name
      *
      * @param renovationRecordName the name the user is wanting to call their renovation record
+     * @param uid the user uid
      * @return true if user allowed to create a renovation record with given name, else false
      */
-    public boolean checkDuplicate(String renovationRecordName) {
-        List<RenovationRecord> records = recordService.getRenovationRecords(renovationRecordName);
-        return records.stream()
-                .noneMatch(record -> record.getName().equalsIgnoreCase(renovationRecordName));
+    public boolean checkDuplicate(String renovationRecordName, int uid) {
+        RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
+        return record.getName().equals(renovationRecordName);
     }
 
     /**

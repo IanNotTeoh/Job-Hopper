@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,18 +26,26 @@ public class RenovationService {
     }
 
     /**
-     * Gets all RenovationRecords from persistence
+     * Gets all user's RenovationRecords from persistence
      *
-     * @param name string to search on name (partial matching)
-     * @return all RenovationRecord currently saved in persistence
+     * @param uid the user id of the user
+     * @return all RenovationRecord by the user, empty list if no records are found
      */
-    public List<RenovationRecord> getRenovationRecords(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            return recordRepository.findAll();
-        }
-        return recordRepository.findByNameContainingIgnoreCase(name);
+    public List<RenovationRecord> getAllRenovationRecords(int uid) {
+        Optional<List<RenovationRecord>> renovationRecords = this.recordRepository.findAllRecordByUser((long) uid);
+        return renovationRecords.orElse(new ArrayList<RenovationRecord>());
     }
 
+    /**
+     * Fetch renovation record by a name (ignore case) for a user
+     * @param name renovation record name
+     * @param uid uid
+     * @return the renovation record, if none found, returns null
+     */
+    public RenovationRecord getRenovationRecord(String name, int uid) {
+        Optional<RenovationRecord> renovationRecord = this.recordRepository.findRecordByNameAndUid(name, (long) uid);
+        return renovationRecord.orElse(null);
+    }
     /**
      * Gets one specific RenovationRecord from persistence
      *

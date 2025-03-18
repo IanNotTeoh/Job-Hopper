@@ -84,7 +84,7 @@ public class NewRenovationRecordController {
                                @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
         try {
-            renovationValidation.validateRecord(name, description, rooms);
+            renovationValidation.validateRecord(name, description, userId, rooms);
             Optional<UserProfile> user = this.userService.getUserById((long) userId);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
@@ -115,7 +115,7 @@ public class NewRenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
-        model.addAttribute("renovationRecords", renovationService.getRenovationRecords(null));
+        model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
     }
 
     /**
@@ -130,6 +130,6 @@ public class NewRenovationRecordController {
         model.addAttribute("errorMessage", e.getMessage());
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
-        model.addAttribute("renovationRecords", renovationService.getRenovationRecords(null));
+        model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
     }
 }
