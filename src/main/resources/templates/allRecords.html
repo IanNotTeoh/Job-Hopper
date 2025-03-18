@@ -20,7 +20,7 @@
             <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
             <a class="dropdown-item" th:href="@{/redirectToAllRenovations/${userId}}">View All Records</a>
             <div th:each="renovation : ${renovationRecords}">
-                <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}" th:text="${renovation.name}"></a>
+                <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.getRenovationId()}, userId=${userId})}" th:text="${renovation.getName()}"></a>
             </div>
         </div>
     </div>
@@ -31,17 +31,17 @@
             <div class="col" th:each="renovation : ${renovationRecords}">
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="card-title" th:text="${renovation.name}"></h5>
-                        <p class="card-text" th:text="'User: ' + ${renovation.userId}"></p>
-                        <p class="card-text" th:text="${renovation.description}"></p>
+                        <h5 class="card-title" th:text="${renovation.getName()}"></h5>
+                        <p class="card-text" th:text="'User: ' + ${renovation.getUserProfile().getUid()}"></p>
+                        <p class="card-text" th:text="${renovation.getDescription()}"></p>
                         <p class="card-text" th:text="${renovation.getRooms()}"></p>
-                        <a class="btn btn-primary" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}">View</a>
+<!--                        <a class="btn btn-primary" th:href="@{/renovation/view(recordId=${renovation.getRenovationId()}, userId=${userId})}">View</a>-->
                     </div>
                 </div>
             </div>
         </div>
         <!--ELSE -->
-        <div th:unless="${noRenovations}">
+        <div th:unless="${hasRenovations}">
             <div class="text-center">
                 <h3>
                     You have no renovations!

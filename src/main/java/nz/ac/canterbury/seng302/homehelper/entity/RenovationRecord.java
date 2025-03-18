@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-import org.h2.engine.User;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ public class RenovationRecord {
     @ElementCollection
     private List<String> rooms;
 
-    private LocalDateTime createdTimestamp;
+    private LocalDate createdTimestamp;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
@@ -88,7 +88,7 @@ public class RenovationRecord {
         this.rooms = rooms;
     }
 
-    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+    public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
 }

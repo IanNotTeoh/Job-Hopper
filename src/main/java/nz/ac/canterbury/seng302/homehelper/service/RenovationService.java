@@ -60,7 +60,7 @@ public class RenovationService {
      * Adds a given RenovationRecord to persistence
      */
     public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
-        renovationRecord.setCreatedTimestamp(LocalDateTime.now());
+        renovationRecord.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         recordRepository.save(renovationRecord);
     }
 }
