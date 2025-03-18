@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
 import jakarta.annotation.PostConstruct;
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -19,10 +18,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -168,9 +163,9 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
-        Assertions.assertEquals(user.getFirstName(), "IanWasHere");
-        Assertions.assertEquals(user.getLastName(), "Teo");
-        Assertions.assertEquals(user.getEmail(), "ianteo@gmail.com");
+        Assertions.assertEquals("IanWasHere", user.getFirstName());
+        Assertions.assertEquals("Teo", user.getLastName());
+        Assertions.assertEquals("ianteo@gmail.com", user.getEmail());
     }
 
     @Test
@@ -178,6 +173,7 @@ public class EditProfileControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Potato")
                         .param("email", "I PLAN TO TAKEOVER THE WORLD"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfile.html"))
@@ -199,7 +195,7 @@ public class EditProfileControllerIntegrationTest {
                         .param("email", "Jane_Doe@gmail.com"))
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
-        Assertions.assertEquals(user.getFirstName(), "Jay");
+        Assertions.assertEquals("Jay", user.getFirstName());
     }
 
     @Test
@@ -212,7 +208,7 @@ public class EditProfileControllerIntegrationTest {
                         .param("email", "Jane_Doe@gmail.com"))
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
-        Assertions.assertEquals(user.getLastName(), "Yeeeeeee");
+        Assertions.assertEquals("Yeeeeeee", user.getLastName());
     }
 
     @Test
@@ -225,7 +221,7 @@ public class EditProfileControllerIntegrationTest {
                         .param("email", "Jane_Doe@gmail.com"))
                 .andExpect(view().name("editProfile.html"));
         UserProfile user = userService.getUserById(1L).get();
-        Assertions.assertEquals(user.getLastName(), "Doe");
+        Assertions.assertEquals("Doe", user.getLastName());
     }
 
     @Test
@@ -238,6 +234,6 @@ public class EditProfileControllerIntegrationTest {
                         .param("email", "Jane_Doe@gmail.com"))
                 .andExpect(view().name("editProfile.html"));
         UserProfile user = userService.getUserById(1L).get();
-        Assertions.assertEquals(user.getFirstName(), "Jane");
+        Assertions.assertEquals("Jane", user.getFirstName());
     }
 }
