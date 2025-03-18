@@ -20,8 +20,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.ModelAndView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.io.IOException;
@@ -187,7 +185,6 @@ public class EditProfileController {
         }
         return "editProfile.html";
     }
-
 
     /**
      * Updates the security context holder to hold the new user's email

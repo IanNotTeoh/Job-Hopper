@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.File;
 import java.io.IOException;
 
@@ -32,7 +31,6 @@ public class FileUploadService {
             throw new IOException("Invalid file name");
         }
         File destinationFile = new File(uploadDir, originalFilename);
-
 
         // Copy the file to the destination directory
         file.transferTo(destinationFile);
