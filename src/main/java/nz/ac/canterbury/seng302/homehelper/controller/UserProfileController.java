@@ -47,7 +47,8 @@ public class UserProfileController {
             logger.error("Unable to obtain user email");
             return "redirect:/login";
         }
-        if (userEmail.equals("anonymousUser")) {
+        logger.info(userEmail);
+        if (userEmail.equals("anonymousUser") || userEmail.isEmpty()) {
             return "redirect:/login";
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();

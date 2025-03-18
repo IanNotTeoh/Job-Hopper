@@ -39,7 +39,6 @@ public class Controller {
     @GetMapping("/index")
     public String getTemplate() {
         logger.info("GET /index");
-
         return "index";
     }
 }
