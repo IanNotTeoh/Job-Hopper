@@ -60,6 +60,25 @@ public class UserValidator {
             errors.add("This email address is already in use.");
         }
     }
+    /**
+     * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
+     * list of errors. This is used by the edit profile form to check if there is any change in
+     * the email. If the email is changed, check to see if the new one is already in use
+     * @param newEmail string new email
+     * @param errors list of error messages
+     * @param currentEmail the current email of the logged in user
+     */
+    public void validateEmail(String newEmail, List<String> errors, String currentEmail) {
+        if (!isValidEmail(newEmail)) {
+            errors.add("Email address must be in the form `jane@doe.nz`");
+        }
+        if (!Objects.equals(newEmail, currentEmail)) {
+            if (this.userRepository.findByEmail(newEmail).isPresent()) {
+                errors.add("This email address is already in use.");
+            }
+        }
+
+    }
 
     /**
      * Checks to see if unencrypted password is at least 8 characters long, has at least one uppercase, lowercase,
@@ -86,7 +105,7 @@ public class UserValidator {
      * @param lastName the string last name
      * @param errors the list of error messages
      */
-    private void validateLastName(String lastName, List<String> errors) {
+    public void validateLastName(String lastName, List<String> errors) {
         if (!lastName.isEmpty()) {
             if (!isValidCharacterName(lastName)) {
                 errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
@@ -101,7 +120,7 @@ public class UserValidator {
      * @param firstName the string first name
      * @param errors the list of error messages
      */
-    private void validateFirstName(String firstName, List<String> errors) {
+    public void validateFirstName(String firstName, List<String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
             errors.add("First name cannot be empty");
         } else if (!isValidCharacterName(firstName)) {

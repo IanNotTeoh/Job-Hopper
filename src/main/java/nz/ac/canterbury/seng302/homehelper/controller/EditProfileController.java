@@ -163,7 +163,9 @@ public class EditProfileController {
                 return "forward:/error";
             }
             List<String> errors = new ArrayList<>();
-            this.userValidator.validateEmail(email, errors);
+            userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
+            userValidator.validateFirstName(firstName, errors);
+            userValidator.validateLastName(lastName, errors);
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
