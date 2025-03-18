@@ -157,7 +157,6 @@ public class EditProfileController {
                 model.addAttribute("error", "Oops you're not allowed to that!");
                 return "forward:/error";
             }
-
             if (file != null) {
                 if(!handleFileUpload(userId,file,model)) {
                     return "editProfile.html";
@@ -173,8 +172,6 @@ public class EditProfileController {
             this.userService.updateUserById(firstName, lastName, email, userId);
             //update the authentication key for the security context holder in case email changes
             updateHttpSecurityContext(email, request);
-
-
             return "redirect:/redirectToUserProfile";
         } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());
@@ -225,7 +222,7 @@ public class EditProfileController {
      * @param userId  id of user to upload profile pic to
      * @param file of image to be uploaded
      * @param model representation of obj for display of err messages - pass attributes to view
-     * @return
+     * @return boolean if fileupload is a success or not
      */
     private boolean handleFileUpload(Long userId, MultipartFile file, Model model) {
         try {
@@ -235,7 +232,6 @@ public class EditProfileController {
             if (currentFilePath != null) {
                 fileUploadService.deleteExistingProfilePic(currentFilePath);
             }
-
             String newFilePath = fileUploadService.uploadFile(file);
             userService.uploadProfilePicToFileSystem(currentUser, newFilePath);
             return true;
