@@ -36,6 +36,29 @@ public class NewRenovationRecordController {
         this.sessionValidator = sessionValidator;
     }
 
+    @GetMapping("/renovation/submit")
+    public String redirectSubmitNewRecord() {
+        String userEmail;
+
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error("Unable to obtain user email");
+            return "redirect:/login";
+        }
+
+        if (userEmail.equals("anonymousUser")) {
+            return "redirect:/login";
+        }
+        Long id = userService.getUserByEmail(userEmail).get().getUid();
+        Optional<UserProfile> user = userService.getUserById(id);
+
+        if (user.isEmpty()) {
+            return "redirect:/login";
+        }
+        return "redirect:/renovation/submit/" + id;
+    }
+
     /**
      * When user wants to create a new-record
      * If user signed in, method loads the form page
@@ -77,7 +100,7 @@ public class NewRenovationRecordController {
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
-    @PostMapping("/submit")
+    @PostMapping("/new/{id}")
     public String submitRecord(@RequestParam String name,
                                @RequestParam String description,
                                @RequestParam int userId,
