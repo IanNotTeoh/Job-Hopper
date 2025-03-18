@@ -36,29 +36,6 @@ public class NewRenovationRecordController {
         this.sessionValidator = sessionValidator;
     }
 
-    @GetMapping("/renovation/submit")
-    public String redirectSubmitNewRecord() {
-        String userEmail;
-
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
-            logger.error("Unable to obtain user email");
-            return "redirect:/login";
-        }
-
-        if (userEmail.equals("anonymousUser")) {
-            return "redirect:/login";
-        }
-        Long id = userService.getUserByEmail(userEmail).get().getUid();
-        Optional<UserProfile> user = userService.getUserById(id);
-
-        if (user.isEmpty()) {
-            return "redirect:/login";
-        }
-        return "redirect:/renovation/submit/" + id;
-    }
-
     /**
      * When user wants to create a new-record
      * If user signed in, method loads the form page
@@ -83,10 +60,10 @@ public class NewRenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:new/" + id;
+        return "redirect:" + id + "/new";
     }
 
-    @GetMapping("/new/{id}")
+    @GetMapping("/{id}/new")
     public String displayNewRecord(@PathVariable("id") Long userId) {
         return "newRecord.html";
 
@@ -100,14 +77,15 @@ public class NewRenovationRecordController {
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
-    @PostMapping("/new/{id}")
-    public String submitRecord(@RequestParam String name,
+    @PostMapping("/{id}/new")
+    public String submitRecord(@PathVariable("id") Long userId,
+                               @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam int userId,
                                @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
+        int userIdAsInt = userId.intValue();
         try {
-            renovationValidation.validateRecord(name, description, userId, rooms);
+            renovationValidation.validateRecord(name, description, userIdAsInt, rooms);
             Optional<UserProfile> user = this.userService.getUserById((long) userId);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
@@ -117,10 +95,10 @@ public class NewRenovationRecordController {
             renovationRecord.setRoomsList(rooms);
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
-            addModelAttributes(model, renovationRecord, userId);
+            addModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/view?recordId=" + renovationRecord.getRenovationId() + "&userId=" + userId;
         } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userId, name, description, rooms);
+            handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
         return "newRecord";
     }

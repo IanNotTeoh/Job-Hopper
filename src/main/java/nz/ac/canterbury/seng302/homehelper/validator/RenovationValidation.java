@@ -1,8 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
+import nz.ac.canterbury.seng302.homehelper.controller.NewRenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.stereotype.Service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +17,13 @@ import java.util.regex.Pattern;
 public class RenovationValidation {
 
     private final RenovationService recordService;
+    private final RecordRepository recordRepository;
 
-    public RenovationValidation(RenovationService recordService) {
+    Logger logger = LoggerFactory.getLogger(RenovationValidation.class);
+
+    public RenovationValidation(RenovationService recordService, RecordRepository recordRepository) {
         this.recordService = recordService;
+        this.recordRepository = recordRepository;
     }
 
     /**
@@ -51,7 +60,7 @@ public class RenovationValidation {
             errors.add("Renovation record name must only include letters,\n" +
                     "numbers, spaces, dots, hyphens or apostrophes");
         }
-        if (!checkDuplicate(renovationName, uid)) {
+        if (isDuplicate(renovationName, uid)) {
             errors.add("Renovation record name already in use");
         }
     }
@@ -81,9 +90,9 @@ public class RenovationValidation {
      * @param uid the user uid
      * @return true if user allowed to create a renovation record with given name, else false
      */
-    public boolean checkDuplicate(String renovationRecordName, int uid) {
+    public boolean isDuplicate(String renovationRecordName, int uid) {
         RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
-        return record.getName().equals(renovationRecordName);
+        return (record != null);
     }
 
     /**
