@@ -10,8 +10,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.regex.Pattern;
+import java.util.Optional;
+
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -34,29 +34,25 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
+    /**
+     * Updates the user's first and last name, and email by their id
+     * @param firstName new first name
+     * @param lastName new last name
+     * @param email new email
+     * @param id {@link Long} uid
+     */
+    public void updateUserById(String firstName, String lastName, String email, Long id){
+        this.userRepository.updateUserProfileById(firstName, lastName, email, id);
+    }
+
     public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
 
     /**
-     * Adds a user to persistence, checks the fields according to U1 AC3, AC4, AC5, AC6, AC8
+     * Adds a user to persistence, hashes and set the password and set the date of creation
      * @param user object to persist
-     * @param reEnteredPassword the re-entered password from registration form
      * @return the saved user object
      */
-    public UserProfile addUser(UserProfile user, String reEnteredPassword) throws IllegalArgumentException{
-        List<String> errors = new ArrayList<>();
-
-        validateFirstName(user.getFirstName(), errors);
-        validateLastName(user.getLastName(), errors);
-        validateEmail(user.getEmail(), errors);
-        validatePassword(user.getPassword(), errors);
-        if (!Objects.equals(reEnteredPassword, user.getPassword())) {
-            errors.add("Passwords do not match");
-        }
-
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
-
+    public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());

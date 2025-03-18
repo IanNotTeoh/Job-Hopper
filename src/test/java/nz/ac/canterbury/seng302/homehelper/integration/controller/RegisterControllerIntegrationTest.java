@@ -5,12 +5,12 @@ import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -29,6 +29,9 @@ public class RegisterControllerIntegrationTest {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private UserValidator userValidator;
 
     @Autowired
     private UserRepository userRepository;
@@ -66,7 +69,7 @@ public class RegisterControllerIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().is(302))
-                .andExpect(view().name("redirect:/redirectToUserProfile"));
+                .andExpect(view().name("redirect:/signupCode"));
 
         Optional<UserProfile> userProfileCaptor = userRepository.findByEmail("janedoe@gmail.com");
         Assertions.assertNotNull(userProfileCaptor);
@@ -115,7 +118,8 @@ public class RegisterControllerIntegrationTest {
     @Test
     void RegisterUser_PostDuplicateEmail_RegisterFail() throws Exception {
         UserProfile user1 = new UserProfile("janice", "doe", "janicedoe@gmail.com", "janespic", "Pa$$word1");
-        userService.addUser(user1, "Pa$$word1");
+        userValidator.validateUser(user1, user1.getPassword());
+        userService.addUser(user1);
 
         mockMvc.perform(post("/register")
                         .param("firstName", "Jock")
