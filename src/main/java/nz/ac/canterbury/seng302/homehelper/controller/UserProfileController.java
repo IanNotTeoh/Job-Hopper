@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -79,6 +79,9 @@ public class UserProfileController {
                 model.addAttribute("timeStamp", user.getCreatedTimestamp());
                 model.addAttribute("loggedIn", true);
 
+                if (user.getProfilePic() != null) {
+                    model.addAttribute("profilePic", user.getProfilePic());
+                }
                 return "userProfile";
             }
         }

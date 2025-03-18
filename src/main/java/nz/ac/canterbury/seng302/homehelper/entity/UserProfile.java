@@ -78,7 +78,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-        this.profilePic = "default.png";
+        this.profilePic = null;
     }
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
