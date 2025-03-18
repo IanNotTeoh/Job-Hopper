@@ -1,0 +1,100 @@
+package nz.ac.canterbury.seng302.homehelper.validator;
+
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+@Service
+public class RenovationValidation {
+
+    private final RenovationService recordService;
+
+    public RenovationValidation(RenovationService recordService) {
+        this.recordService = recordService;
+    }
+
+    /**
+     * Throws error message depending on what validation fails
+     *
+     * @param name        the renovation record name to validate
+     * @param description the renovation description to validate
+     */
+    public boolean validateRecord(String name, String description, List<String> rooms) {
+        List<String> errors = new ArrayList<>();
+        validateRenovationName(name, errors);
+        validateRoomName(rooms, errors);
+        checkDescriptionNotLong(description, errors);
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("<br>", errors));
+        }
+        return true;
+    }
+
+    /**
+     * validates a given string for empty white space, and non--alphanumeric characters
+     *
+     * @param renovationName the given string to run validation on
+     * @return true if validation passes, else false
+     */
+    public void validateRenovationName(String renovationName, List<String> errors) {
+        String regexPattern = "^[\\p{L}0-9 .,'-]+$";
+        if (renovationName.trim().isEmpty()) {
+            errors.add("Renovation name cannot be empty");
+        }
+        if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
+            errors.add("Renovation record name must only include letters,\n" +
+                    "numbers, spaces, dots, hyphens or apostrophes");
+        }
+        if (!checkDuplicate(renovationName)) {
+            errors.add("Renovation record name already in use");
+        }
+    }
+
+    /**
+     * Validates room names for empty white space and non-alphanumeric characters
+     *
+     * @param rooms list of room names to be validated
+     * @return true if validation passes, else false
+     */
+    public void validateRoomName(List<String> rooms, List<String> errors) {
+        String regexPattern = "^[\\p{L}0-9 .,'-]+$";
+        for (String room : rooms) {
+            // Check for blanks
+            if (!Pattern.compile(regexPattern).matcher(room).matches()) {
+                errors.add("Renovation record room names must only include letters,\n" +
+                        "numbers, spaces, dots, hyphens or apostrophes");
+                break;
+            }
+        }
+    }
+
+    /**
+     * checks the user inputted record name to renovation records to see if there is already a record with that name
+     *
+     * @param renovationRecordName the name the user is wanting to call their renovation record
+     * @return true if user allowed to create a renovation record with given name, else false
+     */
+    public boolean checkDuplicate(String renovationRecordName) {
+        List<RenovationRecord> records = recordService.getRenovationRecords(renovationRecordName);
+        return records.stream()
+                .noneMatch(record -> record.getName().equalsIgnoreCase(renovationRecordName));
+    }
+
+    /**
+     * Validates the provided description to ensure that it does not go over the specified maximum length.
+     *
+     * @param renovationRecordDescription The specified description
+     * @param errors
+     */
+    private void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
+        int DescriptionLimit = 512;
+        if (renovationRecordDescription.length() > DescriptionLimit) {
+            errors.add("Renovation record description must be 512 characters or less");
+        }
+    }
+}

@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,6 +26,7 @@ public class RenovationService {
 
     /**
      * Gets all RenovationRecords from persistence
+     *
      * @param name string to search on name (partial matching)
      * @return all RenovationRecord currently saved in persistence
      */
@@ -36,6 +39,7 @@ public class RenovationService {
 
     /**
      * Gets one specific RenovationRecord from persistence
+     *
      * @param id long to uniquely identify a RenovationRecord
      * @return the requested RenovationRecord currently saved in persistence
      */
@@ -46,7 +50,7 @@ public class RenovationService {
     /**
      * Adds a given RenovationRecord to persistence
      */
-    public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException{
+    public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
         recordRepository.save(renovationRecord);
     }

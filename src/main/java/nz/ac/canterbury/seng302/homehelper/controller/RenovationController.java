@@ -2,7 +2,7 @@
 //
 //import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 //import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-//import nz.ac.canterbury.seng302.homehelper.utility.RenovationValidation;
+//import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
 //import org.springframework.ui.Model;
 //import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.stereotype.Controller;
@@ -134,35 +134,35 @@
 //     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
 //     * @return the html for displaying all renovation records in a grid
 //     */
-////    @GetMapping("/all")
-////    public String viewAllRecords(@RequestParam(value = "userId", required = false) Integer userId, Model model) {
-////        model.addAttribute("renovationRecords", recordService.getRenovationRecords(null));
-////        model.addAttribute("userId", userId);
-////        return "allRecords";
-////    }
-////
-////    /**
-////     * Method returns unsigned in users to the home page,
-////     * disallows users to view other users renovations or
-////     * returns the next desired page.
-////     * @param viewName the html file name of the desired next page
-////     * @param recordId the renovation record that is being view/updated
-////     * @param userId the signed-in user
-////     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
-////     * @return html file as a string to load the next page
-////     */
-////    private String getRecordView(String viewName, Integer recordId, Integer userId, Model model) {
-////        if (userId == null) {
-////            return "mainWindow";
-////        }
-////        Optional<RenovationRecord> recordOptional = recordService.getOneRenovationRecord(recordId);
-////        if (recordOptional.isEmpty() || recordOptional.get().getUserId() != userId) {
-////            return "notFound";
-////        }
-////        RenovationRecord renovationRecord = recordOptional.get();
-////        addModelAttributes(model, renovationRecord, userId);
-////        return viewName;
-////    }
+/// /    @GetMapping("/all")
+/// /    public String viewAllRecords(@RequestParam(value = "userId", required = false) Integer userId, Model model) {
+/// /        model.addAttribute("renovationRecords", recordService.getRenovationRecords(null));
+/// /        model.addAttribute("userId", userId);
+/// /        return "allRecords";
+/// /    }
+/// /
+/// /    /**
+/// /     * Method returns unsigned in users to the home page,
+/// /     * disallows users to view other users renovations or
+/// /     * returns the next desired page.
+/// /     * @param viewName the html file name of the desired next page
+/// /     * @param recordId the renovation record that is being view/updated
+/// /     * @param userId the signed-in user
+/// /     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+/// /     * @return html file as a string to load the next page
+/// /     */
+/// /    private String getRecordView(String viewName, Integer recordId, Integer userId, Model model) {
+/// /        if (userId == null) {
+/// /            return "mainWindow";
+/// /        }
+/// /        Optional<RenovationRecord> recordOptional = recordService.getOneRenovationRecord(recordId);
+/// /        if (recordOptional.isEmpty() || recordOptional.get().getUserId() != userId) {
+/// /            return "notFound";
+/// /        }
+/// /        RenovationRecord renovationRecord = recordOptional.get();
+/// /        addModelAttributes(model, renovationRecord, userId);
+/// /        return viewName;
+/// /    }
 //
 //    /**
 //     * Throws error message depending on what validation fails

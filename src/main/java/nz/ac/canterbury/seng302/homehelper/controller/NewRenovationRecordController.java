@@ -1,21 +1,21 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.utility.RenovationValidation;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -29,9 +29,9 @@ public class NewRenovationRecordController {
     private final SessionValidator sessionValidator;
 
     @Autowired
-    public NewRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator) {
+    public NewRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator, RenovationValidation renovationValidation) {
         this.renovationService = renovationService;
-        renovationValidation = new RenovationValidation(renovationService);
+        this.renovationValidation = renovationValidation;
         this.userService = userService;
         this.sessionValidator = sessionValidator;
     }
@@ -68,21 +68,68 @@ public class NewRenovationRecordController {
         return "newRecord.html";
 
     }
-//    public String displayProfile(@PathVariable("id") Long userId, Model model) {
-//        if (sessionValidator.isUserLoggedIn(userId)) {
-//            Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
-//            if (userToDisplay.isPresent()) {
-//                UserProfile user = userToDisplay.get();
-//                model.addAttribute("firstName", user.getFirstName());
-//                model.addAttribute("lastName", user.getLastName());
-//                model.addAttribute("email", user.getEmail());
-//                model.addAttribute("timeStamp", user.getCreatedTimestamp());
-//
-//                return "userProfile";
-//            }
-//        }
-//        model.addAttribute("error", "Oops you're not allowed to that!");
-//        return "forward:/error";
-//    }
-//}
+
+    /**
+     * Gets the renovation details from url parameters, runs validates and creates new record
+     *
+     * @param name        of renovation record
+     * @param description of renovation record
+     * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next html page to load
+     */
+    @PostMapping("/submit")
+    public String submitRecord(@RequestParam String name,
+                               @RequestParam String description,
+                               @RequestParam int userId,
+                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               Model model) {
+        try {
+            renovationValidation.validateRecord(name, description, rooms);
+            Optional<UserProfile> user = this.userService.getUserById((long) userId);
+            if (user.isEmpty()) {
+                throw new IllegalArgumentException("User doesn't exist");
+            }
+            // Create and save new renovation record
+            RenovationRecord renovationRecord = new RenovationRecord(name.trim(), description.trim(), user.get());
+            renovationRecord.setRoomsList(rooms);
+            renovationService.newRenovationRecord(renovationRecord);
+            // Update html model attributes
+            addModelAttributes(model, renovationRecord, userId);
+            return "redirect:/renovation/view?recordId=" + renovationRecord.getRenovationId() + "&userId=" + userId;
+        } catch (IllegalArgumentException e) {
+            handleValidationError(e, model, userId, name, description, rooms);
+        }
+        return "newRecord";
+    }
+
+    /**
+     * Adds renovation attributes to the given html model
+     *
+     * @param model            (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param renovationRecord to display on the html page
+     * @param userId           the id if the signed-in user
+     */
+    private void addModelAttributes(Model model, RenovationRecord renovationRecord, Integer userId) {
+        model.addAttribute("name", renovationRecord.getName());
+        model.addAttribute("description", renovationRecord.getDescription());
+        model.addAttribute("rooms", renovationRecord.getRooms());
+        model.addAttribute("userId", userId);
+        model.addAttribute("recordId", renovationRecord.getRenovationId());
+        model.addAttribute("renovationRecords", renovationService.getRenovationRecords(null));
+    }
+
+    /**
+     * Sets the error message from e, and adds user input to html to retain input fields
+     *
+     * @param e     IllegalArgumentException to display type of error that occurred
+     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     */
+    private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, List<String> rooms) {
+        model.addAttribute("name", name.trim());
+        model.addAttribute("description", description.trim());
+        model.addAttribute("errorMessage", e.getMessage());
+        model.addAttribute("userId", userId);
+        model.addAttribute("rooms", rooms);
+        model.addAttribute("renovationRecords", renovationService.getRenovationRecords(null));
+    }
 }
