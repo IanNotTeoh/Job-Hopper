@@ -1,12 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Objects;
 
 /**
  * Service class for business logic of uploading files
@@ -40,5 +36,16 @@ public class FileUploadService {
         file.transferTo(destinationFile);
 
         return destinationFile.getAbsolutePath();
+    }
+
+    /**
+     * Delete existing profile pic off of filesystem
+     * @param filePath of file to delete
+     */
+    public void deleteExistingProfilePic(String filePath) {
+        File existingProfilePic = new File(filePath);
+        if (existingProfilePic.exists()) {
+            existingProfilePic.delete();
+        }
     }
 }

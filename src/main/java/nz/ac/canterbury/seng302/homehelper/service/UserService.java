@@ -5,12 +5,11 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -31,6 +30,17 @@ public class UserService {
 
     public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
+    }
+
+    /**
+     * Updates the user's first and last name, and email by their id
+     * @param firstName new first name
+     * @param lastName new last name
+     * @param email new email
+     * @param id {@link Long} uid
+     */
+    public void updateUserById(String firstName, String lastName, String email, Long id){
+        this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
     public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
