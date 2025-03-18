@@ -18,24 +18,35 @@
         </button>
         <div class="dropdown-menu" aria-labelledby="renoListDropdown">
             <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
-            <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
+            <a class="dropdown-item" th:href="@{/redirectToAllRenovations/${userId}}">View All Records</a>
             <div th:each="renovation : ${renovationRecords}">
                 <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}" th:text="${renovation.name}"></a>
             </div>
         </div>
     </div>
 
-    <!-- ChatGPT helped to build this Grid Layout -->
     <div class="row row-cols-1 row-cols-md-3 g-4 mt-3">
-        <div class="col" th:each="renovation : ${renovationRecords}">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title" th:text="${renovation.name}"></h5>
-                    <p class="card-text" th:text="'User: ' + ${renovation.userId}"></p>
-                    <p class="card-text" th:text="${renovation.description}"></p>
-                    <p class="card-text" th:text="${renovation.getRooms()}"></p>
-                    <a class="btn btn-primary" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}">View</a>
+        <!-- IF user has renovations-->
+        <div th:if="${hasRenovations}">
+            <div class="col" th:each="renovation : ${renovationRecords}">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${renovation.name}"></h5>
+                        <p class="card-text" th:text="'User: ' + ${renovation.userId}"></p>
+                        <p class="card-text" th:text="${renovation.description}"></p>
+                        <p class="card-text" th:text="${renovation.getRooms()}"></p>
+                        <a class="btn btn-primary" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}">View</a>
+                    </div>
                 </div>
+            </div>
+        </div>
+        <!--ELSE -->
+        <div th:unless="${noRenovations}">
+            <div class="text-center">
+                <h3>
+                    You have no renovations!
+                </h3>
+
             </div>
         </div>
     </div>

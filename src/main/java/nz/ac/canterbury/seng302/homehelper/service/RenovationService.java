@@ -49,10 +49,10 @@ public class RenovationService {
     /**
      * Gets one specific RenovationRecord from persistence
      *
-     * @param id long to uniquely identify a RenovationRecord
+     * @param id int to uniquely identify a RenovationRecord
      * @return the requested RenovationRecord currently saved in persistence
      */
-    public Optional<RenovationRecord> getOneRenovationRecord(long id) {
+    public Optional<RenovationRecord> getOneRenovationRecord(int id) {
         return recordRepository.findById(id);
     }
 
