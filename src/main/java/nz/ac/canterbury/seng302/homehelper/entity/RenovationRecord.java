@@ -21,6 +21,7 @@ public class RenovationRecord {
     @Column(nullable = false)
     private String name;
 
+    @Column(length = 512)
     private String description;
 
     @ElementCollection

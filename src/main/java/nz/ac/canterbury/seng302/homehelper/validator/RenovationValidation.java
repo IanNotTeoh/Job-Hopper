@@ -35,7 +35,9 @@ public class RenovationValidation {
     public boolean validateRecord(String name, String description, int uid, List<String> rooms) {
         List<String> errors = new ArrayList<>();
         validateRenovationName(name, uid, errors);
-        validateRoomName(rooms, errors);
+        if (rooms != null && !rooms.isEmpty()) {
+            validateRoomName(rooms, errors);
+        }
         checkDescriptionNotLong(description, errors);
 
         if (!errors.isEmpty()) {
