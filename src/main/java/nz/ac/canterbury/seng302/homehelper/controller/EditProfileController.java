@@ -17,14 +17,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -151,6 +147,7 @@ public class EditProfileController {
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
+                             @RequestParam(value = "image", required = false) MultipartFile file,
                              @RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
@@ -162,6 +159,12 @@ public class EditProfileController {
                 model.addAttribute("error", "Oops you're not allowed to that!");
                 return "forward:/error";
             }
+
+            if (file != null) {
+                if(!handleFileUpload(userId,file,model)) {
+                    return "editProfile.html";
+                }
+            }
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
@@ -172,14 +175,19 @@ public class EditProfileController {
             this.userService.updateUserById(firstName, lastName, email, userId);
             //update the authentication key for the security context holder in case email changes
             updateHttpSecurityContext(email, request);
+
+
             return "redirect:/redirectToUserProfile";
-        } catch (IllegalArgumentException e) {
+        } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());
             populateFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-            return "editProfile.html";
+        } catch (MaxUploadSizeExceededException e) {
+            model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
         }
+        return "editProfile.html";
     }
+
 
     /**
      * Updates the security context holder to hold the new user's email
@@ -216,33 +224,28 @@ public class EditProfileController {
      * Triggered when user uploads profile pic from user profile. Retrieves logged in user
      * Then attempts to upload to file system via fileUploadService and save the filepath
      * to the logged in user attribute profilePicPath
+     *
+     * @param userId  id of user to upload profile pic to
      * @param file of image to be uploaded
      * @param model representation of obj for display of err messages - pass attributes to view
      * @return
      */
-    @PostMapping("/upload")
-    public String uploadProfilePicToFileSystem(@RequestParam("image") MultipartFile file, Model model) {
-        logger.info("POST /upload");
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-        if(loggedInUser.isPresent()) {
-            try {
-                UserProfile userProfile = loggedInUser.get();
-                String currentFilePath = userProfile.getProfilePicFilePath();
+    private boolean handleFileUpload(Long userId, MultipartFile file, Model model) {
+        try {
+            UserProfile currentUser = userService.getUserById(userId).get();
+            String currentFilePath = currentUser.getProfilePicFilePath();
 
-                if (currentFilePath != null) {
-                    fileUploadService.deleteExistingProfilePicFromFileSystem(currentFilePath);
-                }
-
-                String newFilePath = fileUploadService.uploadFile(file);
-                userService.uploadProfilePicToFileSystem(loggedInUser.get(), newFilePath);
-                model.addAttribute("successMessage", "Successfully Uploaded Image!");
-            } catch (IOException e) {// TODO personalise error messages depending on reason of failure
-                model.addAttribute("errorMessage", "Image Upload Failed");
+            if (currentFilePath != null) {
+                fileUploadService.deleteExistingProfilePic(currentFilePath);
             }
-            return "editProfile.html";
+
+            String newFilePath = fileUploadService.uploadFile(file);
+            userService.uploadProfilePicToFileSystem(currentUser, newFilePath);
+            return true;
+        } catch (IOException e) {
+            logger.warn("Image Upload Failed: " + e.getMessage());
+            model.addAttribute("fileErrorMessage", "Image Upload Failed");
+            return false;
         }
-        model.addAttribute("error", "Oops you're not allowed to that!");
-        return "forward:/error";
     }
 }

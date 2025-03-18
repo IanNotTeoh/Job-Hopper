@@ -14,28 +14,29 @@
     <div class="card p-4 shadow-sm container-fluid">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
 
-        <!--Profile photo upload form-->
-        <div class="mb-4 mt-5">
-            <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+<!--            <form th:action="@{/upload}" method="post" enctype="multipart/form-data">-->
+
+<!--                <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">-->
+<!--                    <span th:text="${successMessage}"></span>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Error message &ndash;&gt;-->
+<!--                <div th:if="${errorMessage}" class="alert alert-danger mt-3" role="alert">-->
+<!--                    <span th:text="${errorMessage}"></span>-->
+<!--                </div>-->
+<!--            </form>-->
+
+
+        <form th:action="@{editProfile}" method="post", enctype="multipart/form-data"> <!-- TODO: Change register to a new edit action -->
+            <div class="mb-4 mt-5">
                 <div class="form-group">
                     <input type="file" name="image" id="image" accept="image/*" class="form-control" required style="display: none;" onchange="displayFileName()"/>
                     <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('image').click();">
                         <i class="bi bi-upload"></i> Edit Profile Picture</button>
                     <p id="fileName" class="mt-2"></p>
-                    <button type="submit" class="btn btn-success mt-3">Upload Photo</button>
                 </div>
-                <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
-                    <span th:text="${successMessage}"></span>
-                </div>
+            </div>
 
-                <!-- Error message -->
-                <div th:if="${errorMessage}" class="alert alert-danger mt-3" role="alert">
-                    <span th:text="${errorMessage}"></span>
-                </div>
-            </form>
-        </div>
-
-        <form th:action="@{editProfile}" method="post"> <!-- TODO: Change register to a new edit action -->
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName"
@@ -64,11 +65,17 @@
                  role="alert">
                 <span th:utext="${errorMessage}"></span>
             </div>
-
+            <div th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}" class="alert alert-danger mt-3"
+                 role="alert">
+                <span th:utext="${fileErrorMessage}"></span>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
+                <span th:text="${successMessage}"></span>
+            </div>
 
             <div class="text-center m-6 register-buttons">
                 <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Submit</button>
-                <a th:href="@{/profile/{id}/editProfile}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
+                <a th:href="@{/redirectToUserProfile}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
             </div>
         </form>
     </div>
