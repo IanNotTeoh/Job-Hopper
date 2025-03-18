@@ -3,11 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
-import org.h2.engine.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -159,7 +157,7 @@ public class EditProfileController {
                 return "forward:/error";
             }
             List<String> errors = new ArrayList<>();
-            this.userValidator.validateEmail(email, errors);
+            userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
             if (!errors.isEmpty()) {

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
 import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -19,6 +20,9 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -135,7 +139,6 @@ public class EditProfileControllerIntegrationTest {
     public void AccessEditProfilePage_NoLogIn_ForwardToError() throws Exception {
         SecurityContextHolder.clearContext();
 
-
         mockMvc.perform(get("/profile/1/editProfile"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("forward:/error"))
@@ -183,5 +186,58 @@ public class EditProfileControllerIntegrationTest {
         Assertions.assertEquals(user.getFirstName(), validUser_1.getFirstName());
         Assertions.assertEquals(user.getLastName(), validUser_1.getLastName());
         Assertions.assertEquals(user.getEmail(), validUser_1.getEmail());
+    }
+
+
+    @Test
+    public void AccessEditProfilePage_ValidFirstName_UserRepositoryUpdates_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Jay")
+                        .param("lastName", "Doe")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("redirect:/redirectToUserProfile"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals(user.getFirstName(), "Jay");
+    }
+
+    @Test
+    public void AccessEditProfilePage_ValidLastName_UserRepositoryUpdates_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "Yeeeeeee")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("redirect:/redirectToUserProfile"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals(user.getLastName(), "Yeeeeeee");
+    }
+
+    @Test
+    public void AccessEditProfilePage_InvalidLastName_UserRepositoryNoUpdate_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "1234")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("editProfile.html"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals(user.getLastName(), "Doe");
+    }
+
+    @Test
+    public void AccessEditProfilePage_InvalidFirstName_UserRepositoryNoUpdate_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "1234")
+                        .param("lastName", "Doe")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("editProfile.html"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals(user.getFirstName(), "Jane");
     }
 }
