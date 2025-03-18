@@ -23,8 +23,13 @@ public class UserProfileController {
 
     private final UserService userService;
 
+    private final SessionValidator sessionValidator;
+
     @Autowired
-    public UserProfileController(UserService userService) { this.userService = userService; }
+    public UserProfileController(UserService userService, SessionValidator sessionValidator) {
+        this.userService = userService;
+        this.sessionValidator = sessionValidator;
+    }
 
     /**
      * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
@@ -64,9 +69,7 @@ public class UserProfileController {
      */
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model) {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(userEmail);
-        if (loggedInUser.isPresent() && Objects.equals(userId, loggedInUser.get().getUid())) {
+        if (sessionValidator.isUserLoggedIn(userId)) {
             Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
