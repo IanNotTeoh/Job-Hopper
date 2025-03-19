@@ -5,11 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,17 +21,15 @@ import java.util.Optional;
 public class NewRenovationRecordController {
 
     private final RenovationService renovationService;
-    private RenovationValidation renovationValidation;
+    private final RenovationValidation renovationValidation;
     Logger logger = LoggerFactory.getLogger(NewRenovationRecordController.class);
     private final UserService userService;
-    private final SessionValidator sessionValidator;
 
     @Autowired
-    public NewRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator, RenovationValidation renovationValidation) {
+    public NewRenovationRecordController(RenovationService renovationService, UserService userService, RenovationValidation renovationValidation) {
         this.renovationService = renovationService;
         this.renovationValidation = renovationValidation;
         this.userService = userService;
-        this.sessionValidator = sessionValidator;
     }
 
     /**
@@ -86,7 +82,7 @@ public class NewRenovationRecordController {
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms);
-            Optional<UserProfile> user = this.userService.getUserById((long) userId);
+            Optional<UserProfile> user = this.userService.getUserById(userId);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
             }
@@ -96,7 +92,7 @@ public class NewRenovationRecordController {
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
             addModelAttributes(model, renovationRecord, userIdAsInt);
-            return "redirect:/renovation/view?recordId=" + renovationRecord.getRenovationId() + "&userId=" + userId;
+            return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
