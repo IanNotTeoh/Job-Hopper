@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,11 +26,14 @@ public class NewRenovationRecordController {
     Logger logger = LoggerFactory.getLogger(NewRenovationRecordController.class);
     private final UserService userService;
 
+    private final SessionValidator sessionValidator;
+
     @Autowired
-    public NewRenovationRecordController(RenovationService renovationService, UserService userService, RenovationValidation renovationValidation) {
+    public NewRenovationRecordController(SessionValidator sessionValidator, RenovationService renovationService, UserService userService, RenovationValidation renovationValidation) {
         this.renovationService = renovationService;
         this.renovationValidation = renovationValidation;
         this.userService = userService;
+        this.sessionValidator = sessionValidator;
     }
 
     /**
@@ -61,6 +65,9 @@ public class NewRenovationRecordController {
 
     @GetMapping("/{id}/new")
     public String displayNewRecord(@PathVariable("id") Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        };
         return "newRecord.html";
 
     }
@@ -79,6 +86,9 @@ public class NewRenovationRecordController {
                                @RequestParam String description,
                                @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        };
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms);

@@ -32,7 +32,7 @@ public class RenovationValidation {
      * @param name        the renovation record name to validate
      * @param description the renovation description to validate
      */
-    public boolean validateRecord(String name, String description, int uid, List<String> rooms) {
+    public void validateRecord(String name, String description, int uid, List<String> rooms) {
         List<String> errors = new ArrayList<>();
         validateRenovationName(name, uid, errors);
         if (rooms != null && !rooms.isEmpty()) {
@@ -43,7 +43,6 @@ public class RenovationValidation {
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
-        return true;
     }
 
     /**
