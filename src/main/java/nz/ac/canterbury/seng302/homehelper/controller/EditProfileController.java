@@ -21,6 +21,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.io.IOException;
@@ -148,7 +150,7 @@ public class EditProfileController {
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
-                             @RequestParam(value = "image", required = false) MultipartFile file,
+                             @RequestParam(value = "image", required = false, defaultValue = "null") MultipartFile file,
                              @RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
@@ -160,7 +162,7 @@ public class EditProfileController {
                 model.addAttribute("error", "Oops you're not allowed to that!");
                 return "forward:/error";
             }
-            if (file != null) {
+            if (!file.isEmpty()) {
                 try{
                     fileUploadValidation.validateFile(file);
                 }catch (IllegalArgumentException e) {
@@ -170,6 +172,7 @@ public class EditProfileController {
                     return "editProfile.html";
                 }
             }
+
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
@@ -229,9 +232,12 @@ public class EditProfileController {
      * @return string for url redirection
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public String handleMaxSizeException(MaxUploadSizeExceededException exception, Model model) {
-        model.addAttribute("fileErrorMessage", "Error: Image must be less than 10MB");
-        return "editProfile.html";
+    public ModelAndView handleMaxSizeException(MaxUploadSizeExceededException exception, Model model) {
+//        model.addAttribute("fileErrorMessage", "Error: Image must be less than 10MB");
+//        return "editProfile.html";
+        ModelAndView modelAndView = new ModelAndView("editProfile"); // Redirect to error page
+        modelAndView.addObject("message", "File size exceeds the maximum limit!");
+        return modelAndView;
     }
 
     /**
