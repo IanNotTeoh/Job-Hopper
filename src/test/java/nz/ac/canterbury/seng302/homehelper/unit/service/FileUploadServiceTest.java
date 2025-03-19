@@ -17,7 +17,6 @@ public class FileUploadServiceTest {
 
     private FileUploadService fileUploadService;
 
-
     @Mock
     private MockMultipartFile mockFile;
     @BeforeEach
