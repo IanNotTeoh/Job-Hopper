@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
+import org.apache.tomcat.util.http.fileupload.FileUploadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,21 +163,23 @@ public class EditProfileController {
                 model.addAttribute("error", "Oops you're not allowed to that!");
                 return "forward:/error";
             }
-            if (!file.isEmpty()) {
-                try{
-                    fileUploadValidation.validateFile(file);
-                }catch (IllegalArgumentException e) {
-                    model.addAttribute("fileErrorMessage", e.getMessage());
-                }
-                if(!handleFileUpload(userId,file,model)) {
-                    return "editProfile.html";
-                }
-            }
+
 
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
+
+            if (!file.isEmpty()) {
+                try{
+                    fileUploadValidation.validateFile(file);
+
+                } catch (FileUploadException e) {
+                    errors.add(e.getMessage());
+                }
+                handleFileUpload(userId,file,model);
+            }
+
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
