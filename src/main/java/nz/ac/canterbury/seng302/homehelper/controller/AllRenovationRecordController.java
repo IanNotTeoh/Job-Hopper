@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,7 +57,7 @@ public class AllRenovationRecordController {
             return "redirect:/login";
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
-        Optional<UserProfile> user =userService.getUserById(id);
+        Optional<UserProfile> user = userService.getUserById(id);
         if (user.isEmpty()) {
             return "redirect:/login";
         }
