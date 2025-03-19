@@ -11,7 +11,7 @@
         function descriptionCount() {
             const counter = document.getElementById("counter");
             const description = document.getElementById("description");
-            counter.textContent = description.value.length;
+            counter.textContent = [...description.value.normalize("NFC")].length.toString();
         }
     </script>
 </head>
