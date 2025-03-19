@@ -9,6 +9,8 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -22,6 +24,8 @@ class LogInControllerIntegrationTest {
 
     private MockMvc mockMvc;
 
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @Autowired
     private LoginController loginController; // Real controller
@@ -76,7 +80,6 @@ class LogInControllerIntegrationTest {
     }
 
 
-
     @Test
     void LoggingIn_MultipleExceptions_OnlyBadCredentialsShown() throws Exception {
         mockMvc.perform(get("/login")
@@ -89,8 +92,6 @@ class LogInControllerIntegrationTest {
                 .andExpect(view().name("login.html"))
                 .andExpect(model().attribute("loginError", "Bad credentials 1")); // Only the right one should be used
     }
-
-
 
 
 }

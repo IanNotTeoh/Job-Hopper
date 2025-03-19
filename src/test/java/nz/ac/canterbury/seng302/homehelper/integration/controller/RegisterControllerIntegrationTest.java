@@ -4,12 +4,15 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+//import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -32,6 +35,9 @@ public class RegisterControllerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @PostConstruct // Set up MockMvc manually
     public void setup() {
@@ -71,7 +77,6 @@ public class RegisterControllerIntegrationTest {
         Optional<UserProfile> userProfileCaptor = userRepository.findByEmail("janedoe@gmail.com");
         Assertions.assertNotNull(userProfileCaptor);
         UserProfile capturedUserProfile = userProfileCaptor.get();
-
         Assertions.assertEquals("Jane", capturedUserProfile.getFirstName());
         Assertions.assertEquals("Doe", capturedUserProfile.getLastName());
         Assertions.assertEquals("janedoe@gmail.com", capturedUserProfile.getEmail());
@@ -158,7 +163,8 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(model().attribute("errorMessage", "Invalid input: Last name must only include letters, spaces, hyphens or apostrophes"))
                 .andExpect(view().name("register.html"));
     }
-        // long last name
+
+    // long last name
     @Test
     void RegisterUser_PostLongFirstName_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -175,6 +181,7 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(view().name("register.html"));
         // empty first name
     }
+
     @Test
     void RegisterUser_PostEmptyFirstName_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -188,7 +195,8 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(model().attribute("errorMessage", "Invalid input: First name cannot be empty"))
                 .andExpect(view().name("register.html"));
     }
-        //invalid first name
+
+    //invalid first name
     @Test
     void RegisterUser_PostInvalidFirstName_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -202,6 +210,7 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes"))
                 .andExpect(view().name("register.html"));
     }
+
     @Test
     void RegisterUser_PostMisMatchPassword_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
