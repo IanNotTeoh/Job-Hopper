@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
+
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.UUID;
 
 /**
  * The controller for the registration page. Calls {@link UserService} to handle the error checking
@@ -83,7 +86,7 @@ public class RegisterController {
      * @param errorMessage any relevant error messages
      * @param model        representation of relevant registration values set to parameters
      * @return The Thymeleaf registration page if there are validation errors;
-     *          otherwise, it returns the Thymeleaf sign-up confirmation page.
+     * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
     @PostMapping("/register")
     public String submitForm(@RequestParam(name = "firstName", required = false) String firstName,
@@ -114,8 +117,9 @@ public class RegisterController {
             // store it under this exact key, if not the next request will act
             // like the user is not logged in.
 
-            //send email
-            sendEmailService.sendEmail("homehelper942@gmail.com", "test body","testSubject");
+
+            String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
+            sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent);
             logger.info("SEND Email Success");
 
             return "redirect:/signupCode";

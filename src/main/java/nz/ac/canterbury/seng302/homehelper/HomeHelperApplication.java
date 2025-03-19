@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * Home Helper web app entry-point
  * Note @link{SpringBootApplication} annotation
  */
 @SpringBootApplication
+@EnableAsync
 public class HomeHelperApplication {
 
     /**
