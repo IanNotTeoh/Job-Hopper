@@ -161,22 +161,17 @@ public class EditProfileController {
                 model.addAttribute("error", "Oops you're not allowed to that!");
                 return "forward:/error";
             }
-
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
-
             if (!file.isEmpty()) {
                 try{
-                    fileUploadValidation.validateFile(file);
-
+                    handleFileUpload(userId,file);
                 } catch (FileUploadException e) {
                     errors.add(e.getMessage());
                 }
-                handleFileUpload(userId,file,model);
             }
-
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
@@ -232,10 +227,10 @@ public class EditProfileController {
      *
      * @param userId  id of user to upload profile pic to
      * @param file of image to be uploaded
-     * @param model representation of obj for display of err messages - pass attributes to view
      * @return boolean if fileupload is a success or not
      */
-    private boolean handleFileUpload(Long userId, MultipartFile file, Model model) {
+    private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
+        fileUploadValidation.validateFile(file);
         try {
             UserProfile currentUser = userService.getUserById(userId).get();
             String currentFilePath = currentUser.getProfilePicFilePath();
@@ -245,11 +240,8 @@ public class EditProfileController {
             }
             String newFilePath = fileUploadService.uploadFile(file);
             userService.uploadProfilePicToFileSystem(currentUser, newFilePath);
-            return true;
         } catch (IOException e) {
-            logger.warn("Image Upload Failed: " + e.getMessage());
-            model.addAttribute("fileErrorMessage", "Image Upload Failed");
-            return false;
+            throw new FileUploadException("Image Upload Failed");
         }
     }
 }
