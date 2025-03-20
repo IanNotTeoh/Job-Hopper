@@ -98,13 +98,14 @@ public class RenovationValidation {
 
     /**
      * Validates the provided description to ensure that it does not go over the specified maximum length.
+     * The regex is provided by regex101.com
      *
      * @param renovationRecordDescription The specified description
      * @param errors
      */
     private void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
-        int DescriptionLimit = 512;
-        if (renovationRecordDescription.length() > DescriptionLimit) {
+        String regex = "^(?:[\\s\\S]{513,})$";
+        if (Pattern.compile(regex).matcher(renovationRecordDescription).matches()) {
             errors.add("Renovation record description must be 512 characters or less");
         }
     }
