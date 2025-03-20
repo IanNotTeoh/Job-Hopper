@@ -259,6 +259,7 @@ public class EditProfileControllerIntegrationTest {
         Assertions.assertEquals("Doe", user.getLastName());
         Assertions.assertTrue(user.getProfilePicFilePath().contains("testImage.jpg"));
     }
+
     @Test
     public void EditUser_InvalidUploadProfilePic_SuccessRedirection() throws Exception {
         SecurityContextHolder.clearContext();
@@ -277,6 +278,7 @@ public class EditProfileControllerIntegrationTest {
         Assertions.assertEquals("Doe", user.getLastName());
         Assertions.assertTrue(user.getProfilePicFilePath().contains("testImage.jpg"));
     }
+
     @Test
     public void SubmitEditedEmailWithFile_UserIsLoggedIn_UserEmailIsChanged() throws Exception {
         SecurityContextHolder.clearContext();

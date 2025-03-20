@@ -26,7 +26,6 @@ public class FileUploadService {
         if (!uploadDir.exists()) {
             uploadDir.mkdirs();
         }
-
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || originalFilename.isEmpty()) {
             throw new IOException("Invalid file name");
