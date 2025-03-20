@@ -71,10 +71,11 @@ public class SecurityConfiguration {
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
+                        .requestMatchers("/filesystem").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/filesystem"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
                         .loginPage("/login") // current login page using Get

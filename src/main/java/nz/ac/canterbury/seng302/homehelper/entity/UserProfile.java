@@ -29,8 +29,9 @@ public class UserProfile {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column()
-    private String profilePic;
+
+    @Column(name="image_data", length = 1024)
+    private String profilePicFilePath;
 
     /**
      * The hashed version of the password
@@ -63,7 +64,7 @@ public class UserProfile {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
-        this.profilePic = profilePic;
+        this.profilePicFilePath = profilePic;
         this.password = password;
     }
     /**
@@ -78,7 +79,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-        this.profilePic = null;
+        this.profilePicFilePath = null;
     }
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
@@ -118,8 +119,8 @@ public class UserProfile {
         return email;
     }
 
-    public String getProfilePic() {
-        return profilePic;
+    public String getProfilePicFilePath() {
+        return profilePicFilePath;
     }
 
     public String getPassword() { return password; }
@@ -142,6 +143,8 @@ public class UserProfile {
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }
+
+    public void setProfilePicFilePath(String imagePath) {profilePicFilePath = imagePath;}
 }
 
 

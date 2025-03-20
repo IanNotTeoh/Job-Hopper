@@ -34,7 +34,7 @@ public class UserServiceTest {
         Assertions.assertEquals("Walker", capturedUserProfile.getLastName());
         Assertions.assertEquals("johnwalker@gmail.com", capturedUserProfile.getEmail());
         Assertions.assertTrue(passwordEncoder.matches("ThisIsATest123!", capturedUserProfile.getPassword()));
-        Assertions.assertEquals("johnpic", capturedUserProfile.getProfilePic());
+        Assertions.assertEquals("johnpic", capturedUserProfile.getProfilePicFilePath());
 
         Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
         Assertions.assertEquals(LocalDateTime.now().toLocalDate(), capturedUserProfile.getCreatedTimestamp());

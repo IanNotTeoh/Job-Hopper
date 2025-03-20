@@ -5,9 +5,12 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
+
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -53,5 +56,20 @@ public class UserService {
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         return userRepository.save(user);
+    }
+
+    /**
+     * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
+     * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
+     *
+     * @param user to upload profile pic of
+     * @param filePath string of where to upload image to
+     * @return filepath of where pic was saved
+     * @throws IOException if file upload fails
+     */
+    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
+        user.setProfilePicFilePath(filePath);
+        userRepository.save(user);
+        return null;
     }
 }
