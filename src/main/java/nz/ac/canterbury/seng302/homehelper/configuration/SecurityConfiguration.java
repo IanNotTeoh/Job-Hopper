@@ -93,7 +93,8 @@ public class SecurityConfiguration {
                         .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
-                );
+                )
+                .exceptionHandling(exception -> exception.accessDeniedPage("/login"));
         return http.build();
     }
 }

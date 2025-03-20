@@ -37,7 +37,7 @@ public class RenovationService {
     }
 
     /**
-     * Fetch renovation record by a name (ignore case) for a user
+     * Fetch renovation record by a name for a user
      * @param name renovation record name
      * @param uid uid
      * @return the renovation record, if none found, returns null

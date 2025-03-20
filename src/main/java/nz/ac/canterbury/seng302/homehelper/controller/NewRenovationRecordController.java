@@ -9,7 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,13 +22,14 @@ import java.util.Optional;
 public class NewRenovationRecordController {
 
     private final RenovationService renovationService;
-    private RenovationValidation renovationValidation;
+    private final RenovationValidation renovationValidation;
     Logger logger = LoggerFactory.getLogger(NewRenovationRecordController.class);
     private final UserService userService;
+
     private final SessionValidator sessionValidator;
 
     @Autowired
-    public NewRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator, RenovationValidation renovationValidation) {
+    public NewRenovationRecordController(SessionValidator sessionValidator, RenovationService renovationService, UserService userService, RenovationValidation renovationValidation) {
         this.renovationService = renovationService;
         this.renovationValidation = renovationValidation;
         this.userService = userService;
@@ -60,11 +60,14 @@ public class NewRenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:new/" + id;
+        return "redirect:" + id + "/new";
     }
 
-    @GetMapping("/new/{id}")
+    @GetMapping("/{id}/new")
     public String displayNewRecord(@PathVariable("id") Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        };
         return "newRecord.html";
 
     }
@@ -77,15 +80,19 @@ public class NewRenovationRecordController {
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
-    @PostMapping("/submit")
-    public String submitRecord(@RequestParam String name,
+    @PostMapping("/{id}/new")
+    public String submitRecord(@PathVariable("id") Long userId,
+                               @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam int userId,
                                @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        };
+        int userIdAsInt = userId.intValue();
         try {
-            renovationValidation.validateRecord(name, description, userId, rooms);
-            Optional<UserProfile> user = this.userService.getUserById((long) userId);
+            renovationValidation.validateRecord(name, description, userIdAsInt, rooms);
+            Optional<UserProfile> user = this.userService.getUserById(userId);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
             }
@@ -94,10 +101,10 @@ public class NewRenovationRecordController {
             renovationRecord.setRoomsList(rooms);
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
-            addModelAttributes(model, renovationRecord, userId);
-            return "redirect:/renovation/view?recordId=" + renovationRecord.getRenovationId() + "&userId=" + userId;
+            addModelAttributes(model, renovationRecord, userIdAsInt);
+            return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userId, name, description, rooms);
+            handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
         return "newRecord";
     }
