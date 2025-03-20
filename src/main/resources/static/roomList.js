@@ -25,6 +25,10 @@ function addRoom() {
     updateRoomList();
 }
 
+function addRoomList(roomName) {
+    rooms.push(roomName);
+    updateRoomList();
+}
 
 function updateRoomList() {
     const roomListTitle = document.getElementById("roomTitle");
@@ -74,4 +78,11 @@ function removeRoom(index) {
     rooms.splice(index, 1);
     updateRoomList();
 }
+document.addEventListener("DOMContentLoaded", function() {
+    let roomElements = document.querySelectorAll("li[id^='room-']");
+
+    roomElements.forEach(function(roomElement) {
+        addRoomList(roomElement.textContent);
+    });
+});
 
