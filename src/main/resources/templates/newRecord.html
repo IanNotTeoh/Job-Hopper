@@ -42,7 +42,7 @@
 
                     <input type="text" class="form-control" id="name_room" placeholder="Add a name for your room...">
                     <div class=" mt-3 d-flex justify-content-start">
-                        <button id="add_room" type="submit"
+                        <button onclick="addRoom()" id="add_room" type="submit"
                                 class="submit-btn btn-primary rounded-4 p-1 ">Add Room
                         </button>
                     </div>
@@ -50,16 +50,13 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" >Room List</label>
-                    <ul id="roomList" style="list-style-type: none; padding: 0;">
+                    <label class="form-label">Room List</label>
+                    <ul id="list-container" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}">
-                            <span th:text="${room}"></span>
-                            <div type="hidden">
-                                <input type="hidden" name="name_room" th:value="${room}"/>
-                                <button
-                                        class="submit-btn btn-primary rounded-4 p-2 ">x
-                                </button>
-                            </div>
+                            <!--                            <span th:text="${room}"></span>-->
+                            <!--                            <li>Task 1</li>-->
+                            <!--                        <li>Task 2</li>-->
+                            <!--                        <li>Task 3</li>-->
                         </li>
                     </ul>
                 </div>
@@ -72,7 +69,8 @@
 
             <div class="mt-4 d-flex justify-content-start gap-3 register-buttons">
                 <button type="submit"
-                        class="submit-btn btn-primary rounded-4 p-2 text-center ">Create</button>
+                        class="submit-btn btn-primary rounded-4 p-2 text-center ">Create
+                </button>
                 <a onclick="history.back()"
                    class="cancel-btn btn-primary rounded-4 p-2 text-center ">Cancel</a>
             </div>
