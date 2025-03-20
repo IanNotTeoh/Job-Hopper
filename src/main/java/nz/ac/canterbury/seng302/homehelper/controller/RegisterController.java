@@ -37,7 +37,30 @@ public class RegisterController {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.userValidator = userValidator;
-        createTestUser(userService);
+        //if this isnt a test environment, create the test user
+        //this is to prevent screwing up test (cause they expect their users to be id 1 not 2)
+        if (!isRunningTest()) {
+            createTestUser(userService);
+        }
+    }
+
+    /**
+     * Checks the stack trace to see if its being run in a test environment.
+     * This is so that createTestUser isn't being called during tests and breaking them.
+     * Should really move it somewhere else though if this logic is needed by multiple classes
+     * or if test user creation is moved elsewhere.
+     *
+     * Note: This code was obtained from a StackOverflow thread
+     * @return true if in test environment.
+     */
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

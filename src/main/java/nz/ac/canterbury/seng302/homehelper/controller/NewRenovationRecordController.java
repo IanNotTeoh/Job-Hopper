@@ -59,15 +59,15 @@ public class NewRenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:" + id + "/new";
+        return "redirect:new/" + id;
     }
 
-    @GetMapping("/{id}/new")
-    public String displayNewRecord(@PathVariable("id") Long userId) {
+    @GetMapping("/new/{id}")
+    public String displayNewRecord(@PathVariable("id") Long userId, Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        }
-        ;
+        };
+        model.addAttribute("userId", userId);
         return "newRecord.html";
 
     }
@@ -80,7 +80,7 @@ public class NewRenovationRecordController {
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
-    @PostMapping("/{id}/new")
+    @PostMapping("/new/{id}")
     public String submitRecord(@PathVariable("id") Long userId,
                                @RequestParam String name,
                                @RequestParam String description,
@@ -88,7 +88,7 @@ public class NewRenovationRecordController {
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        }
+        };
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms);
@@ -102,7 +102,7 @@ public class NewRenovationRecordController {
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
             addModelAttributes(model, renovationRecord, userIdAsInt);
-            return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+            return "redirect:/renovation/" + "view/" + userId + "/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
@@ -133,7 +133,7 @@ public class NewRenovationRecordController {
      */
     private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, List<String> rooms) {
         model.addAttribute("name", name.trim());
-        model.addAttribute("description", description);
+        model.addAttribute("description", description.trim());
         model.addAttribute("errorMessage", e.getMessage());
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);

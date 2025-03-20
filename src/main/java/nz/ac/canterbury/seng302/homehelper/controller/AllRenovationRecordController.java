@@ -24,19 +24,15 @@ import java.util.Optional;
 @Controller
 public class AllRenovationRecordController {
     private final RenovationService renovationService;
-    private final ServletRegistrationBean<JakartaWebServlet> h2Console;
-    private RenovationValidation renovationValidation;
     Logger logger = LoggerFactory.getLogger(NewRenovationRecordController.class);
     private final UserService userService;
     private final SessionValidator sessionValidator;
 
     @Autowired
-    public AllRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator, RenovationValidation renovationValidation, ServletRegistrationBean<JakartaWebServlet> h2Console) {
+    public AllRenovationRecordController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator) {
         this.renovationService = renovationService;
-        this.renovationValidation = renovationValidation;
         this.userService = userService;
         this.sessionValidator = sessionValidator;
-        this.h2Console = h2Console;
     }
 
     /**
@@ -56,7 +52,7 @@ public class AllRenovationRecordController {
             return "redirect:/login";
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
-        Optional<UserProfile> user =userService.getUserById(id);
+        Optional<UserProfile> user = userService.getUserById(id);
         if (user.isEmpty()) {
             return "redirect:/login";
         }
@@ -74,6 +70,7 @@ public class AllRenovationRecordController {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("userId", userId);
             return "allRecords";
         }
         return "redirect:/login";
