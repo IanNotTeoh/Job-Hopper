@@ -6,8 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -29,7 +27,6 @@ public class FileUploadValidator {
         if(file.isEmpty()) {
             errors.add("File is empty");
         }
-        logger.info(String.valueOf(file.getSize()) + " " + MAX_FILE_BYTES);
 
         if(file.getSize() > MAX_FILE_BYTES) {
             errors.add("Image must be less than 10MB");

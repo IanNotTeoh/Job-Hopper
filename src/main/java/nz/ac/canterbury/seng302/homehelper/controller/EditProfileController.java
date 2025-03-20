@@ -22,8 +22,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.ModelAndView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.io.IOException;
@@ -164,7 +162,6 @@ public class EditProfileController {
                 return "forward:/error";
             }
 
-
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
@@ -225,22 +222,6 @@ public class EditProfileController {
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
         model.addAttribute("email", email);
-    }
-
-    /**
-     * Handles MaxUploadSizeExceededException as specified in application.properties
-     * Catches exception before image is dealt with at all
-     * @param exception for when upload file too large
-     * @param model represents view for  error messages
-     * @return string for url redirection
-     */
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ModelAndView handleMaxSizeException(MaxUploadSizeExceededException exception, Model model) {
-//        model.addAttribute("fileErrorMessage", "Error: Image must be less than 10MB");
-//        return "editProfile.html";
-        ModelAndView modelAndView = new ModelAndView("editProfile"); // Redirect to error page
-        modelAndView.addObject("message", "File size exceeds the maximum limit!");
-        return modelAndView;
     }
 
     /**

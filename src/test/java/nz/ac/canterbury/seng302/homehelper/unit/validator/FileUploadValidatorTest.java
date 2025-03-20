@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.unit.service;
+package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import org.junit.jupiter.api.Assertions;
@@ -32,23 +32,40 @@ public class FileUploadValidatorTest {
         Exception exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
             fileUploadValidation.validateFile(mockFile);
         });
-        Assertions.assertEquals("Error: File is empty<br>Image must be of type png, jpg or svg", exception.getMessage());
+        Assertions.assertEquals("File is empty<br>Image must be of type png, jpg or svg", exception.getMessage());
     }
 
     @Test
-    public void ValidateFile_InvalidFile_ThrowsException() {
+    public void ValidateFile_InvalidTypeFile_ThrowsException() {
         MultipartFile mockFile = new MockMultipartFile(
                 "file", "testProfilePic.notAnImage", "image/notAnImage", "test content".getBytes());
         Exception exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
             fileUploadValidation.validateFile(mockFile);
         });
-        Assertions.assertEquals("Error: Image must be of type png, jpg or svg",exception.getMessage());
+        Assertions.assertEquals("Image must be of type png, jpg or svg",exception.getMessage());
     }
 
     @Test
-    public void ValidateFile_ValidFile_ReturnTrue() {
+    public void ValidateFile_ValidFile_ValidationSuccess() {
         this.mockFile= new MockMultipartFile(
                 "file", "testProfilePic.png", "image/png", "test content".getBytes());
+        Assertions.assertDoesNotThrow(()->fileUploadValidation.validateFile(mockFile));
+    }
+
+    @Test
+    public void ValidateFile_TooLargeFile_ThrowsException() {
+        this.mockFile= new MockMultipartFile(
+                "file", "testProfilePic.png", "image/png", new byte[11*1024*1024]); //11MB
+        Exception exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            fileUploadValidation.validateFile(mockFile);
+        });
+        Assertions.assertEquals("Image must be less than 10MB", exception.getMessage());
+    }
+
+    @Test
+    public void ValidateFile_MaxfileSize_ValidationSuccess() {
+        this.mockFile= new MockMultipartFile(
+                "file", "testProfilePic.png", "image/png", new byte[10*1024*1024]); // 10MB
         Assertions.assertDoesNotThrow(()->fileUploadValidation.validateFile(mockFile));
     }
 }
