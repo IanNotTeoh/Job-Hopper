@@ -1,5 +1,5 @@
 let rooms = [];
-let error =[]
+let error = []
 
 // Function to add a new room
 function addRoom() {
@@ -8,18 +8,18 @@ function addRoom() {
     const errorDiv = document.getElementById("room_error");
 
     let roomName = inputField.value.trim();
-    const regexPattern =  /^[\p{L}0-9 .,'-]+$/u;
-        if (!regexPattern.test(roomName)) {
-            errorDiv.style.display = "block";
-            errorField.innerHTML="Renovation record room names must only" +
-                " include letters, numbers, spaces, dots, hyphens or" +
-                " apostrophes";
-            return false;
-        }
+    const regexPattern = /^[\p{L}0-9 .,'-]+$/u;
+    if (!regexPattern.test(roomName)) {
+        errorDiv.style.display = "block";
+        errorField.innerHTML = "Renovation record room names must only" +
+            " include letters, numbers, spaces, dots, hyphens or" +
+            " apostrophes";
+        return false;
+    }
 
     errorDiv.style.display = "none";
-    errorField.innerHTML= "";
-    inputField.value= "";
+    errorField.innerHTML = "";
+    inputField.value = "";
 
     rooms.push(roomName);
     updateRoomList();
@@ -34,7 +34,7 @@ function updateRoomList() {
     const roomListTitle = document.getElementById("roomTitle");
     const roomList = document.getElementById("list-container");
     roomList.innerHTML = "";
-    if (rooms.length ===0) {
+    if (rooms.length === 0) {
         roomListTitle.style.display = "none";
     } else {
         roomListTitle.style.display = "block";
@@ -56,7 +56,7 @@ function updateRoomList() {
     // Select all buttons and apply styles
     document.querySelectorAll(".elimination").forEach(button => {
         button.style.background = "#6699CC";
-        button.style.color= "#ffffff";
+        button.style.color = "#ffffff";
         button.style.border = "none";
         button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
 
@@ -78,11 +78,18 @@ function removeRoom(index) {
     rooms.splice(index, 1);
     updateRoomList();
 }
-document.addEventListener("DOMContentLoaded", function() {
+
+document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
 
-    roomElements.forEach(function(roomElement) {
+    roomElements.forEach(function (roomElement) {
         addRoomList(roomElement.textContent);
     });
 });
 
+
+function descriptionCount() {
+    const counter = document.getElementById("counter");
+    const description = document.getElementById("description");
+    counter.textContent = [...description.value.normalize("NFC")].length.toString();
+}

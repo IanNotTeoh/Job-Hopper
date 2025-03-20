@@ -25,7 +25,6 @@ public class NewRenovationRecordController {
     private final RenovationValidation renovationValidation;
     Logger logger = LoggerFactory.getLogger(NewRenovationRecordController.class);
     private final UserService userService;
-
     private final SessionValidator sessionValidator;
 
     @Autowired
@@ -67,7 +66,8 @@ public class NewRenovationRecordController {
     public String displayNewRecord(@PathVariable("id") Long userId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
+        ;
         return "newRecord.html";
 
     }
@@ -88,7 +88,7 @@ public class NewRenovationRecordController {
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms);
@@ -133,11 +133,10 @@ public class NewRenovationRecordController {
      */
     private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, List<String> rooms) {
         model.addAttribute("name", name.trim());
-        model.addAttribute("description", description.trim());
+        model.addAttribute("description", description);
         model.addAttribute("errorMessage", e.getMessage());
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
-        logger.info(rooms.toString());
     }
 }

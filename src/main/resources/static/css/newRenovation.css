@@ -59,6 +59,7 @@ button.submit-btn {
     text-decoration-line: none;
     color: #F2F3F5;
 }
+
 .custom-btn {
     background: #6699CC;
     border: none;
@@ -69,6 +70,7 @@ button.submit-btn {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
+
 #roomList li {
     display: flex;
     justify-content: space-between; /* Keeps text on left and button on right */
@@ -112,5 +114,6 @@ div.container-fluid {
     font-size: 1.2rem;
     font-weight: 100;
 }
+
 
 
