@@ -79,8 +79,8 @@ public class UserProfileController {
                 model.addAttribute("timeStamp", user.getCreatedTimestamp());
                 model.addAttribute("loggedIn", true);
 
-                if (user.getProfilePic() != null) {
-                    model.addAttribute("profilePic", user.getProfilePic());
+                if (user.getProfilePicFilePath() != null) {
+                    model.addAttribute("profilePic", user.getProfilePicFilePath());
                 }
                 return "userProfile";
             }
