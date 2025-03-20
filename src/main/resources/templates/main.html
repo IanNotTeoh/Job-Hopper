@@ -28,14 +28,14 @@
                     <div class="dropdown-menu" aria-labelledby="renoListDropdown">
                         <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation
                             record</a>
-                        <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
+                        <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
                         <div class="dropdown-divider"></div>
                         <div th:each="renovation : ${renovationRecords}" class="dropdown-submenu">
                             <a class="dropdown-item dropdown-toggle" href="#" th:text="${renovation.name}"></a>
                             <ul class="dropdown-menu">
                                 <li>
                                     <a class="dropdown-item"
-                                       th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}">View</a>
+                                       th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item"

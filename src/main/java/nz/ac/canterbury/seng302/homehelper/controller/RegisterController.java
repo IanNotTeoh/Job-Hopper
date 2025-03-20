@@ -37,7 +37,11 @@ public class RegisterController {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.userValidator = userValidator;
-        createTestUser(userService);
+        //if this isn't a test environment, create the test user
+        //this is to prevent screwing up test (because they expect their users to be id 1 not 2)
+        if (System.getProperty("test.env") != null) {
+            createTestUser(userService);
+        }
     }
 
     /**

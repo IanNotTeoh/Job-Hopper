@@ -29,11 +29,15 @@ public interface RecordRepository extends CrudRepository<RenovationRecord, Long>
      */
     List<RenovationRecord> findAll();
 
+    @Query("SELECT f FROM RenovationRecord f WHERE f.userProfile.uid = :uid")
+    Optional<List<RenovationRecord>> findAllRecordByUser(@Param("uid") Long uid);
+
     /**
-     * Gets all RenovationRecords from persistence
-     * @param name string to search on name (partial matching)
+     * Gets a renovation record for a user
+     * @param name string to search on name
+     * @param uid Long uid
      * @return all RenovationRecord currently saved in persistence
      */
-    @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :name, '%'))")
-    List<RenovationRecord> findByNameContainingIgnoreCase(@Param("name") String name);
+    @Query("SELECT f FROM RenovationRecord f WHERE f.name = :name AND f.userProfile.uid = :uid")
+    Optional<RenovationRecord> findRecordByNameAndUid(@Param("name") String name, @Param("uid") Long uid);
 }
