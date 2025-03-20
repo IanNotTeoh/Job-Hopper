@@ -46,6 +46,16 @@ public class FileUploadValidatorTest {
     }
 
     @Test
+    public void ValidateFile_InvalidType2File_ThrowsException() {
+        MultipartFile mockFile = new MockMultipartFile(
+                "file", "testProfilePic", "File", "test content".getBytes());
+        Exception exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            fileUploadValidation.validateFile(mockFile);
+        });
+        Assertions.assertEquals("Image must be of type png, jpg or svg",exception.getMessage());
+    }
+
+    @Test
     public void ValidateFile_ValidFile_ValidationSuccess() {
         this.mockFile= new MockMultipartFile(
                 "file", "testProfilePic.png", "image/png", "test content".getBytes());
@@ -68,4 +78,6 @@ public class FileUploadValidatorTest {
                 "file", "testProfilePic.png", "image/png", new byte[10*1024*1024]); // 10MB
         Assertions.assertDoesNotThrow(()->fileUploadValidation.validateFile(mockFile));
     }
+
+
 }

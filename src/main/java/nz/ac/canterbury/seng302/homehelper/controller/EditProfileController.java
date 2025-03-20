@@ -140,6 +140,7 @@ public class EditProfileController {
      * On success, the model is populated with the user's first name, last name,
      * and email. Any altered values are updated in the user repo.
      *
+     * @param file profile pic user wants to change to
      * @param firstName first name of user
      * @param lastName last name of user
      * @param email email of user
@@ -149,7 +150,7 @@ public class EditProfileController {
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
-                             @RequestParam(value = "image", required = false, defaultValue = "null") MultipartFile file,
+                             @RequestParam(value = "image", required = false) MultipartFile file,
                              @RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
@@ -165,7 +166,7 @@ public class EditProfileController {
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
-            if (!file.isEmpty()) {
+            if (file != null && !file.isEmpty()) {
                 try{
                     handleFileUpload(userId,file);
                 } catch (FileUploadException e) {

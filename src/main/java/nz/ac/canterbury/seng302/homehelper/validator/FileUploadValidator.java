@@ -33,12 +33,25 @@ public class FileUploadValidator {
         }
 
         String contentType = file.getContentType();
+        String fileExtension = getFileExtension(file.getName());
         String[] validContentTypes = {"image/png", "image/jpg", "image/jpeg", "image/svg"};
-        if (!Arrays.asList(validContentTypes).contains(contentType)){
+        if (fileExtension== null && !Arrays.asList(validContentTypes).contains(contentType)){
             errors.add("Image must be of type png, jpg or svg");
         }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
+    }
+
+    /**
+     * Retrieves the filename extension
+     * @param fileName of the file user wants to upload
+     * @return the extension name or null
+     */
+    private String getFileExtension(String fileName ){
+        if (fileName != null && fileName.contains(".")) {
+            return fileName.substring(fileName.lastIndexOf(".") + 1);
+        }
+        return null;
     }
 }
