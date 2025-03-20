@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-
 /**
  * Service class for User, defined by the {@link Service} annotation.
  * This class links automatically with {@link UserRepository} and {@link PasswordEncoder}, see
