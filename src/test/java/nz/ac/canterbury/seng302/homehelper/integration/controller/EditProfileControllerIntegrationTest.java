@@ -260,7 +260,7 @@ public class EditProfileControllerIntegrationTest {
     }
 
     @Test
-    public void EditUser_InvalidUploadProfilePic_SuccessRedirection() throws Exception {
+    public void EditUser_InvalidUploadProfilePic_SuccessRedirection() {
         SecurityContextHolder.clearContext();
         saveUser1();
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
