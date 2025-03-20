@@ -59,7 +59,16 @@ button.submit-btn {
     text-decoration-line: none;
     color: #F2F3F5;
 }
+.custom-btn {
+    background: #6699CC;
+    border: none;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+}
 
+.custom-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
 #roomList li {
     display: flex;
     justify-content: space-between; /* Keeps text on left and button on right */

@@ -138,5 +138,6 @@ public class NewRenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
+        logger.info(rooms.toString());
     }
 }

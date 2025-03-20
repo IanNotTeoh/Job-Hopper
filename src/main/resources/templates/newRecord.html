@@ -22,7 +22,7 @@
         <form th:action="@{new}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label"> Name </label>
-                <input type="text" class="form-control" id="name" placeholder="Add Name..." required
+                <input type="text" class="form-control" id="name" placeholder="Add Name..."
                        th:name="name" th:value="*{name}" data-cy="name" autofocus>
             </div>
             <div class="mb-3">
@@ -37,31 +37,37 @@
             </div>
             <div>
                 <div class="mb-3">
-                    <label for="name_room" class="form-label">Add Room
+                    <label  for="name_room"
+                           class="form-label">Add Room
                         Name</label>
 
                     <input type="text" class="form-control" id="name_room" placeholder="Add a name for your room...">
                     <div class=" mt-3 d-flex justify-content-start">
-                        <button onclick="addRoom()" id="add_room" type="submit"
-                                class="submit-btn btn-primary rounded-4 p-1 ">Add Room
+                        <button onclick="addRoom()" id="add_room" type="button"
+                                class="submit-btn btn-primary rounded-4 p-1 "
+                        style="width: 20%;">Add Room
                         </button>
                     </div>
-                    <div id="roomNameError" style="color: red; margin-bottom: 10px;"></div>
+
+                    <div id="room_error"  class="alert alert-danger mt-3"
+                         role="alert" style="display: none;">
+                        <span id = "roomNameError"></span>
+                    </div>
+
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Room List</label>
+                    <label id="roomTitle" class="form-label" style="display:
+                    none" >Room
+                        List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}">
-                            <!--                            <span th:text="${room}"></span>-->
-                            <!--                            <li>Task 1</li>-->
-                            <!--                        <li>Task 2</li>-->
-                            <!--                        <li>Task 3</li>-->
                         </li>
                     </ul>
                 </div>
             </div>
             <!-- Error Messages -->
+
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3"
                  role="alert">
                 <span th:utext="${errorMessage}"></span>
@@ -73,28 +79,13 @@
                 </button>
                 <a onclick="history.back()"
                    class="cancel-btn btn-primary rounded-4 p-2 text-center ">Cancel</a>
+<!--                todo: change this-->
             </div>
 
         </form>
     </div>
 </div>
 
-<!-- Custom script for handling submenus  CREATED BY CHATGPT-->
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let dropdowns = document.querySelectorAll(".dropdown-submenu .dropdown-toggle");
-        dropdowns.forEach(dropdown => {
-            dropdown.addEventListener("click", function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                let nextMenu = this.nextElementSibling;
-                if (nextMenu) {
-                    nextMenu.classList.toggle("show");
-                }
-            });
-        });
-    });
-</script>
 <script th:src="@{/roomList.js}"></script>
 </body>
 </html>
