@@ -75,6 +75,7 @@ public class AllRenovationRecordController {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("userId", userId);
             return "allRecords";
         }
         return "redirect:/login";

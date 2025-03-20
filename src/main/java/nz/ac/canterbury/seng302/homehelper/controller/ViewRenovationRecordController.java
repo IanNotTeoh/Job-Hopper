@@ -9,6 +9,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -24,18 +26,21 @@ public class ViewRenovationRecordController {
         this.renovationService = renovationService;
     }
 
-    @GetMapping("/renovation/{id}/view/{recordId}")
+    @GetMapping("/renovation/view/{id}/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
                              Model model) {
+        List<RenovationRecord> renovations = new ArrayList<>();
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
+            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 model.addAttribute("name", record.getName());
                 model.addAttribute("description", record.getDescription());
                 model.addAttribute("rooms", record.getRooms());
-
+                model.addAttribute("renovationRecords", renovations);
+                model.addAttribute("userId", userId);
                 return "viewRecord";
             }
         }

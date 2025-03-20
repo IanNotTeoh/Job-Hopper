@@ -60,14 +60,15 @@ public class NewRenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:" + id + "/new";
+        return "redirect:new/" + id;
     }
 
-    @GetMapping("/{id}/new")
-    public String displayNewRecord(@PathVariable("id") Long userId) {
+    @GetMapping("/new/{id}")
+    public String displayNewRecord(@PathVariable("id") Long userId, Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         };
+        model.addAttribute("userId", userId);
         return "newRecord.html";
 
     }
@@ -80,7 +81,7 @@ public class NewRenovationRecordController {
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
-    @PostMapping("/{id}/new")
+    @PostMapping("/new/{id}")
     public String submitRecord(@PathVariable("id") Long userId,
                                @RequestParam String name,
                                @RequestParam String description,
@@ -102,7 +103,7 @@ public class NewRenovationRecordController {
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
             addModelAttributes(model, renovationRecord, userIdAsInt);
-            return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+            return "redirect:/renovation/" + "view/" + userId + "/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }

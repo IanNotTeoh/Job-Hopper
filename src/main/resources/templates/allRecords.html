@@ -15,10 +15,10 @@
             My Renovations
         </button>
         <div class="dropdown-menu" aria-labelledby="renoListDropdown">
-            <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
-            <a class="dropdown-item" th:href="@{/redirectToAllRenovations/${userId}}">View All Records</a>
+            <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
+            <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
             <div th:each="renovation : ${renovationRecords}">
-                <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.getRenovationId()}, userId=${userId})}" th:text="${renovation.getName()}"></a>
+                <a class="dropdown-item" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}" th:text="${renovation.getName()}"></a>
             </div>
         </div>
     </div>
@@ -38,7 +38,7 @@
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
                     </p>
-                    <a th:href="@{/renovation/view(recordId=${renovation.getRenovationId()}, userId=${userId})}">
+                    <a th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
                         <button class="view-btn rounded-4 p-1">View</button>
                     </a>
                 </div>

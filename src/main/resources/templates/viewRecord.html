@@ -23,11 +23,11 @@
     My Renovations
   </button>
   <div class="dropdown-menu" aria-labelledby="renoListDropdown">
-    <a class="dropdown-item" th:href="@{/renovation/new(userId=${userId})}">Create new renovation record</a>
-    <a class="dropdown-item" th:href="@{/renovation/all(userId=${userId})}">View All Records</a>
+    <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
+    <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
 
     <div th:each="renovation : ${renovationRecords}">
-      <a class="dropdown-item" th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}" th:text="${renovation.name}"></a>
+      <a class="dropdown-item" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}" th:text="${renovation.getName()}"></a>
     </div>
   </div>
 </div>
@@ -38,7 +38,6 @@
    -->
 <div class="card p-4 shadow-sm">
   <h4 class="card-title mb-4">View renovation record:</h4>
-  <form th:action="@{/renovation/view(userId=${userId})}" method="get">
     <div class="mb-3">
       <label class="form-label" th:text="'RenovationRecord Name: ' + ${name}"></label>
     </div>
@@ -48,7 +47,7 @@
     <div class="mb-3">
       <label class="form-label" th:text="'Rooms: ' + ${rooms}">></label>
     </div>
-    <a class="btn btn-warning" th:href="@{/renovation/edit(recordId=${recordId}, userId=${userId})}">Edit</a>
+<!--    <a class="btn btn-warning" th:href="@{/renovation/edit(recordId=${recordId}, userId=${userId})}">Edit</a>-->
   </form>
 </div>
 </body>

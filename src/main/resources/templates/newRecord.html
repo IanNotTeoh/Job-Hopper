@@ -19,7 +19,7 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-sm container-fluid">
         <h2 class="card-title mb-4 text-center">Create a new renovation record</h2>
-        <form th:action="@{new}" method="post">
+        <form th:action="@{/renovation/new/{id}(id=${userId})}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label"> Name </label>
                 <input type="text" class="form-control" id="name" placeholder="Add Name..." required

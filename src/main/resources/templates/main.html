@@ -35,7 +35,7 @@
                             <ul class="dropdown-menu">
                                 <li>
                                     <a class="dropdown-item"
-                                       th:href="@{/renovation/view(recordId=${renovation.id}, userId=${userId})}">View</a>
+                                       th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item"
