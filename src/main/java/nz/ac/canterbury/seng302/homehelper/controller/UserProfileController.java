@@ -82,7 +82,7 @@ public class UserProfileController {
                 if (user.getProfilePicFilePath() != null) {
                     logger.info(user.getProfilePicFilePath());
                     String userFilePath = user.getProfilePicFilePath();
-                    model.addAttribute("profilePic", userService.getProfilePicFileName(userFilePath));
+                    model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
                     logger.info(userService.getProfilePicFileName(userFilePath));
                 }
                 return "userProfile";
