@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -10,16 +11,26 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.never;
 
-@Import(UserService.class)
+//@Import(UserService.class)
+@SpringBootTest
 public class UserServiceTest {
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!");
     static String longInvalidName = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -193,5 +204,33 @@ public class UserServiceTest {
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
+    }
+
+
+    @Autowired
+    private UserService userService;
+
+    @MockBean
+    private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private CustomAuthenticationProvider authProvider;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
+
+
+    @Test
+    public void CheckTokenNotNull_ValidInputs_NoError() {
+        String email = "user@example.com";
+        String password = "Password1234@";
+        UserProfile mockUser = new UserProfile("First", "Last", email, password);
+        mockUser.grantAuthority("ROLE_USER");
+        Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
+        Mockito.when(authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password)))
+                .thenReturn(new UsernamePasswordAuthenticationToken(email, password, mockUser.getAuthorities()));
+        userService.addUser(mockUser, password);
+
+        assertNotNull(mockUser.getUniqueCode());
     }
 }
