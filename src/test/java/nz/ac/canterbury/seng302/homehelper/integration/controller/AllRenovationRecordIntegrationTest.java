@@ -136,4 +136,23 @@ public class AllRenovationRecordIntegrationTest {
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
         Assertions.assertEquals(modelRecords.getFirst().getDescription(), userRecord.getDescription());
     }
+
+    @Test
+    void ViewAllRenovations_UserHasNoRenovations_NoRenovationAreShown() throws Exception {
+        saveUser1();
+
+        //uid 1 is the uid of valid_User1
+        MvcResult result = mockMvc.perform(get("/renovation/all/1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("allRecords"))
+                .andExpect(model().attribute("hasRenovations", false))
+                .andExpect(model().attribute("userId", 1L))
+                .andExpect(view().name("allRecords"))
+                .andReturn();
+        ModelAndView modelAndView = result.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("renovationRecords");
+        Assertions.assertNotNull(modelRecords);
+        Assertions.assertTrue(modelRecords.isEmpty());
+    }
 }
