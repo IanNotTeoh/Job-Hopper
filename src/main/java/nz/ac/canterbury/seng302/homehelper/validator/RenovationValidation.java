@@ -54,7 +54,7 @@ public class RenovationValidation {
             errors.add("Renovation name cannot be empty");
         }
         if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
-            errors.add("Renovation record name must only include letters,\n" +
+            errors.add("Renovation record name must only include letters," +
                     "numbers, spaces, dots, hyphens or apostrophes");
         }
         if (isDuplicate(renovationName, uid)) {

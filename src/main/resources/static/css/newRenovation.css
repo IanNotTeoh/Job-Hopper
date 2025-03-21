@@ -44,6 +44,7 @@ button.submit-btn.p-1 {
     min-width: fit-content;
     font-size: 1.3rem;
 }
+
 button.submit-btn {
     width: 50%;
     min-width: fit-content;
@@ -59,24 +60,38 @@ button.submit-btn {
     color: #F2F3F5;
 }
 
-/*button.submit-btn {*/
-/*    min-width: fit-content;*/
-/*    min-height: fit-content;*/
-/*    font-size: 1.5rem;*/
-/*    background: #FD3735;*/
-/*    border: none;*/
-/*    font-family: 'Source Sans Pro', sans-serif;*/
-/*    font-weight: 300;*/
-/*    transition: background-color 0.4s ease, transform 0.3s ease;*/
-/*    color: #F2F3F5;*/
+.custom-btn {
+    background: #6699CC;
+    border: none;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+}
 
-/*}*/
+.custom-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+
+#roomList li {
+    display: flex;
+    justify-content: space-between; /* Keeps text on left and button on right */
+    align-items: center;
+    padding: 10px;
+}
+
+#roomList li button {
+    margin-left: auto; /* Pushes the button as far right as possible */
+    margin-right: 10px; /* Adjust this value to move it more to the right */
+    padding: 5px 12px; /* Adds more space inside the button */
+}
 
 button.submit-btn:hover {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
 
+span {
+    padding-left: 20px;
+}
 
 div.container-fluid {
     height: 100%;
@@ -99,5 +114,6 @@ div.container-fluid {
     font-size: 1.2rem;
     font-weight: 100;
 }
+
 
 
