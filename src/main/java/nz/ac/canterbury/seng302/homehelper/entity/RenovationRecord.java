@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,7 +33,6 @@ public class RenovationRecord {
 
     /**
      * Creates a new RenovationRecord with specified detail
-     *
      * @param name        the name of the renovation project
      * @param description a details of the renovation project
      * @param userProfile unique user to keep RenovationRecord belonging to it
@@ -50,8 +47,7 @@ public class RenovationRecord {
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {
-    }
+    public RenovationRecord() {}
 
     public Long getRenovationId() {
         return renovationId;
