@@ -29,7 +29,7 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <label class="view-label" th:text="${renovation.getName()}"></label>
-                    <!-- used c hat-gpt to abbreviate description to use ellipsis-->
+                    <!-- used chat-gpt to abbreviate description to use ellipsis-->
                     <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
                     <!-- Rooms list - show up to 3 rooms, then ... -->
                     <p class="card-text rooms">

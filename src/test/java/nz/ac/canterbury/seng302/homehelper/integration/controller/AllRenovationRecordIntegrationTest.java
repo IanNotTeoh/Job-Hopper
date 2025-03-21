@@ -22,7 +22,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
-
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -120,7 +119,7 @@ public class AllRenovationRecordIntegrationTest {
         saveUser1();
         RenovationRecord userRecord = saveRecords(validUser_1);
 
-        //uid 1 is the uid of valid_User1
+        // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
                                     .andExpect(status().isOk())
                                     .andExpect(view().name("allRecords"))
