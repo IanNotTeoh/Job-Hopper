@@ -14,24 +14,36 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.never;
 
-//@Import(UserService.class)
 @SpringBootTest
 public class UserServiceTest {
+    @Autowired
+    private UserService userService;
+
+    @MockBean
+    private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private UserRepository userRepository;
+
+    @MockBean
+    private CustomAuthenticationProvider authProvider;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
+
+
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!");
     static String longInvalidName = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     static String longWeirdCharName = "ëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëë";
@@ -208,32 +220,12 @@ public class UserServiceTest {
     }
 
 
-    @Autowired
-    private UserService userService;
-
-    @MockBean
-    private PasswordEncoder passwordEncoder;
-
-    @MockBean
-    private CustomAuthenticationProvider authProvider;
-
-    @MockBean
-    private JavaMailSender javaMailSender;
-
-
     @Test
     public void CheckTokenNotNull_ValidInputs_NoError() {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
-        UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
-        String email = "user@example.com";
+        UserService userService = new UserService(userRepository, passwordEncoder);
         String password = "Password1234@";
-        UserProfile mockUser = new UserProfile("First", "Last", email, password);
+        UserProfile mockUser = new UserProfile("First", "Last", "user@example.com", password);
         mockUser.grantAuthority("ROLE_USER");
-        Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
-
-        Mockito.when(authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password)))
-                .thenReturn(new UsernamePasswordAuthenticationToken(email, password, mockUser.getAuthorities()));
 
         userService.addUser(mockUser, password);
 
