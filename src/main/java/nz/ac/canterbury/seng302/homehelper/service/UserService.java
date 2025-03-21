@@ -71,4 +71,8 @@ public class UserService {
         userRepository.save(user);
         return null;
     }
+
+    public String getProfilePicFileName(String filePath) {
+        return filePath.substring(filePath.lastIndexOf("\\") + 1);
+    }
 }

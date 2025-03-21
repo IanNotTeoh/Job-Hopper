@@ -44,7 +44,7 @@ public class MainController {
         } catch (NullPointerException e) {
             logger.error("Email invalid");
             model.addAttribute("loggedIn", false);
-            return "main";
+            return "redirect:/login";
         }
         logger.info("Email valid");
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
@@ -52,7 +52,7 @@ public class MainController {
             model.addAttribute("loggedIn", true);
             model.addAttribute("firstName", user.get().getFirstName());
             }
-        return "main";
+        return "main.html";
     }
 
 }

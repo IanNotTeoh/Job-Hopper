@@ -80,7 +80,10 @@ public class UserProfileController {
                 model.addAttribute("loggedIn", true);
 
                 if (user.getProfilePicFilePath() != null) {
-                    model.addAttribute("profilePic", user.getProfilePicFilePath());
+                    logger.info(user.getProfilePicFilePath());
+                    String userFilePath = user.getProfilePicFilePath();
+                    model.addAttribute("profilePic", userService.getProfilePicFileName(userFilePath));
+                    logger.info(userService.getProfilePicFileName(userFilePath));
                 }
                 return "userProfile";
             }
