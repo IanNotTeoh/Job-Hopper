@@ -1,11 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
-import nz.ac.canterbury.seng302.homehelper.controller.NewRenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,8 +18,7 @@ public class RenovationValidation {
     private final RenovationService recordService;
     private final RecordRepository recordRepository;
 
-    Logger logger = LoggerFactory.getLogger(RenovationValidation.class);
-
+    @Autowired
     public RenovationValidation(RenovationService recordService, RecordRepository recordRepository) {
         this.recordService = recordService;
         this.recordRepository = recordRepository;
@@ -28,8 +26,7 @@ public class RenovationValidation {
 
     /**
      * Throws error message depending on what validation fails
-     *
-     * @param name        the renovation record name to validate
+     * @param name the renovation record name to validate
      * @param description the renovation description to validate
      */
     public void validateRecord(String name, String description, int uid, List<String> rooms) {
@@ -47,7 +44,6 @@ public class RenovationValidation {
 
     /**
      * validates a given string for empty white space, and non--alphanumeric characters
-     *
      * @param renovationName the given string to run validation on
      * @param uid the user uid
      * @return true if validation passes, else false
@@ -68,7 +64,6 @@ public class RenovationValidation {
 
     /**
      * Validates room names for empty white space and non-alphanumeric characters
-     *
      * @param rooms list of room names to be validated
      * @return true if validation passes, else false
      */
@@ -86,7 +81,6 @@ public class RenovationValidation {
 
     /**
      * checks the user inputted record name to renovation records to see if there is already a record with that name
-     *
      * @param renovationRecordName the name the user is wanting to call their renovation record
      * @param uid the user uid
      * @return true if user allowed to create a renovation record with given name, else false
@@ -99,11 +93,10 @@ public class RenovationValidation {
     /**
      * Validates the provided description to ensure that it does not go over the specified maximum length.
      * The regex is provided by regex101.com
-     *
      * @param renovationRecordDescription The specified description
      * @param errors
      */
-    private void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
+    public void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
         String regex = "^(?:[\\s\\S]{513,})$";
         if (Pattern.compile(regex).matcher(renovationRecordDescription).matches()) {
             errors.add("Renovation record description must be 512 characters or less");
