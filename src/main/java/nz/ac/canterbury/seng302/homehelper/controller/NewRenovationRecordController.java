@@ -25,7 +25,6 @@ public class NewRenovationRecordController {
     private final RenovationValidation renovationValidation;
     Logger logger = LoggerFactory.getLogger(NewRenovationRecordController.class);
     private final UserService userService;
-
     private final SessionValidator sessionValidator;
 
     @Autowired
