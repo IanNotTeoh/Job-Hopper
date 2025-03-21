@@ -23,8 +23,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.UUID;
-
 /**
  * The controller for the registration page. Calls {@link UserService} to handle the error checking
  * for the registration fields

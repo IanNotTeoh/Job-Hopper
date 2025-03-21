@@ -16,6 +16,12 @@ public class SendEmailService {
     @Value("$(spring.mail.username)")
     private String fromEmailId;
 
+    /**
+     * Responsible for an email to the user.
+     * @param to the email address to send to
+     * @param subject the subject of the email
+     * @param body the text of the email
+     */
     @Async
     public void sendEmail(String to, String subject, String body) {
         SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
@@ -27,6 +33,4 @@ public class SendEmailService {
         javaMailSender.send(simpleMailMessage);
 
     }
-
-
 }
