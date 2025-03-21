@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
@@ -23,13 +24,15 @@ public class RegisterControllerTest {
     private Model model;
     private HttpServletRequest request;
     private HttpSession session;
+    private SendEmailService sendEmailService;
 
     @BeforeEach
     public void setUp() {
         userServiceSpy = Mockito.mock(UserService.class);
         userValidatorSpy = Mockito.mock(UserValidator.class);
         authenticationManagerMock = Mockito.mock(AuthenticationManager.class);
-        registerController = new RegisterController(userServiceSpy, authenticationManagerMock, userValidatorSpy);
+        sendEmailService = Mockito.mock(SendEmailService.class);
+        registerController = new RegisterController(userServiceSpy, userValidatorSpy, authenticationManagerMock, sendEmailService);
         request = Mockito.mock(HttpServletRequest.class);
         session = Mockito.mock(HttpSession.class);
         Mockito.when(request.getSession()).thenReturn(session);
