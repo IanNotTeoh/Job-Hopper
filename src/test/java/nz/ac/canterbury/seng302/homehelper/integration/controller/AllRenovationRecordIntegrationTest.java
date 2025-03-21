@@ -140,7 +140,7 @@ public class AllRenovationRecordIntegrationTest {
     void ViewAllRenovations_UserHasNoRenovations_NoRenovationAreShown() throws Exception {
         saveUser1();
 
-        //uid 1 is the uid of valid_User1
+        // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRecords"))
