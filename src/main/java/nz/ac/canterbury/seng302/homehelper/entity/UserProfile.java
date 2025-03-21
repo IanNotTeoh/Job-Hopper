@@ -31,8 +31,9 @@ public class UserProfile {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column()
-    private String profilePic;
+
+    @Column(name="image_data", length = 1024)
+    private String profilePicFilePath;
 
     @Column()
     private UUID uniqueCode;
@@ -71,7 +72,7 @@ public class UserProfile {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
-        this.profilePic = profilePic;
+        this.profilePicFilePath = profilePic;
         this.password = password;
     }
 
@@ -88,7 +89,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-        this.profilePic = "default.png";
+        this.profilePicFilePath = null;
     }
 
     /**
@@ -132,8 +133,8 @@ public class UserProfile {
         return email;
     }
 
-    public String getProfilePic() {
-        return profilePic;
+    public String getProfilePicFilePath() {
+        return profilePicFilePath;
     }
 
     public String getPassword() {
@@ -160,6 +161,8 @@ public class UserProfile {
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }
+
+    public void setProfilePicFilePath(String imagePath) {profilePicFilePath = imagePath;}
 
     /**
      * This method sets the unique code when a user registers.

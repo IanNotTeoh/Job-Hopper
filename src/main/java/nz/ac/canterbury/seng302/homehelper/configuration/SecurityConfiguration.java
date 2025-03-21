@@ -37,11 +37,6 @@ public class SecurityConfiguration {
      * @return a new authentication manager instance
      * @throws Exception if the AuthenticationManager can not be built
      */
-// it is disposable for authenticating users, it injects and register the
-// CustomAuthenticationProvider  our custom logic fo r authenticating user
-// email and password. This function is used when Spring Security processes
-// login requests (POST /login), it is inside using the default authenticator
-// provider it users teh custom authenticator we made
     @Bean
     public AuthenticationManager authManager(HttpSecurity http, CustomAuthenticationProvider customAuthenticationProvider) throws Exception {
         //HttpSecurity http is to configure security settings in Spring
@@ -76,10 +71,11 @@ public class SecurityConfiguration {
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
+                        .requestMatchers("/profile/**", "redirectToUserProfile").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/editProfile", "redirectToUserProfile"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
                         .loginPage("/login") // current login page using Get

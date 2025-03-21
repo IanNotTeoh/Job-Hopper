@@ -13,14 +13,23 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-sm container-fluid">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
-        <form th:action="@{editProfile}" method="post"> <!-- TODO: Change register to a new edit action -->
+
+        <form th:action="@{editProfile}" method="post", enctype="multipart/form-data"> <!-- TODO: Change register to a new edit action -->
+            <div class="mb-4 mt-5">
+                <div class="form-group">
+                    <input type="file" name="image" id="image" accept="image/*" class="form-control" style="display: none;" onchange="displayFileName()"/>
+                    <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('image').click();">
+                        <i class="bi bi-upload"></i> Edit Profile Picture</button>
+                    <p id="fileName" class="mt-2"></p>
+                </div>
+            </div>
+
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName"
                        th:name="firstName" th:value="*{firstName}"
                        th:placeholder="${firstName}"
                        data-cy="firstName" oninput="checkInput(this,'firstName-required')" autofocus>
-
 
             </div>
             <div class="mb-3">
@@ -43,7 +52,14 @@
                  role="alert">
                 <span th:utext="${errorMessage}"></span>
             </div>
-
+            <div th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}" class="alert alert-danger mt-3"
+                 role="alert">
+                <span th:utext="${fileErrorMessage}"></span>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
+                <span th:text="${successMessage}"></span>
+            </div>
+            <p th:text="${message}"></p>
 
             <div class="text-center m-6 register-buttons">
                 <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Submit</button>
@@ -64,5 +80,13 @@
             requiredText.style.display = "inline"; //  show required * again if empty input
         }
     }
+
+    //  display the file name when a file is selected
+    function displayFileName() {
+        var input = document.getElementById('image');
+        var fileName = input.files[0]?.name || "No file selected";
+        document.getElementById('fileName').innerText = "Selected file: " + fileName;
+    }
+</script>
 </script>
 </body>

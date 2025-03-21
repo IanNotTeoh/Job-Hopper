@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-//import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -32,6 +31,9 @@ public class RegisterControllerIntegrationTest {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private UserValidator userValidator;
 
     @Autowired
     private UserRepository userRepository;
@@ -85,7 +87,6 @@ public class RegisterControllerIntegrationTest {
         Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
     }
 
-    //null fields
     @Test
     void RegisterUser_PostNullUser_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -101,7 +102,6 @@ public class RegisterControllerIntegrationTest {
         Assertions.assertTrue(userRepository.findAll().isEmpty());
     }
 
-    // invalid entry returns correct error message
     @Test
     void RegisterUser_PostInvalidEmail_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -116,11 +116,11 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(view().name("register.html"));
     }
 
-    // duplicate emails
     @Test
     void RegisterUser_PostDuplicateEmail_RegisterFail() throws Exception {
         UserProfile user1 = new UserProfile("janice", "doe", "janicedoe@gmail.com", "janespic", "Pa$$word1");
-        userService.addUser(user1, "Pa$$word1");
+        userValidator.validateUser(user1, user1.getPassword());
+        userService.addUser(user1);
 
         mockMvc.perform(post("/register")
                         .param("firstName", "Jock")
@@ -134,7 +134,6 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(view().name("register.html"));
     }
 
-    // weak password
     @Test
     void RegisterUser_PostWeakPassword_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -164,7 +163,6 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(view().name("register.html"));
     }
 
-    // long last name
     @Test
     void RegisterUser_PostLongFirstName_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")
@@ -179,7 +177,6 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("errorMessage", "Invalid input: First name must be 64 characters long or less"))
                 .andExpect(view().name("register.html"));
-        // empty first name
     }
 
     @Test
@@ -196,7 +193,6 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(view().name("register.html"));
     }
 
-    //invalid first name
     @Test
     void RegisterUser_PostInvalidFirstName_RegisterFail() throws Exception {
         mockMvc.perform(post("/register")

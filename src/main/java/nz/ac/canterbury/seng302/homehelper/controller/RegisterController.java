@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 
 import org.slf4j.LoggerFactory;
@@ -34,15 +35,18 @@ public class RegisterController {
 
 
     private final UserService userService;
+
+    private final UserValidator userValidator;
     private final AuthenticationManager authenticationManager;
     private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService,
+    public RegisterController(UserService userService, UserValidator userValidator,
                               AuthenticationManager authenticationManager, SendEmailService sendEmailService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.sendEmailService = sendEmailService;
+        this.userValidator = userValidator;
     }
 
     /**
@@ -100,8 +104,10 @@ public class RegisterController {
         try {
             UserProfile newUser = new UserProfile(firstName, lastName, email,
                     password);
+            userValidator.validateUser(newUser, rePassword);
             newUser.grantAuthority("ROLE_USER");
-            userService.addUser(newUser, rePassword);
+
+            userService.addUser(newUser);
 
             Authentication key = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email,

@@ -11,7 +11,9 @@ sourceCompatibility = '17'
 repositories {
     mavenCentral()
 }
-
+springBoot {
+	mainClass="nz.ac.canterbury.seng302.homehelper.HomeHelperApplication"
+}
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
@@ -26,14 +28,13 @@ dependencies {
 
     testImplementation 'org.springframework.security:spring-security-test'
 
-
-    implementation 'org.webjars:webjars-locator:0.52'
-    implementation 'org.webjars:bootstrap:5.3.3'
+	implementation 'org.webjars:webjars-locator:0.52'
+	implementation 'org.webjars:bootstrap:5.3.3'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+	useJUnitPlatform()
 }

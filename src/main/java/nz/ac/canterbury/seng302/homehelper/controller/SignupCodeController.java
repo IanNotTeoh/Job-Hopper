@@ -6,8 +6,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
 /**
  * The controller for the SignupCode page.
  */
@@ -24,8 +24,13 @@ public class SignupCodeController {
         this.authenticationManager = authenticationManager;
     }
 
+    /**
+     * Gets the user registration page
+     *
+     * @return signUpCode register page
+     */
     @GetMapping("/signupCode")
-    public String getSignupCode(Model model) {
+    public String getSignupCode() {
         logger.info("GET /signupCode");
         return "signUpCode";
     }
