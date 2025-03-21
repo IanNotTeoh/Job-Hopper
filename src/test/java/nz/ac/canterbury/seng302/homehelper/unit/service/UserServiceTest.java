@@ -35,6 +35,7 @@ public class UserServiceTest {
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!");
     static String longInvalidName = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     static String longWeirdCharName = "ëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëë";
+
     @Test
     public void AddUser_ValidUser_UserAddedToRepo() {
         UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
@@ -61,14 +62,14 @@ public class UserServiceTest {
 
     static Stream<Arguments> invalidPasswordInputs() {
         return Stream.of(
-                Arguments.of("John","Walker","johnwalker@gmail.com","lesS8!"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","nocaps123!"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","达斯eonedsSs123"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","ALLCAPS123!"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","nospecialChar1"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","   ---"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","nonumberS!"),
-                Arguments.of("John","Walker","johnwalker@gmail.com","")
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "lesS8!"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "nocaps123!"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "达斯eonedsSs123"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "ALLCAPS123!"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "nospecialChar1"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "   ---"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "nonumberS!"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com", "")
         );
     }
 
@@ -80,7 +81,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
+                userService.addUser(new UserProfile(firstName, lastName, email, password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -88,9 +89,9 @@ public class UserServiceTest {
 
     static Stream<Arguments> invalidLastNameInputs() {
         return Stream.of(
-                Arguments.of("John","123","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John","W@lker","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John",longInvalidName,"johnwalker@gmail.com","Password123!")
+                Arguments.of("John", "123", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("John", "W@lker", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("John", longInvalidName, "johnwalker@gmail.com", "Password123!")
         );
     }
 
@@ -102,7 +103,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
+                userService.addUser(new UserProfile(firstName, lastName, email, password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -110,10 +111,10 @@ public class UserServiceTest {
 
     static Stream<Arguments> invalidFirstNameInputs() {
         return Stream.of(
-                Arguments.of("J@hn","","johnwalker@gmail.com","Password123!"),
-                Arguments.of("","Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John123","Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of(longInvalidName,"John","johnwalker@gmail.com","Password123!")
+                Arguments.of("J@hn", "", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("", "Walker", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("John123", "Walker", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of(longInvalidName, "John", "johnwalker@gmail.com", "Password123!")
         );
     }
 
@@ -125,7 +126,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
+                userService.addUser(new UserProfile(firstName, lastName, email, password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -133,15 +134,15 @@ public class UserServiceTest {
 
     static Stream<Arguments> invalidEmailInputs() {
         return Stream.of(
-                Arguments.of("John","Walker","@example.com","Password123!"),
-                Arguments.of("John","Walker","johnwalker@","Password123!"),
-                Arguments.of("John","Walker","johnwalker@gmail","Password123!"),
-                Arguments.of("John","Walker","johnwalker@gm@!il.com","Password123!"),
-                Arguments.of("John","Walker","johnwalker @gmail.com","Password123!"),
-                Arguments.of("John","Walker","johnwalker@@gmail.com","Password123!"),
-                Arguments.of("John","Walker","johnwalker@uclive.ac.nz.","Password123!"),
-                Arguments.of("John","Walker","johnwalker@gmail.com ","Password123!"),
-                Arguments.of("John","Walker","!johnwalker@gmail.com","Password123!")
+                Arguments.of("John", "Walker", "@example.com", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker@", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker@gmail", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker@gm@!il.com", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker @gmail.com", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker@@gmail.com", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker@uclive.ac.nz.", "Password123!"),
+                Arguments.of("John", "Walker", "johnwalker@gmail.com ", "Password123!"),
+                Arguments.of("John", "Walker", "!johnwalker@gmail.com", "Password123!")
         );
     }
 
@@ -153,7 +154,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
+                userService.addUser(new UserProfile(firstName, lastName, email, password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -161,12 +162,12 @@ public class UserServiceTest {
 
     static Stream<Arguments> validNameInputs() {
         return Stream.of(
-                Arguments.of("Jo-hn","","johnwalker@gmail.com","Password123!"),
-                Arguments.of("Zoëy","Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of(longWeirdCharName,"Walker","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John","Zoëy","johnwalker@gmail.com","Password123!"),
-                Arguments.of("名字","Zoëy","johnwalker@gmail.com","Password123!"),
-                Arguments.of("名字","名字ZSSS","johnwalker@gmail.com","Password123!")
+                Arguments.of("Jo-hn", "", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("Zoëy", "Walker", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of(longWeirdCharName, "Walker", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("John", "Zoëy", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("名字", "Zoëy", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("名字", "名字ZSSS", "johnwalker@gmail.com", "Password123!")
         );
     }
 
@@ -178,7 +179,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertDoesNotThrow(() ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
+                userService.addUser(new UserProfile(firstName, lastName, email, password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -186,9 +187,9 @@ public class UserServiceTest {
 
     static Stream<Arguments> validEmailInputs() {
         return Stream.of(
-                Arguments.of("John","Zoëy","johnwalker@gmail.com","Password123!"),
-                Arguments.of("John","Zoëy","john@uclive.ac.nz","Password123!"),
-                Arguments.of("John","Zoëy","n@u.com","Password123!")
+                Arguments.of("John", "Zoëy", "johnwalker@gmail.com", "Password123!"),
+                Arguments.of("John", "Zoëy", "john@uclive.ac.nz", "Password123!"),
+                Arguments.of("John", "Zoëy", "n@u.com", "Password123!")
         );
     }
 
@@ -200,7 +201,7 @@ public class UserServiceTest {
         UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
 
         Assertions.assertDoesNotThrow(() ->
-                userService.addUser(new UserProfile(firstName,lastName,email,password), password)
+                userService.addUser(new UserProfile(firstName, lastName, email, password), password)
         );
 
         Mockito.verify(userRepositorySpy, never()).findAll();
@@ -222,13 +223,18 @@ public class UserServiceTest {
 
     @Test
     public void CheckTokenNotNull_ValidInputs_NoError() {
+        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
+        PasswordEncoder passwordEncoderMock = Mockito.mock(PasswordEncoder.class);
+        UserService userService = new UserService(userRepositorySpy, passwordEncoderMock);
         String email = "user@example.com";
         String password = "Password1234@";
         UserProfile mockUser = new UserProfile("First", "Last", email, password);
         mockUser.grantAuthority("ROLE_USER");
         Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
+
         Mockito.when(authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password)))
                 .thenReturn(new UsernamePasswordAuthenticationToken(email, password, mockUser.getAuthorities()));
+
         userService.addUser(mockUser, password);
 
         assertNotNull(mockUser.getUniqueCode());
