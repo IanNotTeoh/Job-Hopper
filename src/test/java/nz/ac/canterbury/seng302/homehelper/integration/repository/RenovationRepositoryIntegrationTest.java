@@ -1,0 +1,72 @@
+package nz.ac.canterbury.seng302.homehelper.integration.repository;
+
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest
+public class RenovationRepositoryIntegrationTest {
+
+    @Autowired
+    private RecordRepository recordRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private UserProfile validUser;
+    private RenovationRecord renovationRecord1;
+    private RenovationRecord renovationRecord2;
+
+    @BeforeEach
+    void setup() {
+        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!");
+        validUser = userRepository.save(validUser);
+        renovationRecord1 = new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser);
+        renovationRecord2 = new RenovationRecord("Bathroom Renovation", "Replaced sink", validUser);
+        recordRepository.save(renovationRecord1);
+        recordRepository.save(renovationRecord2);
+    }
+
+    @Test
+    @Transactional
+    void FindById_RenovationRecordExists_RecordFound() {
+        Optional<RenovationRecord> foundRecord = recordRepository.findById(renovationRecord1.getRenovationId());
+        assertTrue(foundRecord.isPresent(), "Record should be found by ID");
+        assertEquals(renovationRecord1.getName(), foundRecord.get().getName(), "Record name should match");
+    }
+
+    @Test
+    @Transactional
+    void FindAll_RenovationRecordsExist_TwoRecordsReturned() {
+        List<RenovationRecord> allRecords = recordRepository.findAll();
+        assertEquals(2, allRecords.size(), "There should be two renovation records");
+    }
+
+    @Test
+    @Transactional
+    void FindAllRecordByUser_UserHasRenovationRecords_TwoRecordsReturned() {
+        Optional<List<RenovationRecord>> userRecords = recordRepository.findAllRecordByUser(validUser.getUid());
+        assertTrue(userRecords.isPresent(), "Records for the user should be found");
+        assertEquals(2, userRecords.get().size(), "User should have two renovation records");
+    }
+
+    @Test
+    @Transactional
+    void FindRecordByNameAndUid_RecordExistsByNameAndUid_RecordFound() {
+        Optional<RenovationRecord> foundRecord = recordRepository.findRecordByNameAndUid("Kitchen Upgrade", validUser.getUid());
+        assertTrue(foundRecord.isPresent(), "Record should be found by name and user ID");
+        assertEquals(renovationRecord1.getName(), foundRecord.get().getName(), "Record name should match");
+    }
+}
