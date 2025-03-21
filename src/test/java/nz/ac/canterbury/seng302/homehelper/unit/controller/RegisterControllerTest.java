@@ -32,7 +32,7 @@ public class RegisterControllerTest {
         userValidatorSpy = Mockito.mock(UserValidator.class);
         authenticationManagerMock = Mockito.mock(AuthenticationManager.class);
         sendEmailService = Mockito.mock(SendEmailService.class);
-        registerController = new RegisterController(userServiceSpy, authenticationManagerMock, userValidatorSpy, sendEmailService);
+        registerController = new RegisterController(userServiceSpy, userValidatorSpy, authenticationManagerMock, sendEmailService);
         request = Mockito.mock(HttpServletRequest.class);
         session = Mockito.mock(HttpSession.class);
         Mockito.when(request.getSession()).thenReturn(session);
