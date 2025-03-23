@@ -25,10 +25,10 @@
             we just sent to your email to confirm your registration.
         </p>
 
-        <form th:action="@{/verify-code}" method="post">
+        <form th:action="@{signupCode}" method="post">
             <div class="mb-3">
-                <input type="text" class="form-control text-center" id="code" name="code"
-                       placeholder="Enter your code" required autofocus>
+                <input type="text" class="form-control text-center" id="uniqueCode" name="uniqueCode"
+                       placeholder="Enter the unique code" required autofocus>
             </div>
 
 
@@ -39,11 +39,12 @@
 
 
         <div class="align-items-center">
-            <a th:href="@{/confirm-email}" class="btn btn-primary btn-lg rounded-pill " style="font-size: 1.2rem;">
+            <button type="submit" class="btn btn-primary btn-lg rounded-pill" style="font-size: 1.2rem;">
                 Confirm
-            </a>
+            </button>
         </div>
     </div>
+
 </div>
 
 <!-- Bootstrap JS -->
