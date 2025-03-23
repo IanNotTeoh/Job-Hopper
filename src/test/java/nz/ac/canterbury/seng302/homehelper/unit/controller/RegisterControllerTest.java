@@ -20,7 +20,6 @@ public class RegisterControllerTest {
     private RegisterController registerController;
     private UserService userServiceSpy;
     private UserValidator userValidatorSpy;
-    private AuthenticationManager authenticationManagerMock;
     private Model model;
     private HttpServletRequest request;
     private HttpSession session;
@@ -30,9 +29,8 @@ public class RegisterControllerTest {
     public void setUp() {
         userServiceSpy = Mockito.mock(UserService.class);
         userValidatorSpy = Mockito.mock(UserValidator.class);
-        authenticationManagerMock = Mockito.mock(AuthenticationManager.class);
         sendEmailService = Mockito.mock(SendEmailService.class);
-        registerController = new RegisterController(userServiceSpy, userValidatorSpy, authenticationManagerMock, sendEmailService);
+        registerController = new RegisterController(userServiceSpy, userValidatorSpy, sendEmailService);
         request = Mockito.mock(HttpServletRequest.class);
         session = Mockito.mock(HttpSession.class);
         Mockito.when(request.getSession()).thenReturn(session);
@@ -66,10 +64,6 @@ public class RegisterControllerTest {
         String rePassword = "Hello123!";
 
         Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class))).thenReturn(null);
-
-        Authentication mockAuthentication = Mockito.mock(Authentication.class);
-        Mockito.when(authenticationManagerMock.authenticate(Mockito.any())).thenReturn(mockAuthentication);
-        Mockito.when(mockAuthentication.getName()).thenReturn(email);
         String view = registerController.submitForm(
                 firstName, lastName, email, password, rePassword, null, model, request
         );

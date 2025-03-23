@@ -35,14 +35,12 @@ public class RegisterController {
     private final UserService userService;
 
     private final UserValidator userValidator;
-    private final AuthenticationManager authenticationManager;
+
     private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService, UserValidator userValidator,
-                              AuthenticationManager authenticationManager, SendEmailService sendEmailService) {
+    public RegisterController(UserService userService, UserValidator userValidator, SendEmailService sendEmailService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
         this.sendEmailService = sendEmailService;
         this.userValidator = userValidator;
     }

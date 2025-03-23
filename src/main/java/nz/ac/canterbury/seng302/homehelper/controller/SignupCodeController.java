@@ -29,12 +29,10 @@ public class SignupCodeController {
     private final Logger logger = LoggerFactory.getLogger(SignupCodeController.class);
 
     private final UserService userService;
-    private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public SignupCodeController(UserService userService, AuthenticationManager authenticationManager) {
+    public SignupCodeController(UserService userService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
     }
 
     /**
