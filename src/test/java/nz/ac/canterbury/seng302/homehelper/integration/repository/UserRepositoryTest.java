@@ -12,14 +12,14 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import java.util.Optional;
+import java.util.UUID;
 
 @SpringBootTest
 class UserRepositoryTest {
@@ -88,5 +88,31 @@ class UserRepositoryTest {
         assertNotNull(users.get(0).getPassword()); // Ensure password is not null
         assertFalse(users.get(0).getPassword().isEmpty()); // Ensure password is not empty
         assertNotEquals("John1234@", users.get(0).getPassword()); // Ensure password is encrypted
+    }
+
+    @Test
+    public void FindByUniqueCode_ValidUUID_ReturnsCorrectUser() {
+        UserProfile user = new UserProfile("Alice", "Doe", "alice@example.com", "password123");
+        UUID uniqueCode = UUID.randomUUID();
+        user.setUniqueCode(uniqueCode);
+        userRepository.save(user);
+        Optional<UserProfile> foundUser = userRepository.findByUniqueCode(uniqueCode);
+        assertTrue(foundUser.isPresent());
+        assertEquals("Alice", foundUser.get().getFirstName());
+        assertEquals(uniqueCode, foundUser.get().getUniqueCode());
+    }
+
+    @Test
+    public void ClearUniqueCode_UserWithUUID_UniqueCodeIsNull() {
+        UserProfile user = new UserProfile("Bob","Doe", "bob@example.com",
+                "SecurePassword123");
+        UUID uniqueCode = UUID.randomUUID();
+        user.setUniqueCode(uniqueCode);
+        user = userRepository.save(user);
+        Long uid = user.getUid();
+        userRepository.clearUniqueCode(uid);
+        Optional<UserProfile> updatedUser = userRepository.findById(uid);
+        assertTrue(updatedUser.isPresent());
+        assertNull(updatedUser.get().getUniqueCode());
     }
 }
