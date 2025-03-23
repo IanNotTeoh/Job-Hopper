@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -37,10 +39,11 @@ public class EditProfileControllerIntegrationTest {
     private final MockMultipartFile file = new MockMultipartFile("image", "testImage.jpg", "image/jpeg", "testImagecontent".getBytes());
     private final MockMultipartFile nullFile = null;
 
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @Autowired
     private UserService userService;
-
 
     @Autowired
     private UserRepository userRepository;

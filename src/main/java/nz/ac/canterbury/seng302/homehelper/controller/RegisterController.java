@@ -3,11 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
+
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -34,11 +36,14 @@ public class RegisterController {
 
     private final UserValidator userValidator;
     private final AuthenticationManager authenticationManager;
+    private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager, UserValidator userValidator) {
+    public RegisterController(UserService userService, UserValidator userValidator,
+                              AuthenticationManager authenticationManager, SendEmailService sendEmailService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
+        this.sendEmailService = sendEmailService;
         this.userValidator = userValidator;
     }
 
@@ -115,6 +120,12 @@ public class RegisterController {
             // puts the current security context (which has the logged-in user’s details) into the session.
             // store it under this exact key, if not the next request will act
             // like the user is not logged in.
+
+
+            String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
+            sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent);
+            logger.info("SEND Email Success");
+
             return "redirect:/signupCode";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());

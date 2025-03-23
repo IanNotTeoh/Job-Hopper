@@ -8,6 +8,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -30,6 +32,8 @@ class UserRepositoryTest {
     private RegisterController registerController;
 
     private MockMvc mockMvc;
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     // Stage after Spring's dependencies have been injected but before any testing
     /* Note: MockMvc is not a Spring bean (a bean injects the dependencies of said bean into a file) so it has
@@ -45,7 +49,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void GetRegisterReq_ValidParamProvided_ParamAddedToModel() throws Exception{
+    public void GetRegisterReq_ValidParamProvided_ParamAddedToModel() throws Exception {
         mockMvc.perform(get("/register")
                         .param("displayFirstName", "John")
                         .param("displayLastName", "Smith")
