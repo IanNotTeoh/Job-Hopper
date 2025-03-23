@@ -107,21 +107,6 @@ public class RegisterController {
 
             userService.addUser(newUser);
 
-            Authentication key = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(email,
-                            password));
-
-            SecurityContextHolder.getContext().setAuthentication(key);
-
-            HttpSession session = request.getSession();
-            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    SecurityContextHolder.getContext());
-            // puts the current security context (which has the logged-in user’s details) into the session.
-            // store it under this exact key, if not the next request will act
-            // like the user is not logged in.
-
-
             String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
             sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent);
             logger.info("SEND Email Success");
