@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -56,6 +57,9 @@ public class SignupCodeController {
      * @param errorMessage  any relevant error messages
      * @param model         representation of relevant registration values
      *                      set to parameters
+     * @param redirectAttributes special interface provided by Spring MVC
+     *                           that helps you pass data during a redirect
+     *                            from one controller method to another
      * @return The Thymeleaf registration page if there are validation errors;
      * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
@@ -63,7 +67,7 @@ public class SignupCodeController {
     public String submitForm(@RequestParam(name = "uniqueCode",
             required = false) String uniqueCode,
                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
-                             Model model) {
+                             Model model , RedirectAttributes redirectAttributes) {
         logger.info("POST /signupCode");
         if (uniqueCode == null || uniqueCode.trim().isEmpty()) {
             model.addAttribute("errorMessage", "Signup code invalid");
@@ -84,6 +88,11 @@ public class SignupCodeController {
         }
             userService.clearUniqueCode(user.get().getUid());
 
+        String message = "Your account has been " +
+                "activated, please log in";
+
+        redirectAttributes.addAttribute("signUpCodeSuccess", message);
         return "redirect:/login";
+
     }
 }

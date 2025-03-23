@@ -12,7 +12,13 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
   <div class="card p-4 shadow-sm container-fluid">
   <h1 class="card-title mb-4">Log In</h1>
-  <form th:action="@{/login}" method="post">
+    <div
+            th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}"
+            class="alert alert-success mt-3" role="alert">
+      <span th:utext="${signUpCodeSuccess}"></span>
+    </div>
+
+    <form th:action="@{/login}" method="post">
     <div class="mb-3">
       <label for="email" class="form-label">Email:</label>
       <input type="text" class="form-control" id="email" placeholder=""

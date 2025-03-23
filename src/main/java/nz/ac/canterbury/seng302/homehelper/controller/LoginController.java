@@ -38,14 +38,22 @@ public class LoginController {
      *              If no error is present, this will be null.
      * @param model model representation of registration fields to be used in thymeleaf
      * @param request The HttpServletRequest object that provides access to the session and other request details.
+     * @param userJustRegister Message passed from the signupCode controller
+     *                      as a query parameter; used to show a success
+     *                     message after registration when redirected
+     *                     to the login page.
      * @return login page on success
      */
     @GetMapping("/login")
-    public String getLoginConfirmation(@RequestParam(value = "error", required = false) String error,
+    public String getLoginConfirmation(@RequestParam(name = "userJustRegister", required = false) String userJustRegister, @RequestParam(value = "error", required = false) String error,
                                        Model model,
                                        HttpServletRequest request) {
 
         logger.info("GET /login");
+        if (userJustRegister != null) {
+            model.addAttribute("signUpCodeSuccess", userJustRegister);
+        }
+
 
         if (error != null) {
 
