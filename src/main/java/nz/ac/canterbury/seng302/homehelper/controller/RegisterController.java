@@ -3,11 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
+
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,12 +32,13 @@ public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
     private final UserService userService;
     private final UserValidator userValidator;
-    private final AuthenticationManager authenticationManager;
+
+    private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager, UserValidator userValidator) {
+    public RegisterController(UserService userService, UserValidator userValidator, SendEmailService sendEmailService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
+        this.sendEmailService = sendEmailService;
         this.userValidator = userValidator;
         //if this isnt a test environment, create the test user
         //this is to prevent screwing up test (cause they expect their users to be id 1 not 2)
@@ -133,19 +136,10 @@ public class RegisterController {
 
             userService.addUser(newUser);
 
-            Authentication key = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(email,
-                            password));
+            String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
+            sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent);
+            logger.info("SEND Email Success");
 
-            SecurityContextHolder.getContext().setAuthentication(key);
-
-            HttpSession session = request.getSession();
-            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    SecurityContextHolder.getContext());
-            // puts the current security context (which has the logged-in user’s details) into the session.
-            // store it under this exact key, if not the next request will act
-            // like the user is not logged in.
             return "redirect:/signupCode";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());

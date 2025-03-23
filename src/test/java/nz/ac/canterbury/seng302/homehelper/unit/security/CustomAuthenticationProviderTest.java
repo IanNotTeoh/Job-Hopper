@@ -9,6 +9,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -30,18 +31,21 @@ public class CustomAuthenticationProviderTest {
     @MockBean
     private UserValidator userValidator;
 
-    @Autowired
+    @MockBean
     private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @Test
     void Authenticate_ValidCredentials_ReturnsAuthentication() {
         String email = "user@example.com";
         String password = "password123";
-        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode(password));
+        UserProfile mockUser = new UserProfile("First", "Last", email, password);
         mockUser.grantAuthority("ROLE_USER");
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
-
+        Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
         Authentication auth = authProvider.authenticate(
                 new UsernamePasswordAuthenticationToken(email, password)
         );
@@ -56,6 +60,7 @@ public class CustomAuthenticationProviderTest {
         String password = "password123";
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(false);
+        Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
 
         assertThrows(BadCredentialsException.class, () ->
                 authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))
@@ -69,6 +74,7 @@ public class CustomAuthenticationProviderTest {
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.empty());
+        Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
 
         assertThrows(BadCredentialsException.class, () ->
                 authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))
@@ -83,6 +89,7 @@ public class CustomAuthenticationProviderTest {
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
+        Mockito.when(passwordEncoder.matches(password, password)).thenReturn(true);
 
         assertThrows(BadCredentialsException.class, () ->
                 authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))

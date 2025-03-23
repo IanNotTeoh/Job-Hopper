@@ -3,9 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
+import org.apache.tomcat.util.http.fileupload.FileUploadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +19,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -34,9 +35,10 @@ import java.util.Optional;
 @Controller
 public class EditProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
-
+    private final FileUploadService fileUploadService;
 
     private final UserService userService;
+    private final FileUploadValidator fileUploadValidation;
 
     private final SessionValidator sessionValidator;
 
@@ -44,11 +46,13 @@ public class EditProfileController {
 
     private final AuthenticationManager authenticationManager;
     @Autowired
-    public EditProfileController(UserService userService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager) {
+    public EditProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager, FileUploadValidator fileUploadValidation) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
         this.authenticationManager = authenticationManager;
+        this.fileUploadService = fileUploadService;
+        this.fileUploadValidation = fileUploadValidation;
     }
 
     /**
@@ -136,6 +140,7 @@ public class EditProfileController {
      * On success, the model is populated with the user's first name, last name,
      * and email. Any altered values are updated in the user repo.
      *
+     * @param file profile pic user wants to change to
      * @param firstName first name of user
      * @param lastName last name of user
      * @param email email of user
@@ -145,6 +150,7 @@ public class EditProfileController {
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
+                             @RequestParam(value = "image", required = false) MultipartFile file,
                              @RequestParam(name="firstName", required = false) String firstName,
                              @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name="email", required = false) String email,
@@ -157,7 +163,16 @@ public class EditProfileController {
                 return "forward:/error";
             }
             List<String> errors = new ArrayList<>();
-            this.userValidator.validateEmail(email, errors);
+            userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
+            userValidator.validateFirstName(firstName, errors);
+            userValidator.validateLastName(lastName, errors);
+            if (file != null && !file.isEmpty()) {
+                try{
+                    handleFileUpload(userId,file);
+                } catch (FileUploadException e) {
+                    errors.add(e.getMessage());
+                }
+            }
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
@@ -165,12 +180,14 @@ public class EditProfileController {
             //update the authentication key for the security context holder in case email changes
             updateHttpSecurityContext(email, request);
             return "redirect:/redirectToUserProfile";
-        } catch (IllegalArgumentException e) {
+        } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());
             populateFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-            return "editProfile.html";
+        } catch (MaxUploadSizeExceededException e) {
+            model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
         }
+        return "editProfile.html";
     }
 
     /**
@@ -203,4 +220,29 @@ public class EditProfileController {
         model.addAttribute("email", email);
     }
 
+    /**
+     * Handles upload of profile pic to file system
+     * Triggered when user uploads profile pic from user profile. Retrieves logged in user
+     * Then attempts to upload to file system via fileUploadService and save the filepath
+     * to the logged in user attribute profilePicPath
+     *
+     * @param userId  id of user to upload profile pic to
+     * @param file of image to be uploaded
+     * @return boolean if fileupload is a success or not
+     */
+    private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
+        fileUploadValidation.validateFile(file);
+        try {
+            UserProfile currentUser = userService.getUserById(userId).get();
+            String currentFilePath = currentUser.getProfilePicFilePath();
+
+            if (currentFilePath != null) {
+                fileUploadService.deleteExistingProfilePic(currentFilePath);
+            }
+            String newFilePath = fileUploadService.uploadFile(file);
+            userService.uploadProfilePicToFileSystem(currentUser, newFilePath);
+        } catch (IOException e) {
+            throw new FileUploadException("Image Upload Failed");
+        }
+    }
 }

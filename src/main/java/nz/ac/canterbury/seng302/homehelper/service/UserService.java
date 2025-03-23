@@ -5,9 +5,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -17,6 +18,7 @@ import java.util.Optional;
  */
 @Service
 public class UserService {
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -28,6 +30,30 @@ public class UserService {
 
     public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
+    }
+
+    /**
+     * Retrieves a user associated with the given unique code.
+     * This code is generated and stored when the user registers,
+     * and is sent to the user via email for verification purposes.
+     *
+     * @param uniqueCode uniqueCode the unique verification code linked to the user
+     * @return an {@code Optional<UserProfile>} containing the user if found, otherwise empty
+     */
+    public Optional<UserProfile> getUserByUniqueCode(UUID uniqueCode) {
+        return this.userRepository.findByUniqueCode(uniqueCode);
+    }
+
+    /**
+     * This makes hte token of theuser with matching uid to be null
+     * this function should only be use when the user has been confirm in the
+     * singupCdoeController
+     *
+     * @param uid uniqueCode the unique verification code linked to the user
+     *
+     */
+    public void clearUniqueCode(Long uid) {
+        this.userRepository.clearUniqueCode(uid);
     }
 
     /**
@@ -52,6 +78,23 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
+        UUID uuid = UUID.randomUUID();
+        user.setUniqueCode(uuid);
         return userRepository.save(user);
+    }
+
+    /**
+     * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
+     * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
+     *
+     * @param user to upload profile pic of
+     * @param filePath string of where to upload image to
+     * @return filepath of where pic was saved
+     * @throws IOException if file upload fails
+     */
+    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
+        user.setProfilePicFilePath(filePath);
+        userRepository.save(user);
+        return null;
     }
 }

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -30,8 +31,12 @@ public class UserProfile {
     @Column(nullable = false, unique = true)
     private String email;
 
+
+    @Column(name="image_data", length = 1024)
+    private String profilePicFilePath;
+
     @Column()
-    private String profilePic;
+    private UUID uniqueCode;
 
     /**
      * The hashed version of the password
@@ -39,9 +44,10 @@ public class UserProfile {
     @Column(nullable = false)
     private String password;
 
-    @Column()
+    @Column
     private LocalDate createdTimestamp;
 
+    @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
@@ -71,7 +77,7 @@ public class UserProfile {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
-        this.profilePic = profilePic;
+        this.profilePicFilePath = profilePic;
         this.password = password;
         this.renovationRecords = new ArrayList<>();
     }
@@ -89,7 +95,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-        this.profilePic = "default.png";
+        this.profilePicFilePath = null;
     }
 
     /**
@@ -140,8 +146,8 @@ public class UserProfile {
         return email;
     }
 
-    public String getProfilePic() {
-        return profilePic;
+    public String getProfilePicFilePath() {
+        return profilePicFilePath;
     }
 
     public String getPassword() {
@@ -167,6 +173,22 @@ public class UserProfile {
      */
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
+    }
+
+    public void setProfilePicFilePath(String imagePath) {profilePicFilePath = imagePath;}
+
+    /**
+     * This method sets the unique code when a user registers.
+     * It should only be used during the registration process and not elsewhere.
+     *
+     * @param code the unique UUID to set for the user
+     */
+    public void setUniqueCode(UUID code) {
+        this.uniqueCode = code;
+    }
+
+    public UUID getUniqueCode() {
+        return uniqueCode;
     }
 }
 

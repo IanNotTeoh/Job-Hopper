@@ -11,16 +11,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -30,14 +33,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class EditProfileControllerIntegrationTest {
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", validUserPassword_1);
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com","testImage.jpg", validUserPassword_1);
     private final String validUserPassword_2 = "Password123!1";
-    private final UserProfile validUser_2 = new UserProfile("Jhon", "Doe", "Jhon_Doe@gmail.com", validUserPassword_2);
+    private final UserProfile validUser_2 = new UserProfile("Jhon", "Doe", "Jhon_Doe@gmail.com", "testImage.jpg", validUserPassword_2);
+    private final MockMultipartFile file = new MockMultipartFile("image", "testImage.jpg", "image/jpeg", "testImagecontent".getBytes());
+    private final MockMultipartFile nullFile = null;
 
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @Autowired
     private UserService userService;
-
 
     @Autowired
     private UserRepository userRepository;
@@ -133,7 +139,6 @@ public class EditProfileControllerIntegrationTest {
     public void AccessEditProfilePage_NoLogIn_ForwardToError() throws Exception {
         SecurityContextHolder.clearContext();
 
-
         mockMvc.perform(get("/profile/1/editProfile"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("forward:/error"))
@@ -154,16 +159,17 @@ public class EditProfileControllerIntegrationTest {
     public void SubmitEditedEmail_UserIsLoggedIn_UserEmailIsChanged() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
-        mockMvc.perform(post("/profile/1/editProfile")
+        mockMvc.perform(multipart("/profile/1/editProfile")
+                .file(file)
                 .param("firstName", "IanWasHere")
                 .param("lastName", "Teo")
                 .param("email", "ianteo@gmail.com"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
-        Assertions.assertEquals(user.getFirstName(), "IanWasHere");
-        Assertions.assertEquals(user.getLastName(), "Teo");
-        Assertions.assertEquals(user.getEmail(), "ianteo@gmail.com");
+        Assertions.assertEquals("IanWasHere", user.getFirstName());
+        Assertions.assertEquals("Teo", user.getLastName());
+        Assertions.assertEquals("ianteo@gmail.com", user.getEmail());
     }
 
     @Test
@@ -171,6 +177,7 @@ public class EditProfileControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Potato")
                         .param("email", "I PLAN TO TAKEOVER THE WORLD"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfile.html"))
@@ -179,5 +186,114 @@ public class EditProfileControllerIntegrationTest {
         Assertions.assertEquals(user.getFirstName(), validUser_1.getFirstName());
         Assertions.assertEquals(user.getLastName(), validUser_1.getLastName());
         Assertions.assertEquals(user.getEmail(), validUser_1.getEmail());
+    }
+
+
+    @Test
+    public void AccessEditProfilePage_ValidFirstName_UserRepositoryUpdates_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Jay")
+                        .param("lastName", "Doe")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("redirect:/redirectToUserProfile"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("Jay", user.getFirstName());
+    }
+
+    @Test
+    public void AccessEditProfilePage_ValidLastName_UserRepositoryUpdates_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "Yeeeeeee")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("redirect:/redirectToUserProfile"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("Yeeeeeee", user.getLastName());
+    }
+
+    @Test
+    public void AccessEditProfilePage_InvalidLastName_UserRepositoryNoUpdate_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "1234")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name("editProfile.html"));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("Doe", user.getLastName());
+    }
+
+    @Test
+    public void AccessEditProfilePage_InvalidFirstName_UserRepositoryNoUpdate_RedirectToProfilePage() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/editProfile")
+                        .param("firstName", "1234")
+                        .param("lastName", "Doe")
+                        .param("email", "Jane_Doe@gmail.com"))
+                .andExpect(view().name(("editProfile.html")));
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("Jane", user.getFirstName());
+    }
+    @Test
+    public void EditUser_UploadProfilePicOnly_SuccessRedirection() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+
+        mockMvc.perform(multipart("/profile/1/editProfile")
+                        .file(file)
+                        .param("firstName", "Jane")
+                        .param("lastName", "Doe")
+                        .param("email", "jane@doe@gmail.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfile.html"));
+
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("Jane", user.getFirstName());
+        Assertions.assertEquals("Doe", user.getLastName());
+        Assertions.assertTrue(user.getProfilePicFilePath().contains("testImage.jpg"));
+    }
+
+    @Test
+    public void EditUser_InvalidUploadProfilePic_SuccessRedirection() {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            mockMvc.perform(multipart("/profile/1/editProfile")
+                            .file(nullFile)
+                            .param("firstName", "Jane")
+                            .param("lastName", "Doe")
+                            .param("email", "jane@doe@gmail.com"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("editProfile.html"));
+        });
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("Jane", user.getFirstName());
+        Assertions.assertEquals("Doe", user.getLastName());
+        Assertions.assertTrue(user.getProfilePicFilePath().contains("testImage.jpg"));
+    }
+
+    @Test
+    public void SubmitEditedEmailWithFile_UserIsLoggedIn_UserEmailIsChanged() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+
+        mockMvc.perform(multipart("/profile/1/editProfile")
+                        .file(file)
+                        .param("firstName", "IanWasHere")
+                        .param("lastName", "Teo")
+                        .param("email", "ianteo@gmail.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/redirectToUserProfile"));
+
+        UserProfile user = userService.getUserById(1L).get();
+        Assertions.assertEquals("IanWasHere", user.getFirstName());
+        Assertions.assertEquals("Teo", user.getLastName());
+        Assertions.assertEquals("ianteo@gmail.com", user.getEmail());
     }
 }
