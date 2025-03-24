@@ -37,6 +37,7 @@ public class SingUpCodeControllerIntegrationTest {
     public void cleanUp() {
         userRepository.deleteAll();
     }
+
     @Test
     void GetSignupCode_ReturnsSignupCodePage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
@@ -46,12 +47,13 @@ public class SingUpCodeControllerIntegrationTest {
                 .andExpect(view().name("signUpCode"))
                 .andExpect(content().string(containsString("Verify Your Registration")));
     }
+
     @Test
     void PostSignupCode_ValidUUID_RedirectsToLogin() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
         UUID code = UUID.randomUUID();
-        UserProfile user = new UserProfile("Jhoon" , "Doe","test@gmail.com" ,
+        UserProfile user = new UserProfile("Jhoon", "Doe", "test@gmail.com",
                 "Hello1234!");
         user.setUniqueCode(code);
         user = userRepository.save(user);
@@ -59,11 +61,12 @@ public class SingUpCodeControllerIntegrationTest {
         mockMvc.perform(post("/signupCode")
                         .param("uniqueCode", code.toString()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/login?userJustRegister=Your+account+has+been+activated%2C+please+log+in"));
 
         UserProfile updatedUser = userRepository.findById(user.getUid()).orElseThrow();
         assertNull(updatedUser.getUniqueCode());
     }
+
     @Test
     void PostSignupCode_InvalidUUIDFormat_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
@@ -74,6 +77,7 @@ public class SingUpCodeControllerIntegrationTest {
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute("errorMessage", "Signup code invalid"));
     }
+
     @Test
     void PostSignupCode_UUIDNotFound_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
@@ -84,6 +88,7 @@ public class SingUpCodeControllerIntegrationTest {
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute("errorMessage", "Signup code invalid"));
     }
+
     @Test
     void PostSignupCode_EmptyCode_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
@@ -94,9 +99,6 @@ public class SingUpCodeControllerIntegrationTest {
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute("errorMessage", "Signup code invalid"));
     }
-
-
-
 
 
 }
