@@ -55,7 +55,7 @@ public class MainController {
                 String userFilePath = user.get().getProfilePicFilePath();
                 model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
             } else {
-                model.addAttribute("profileImage", "/css/images/default_profile.svg/");
+                model.addAttribute("profileImage", "/css/images/default_profile.png/");
             }
         }
         return "main.html";
