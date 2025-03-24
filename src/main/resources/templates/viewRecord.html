@@ -6,7 +6,6 @@
   <link rel="stylesheet" th:href="@{/css/styles.css}">
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
-  <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
 
 </head>
 <body>
@@ -15,27 +14,6 @@
   <div class="mb-4">
 <!--    <label>Logged in User: <span th:text="${userId}"></span></label>-->
   </div>
-
-<!-- Dropdown button for navigating and creating renovation records.
-   This will need to be altered later, first to be expandable with a dynamic number of records, and then again
-   at some indeterminate point to make it (and whatever else is included in the header section of the page) a fragment.
-   For now, the same code can be found in the mainWindow page.
-   -->
-<!--<div class="dropdown">-->
-<!--  <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">-->
-<!--    My Renovations-->
-<!--  </button>-->
-<!--  <div class="dropdown-menu" aria-labelledby="renoListDropdown">-->
-<!--    <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>-->
-<!--    <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>-->
-
-<!--    <div th:each="renovation : ${renovationRecords}">-->
-<!--      <a class="dropdown-item" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}" th:text="${renovation.getName()}"></a>-->
-<!--    </div>-->
-<!--  </div>-->
-<!--</div>-->
-
-
 <!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
      to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
    -->
@@ -50,7 +28,6 @@
     <div class="mb-3">
       <label class="form-label" th:text="'Rooms: ' + ${rooms}">></label>
     </div>
-<!--    <a class="btn btn-warning" th:href="@{/renovation/edit(recordId=${recordId}, userId=${userId})}">Edit</a>-->
 </div>
 </body>
 </html>
