@@ -8,32 +8,39 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.Optional;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 public class SingUpCodeControllerTest {
     private SignupCodeController signupCodeController;
     private UserService userServiceSpy;
+    private RedirectAttributes redirectAttributes;
+
     @BeforeEach
     public void setup() {
         userServiceSpy = Mockito.mock(UserService.class);
         signupCodeController = new SignupCodeController(userServiceSpy);
+        redirectAttributes = Mockito.mock(RedirectAttributes.class);
     }
 
     @Test
     void submitForm_WithEmptyCode_ReturnFormWithErrors() {
         Model model = new ConcurrentModel();
-        String result = signupCodeController.submitForm("" , null,model);
+        String result = signupCodeController.submitForm("", null, model, redirectAttributes);
         assertEquals("signUpCode", result);
         assertEquals("Signup code invalid", model.getAttribute("errorMessage"));
     }
+
     @Test
     void submitForm_WithInvalidUUID_ReturnsFormWithError() {
         Model model = new ConcurrentModel();
         String result = signupCodeController.submitForm("fdfdljfsal;" +
-                "fajdfl1232423435348329048-184203" , null,model);
+                "fajdfl1232423435348329048-184203", null, model, redirectAttributes);
         assertEquals("signUpCode", result);
         assertEquals("Signup code invalid", model.getAttribute("errorMessage"));
     }
@@ -45,8 +52,8 @@ public class SingUpCodeControllerTest {
 
         when(userServiceSpy.getUserByUniqueCode(randomCode)).thenReturn(Optional.empty());
 
-        String result = signupCodeController.submitForm(randomCode.toString() , null,
-                model);
+        String result = signupCodeController.submitForm(randomCode.toString(), null,
+                model, redirectAttributes);
         assertEquals("signUpCode", result);
         assertEquals("Signup code invalid", model.getAttribute("errorMessage"));
     }
@@ -55,11 +62,11 @@ public class SingUpCodeControllerTest {
     void submitForm_WithValidUUID_ReturnsToLogIn() {
         Model model = new ConcurrentModel();
         UUID randomCode = UUID.randomUUID();
-        UserProfile mockUserProfile = new UserProfile("Maria","Diaz",
-                "testEmial@gmail123","paswords1234@W");
+        UserProfile mockUserProfile = new UserProfile("Maria", "Diaz",
+                "testEmial@gmail123", "paswords1234@W");
         mockUserProfile.setUniqueCode(randomCode);
         when(userServiceSpy.getUserByUniqueCode(randomCode)).thenReturn(Optional.of(mockUserProfile));
-        String result = signupCodeController.submitForm(randomCode.toString() , null,model);
+        String result = signupCodeController.submitForm(randomCode.toString(), null, model, redirectAttributes);
         assertEquals("redirect:/login", result);
     }
 

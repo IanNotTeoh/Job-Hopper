@@ -62,7 +62,8 @@ public class UserProfileIntegrationTest {
     }
 
     private void saveUser1() {
-        userService.addUser(validUser);
+        UserProfile user = userService.addUser(validUser);
+        userService.clearUniqueCode(user.getUid());
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));
