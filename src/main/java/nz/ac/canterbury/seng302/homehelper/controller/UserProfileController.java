@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -11,6 +13,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -20,14 +25,17 @@ import java.util.Optional;
 public class UserProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
+    private final RenovationService renovationService;
+
     private final UserService userService;
 
     private final SessionValidator sessionValidator;
 
     @Autowired
-    public UserProfileController(UserService userService, SessionValidator sessionValidator) {
+    public UserProfileController(RenovationService renovationService, UserService userService, SessionValidator sessionValidator) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -71,12 +79,16 @@ public class UserProfileController {
     public String displayProfile(@PathVariable("id") Long userId, Model model) {
         if (sessionValidator.isUserLoggedIn(userId)) {
             Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
+            List<RenovationRecord> renovations = new ArrayList<>();
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
                 model.addAttribute("firstName", user.getFirstName());
                 model.addAttribute("lastName", user.getLastName());
                 model.addAttribute("email", user.getEmail());
                 model.addAttribute("timeStamp", user.getCreatedTimestamp());
+                model.addAttribute("userId", userId);
+                renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+                model.addAttribute("renovationRecords", renovations);
                 model.addAttribute("loggedIn", true);
 
                 if (user.getProfilePicFilePath() != null) {

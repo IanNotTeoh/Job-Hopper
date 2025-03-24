@@ -2,6 +2,40 @@
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container-fluid">
             <a class="navbar-brand" th:href="@{/main}">Home Helper</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true" aria-expanded="false">
+                            My Renovations
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="renoListDropdown">
+                            <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation
+                                record</a>
+                            <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
+                            <div class="dropdown-divider"></div>
+                            <div th:each="renovation : ${renovationRecords}" class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#" th:text="${renovation.name}"></a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           th:href="@{/renovation/edit(recordId=${renovation.id}, userId=${userId})}">Edit</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           th:href="@{/renovation/delete(recordId=${renovation.id}, userId=${userId})}">Delete</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <div class="d-flex" th:if="${loggedIn}">
                     <span th:text="${firstName}"></span>
