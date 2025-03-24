@@ -78,6 +78,17 @@ public class MainControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", validUser.getFirstName()));
     }
 
+    @Test
+    public void ShowNavbarImage_LoggedInNoProfileImage_ImagePathwayPassed() throws Exception {
+        userService.addUser(validUser);
+        Authentication key = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(validUser.getEmail(),
+                        validUserPassword));
+        SecurityContextHolder.getContext().setAuthentication(key);
+        mockMvc.perform(get("/main"))
+                .andExpect(model().attribute("profileImage", "/css/images/default_profile.png/"));
+    }
+
 
 }
 
