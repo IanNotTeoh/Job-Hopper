@@ -51,6 +51,7 @@ public class MainController {
         if (user.isPresent()) {
             model.addAttribute("loggedIn", true);
             model.addAttribute("firstName", user.get().getFirstName());
+            logger.info(user.get().getProfilePicFilePath());
             if (user.get().getProfilePicFilePath() != null) {
                 String userFilePath = user.get().getProfilePicFilePath();
                 model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));

@@ -78,7 +78,7 @@ public class UserProfileController {
                 model.addAttribute("email", user.getEmail());
                 model.addAttribute("timeStamp", user.getCreatedTimestamp());
                 model.addAttribute("loggedIn", true);
-
+                logger.info(user.getProfilePicFilePath());
                 if (user.getProfilePicFilePath() != null) {
                     String userFilePath = user.getProfilePicFilePath();
                     model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));

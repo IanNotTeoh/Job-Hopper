@@ -1,24 +1,32 @@
+
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+
 <div th:fragment="navbar">
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg custom-navbar px-4">
         <div class="container-fluid">
-            <a class="navbar-brand" th:href="@{/main}">Home Helper</a>
+            <a class="navbar-header" href="/main">Home Helper</a>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <div class="d-flex" th:if="${loggedIn}">
-                    <span th:text="${firstName}"></span>
-                    <img
-                            th:src="@{${profileImage}}"
-                            alt="Profile Image" width="50" height="50"
-                            class="rounded float-end image-fluid "
-                            style="object-fit: cover">
-                    <a class="btn btn-outline-success" th:href="@{/redirectToUserProfile}">My Profile</a>
-                </div>
-                <div class="d-flex" th:unless="${loggedIn}">
-                    <a th:href="@{login}" class="btn btn-primary rounded-5 p-3">Sign In</a>
-                    <a th:href="@{register}" class="btn btn-primary rounded-5 p-3">Register</a>
-                </div>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <h2 th:text="'Hello, ' + ${firstName}"></h2>
+                    </li>
+                    <li class="nav-item" th:if="${loggedIn}">
+                        <a class="nav-link " th:href="@{/redirectToUserProfile}">My Profile</a>
+                    </li>
+                        <img
+                                th:src="@{${profileImage}}"
+                                alt="Profile Image" width="50" height="50"
+                                class="rounded float-end image-fluid "
+                                style="object-fit: cover">
+
+                </ul>
+
             </div>
         </div>
     </nav>
 </div>
-
-</html>
