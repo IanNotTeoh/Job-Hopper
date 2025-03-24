@@ -33,6 +33,30 @@ public class UserService {
     }
 
     /**
+     * Retrieves a user associated with the given unique code.
+     * This code is generated and stored when the user registers,
+     * and is sent to the user via email for verification purposes.
+     *
+     * @param uniqueCode uniqueCode the unique verification code linked to the user
+     * @return an {@code Optional<UserProfile>} containing the user if found, otherwise empty
+     */
+    public Optional<UserProfile> getUserByUniqueCode(UUID uniqueCode) {
+        return this.userRepository.findByUniqueCode(uniqueCode);
+    }
+
+    /**
+     * This makes hte token of theuser with matching uid to be null
+     * this function should only be use when the user has been confirm in the
+     * singupCdoeController
+     *
+     * @param uid uniqueCode the unique verification code linked to the user
+     *
+     */
+    public void clearUniqueCode(Long uid) {
+        this.userRepository.clearUniqueCode(uid);
+    }
+
+    /**
      * Updates the user's first and last name, and email by their id
      * @param firstName new first name
      * @param lastName new last name
@@ -75,6 +99,7 @@ public class UserService {
     }
 
     public String getProfilePicFileName(String filePath) {
-        return filePath.substring(filePath.lastIndexOf("\\") + 1);
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
     }
 }

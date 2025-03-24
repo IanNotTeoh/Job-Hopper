@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +12,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -23,10 +27,15 @@ import java.util.Optional;
 public class MainController {
     Logger logger = LoggerFactory.getLogger(MainController.class);
 
+    private final RenovationService renovationService;
+
     private final UserService userService;
 
     @Autowired
-    public MainController(UserService userService) { this.userService = userService; }
+    public MainController(RenovationService renovationService, UserService userService) {
+        this.userService = userService;
+        this.renovationService = renovationService;
+    }
 
     /**
      * Checks the current user using the {@link SecurityContextHolder} to see if they exist, and if so,
@@ -48,9 +57,14 @@ public class MainController {
         }
         logger.info("Email valid");
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
+        List<RenovationRecord> renovations = new ArrayList<>();
         if (user.isPresent()) {
+            model.addAttribute("userId", user.get().getUid());
+            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(user.get().getUid()));
+            model.addAttribute("renovationRecords", renovations);
             model.addAttribute("loggedIn", true);
             model.addAttribute("firstName", user.get().getFirstName());
+            logger.info(user.get().getProfilePicFilePath());
             if (user.get().getProfilePicFilePath() != null) {
                 String userFilePath = user.get().getProfilePicFilePath();
                 model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));

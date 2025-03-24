@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>All Renovation Records</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/allRenovations.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
+</head>
+<body>
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
+<!--    <div class="dropdown">-->
+<!--        <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">-->
+<!--            My Renovations-->
+<!--        </button>-->
+<!--        <div class="dropdown-menu" aria-labelledby="renoListDropdown">-->
+<!--            <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>-->
+<!--            <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>-->
+<!--            <div th:each="renovation : ${renovationRecords}">-->
+<!--                <a class="dropdown-item" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}" th:text="${renovation.getName()}"></a>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <h2 class="card-title mb-4 text-center">My Renovation Records </h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4 mt-3">
+        <div class="col" th:each="renovation : ${renovationRecords}">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <label class="view-label" th:text="${renovation.getName()}"></label>
+                    <!-- used chat-gpt to abbreviate description to use ellipsis-->
+                    <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
+                    <!-- Rooms list - show up to 3 rooms, then ... -->
+                    <p class="card-text rooms">
+                    <ul>
+                        <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}" th:if="${iterStat.index < 3}"></li>
+                        <li th:if="${renovation.getRooms().size() > 3}">...</li>
+                    </ul>
+                    </p>
+                    <a th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
+                        <button class="view-btn rounded-4 p-1">View</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!--ELSE -->
+    <div th:unless="${hasRenovations}">
+        <div class="text-center">
+            <h3>
+                You have no renovations!
+            </h3>
+
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

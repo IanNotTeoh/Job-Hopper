@@ -21,10 +21,86 @@ a.btn {
 }
 
 a.btn:hover {
+    background-color: #001A59;!important;
+    transform: scale(1.05);
+}
+button.btn {
+    font-size: 2rem;
+    background: #FD3735;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight: 200;
+    width: 30%;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+}
+
+button.btn:hover {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
 
+a.btn-navbar-profile {
+    font-size: 1.5rem;
+    background: #6699CC;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight: 400;
+    width: auto;
+    padding: 10px 20px;
+    border-radius: 8px;
+    color: white;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+a.btn-navbar-profile:hover {
+    background-color:  #001A59;
+    transform: scale(1.05);
+}
+
+a.navbar-header {
+    text-decoration: none;
+    font-size: 3rem;
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+}
+
+.custom-navbar {
+    padding: 14px 16px;
+    background-color: #e3e5ea;
+}
+.custom-navbar li {
+    margin-right: 20px; /* Add space between navbar items */
+}
+.custom-navbar .nav-item {
+    text-decoration: none;
+    font-size: 30px;
+    color: dimgrey;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: normal;
+    color: dimgrey; /* Change link color */
+}
+.custom-navbar .navbar-nav {
+    display: flex;
+    align-items: center; /* Vertically center the items */
+    height: 100%; /* Ensure the items take up the full height of the navbar */
+}
+.custom-navbar .nav-link {
+    text-decoration-line: underline;
+    font-size: 30px;
+    color: dimgrey;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: normal;
+    color: dimgrey; /* Change link color */
+}
+
+.custom-navbar .nav-link:hover {
+    color: darkgrey;
+}
 
 body {
     background: #F2F3F5;

@@ -55,8 +55,13 @@ public class UserServiceTest {
         Assertions.assertEquals("johnwalker@gmail.com", capturedUserProfile.getEmail());
         Assertions.assertTrue(passwordEncoder.matches("ThisIsATest123!", capturedUserProfile.getPassword()));
         Assertions.assertEquals("johnpic", capturedUserProfile.getProfilePicFilePath());
+        Assertions.assertNotNull(capturedUserProfile.getUniqueCode());
 
         Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
         Assertions.assertEquals(LocalDateTime.now().toLocalDate(), capturedUserProfile.getCreatedTimestamp());
+
+        userService.clearUniqueCode(capturedUserProfile.getUid());
+        Mockito.verify(userProfileRepositorySpy).clearUniqueCode(capturedUserProfile.getUid()); // this verifies the repo was told to clear teh code
+
     }
 }

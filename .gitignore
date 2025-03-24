@@ -38,3 +38,7 @@ out/
 
 ### Mac
 .DS_Store
+
+## Database
+*.db
+/resources/static/images/
