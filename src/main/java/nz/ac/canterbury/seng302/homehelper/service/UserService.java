@@ -99,6 +99,7 @@ public class UserService {
     }
 
     public String getProfilePicFileName(String filePath) {
-        return filePath.substring(filePath.lastIndexOf("\\") + 1);
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
     }
 }

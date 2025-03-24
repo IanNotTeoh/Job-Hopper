@@ -7,11 +7,14 @@
 <div th:fragment="navbar">
     <nav class="navbar navbar-expand-lg custom-navbar px-4">
         <div class="container-fluid">
-            <a class="navbar-brand" th:href="@{/main}">Home Helper</a>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
+            <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <h2 th:text="'Hello, ' + ${firstName}"></h2>
+                    </li>
                     <li class="nav-item dropdown">
-                        <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown"
+                        <button class=" dropdown-toggle" type="button" id="renoListDropdown"
                                 data-bs-toggle="dropdown"
                                 aria-haspopup="true" aria-expanded="false">
                             My Renovations
@@ -40,13 +43,7 @@
                             </div>
                         </div>
                     </li>
-                </ul>
-            </div>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <h2 th:text="'Hello, ' + ${firstName}"></h2>
-                    </li>
+
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link " th:href="@{/redirectToUserProfile}">My Profile</a>
                     </li>
