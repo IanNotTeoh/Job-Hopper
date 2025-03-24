@@ -24,11 +24,11 @@
                                     </li>
                                     <li>
                                         <a class="dropdown-item"
-                                           th:href="@{/renovation/edit(recordId=${renovation.id}, userId=${userId})}">Edit</a>
+                                           th:href="@{/renovation/edit(recordId=${renovation.getRenovationId()}, userId=${userId})}">Edit</a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item"
-                                           th:href="@{/renovation/delete(recordId=${renovation.id}, userId=${userId})}">Delete</a>
+                                           th:href="@{/renovation/delete(recordId=${renovation.getRenovationId()}, userId=${userId})}">Delete</a>
                                     </li>
                                 </ul>
                             </div>
@@ -54,5 +54,3 @@
         </div>
     </nav>
 </div>
-
-</html>

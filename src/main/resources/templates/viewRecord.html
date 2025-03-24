@@ -8,6 +8,7 @@
   <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
 </head>
 <body>
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
   <h4 class="card-title mb-4">Renovation Record:</h4>
   <div class="mb-4">
 <!--    <label>Logged in User: <span th:text="${userId}"></span></label>-->
@@ -18,19 +19,19 @@
    at some indeterminate point to make it (and whatever else is included in the header section of the page) a fragment.
    For now, the same code can be found in the mainWindow page.
    -->
-<div class="dropdown">
-  <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-    My Renovations
-  </button>
-  <div class="dropdown-menu" aria-labelledby="renoListDropdown">
-    <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
-    <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
+<!--<div class="dropdown">-->
+<!--  <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">-->
+<!--    My Renovations-->
+<!--  </button>-->
+<!--  <div class="dropdown-menu" aria-labelledby="renoListDropdown">-->
+<!--    <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>-->
+<!--    <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>-->
 
-    <div th:each="renovation : ${renovationRecords}">
-      <a class="dropdown-item" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}" th:text="${renovation.getName()}"></a>
-    </div>
-  </div>
-</div>
+<!--    <div th:each="renovation : ${renovationRecords}">-->
+<!--      <a class="dropdown-item" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}" th:text="${renovation.getName()}"></a>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->
 
 
 <!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
@@ -48,7 +49,6 @@
       <label class="form-label" th:text="'Rooms: ' + ${rooms}">></label>
     </div>
 <!--    <a class="btn btn-warning" th:href="@{/renovation/edit(recordId=${recordId}, userId=${userId})}">Edit</a>-->
-  </form>
 </div>
 </body>
 </html>

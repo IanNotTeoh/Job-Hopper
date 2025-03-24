@@ -27,7 +27,7 @@ public class MainControllerIntegrationTest {
 
     private MockMvc mockMvc;
 
-    // Why is this needed? Without it, some weird errors are happening
+    // The reason for this being necessary is under investigation and will be found during the break
     @MockBean
     private JavaMailSender javaMailSender;
 
