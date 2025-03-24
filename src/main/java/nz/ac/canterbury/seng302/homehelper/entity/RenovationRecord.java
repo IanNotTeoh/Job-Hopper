@@ -1,0 +1,91 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Entity class reflecting an entry of a RenovationRecord containing name, description and rooms
+ */
+@Entity
+public class RenovationRecord {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "renovation_id", nullable = false)
+    private Long renovationId;  // Used to uniquely identify a renovation record\
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(length = 512)
+    private String description;
+
+    @ElementCollection
+    private List<String> rooms;
+
+    private LocalDate createdTimestamp;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private UserProfile userProfile;
+
+    /**
+     * Creates a new RenovationRecord with specified detail
+     * @param name        the name of the renovation project
+     * @param description a details of the renovation project
+     * @param userProfile unique user to keep RenovationRecord belonging to it
+     */
+    public RenovationRecord(String name, String description, UserProfile userProfile) {
+        this.name = name;
+        this.description = description;
+        this.userProfile = userProfile;
+        this.rooms = new ArrayList<>();
+    }
+
+    /**
+     * JPA required no-args constructor
+     */
+    public RenovationRecord() {}
+
+    public Long getRenovationId() {
+        return renovationId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public List<String> getRooms() {
+        return rooms;
+    }
+
+    public int getNumOfRooms() {
+        return rooms.size();
+    }
+
+    public UserProfile getUserProfile() {
+        return userProfile;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setRoomsList(List<String> rooms) {
+        this.rooms = rooms;
+    }
+
+    public void setCreatedTimestamp(LocalDate createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
+    }
+}

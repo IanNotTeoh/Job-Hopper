@@ -27,13 +27,12 @@ class UserRepositoryTest {
     // Injecting the dependencies of the following auto wired beans into this test file
     @Autowired
     private UserRepository userRepository;
-
+    @MockBean
+    private JavaMailSender javaMailSender;
     @Autowired
     private RegisterController registerController;
 
     private MockMvc mockMvc;
-    @MockBean
-    private JavaMailSender javaMailSender;
 
     // Stage after Spring's dependencies have been injected but before any testing
     /* Note: MockMvc is not a Spring bean (a bean injects the dependencies of said bean into a file) so it has

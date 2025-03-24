@@ -126,7 +126,6 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("error", "User not logged in"));
     }
 
-
     @Test
     public void EditProfilePage_DifferentUser_ForwardToError() throws Exception {
         userRepository.deleteAll();
@@ -149,8 +148,6 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("error", "User not logged in"));
     }
 
-
-    //    Oops, you're not allowed to access this!
     @Test
     public void AccessEditProfilePage_NotExistingID() throws Exception {
         SecurityContextHolder.clearContext();
