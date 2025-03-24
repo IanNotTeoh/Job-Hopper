@@ -19,7 +19,7 @@ public class LoginController {
 
     /**
      * This function was generated with the help of ChatGPT.
-     *<br><br>
+     * <br><br>
      * This method handles the GET request for the login page (/login).
      * If an authentication error occurs (such as incorrect credentials),
      * it will prevent the user from proceeding and display the error message
@@ -34,14 +34,15 @@ public class LoginController {
      * <br><br>
      * This method ensures the login page handles errors gracefully and offers
      * feedback to the user on authentication issues.
-     * @param error The error query parameter (if any) indicating a failed login attempt.
-     *              If no error is present, this will be null.
-     * @param model model representation of registration fields to be used in thymeleaf
-     * @param request The HttpServletRequest object that provides access to the session and other request details.
+     *
+     * @param error            The error query parameter (if any) indicating a failed login attempt.
+     *                         If no error is present, this will be null.
+     * @param model            model representation of registration fields to be used in thymeleaf
+     * @param request          The HttpServletRequest object that provides access to the session and other request details.
      * @param userJustRegister Message passed from the signupCode controller
-     *                      as a query parameter; used to show a success
-     *                     message after registration when redirected
-     *                     to the login page.
+     *                         as a query parameter; used to show a success
+     *                         message after registration when redirected
+     *                         to the login page.
      * @return login page on success
      */
     @GetMapping("/login")
@@ -65,6 +66,9 @@ public class LoginController {
 
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
+                    if (errorSecurity.equals("User not registered, please try again")) {
+                        return "redirect:/signupCode";
+                    }
                     model.addAttribute("loginError", errorSecurity);
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
