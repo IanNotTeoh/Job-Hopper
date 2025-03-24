@@ -52,6 +52,11 @@ public class UserProfile {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<RenovationRecord> renovationRecords;
+
     /**
      * Constructor required by JPA for entity instantiation
      **/
@@ -74,6 +79,7 @@ public class UserProfile {
         this.email = email;
         this.profilePicFilePath = profilePic;
         this.password = password;
+        this.renovationRecords = new ArrayList<>();
     }
 
     /**
@@ -120,6 +126,13 @@ public class UserProfile {
         return authorities;
     }
 
+    public void addRenovationRecord(RenovationRecord record) {
+        this.renovationRecords.add(record);
+    }
+
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
 
     public String getFirstName() {
         return firstName;
