@@ -6,11 +6,13 @@ import nz.ac.canterbury.seng302.homehelper.controller.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,11 +20,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.web.servlet.function.RequestPredicates.contentType;
+
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class UpdatePasswordControllerIntegrationTest {
@@ -107,5 +112,20 @@ public class UpdatePasswordControllerIntegrationTest {
             mockMvc.perform(get("/profile/editProfile/updatePassword/" + 1))
                     .andExpect(status().isOk())
                     .andExpect(view().name(("updatePassword.html")));
+        }
+
+        @Test
+        public void SubmitEditedEmailWithFile_UserIsLoggedIn_UserEmailIsChanged() throws Exception {
+            SecurityContextHolder.clearContext();
+            saveUser1();
+
+            mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+                            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                            .param("newPassword", "hihihi123"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/redirectToUserProfile"));
+
+            UserProfile user = userService.getUserById(1L).get();
+            Assertions.assertEquals("hihihi123", user.getPassword());
         }
 }
