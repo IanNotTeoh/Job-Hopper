@@ -304,7 +304,4 @@ public class EditProfileControllerIntegrationTest {
         Assertions.assertEquals("ianteo@gmail.com", user.getEmail());
     }
 
-    @Test
-    public void SubmitEditedEmailWithFile_UserIsNotLoggedIn_UserEmailIsChanged() throws Exception {
-    }
 }
