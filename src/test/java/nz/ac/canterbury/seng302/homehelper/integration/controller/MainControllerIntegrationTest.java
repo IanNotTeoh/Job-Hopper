@@ -105,8 +105,6 @@ public class MainControllerIntegrationTest {
         mockMvc.perform(get("/main"))
                 .andExpect(model().attribute("profileImage", "/profilePic/Skink02.png"));
     }
-
-
 }
 
 

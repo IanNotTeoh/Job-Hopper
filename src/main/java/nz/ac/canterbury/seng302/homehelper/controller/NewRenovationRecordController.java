@@ -101,6 +101,7 @@ public class NewRenovationRecordController {
             renovationRecord.setRoomsList(rooms);
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
+            model.addAttribute("firstName", user.get().getFirstName());
             addModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + "view/" + userId + "/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
@@ -123,6 +124,8 @@ public class NewRenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
         model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
+        model.addAttribute("loggedIn", true);
+
     }
 
     /**

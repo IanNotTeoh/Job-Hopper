@@ -93,14 +93,10 @@ span {
     padding-left: 20px;
 }
 
-div.container-fluid {
-    height: 100%;
-    width: 50%;
-    padding-bottom: 5vw;
-    margin-top: 2vw;
-    margin-bottom: 2vw;
-    font-size: 1rem;
-    padding: 5vw !important;
+.new-record-card {
+    /*width: 70%;*/
+    border-radius: 10px;
+    height: auto;
 }
 
 .register-buttons {

@@ -21,23 +21,4 @@
     </div>
 </div>
 </body>
-<!-- Include Bootstrap JS for dropdown functionality -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Custom script for handling submenus  CREATED BY CHATGPT-->
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let dropdowns = document.querySelectorAll(".dropdown-submenu .dropdown-toggle");
-        dropdowns.forEach(dropdown => {
-            dropdown.addEventListener("click", function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                let nextMenu = this.nextElementSibling;
-                if (nextMenu) {
-                    nextMenu.classList.toggle("show");
-                }
-            });
-        });
-    });
-</script>
 </html>
