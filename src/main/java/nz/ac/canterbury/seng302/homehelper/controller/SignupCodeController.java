@@ -91,7 +91,7 @@ public class SignupCodeController {
         String message = "Your account has been " +
                 "activated, please log in";
 
-        redirectAttributes.addAttribute("signUpCodeSuccess", message);
+        redirectAttributes.addAttribute("userJustRegister", message);
         return "redirect:/login";
 
     }

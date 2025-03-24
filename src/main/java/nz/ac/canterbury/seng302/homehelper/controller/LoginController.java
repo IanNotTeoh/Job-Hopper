@@ -51,6 +51,7 @@ public class LoginController {
 
         logger.info("GET /login");
         if (userJustRegister != null) {
+            logger.info("User Just Registered: " + userJustRegister);
             model.addAttribute("signUpCodeSuccess", userJustRegister);
         }
 
