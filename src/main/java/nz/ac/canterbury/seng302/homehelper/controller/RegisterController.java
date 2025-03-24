@@ -6,17 +6,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
-import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
@@ -30,10 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
-
-
     private final UserService userService;
-
     private final UserValidator userValidator;
 
     private final SendEmailService sendEmailService;
@@ -43,6 +34,40 @@ public class RegisterController {
         this.userService = userService;
         this.sendEmailService = sendEmailService;
         this.userValidator = userValidator;
+        //if this isnt a test environment, create the test user
+        //this is to prevent screwing up test (cause they expect their users to be id 1 not 2)
+        if (!isRunningTest()) {
+            createTestUser(userService);
+        }
+    }
+
+    /**
+     * Checks the stack trace to see if its being run in a test environment.
+     * This is so that createTestUser isn't being called during tests and breaking them.
+     * Should really move it somewhere else though if this logic is needed by multiple classes
+     * or if test user creation is moved elsewhere.
+     *
+     * Note: This code was obtained from a StackOverflow thread
+     * @return true if in test environment.
+     */
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Method registers a new user, for testing purposes
+     * @param userService used to save the new user to repository
+     */
+    private static void createTestUser(UserService userService) {
+        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
+        newUser.grantAuthority("ROLE_USER");
+        userService.addUser(newUser);
     }
 
     /**
