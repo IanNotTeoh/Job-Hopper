@@ -86,7 +86,6 @@ public class UserProfileController {
                 return "userProfile";
             }
         }
-        model.addAttribute("error", "Oops you're not allowed to that!");
-        return "forward:/error";
+        return "redirect:/login";
     }
 }
