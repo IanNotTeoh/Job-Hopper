@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -24,22 +26,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class UpdatePasswordControllerIntegrationTest {
-        private MockMvc mockMvc;
+    private MockMvc mockMvc;
 
-        private final String validUserPassword = "Password123!";
-        private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final String validUserPassword = "Password123!";
+    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
 
-        @Autowired
-        private UserService userService;
+    @Autowired
+    private UserService userService;
 
-        @Autowired
-        private UserRepository userRepository;
+    @Autowired
+    private UserRepository userRepository;
 
-        @Autowired
-        private final AuthenticationManager authenticationManager;
+    @Autowired
+    private final AuthenticationManager authenticationManager;
 
-        @Autowired
-        private UpdatePasswordController updatePasswordController;
+    @Autowired
+    private UpdatePasswordController updatePasswordController;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
 
         @Autowired
         public UpdatePasswordControllerIntegrationTest(AuthenticationManager authenticationManager) {
@@ -78,7 +83,7 @@ public class UpdatePasswordControllerIntegrationTest {
 
             mockMvc.perform(get("/redirectUpdatePassword"))
                     .andExpect(status().is3xxRedirection()) //redirect to profile 1 since it's the first user
-                    .andExpect(view().name("redirect:/profile/" + 1 + "/editProfile/updatePassword"));
+                    .andExpect(view().name("redirect:/profile/editProfile/updatePassword/" + 1));
         }
 
         @Test
@@ -86,7 +91,7 @@ public class UpdatePasswordControllerIntegrationTest {
             saveUser1();
 
             String errorMessage = "Oops, you're not allowed to access this!";
-            mockMvc.perform(get("/profile/" + 2 + "/editProfile/updatePassword"))
+            mockMvc.perform(get("/profile/editProfile/updatePassword/" + 2))
                     .andExpect(model().attribute("error", errorMessage))
                     .andExpect(status().isOk())
                     .andExpect(forwardedUrl("/error"));
@@ -97,8 +102,8 @@ public class UpdatePasswordControllerIntegrationTest {
         public void ViewUser1UpdatePassword_UserLoggedInIsUser1_User1UpdatePasswordShown() throws Exception {
             saveUser1();
             System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
-            mockMvc.perform(get("/profile/" + 1 + "/editProfile/updatePassword"))
+            mockMvc.perform(get("/profile/editProfile/updatePassword/" + 1))
                     .andExpect(status().isOk())
-                    .andExpect(view().name(("updatePassword")));
+                    .andExpect(view().name(("updatePassword.html")));
         }
 }

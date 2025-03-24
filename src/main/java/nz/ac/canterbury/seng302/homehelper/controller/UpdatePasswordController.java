@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Objects;
 import java.util.Optional;
+
+/**
+ * The controller for the update password page.
+ */
 @Controller
 public class UpdatePasswordController {
 
@@ -24,6 +28,15 @@ public class UpdatePasswordController {
     public UpdatePasswordController(UserService userService) {
         this.userService = userService;
     }
+
+    /**
+     * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
+     * It then redirects to the edit profile page of that obtained uid.
+     * br><br>
+     * If any errors occur, the user is redirected back to the login page instead
+     * Copied any changed from EditProfileController
+     * @return redirect to log in on error, else redirect to change password page
+     */
 
     @GetMapping("/redirectUpdatePassword")
     public String redirectUpdatePassword() {
@@ -45,10 +58,23 @@ public class UpdatePasswordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:/profile/" + id + "/editProfile/updatePassword";
+        return "redirect:/profile/editProfile/updatePassword/" + id;
     }
 
-    @GetMapping("/profile/{id}/editProfile/updatePassword")
+    /**
+     * Displays the update password page for the specified user ID.
+     * Ensures that the requested user ID matches the currently logged-in user
+     * as tracked by {@link SecurityContextHolder}.
+     * <br><br>
+     * If the user IDs do not match, the request is forwarded to the error page.
+     * <br><br>
+     * Copied and changed from EditProfileController
+     * @param userId The ID of the user whose profile is to be displayed.
+     * @param model  The model containing user details for form pre-filling.
+     * @return "updatePassword.html" if successful; otherwise, forwards to "/error".
+     */
+
+    @GetMapping("/profile/editProfile/updatePassword/{id}")
     public String displayUpdatePassword(@PathVariable("id") Long userId, Model model) {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -65,15 +91,6 @@ public class UpdatePasswordController {
             return "forward:/error";
         }
 
-        Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
-
-        if (userToDisplay.isPresent()) {
-            UserProfile user = userToDisplay.get();
-            //populateFields(model,user.getFirstName(),user.getLastName(),user.getEmail());
-            return "updatePassword";
-        }
-
-        model.addAttribute("error", "User not found");
-        return "forward:/error";
+        return "updatePassword.html";
     }
 }
