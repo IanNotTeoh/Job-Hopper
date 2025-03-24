@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.MainController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,8 @@ public class MainControllerIntegrationTest {
 
     @Autowired
     private MainController mainController;
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     public MainControllerIntegrationTest(AuthenticationManager authenticationManager) {
@@ -66,14 +69,26 @@ public class MainControllerIntegrationTest {
 
     @Test
     public void ShowNavbar_KnownUserLoggedIn_ShowUserName() throws Exception {
+        saveUser1();
+        mockMvc.perform(get("/main"))
+                .andExpect(model().attribute("loggedIn", true))
+                .andExpect(model().attribute("firstName", validUser.getFirstName()));
+    }
+
+    @Test
+    public void ShowNavbarImage_LoggedInNoProfileImage_ImagePathwayPassed() throws Exception {
+        saveUser1();
+        mockMvc.perform(get("/main"))
+                .andExpect(model().attribute("profileImage", "/css/images/default_profile.png/"));
+    }
+
+    private void saveUser1() {
         userService.addUser(validUser);
+        userRepository.clearUniqueCode(1L);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));
         SecurityContextHolder.getContext().setAuthentication(key);
-        mockMvc.perform(get("/main"))
-                .andExpect(model().attribute("loggedIn", true))
-                .andExpect(model().attribute("firstName", validUser.getFirstName()));
     }
 
 

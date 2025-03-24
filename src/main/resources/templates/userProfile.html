@@ -6,23 +6,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/userProfile.css}" rel="stylesheet"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            let dropdowns = document.querySelectorAll(".dropdown-submenu .dropdown-toggle");
-            dropdowns.forEach(dropdown => {
-                dropdown.addEventListener("click", function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    let nextMenu = this.nextElementSibling;
-                    if (nextMenu) {
-                        nextMenu.classList.toggle("show");
-                    }
-                });
-            });
-        });
-    </script>
 </head>
 <body>
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
@@ -85,5 +68,7 @@
         </div>
     </div>
 </div>
+
+
 </body>
 </html>
