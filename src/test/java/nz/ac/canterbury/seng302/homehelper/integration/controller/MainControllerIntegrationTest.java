@@ -32,9 +32,6 @@ public class MainControllerIntegrationTest {
     @MockBean
     private JavaMailSender javaMailSender;
 
-    @MockBean
-    private JavaMailSender javaMailSender;
-
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final String validUserPassword2 = "p@s5WORD";
