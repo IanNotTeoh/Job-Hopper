@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class EditProfileControllerIntegrationTest {
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com","testImage.jpg", validUserPassword_1);
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", "testImage.jpg", validUserPassword_1);
     private final String validUserPassword_2 = "Password123!1";
     private final UserProfile validUser_2 = new UserProfile("Jhon", "Doe", "Jhon_Doe@gmail.com", "testImage.jpg", validUserPassword_2);
     private final MockMultipartFile file = new MockMultipartFile("image", "testImage.jpg", "image/jpeg", "testImagecontent".getBytes());
@@ -77,16 +77,19 @@ public class EditProfileControllerIntegrationTest {
 
 
     private void saveUser1() {
-        userService.addUser(validUser_1);
+        UserProfile user = userService.addUser(validUser_1);
+        userService.clearUniqueCode(user.getUid());
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
                         validUserPassword_1));
+
         SecurityContextHolder.getContext().setAuthentication(key);
     }
 
 
     private void saveUser2() {
-        userService.addUser(validUser_2);
+        UserProfile user = userService.addUser(validUser_2);
+        userService.clearUniqueCode(user.getUid());
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_2.getEmail(),
                         validUserPassword_2));
@@ -163,10 +166,10 @@ public class EditProfileControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         mockMvc.perform(multipart("/profile/1/editProfile")
-                .file(file)
-                .param("firstName", "IanWasHere")
-                .param("lastName", "Teo")
-                .param("email", "ianteo@gmail.com"))
+                        .file(file)
+                        .param("firstName", "IanWasHere")
+                        .param("lastName", "Teo")
+                        .param("email", "ianteo@gmail.com"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
@@ -243,6 +246,7 @@ public class EditProfileControllerIntegrationTest {
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals("Jane", user.getFirstName());
     }
+
     @Test
     public void EditUser_UploadProfilePicOnly_SuccessRedirection() throws Exception {
         SecurityContextHolder.clearContext();
@@ -298,5 +302,9 @@ public class EditProfileControllerIntegrationTest {
         Assertions.assertEquals("IanWasHere", user.getFirstName());
         Assertions.assertEquals("Teo", user.getLastName());
         Assertions.assertEquals("ianteo@gmail.com", user.getEmail());
+    }
+
+    @Test
+    public void SubmitEditedEmailWithFile_UserIsNotLoggedIn_UserEmailIsChanged() throws Exception {
     }
 }
