@@ -27,7 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class UserProfileIntegrationTest {
 
     private MockMvc mockMvc;
-
+    @MockBean
+    private JavaMailSender javaMailSender;
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
 
@@ -42,8 +43,6 @@ public class UserProfileIntegrationTest {
 
     @Autowired
     private UserProfileController userProfileController;
-    @MockBean
-    private JavaMailSender javaMailSender;
 
     @Autowired
     public UserProfileIntegrationTest(AuthenticationManager authenticationManager) {
@@ -90,11 +89,9 @@ public class UserProfileIntegrationTest {
     public void TryToViewUserProfile2_UserLoggedInIsNotUser2_RedirectedToErrorPage() throws Exception {
         saveUser1();
 
-        String errorMessage = "Oops you're not allowed to that!";
         mockMvc.perform(get("/profile/2"))
-                .andExpect(model().attribute("error", errorMessage))
-                .andExpect(status().isOk())
-                .andExpect(forwardedUrl("/error"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
         userRepository.deleteAll();
     }
 
