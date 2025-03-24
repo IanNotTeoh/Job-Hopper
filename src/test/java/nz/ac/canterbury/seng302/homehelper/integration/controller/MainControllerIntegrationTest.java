@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -25,8 +27,13 @@ public class MainControllerIntegrationTest {
 
     private MockMvc mockMvc;
 
+    @MockBean
+    private JavaMailSender javaMailSender;
+
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final String validUserPassword2 = "p@s5WORD";
+    private final UserProfile validUser2 = new UserProfile("Markus", "Wulfhart", "mkw15@outlook.com", "D:\\Users\\Markus\\Pictures\\Skink02.png", validUserPassword2);
 
     @Autowired
     private UserService userService;
@@ -69,6 +76,17 @@ public class MainControllerIntegrationTest {
         mockMvc.perform(get("/main"))
                 .andExpect(model().attribute("loggedIn", true))
                 .andExpect(model().attribute("firstName", validUser.getFirstName()));
+    }
+
+    @Test
+    public void ShowNavbarImage_LoggedInWithProfileImage_ImagePathwayPassed() throws Exception {
+        userService.addUser(validUser2);
+        Authentication key = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(validUser2.getEmail(),
+                        validUserPassword2));
+        SecurityContextHolder.getContext().setAuthentication(key);
+        mockMvc.perform(get("/main"))
+                .andExpect(model().attribute("profileImage", "/profilePic/Skink02.png"));
     }
 
 
