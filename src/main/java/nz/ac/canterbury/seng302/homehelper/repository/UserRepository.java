@@ -62,4 +62,16 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
     void clearUniqueCode(@Param("uid") Long uid);
 
 
+    /**
+     * Sets the password of a user to the new password based on the user's ID
+     *
+     * @param uid e ID of the user whose password is being changed
+     * @param password new password being set for the user
+     */
+    @Transactional
+    @Modifying
+    @Query("UPDATE UserProfile user SET user.password = :password WHERE user.uid = :uid")
+    void updateUserPasswordById(@Param("uid") Long uid, @Param("newPassword") String password);
+
+
 }

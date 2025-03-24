@@ -97,4 +97,14 @@ public class UserService {
         userRepository.save(user);
         return null;
     }
+
+    /**
+     * Updates users password by their id
+     *
+     * @param userId the unique verification code linked to the user
+     * @param newPassword the new password that the user has chosen
+     */
+    public void updateUserPasswordById(Long userId, String newPassword) {
+        this.userRepository.updateUserPasswordById(userId, newPassword);
+    }
 }
