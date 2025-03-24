@@ -1,15 +1,47 @@
 
-
 <head>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 
-
 <div th:fragment="navbar">
     <nav class="navbar navbar-expand-lg custom-navbar px-4">
         <div class="container-fluid">
-            <a class="navbar-header" href="/main">Home Helper</a>
+            <a class="navbar-brand" th:href="@{/main}">Home Helper</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <button class="btn btn-primary dropdown-toggle" type="button" id="renoListDropdown"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true" aria-expanded="false">
+                            My Renovations
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="renoListDropdown">
+                            <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation
+                                record</a>
+                            <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
+                            <div class="dropdown-divider"></div>
+                            <div th:each="renovation : ${renovationRecords}" class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#" th:text="${renovation.name}"></a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           th:href="@{/renovation/edit(recordId=${renovation.getRenovationId()}, userId=${userId})}">Edit</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           th:href="@{/renovation/delete(recordId=${renovation.getRenovationId()}, userId=${userId})}">Delete</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
@@ -30,3 +62,4 @@
         </div>
     </nav>
 </div>
+

@@ -26,8 +26,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class MainControllerIntegrationTest {
 
     private MockMvc mockMvc;
+    // The reason for this being necessary is under investigation and will be found during the break
     @MockBean
     private JavaMailSender javaMailSender;
+
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
 
