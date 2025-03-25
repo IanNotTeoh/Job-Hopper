@@ -93,5 +93,14 @@ class LogInControllerIntegrationTest {
                 .andExpect(model().attribute("loginError", "Bad credentials 1")); // Only the right one should be used
     }
 
+    @Test
+    void LoggingIn_UserNotCodeRegister_NotRegisterConfirmError() throws Exception {
+        mockMvc.perform(get("/login")
+                        .param("error", "true")
+                        .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION",
+                                new BadCredentialsException("User not registered, please try again")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/signupCode"));
+    }
 
 }

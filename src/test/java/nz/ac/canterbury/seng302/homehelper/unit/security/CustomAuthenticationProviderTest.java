@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -94,6 +95,25 @@ public class CustomAuthenticationProviderTest {
         assertThrows(BadCredentialsException.class, () ->
                 authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))
         );
+    }
+
+    @Test
+    void Authenticate_UserWithUniqueCode_ThrowsException() {
+        String email = "user@example.com";
+        String password = "password123";
+
+        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode(password));
+        mockUser.setUniqueCode(UUID.randomUUID());
+
+        Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
+        Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
+        Mockito.when(passwordEncoder.matches(password, mockUser.getPassword())).thenReturn(true);
+
+        BadCredentialsException thrown = assertThrows(BadCredentialsException.class, () ->
+                authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))
+        );
+
+        assertEquals("User not registered, please try again", thrown.getMessage());
     }
 }
 

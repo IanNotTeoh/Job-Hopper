@@ -12,7 +12,13 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
   <div class="card p-4 shadow-sm container-fluid">
   <h1 class="card-title mb-4">Log In</h1>
-  <form th:action="@{/login}" method="post">
+    <div
+            th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}"
+            class="alert alert-success mt-3" role="alert">
+      <span th:utext="${signUpCodeSuccess}"></span>
+    </div>
+
+    <form th:action="@{/login}" method="post">
     <div class="mb-3">
       <label for="email" class="form-label">Email:</label>
       <input type="text" class="form-control" id="email" placeholder=""
@@ -34,12 +40,11 @@
     <a th:href="@{/index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
     </div>
   </form>
-    <div class="mt-4 text-center">
-      <a th:href="@{/register}" class="btn btn-link">Not registered? Create an
-        account</a>
-    </div>
+
   <div class="mt-4 text-center">
-    <a th:href="@{/forgotPassword}" class="btn btn-link">Forgot password? Reset</a>
+    <a th:href="@{/register}" class="btn btn-link">Not registered? Create an
+      account</a>
+    <a th:href="@{/forgotPassword}" class="btn btn-link">Forgot your password?</a>
   </div>
 </div>
 </div>

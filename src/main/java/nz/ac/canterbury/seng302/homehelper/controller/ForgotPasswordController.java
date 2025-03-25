@@ -52,12 +52,21 @@ public class ForgotPasswordController {
 
         Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
         if (potentialUser.isEmpty()) {
-            //Output the message saying if the email exists then a link was sent
+            // TODO: Output the message saying if the email exists then a link was sent
         } else {
             UserProfile user = potentialUser.get();
             userService.addResetPasswordCode(user);
-            String messageContent = "Reset Password!\n\nLink to reset password:\n" + user.getResetPasswordCode();
-            sendEmailService.sendEmail(email, "Home Helper Password Reset", messageContent);
+
+            String resetLink = "http://localhost:8080/resetPassword" + user.getResetPasswordCode();
+
+            String messageContent = "<html><body>"
+                    + "<h2>Reset Password</h2>"
+                    + "<p>Click the link below to reset your password:</p>"
+                    + "<p><a href=\"" + "http://localhost:8080/resetPassword" + "\">Reset Password</a></p>"
+                    + "<p>If you did not request this, please ignore this email.</p>"
+                    + "</body></html>";
+
+            sendEmailService.sendEmail(email, "Home Helper Password Reset", messageContent, true);
             logger.info("SEND Email Success");
         }
         return "forgotPassword.html";
