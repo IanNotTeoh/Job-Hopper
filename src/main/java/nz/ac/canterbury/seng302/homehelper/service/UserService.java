@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -81,6 +82,15 @@ public class UserService {
         UUID uuid = UUID.randomUUID();
         user.setUniqueCode(uuid);
         return userRepository.save(user);
+    }
+
+    /**
+     * Creates and adds a reset password code/id to the user record in the {@link UserRepository}
+     * @param user the user record that will have a code added to
+     */
+    public void addResetPasswordCode(UserProfile user) {
+        UUID resetCode = UUID.randomUUID();
+        user.setResetPasswordCode(resetCode);
     }
 
     /**
