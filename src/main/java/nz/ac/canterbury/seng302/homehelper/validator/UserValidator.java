@@ -64,7 +64,7 @@ public class UserValidator {
         if (!isValidEmail(email)) {
             errors.add("Email address must be in the form `jane@doe.nz`");
         }
-        if (this.userRepository.findByEmail(email).isPresent()) {
+        if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
             errors.add("This email address is already in use.");
         }
     }

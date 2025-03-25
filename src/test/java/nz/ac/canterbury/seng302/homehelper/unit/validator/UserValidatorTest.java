@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
@@ -32,11 +34,12 @@ public class UserValidatorTest {
     @ParameterizedTest
     @MethodSource("invalidPasswordInputs")
     public void CheckPasswordValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        UserValidator userValidator = new UserValidator(userRepositorySpy);
+        TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userValidator.validateUser(new UserProfile(firstName,lastName,email,password), password)
+                userValidator.validateUser(new TempUser(firstName,lastName,email,password), password)
         );
     }
 
@@ -51,11 +54,12 @@ public class UserValidatorTest {
     @ParameterizedTest
     @MethodSource("invalidLastNameInputs")
     public void CheckLastNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        UserValidator userValidator = new UserValidator(userRepositorySpy);
+        TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userValidator.validateUser(new UserProfile(firstName,lastName,email,password), password)
+                userValidator.validateUser(new TempUser(firstName,lastName,email,password), password)
         );
     }
 
@@ -71,11 +75,12 @@ public class UserValidatorTest {
     @ParameterizedTest
     @MethodSource("invalidFirstNameInputs")
     public void CheckFirstNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        UserValidator userValidator = new UserValidator(userRepositorySpy);
+        TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userValidator.validateUser(new UserProfile(firstName,lastName,email,password), password)
+                userValidator.validateUser(new TempUser(firstName,lastName,email,password), password)
         );
     }
 
@@ -96,11 +101,12 @@ public class UserValidatorTest {
     @ParameterizedTest
     @MethodSource("invalidEmailInputs")
     public void CheckEmailValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        UserValidator userValidator = new UserValidator(userRepositorySpy);
+        TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userValidator.validateUser(new UserProfile(firstName,lastName,email,password), password)
+                userValidator.validateUser(new TempUser(firstName,lastName,email,password), password)
         );
     }
 
@@ -118,11 +124,12 @@ public class UserValidatorTest {
     @ParameterizedTest
     @MethodSource("validNameInputs")
     public void CheckNameValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        UserValidator userValidator = new UserValidator(userRepositorySpy);
+        TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
 
         Assertions.assertDoesNotThrow(() ->
-                userValidator.validateUser(new UserProfile(firstName,lastName,email,password), password)
+                userValidator.validateUser(new TempUser(firstName,lastName,email,password), password)
         );
     }
 
@@ -137,11 +144,12 @@ public class UserValidatorTest {
     @ParameterizedTest
     @MethodSource("validEmailInputs")
     public void CheckEmailValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
-        UserRepository userRepositorySpy = Mockito.mock(UserRepository.class);
-        UserValidator userValidator = new UserValidator(userRepositorySpy);
+        TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
 
         Assertions.assertDoesNotThrow(() ->
-                userValidator.validateUser(new UserProfile(firstName,lastName,email,password), password)
+                userValidator.validateUser(new TempUser(firstName,lastName,email,password), password)
         );
     }
 }

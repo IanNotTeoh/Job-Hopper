@@ -75,16 +75,16 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         //Retrieve the user profile from the database using the email
         Optional<UserProfile> u = this.userService.getUserByEmail(email);
         TempUser tempUser = this.tempUserService.getTempUserByEmail(email);
+        // Check to see if the user has fully registered
+        if (tempUser != null) {
+            throw new BadCredentialsException("User not registered, please try again");
+        }
         // Check if user exists
         if (u.isEmpty()) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }
         // If not empty we will get the user profile
         UserProfile user = u.get();
-
-        if (tempUser != null) {
-            throw new BadCredentialsException("User not registered, please try again");
-        }
         //Validate password
         if (!this.passwordEncoder.matches(password, user.getPassword())) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");

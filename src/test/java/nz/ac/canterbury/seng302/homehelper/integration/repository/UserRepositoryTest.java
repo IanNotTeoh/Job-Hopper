@@ -76,7 +76,7 @@ class UserRepositoryTest {
                         .param("rePassword", "John1234@")
                         .param("errorMessage", "Invalid input"))
                 .andExpect(status().isFound())
-                .andExpect(view().name("redirect:/signupCode"));
+                .andExpect(view().name("redirect:/signupcode"));
 
         // Check the data in the repository.
         List<TempUser> users = tempUserRepository.findAll();

@@ -76,17 +76,16 @@ public class RegisterControllerIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().is(302))
-                .andExpect(view().name("redirect:/signupCode"));
+                .andExpect(view().name("redirect:/signupcode"));
 
-        Optional<UserProfile> userProfileCaptor = userRepository.findByEmail("janedoe@gmail.com");
-        Assertions.assertNotNull(userProfileCaptor);
-        UserProfile capturedUserProfile = userProfileCaptor.get();
-        Assertions.assertEquals("Jane", capturedUserProfile.getFirstName());
-        Assertions.assertEquals("Doe", capturedUserProfile.getLastName());
-        Assertions.assertEquals("janedoe@gmail.com", capturedUserProfile.getEmail());
-        Assertions.assertNotNull(capturedUserProfile.getPassword());
-        Assertions.assertNotEquals("Pa$$w0rd", capturedUserProfile.getPassword());
-        Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
+        TempUser newlyAddedTempUser = tempUserService.getTempUserByEmail("janedoe@gmail.com");
+        Assertions.assertNotNull(newlyAddedTempUser);
+        Assertions.assertEquals("Jane", newlyAddedTempUser.getFirstName());
+        Assertions.assertEquals("Doe", newlyAddedTempUser.getLastName());
+        Assertions.assertEquals("janedoe@gmail.com", newlyAddedTempUser.getEmail());
+        Assertions.assertNotNull(newlyAddedTempUser.getPassword());
+        Assertions.assertNotEquals("Pa$$w0rd", newlyAddedTempUser.getPassword());
+        Assertions.assertNotNull(newlyAddedTempUser.getCreatedTimestamp());
     }
 
     @Test

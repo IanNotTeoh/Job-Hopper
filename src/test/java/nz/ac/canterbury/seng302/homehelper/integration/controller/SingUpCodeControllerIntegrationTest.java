@@ -47,7 +47,7 @@ public class SingUpCodeControllerIntegrationTest {
     void GetSignupCode_ReturnsSignupCodePage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(get("/signupCode"))
+        mockMvc.perform(get("/signupcode"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
                 .andExpect(content().string(containsString("Verify Your Registration")));
@@ -63,7 +63,7 @@ public class SingUpCodeControllerIntegrationTest {
         user.setUniqueCode(code);
         user = tempUserRepository.save(user);
 
-        mockMvc.perform(post("/signupCode")
+        mockMvc.perform(post("/signupcode")
                         .param("uniqueCode", code.toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?userJustRegister=Your+account+has+been+activated%2C+please+log+in"));
@@ -76,7 +76,7 @@ public class SingUpCodeControllerIntegrationTest {
     void PostSignupCode_InvalidUUIDFormat_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(post("/signupCode")
+        mockMvc.perform(post("/signupcode")
                         .param("uniqueCode", "not-a-valid-uuid"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
@@ -87,7 +87,7 @@ public class SingUpCodeControllerIntegrationTest {
     void PostSignupCode_UUIDNotFound_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(post("/signupCode")
+        mockMvc.perform(post("/signupcode")
                         .param("uniqueCode", UUID.randomUUID().toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
@@ -98,7 +98,7 @@ public class SingUpCodeControllerIntegrationTest {
     void PostSignupCode_EmptyCode_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(post("/signupCode")
+        mockMvc.perform(post("/signupcode")
                         .param("uniqueCode", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))

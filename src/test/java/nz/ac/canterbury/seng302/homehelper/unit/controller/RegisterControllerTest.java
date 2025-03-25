@@ -69,7 +69,7 @@ public class RegisterControllerTest {
                 firstName, lastName, email, password, rePassword, null, model, request
         );
 
-        Assertions.assertEquals("redirect:/signupCode", view);
+        Assertions.assertEquals("redirect:/signupcode", view);
     }
 
     // test mis matching passwords
