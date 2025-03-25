@@ -64,8 +64,6 @@ public class UpdatePasswordControllerIntegrationTest {
 
         private void saveUser1() {
             userService.addUser(validUser);
-            // the uid of validUser_1
-            userRepository.clearUniqueCode(1L);
             Authentication key = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                             validUserPassword));

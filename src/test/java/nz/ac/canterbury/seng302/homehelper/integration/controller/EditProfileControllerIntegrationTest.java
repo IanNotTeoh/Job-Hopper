@@ -78,7 +78,6 @@ public class EditProfileControllerIntegrationTest {
 
     private void saveUser1() {
         UserProfile user = userService.addUser(validUser_1);
-        userService.clearUniqueCode(user.getUid());
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
                         validUserPassword_1));
@@ -89,7 +88,6 @@ public class EditProfileControllerIntegrationTest {
 
     private void saveUser2() {
         UserProfile user = userService.addUser(validUser_2);
-        userService.clearUniqueCode(user.getUid());
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_2.getEmail(),
                         validUserPassword_2));

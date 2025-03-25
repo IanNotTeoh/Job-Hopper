@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,8 +20,11 @@ public class UserValidator {
 
     private final UserRepository userRepository;
 
+    private final TempUserRepository tempUserRepository;
+
     @Autowired
-    public UserValidator(UserRepository userRepository) {
+    public UserValidator(UserRepository userRepository, TempUserRepository tempUserRepository) {
+        this.tempUserRepository = tempUserRepository;
         this.userRepository = userRepository;
     }
 

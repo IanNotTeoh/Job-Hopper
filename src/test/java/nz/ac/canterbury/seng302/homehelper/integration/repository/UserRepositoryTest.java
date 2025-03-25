@@ -2,7 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +28,7 @@ class UserRepositoryTest {
 
     // Injecting the dependencies of the following auto wired beans into this test file
     @Autowired
-    private UserRepository userRepository;
+    private TempUserRepository tempUserRepository;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -44,7 +46,7 @@ class UserRepositoryTest {
 
     @AfterEach
     void resetRepository() {
-        userRepository.deleteAll();
+        tempUserRepository.deleteAll();
     }
 
     @Test
@@ -77,7 +79,7 @@ class UserRepositoryTest {
                 .andExpect(view().name("redirect:/signupCode"));
 
         // Check the data in the repository.
-        List<UserProfile> users = userRepository.findAll();
+        List<TempUser> users = tempUserRepository.findAll();
         assertEquals(1, users.size());
         assertEquals("John", users.get(0).getFirstName());
         assertEquals("Smith", users.get(0).getLastName());
@@ -87,31 +89,5 @@ class UserRepositoryTest {
         assertNotNull(users.get(0).getPassword()); // Ensure password is not null
         assertFalse(users.get(0).getPassword().isEmpty()); // Ensure password is not empty
         assertNotEquals("John1234@", users.get(0).getPassword()); // Ensure password is encrypted
-    }
-
-    @Test
-    public void FindByUniqueCode_ValidUUID_ReturnsCorrectUser() {
-        UserProfile user = new UserProfile("Alice", "Doe", "alice@example.com", "password123");
-        UUID uniqueCode = UUID.randomUUID();
-        user.setUniqueCode(uniqueCode);
-        userRepository.save(user);
-        Optional<UserProfile> foundUser = userRepository.findByUniqueCode(uniqueCode);
-        assertTrue(foundUser.isPresent());
-        assertEquals("Alice", foundUser.get().getFirstName());
-        assertEquals(uniqueCode, foundUser.get().getUniqueCode());
-    }
-
-    @Test
-    public void ClearUniqueCode_UserWithUUID_UniqueCodeIsNull() {
-        UserProfile user = new UserProfile("Bob","Doe", "bob@example.com",
-                "SecurePassword123");
-        UUID uniqueCode = UUID.randomUUID();
-        user.setUniqueCode(uniqueCode);
-        user = userRepository.save(user);
-        Long uid = user.getUid();
-        userRepository.clearUniqueCode(uid);
-        Optional<UserProfile> updatedUser = userRepository.findById(uid);
-        assertTrue(updatedUser.isPresent());
-        assertNull(updatedUser.get().getUniqueCode());
     }
 }
