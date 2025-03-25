@@ -18,15 +18,14 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import static org.springframework.web.servlet.function.RequestPredicates.contentType;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
@@ -48,12 +47,16 @@ public class UpdatePasswordControllerIntegrationTest {
     @Autowired
     private UpdatePasswordController updatePasswordController;
 
+    @Autowired
+    private final PasswordEncoder passwordEncoder;
+
     @MockBean
     private JavaMailSender javaMailSender;
 
         @Autowired
-        public UpdatePasswordControllerIntegrationTest(AuthenticationManager authenticationManager) {
+        public UpdatePasswordControllerIntegrationTest(AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder) {
             this.authenticationManager = authenticationManager;
+            this.passwordEncoder = passwordEncoder;
         }
 
         @BeforeEach
@@ -115,17 +118,16 @@ public class UpdatePasswordControllerIntegrationTest {
         }
 
         @Test
-        public void SubmitEditedEmailWithFile_UserIsLoggedIn_UserEmailIsChanged() throws Exception {
+        public void SubmitUpdatePasswordForm_UserIsLoggedIn_UserPasswordIsChanged() throws Exception {
             SecurityContextHolder.clearContext();
             saveUser1();
-
             mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
                             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                             .param("newPassword", "hihihi123"))
-                    .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/redirectToUserProfile"));
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("editProfile.html"));
 
             UserProfile user = userService.getUserById(1L).get();
-            Assertions.assertEquals("hihihi123", user.getPassword());
+            Assertions.assertTrue(passwordEncoder.matches("hihihi123", user.getPassword()));
         }
 }

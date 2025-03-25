@@ -28,7 +28,6 @@ public class UpdatePasswordController {
     private final SessionValidator sessionValidator;
     private final PasswordEncoder passwordEncoder;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
-
     private final UserService userService;
     @Autowired
     public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder) {

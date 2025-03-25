@@ -71,7 +71,7 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
     @Transactional
     @Modifying
     @Query("UPDATE UserProfile user SET user.password = :password WHERE user.uid = :uid")
-    void updateUserPasswordById(@Param("uid") Long uid, @Param("newPassword") String password);
+    void updateUserPasswordById(@Param("uid") Long uid, @Param("password") String password);
 
 
 }
