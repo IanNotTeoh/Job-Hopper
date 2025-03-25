@@ -3,14 +3,19 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,11 +29,13 @@ public class ForgotPasswordController {
 
     private final UserService userService;
     private final SendEmailService sendEmailService;
+    private final UserValidator userValidator;
 
     @Autowired
-    public ForgotPasswordController(UserService userService, SendEmailService sendEmailService){
+    public ForgotPasswordController(UserService userService, SendEmailService sendEmailService, UserValidator userValidator) {
         this.userService = userService;
         this.sendEmailService = sendEmailService;
+        this.userValidator = userValidator;
     }
 
     /**
@@ -47,14 +54,19 @@ public class ForgotPasswordController {
      * @return forgotPassword page
      */
     @PostMapping("/forgotPassword")
-    public String sendEmail(@RequestParam(name = "email") String email) {
+    public String sendEmail(@RequestParam(name = "email") String email, Model model) {
         logger.info("POST /forgotPassword");
-
+    try {
         Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
         if (potentialUser.isEmpty()) {
             // TODO: Output the message saying if the email exists then a link was sent
         } else {
             UserProfile user = potentialUser.get();
+            List<String> errors = new ArrayList<>();
+            userValidator.validateEmail(email, errors);
+            if (!errors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("<br>", errors));
+            }
             userService.addResetPasswordCode(user);
 
             String resetLink = "http://localhost:8080/resetPassword" + user.getResetPasswordCode();
@@ -69,6 +81,11 @@ public class ForgotPasswordController {
             sendEmailService.sendEmail(email, "Home Helper Password Reset", messageContent, true);
             logger.info("SEND Email Success");
         }
-        return "forgotPassword.html";
+    } catch (IllegalArgumentException e) {
+        // Repopulate validation failing user email
+        model.addAttribute("email", email);
+        model.addAttribute("errorMessage", e.getMessage());
+    }
+    return "forgotPassword.html";
     }
 }

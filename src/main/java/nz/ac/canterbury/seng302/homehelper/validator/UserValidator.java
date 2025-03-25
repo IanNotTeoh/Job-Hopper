@@ -77,9 +77,7 @@ public class UserValidator {
                 errors.add("This email address is already in use.");
             }
         }
-
     }
-
     /**
      * Checks to see if unencrypted password is at least 8 characters long, has at least one uppercase, lowercase,
      * number and special character. Else add the error message to the list of error messages.
