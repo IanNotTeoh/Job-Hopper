@@ -21,9 +21,11 @@ a.btn {
 }
 
 a.btn:hover {
-    background-color: #001A59;!important;
+    background-color: #001A59;
+!important;
     transform: scale(1.05);
 }
+
 button.btn {
     font-size: 2rem;
     background: #FD3735;
@@ -39,6 +41,7 @@ button.btn:hover {
     transform: scale(1.05);
 }
 
+/*<!-- Nav bar -->*/
 a.navbar-header {
     text-decoration: none;
     font-size: 3rem;
@@ -48,11 +51,13 @@ a.navbar-header {
     justify-content: flex-start;
     display: inline-block;
 }
+
 .navbar-nav {
     display: flex;
     align-items: center;
     gap: 20px;
 }
+
 .custom-navbar {
     padding: 14px 16px;
     background-color: #e3e5ea;
@@ -61,40 +66,46 @@ a.navbar-header {
     justify-content: space-between;
     width: 100%;
 }
+
 .custom-navbar li {
     margin-right: 20px;
     /* Add space between navbar items */
 }
+
 .custom-navbar .nav-item {
     text-decoration: none;
-    font-size: 30px;
+    font-size: 20px;
     color: dimgrey;
-    font-family: 'Source Sans Pro', sans-serif;
     font-weight: normal;
-    color: dimgrey; /* Change link color */
 }
+
 .custom-navbar .navbar-nav {
     display: flex;
     align-items: center; /* Vertically center the items */
     height: 100%; /* Ensure the items take up the full height of the navbar */
 }
+
 .custom-navbar .nav-link {
-    text-decoration-line: underline;
-    font-size: 30px;
+    font-size: 20px;
     color: dimgrey;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: normal; !important;
+    font-weight: normal;
+!important;
 }
 
 .custom-navbar .nav-link:hover {
     color: darkgrey;
 }
 
-.nav-bar-container-fluid{
+.nav-bar-container-fluid {
+    display: flex;
+    align-items: center; /* Vertically centers children */
+    justify-content: space-between; /* Spreads children out across the row */
     width: 100%;
+    margin-right: 5vw;
+    margin-left: 5vw;
 }
 
-.custom-nav-dropdown .dropdown-toggle{
+.custom-nav-dropdown .dropdown-toggle {
     background-color: #e3e5ea; /* Custom background color */
     border: 2px solid #e3e5ea; /* Custom border color */
     outline: none; /* Remove default outline */
@@ -102,13 +113,31 @@ a.navbar-header {
     color: dimgrey; /* Custom text color */
     border-radius: 8px;
 }
-.a {
-    color: dimgrey;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: normal; !important;
-}
+
 
 body {
     background: #F2F3F5;
 }
 
+
+/*!* Make nav links look like buttons on hover *!*/
+/*.custom-navbar .nav-link,*/
+/*.dropdown-item {*/
+/*    padding: 8px 15px;*/
+/*    border-radius: 8px;*/
+/*    transition: background-color 0.3s ease, color 0.3s ease;*/
+/*    cursor: pointer;*/
+/*}*/
+
+/*!* Hover effect for nav links *!*/
+/*.custom-navbar .nav-link:hover {*/
+/*    background-color: #d6d8de;*/
+/*    color: black;*/
+/*    text-decoration: none;*/
+/*}*/
+
+/*!* Hover effect for dropdown items *!*/
+/*.dropdown-item:hover {*/
+/*    background-color: #d6d8de;*/
+/*    color: black;*/
+/*}*/
