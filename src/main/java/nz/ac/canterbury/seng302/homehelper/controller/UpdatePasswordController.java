@@ -2,15 +2,19 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -21,12 +25,15 @@ import java.util.Optional;
 @Controller
 public class UpdatePasswordController {
 
+    private final SessionValidator sessionValidator;
+    private final PasswordEncoder passwordEncoder;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
-
     private final UserService userService;
     @Autowired
-    public UpdatePasswordController(UserService userService) {
+    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder) {
         this.userService = userService;
+        this.sessionValidator = sessionValidator;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -37,7 +44,6 @@ public class UpdatePasswordController {
      * Copied any changed from EditProfileController
      * @return redirect to log in on error, else redirect to change password page
      */
-
     @GetMapping("/redirectUpdatePassword")
     public String redirectUpdatePassword() {
         String userEmail;
@@ -69,11 +75,10 @@ public class UpdatePasswordController {
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
      * Copied and changed from EditProfileController
-     * @param userId The ID of the user whose profile is to be displayed.
+     * @param userId The ID of the user whose password is being changed
      * @param model  The model containing user details for form pre-filling.
      * @return "updatePassword.html" if successful; otherwise, forwards to "/error".
      */
-
     @GetMapping("/profile/editProfile/updatePassword/{id}")
     public String displayUpdatePassword(@PathVariable("id") Long userId, Model model) {
 
@@ -90,7 +95,36 @@ public class UpdatePasswordController {
             model.addAttribute("error", "Oops, you're not allowed to access this!");
             return "forward:/error";
         }
-
+        model.addAttribute("userId", userId);
         return "updatePassword.html";
     }
+
+    /**
+     * Makes changes in the profile fields update the user repo.
+     * Ensures that the requested user ID matches the currently logged-in user
+     * as tracked by {@link SecurityContextHolder}.
+     * <br><br>
+     * If the user IDs do not match, the request is forwarded to the error page.
+     * <br><br>
+     * On success, the new password is passed to the userService for it to be updated in the user repo
+     * @param userId The ID of the user whose password is being changed
+     * @param newPassword new password
+     * @param model The model containing user details for record updating.
+     * @return "userProfile.html" if successful; otherwise, forwards to "/error".
+     */
+    @PostMapping("/profile/editProfile/updatePassword/{id}")
+    public String submitForm(@PathVariable("id") Long userId,
+                             @RequestParam(name = "newPassword", required = false) String newPassword,
+                             Model model) {
+        if (!this.sessionValidator.isUserLoggedIn(userId)) {
+            model.addAttribute("error", "Oops you're not allowed to that!");
+            return "forward:/error";
+        }
+
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        this.userService.updateUserPasswordById(userId, encodedPassword);
+
+        return "editProfile.html";
+    }
+
 }
