@@ -131,7 +131,7 @@ public class RegisterController {
             userService.addUser(newUser);
 
             String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
-            sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent, false);
+            sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent);
             logger.info("SEND Email Success");
 
             return "redirect:/signupCode";

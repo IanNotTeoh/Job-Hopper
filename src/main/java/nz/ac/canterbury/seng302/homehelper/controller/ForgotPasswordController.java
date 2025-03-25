@@ -81,7 +81,7 @@ public class ForgotPasswordController {
                     + "<p>If you did not request this, please ignore this email.</p>"
                     + "</body></html>";
 
-            sendEmailService.sendEmail(email, "Home Helper Password Reset", messageContent, true);
+            sendEmailService.sendHtmlEmail(email, "Home Helper Password Reset", messageContent);
             logger.info("SEND Email Success");
         }
     } catch (IllegalArgumentException e) {
