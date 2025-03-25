@@ -43,8 +43,9 @@ public class ForgotPasswordController {
      * @return the forgotPassword page
      */
     @GetMapping("/forgotPassword")
-    public String getPage() {
+    public String getPage(Model model) {
         logger.info("GET /forgotPassword");
+        model.addAttribute("emailSent", false);
         return "forgotPassword.html";
     }
 
@@ -59,14 +60,16 @@ public class ForgotPasswordController {
     try {
         Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
         if (potentialUser.isEmpty()) {
-            // TODO: Output the message saying if the email exists then a link was sent
+            model.addAttribute("emailSent", false);  // Hide reset password email sent
+            model.addAttribute("emailError", "Email is not registered");  // Show email not found message
         } else {
             UserProfile user = potentialUser.get();
             List<String> errors = new ArrayList<>();
-            userValidator.validateEmail(email, errors);
+            userValidator.validateEmailGeneric(email, errors);
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
+            model.addAttribute("emailSent", true);  // show message and remove submit button
             userService.addResetPasswordCode(user);
 
             String resetLink = "http://localhost:8080/resetPassword" + user.getResetPasswordCode();
@@ -84,6 +87,7 @@ public class ForgotPasswordController {
     } catch (IllegalArgumentException e) {
         // Repopulate validation failing user email
         model.addAttribute("email", email);
+        model.addAttribute("emailSent", false);  // Don't show reset password email sent
         model.addAttribute("errorMessage", e.getMessage());
     }
     return "forgotPassword.html";

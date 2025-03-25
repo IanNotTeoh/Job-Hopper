@@ -46,6 +46,19 @@ public class UserValidator {
         }
         return true;
     }
+
+    /**
+     * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
+     * list of errors
+     * Doesn't matter if the email exists or not.
+     * @param email string email
+     * @param errors list of error messages
+     */
+    public void validateEmailGeneric(String email, List<String> errors) {
+        if (!isValidEmail(email)) {
+            errors.add("Email address must be in the form `jane@doe.nz`");
+        }
+    }
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
      * list of errors
