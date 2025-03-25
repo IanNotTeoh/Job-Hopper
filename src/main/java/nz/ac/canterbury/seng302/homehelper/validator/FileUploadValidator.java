@@ -34,7 +34,7 @@ public class FileUploadValidator {
 
         String contentType = file.getContentType();
         String fileExtension = getFileExtension(file.getName());
-        String[] validContentTypes = {"image/png", "image/jpg", "image/jpeg", "image/svg"};
+        String[] validContentTypes = {"image/png", "image/jpg", "image/jpeg", "image/svg", "image/svg+xml"};
         if (fileExtension== null && !Arrays.asList(validContentTypes).contains(contentType)){
             errors.add("Image must be of type png, jpg or svg");
         }
