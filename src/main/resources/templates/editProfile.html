@@ -6,11 +6,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/register.css}">
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 
 <body>
-<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-sm container-fluid">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
@@ -19,10 +18,10 @@
             <div class="mb-4 mt-5">
                 <div class="form-group">
                     <input type="file" name="image" id="image" accept="image/*" class="form-control" style="display: none;" onchange="displayFileName()"/>
-                    <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('image').click();">
+                    <button type="button" class="submit-btn rounded-3 btn-primary mt-3" onclick="document.getElementById('image').click();">
                         <i class="bi bi-upload"></i> Edit Profile Picture</button>
                     <p id="fileName" class="mt-2"></p>
-                    <a th:href="@{/redirectUpdatePassword}" class="btn btn-primary mt-3"> Change Password</a>
+                    <button th:href="@{/redirectUpdatePassword}" class="submit-btn rounded-3 btn-primary mt-3"> Change Password</button>
                 </div>
             </div>
 

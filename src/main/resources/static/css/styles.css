@@ -45,16 +45,25 @@ a.navbar-header {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: bold;
+    justify-content: flex-start;
+    display: inline-block;
 }
-
+.navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
 .custom-navbar {
     padding: 14px 16px;
     background-color: #e3e5ea;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    width: 100%;
 }
 .custom-navbar li {
-    margin-right: 20px; /* Add space between navbar items */
+    margin-right: 20px;
+    /* Add space between navbar items */
 }
 .custom-navbar .nav-item {
     text-decoration: none;
@@ -74,15 +83,30 @@ a.navbar-header {
     font-size: 30px;
     color: dimgrey;
     font-family: 'Source Sans Pro', sans-serif;
-    font-weight: normal;
-    color: dimgrey; /* Change link color */
+    font-weight: normal; !important;
 }
 
 .custom-navbar .nav-link:hover {
     color: darkgrey;
 }
 
+.nav-bar-container-fluid{
+    width: 100%;
+}
 
+.custom-nav-dropdown .dropdown-toggle{
+    background-color: #e3e5ea; /* Custom background color */
+    border: 2px solid #e3e5ea; /* Custom border color */
+    outline: none; /* Remove default outline */
+    padding: 8px 15px;
+    color: dimgrey; /* Custom text color */
+    border-radius: 8px;
+}
+.a {
+    color: dimgrey;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: normal; !important;
+}
 
 body {
     background: #F2F3F5;

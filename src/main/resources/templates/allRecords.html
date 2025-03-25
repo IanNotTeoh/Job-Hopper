@@ -8,40 +8,35 @@
 
 </head>
 <body>
-<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
-    <h2 class="card-title mb-4 text-center">My Renovation Records </h2>
-    <div class="row row-cols-1 row-cols-md-3 g-4 mt-3">
+
+<div class="container mt-5">
+    <h2 class="text-center mb-5">My Renovation Records</h2>
+
+    <!-- if Renovations exist -->
+    <div class="row row-cols-1 row-cols-md-3 g-4" th:if="${hasRenovations}">
         <div class="col" th:each="renovation : ${renovationRecords}">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <label class="view-label" th:text="${renovation.getName()}"></label>
-                    <!-- used chat-gpt to abbreviate description to use ellipsis-->
                     <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
                     <!-- Rooms list - show up to 3 rooms, then ... -->
-                    <p class="card-text rooms">
-                    <ul>
+                    <ul class="card-text rooms list-unstyled">
                         <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}" th:if="${iterStat.index < 3}"></li>
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
-                    </p>
                     <a th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
-                        <button class="view-btn rounded-4 p-1">View</button>
+                        <button class="view-btn rounded-4 p-1 mt-3">View</button>
                     </a>
                 </div>
             </div>
         </div>
-
     </div>
-    <!--ELSE -->
-    <div th:unless="${hasRenovations}">
-        <div class="text-center">
-            <h3>
-                You have no renovations!
-            </h3>
 
-        </div>
+    <!-- else no renovations exist -->
+    <div class="d-flex justify-content-center align-items-center min-vh-100" th:unless="${hasRenovations}">
+            <h3>You have no renovations!</h3>
     </div>
 </div>
 </body>
