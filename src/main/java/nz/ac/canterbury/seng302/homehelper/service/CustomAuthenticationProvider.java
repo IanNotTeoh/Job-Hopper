@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private TempUserService tempUserService;
+
     /**
      * Default Constructor
      **/
@@ -70,13 +74,15 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         }
         //Retrieve the user profile from the database using the email
         Optional<UserProfile> u = this.userService.getUserByEmail(email);
+        TempUser tempUser = this.tempUserService.getTempUserByEmail(email);
         // Check if user exists
         if (u.isEmpty()) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }
         // If not empty we will get the user profile
         UserProfile user = u.get();
-        if (user.getUniqueCode() != null) {
+
+        if (tempUser != null) {
             throw new BadCredentialsException("User not registered, please try again");
         }
         //Validate password
@@ -88,7 +94,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     }
 
     /**
-     * This method checks if the provider used supports teh authentication type,
+     * This method checks if the provider used supports the authentication type,
      * makes sure Customer provider only handles
      * UsernamePasswordAuthenticationToken authentication request
      * It is used before calling authenticate()

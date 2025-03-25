@@ -32,11 +32,9 @@ public class UserProfile {
     private String email;
 
 
-    @Column(name="image_data", length = 1024)
+    @Column(name = "image_data", length = 1024)
     private String profilePicFilePath;
 
-    @Column()
-    private UUID uniqueCode;
 
     /**
      * The hashed version of the password
@@ -90,6 +88,23 @@ public class UserProfile {
      * @param email     the string user email
      * @param password  the hashed password of the user
      */
+    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.profilePicFilePath = null;
+        this.createdTimestamp = createdTimestamp;
+    }
+
+    /**
+     * Creates a user object without a profile picture
+     *
+     * @param firstName the string user first name
+     * @param lastName  the string user last name
+     * @param email     the string user email
+     * @param password  the hashed password of the user
+     */
     public UserProfile(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
@@ -97,6 +112,7 @@ public class UserProfile {
         this.password = password;
         this.profilePicFilePath = null;
     }
+
 
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
@@ -175,22 +191,11 @@ public class UserProfile {
         password = hashedPassword;
     }
 
-    public void setProfilePicFilePath(String imagePath) {profilePicFilePath = imagePath;}
-
-    /**
-     * This method sets the unique code when a user registers.
-     * It should only be used during the registration process and not elsewhere.
-     *
-     * @param code the unique UUID to set for the user
-     */
-    public void setUniqueCode(UUID code) {
-        this.uniqueCode = code;
-    }
-
-    public UUID getUniqueCode() {
-        return uniqueCode;
+    public void setProfilePicFilePath(String imagePath) {
+        profilePicFilePath = imagePath;
     }
 }
+
 
 
 

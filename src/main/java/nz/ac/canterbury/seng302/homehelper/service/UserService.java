@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -32,54 +33,33 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
-    /**
-     * Retrieves a user associated with the given unique code.
-     * This code is generated and stored when the user registers,
-     * and is sent to the user via email for verification purposes.
-     *
-     * @param uniqueCode uniqueCode the unique verification code linked to the user
-     * @return an {@code Optional<UserProfile>} containing the user if found, otherwise empty
-     */
-    public Optional<UserProfile> getUserByUniqueCode(UUID uniqueCode) {
-        return this.userRepository.findByUniqueCode(uniqueCode);
-    }
-
-    /**
-     * This makes hte token of theuser with matching uid to be null
-     * this function should only be use when the user has been confirm in the
-     * singupCdoeController
-     *
-     * @param uid uniqueCode the unique verification code linked to the user
-     *
-     */
-    public void clearUniqueCode(Long uid) {
-        this.userRepository.clearUniqueCode(uid);
-    }
 
     /**
      * Updates the user's first and last name, and email by their id
+     *
      * @param firstName new first name
-     * @param lastName new last name
-     * @param email new email
-     * @param id {@link Long} uid
+     * @param lastName  new last name
+     * @param email     new email
+     * @param id        {@link Long} uid
      */
-    public void updateUserById(String firstName, String lastName, String email, Long id){
+    public void updateUserById(String firstName, String lastName, String email, Long id) {
         this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
-    public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
+    public Optional<UserProfile> getUserById(Long id) {
+        return this.userRepository.findById(id);
+    }
 
     /**
      * Adds a user to persistence, hashes and set the password and set the date of creation
+     *
      * @param user object to persist
      * @return the saved user object
      */
-    public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
+    public UserProfile addUser(UserProfile user) throws IllegalArgumentException {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
-        UUID uuid = UUID.randomUUID();
-        user.setUniqueCode(uuid);
         return userRepository.save(user);
     }
 
@@ -87,7 +67,7 @@ public class UserService {
      * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
      * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
-     * @param user to upload profile pic of
+     * @param user     to upload profile pic of
      * @param filePath string of where to upload image to
      * @return filepath of where pic was saved
      * @throws IOException if file upload fails

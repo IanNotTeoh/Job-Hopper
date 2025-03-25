@@ -66,7 +66,8 @@ public class NewRenovationRecordController {
     public String displayNewRecord(@PathVariable("id") Long userId, Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
+        ;
         model.addAttribute("userId", userId);
         return "newRecord.html";
 
@@ -88,7 +89,8 @@ public class NewRenovationRecordController {
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
+        ;
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms);

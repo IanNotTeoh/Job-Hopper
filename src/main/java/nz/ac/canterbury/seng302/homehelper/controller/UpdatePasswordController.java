@@ -24,6 +24,7 @@ public class UpdatePasswordController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
+
     @Autowired
     public UpdatePasswordController(UserService userService) {
         this.userService = userService;
@@ -35,6 +36,7 @@ public class UpdatePasswordController {
      * br><br>
      * If any errors occur, the user is redirected back to the login page instead
      * Copied any changed from EditProfileController
+     *
      * @return redirect to log in on error, else redirect to change password page
      */
 
@@ -69,6 +71,7 @@ public class UpdatePasswordController {
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
      * Copied and changed from EditProfileController
+     *
      * @param userId The ID of the user whose profile is to be displayed.
      * @param model  The model containing user details for form pre-filling.
      * @return "updatePassword.html" if successful; otherwise, forwards to "/error".

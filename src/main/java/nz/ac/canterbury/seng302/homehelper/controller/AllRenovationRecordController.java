@@ -34,6 +34,7 @@ public class AllRenovationRecordController {
 
     /**
      * redirects user to either login page or all renovations
+     *
      * @return the html page to redirect user
      */
     @GetMapping("/redirectToAllRenovations")
@@ -58,6 +59,7 @@ public class AllRenovationRecordController {
 
     /**
      * Populate html all records page with the renovation records in a grid
+     *
      * @return the html for displaying all renovation records in a grid
      */
     @GetMapping("/renovation/all/{id}")
