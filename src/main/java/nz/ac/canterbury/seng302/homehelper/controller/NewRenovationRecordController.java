@@ -114,7 +114,7 @@ public class NewRenovationRecordController {
             // Update html model attributes
 
             addModelAttributes(model, renovationRecord, userIdAsInt);
-            return "redirect:/renovation/" + "view/" + userId + "/" + renovationRecord.getRenovationId();
+            return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }

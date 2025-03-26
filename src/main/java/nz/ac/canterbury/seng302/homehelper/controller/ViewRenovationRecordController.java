@@ -30,7 +30,7 @@ public class ViewRenovationRecordController {
         this.userService = userService;
     }
 
-    @GetMapping("/renovation/view/{id}/{recordId}")
+    @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
                              Model model) {
@@ -44,7 +44,7 @@ public class ViewRenovationRecordController {
                 model.addAttribute("name", record.getName());
                 model.addAttribute("description", record.getDescription());
                 model.addAttribute("rooms", record.getRooms());
-                model.addAttribute("renovationRecords", renovations);
+
                 model.addAttribute("userId", userId);
                 model.addAttribute("firstName", user.get().getFirstName());
                 model.addAttribute("loggedIn", true);
