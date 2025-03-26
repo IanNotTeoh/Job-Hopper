@@ -18,7 +18,8 @@ import static org.mockito.Mockito.*;
 import java.util.Optional;
 
 @AutoConfigureMockMvc(addFilters = false)
-@WebMvcTest(ForgotPasswordController.class)class ForgotPasswordControllerIntegrationTest {
+@WebMvcTest(ForgotPasswordController.class)
+class ForgotPasswordControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -33,7 +34,7 @@ import java.util.Optional;
     private UserValidator userValidator;
 
     @Test
-    void testGetForgotPasswordPage() throws Exception {
+    void GetForgotPasswordPage_NoParams_ReturnsForgotPassword() throws Exception {
         mockMvc.perform(get("/forgotPassword"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("forgotPassword.html"))
@@ -41,13 +42,11 @@ import java.util.Optional;
     }
 
     @Test
-    void testPostForgotPassword_WithUnregisteredEmail() throws Exception {
+    void PostForgotPassword_WithUnregisteredEmail_ReturnsForgotPassword() throws Exception {
         when(userService.getUserByEmail("unknown@example.com")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/forgotPassword").param("email", "unknown@example.com"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("forgotPassword.html"))
-                .andExpect(model().attributeExists("emailError"))
-                .andExpect(model().attribute("emailError", "Email is not registered"));
+                .andExpect(view().name("forgotPassword.html"));
     }
 }

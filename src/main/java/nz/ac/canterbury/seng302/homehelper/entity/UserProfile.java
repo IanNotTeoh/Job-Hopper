@@ -203,6 +203,3 @@ public class UserProfile {
         return resetCode;
     }
 }
-
-
-
