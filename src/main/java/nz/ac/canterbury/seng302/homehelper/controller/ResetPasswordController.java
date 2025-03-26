@@ -39,6 +39,8 @@ public class ResetPasswordController {
 
     /**
      * Update the users password to a new one
+     * @param newPassword the new password the user entered
+     * @param newPasswordRetype the retyped new password the user typed
      * @return forgotPassword page
      */
     @PostMapping("/resetPassword")
@@ -50,14 +52,15 @@ public class ResetPasswordController {
             // Validate users new password
             List<String> errors = new ArrayList<>();
             userValidator.validatePassword(newPassword, errors);
-            userValidator.conformationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
+            userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
             if (!errors.isEmpty()) {
                 logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            logger.info("Password changed successfully");
-            model.addAttribute("resetSuccess", true);  // show message and remove submit button
             // todo: Save and update the users new password
+            // todo: Replace success message with a redirection to the user to login page
+            model.addAttribute("resetSuccess", true);
+
         } catch (IllegalArgumentException e) {
             model.addAttribute("resetSuccess", false);
             model.addAttribute("errorMessage", e.getMessage());
