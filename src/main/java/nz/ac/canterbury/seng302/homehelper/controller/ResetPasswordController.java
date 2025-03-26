@@ -39,6 +39,8 @@ public class ResetPasswordController {
 
     /**
      * Update the users password to a new one
+     * @param newPassword the new password the user entered
+     * @param newPasswordRetype the retyped new password the user typed
      * @return forgotPassword page
      */
     @PostMapping("/resetPassword")

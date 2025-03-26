@@ -24,7 +24,6 @@ import java.util.Optional;
 @Controller
 public class ForgotPasswordController {
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
-
     private final UserService userService;
     private final SendEmailService sendEmailService;
     private final UserValidator userValidator;
@@ -56,18 +55,17 @@ public class ForgotPasswordController {
     public String sendEmail(@RequestParam(name = "email") String email, Model model) {
         logger.info("POST /forgotPassword");
     try {
+        List<String> errors = new ArrayList<>();
+        userValidator.validateEmailGeneric(email, errors);
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("<br>", errors));
+        }
+        // show message and remove submit button even if user doesn't exist to block malicious users
+        model.addAttribute("emailSent", true);
         Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
-        if (potentialUser.isEmpty()) {
-            model.addAttribute("emailSent", false);  // Hide reset password email sent
-            model.addAttribute("emailError", "Email is not registered");  // Show email not found message
-        } else {
+
+        if (potentialUser.isPresent()) {
             UserProfile user = potentialUser.get();
-            List<String> errors = new ArrayList<>();
-            userValidator.validateEmailGeneric(email, errors);
-            if (!errors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("<br>", errors));
-            }
-            model.addAttribute("emailSent", true);  // show message and remove submit button
             userService.addResetPasswordCode(user);
 
             String resetLink = "http://localhost:8080/resetPassword" + user.getResetPasswordCode();
@@ -86,7 +84,6 @@ public class ForgotPasswordController {
         // Repopulate validation failing user email
         model.addAttribute("email", email);
         model.addAttribute("emailSent", false);  // Don't show reset password email sent
-        model.addAttribute("errorMessage", e.getMessage());
     }
     return "forgotPassword.html";
     }

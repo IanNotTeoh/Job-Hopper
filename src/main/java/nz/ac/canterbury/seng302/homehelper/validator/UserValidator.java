@@ -59,6 +59,7 @@ public class UserValidator {
             errors.add("Email address must be in the form `jane@doe.nz`");
         }
     }
+
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
      * list of errors
@@ -73,6 +74,7 @@ public class UserValidator {
             errors.add("This email address is already in use.");
         }
     }
+
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
      * list of errors. This is used by the edit profile form to check if there is any change in
@@ -121,7 +123,6 @@ public class UserValidator {
             errors.add("Your passwords do not match.");
         }
     }
-
     /**
      * checks to see that last name satisfies U1 AC3 and AC4. Add the error message to the list of error messages
      * otherwise.
