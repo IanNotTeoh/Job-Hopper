@@ -3,11 +3,14 @@
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <title>Home Helper</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
 </head>
 <body>
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <h4 class="card-title mb-4">Edit Renovation</h4>
 <div class="mb-4">
     <label>Logged in: User <span th:text="${userId}"></span></label>

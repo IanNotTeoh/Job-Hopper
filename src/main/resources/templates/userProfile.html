@@ -8,6 +8,7 @@
     <link th:href="@{/css/userProfile.css}" rel="stylesheet"/>
 </head>
 <body>
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container-fluid d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div class="card p-5 shadow-sm w-auto ">
@@ -17,7 +18,7 @@
                 <!-- Profile Image Section -->
                 <div class="text-center p-3 mb-8 ms-4">
                     <img
-                            th:src="@{/css/images/profile_pic.jpg} "
+                            th:src="@{${profileImage}}"
                             alt="Profile Image" width="300" height="300"
                             class="rounded float-end image-fluid "
                             style="object-fit: cover">

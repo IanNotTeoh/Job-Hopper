@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -28,7 +30,6 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
-
 /**
  * This is the controller class for the user profile edit form.
  */
@@ -36,7 +37,7 @@ import java.util.Optional;
 public class EditProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final FileUploadService fileUploadService;
-
+    private  final RenovationService renovationService;
     private final UserService userService;
     private final FileUploadValidator fileUploadValidation;
 
@@ -44,15 +45,14 @@ public class EditProfileController {
 
     private final UserValidator userValidator;
 
-    private final AuthenticationManager authenticationManager;
     @Autowired
-    public EditProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager, FileUploadValidator fileUploadValidation) {
+    public EditProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
-        this.authenticationManager = authenticationManager;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -123,6 +123,14 @@ public class EditProfileController {
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
             populateFields(model,user.getFirstName(),user.getLastName(),user.getEmail());
+            model.addAttribute("loggedIn", true);
+            model.addAttribute("userId", user.getUid());
+            List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(user.getUid()));
+            model.addAttribute("renovationRecords", renovations);
+            if (user.getProfilePicFilePath() != null) {
+                String userFilePath = user.getProfilePicFilePath();
+                model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
+            }
             return "editProfile.html";
         }
 
@@ -228,7 +236,6 @@ public class EditProfileController {
      *
      * @param userId  id of user to upload profile pic to
      * @param file of image to be uploaded
-     * @return boolean if fileupload is a success or not
      */
     private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
         fileUploadValidation.validateFile(file);
