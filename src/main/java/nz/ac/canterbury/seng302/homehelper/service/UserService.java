@@ -72,6 +72,12 @@ public class UserService {
         return this.userRepository.findById(id);
     }
 
+
+    public Optional<UserProfile> getUserByResetCode(UUID resetCode) {
+        return this.userRepository.findByResetCode(resetCode);
+    }
+
+
     /**
      * Adds a user to persistence, hashes and set the password and set the date of creation
      *
@@ -95,13 +101,14 @@ public class UserService {
     public void addResetPasswordCode(UserProfile user) {
         UUID resetCode = UUID.randomUUID();
         user.setResetPasswordCode(resetCode);
+        userRepository.save(user);
     }
 
     /**
      * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
      * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
-     * @param user     to upload profile pic of
+     * @param user to upload profile pic of
      * @param filePath string of where to upload image to
      * @return filepath of where pic was saved
      * @throws IOException if file upload fails

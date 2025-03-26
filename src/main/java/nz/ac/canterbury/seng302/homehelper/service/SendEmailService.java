@@ -15,22 +15,18 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.CompletableFuture;
-
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
 
+    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
-
     @Autowired
     private JavaMailSender javaMailSender;
-
     @Value("$(spring.mail.username)")
     private String fromEmailId;
-
-    private final UserService userService;
 
     @Autowired
     public SendEmailService(UserService userService) {
@@ -39,9 +35,10 @@ public class SendEmailService {
 
     /**
      * Responsible for an email to the user.
-     * @param to the email address to send to
+     *
+     * @param to      the email address to send to
      * @param subject the subject of the email
-     * @param body the text of the email
+     * @param body    the text of the email
      */
     @Async
     public CompletableFuture<Void> sendEmail(String to, String subject, String body) {
@@ -55,7 +52,8 @@ public class SendEmailService {
         return CompletableFuture.completedFuture(null);
     }
 
-    public void sendHtmlEmail(String to, String subject, String body) {
+    @Async
+    public CompletableFuture<Void> sendHtmlEmail(String to, String subject, String body) {
         try {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -69,13 +67,15 @@ public class SendEmailService {
         } catch (MessagingException e) {
             logger.info(e.toString());
         }
+        return CompletableFuture.completedFuture(null);
     }
 
     /**
      * Send reset password link to the user
+     *
      * @param email the email address to send the link to
      */
-    public void sendResetPasswordEmail(String email) {
+    public String sendResetPasswordEmail(String email) {
         Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
         if (potentialUser.isPresent()) {
             UserProfile user = potentialUser.get();
@@ -88,7 +88,8 @@ public class SendEmailService {
                     + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
                     + "<p>If you did not request this, please ignore this email.</p>"
                     + "</body></html>";
-            sendHtmlEmail(email, "Home Helper Password Reset", messageContent);
+            return messageContent;
         }
+        return null;
     }
 }

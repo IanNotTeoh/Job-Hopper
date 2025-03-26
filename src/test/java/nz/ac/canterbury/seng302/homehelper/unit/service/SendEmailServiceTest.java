@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
@@ -8,16 +7,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.h2.engine.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -26,7 +22,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -38,12 +33,10 @@ import static org.mockito.Mockito.*;
 @EnableAsync
 public class SendEmailServiceTest {
 
-    @Value("$(spring.mail.username)")
-    private String email;
-
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Blah", "Test", "blah@gmail.com", validUserPassword);
-
+    @Value("$(spring.mail.username)")
+    private String email;
     @Autowired
     private SendEmailService sendEmailService;
 
@@ -119,7 +112,8 @@ public class SendEmailServiceTest {
         when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
 
         // Act
-        sendEmailService.sendHtmlEmail(to, subject, body);
+        CompletableFuture<Void> future = sendEmailService.sendHtmlEmail(to, subject, body);
+        future.join(); // Wait for async execution to complete
 
         // Capture the MimeMessage sent to JavaMailSender
         ArgumentCaptor<MimeMessage> argumentCaptor = ArgumentCaptor.forClass(MimeMessage.class);

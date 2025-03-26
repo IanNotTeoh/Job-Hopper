@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ResetPasswordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
@@ -42,6 +43,9 @@ public class ResetPasswordControllerIntegrationTest {
     private ResetPasswordController resetPasswordController;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private UserValidator userValidator;
 
     @Autowired
@@ -68,13 +72,14 @@ public class ResetPasswordControllerIntegrationTest {
                         validUserPassword));
         SecurityContextHolder.getContext().setAuthentication(key);
         user.setResetPasswordCode(user1ResetCode);
+        userRepository.save(user);
     }
 
     @Test
-    void GetResetPasswordPage_NoParams_ReturnsResetPasswordView() throws Exception {
+    void GetResetPasswordPage_ValidUser_ReturnsResetPasswordView() throws Exception {
         saveUser1();
         Assertions.assertNotNull(userService.getUserByResetCode(user1ResetCode));
-        mockMvc.perform(get("/resetPassword/" + user1ResetCode))
+        mockMvc.perform(get("/resetPassword/{resetCode}", user1ResetCode))
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attributeExists("resetSuccess"))

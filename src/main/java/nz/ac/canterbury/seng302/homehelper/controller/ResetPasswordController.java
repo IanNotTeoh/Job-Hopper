@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,10 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.PathVariable;
-
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +21,11 @@ import java.util.UUID;
  */
 @Controller
 public class ResetPasswordController {
-    Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
     private final UserValidator userValidator;
+    Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
+
+    @Autowired
+    private UserService userService;
 
     @Autowired
     public ResetPasswordController(UserValidator userValidator) {
@@ -32,18 +34,23 @@ public class ResetPasswordController {
 
     /**
      * Gets the page url with resetCode
+     *
      * @param resetCode the token that will be concatenated to the end of the url to make it distinct and secure
      * @return resetPassword page where they can enter a new password
      */
     @GetMapping("/resetPassword/{resetCode}")
     public String getPage(@PathVariable("resetCode") UUID resetCode, Model model) {
-        model.addAttribute("resetSuccess", false);  // hide password reset success message
-        return "resetPassword.html";
+        if (userService.getUserByResetCode(resetCode).isPresent()) {
+            model.addAttribute("resetSuccess", false);  // hide password reset success message
+            return "resetPassword.html";
+        }
+        return "error.html";
     }
 
     /**
      * Update the users password to a new one
-     * @param newPassword the new password the user entered
+     *
+     * @param newPassword       the new password the user entered
      * @param newPasswordRetype the retyped new password the user typed
      * @return forgotPassword page
      */
