@@ -8,9 +8,9 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ui.Model;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -41,8 +41,9 @@ public class UserProfileController {
     /**
      * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
      * It then redirects to the profile page of that obtained uid.
-     *<br><br>
+     * <br><br>
      * If any errors occur, the user is redirected back to the login page instead
+     *
      * @return redirect to login on error, else redirect to profile
      */
     @GetMapping("/redirectToUserProfile")
@@ -59,7 +60,7 @@ public class UserProfileController {
             return "redirect:/login";
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
-        Optional<UserProfile> user =userService.getUserById(id);
+        Optional<UserProfile> user = userService.getUserById(id);
         if (user.isEmpty()) {
             return "redirect:/login";
         }
@@ -71,8 +72,9 @@ public class UserProfileController {
      * current logged in User tracked by {@link SecurityContextHolder}
      * <br><br>
      * If the user ids do not match, redirect to the error page
+     *
      * @param userId the user id to display
-     * @param model representation of relevant user values set to parameters
+     * @param model  representation of relevant user values set to parameters
      * @return userProfile on success else forward:/error
      */
     @GetMapping("/profile/{id}")
@@ -90,11 +92,7 @@ public class UserProfileController {
                 renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
                 model.addAttribute("renovationRecords", renovations);
                 model.addAttribute("loggedIn", true);
-                logger.info(user.getProfilePicFilePath());
-                if (user.getProfilePicFilePath() != null) {
-                    String userFilePath = user.getProfilePicFilePath();
-                    model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-                }
+                model.addAttribute("profileImage", userService.getUserProfilePicPath(user));
                 return "userProfile";
             }
         }
