@@ -30,7 +30,6 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
-
 /**
  * This is the controller class for the user profile edit form.
  */
