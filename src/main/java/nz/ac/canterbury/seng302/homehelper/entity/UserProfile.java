@@ -38,6 +38,9 @@ public class UserProfile {
     @Column()
     private UUID uniqueCode;
 
+    @Column()
+    private UUID resetCode;
+
     /**
      * The hashed version of the password
      */
@@ -189,6 +192,15 @@ public class UserProfile {
 
     public UUID getUniqueCode() {
         return uniqueCode;
+    }
+
+
+    public void setResetPasswordCode(UUID resetCode) {
+        this.resetCode = resetCode;
+    }
+
+    public UUID getResetPasswordCode() {
+        return resetCode;
     }
 }
 
