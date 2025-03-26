@@ -19,6 +19,13 @@ label.form-label {
 
 }
 
+input.form-control:focus {
+    outline: none;
+    border-color: #007bff; /* Highlight input on focus */
+    box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
+}
+
+
 a.cancel-btn {
     width: 50%;
     min-width: fit-content;

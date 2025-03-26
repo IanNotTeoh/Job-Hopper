@@ -1,7 +1,9 @@
+/*titles*/
 h1 {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: bold;
+    text-align: center;
 }
 
 h3 {
@@ -10,35 +12,26 @@ h3 {
 
 }
 
-a.btn {
-    font-size: 2rem;
-    background: #FD3735;
+h2.card-title {
+    color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
-    border: none;
-    font-weight: 200;
-    width: 30%;
-    transition: background-color 0.4s ease, transform 0.3s ease;
+    font-weight: bold;
+    font-size: 2.6rem;
+    margin: 0 2rem 3rem;
+    text-align: center;
 }
 
-a.btn:hover {
-    background-color: #001A59;
-!important;
-    transform: scale(1.05);
+/*body color*/
+body {
+    background: #F2F3F5;
 }
 
-button.btn {
-    font-size: 2rem;
-    background: #FD3735;
+/*form labels*/
+label.form-label {
+    color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
-    border: none;
-    font-weight: 200;
-    width: 30%;
-    transition: background-color 0.4s ease, transform 0.3s ease;
-}
-
-button.btn:hover {
-    background-color: #001A59 !important;
-    transform: scale(1.05);
+    font-weight: normal;
+    font-size: 1.5rem;
 }
 
 /*<!-- Nav bar -->*/
@@ -114,11 +107,118 @@ a.navbar-header {
     border-radius: 8px;
 }
 
-
-body {
-    background: #F2F3F5;
+/*Other */
+div.d-grid {
+    width: 100%;
+    max-width: 35rem;
+    margin: 0 auto;
 }
 
+div.container-fluid {
+    width: 50%;
+    /*padding-bottom: 5vw;*/
+    /*margin-top: 2vw;*/
+    /*margin-bottom: 2vw;*/
+    font-size: 1rem;
+    padding: 3vw 5vw 3vw 5vw !important;
+}
+
+.requiredText {
+    color: #FD3735;
+    font-size: 1.2rem;
+    font-weight: 100;
+}
+
+
+/*buttons*/
+button.submit-btn {
+    min-width: fit-content;
+    min-height: fit-content;
+    font-size: 1.5rem;
+    background: #FD3735;
+    border: none;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: 300;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    color: #F2F3F5;
+
+}
+
+a.btn {
+    font-size: 2rem;
+    background: #FD3735;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight: 200;
+    width: 30%;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    text-align: center;
+}
+
+
+button.btn {
+    font-size: 2rem;
+    background: #FD3735;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight: 200;
+    width: 30%;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+}
+
+button.btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+
+button.submit-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+
+a.btn:hover {
+    background-color: #001A59;
+!important;
+    transform: scale(1.05);
+}
+
+a.cancel-btn {
+    min-width: fit-content;
+    min-height: fit-content;
+    font-size: 1.5rem;
+    background: #6699CC;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    font-weight: 300;
+    align-items: center;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    text-decoration-line: none;
+    color: #F2F3F5;
+}
+
+a.cancel-btn:hover {
+    background-color: #001A59 !important;
+    transform: scale(1.05);
+}
+
+.register-buttons {
+    justify-content: space-evenly;
+    display: flex;
+    flex-direction: row;
+}
+
+a.btn-link:hover {
+    color: #0056b3; /* Darker blue on hover */
+    text-decoration: underline; /* Add underline on hover */
+}
+
+a.btn-link {
+    font-size: 1vw;
+    color: #007bff; /* Bootstrap link blue */
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+    /*margin-top: -6.25vw;*/
+}
 
 /*!* Make nav links look like buttons on hover *!*/
 /*.custom-navbar .nav-link,*/
