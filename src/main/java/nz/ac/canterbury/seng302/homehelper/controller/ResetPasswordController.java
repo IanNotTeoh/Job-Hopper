@@ -57,9 +57,10 @@ public class ResetPasswordController {
                 logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            logger.info("Password changed successfully");
-            model.addAttribute("resetSuccess", true);  // show message and remove submit button
             // todo: Save and update the users new password
+            // todo: Replace success message with a redirection to the user to login page
+            model.addAttribute("resetSuccess", true);
+
         } catch (IllegalArgumentException e) {
             model.addAttribute("resetSuccess", false);
             model.addAttribute("errorMessage", e.getMessage());
