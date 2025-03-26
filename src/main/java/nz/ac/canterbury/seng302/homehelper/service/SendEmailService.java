@@ -11,13 +11,12 @@ import org.thymeleaf.TemplateEngine;
 
 import java.time.Duration;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
     @Autowired
     private JavaMailSender javaMailSender;
-    @Autowired
-    private TempUserService tempUserService;
 
     @Value("$(spring.mail.username)")
     private String fromEmailId;
@@ -30,13 +29,18 @@ public class SendEmailService {
      * @param body    the text of the email
      */
     @Async
-    public void sendEmail(String to, String subject, String body, UUID userId) {
-        SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
-        simpleMailMessage.setFrom(fromEmailId);
-        simpleMailMessage.setTo(to);
-        simpleMailMessage.setText(body);
-        simpleMailMessage.setSubject(subject);
-        javaMailSender.send(simpleMailMessage);
-        tempUserService.scheduleDeleteUser(userId, Duration.ofMinutes(10));
+    public CompletableFuture<Void> sendEmail(String to, String subject, String body) {
+        try {
+            SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
+            simpleMailMessage.setFrom(fromEmailId);
+            simpleMailMessage.setTo(to);
+            simpleMailMessage.setText(body);
+            simpleMailMessage.setSubject(subject);
+            javaMailSender.send(simpleMailMessage);
+            return CompletableFuture.completedFuture(null);
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
+        }
+
     }
 }

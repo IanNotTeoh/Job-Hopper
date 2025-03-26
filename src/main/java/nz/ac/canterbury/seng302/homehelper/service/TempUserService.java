@@ -22,15 +22,17 @@ public class TempUserService {
     private final PasswordEncoder passwordEncoder;
     private final TempUserRepository tempUserRepository;
     private final UserRepository userRepository;
+    private final SendEmailService sendEmailService;
     @Autowired
     private ScheduledExecutorService scheduledExecutorService;
 
 
     @Autowired
-    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService) {
         this.tempUserRepository = tempUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
+        this.sendEmailService = sendEmailService;
     }
 
     public TempUser getTempUserByEmail(String email) {
@@ -69,6 +71,10 @@ public class TempUserService {
                 tempUserRepository.deleteTempUserByUUID(uuid);
             }
         }, delay.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    public void sendEmailRegistration(String email, String subject, String body, UUID uuid) {
+        sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uuid, Duration.ofMinutes(10)));
     }
 
 
