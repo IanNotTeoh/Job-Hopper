@@ -55,7 +55,6 @@ public class MainController {
             model.addAttribute("loggedIn", false);
             return "redirect:/login";
         }
-        logger.info("Email valid");
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
         List<RenovationRecord> renovations = new ArrayList<>();
         if (user.isPresent()) {
@@ -64,10 +63,11 @@ public class MainController {
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("loggedIn", true);
             model.addAttribute("firstName", user.get().getFirstName());
-            logger.info(user.get().getProfilePicFilePath());
-            if (user.get().getProfilePicFilePath() != null) {
-                String userFilePath = user.get().getProfilePicFilePath();
-                model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
+            String userFilePath = user.get().getProfilePicFilePath();
+            if (userFilePath != null) {
+                model.addAttribute("profileImage", "/profilePic/"+ userService.getProfilePicFileName(userFilePath));
+            } else {
+                model.addAttribute("profileImage", "/css/images/default_profile.png");
             }
         }
         return "main.html";

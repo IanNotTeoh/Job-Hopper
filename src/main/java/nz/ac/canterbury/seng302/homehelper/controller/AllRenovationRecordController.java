@@ -70,9 +70,11 @@ public class AllRenovationRecordController {
             model.addAttribute("userId", userId);
             model.addAttribute("firstName", user.get().getFirstName());
             model.addAttribute("loggedIn", true);
-            if (user.get().getProfilePicFilePath() != null) {
-                String userFilePath = user.get().getProfilePicFilePath();
+            String userFilePath = user.get().getProfilePicFilePath();
+            if (userFilePath != null) {
                 model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
+            } else {
+                model.addAttribute("profileImage", "/css/images/default_profile.png");
             }
             return "allRecords";
         }

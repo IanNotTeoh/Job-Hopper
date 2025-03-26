@@ -90,10 +90,11 @@ public class UserProfileController {
                 renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
                 model.addAttribute("renovationRecords", renovations);
                 model.addAttribute("loggedIn", true);
-                logger.info(user.getProfilePicFilePath());
-                if (user.getProfilePicFilePath() != null) {
-                    String userFilePath = user.getProfilePicFilePath();
+                String userFilePath = user.getProfilePicFilePath();
+                if (userFilePath != null) {
                     model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
+                } else {
+                    model.addAttribute("profileImage", "/css/images/default_profile.png");
                 }
                 return "userProfile";
             }
