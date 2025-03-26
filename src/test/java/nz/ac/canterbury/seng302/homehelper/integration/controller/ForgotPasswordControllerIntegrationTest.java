@@ -18,8 +18,8 @@ import static org.mockito.Mockito.*;
 import java.util.Optional;
 
 @AutoConfigureMockMvc(addFilters = false)
-@WebMvcTest(ForgotPasswordController.class)class
-ForgotPasswordControllerIntegrationTest {
+@WebMvcTest(ForgotPasswordController.class)
+class ForgotPasswordControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;

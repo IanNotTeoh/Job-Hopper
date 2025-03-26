@@ -37,7 +37,7 @@ public class ResetPasswordControllerIntegrationTest {
     @Test
     void PostResetPassword_ValidPasswords_PasswordResetSuccessful() throws Exception {
         Mockito.doNothing().when(userValidator).validatePassword(Mockito.anyString(), Mockito.anyList());
-        Mockito.doNothing().when(userValidator).conformationPassword(Mockito.anyString(), Mockito.anyString(), Mockito.anyList());
+        Mockito.doNothing().when(userValidator).confirmationPassword(Mockito.anyString(), Mockito.anyString(), Mockito.anyList());
 
         mockMvc.perform(post("/resetPassword")
                         .param("newPassword", "ValidPass123")

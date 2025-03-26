@@ -52,7 +52,7 @@ public class ResetPasswordController {
             // Validate users new password
             List<String> errors = new ArrayList<>();
             userValidator.validatePassword(newPassword, errors);
-            userValidator.conformationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
+            userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
             if (!errors.isEmpty()) {
                 logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));

@@ -118,7 +118,7 @@ public class UserValidator {
      * @param newPasswordRetype unencrypted password
      * @param errors list of error messages
      */
-    public void conformationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
+    public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
         if (!Objects.equals(newPassword, newPasswordRetype)) {
             errors.add("Your passwords do not match.");
         }
