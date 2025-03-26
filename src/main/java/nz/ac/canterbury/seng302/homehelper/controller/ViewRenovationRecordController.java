@@ -46,6 +46,7 @@ public class ViewRenovationRecordController {
                 model.addAttribute("rooms", record.getRooms());
 
                 model.addAttribute("userId", userId);
+                model.addAttribute("recordId", recordId);
                 model.addAttribute("firstName", user.get().getFirstName());
                 model.addAttribute("loggedIn", true);
                 if (user.get().getProfilePicFilePath() != null) {
