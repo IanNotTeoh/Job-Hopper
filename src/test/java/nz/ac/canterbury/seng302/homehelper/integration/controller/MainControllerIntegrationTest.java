@@ -34,9 +34,7 @@ public class MainControllerIntegrationTest {
     private JavaMailSender javaMailSender;
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
-    private final String validUserPassword2 = "p@s5WORD";
-    private final UserProfile validUser2 = new UserProfile("Markus", "Wulfhart", "mkw15@outlook.com", "D:\\Users\\Markus\\Pictures\\Skink02.png", validUserPassword2);
+    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "D:\\Users\\Markus\\Pictures\\Skink02.png", validUserPassword);
 
     @Autowired
     private UserService userService;
@@ -90,11 +88,7 @@ public class MainControllerIntegrationTest {
 
     @Test
     public void ShowNavbarImage_LoggedInWithProfileImage_ImagePathwayPassed() throws Exception {
-        userService.addUser(validUser2);
-        Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(validUser2.getEmail(),
-                        validUserPassword2));
-        SecurityContextHolder.getContext().setAuthentication(key);
+        saveUser1();
         mockMvc.perform(get("/main"))
                 .andExpect(model().attribute("profileImage", "/profilePic/Skink02.png"));
     }

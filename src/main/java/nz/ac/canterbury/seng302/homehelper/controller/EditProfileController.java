@@ -45,13 +45,11 @@ public class EditProfileController {
 
     private final UserValidator userValidator;
 
-    private final AuthenticationManager authenticationManager;
     @Autowired
     public EditProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
-        this.authenticationManager = authenticationManager;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
         this.renovationService = renovationService;
@@ -238,7 +236,6 @@ public class EditProfileController {
      *
      * @param userId  id of user to upload profile pic to
      * @param file of image to be uploaded
-     * @return boolean if fileupload is a success or not
      */
     private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
         fileUploadValidation.validateFile(file);
