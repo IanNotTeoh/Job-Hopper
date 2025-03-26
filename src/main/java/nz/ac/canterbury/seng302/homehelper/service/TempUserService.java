@@ -8,9 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class TempUserService {
@@ -19,6 +22,8 @@ public class TempUserService {
     private final PasswordEncoder passwordEncoder;
     private final TempUserRepository tempUserRepository;
     private final UserRepository userRepository;
+    @Autowired
+    private ScheduledExecutorService scheduledExecutorService;
 
 
     @Autowired
@@ -34,7 +39,7 @@ public class TempUserService {
     }
 
     /**
-     * This makes hte token of theuser with matching uid to be null
+     * This makes the token of theuser with matching uid to be null
      * this function should only be use when the user has been confirm in the
      * singupCdoeController
      *
@@ -47,6 +52,25 @@ public class TempUserService {
         this.tempUserRepository.deleteTempUserByUUID(uuid);
         this.userRepository.save(user);
     }
+
+    /**
+     * This deletes user with the provided UUID from teh temporary user table
+     * this will be done when the delay time is reach
+     *
+     * @param uuid  uniqueCode the unique verification code linked to the user
+     * @param delay time in minutes to wait before the user is deleted.
+     */
+
+
+    public void scheduleDeleteUser(UUID uuid, Duration delay) {
+        scheduledExecutorService.schedule(() -> {
+            Optional<TempUser> user = tempUserRepository.findByUniqueCode(uuid);
+            if (user.isPresent()) {
+                tempUserRepository.deleteTempUserByUUID(uuid);
+            }
+        }, delay.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
 
     /**
      * Retrieves a user associated with the given unique code.
