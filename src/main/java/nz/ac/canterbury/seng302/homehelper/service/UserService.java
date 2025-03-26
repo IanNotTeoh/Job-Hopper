@@ -107,4 +107,26 @@ public class UserService {
         userRepository.save(user);
         return null;
     }
+
+    /**
+     * Retrieves the profile picture name from a filepath
+     * the replace method overrides windows storage method of \ forward slashes
+     * rather than / forward slashes on linux
+     * @param filePath containing the profile pic name
+     * @return string of the profile pic name
+     */
+    public String getProfilePicFileName(String filePath) {
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
+    }
+
+    /**
+     * Updates users password by their id
+     *
+     * @param userId the unique verification code linked to the user
+     * @param newPassword the new password that the user has chosen
+     */
+    public void updateUserPasswordById(Long userId, String newPassword) {
+        this.userRepository.updateUserPasswordById(userId, newPassword);
+    }
 }

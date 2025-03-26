@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class Controller {
     Logger logger = LoggerFactory.getLogger(Controller.class);
 
+    public Controller() {}
+
     /**
      * Handles the GET request for the root URL (`/`).
      * Redirects `/` to `/index`.
@@ -23,6 +25,7 @@ public class Controller {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
+
         return "redirect:./index";
     }
 

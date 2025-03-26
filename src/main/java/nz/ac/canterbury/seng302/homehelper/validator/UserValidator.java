@@ -46,6 +46,20 @@ public class UserValidator {
         }
         return true;
     }
+
+    /**
+     * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
+     * list of errors
+     * Doesn't matter if the email exists or not.
+     * @param email string email
+     * @param errors list of error messages
+     */
+    public void validateEmailGeneric(String email, List<String> errors) {
+        if (!isValidEmail(email)) {
+            errors.add("Email address must be in the form `jane@doe.nz`");
+        }
+    }
+
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
      * list of errors
@@ -60,6 +74,7 @@ public class UserValidator {
             errors.add("This email address is already in use.");
         }
     }
+
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
      * list of errors. This is used by the edit profile form to check if there is any change in
@@ -77,7 +92,6 @@ public class UserValidator {
                 errors.add("This email address is already in use.");
             }
         }
-
     }
 
     /**
@@ -88,7 +102,7 @@ public class UserValidator {
      * @param password unencrypted password
      * @param errors list of error messages
      */
-    private void validatePassword(String password, List<String> errors) {
+    public void validatePassword(String password, List<String> errors) {
         if (password != null) {
             String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
             if (Pattern.compile(regex).matcher(password).matches()) {
@@ -97,6 +111,19 @@ public class UserValidator {
         }
         errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
                 " letter, one lowercase letter, one number, and one special character.");
+    }
+
+    /**
+     * Checks to see if unencrypted new password is identical to the users old password
+     * <br><br>
+     * @param newPassword unencrypted password
+     * @param newPasswordRetype unencrypted password
+     * @param errors list of error messages
+     */
+    public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
+        if (!Objects.equals(newPassword, newPasswordRetype)) {
+            errors.add("Your passwords do not match.");
+        }
     }
 
     /**
@@ -114,6 +141,7 @@ public class UserValidator {
             }
         }
     }
+
     /**
      * checks to see that first name satisfies U1 AC3 and AC4. Add the error message to the list of error messages
      * otherwise.
