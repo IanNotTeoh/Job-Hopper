@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -84,6 +85,15 @@ public class UserService {
     }
 
     /**
+     * Creates and adds a reset password code/id to the user record in the {@link UserRepository}
+     * @param user the user record that will have a code added to
+     */
+    public void addResetPasswordCode(UserProfile user) {
+        UUID resetCode = UUID.randomUUID();
+        user.setResetPasswordCode(resetCode);
+    }
+
+    /**
      * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
      * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
@@ -98,7 +108,25 @@ public class UserService {
         return null;
     }
 
+    /**
+     * Retrieves the profile picture name from a filepath
+     * the replace method overrides windows storage method of \ forward slashes
+     * rather than / forward slashes on linux
+     * @param filePath containing the profile pic name
+     * @return string of the profile pic name
+     */
     public String getProfilePicFileName(String filePath) {
-        return filePath.substring(filePath.lastIndexOf("\\") + 1);
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
+    }
+
+    /**
+     * Updates users password by their id
+     *
+     * @param userId the unique verification code linked to the user
+     * @param newPassword the new password that the user has chosen
+     */
+    public void updateUserPasswordById(Long userId, String newPassword) {
+        this.userRepository.updateUserPasswordById(userId, newPassword);
     }
 }

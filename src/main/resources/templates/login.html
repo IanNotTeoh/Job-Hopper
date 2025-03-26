@@ -22,12 +22,12 @@
     <div class="mb-3">
       <label for="email" class="form-label">Email:</label>
       <input type="text" class="form-control" id="email" placeholder=""
-             th:name="email" th:value="*{email}" data-cy="email" autofocus>
+             th:name="email" th:value="${email}" data-cy="email" autofocus>
     </div>
     <div class="mb-3">
       <label for="password" class="form-label">Password:</label>
       <input type="password" class="form-control" id="password"
-             th:name="password" th:value="*{password}" data-cy="password" autofocus>
+             th:name="password" th:value="${password}" data-cy="password" autofocus>
     </div>
 
     <!-- Show error message if authentication fails -->
@@ -42,8 +42,9 @@
   </form>
 
   <div class="mt-4 text-center">
-    <a th:href="@{/forgotPassword}" class="btn btn-link">Not registered? Create an
+    <a th:href="@{/register}" class="btn btn-link">Not registered? Create an
       account</a>
+    <a th:href="@{/forgotPassword}" class="btn btn-link">Forgot your password?</a>
   </div>
 </div>
 </div>

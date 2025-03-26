@@ -6,11 +6,12 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/newRenovation.css}">
     <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
 </head>
 <body>
-<div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
-    <div class="card p-4 shadow-sm container-fluid">
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+<div class= "container-fluid d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card p-5 shadow-sm new-record-card" style="max-width: 80%; width: 80%;">
         <h2 class="card-title mb-4 text-center">Create a new renovation record</h2>
         <form th:action="@{/renovation/new/{id}(id=${userId})}" method="post">
             <div class="mb-3">

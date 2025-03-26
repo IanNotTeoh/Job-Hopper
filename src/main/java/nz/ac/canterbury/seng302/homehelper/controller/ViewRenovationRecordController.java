@@ -51,8 +51,6 @@ public class ViewRenovationRecordController {
                 if (user.get().getProfilePicFilePath() != null) {
                     String userFilePath = user.get().getProfilePicFilePath();
                     model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-                } else {
-                    model.addAttribute("profileImage", "/css/images/default_profile.png/");
                 }
                 return "viewRecord";
             }

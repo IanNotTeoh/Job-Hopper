@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -27,14 +29,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class MainControllerIntegrationTest {
 
     private MockMvc mockMvc;
-
     // The reason for this being necessary is under investigation and will be found during the break
     @MockBean
     private JavaMailSender javaMailSender;
 
-
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "D:\\Users\\Markus\\Pictures\\Skink02.png", validUserPassword);
 
     @Autowired
     private UserService userService;
@@ -77,13 +77,6 @@ public class MainControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", validUser.getFirstName()));
     }
 
-    @Test
-    public void ShowNavbarImage_LoggedInNoProfileImage_ImagePathwayPassed() throws Exception {
-        saveUser1();
-        mockMvc.perform(get("/main"))
-                .andExpect(model().attribute("profileImage", "/css/images/default_profile.png/"));
-    }
-
     private void saveUser1() {
         userService.addUser(validUser);
         userRepository.clearUniqueCode(1L);
@@ -93,7 +86,12 @@ public class MainControllerIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(key);
     }
 
-
+    @Test
+    public void ShowNavbarImage_LoggedInWithProfileImage_ImagePathwayPassed() throws Exception {
+        saveUser1();
+        mockMvc.perform(get("/main"))
+                .andExpect(model().attribute("profileImage", "/profilePic/Skink02.png"));
+    }
 }
 
 

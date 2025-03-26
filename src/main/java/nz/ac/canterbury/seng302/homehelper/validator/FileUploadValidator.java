@@ -14,14 +14,13 @@ import java.util.Arrays;
  */
 @Service
 public class FileUploadValidator {
-    Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final long MAX_FILE_BYTES= 10 * 1024 * 1024;
 
     /**
      * File uploaded to validate for byte size, emptiness and valid content type
      * @param file to validate
      */
-    public void validateFile(MultipartFile file) throws FileUploadException {
+    public void validateFile(MultipartFile file){
         ArrayList<String> errors = new ArrayList<String>();
 
         if(file.isEmpty()) {
@@ -34,7 +33,7 @@ public class FileUploadValidator {
 
         String contentType = file.getContentType();
         String fileExtension = getFileExtension(file.getName());
-        String[] validContentTypes = {"image/png", "image/jpg", "image/jpeg", "image/svg"};
+        String[] validContentTypes = {"image/png", "image/jpeg", "image/svg+xml"};
         if (fileExtension== null && !Arrays.asList(validContentTypes).contains(contentType)){
             errors.add("Image must be of type png, jpg or svg");
         }
