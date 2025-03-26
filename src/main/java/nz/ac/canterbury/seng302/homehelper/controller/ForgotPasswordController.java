@@ -57,12 +57,12 @@ public class ForgotPasswordController {
             UserProfile user = potentialUser.get();
             userService.addResetPasswordCode(user);
 
-            String resetLink = "http://localhost:8080/resetPassword" + user.getResetPasswordCode();
+            String resetLink = "http://localhost:8080/resetPassword/" + user.getResetPasswordCode();
 
             String messageContent = "<html><body>"
                     + "<h2>Reset Password</h2>"
                     + "<p>Click the link below to reset your password:</p>"
-                    + "<p><a href=\"" + "http://localhost:8080/resetPassword" + "\">Reset Password</a></p>"
+                    + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
                     + "<p>If you did not request this, please ignore this email.</p>"
                     + "</body></html>";
 

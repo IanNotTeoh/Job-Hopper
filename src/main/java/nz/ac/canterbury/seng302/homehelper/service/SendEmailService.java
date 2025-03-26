@@ -14,6 +14,8 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.util.concurrent.CompletableFuture;
+
 @Service
 public class SendEmailService {
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
@@ -31,7 +33,7 @@ public class SendEmailService {
      * @param body the text of the email
      */
     @Async
-    public void sendEmail(String to, String subject, String body) {
+    public CompletableFuture<Void> sendEmail(String to, String subject, String body) {
         SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
         simpleMailMessage.setFrom(fromEmailId);
         simpleMailMessage.setTo(to);
@@ -39,7 +41,7 @@ public class SendEmailService {
         simpleMailMessage.setSubject(subject);
 
         javaMailSender.send(simpleMailMessage);
-
+        return CompletableFuture.completedFuture(null);
     }
 
     public void sendHtmlEmail(String to, String subject, String body) {

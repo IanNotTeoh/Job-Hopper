@@ -202,6 +202,10 @@ public class UserProfile {
     public UUID getResetPasswordCode() {
         return resetCode;
     }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 }
 
 
