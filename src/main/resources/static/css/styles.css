@@ -246,3 +246,50 @@ a.btn-link {
 /*    background-color: #d6d8de;*/
 /*    color: black;*/
 /*}*/
+
+/* All Renovation Styling */
+/* handles overflow of long description text on view all records cards */
+.card-text {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    margin-bottom: 1rem;
+}
+
+a.view-card{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    pointer-events: none;
+}
+
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px;
+}
+
+/*New Reno Styling*/
+input.form-control:focus {
+    outline: none;
+    border-color: #007bff; /* Highlight input on focus */
+    box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
+}
+
+#roomList li {
+    display: flex;
+    justify-content: space-between; /* Keeps text on left and button on right */
+    align-items: center;
+    padding: 10px;
+}
+
+#roomList li button {
+    margin-left: auto; /* Pushes the button as far right as possible */
+    margin-right: 10px; /* Adjust this value to move it more to the right */
+    padding: 5px 12px; /* Adds more space inside the button */
+}

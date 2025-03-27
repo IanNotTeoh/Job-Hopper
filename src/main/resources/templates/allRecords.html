@@ -3,8 +3,23 @@
 <head>
     <title>All Renovation Records</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link rel="stylesheet" th:href="@{/css/allRenovations.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <style>
+        .card-text.description {
+            max-height: 300px;
+        }
+        .card-text.rooms {
+            max-height: 120px;
+        }
+        button.view-btn.p-1 {
+            pointer-events: auto; /* can only click on button */
+            width: 30%;
+            min-width: fit-content;
+            font-size: 1.3rem;
+            color: #F2F3F5;
+        }
+    </style>
 
 </head>
 <body>
@@ -19,15 +34,15 @@
         <div class="col" th:each="renovation : ${renovationRecords}">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-                    <label class="view-label" th:text="${renovation.getName()}"></label>
+                    <label class="form-label" th:text="${renovation.getName()}"></label>
                     <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
                     <!-- Rooms list - show up to 3 rooms, then ... -->
                     <ul class="card-text rooms list-unstyled">
                         <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}" th:if="${iterStat.index < 3}"></li>
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
-                    <a th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
-                        <button class="view-btn rounded-4 p-1 mt-3">View</button>
+                    <a class="view-card" th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
+                        <button class="btn view-btn rounded-4 p-1 mt-3">View</button>
                     </a>
                 </div>
             </div>

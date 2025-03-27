@@ -5,13 +5,27 @@
     <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/newRenovation.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <style>
+        button.submit-btn {
+            width: 50%;
+        }
+        a.cancel-btn {
+            width: 50%;
+        }
+        button.submit-btn.p-1 {
+            width: 30%;
+            min-width: fit-content;
+            font-size: 1.3rem;
+        }
+    </style>
 </head>
 <body>
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class= "container-fluid d-flex justify-content-center align-items-center min-vh-100">
-    <div class="card p-5 shadow-sm new-record-card" style="max-width: 80%; width: 80%;">
+    <div class="card p-5 shadow-sm" style="max-width: 80%; width: 80%;">
         <h2 class="card-title mb-4 text-center">Create a new renovation record</h2>
         <form th:action="@{/renovation/new/{id}(id=${userId})}" method="post">
             <div class="mb-3">
