@@ -3,10 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -17,8 +15,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.util.Optional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,7 +34,7 @@ public class RegisterControllerIntegrationTest {
     private UserValidator userValidator;
 
     @Autowired
-    private UserRepository userRepository;
+    private TempUserRepository tempUserRepository;
 
     @MockBean
     private JavaMailSender javaMailSender;
@@ -50,7 +46,7 @@ public class RegisterControllerIntegrationTest {
 
     @AfterEach
     void resetRepository() {
-        userRepository.deleteAll();
+        tempUserRepository.deleteAll();
     }
 
     @Test
@@ -100,7 +96,7 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("errorMessage"))
                 .andExpect(view().name("register.html"));
-        Assertions.assertTrue(userRepository.findAll().isEmpty());
+        Assertions.assertTrue(tempUserRepository.findAll().isEmpty());
     }
 
     @Test

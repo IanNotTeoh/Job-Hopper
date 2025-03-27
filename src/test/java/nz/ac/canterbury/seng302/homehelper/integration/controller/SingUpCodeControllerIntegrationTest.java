@@ -41,6 +41,7 @@ public class SingUpCodeControllerIntegrationTest {
     @AfterEach
     public void cleanUp() {
         userRepository.deleteAll();
+        tempUserRepository.deleteAll();
     }
 
     @Test
