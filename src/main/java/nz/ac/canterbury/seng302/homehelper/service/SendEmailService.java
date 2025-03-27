@@ -7,16 +7,17 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.thymeleaf.TemplateEngine;
 
-import java.time.Duration;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
-    @Autowired
     private JavaMailSender javaMailSender;
+
+    @Autowired
+    public SendEmailService(JavaMailSender javaMailSender) {
+        this.javaMailSender = javaMailSender;
+    }
 
     @Value("$(spring.mail.username)")
     private String fromEmailId;

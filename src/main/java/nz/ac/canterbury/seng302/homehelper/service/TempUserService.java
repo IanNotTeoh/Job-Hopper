@@ -23,21 +23,21 @@ public class TempUserService {
     private final TempUserRepository tempUserRepository;
     private final UserRepository userRepository;
     private final SendEmailService sendEmailService;
-    @Autowired
-    private ScheduledExecutorService scheduledExecutorService;
+    private final ScheduledExecutorService scheduledExecutorService;
 
 
     @Autowired
-    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService) {
+    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
         this.tempUserRepository = tempUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.sendEmailService = sendEmailService;
+        this.scheduledExecutorService = scheduledExecutorService;
     }
 
     public TempUser getTempUserByEmail(String email) {
         Optional<TempUser> tempUser = tempUserRepository.findByEmail(email);
-        return tempUser.isPresent() ? tempUser.get() : null;
+        return tempUser.orElse(null);
     }
 
     /**
@@ -48,7 +48,7 @@ public class TempUserService {
      * @param uuid uniqueCode the unique verification code linked to the user
      */
     public void deleteTempUserByUUID(UUID uuid) {
-        TempUser tempUser = getUserByUniqueCode(uuid);
+        TempUser tempUser = getTempUserByUniqueCode(uuid);
         UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedTimestamp());
         user.grantAuthority("ROLE_USER");
         this.tempUserRepository.deleteTempUserByUUID(uuid);
@@ -60,10 +60,8 @@ public class TempUserService {
      * this will be done when the delay time is reach
      *
      * @param uuid  uniqueCode the unique verification code linked to the user
-     * @param delay time in minutes to wait before the user is deleted.
+     * @param delay {@link Duration} to wait before the user is deleted.
      */
-
-
     public void scheduleDeleteUser(UUID uuid, Duration delay) {
         scheduledExecutorService.schedule(() -> {
             Optional<TempUser> user = tempUserRepository.findByUniqueCode(uuid);
@@ -73,20 +71,30 @@ public class TempUserService {
         }, delay.toMillis(), TimeUnit.MILLISECONDS);
     }
 
-    public void sendEmailRegistration(String email, String subject, String body, UUID uuid) {
-        sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uuid, Duration.ofMinutes(10)));
+    /**
+     * Sends the registration email to the temporary user identified via their UUID.
+     * Then schedule the deletion of the temporary user after the duration expires.
+     *
+     * @param email      the string email to send to
+     * @param subject    string subject of the email
+     * @param body       string body of the email
+     * @param uuid       the UUID for the registration of the temporary user
+     * @param expiryTime {@link Duration} till the UUID expires
+     */
+    public void sendEmailRegistration(String email, String subject, String body, UUID uuid, Duration expiryTime) {
+        sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uuid, expiryTime));
     }
 
 
     /**
-     * Retrieves a user associated with the given unique code.
+     * Retrieves a temporary user associated with the given unique code.
      * This code is generated and stored when the user registers,
      * and is sent to the user via email for verification purposes.
      *
      * @param uniqueCode uniqueCode the unique verification code linked to the user
-     * @return an  containing the user if found, otherwise empty
+     * @return TempUser is found, else null
      */
-    public TempUser getUserByUniqueCode(UUID uniqueCode) {
+    public TempUser getTempUserByUniqueCode(UUID uniqueCode) {
         Optional<TempUser> tempUser = this.tempUserRepository.findByUniqueCode(uniqueCode);
         return tempUser.orElse(null);
     }
