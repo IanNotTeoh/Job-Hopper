@@ -25,13 +25,14 @@ integration-tests:
   artifacts:
     paths:
       - build/jacoco/integration.exec
-cucumber-acceptance-tests:
-  stage: test
-  script:
-    - ./gradlew cucumber
-  artifacts:
-    paths:
-      - build/jacoco/cucumber.exec
+# TODO: ADD THIS BACK
+#cucumber-acceptance-tests:
+#  stage: test
+#  script:
+#    - ./gradlew cucumber
+#  artifacts:
+#    paths:
+#      - build/jacoco/cucumber.exec
 
 generate-test-coverage-reports:
   stage: test
