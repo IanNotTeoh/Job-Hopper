@@ -55,7 +55,7 @@ public class SendEmailService {
         } catch (Exception e) {
             return CompletableFuture.failedFuture(e);
         }
-     }
+    }
 
     /**
      * Responsible for sending an html email to the user.
