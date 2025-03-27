@@ -35,9 +35,6 @@ public class RegisterController {
         this.tempUserService = tempUserService;
         this.sendEmailService = sendEmailService;
         this.userValidator = userValidator;
-        //if this isnt a test environment, create the test user
-        //this is to prevent screwing up test (cause they expect their users to be id 1 not 2)
-
     }
 
 
@@ -102,8 +99,10 @@ public class RegisterController {
 
             String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
+//            if (!isRunningTest()) {
             tempUserService.sendEmailRegistration(email, "Home Helper Registration confirmation code", messageContent, newUser.getUniqueCode(), Duration.ofMinutes(10));
             logger.info("SEND Email Success");
+//            }
 
             return "redirect:/signupcode";
         } catch (IllegalArgumentException e) {
@@ -116,5 +115,15 @@ public class RegisterController {
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "register.html";
         }
+    }
+
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -10,6 +10,6 @@ import java.util.concurrent.ScheduledExecutorService;
 public class SchedulerConfig {
     @Bean
     public ScheduledExecutorService taskScheduler() {
-        return Executors.newScheduledThreadPool(2); // adjust pool size as needed
+        return Executors.newScheduledThreadPool(10); // adjust pool size as needed
     }
 }
