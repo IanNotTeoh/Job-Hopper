@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -62,6 +63,7 @@ public class TempUserService {
      * @param uuid  uniqueCode the unique verification code linked to the user
      * @param delay {@link Duration} to wait before the user is deleted.
      */
+    @Async
     public void scheduleDeleteUser(UUID uuid, Duration delay) {
         scheduledExecutorService.schedule(() -> {
             Optional<TempUser> user = tempUserRepository.findByUniqueCode(uuid);
@@ -81,6 +83,7 @@ public class TempUserService {
      * @param uuid       the UUID for the registration of the temporary user
      * @param expiryTime {@link Duration} till the UUID expires
      */
+    @Async
     public void sendEmailRegistration(String email, String subject, String body, UUID uuid, Duration expiryTime) {
         sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uuid, expiryTime));
     }

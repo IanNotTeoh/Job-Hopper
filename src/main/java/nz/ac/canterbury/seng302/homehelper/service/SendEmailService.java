@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.configuration.AsyncConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.ForgotPasswordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.slf4j.Logger;
@@ -26,8 +25,8 @@ public class SendEmailService {
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
     @Autowired
     private JavaMailSender javaMailSender;
-    @Autowired
-    private AsyncConfig asyncConfig;
+//    @Autowired
+//    private AsyncConfig asyncConfig;
 
     @Autowired
     public SendEmailService(UserService userService) {
@@ -44,7 +43,7 @@ public class SendEmailService {
      * @param subject the subject of the email
      * @param body    the text of the email
      */
-    @Async("taskExecutor")
+    @Async
     public CompletableFuture<Void> sendEmail(String to, String subject, String body) {
         try {
             SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
