@@ -5,15 +5,61 @@
     <title>User Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link th:href="@{/css/userProfile.css}" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+    <style>
+        a.btn.btn-primary {
+            font-size: clamp(1.5rem, 1.5vw, 2rem);
+            background: #6699CC;
+        }
+
+        a.btn.btn-danger {
+            font-size: clamp(1.5rem, 1.5vw, 2rem);
+            background: #FD3735;
+            margin-left: auto;
+        }
+
+        a.btn:hover {
+            transform: scale(1.05);
+            background-color: #001A59 !important;
+        }
+
+        a.btn {
+
+            font-weight: 100;
+            width: 20vw;
+            min-width: fit-content;
+            padding: 0.5rem 2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        div.container-fluid {
+            width: 40%;
+        }
+
+        div.d-flex.align-items-center {
+            padding-right: 4rem;
+        }
+
+        div.text-end {
+            padding-right: 3rem;
+        }
+
+        h1.mb-5 {
+            padding-right: 4rem;
+        }
+    </style>
 </head>
 <body>
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100 bg-light">
-    <div class="card p-5 shadow-sm w-auto ">
+<div class="d-flex justify-content-center align-items-start pt-5">
+    <div class="card container-fluid p-5 shadow-sm w-auto ">
         <div>
-            <h1 class="mb-5 ms-5 mt-2">Profile</h1>
+            <h1 class="mb-5 ms-5 mt-2">
+                Profile
+            </h1>
             <div class="d-flex align-items-center gap-4">
                 <!-- Profile Image Section -->
                 <div class="text-center p-3 mb-8 ms-4">
@@ -27,24 +73,24 @@
                 <!-- Profile Information -->
                 <div class="ms-5">
                     <div class="mb-2">
-                        <p class="mb-0">First Name<br></p>
-                        <span th:text="${firstName} "
-                              class=" text-break span-text "></span>
+                        <label class="form-label mb-0">First Name<br>
+                            <span th:text="${firstName} "
+                                  class=" text-break span-text "></span></label>
                     </div>
                     <div class="mb-2">
-                        <p class="mb-0">Last Name<br></p>
-                        <span th:text="${lastName}"
-                              class="text-break span-text"></span>
+                        <label class="form-label mb-0">Last Name<br>
+                            <span th:text="${lastName}"
+                                  class="text-break span-text"></span> </label>
                     </div>
                     <div class="mb-1">
-                        <p class="mb-0">Email<br></p>
-                        <span th:text="${email}"
-                              class="text-break span-text"></span>
+                        <label class="form-label mb-0">Email<br>
+                            <span th:text="${email}"
+                                  class="text-break span-text"></span></label>
                     </div>
                     <div class="mb-1">
-                        <p class="mb-0">Date Created<br></p>
-                        <span th:text="${timeStamp}"
-                              class="text-break span-text"></span>
+                        <label class="form-label mb-0">Date Created<br>
+                            <span th:text="${timeStamp}"
+                                  class="text-break span-text"></span></label>
                     </div>
                 </div>
             </div>

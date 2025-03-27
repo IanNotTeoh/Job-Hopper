@@ -258,7 +258,7 @@ a.btn-link {
     margin-bottom: 1rem;
 }
 
-a.view-card{
+a.view-card {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -292,4 +292,11 @@ input.form-control:focus {
     margin-left: auto; /* Pushes the button as far right as possible */
     margin-right: 10px; /* Adjust this value to move it more to the right */
     padding: 5px 12px; /* Adds more space inside the button */
+}
+
+span.span-text {
+    color: #000000;
+    font-weight: normal !important;
+    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+    font-family: Arial, sans-serif !important;
 }
