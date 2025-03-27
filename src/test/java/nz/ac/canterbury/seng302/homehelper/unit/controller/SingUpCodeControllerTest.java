@@ -2,18 +2,15 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.SignupCodeController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,7 +52,7 @@ public class SingUpCodeControllerTest {
         Model model = new ConcurrentModel();
         UUID randomCode = UUID.randomUUID();
 
-        when(tempUserService.getUserByUniqueCode(randomCode)).thenReturn(null);
+        when(tempUserService.getTempUserByUniqueCode(randomCode)).thenReturn(null);
 
         String result = signupCodeController.submitForm(randomCode.toString(), null,
                 model, redirectAttributes);
@@ -70,7 +67,7 @@ public class SingUpCodeControllerTest {
         TempUser mockTempUserProfile = new TempUser("Maria", "Diaz",
                 "testEmial@gmail123", "paswords1234@W");
         mockTempUserProfile.setUniqueCode(randomCode);
-        when(tempUserService.getUserByUniqueCode(randomCode)).thenReturn(mockTempUserProfile);
+        when(tempUserService.getTempUserByUniqueCode(randomCode)).thenReturn(mockTempUserProfile);
         String result = signupCodeController.submitForm(randomCode.toString(), null, model, redirectAttributes);
         assertEquals("redirect:/login", result);
     }
