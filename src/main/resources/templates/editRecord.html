@@ -60,6 +60,12 @@
                     </ul>
                 </div>
             </div>
+            <script>
+                <!-- Show the number of characters upon page load -->
+                document.addEventListener("DOMContentLoaded", function() {
+                    descriptionCount();
+                });
+            </script>
             <!-- Error Messages -->
 
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
