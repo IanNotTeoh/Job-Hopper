@@ -49,6 +49,12 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
             ":uniqueCode")
     Optional<UserProfile> findByUniqueCode(@Param("uniqueCode") UUID uniqueCode);
 
+
+    @Query("SELECT user FROM UserProfile user WHERE user.resetCode = " +
+            ":resetCode")
+    Optional<UserProfile> findByResetCode(@Param("resetCode") UUID resetCode);
+
+
     /**
      * Sets the uniqueCode of a user to null based on the user's ID.
      * This can be used only at the moment the user code sing up is confirm.
