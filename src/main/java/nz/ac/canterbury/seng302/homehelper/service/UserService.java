@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.regex.Pattern;
+import java.util.UUID;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -50,6 +50,10 @@ public class UserService {
         return this.userRepository.findById(id);
     }
 
+    public Optional<UserProfile> getUserByResetCode(UUID resetCode) {
+        return this.userRepository.findByResetCode(resetCode);
+    }
+
     /**
      * Adds a user to persistence, hashes and set the password and set the date of creation
      *
@@ -61,6 +65,17 @@ public class UserService {
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         return userRepository.save(user);
+    }
+
+    /**
+     * Creates and adds a reset password code/id to the user record in the {@link UserRepository}
+     *
+     * @param user the user record that will have a code added to
+     */
+    public void addResetPasswordCode(UserProfile user) {
+        UUID resetCode = UUID.randomUUID();
+        user.setResetPasswordCode(resetCode);
+        userRepository.save(user);
     }
 
     /**
@@ -76,5 +91,45 @@ public class UserService {
         user.setProfilePicFilePath(filePath);
         userRepository.save(user);
         return null;
+    }
+
+    /**
+     * Retrieves the profile picture name from a filepath
+     * the replace method overrides windows storage method of \ forward slashes
+     * rather than / forward slashes on linux
+     *
+     * @param filePath containing the profile pic name
+     * @return string of the profile pic name
+     */
+    public String getProfilePicFileName(String filePath) {
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
+    }
+
+    /**
+     * Determines which file path to fetch the user profile picture from.
+     * Used by controllers that need to display the nav bar in order to add the
+     * file path to the model attribute
+     *
+     * @param user the User
+     * @return string path of the profile picture
+     */
+    public String getUserProfilePicPath(UserProfile user) {
+        String userFilePath = user.getProfilePicFilePath();
+        if (userFilePath != null) {
+            return "/profilePic/" + getProfilePicFileName(userFilePath);
+        } else {
+            return "/css/images/default_profile.png";
+        }
+    }
+
+    /**
+     * Updates users password by their id
+     *
+     * @param userId      the unique verification code linked to the user
+     * @param newPassword the new password that the user has chosen
+     */
+    public void updateUserPasswordById(Long userId, String newPassword) {
+        this.userRepository.updateUserPasswordById(userId, newPassword);
     }
 }

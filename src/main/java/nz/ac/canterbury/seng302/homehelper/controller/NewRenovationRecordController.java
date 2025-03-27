@@ -66,11 +66,21 @@ public class NewRenovationRecordController {
     public String displayNewRecord(@PathVariable("id") Long userId, Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        }
-        ;
+        };
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        Long id = userService.getUserByEmail(userEmail).get().getUid();
+        Optional<UserProfile> user = userService.getUserById(id);
         model.addAttribute("userId", userId);
+        model.addAttribute("firstName", user.get().getFirstName());
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("userId", id);
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(id));
+        model.addAttribute("renovationRecords", renovations);
+        if (user.get().getProfilePicFilePath() != null) {
+            String userFilePath = user.get().getProfilePicFilePath();
+            model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
+        }
         return "newRecord.html";
-
     }
 
     /**
@@ -89,8 +99,7 @@ public class NewRenovationRecordController {
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        }
-        ;
+        };
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms);
@@ -103,6 +112,7 @@ public class NewRenovationRecordController {
             renovationRecord.setRoomsList(rooms);
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes
+
             addModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + "view/" + userId + "/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {

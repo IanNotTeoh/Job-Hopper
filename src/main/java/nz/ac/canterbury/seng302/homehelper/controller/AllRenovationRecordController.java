@@ -14,7 +14,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,12 +63,16 @@ public class AllRenovationRecordController {
      */
     @GetMapping("/renovation/all/{id}")
     public String viewAllRecords(@PathVariable("id") Long userId, Model model) {
-        List<RenovationRecord> renovations = new ArrayList<>();
-        if (sessionValidator.isUserLoggedIn(userId)) {
+        List<RenovationRecord> renovations;
+        Optional<UserProfile> user = this.userService.getUserById(userId);
+        if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("userId", userId);
+            model.addAttribute("firstName", user.get().getFirstName());
+            model.addAttribute("loggedIn", true);
+            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
             return "allRecords";
         }
         return "redirect:/login";

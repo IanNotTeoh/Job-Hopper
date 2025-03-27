@@ -42,4 +42,18 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
     @Query("UPDATE UserProfile user SET user.firstName = :firstName, user.lastName = :lastName, user.email = :email WHERE user.uid = :uid")
     void updateUserProfileById(@Param("firstName") String firstName, @Param("lastName") String lastName, @Param("email") String email, @Param("uid") Long uid);
 
+    @Query("SELECT user FROM UserProfile user WHERE user.resetCode = " +
+            ":resetCode")
+    Optional<UserProfile> findByResetCode(@Param("resetCode") UUID resetCode);
+
+    /**
+     * Sets the password of a user to the new password based on the user's ID
+     *
+     * @param uid e ID of the user whose password is being changed
+     * @param password new password being set for the user
+     */
+    @Transactional
+    @Modifying
+    @Query("UPDATE UserProfile user SET user.password = :password WHERE user.uid = :uid")
+    void updateUserPasswordById(@Param("uid") Long uid, @Param("password") String password);
 }

@@ -1,14 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 
 /**
@@ -35,6 +34,8 @@ public class UserProfile {
     @Column(name = "image_data", length = 1024)
     private String profilePicFilePath;
 
+    @Column()
+    private UUID resetCode;
 
     /**
      * The hashed version of the password
@@ -113,7 +114,6 @@ public class UserProfile {
         this.profilePicFilePath = null;
     }
 
-
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
      * If the list is null, it initializes a new list before adding the authority.
@@ -162,6 +162,10 @@ public class UserProfile {
         return email;
     }
 
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public String getProfilePicFilePath() {
         return profilePicFilePath;
     }
@@ -194,8 +198,10 @@ public class UserProfile {
     public void setProfilePicFilePath(String imagePath) {
         profilePicFilePath = imagePath;
     }
+    public UUID getResetPasswordCode() {
+        return resetCode;
+    }
+    public void setResetPasswordCode(UUID resetCode) {
+        this.resetCode = resetCode;
+    }
 }
-
-
-
-

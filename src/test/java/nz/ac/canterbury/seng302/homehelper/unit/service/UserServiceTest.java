@@ -36,6 +36,7 @@ public class UserServiceTest {
 
 
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!");
+
     @Test
     public void AddUser_ValidUser_UserAddedToRepo() {
         UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
@@ -58,5 +59,23 @@ public class UserServiceTest {
 
         Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
         Assertions.assertEquals(LocalDateTime.now().toLocalDate(), capturedUserProfile.getCreatedTimestamp());
+    }
+
+
+    @Test
+    public void GenerateResetCode_ValidUser_CodeAddedToUserInRepo() {
+        UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
+        Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder);
+        userService.addUser(validUser);
+
+        ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
+        Mockito.verify(userProfileRepositorySpy).save(userProfileCaptor.capture());
+        UserProfile capturedUserProfile = userProfileCaptor.getValue();
+
+        userService.addResetPasswordCode(capturedUserProfile);
+        Assertions.assertNotNull(capturedUserProfile.getResetPasswordCode());
     }
 }

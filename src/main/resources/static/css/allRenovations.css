@@ -9,13 +9,13 @@ a {
     text-decoration: none;
 }
 
-.card {
-    width: 100%;
-    max-height: 500px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
+/*.card {*/
+/*    width: 100%;*/
+/*    max-height: 500px;*/
+/*    overflow: hidden;*/
+/*    display: flex;*/
+/*    flex-direction: column;*/
+/*}*/
 
 .card-body {
     flex: 1;
@@ -90,13 +90,7 @@ button.view-btn:hover {
 }
 
 div.container-fluid {
-    height: 100%;
-    width: 50%;
-    padding-bottom: 5vw;
-    margin-top: 2vw;
-    margin-bottom: 2vw;
-    font-size: 1rem;
-    padding: 5vw !important;
+    width: 70%;
 }
 
 .register-buttons {
