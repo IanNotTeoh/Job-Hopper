@@ -34,13 +34,13 @@ public class ViewRenovationRecordController {
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
                              Model model) {
-        List<RenovationRecord> renovations;
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
-            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+            List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             Optional<UserProfile> user = this.userService.getUserById((long) userId);
             if (recordToDisplay.isPresent() && user.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
+                model.addAttribute("renovationRecords", renovations);
                 model.addAttribute("name", record.getName());
                 model.addAttribute("description", record.getDescription());
                 model.addAttribute("rooms", record.getRooms());

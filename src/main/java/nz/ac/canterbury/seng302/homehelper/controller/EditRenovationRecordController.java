@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -43,8 +44,10 @@ public class EditRenovationRecordController {
         }
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
         Optional<UserProfile> user = this.userService.getUserById((long) userId);
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
         if(displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
+            model.addAttribute("renovationRecords", renovations);
             model.addAttribute("recordId", recordId);
             model.addAttribute("name", record.getName());
             model.addAttribute("description", record.getDescription());
