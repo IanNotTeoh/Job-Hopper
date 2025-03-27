@@ -110,8 +110,7 @@ jacocoTestReport { // Generate a report for all generated test data
 
 tasks.register("unitTestReport", JacocoReport) { // Generate a report for unit tests
     group = 'verification'
-    onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via
-        commandline
+    onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandLine
         return !project.hasProperty('skipTestReport')
     }
     dependsOn test
