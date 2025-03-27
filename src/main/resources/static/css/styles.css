@@ -114,13 +114,18 @@ div.d-grid {
     margin: 0 auto;
 }
 
+div.card {
+    margin-top: 2vw;
+    margin-bottom: 3vw;
+}
+
 div.container-fluid {
     width: 50%;
     /*padding-bottom: 5vw;*/
     /*margin-top: 2vw;*/
     /*margin-bottom: 2vw;*/
     font-size: 1rem;
-    padding: 3vw 5vw 3vw 5vw !important;
+    padding: 2vw 5vw 3vw 5vw !important;
 }
 
 .requiredText {
@@ -145,7 +150,7 @@ button.submit-btn {
 }
 
 a.btn {
-    font-size: 2rem;
+    font-size: 1.5rem;
     background: #FD3735;
     font-family: 'Source Sans Pro', sans-serif;
     border: none;

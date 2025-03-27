@@ -27,7 +27,10 @@
 
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-sm container-fluid">
-        <h2 class="card-title mb-4">Log In</h2>
+        <img th:src="@{/css/images/logIn.svg}"
+             alt="logIn icon" width="60" height="60"
+             class="mx-auto d-block mb-4 mt-3">
+        <h2 class="card-title mb-4">Please Log In</h2>
         <div
                 th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}"
                 class="alert alert-success mt-3" role="alert">
@@ -44,6 +47,7 @@
                 <label for="password" class="form-label">Password:</label>
                 <input type="password" class="form-control" id="password"
                        th:name="password" th:value="${password}" data-cy="password" autofocus>
+                <a th:href="@{/forgotPassword}" class="btn-link d-block mt-3">Forgot your password?</a>
             </div>
 
             <!-- Show error message if authentication fails -->
@@ -59,7 +63,6 @@
 
         <div class="mt-4 text-center flex-content">
             <a th:href="@{/register}" class="btn-link d-block mt-3">Not registered? Create an account</a>
-            <a th:href="@{/forgotPassword}" class="btn-link d-block mt-3">Forgot your password?</a>
         </div>
     </div>
 </div>
