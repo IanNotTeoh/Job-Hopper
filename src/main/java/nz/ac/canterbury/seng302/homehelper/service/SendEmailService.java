@@ -34,7 +34,7 @@ public class SendEmailService {
     }
 
     /**
-     * Responsible for an email to the user.
+     * Responsible for sending a plaintext email to the user.
      *
      * @param to      the email address to send to
      * @param subject the subject of the email
@@ -52,6 +52,13 @@ public class SendEmailService {
         return CompletableFuture.completedFuture(null);
     }
 
+    /**
+     * Responsible for sending an html email to the user.
+     *
+     * @param to      the email address to send to
+     * @param subject the subject of the email
+     * @param body    the text of the email
+     */
     @Async
     public CompletableFuture<Void> sendHtmlEmail(String to, String subject, String body) {
         try {
@@ -71,11 +78,11 @@ public class SendEmailService {
     }
 
     /**
-     * Send reset password link to the user
+     * Creates message content including link
      *
      * @param email the email address to send the link to
      */
-    public String sendResetPasswordEmail(String email) {
+    public String createMessageContent(String email) {
         Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
         if (potentialUser.isPresent()) {
             UserProfile user = potentialUser.get();

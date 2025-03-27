@@ -58,7 +58,7 @@ public class ForgotPasswordController {
             }
             // show message and remove submit button even if user doesn't exist to block malicious users
             model.addAttribute("emailSent", true);
-            String messageContent = sendEmailService.sendResetPasswordEmail(email);
+            String messageContent = sendEmailService.createMessageContent(email);
             sendEmailService.sendHtmlEmail(email, "Home Helper Password Reset", messageContent);
 
         } catch (IllegalArgumentException e) {

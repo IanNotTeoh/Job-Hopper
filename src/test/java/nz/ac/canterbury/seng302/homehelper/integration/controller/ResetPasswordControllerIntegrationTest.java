@@ -94,13 +94,11 @@ public class ResetPasswordControllerIntegrationTest {
         userValidator.validatePassword(newPassword, errors);
         userValidator.confirmationPassword(newPassword, newPasswordRetype, errors);
 
-        mockMvc.perform(post("/resetPassword")
+        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
                         .param("newPassword", "1234Test!")
                         .param("newPasswordRetype", "1234Test!"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("resetPassword.html"))
-                .andExpect(model().attributeExists("resetSuccess"))
-                .andExpect(model().attribute("resetSuccess", true));
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/login"));
     }
 
     @Test
@@ -109,7 +107,7 @@ public class ResetPasswordControllerIntegrationTest {
         List<String> errors = new ArrayList<>();
         userValidator.validatePassword(newPassword, errors);
 
-        mockMvc.perform(post("/resetPassword")
+        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
                         .param("newPassword", "weak")
                         .param("newPasswordRetype", "weak"))
                 .andExpect(status().isOk())

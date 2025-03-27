@@ -1,10 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -23,6 +27,12 @@ import java.util.UUID;
 public class ResetPasswordController {
     private final UserValidator userValidator;
     Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private UserService userService;
@@ -54,9 +64,10 @@ public class ResetPasswordController {
      * @param newPasswordRetype the retyped new password the user typed
      * @return forgotPassword page
      */
-    @PostMapping("/resetPassword")
+    @PostMapping("/resetPassword/{resetCode}")
     public String resetPassword(@RequestParam String newPassword,
                                 @RequestParam String newPasswordRetype,
+                                @PathVariable("resetCode") String resetCode,
                                 Model model) {
         logger.info("POST /resetPassword");
         try {
@@ -68,9 +79,13 @@ public class ResetPasswordController {
                 logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            // todo: Save and update the users new password
-            // todo: Replace success message with a redirection to the user to login page
-            model.addAttribute("resetSuccess", true);
+            UUID formattedCode = UUID.fromString(resetCode);
+            Optional<UserProfile> user = userService.getUserByResetCode(formattedCode);
+            if (user.isPresent()) {
+                user.get().setPassword(passwordEncoder.encode(newPassword));
+                userRepository.save(user.get());
+                return "redirect:/login";
+            }
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("resetSuccess", false);
