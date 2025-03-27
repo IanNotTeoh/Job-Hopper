@@ -2,14 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.regex.Pattern;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -51,7 +51,6 @@ public class UserService {
      * singupCdoeController
      *
      * @param uid uniqueCode the unique verification code linked to the user
-     *
      */
     public void clearUniqueCode(Long uid) {
         this.userRepository.clearUniqueCode(uid);
@@ -59,23 +58,33 @@ public class UserService {
 
     /**
      * Updates the user's first and last name, and email by their id
+     *
      * @param firstName new first name
-     * @param lastName new last name
-     * @param email new email
-     * @param id {@link Long} uid
+     * @param lastName  new last name
+     * @param email     new email
+     * @param id        {@link Long} uid
      */
-    public void updateUserById(String firstName, String lastName, String email, Long id){
+    public void updateUserById(String firstName, String lastName, String email, Long id) {
         this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
-    public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
+    public Optional<UserProfile> getUserById(Long id) {
+        return this.userRepository.findById(id);
+    }
+
+
+    public Optional<UserProfile> getUserByResetCode(UUID resetCode) {
+        return this.userRepository.findByResetCode(resetCode);
+    }
+
 
     /**
      * Adds a user to persistence, hashes and set the password and set the date of creation
+     *
      * @param user object to persist
      * @return the saved user object
      */
-    public UserProfile addUser(UserProfile user) throws IllegalArgumentException{
+    public UserProfile addUser(UserProfile user) throws IllegalArgumentException {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
@@ -86,11 +95,13 @@ public class UserService {
 
     /**
      * Creates and adds a reset password code/id to the user record in the {@link UserRepository}
+     *
      * @param user the user record that will have a code added to
      */
     public void addResetPasswordCode(UserProfile user) {
         UUID resetCode = UUID.randomUUID();
         user.setResetPasswordCode(resetCode);
+        userRepository.save(user);
     }
 
     /**
@@ -112,6 +123,7 @@ public class UserService {
      * Retrieves the profile picture name from a filepath
      * the replace method overrides windows storage method of \ forward slashes
      * rather than / forward slashes on linux
+     *
      * @param filePath containing the profile pic name
      * @return string of the profile pic name
      */
@@ -121,9 +133,26 @@ public class UserService {
     }
 
     /**
+     * Determines which file path to fetch the user profile picture from.
+     * Used by controllers that need to display the nav bar in order to add the
+     * file path to the model attribute
+     *
+     * @param user the User
+     * @return string path of the profile picture
+     */
+    public String getUserProfilePicPath(UserProfile user) {
+        String userFilePath = user.getProfilePicFilePath();
+        if (userFilePath != null) {
+            return "/profilePic/" + getProfilePicFileName(userFilePath);
+        } else {
+            return "/css/images/default_profile.png";
+        }
+    }
+
+    /**
      * Updates users password by their id
      *
-     * @param userId the unique verification code linked to the user
+     * @param userId      the unique verification code linked to the user
      * @param newPassword the new password that the user has chosen
      */
     public void updateUserPasswordById(Long userId, String newPassword) {

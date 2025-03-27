@@ -40,8 +40,9 @@ public class MainController {
     /**
      * Checks the current user using the {@link SecurityContextHolder} to see if they exist, and if so,
      * retrieves their name and id with which to populate the navbar. Then, redirects back to the main page.
-     *<br><br>
+     * <br><br>
      * If any errors occur, no attributes are passed, and the page is routed to accordingly.
+     *
      * @return Pathing back to fragment occurrence
      */
     @GetMapping("/main")
@@ -55,7 +56,6 @@ public class MainController {
             model.addAttribute("loggedIn", false);
             return "redirect:/login";
         }
-        logger.info("Email valid");
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
         List<RenovationRecord> renovations = new ArrayList<>();
         if (user.isPresent()) {
@@ -64,11 +64,7 @@ public class MainController {
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("loggedIn", true);
             model.addAttribute("firstName", user.get().getFirstName());
-            logger.info(user.get().getProfilePicFilePath());
-            if (user.get().getProfilePicFilePath() != null) {
-                String userFilePath = user.get().getProfilePicFilePath();
-                model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-            }
+            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
         }
         return "main.html";
     }

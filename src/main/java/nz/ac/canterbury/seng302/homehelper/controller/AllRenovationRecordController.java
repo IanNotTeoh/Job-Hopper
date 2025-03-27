@@ -33,6 +33,7 @@ public class AllRenovationRecordController {
 
     /**
      * redirects user to either login page or all renovations
+     *
      * @return the html page to redirect user
      */
     @GetMapping("/redirectToAllRenovations")
@@ -57,6 +58,7 @@ public class AllRenovationRecordController {
 
     /**
      * Populate html all records page with the renovation records in a grid
+     *
      * @return the html for displaying all renovation records in a grid
      */
     @GetMapping("/renovation/all/{id}")
@@ -70,10 +72,7 @@ public class AllRenovationRecordController {
             model.addAttribute("userId", userId);
             model.addAttribute("firstName", user.get().getFirstName());
             model.addAttribute("loggedIn", true);
-            if (user.get().getProfilePicFilePath() != null) {
-                String userFilePath = user.get().getProfilePicFilePath();
-                model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-            }
+            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
             return "allRecords";
         }
         return "redirect:/login";

@@ -5,11 +5,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import org.springframework.ui.Model;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 import java.util.Optional;
@@ -49,10 +49,7 @@ public class ViewRenovationRecordController {
                 model.addAttribute("recordId", recordId);
                 model.addAttribute("firstName", user.get().getFirstName());
                 model.addAttribute("loggedIn", true);
-                if (user.get().getProfilePicFilePath() != null) {
-                    String userFilePath = user.get().getProfilePicFilePath();
-                    model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-                }
+                model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
                 return "viewRecord";
             }
         }
