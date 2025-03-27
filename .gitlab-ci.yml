@@ -39,7 +39,7 @@ generate-test-coverage-reports:
   dependencies:
     - junit
     - integration-tests
-    - cucumber-acceptance-tests
+  #    - cucumber-acceptance-tests
   script:
     ./gradlew jacocoTestReport
   artifacts:
