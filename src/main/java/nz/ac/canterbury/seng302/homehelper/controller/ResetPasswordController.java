@@ -54,7 +54,7 @@ public class ResetPasswordController {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
             return "resetPassword.html";
         }
-        return "error.html";
+        return "notFound.html";
     }
 
     /**
@@ -69,7 +69,7 @@ public class ResetPasswordController {
                                 @RequestParam String newPasswordRetype,
                                 @PathVariable("resetCode") String resetCode,
                                 Model model) {
-        logger.info("POST /resetPassword");
+        logger.info("POST /resetPassword{resetCode}");
         try {
             // Validate users new password
             List<String> errors = new ArrayList<>();
