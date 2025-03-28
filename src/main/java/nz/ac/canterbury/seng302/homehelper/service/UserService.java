@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.regex.Pattern;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -73,6 +73,12 @@ public class UserService {
         return this.userRepository.findById(id);
     }
 
+
+    public Optional<UserProfile> getUserByResetCode(UUID resetCode) {
+        return this.userRepository.findByResetCode(resetCode);
+    }
+
+
     /**
      * Adds a user to persistence, hashes and set the password and set the date of creation
      *
@@ -85,7 +91,6 @@ public class UserService {
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         UUID uuid = UUID.randomUUID();
         user.setUniqueCode(uuid);
-        userRepository.clearUniqueCode(user.getUid());
         return userRepository.save(user);
     }
 
@@ -97,13 +102,14 @@ public class UserService {
     public void addResetPasswordCode(UserProfile user) {
         UUID resetCode = UUID.randomUUID();
         user.setResetPasswordCode(resetCode);
+        userRepository.save(user);
     }
 
     /**
      * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
      * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
-     * @param user     to upload profile pic of
+     * @param user to upload profile pic of
      * @param filePath string of where to upload image to
      * @return filepath of where pic was saved
      * @throws IOException if file upload fails
@@ -125,6 +131,23 @@ public class UserService {
     public String getProfilePicFileName(String filePath) {
         filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
         return filePath.substring(filePath.lastIndexOf("/") + 1);
+    }
+
+    /**
+     * Determines which file path to fetch the user profile picture from.
+     * Used by controllers that need to display the nav bar in order to add the
+     * file path to the model attribute
+     *
+     * @param user the User
+     * @return string path of the profile picture
+     */
+    public String getUserProfilePicPath(UserProfile user) {
+        String userFilePath = user.getProfilePicFilePath();
+        if (userFilePath != null) {
+            return "/profilePic/" + getProfilePicFileName(userFilePath);
+        } else {
+            return "/css/images/default_profile.png";
+        }
     }
 
     /**

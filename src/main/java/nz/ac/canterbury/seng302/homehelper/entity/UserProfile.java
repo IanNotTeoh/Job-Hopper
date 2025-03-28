@@ -1,14 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 
 /**
@@ -32,7 +31,7 @@ public class UserProfile {
     private String email;
 
 
-    @Column(name="image_data", length = 1024)
+    @Column(name = "image_data", length = 1024)
     private String profilePicFilePath;
 
     @Column()
@@ -149,12 +148,29 @@ public class UserProfile {
         return email;
     }
 
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public String getProfilePicFilePath() {
         return profilePicFilePath;
     }
 
+    public void setProfilePicFilePath(String imagePath) {
+        profilePicFilePath = imagePath;
+    }
+
     public String getPassword() {
         return password;
+    }
+
+    /**
+     * Sets the user's password.
+     *
+     * @param hashedPassword the hashed password to be stored.
+     */
+    public void setPassword(String hashedPassword) {
+        password = hashedPassword;
     }
 
     public Long getUid() {
@@ -169,16 +185,9 @@ public class UserProfile {
         this.createdTimestamp = createdTimestamp;
     }
 
-    /**
-     * Sets the user's password.
-     *
-     * @param hashedPassword the hashed password to be stored.
-     */
-    public void setPassword(String hashedPassword) {
-        password = hashedPassword;
+    public UUID getUniqueCode() {
+        return uniqueCode;
     }
-
-    public void setProfilePicFilePath(String imagePath) {profilePicFilePath = imagePath;}
 
     /**
      * This method sets the unique code when a user registers.
@@ -190,16 +199,11 @@ public class UserProfile {
         this.uniqueCode = code;
     }
 
-    public UUID getUniqueCode() {
-        return uniqueCode;
+    public UUID getResetPasswordCode() {
+        return resetCode;
     }
-
 
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
-    }
-
-    public UUID getResetPasswordCode() {
-        return resetCode;
     }
 }
