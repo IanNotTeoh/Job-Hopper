@@ -125,6 +125,15 @@ public class UserValidator {
                 " letter, one lowercase letter, one number, and one special character.");
     }
 
+    /**
+     * Checks to see if the unencrypted password contains any of the user's first name, last name,
+     * or email (excluding the email's domain) strings in full. If so, adds an error message to
+     * errors specifying such.
+     *
+     * @param password Unencrypted password
+     * @param user Optional user profile with which to check the other fields
+     * @param errors   List of error messages
+     */
     public void validatePasswordUnique(String password, Optional<UserProfile> user, List<String> errors) {
         if (password != null) {
             String statedPassword = password.toLowerCase();
