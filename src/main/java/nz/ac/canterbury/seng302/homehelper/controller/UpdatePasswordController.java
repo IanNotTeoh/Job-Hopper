@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -32,12 +35,14 @@ public class UpdatePasswordController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final UserService userService;
     private final SendEmailService sendEmailService;
+    private final RenovationService renovationService;
     @Autowired
-    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService) {
+    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService,RenovationService renovationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.passwordEncoder = passwordEncoder;
         this.sendEmailService = sendEmailService;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -102,6 +107,12 @@ public class UpdatePasswordController {
             return "forward:/error";
         }
         model.addAttribute("userId", userId);
+        List<RenovationRecord> renovations;
+        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser.get()));
+        model.addAttribute("firstName", loggedInUser.get().getFirstName());
         return "updatePassword.html";
     }
 
