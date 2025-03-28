@@ -29,19 +29,19 @@
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName" placeholder="Jane"
-                       th:name="firstName" th:value="*{firstName}" data-cy="firstName"
+                       th:name="firstName" th:value="${firstName}" data-cy="firstName"
                        oninput="checkInput(this,'firstName-required')" autofocus>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name </label>
                 <input type="text" class="form-control" id="lastName" placeholder="Doe"
-                       th:name="lastName" th:value="*{lastName}" data-cy="lastName" autofocus>
+                       th:name="lastName" th:value="${lastName}" data-cy="lastName" autofocus>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email <span class="requiredText"
                                                                   id="email-required">*</span></label>
                 <input type="text" class="form-control" id="email" placeholder="jane@doe.nz"
-                       th:name="email" th:value="*{email}" data-cy="email" oninput="checkInput(this,'email-required')"
+                       th:name="email" th:value="${email}" data-cy="email" oninput="checkInput(this,'email-required')"
                        autofocus>
             </div>
             <div class="mb-3">
@@ -52,14 +52,14 @@
                     lowercase letter, one number, and one special character.
                 </div>
                 <input type="password" class="form-control" id="password" placeholder="..."
-                       th:name="password" th:value="*{password}" data-cy="password"
+                       th:name="password" th:value="${password}" data-cy="password"
                        oninput="checkInput(this,'password-required')" autofocus>
             </div>
             <div class="mb-3">
                 <label for="rePassword" class="form-label">Re-enter Password <span class="requiredText"
                                                                                    id="rePassword-required">*</span></label>
                 <input type="password" class="form-control" id="rePassword" placeholder="..."
-                       th:name="rePassword" th:value="*{rePassword}" data-cy="rePassword"
+                       th:name="rePassword" th:value="${rePassword}" data-cy="rePassword"
                        oninput="checkInput(this,'rePassword-required')" autofocus>
             </div>
             <!-- Error Messages -->
