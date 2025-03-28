@@ -132,5 +132,4 @@ public class UpdatePasswordController {
         this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
         return "editProfile.html";
     }
-
 }
