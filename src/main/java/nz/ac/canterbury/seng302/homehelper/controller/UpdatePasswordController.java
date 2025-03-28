@@ -36,8 +36,9 @@ public class UpdatePasswordController {
     private final UserService userService;
     private final SendEmailService sendEmailService;
     private final RenovationService renovationService;
+
     @Autowired
-    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService,RenovationService renovationService) {
+    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, RenovationService renovationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.passwordEncoder = passwordEncoder;
@@ -124,14 +125,15 @@ public class UpdatePasswordController {
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
      * On success, the new password is passed to the userService for it to be updated in the user repo
-     * @param userId The ID of the user whose password is being changed
+     *
+     * @param userId      The ID of the user whose password is being changed
      * @param newPassword new password
-     * @param model The model containing user details for record updating.
+     * @param model       The model containing user details for record updating.
      * @return "userProfile.html" if successful; otherwise, forwards to "/error".
      */
     @PostMapping("/profile/editProfile/updatePassword/{id}")
     public String submitForm(@PathVariable("id") Long userId,
-                             @RequestParam(name = "newPassword", required = false) String newPassword,
+                             @RequestParam(name = "newPassword", required = false) String newPassword, @RequestParam(name = "passwordUpdate", required = false) String passwordUpdate,
                              Model model) {
         if (!this.sessionValidator.isUserLoggedIn(userId)) {
             model.addAttribute("error", "Oops you're not allowed to that!");
@@ -141,6 +143,7 @@ public class UpdatePasswordController {
         this.userService.updateUserPasswordById(userId, encodedPassword);
         String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
         this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
-        return "editProfile.html";
+        model.addAttribute("passwordUpdate", "Your HomeHelper password has been updated successfully.");
+        return "/profile/editProfile/updatePassword/" + userId;
     }
 }
