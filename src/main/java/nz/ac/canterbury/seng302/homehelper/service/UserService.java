@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -157,6 +156,7 @@ public class UserService {
             UserProfile user = userRepository.findByResetCode(uuid).orElse(null);
             if (user != null) {
                 user.setResetPasswordCode(null);
+                userRepository.save(user);
             }
         }, delay.toMillis(), TimeUnit.MILLISECONDS);
     }
@@ -190,7 +190,4 @@ public class UserService {
             sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createMessageContent(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
         }
     }
-
-
-//   SendEmailService.sendEmailRegistration(email, "Home Helper Registration confirmation code", messageContent, newUser.getUniqueCode(), Duration.ofMinutes(10));
 }

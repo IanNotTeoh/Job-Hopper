@@ -54,7 +54,7 @@ public class ResetPasswordController {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
             return "resetPassword.html";
         }
-        return "notFound.html";
+        return "redirect:/login";
     }
 
     /**
