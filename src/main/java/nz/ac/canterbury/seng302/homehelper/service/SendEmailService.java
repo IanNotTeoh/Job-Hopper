@@ -16,22 +16,18 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
 
-    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
     @Autowired
     private JavaMailSender javaMailSender;
 //    @Autowired
 //    private AsyncConfig asyncConfig;
 
-    @Autowired
-    public SendEmailService(UserService userService) {
-        this.userService = userService;
-    }
 
     @Value("$(spring.mail.username)")
     private String fromEmailId;
@@ -86,23 +82,16 @@ public class SendEmailService {
     /**
      * Creates message content including link
      *
-     * @param email the email address to send the link to
+     * @param resetCode the email address to send the link to
      */
-    public String createMessageContent(String email) {
-        Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
-        if (potentialUser.isPresent()) {
-            UserProfile user = potentialUser.get();
-            userService.addResetPasswordCode(user);
-
-            String resetLink = "http://localhost:8080/resetPassword/" + user.getResetPasswordCode();
-            String messageContent = "<html><body>"
-                    + "<h2>Reset Password</h2>"
-                    + "<p>Click the link below to reset your password:</p>"
-                    + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
-                    + "<p>If you did not request this, please ignore this email.</p>"
-                    + "</body></html>";
-            return messageContent;
-        }
-        return null;
+    public String createMessageContent(UUID resetCode) {
+        String resetLink = "http://localhost:8080/resetPassword/" + resetCode;
+        String messageContent = "<html><body>"
+                + "<h2>Reset Password</h2>"
+                + "<p>Click the link below to reset your password:</p>"
+                + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
+                + "<p>If you did not request this, please ignore this email.</p>"
+                + "</body></html>";
+        return messageContent;
     }
 }

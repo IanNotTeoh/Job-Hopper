@@ -1,15 +1,21 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.UUID;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -22,11 +28,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SendEmailService sendEmailService;
+    private final ScheduledExecutorService scheduledExecutorService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sendEmailService = sendEmailService;
+        this.scheduledExecutorService = scheduledExecutorService;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
@@ -72,6 +82,7 @@ public class UserService {
      *
      * @param user the user record that will have a code added to
      */
+    @Transactional
     public void addResetPasswordCode(UserProfile user) {
         UUID resetCode = UUID.randomUUID();
         user.setResetPasswordCode(resetCode);
@@ -132,4 +143,54 @@ public class UserService {
     public void updateUserPasswordById(Long userId, String newPassword) {
         this.userRepository.updateUserPasswordById(userId, newPassword);
     }
+
+    /**
+     * This deletes user with the provided UUID from teh temporary user table
+     * this will be done when the delay time is reach
+     *
+     * @param uuid  uniqueCode the unique verification code linked to the user
+     * @param delay {@link Duration} to wait before the user is deleted.
+     */
+    @Async
+    public void scheduleDeletePasswordResetCode(UUID uuid, Duration delay) {
+        scheduledExecutorService.schedule(() -> {
+            UserProfile user = userRepository.findByResetCode(uuid).orElse(null);
+            if (user != null) {
+                user.setResetPasswordCode(null);
+            }
+        }, delay.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Checks to see if a user exist by that email, and if so, add the reset code to the user
+     * and send the reset password link to that user's email
+     *
+     * @param email string email of the user whose password is to be reset
+     */
+    public void attemptResetPasswordLinkForUser(String email) {
+        UserProfile user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            this.addResetPasswordCode(user);
+            this.sendPasswordReset(email, "Home Helper Password Reset");
+        }
+    }
+
+    /**
+     * Sends the registration email to the temporary user identified via their UUID.
+     * Then schedule the deletion of the temporary user after the duration expires.
+     *
+     * @param email   the string email to send to
+     * @param subject string subject of the email
+     */
+    @Async
+    public void sendPasswordReset(String email, String subject) {
+        UserProfile user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            UUID resetCode = user.getResetPasswordCode();
+            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createMessageContent(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
+        }
+    }
+
+
+//   SendEmailService.sendEmailRegistration(email, "Home Helper Registration confirmation code", messageContent, newUser.getUniqueCode(), Duration.ofMinutes(10));
 }
