@@ -1,7 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.SignupCodeController;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,6 @@ import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,13 +18,15 @@ import static org.mockito.Mockito.when;
 
 public class SingUpCodeControllerTest {
     private SignupCodeController signupCodeController;
-    private UserService userServiceSpy;
+    private TempUserService tempUserService;
     private RedirectAttributes redirectAttributes;
+    private UserService userService;
 
     @BeforeEach
     public void setup() {
-        userServiceSpy = Mockito.mock(UserService.class);
-        signupCodeController = new SignupCodeController(userServiceSpy);
+        userService = Mockito.mock(UserService.class);
+        tempUserService = Mockito.mock(TempUserService.class);
+        signupCodeController = new SignupCodeController(userService, tempUserService);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
     }
 
@@ -50,7 +52,7 @@ public class SingUpCodeControllerTest {
         Model model = new ConcurrentModel();
         UUID randomCode = UUID.randomUUID();
 
-        when(userServiceSpy.getUserByUniqueCode(randomCode)).thenReturn(Optional.empty());
+        when(tempUserService.getTempUserByUniqueCode(randomCode)).thenReturn(null);
 
         String result = signupCodeController.submitForm(randomCode.toString(), null,
                 model, redirectAttributes);
@@ -62,10 +64,10 @@ public class SingUpCodeControllerTest {
     void submitForm_WithValidUUID_ReturnsToLogIn() {
         Model model = new ConcurrentModel();
         UUID randomCode = UUID.randomUUID();
-        UserProfile mockUserProfile = new UserProfile("Maria", "Diaz",
+        TempUser mockTempUserProfile = new TempUser("Maria", "Diaz",
                 "testEmial@gmail123", "paswords1234@W");
-        mockUserProfile.setUniqueCode(randomCode);
-        when(userServiceSpy.getUserByUniqueCode(randomCode)).thenReturn(Optional.of(mockUserProfile));
+        mockTempUserProfile.setUniqueCode(randomCode);
+        when(tempUserService.getTempUserByUniqueCode(randomCode)).thenReturn(mockTempUserProfile);
         String result = signupCodeController.submitForm(randomCode.toString(), null, model, redirectAttributes);
         assertEquals("redirect:/login", result);
     }

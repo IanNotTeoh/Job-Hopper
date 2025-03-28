@@ -2,20 +2,21 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
-
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.Duration;
 
 /**
  * The controller for the registration page. Calls {@link UserService} to handle the error checking
@@ -24,51 +25,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
-    private final UserService userService;
+    private final TempUserService tempUserService;
     private final UserValidator userValidator;
 
     private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService, UserValidator userValidator, SendEmailService sendEmailService) {
-        this.userService = userService;
+    public RegisterController(TempUserService tempUserService, UserValidator userValidator, SendEmailService sendEmailService) {
+        this.tempUserService = tempUserService;
         this.sendEmailService = sendEmailService;
         this.userValidator = userValidator;
-        //if this isnt a test environment, create the test user
-        //this is to prevent screwing up test (cause they expect their users to be id 1 not 2)
-        if (!isRunningTest()) {
-            createTestUser(userService);
-        }
     }
 
-    /**
-     * Checks the stack trace to see if its being run in a test environment.
-     * This is so that createTestUser isn't being called during tests and breaking them.
-     * Should really move it somewhere else though if this logic is needed by multiple classes
-     * or if test user creation is moved elsewhere.
-     *
-     * Note: This code was obtained from a StackOverflow thread
-     * @return true if in test environment.
-     */
-    private static boolean isRunningTest() {
-        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
-            if (element.getClassName().startsWith("org.junit.") ||
-                    element.getClassName().startsWith("org.springframework.boot.test.")) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Method registers a new user, for testing purposes
-     * @param userService used to save the new user to repository
-     */
-    private static void createTestUser(UserService userService) {
-        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
-        newUser.grantAuthority("ROLE_USER");
-        userService.addUser(newUser);
-    }
 
     /**
      * Gets the user registration page
@@ -123,18 +91,20 @@ public class RegisterController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-            UserProfile newUser = new UserProfile(firstName, lastName, email,
+            TempUser newUser = new TempUser(firstName, lastName, email,
                     password);
             userValidator.validateUser(newUser, rePassword);
-            newUser.grantAuthority("ROLE_USER");
 
-            userService.addUser(newUser);
+            tempUserService.addTempUser(newUser);
 
             String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
-            sendEmailService.sendEmail(email, "Home Helper Registration confirmation code", messageContent);
-            logger.info("SEND Email Success");
+            // 10 minutes is the time till registration code expiry as outlined in U6 AC2
+            if (!isRunningTest()) {
+                tempUserService.sendEmailRegistration(email, "Home Helper Registration confirmation code", messageContent, newUser.getUniqueCode(), Duration.ofMinutes(10));
+                logger.info("SEND Email Success");
+            }
 
-            return "redirect:/signupCode";
+            return "redirect:/signupcode";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
@@ -145,5 +115,15 @@ public class RegisterController {
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "register.html";
         }
+    }
+
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

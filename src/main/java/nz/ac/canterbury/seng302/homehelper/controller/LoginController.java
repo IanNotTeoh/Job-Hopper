@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +19,46 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class LoginController {
     Logger logger = LoggerFactory.getLogger(LoginController.class);
+    UserService userService;
+
+    @Autowired
+    public LoginController(UserService userService) {
+        this.userService = userService;
+        if (!isRunningTest()) {
+            createTestUser(userService);
+        }
+    }
+
+    /**
+     * Checks the stack trace to see if its being run in a test environment.
+     * This is so that createTestUser isn't being called during tests and breaking them.
+     * Should really move it somewhere else though if this logic is needed by multiple classes
+     * or if test user creation is moved elsewhere.
+     * <p>
+     * Note: This code was obtained from a StackOverflow thread
+     *
+     * @return true if in test environment.
+     */
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Method registers a new user, for testing purposes
+     *
+     * @param userService used to save the new user to repository
+     */
+    private static void createTestUser(UserService userService) {
+        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
+        newUser.grantAuthority("ROLE_USER");
+        userService.addUser(newUser);
+    }
 
     /**
      * This function was generated with the help of ChatGPT.
@@ -56,7 +99,6 @@ public class LoginController {
             model.addAttribute("signUpCodeSuccess", userJustRegister);
         }
 
-
         if (error != null) {
 
             HttpSession session = request.getSession(false);
@@ -67,7 +109,7 @@ public class LoginController {
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
                     if (errorSecurity.equals("User not registered, please try again")) {
-                        return "redirect:/signupCode";
+                        return "redirect:/signupcode";
                     }
                     model.addAttribute("loginError", errorSecurity);
                     logger.warn("Login failed: " + errorSecurity);
@@ -79,4 +121,5 @@ public class LoginController {
         }
         return "login.html";
     }
+
 }

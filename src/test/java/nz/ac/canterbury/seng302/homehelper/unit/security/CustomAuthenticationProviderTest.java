@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.unit.security;
 
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,9 @@ public class CustomAuthenticationProviderTest {
 
     @MockBean
     private UserService userService;
+
+    @MockBean
+    private TempUserService tempUserService;
 
     @MockBean
     private UserValidator userValidator;
@@ -102,12 +107,12 @@ public class CustomAuthenticationProviderTest {
         String email = "user@example.com";
         String password = "password123";
 
-        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode(password));
-        mockUser.setUniqueCode(UUID.randomUUID());
+        TempUser mockTempUser = new TempUser("First", "Last", email, passwordEncoder.encode(password));
+        mockTempUser.setUniqueCode(UUID.randomUUID());
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
-        Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
-        Mockito.when(passwordEncoder.matches(password, mockUser.getPassword())).thenReturn(true);
+        Mockito.when(tempUserService.getTempUserByEmail(email)).thenReturn(mockTempUser);
+        Mockito.when(passwordEncoder.matches(password, mockTempUser.getPassword())).thenReturn(true);
 
         BadCredentialsException thrown = assertThrows(BadCredentialsException.class, () ->
                 authProvider.authenticate(new UsernamePasswordAuthenticationToken(email, password))
