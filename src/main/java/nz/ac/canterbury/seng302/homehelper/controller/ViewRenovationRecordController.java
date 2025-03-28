@@ -30,22 +30,23 @@ public class ViewRenovationRecordController {
         this.userService = userService;
     }
 
-    @GetMapping("/renovation/view/{id}/{recordId}")
+    @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
                              Model model) {
-        List<RenovationRecord> renovations;
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
-            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+            List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             Optional<UserProfile> user = this.userService.getUserById((long) userId);
             if (recordToDisplay.isPresent() && user.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
+                model.addAttribute("renovationRecords", renovations);
                 model.addAttribute("name", record.getName());
                 model.addAttribute("description", record.getDescription());
                 model.addAttribute("rooms", record.getRooms());
-                model.addAttribute("renovationRecords", renovations);
+
                 model.addAttribute("userId", userId);
+                model.addAttribute("recordId", recordId);
                 model.addAttribute("firstName", user.get().getFirstName());
                 model.addAttribute("loggedIn", true);
                 model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
