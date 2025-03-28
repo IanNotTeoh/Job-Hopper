@@ -68,7 +68,4 @@ public class MainController {
         }
         return "main.html";
     }
-
-
-
 }
