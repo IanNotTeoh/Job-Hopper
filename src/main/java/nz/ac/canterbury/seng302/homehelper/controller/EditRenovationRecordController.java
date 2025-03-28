@@ -63,7 +63,7 @@ public class EditRenovationRecordController {
                 String userFilePath = user.get().getProfilePicFilePath();
                 model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
             }
-            return "editRecord";
+            return "editRecord.html";
         }
         model.addAttribute("error", "User not found");
         model.addAttribute("loggedIn", false);
@@ -111,7 +111,7 @@ public class EditRenovationRecordController {
         } catch (IllegalArgumentException e) {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
-        return "editRecord";
+        return "editRecord.html";
     }
 
     /**
