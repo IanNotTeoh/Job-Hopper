@@ -6,28 +6,43 @@
   <link rel="stylesheet" th:href="@{/css/styles.css}">
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
-
+  <style>
+      div.container-fluid {
+        width: 70%;
+      }
+  </style>
 </head>
 <body>
-<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-  <h4 class="card-title mb-4">Renovation Record:</h4>
-  <div class="mb-4">
-<!--    <label>Logged in User: <span th:text="${userId}"></span></label>-->
+  <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+  <!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
+       to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
+     -->
+  <div class="container-fluid">
+    <div class="card p-4 shadow-sm">
+      <h1 class="mb-5 ms-5 mt-2">Renovation Record <a th:text="${recordId}"></a> </h1>
+      <div class="mb-3">
+        <label class="form-label">Record Name<br>
+          <span th:text="${name}"
+                class="text-break span-text"></span></label>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Record Description<br>
+          <span th:text="${description}"
+                class="text-break span-text"></span></label>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Rooms<br>
+          <span th:text="${rooms}"
+                class="text-break span-text"></span></label>
+      </div>
+
+      <div class="text-center m-6">
+         <a th:href="@{/redirectToAllRenovations}" class="cancel-btn btn-primary rounded-4 p-3">View All Records</a>
+  <!--        edit button here -->
+    </div>
   </div>
-<!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
-     to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
-   -->
-<div class="card p-4 shadow-sm">
-  <h4 class="card-title mb-4">View renovation record:</h4>
-    <div class="mb-3">
-      <label class="form-label" th:text="'RenovationRecord Name: ' + ${name}"></label>
-    </div>
-    <div class="mb-3">
-      <label class="form-label" th:text="'RenovationRecord Description: ' + ${description}">></label>
-    </div>
-    <div class="mb-3">
-      <label class="form-label" th:text="'Rooms: ' + ${rooms}">></label>
-    </div>
-</div>
+  </div>
+
 </body>
 </html>
