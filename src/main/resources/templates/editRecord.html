@@ -13,7 +13,7 @@
 <div class= "container-fluid d-flex justify-content-center align-items-center min-vh-100">
     <div class="card p-5 shadow-sm new-record-card" style="max-width: 80%; width: 80%;">
         <h2 class="card-title mb-4 text-center">Edit renovation record</h2>
-        <form th:action="@{/renovation/new/{id}(id=${userId})}" method="post">
+        <form th:action="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label"> Name </label>
                 <input type="text" class="form-control" id="name" placeholder="Add Name..."
@@ -75,7 +75,7 @@
 
             <div class="mt-4 d-flex justify-content-start gap-3 register-buttons">
                 <button type="submit"
-                        class="submit-btn btn-primary rounded-4 p-2 text-center ">Create
+                        class="submit-btn btn-primary rounded-4 p-2 text-center ">Update
                 </button>
                 <a onclick="history.back()"
                    class="cancel-btn btn-primary rounded-4 p-2 text-center ">Cancel</a>
