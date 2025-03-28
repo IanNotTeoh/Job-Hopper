@@ -18,8 +18,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.mail.javamail.JavaMailSender;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -79,7 +77,6 @@ public class MainControllerIntegrationTest {
 
     private void saveUser1() {
         userService.addUser(validUser);
-        userRepository.clearUniqueCode(1L);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));

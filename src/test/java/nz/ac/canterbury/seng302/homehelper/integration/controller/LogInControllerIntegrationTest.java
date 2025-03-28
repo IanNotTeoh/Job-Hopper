@@ -100,7 +100,7 @@ class LogInControllerIntegrationTest {
                         .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION",
                                 new BadCredentialsException("User not registered, please try again")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/signupCode"));
+                .andExpect(redirectedUrl("/signupcode"));
     }
 
 }

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.*;
 import java.util.UUID;
 
 /**
@@ -34,28 +34,6 @@ public class UserService {
         return this.userRepository.findByEmail(email);
     }
 
-    /**
-     * Retrieves a user associated with the given unique code.
-     * This code is generated and stored when the user registers,
-     * and is sent to the user via email for verification purposes.
-     *
-     * @param uniqueCode uniqueCode the unique verification code linked to the user
-     * @return an {@code Optional<UserProfile>} containing the user if found, otherwise empty
-     */
-    public Optional<UserProfile> getUserByUniqueCode(UUID uniqueCode) {
-        return this.userRepository.findByUniqueCode(uniqueCode);
-    }
-
-    /**
-     * This makes hte token of theuser with matching uid to be null
-     * this function should only be use when the user has been confirm in the
-     * singupCdoeController
-     *
-     * @param uid uniqueCode the unique verification code linked to the user
-     */
-    public void clearUniqueCode(Long uid) {
-        this.userRepository.clearUniqueCode(uid);
-    }
 
     /**
      * Updates the user's first and last name, and email by their id
@@ -73,11 +51,9 @@ public class UserService {
         return this.userRepository.findById(id);
     }
 
-
     public Optional<UserProfile> getUserByResetCode(UUID resetCode) {
         return this.userRepository.findByResetCode(resetCode);
     }
-
 
     /**
      * Adds a user to persistence, hashes and set the password and set the date of creation
@@ -89,8 +65,6 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
-        UUID uuid = UUID.randomUUID();
-        user.setUniqueCode(uuid);
         return userRepository.save(user);
     }
 
@@ -109,7 +83,7 @@ public class UserService {
      * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
      * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
      *
-     * @param user to upload profile pic of
+     * @param user     to upload profile pic of
      * @param filePath string of where to upload image to
      * @return filepath of where pic was saved
      * @throws IOException if file upload fails

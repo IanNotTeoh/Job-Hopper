@@ -2,9 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -15,8 +15,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.util.Optional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -30,13 +28,13 @@ public class RegisterControllerIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private UserService userService;
+    private TempUserService tempUserService;
 
     @Autowired
     private UserValidator userValidator;
 
     @Autowired
-    private UserRepository userRepository;
+    private TempUserRepository tempUserRepository;
 
     @MockBean
     private JavaMailSender javaMailSender;
@@ -48,7 +46,7 @@ public class RegisterControllerIntegrationTest {
 
     @AfterEach
     void resetRepository() {
-        userRepository.deleteAll();
+        tempUserRepository.deleteAll();
     }
 
     @Test
@@ -74,17 +72,16 @@ public class RegisterControllerIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().is(302))
-                .andExpect(view().name("redirect:/signupCode"));
+                .andExpect(view().name("redirect:/signupcode"));
 
-        Optional<UserProfile> userProfileCaptor = userRepository.findByEmail("janedoe@gmail.com");
-        Assertions.assertNotNull(userProfileCaptor);
-        UserProfile capturedUserProfile = userProfileCaptor.get();
-        Assertions.assertEquals("Jane", capturedUserProfile.getFirstName());
-        Assertions.assertEquals("Doe", capturedUserProfile.getLastName());
-        Assertions.assertEquals("janedoe@gmail.com", capturedUserProfile.getEmail());
-        Assertions.assertNotNull(capturedUserProfile.getPassword());
-        Assertions.assertNotEquals("Pa$$w0rd", capturedUserProfile.getPassword());
-        Assertions.assertNotNull(capturedUserProfile.getCreatedTimestamp());
+        TempUser newlyAddedTempUser = tempUserService.getTempUserByEmail("janedoe@gmail.com");
+        Assertions.assertNotNull(newlyAddedTempUser);
+        Assertions.assertEquals("Jane", newlyAddedTempUser.getFirstName());
+        Assertions.assertEquals("Doe", newlyAddedTempUser.getLastName());
+        Assertions.assertEquals("janedoe@gmail.com", newlyAddedTempUser.getEmail());
+        Assertions.assertNotNull(newlyAddedTempUser.getPassword());
+        Assertions.assertNotEquals("Pa$$w0rd", newlyAddedTempUser.getPassword());
+        Assertions.assertNotNull(newlyAddedTempUser.getCreatedTimestamp());
     }
 
     @Test
@@ -99,7 +96,7 @@ public class RegisterControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("errorMessage"))
                 .andExpect(view().name("register.html"));
-        Assertions.assertTrue(userRepository.findAll().isEmpty());
+        Assertions.assertTrue(tempUserRepository.findAll().isEmpty());
     }
 
     @Test
@@ -118,9 +115,9 @@ public class RegisterControllerIntegrationTest {
 
     @Test
     void RegisterUser_PostDuplicateEmail_RegisterFail() throws Exception {
-        UserProfile user1 = new UserProfile("janice", "doe", "janicedoe@gmail.com", "janespic", "Pa$$word1");
+        TempUser user1 = new TempUser("janice", "doe", "janicedoe@gmail.com", "Pa$$word1");
         userValidator.validateUser(user1, user1.getPassword());
-        userService.addUser(user1);
+        tempUserService.addTempUser(user1);
 
         mockMvc.perform(post("/register")
                         .param("firstName", "Jock")

@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,11 +31,13 @@ public class UpdatePasswordController {
     private final PasswordEncoder passwordEncoder;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final UserService userService;
+    private final SendEmailService sendEmailService;
     @Autowired
-    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder) {
+    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.passwordEncoder = passwordEncoder;
+        this.sendEmailService = sendEmailService;
     }
 
     /**
@@ -42,6 +46,7 @@ public class UpdatePasswordController {
      * br><br>
      * If any errors occur, the user is redirected back to the login page instead
      * Copied any changed from EditProfileController
+     *
      * @return redirect to log in on error, else redirect to change password page
      */
     @GetMapping("/redirectUpdatePassword")
@@ -75,6 +80,7 @@ public class UpdatePasswordController {
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
      * Copied and changed from EditProfileController
+     *
      * @param userId The ID of the user whose password is being changed
      * @param model  The model containing user details for form pre-filling.
      * @return "updatePassword.html" if successful; otherwise, forwards to "/error".
@@ -120,11 +126,10 @@ public class UpdatePasswordController {
             model.addAttribute("error", "Oops you're not allowed to that!");
             return "forward:/error";
         }
-
         String encodedPassword = passwordEncoder.encode(newPassword);
         this.userService.updateUserPasswordById(userId, encodedPassword);
-
+        String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
+        this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
         return "editProfile.html";
     }
-
 }
