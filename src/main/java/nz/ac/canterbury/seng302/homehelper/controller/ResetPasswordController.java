@@ -52,6 +52,7 @@ public class ResetPasswordController {
     public String getPage(@PathVariable("resetCode") UUID resetCode, Model model) {
         if (userService.getUserByResetCode(resetCode).isPresent()) {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
+            logger.info("redirected on resetpassword page");
             return "resetPassword.html";
         }
         return "notFound.html";
@@ -73,14 +74,17 @@ public class ResetPasswordController {
         try {
             // Validate users new password
             List<String> errors = new ArrayList<>();
+            UUID formattedCode = UUID.fromString(resetCode);
+            Optional<UserProfile> user = userService.getUserByResetCode(formattedCode);
             userValidator.validatePassword(newPassword, errors);
+            userValidator.validatePasswordUnique(newPassword, user, errors);
             userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
+            logger.info("woah");
+            logger.info(errors.toString());
             if (!errors.isEmpty()) {
                 logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            UUID formattedCode = UUID.fromString(resetCode);
-            Optional<UserProfile> user = userService.getUserByResetCode(formattedCode);
             if (user.isPresent()) {
                 user.get().setPassword(passwordEncoder.encode(newPassword));
                 userRepository.save(user.get());

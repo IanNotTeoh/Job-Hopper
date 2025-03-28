@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
@@ -122,6 +123,21 @@ public class UserValidator {
         }
         errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
                 " letter, one lowercase letter, one number, and one special character.");
+    }
+
+    public void validatePasswordUnique(String password, Optional<UserProfile> user, List<String> errors) {
+        if (password != null) {
+            String statedPassword = password.toLowerCase();
+            if (user.isPresent()) {
+                String userFirstName = user.get().getFirstName().toLowerCase();
+                String userLastName = user.get().getLastName().toLowerCase();
+                String userEmail = user.get().getEmail().split("@")[0].toLowerCase();
+                if (!statedPassword.contains(userFirstName) && !statedPassword.contains(userLastName) && !statedPassword.contains(userEmail)) {
+                    return;
+                }
+            }
+            errors.add("Your password cannot contain any information from your name or email.");
+        }
     }
 
     /**
