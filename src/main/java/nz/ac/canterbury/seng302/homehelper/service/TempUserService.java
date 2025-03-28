@@ -16,6 +16,11 @@ import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+
+/**
+ * Service class for TempUserService, defined by the @link{Service} annotation.
+ * This class links automatically with @link{TempUserRepository},@link{UserRepository}, @link{PasswordEncoder},@{SendEmailService}, @link{ScheduledExecutorService} see the @link{Autowired} annotation below
+ */
 @Service
 public class TempUserService {
 
