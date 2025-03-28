@@ -85,6 +85,6 @@ public class NewRenovationControllerIntegraionTest {
                         .param("description", "Complete kitchen overhaul")
                         .param("rooms", "kitchen, living room"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/view/" + validUser.getUid() + "/1"));
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/1"));
     }
 }
