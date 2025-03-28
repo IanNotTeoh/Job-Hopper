@@ -35,9 +35,6 @@ public class UserProfile {
     private String profilePicFilePath;
 
     @Column()
-    private UUID uniqueCode;
-
-    @Column()
     private UUID resetCode;
 
     /**
@@ -82,6 +79,23 @@ public class UserProfile {
         this.profilePicFilePath = profilePic;
         this.password = password;
         this.renovationRecords = new ArrayList<>();
+    }
+
+    /**
+     * Creates a user object without a profile picture
+     *
+     * @param firstName the string user first name
+     * @param lastName  the string user last name
+     * @param email     the string user email
+     * @param password  the hashed password of the user
+     */
+    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.profilePicFilePath = null;
+        this.createdTimestamp = createdTimestamp;
     }
 
     /**
@@ -156,21 +170,8 @@ public class UserProfile {
         return profilePicFilePath;
     }
 
-    public void setProfilePicFilePath(String imagePath) {
-        profilePicFilePath = imagePath;
-    }
-
     public String getPassword() {
         return password;
-    }
-
-    /**
-     * Sets the user's password.
-     *
-     * @param hashedPassword the hashed password to be stored.
-     */
-    public void setPassword(String hashedPassword) {
-        password = hashedPassword;
     }
 
     public Long getUid() {
@@ -185,24 +186,21 @@ public class UserProfile {
         this.createdTimestamp = createdTimestamp;
     }
 
-    public UUID getUniqueCode() {
-        return uniqueCode;
-    }
-
     /**
-     * This method sets the unique code when a user registers.
-     * It should only be used during the registration process and not elsewhere.
+     * Sets the user's password.
      *
-     * @param code the unique UUID to set for the user
+     * @param hashedPassword the hashed password to be stored.
      */
-    public void setUniqueCode(UUID code) {
-        this.uniqueCode = code;
+    public void setPassword(String hashedPassword) {
+        password = hashedPassword;
     }
 
+    public void setProfilePicFilePath(String imagePath) {
+        profilePicFilePath = imagePath;
+    }
     public UUID getResetPasswordCode() {
         return resetCode;
     }
-
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
     }

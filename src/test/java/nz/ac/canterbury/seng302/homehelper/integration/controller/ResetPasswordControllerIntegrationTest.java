@@ -66,7 +66,6 @@ public class ResetPasswordControllerIntegrationTest {
 
     private void saveUser1() {
         UserProfile user = userService.addUser(validUser);
-        userService.clearUniqueCode(user.getUid());
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));

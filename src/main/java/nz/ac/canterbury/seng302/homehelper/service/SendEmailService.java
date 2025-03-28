@@ -25,16 +25,19 @@ public class SendEmailService {
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
     @Autowired
     private JavaMailSender javaMailSender;
-    @Value("$(spring.mail.username)")
-    private String fromEmailId;
+//    @Autowired
+//    private AsyncConfig asyncConfig;
 
     @Autowired
     public SendEmailService(UserService userService) {
         this.userService = userService;
     }
 
+    @Value("$(spring.mail.username)")
+    private String fromEmailId;
+
     /**
-     * Responsible for sending a plaintext email to the user.
+     * Responsible for a plaintext email to the user.
      *
      * @param to      the email address to send to
      * @param subject the subject of the email
@@ -42,14 +45,17 @@ public class SendEmailService {
      */
     @Async
     public CompletableFuture<Void> sendEmail(String to, String subject, String body) {
-        SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
-        simpleMailMessage.setFrom(fromEmailId);
-        simpleMailMessage.setTo(to);
-        simpleMailMessage.setText(body);
-        simpleMailMessage.setSubject(subject);
-
-        javaMailSender.send(simpleMailMessage);
-        return CompletableFuture.completedFuture(null);
+        try {
+            SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
+            simpleMailMessage.setFrom(fromEmailId);
+            simpleMailMessage.setTo(to);
+            simpleMailMessage.setText(body);
+            simpleMailMessage.setSubject(subject);
+            javaMailSender.send(simpleMailMessage);
+            return CompletableFuture.completedFuture(null);
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
+        }
     }
 
     /**

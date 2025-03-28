@@ -73,7 +73,6 @@ public class AllRenovationRecordIntegrationTest {
     private void saveUser1() {
         userService.addUser(validUser_1);
         // the uid of validUser_1
-        userRepository.clearUniqueCode(1L);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
                         validUserPassword_1));
