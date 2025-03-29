@@ -81,6 +81,7 @@ public class RenovationValidationTest {
 
     @Test
     void testCheckDuplicate_NoDuplicates() {
+        List<String> errors = new ArrayList<>();
         String renovationRecordName = "New Renovation";
         int userId = 1;
         // Mocking the behavior of renovationRecord and userProfile
@@ -88,12 +89,13 @@ public class RenovationValidationTest {
         when(userProfile.getUid()).thenReturn((long) userId);
         when(recordService.getRenovationRecord(renovationRecordName, userId)).thenReturn(null);
 
-        boolean result = renovationValidation.isDuplicate(renovationRecordName, userId);
-        assertFalse(result, "There should be no duplicate record");
+        renovationValidation.duplicateRenovationName(renovationRecordName, userId, errors);
+        assertTrue(errors.isEmpty(), "Duplicate renovation record should not produce validation errors: " + errors);
     }
 
     @Test
     void testCheckDuplicate_WithDuplicates() {
+        List<String> errors = new ArrayList<>();
         String renovationRecordName = "New Renovation";
         int userId = 1;
         RenovationRecord mockRecord = new RenovationRecord();
@@ -102,10 +104,9 @@ public class RenovationValidationTest {
         when(userProfile.getUid()).thenReturn((long) userId);
         when(recordService.getRenovationRecord(renovationRecordName, userId)).thenReturn(mockRecord);
 
-        boolean result = renovationValidation.isDuplicate(renovationRecordName, userId);
-        assertTrue(result, "There should be a duplicate record");
+        renovationValidation.duplicateRenovationName(renovationRecordName, userId, errors);
+        assertFalse(errors.isEmpty(), "Received errors: " + errors);
     }
-
 
     @Test
     void testCheckDescriptionValid() {
@@ -162,6 +163,6 @@ public class RenovationValidationTest {
         int userId = 1;
         List<String> rooms = new ArrayList<>();
         // Assert that the method does not throw an exception for valid input
-        assertDoesNotThrow(() -> renovationValidation.validateRecord(name, description, userId, rooms));
+        assertDoesNotThrow(() -> renovationValidation.validateRecord(name, description, userId, rooms, true));
     }
 }

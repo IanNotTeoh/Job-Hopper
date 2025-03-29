@@ -37,15 +37,15 @@
                                 <ul class="dropdown-menu">
                                     <li>
                                         <a class="dropdown-item"
-                                           th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
+                                           th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item"
-                                           th:href="@{/renovation/edit(recordId=${renovation.getRenovationId()}, userId=${userId})}">Edit</a>
+                                           th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">Edit</a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item"
-                                           th:href="@{/renovation/delete(recordId=${renovation.getRenovationId()}, userId=${userId})}">Delete</a>
+                                           th:href="@{/notFound}">Delete</a>
                                     </li>
                                 </ul>
                             </div>

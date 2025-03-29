@@ -13,36 +13,36 @@
   </style>
 </head>
 <body>
-  <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
-  <!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
-       to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
-     -->
-  <div class="container-fluid">
-    <div class="card p-4 shadow-lg">
-      <h1 class="mb-5 ms-5 mt-2">Renovation Record <a th:text="${recordId}"></a> </h1>
-      <div class="mb-3">
-        <label class="form-label">Record Name<br>
-          <span th:text="${name}"
-                class="text-break span-text"></span></label>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Record Description<br>
-          <span th:text="${description}"
-                class="text-break span-text"></span></label>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Rooms<br>
-          <span th:text="${rooms}"
-                class="text-break span-text"></span></label>
-      </div>
-
-      <div class="text-center m-6">
-         <a th:href="@{/redirectToAllRenovations}" class="cancel-btn btn-primary rounded-4 p-3">View All Records</a>
-  <!--        edit button here -->
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+  <h4 class="card-title mb-4">Renovation Record:</h4>
+  <div class="mb-4">
+<!--    <label>Logged in User: <span th:text="${userId}"></span></label>-->
+  </div>
+<!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
+     to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
+   -->
+<div class="card p-4 shadow-sm">
+    <h4 class="card-title mb-4">View renovation record:</h4>
+    <div class="mb-3">
+      <label class="form-label" th:text="'RenovationRecord Name: ' + ${name}"></label>
     </div>
-  </div>
-  </div>
-
+    <div class="mb-3">
+      <label class="form-label" th:text="'RenovationRecord Description: ' + ${description}">></label>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" th:text="'Rooms: ' + ${rooms}">></label>
+    </div>
+    <a th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
+       class="btn btn-primary rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">
+      <svg xmlns="http://www.w3.org/2000/svg" width="25"
+           height="25" fill="currentColor"
+           class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
+        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+        <path fill-rule="evenodd"
+              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+      </svg>
+      Edit
+    </a>
+</div>
 </body>
 </html>

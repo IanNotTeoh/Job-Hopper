@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Objects;
+
 /**
  * This is the controller class for the login form.
  */
@@ -94,9 +96,10 @@ public class LoginController {
                                        HttpServletRequest request) {
 
         logger.info("GET /login");
-        if (userJustRegister != null) {
-            logger.info("User Just Registered: " + userJustRegister);
-            model.addAttribute("signUpCodeSuccess", userJustRegister);
+        if (Objects.equals(userJustRegister, "true")) {
+            String message = "Your account has been " +
+                    "activated, please log in";
+            model.addAttribute("signUpCodeSuccess", message);
         }
 
         if (error != null) {

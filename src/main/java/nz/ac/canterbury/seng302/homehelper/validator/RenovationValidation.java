@@ -5,8 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,14 +27,16 @@ public class RenovationValidation {
      * @param name the renovation record name to validate
      * @param description the renovation description to validate
      */
-    public void validateRecord(String name, String description, int uid, List<String> rooms) {
+    public void validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
         List<String> errors = new ArrayList<>();
         validateRenovationName(name, uid, errors);
+        if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
+            duplicateRenovationName(name, uid, errors);
+        }
         if (rooms != null && !rooms.isEmpty()) {
             validateRoomName(rooms, errors);
         }
         checkDescriptionNotLong(description, errors);
-
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
         }
@@ -56,9 +56,6 @@ public class RenovationValidation {
         if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
             errors.add("Renovation record name must only include letters," +
                     "numbers, spaces, dots, hyphens or apostrophes");
-        }
-        if (isDuplicate(renovationName, uid)) {
-            errors.add("Renovation record name already in use");
         }
     }
 
@@ -83,11 +80,12 @@ public class RenovationValidation {
      * checks the user inputted record name to renovation records to see if there is already a record with that name
      * @param renovationRecordName the name the user is wanting to call their renovation record
      * @param uid the user uid
-     * @return true if user allowed to create a renovation record with given name, else false
      */
-    public boolean isDuplicate(String renovationRecordName, int uid) {
+    public void duplicateRenovationName(String renovationRecordName, int uid, List<String> errors) {
         RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
-        return (record != null);
+        if (record != null) {
+            errors.add("Renovation record name already in use");
+        }
     }
 
     /**

@@ -103,4 +103,33 @@ class LogInControllerIntegrationTest {
                 .andExpect(redirectedUrl("/signupcode"));
     }
 
+    @Test
+    void LoggingIn_UrlFalse_NoMessage() throws Exception {
+        mockMvc.perform(get("/login")
+                        .param("userJustRegister", "false")
+                        .param("error", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login.html"))
+                .andExpect(model().attributeDoesNotExist("signUpCodeSuccess"));
+    }
+    @Test
+    void LoggingIn_UrlTrue_ShowsActivationMessage() throws Exception {
+        mockMvc.perform(get("/login")
+                        .param("userJustRegister", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login.html"))
+                .andExpect(model().attribute("signUpCodeSuccess", "Your account has been activated, please log in"));
+    }
+    @Test
+    void LoggingIn_UrlRandom_NoMessage() throws Exception {
+        mockMvc.perform(get("/login")
+                        .param("userJustRegister", "kdjfkdUFDK12342")
+                        .param("error", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login.html"))
+                .andExpect(model().attributeDoesNotExist("signUpCodeSuccess"));
+    }
+
+
+
 }
