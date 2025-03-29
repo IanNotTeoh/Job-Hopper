@@ -4,15 +4,30 @@
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link rel="stylesheet" th:href="@{/css/newRenovation.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <style>
+        button.submit-btn {
+            width: 50%;
+        }
+        a.cancel-btn {
+            width: 50%;
+        }
+        button.submit-btn.p-1 {
+            width: 30%;
+            min-width: fit-content;
+            font-size: 1.3rem;
+        }
+        body{
+            padding-top: 80px;
+        }
+    </style>
 </head>
 <body>
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
-<div class= "container-fluid d-flex justify-content-center align-items-center min-vh-100">
-    <div class="card p-5 shadow-sm new-record-card" style="max-width: 80%; width: 80%;">
-        <h2 class="card-title mb-4 text-center">Edit renovation record</h2>
+<div class="d-flex justify-content-center align-items-start pt-3">
+    <div class="card container-fluid p-5 shadow-lg w-50 mx-auto mt-5">
+        <h1 class="mb-5 ms-5 mt-2">Edit renovation record</h1>
         <form th:action="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label"> Name </label>
@@ -87,4 +102,4 @@
 
 <script th:src="@{/roomList.js}"></script>
 </body>
-</html>>
+</html>

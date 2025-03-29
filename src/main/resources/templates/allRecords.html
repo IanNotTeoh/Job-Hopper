@@ -3,8 +3,32 @@
 <head>
     <title>All Renovation Records</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link rel="stylesheet" th:href="@{/css/allRenovations.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <style>
+        .card-text.description {
+            max-height: 300px;
+        }
+        .card-text.rooms {
+            max-height: 120px;
+        }
+        button.view-btn.p-1 {
+            pointer-events: auto; /* can only click on button */
+            width: 30%;
+            min-width: fit-content;
+            font-size: 1.3rem;
+            color: #F2F3F5;
+        }
+        p, li {
+            color: #000000;
+            font-weight: normal !important;
+            font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+            font-family: Arial, sans-serif !important;
+        }
+        label.form-label {
+            font-size: 1.8rem!important;
+        }
+    </style>
 
 </head>
 <body>
@@ -17,9 +41,10 @@
     <!-- if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-3 g-4" th:if="${hasRenovations}">
         <div class="col" th:each="renovation : ${renovationRecords}">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <label class="view-label" th:text="${renovation.getName()}"></label>
+            <div class="card shadow-lg h-100 ">
+                <div class="card-body mx-5">
+                    <label class="form-label mt-4 text-center"
+                           th:text="${renovation.getName()}"></label>
                     <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
                     <!-- Rooms list - show up to 3 rooms, then ... -->
                     <ul class="card-text rooms list-unstyled">
@@ -27,7 +52,9 @@
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
                     <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
-                        <button class="view-btn rounded-4 p-1 mt-3">View</button>
+                        <button
+                                class="btn view-btn rounded-4 p-1 mt-3 mb-4">View
+                        </button>
                     </a>
                 </div>
             </div>

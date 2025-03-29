@@ -1,44 +1,75 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-  <title>Home Helper</title>
-  <link rel="stylesheet" th:href="@{/css/styles.css}">
-  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-  <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <meta charset="UTF-8">
+    <title>Home Helper</title>
 
+    <!-- Stylesheets -->
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+
+    <!-- Inline Styles -->
+    <style>
+        body {
+            padding-top: 180px;
+        }
+
+        div.container-fluid.card {
+            width: 100%;
+            padding-bottom: 30vw;
+        }
+        a.btn {
+
+            font-weight: 100;
+            width: 20vw;
+            min-width: fit-content;
+            padding: 0.5rem 2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
 </head>
+
 <body>
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-  <h4 class="card-title mb-4">Renovation Record:</h4>
-  <div class="mb-4">
-<!--    <label>Logged in User: <span th:text="${userId}"></span></label>-->
-  </div>
-<!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
-     to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
-   -->
-<div class="card p-4 shadow-sm">
-    <h4 class="card-title mb-4">View renovation record:</h4>
-    <div class="mb-3">
-      <label class="form-label" th:text="'RenovationRecord Name: ' + ${name}"></label>
+
+
+<div class="d-flex justify-content-center align-items-start pt-5">
+    <div class="card container-fluid p-5 shadow-lg w-auto ">
+        <div>
+    <h2 class=" card-title mb-4 text-center mb-4"> View renovation record:</h2>
+
+    <div class="mb-3 mt-5">
+        <label class="form-label d-block">RenovationRecord Name</label>
+        <span class="span-text" th:text="${name}"></span>
     </div>
+
     <div class="mb-3">
-      <label class="form-label" th:text="'RenovationRecord Description: ' + ${description}">></label>
+        <label class="form-label d-block">Description</label>
+        <span class="span-text" th:text="${description}"></span>
     </div>
+
     <div class="mb-3">
-      <label class="form-label" th:text="'Rooms: ' + ${rooms}">></label>
+        <label class="form-label d-block">Rooms</label>
+        <span class="span-text" th:text="${rooms}"></span>
     </div>
+
     <a th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
        class="btn btn-primary rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">
-      <svg xmlns="http://www.w3.org/2000/svg" width="25"
-           height="25" fill="currentColor"
-           class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
-        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-        <path fill-rule="evenodd"
-              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
-      </svg>
-      Edit
+        <svg xmlns="http://www.w3.org/2000/svg" width="25"
+             height="25" fill="currentColor"
+             class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
+            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+            <path fill-rule="evenodd"
+                  d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+        </svg>
+        Edit
     </a>
 </div>
+        </div>
+</div>
+
 </body>
 </html>

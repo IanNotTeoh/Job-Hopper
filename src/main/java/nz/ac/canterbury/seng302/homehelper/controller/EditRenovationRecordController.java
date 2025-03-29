@@ -40,29 +40,26 @@ public class EditRenovationRecordController {
 
     /**
      * Displays and populates data for the edit renovation page
+     *
      * @param recordId the id of the renovation record
-     * @param userId the id of the logged-in user
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param userId   the id of the logged-in user
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @GetMapping("/renovation/{id}/edit/{recordId}")
     public String displayEditRecord(@PathVariable int recordId, @PathVariable("id") Long userId, Model model) {
-        if (!sessionValidator.isUserLoggedIn(userId)){
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
         Optional<UserProfile> user = this.userService.getUserById((long) userId);
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
         int userIdAsInt = userId.intValue();
-        if(displayRecord.isPresent()) {
+        if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addModelAttributes(model, record, userIdAsInt);
             model.addAttribute("firstName", user.get().getFirstName());
             model.addAttribute("loggedIn", true);
-            if (user.get().getProfilePicFilePath() != null) {
-                String userFilePath = user.get().getProfilePicFilePath();
-                model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-            }
+            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
             return "editRecord.html";
         }
         model.addAttribute("error", "User not found");
@@ -87,7 +84,8 @@ public class EditRenovationRecordController {
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
+        ;
         int userIdAsInt = userId.intValue();
         int recordIdAsInt = recordId.intValue();
         try {
@@ -98,7 +96,7 @@ public class EditRenovationRecordController {
             }
             // Create and save updating renovation record
             Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
-            if (recordToUpdate.isPresent() && user.isPresent()){
+            if (recordToUpdate.isPresent()) {
                 RenovationRecord record = recordToUpdate.get();
                 record.setName(name);
                 record.setDescription(description);

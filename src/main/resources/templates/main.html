@@ -6,7 +6,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <link rel="stylesheet" th:href="@{/css/userProfile.css}">
+    <style>
+        body{
+            padding-top: 80px;
+        }
+    </style>
 
 </head>
 <body>
@@ -15,7 +19,7 @@
     <div>
         <div class="text-center">
             <h1>Main Page </h1>
-                <a th:href="@{/redirectToUserProfile}" class="profile-btn btn-primary rounded-4 p-3 ">My Profile</a>
+            <a th:href="@{/redirectToUserProfile}" class="profile-btn btn-primary rounded-4 p-3 ">My Profile</a>
             <h2>W.I.P ... &#128539;</h2>
         </div>
     </div>
