@@ -85,10 +85,7 @@ public class SignupCodeController {
         }
         tempUserService.deleteTempUserByUUID(tempUser.getUniqueCode());
 
-        String message = "Your account has been " +
-                "activated, please log in";
-
-        redirectAttributes.addAttribute("userJustRegister", message);
+        redirectAttributes.addAttribute("userJustRegister","true");
         return "redirect:/login";
 
     }

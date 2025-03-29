@@ -41,4 +41,17 @@ public class Controller {
         logger.info("GET /index");
         return "index";
     }
+
+    /**
+     * Handles the GET request for `/notFound`.
+     * Returns the Thymeleaf template for the not found page.
+     * This page displays 404 page
+     *
+     * @return The Thymeleaf `notFound.html` template.
+     */
+    @GetMapping("/notFound")
+    public String getNotFound() {
+        logger.info("GET /notFound");
+        return "notFound.html";
+    }
 }

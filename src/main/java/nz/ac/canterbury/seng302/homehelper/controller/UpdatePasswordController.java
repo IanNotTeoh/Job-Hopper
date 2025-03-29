@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,11 +31,13 @@ public class UpdatePasswordController {
     private final PasswordEncoder passwordEncoder;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final UserService userService;
+    private final SendEmailService sendEmailService;
     @Autowired
-    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder) {
+    public UpdatePasswordController(UserService userService, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.passwordEncoder = passwordEncoder;
+        this.sendEmailService = sendEmailService;
     }
 
     /**
@@ -122,11 +126,10 @@ public class UpdatePasswordController {
             model.addAttribute("error", "Oops you're not allowed to that!");
             return "forward:/error";
         }
-
         String encodedPassword = passwordEncoder.encode(newPassword);
         this.userService.updateUserPasswordById(userId, encodedPassword);
-
+        String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
+        this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
         return "editProfile.html";
     }
-
 }

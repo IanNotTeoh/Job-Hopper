@@ -26,7 +26,7 @@
                         <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}" th:if="${iterStat.index < 3}"></li>
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
-                    <a th:href="@{/renovation/view/{id}/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
+                    <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
                         <button class="view-btn rounded-4 p-1 mt-3">View</button>
                     </a>
                 </div>
