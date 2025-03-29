@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
+import ch.qos.logback.core.boolex.Matcher;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,10 +24,13 @@ public class UserValidator {
 
     private final TempUserRepository tempUserRepository;
 
+    private final PasswordEncoder passwordEncoder;
+
     @Autowired
-    public UserValidator(UserRepository userRepository, TempUserRepository tempUserRepository) {
+    public UserValidator(UserRepository userRepository, TempUserRepository tempUserRepository, PasswordEncoder passwordEncoder) {
         this.tempUserRepository = tempUserRepository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -122,6 +127,38 @@ public class UserValidator {
         }
         errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
                 " letter, one lowercase letter, one number, and one special character.");
+    }
+
+    /**
+     * Checks to see if the unencrypted password contains any of the user's first name, last name,
+     * or email (excluding the email's domain) strings in full. If so, adds an error message to
+     * errors specifying such.
+     *
+     * @param password Unencrypted password
+     * @param user     user profile with which to check the other fields
+     * @param errors   List of error messages
+     */
+    public void validatePasswordUnique(String password, UserProfile user, List<String> errors) {
+        if (password != null && user != null) {
+            String statedPassword = password.toLowerCase();
+            String userFirstName = user.getFirstName().toLowerCase();
+            String userLastName = user.getLastName().toLowerCase();
+            String userEmail = user.getEmail().split("@")[0].toLowerCase();
+            if (!statedPassword.contains(userFirstName) && !statedPassword.contains(userLastName) && !statedPassword.contains(userEmail)) {
+                return;
+            }
+            errors.add("Your password cannot contain any information from your name or email.");
+        }
+    }
+
+    public void validateOldPassword(String password, UserProfile user, List<String> errors) {
+        if (password != null && user != null) {
+            String userPassword = user.getPassword();
+            if (this.passwordEncoder.matches(password, userPassword)) {
+                return;
+            }
+            errors.add("Your old password is incorrect.");
+        }
     }
 
     /**
