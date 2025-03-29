@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -75,19 +74,16 @@ public class ResetPasswordController {
             // Validate users new password
             List<String> errors = new ArrayList<>();
             UUID formattedCode = UUID.fromString(resetCode);
-            Optional<UserProfile> user = userService.getUserByResetCode(formattedCode);
+            UserProfile user = userService.getUserByResetCode(formattedCode).orElse(null);
             userValidator.validatePassword(newPassword, errors);
             userValidator.validatePasswordUnique(newPassword, user, errors);
             userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
-            logger.info("woah");
-            logger.info(errors.toString());
             if (!errors.isEmpty()) {
-                logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            if (user.isPresent()) {
-                user.get().setPassword(passwordEncoder.encode(newPassword));
-                userRepository.save(user.get());
+            if (user != null) {
+                user.setPassword(passwordEncoder.encode(newPassword));
+                userRepository.save(user);
                 return "redirect:/login";
             }
 
