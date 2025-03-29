@@ -32,7 +32,7 @@
     <!-- if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-3 g-4" th:if="${hasRenovations}">
         <div class="col" th:each="renovation : ${renovationRecords}">
-            <div class="card shadow-sm h-100">
+            <div class="card shadow-lg h-100">
                 <div class="card-body">
                     <label class="form-label" th:text="${renovation.getName()}"></label>
                     <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>

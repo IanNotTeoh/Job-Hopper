@@ -38,7 +38,7 @@
 <!-- Basic form format referenced from the demo form template. Currently not functional, and can be restyled according
      to what we prefer. Adding rooms, integration to the database, and so forth will be done as part of future tasks.
    -->
-<div class="card p-4 shadow-sm">
+<div class="card p-4 shadow-lg">
     <h4 class="card-title mb-4">Edit Record: <span th:text="${userId}"></span></h4>
     <form th:action="@{/renovation/update(recordId=${recordId}, userId=${userId})}" method="post">
         <div class="mb-3">

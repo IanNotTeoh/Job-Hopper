@@ -30,7 +30,7 @@
 <body>
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start pt-3">
-    <div class="card container-fluid p-5 shadow-sm w-50 mx-auto mt-5">
+    <div class="card container-fluid p-5 shadow-lg w-50 mx-auto mt-5">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
 
         <form th:action="@{editProfile}" method="post", enctype="multipart/form-data"> <!-- TODO: Change register to a new edit action -->

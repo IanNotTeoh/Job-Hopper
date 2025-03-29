@@ -34,17 +34,6 @@ label.form-label {
     font-size: 1.5rem;
 }
 
-/*<!-- Nav bar -->*/
-a.navbar-header {
-    text-decoration: none;
-    font-size: 3rem;
-    color: #001A59;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: bold;
-    justify-content: flex-start;
-    display: inline-block;
-}
-
 .navbar-nav {
     display: flex;
     align-items: center;
@@ -53,7 +42,7 @@ a.navbar-header {
 
 .custom-navbar {
     padding: 14px 16px;
-    background-color: #e3e5ea;
+    background-color: #001A59;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -64,11 +53,11 @@ a.navbar-header {
     margin-right: 20px;
     /* Add space between navbar items */
 }
-
+/*this is the name of user*/
 .custom-navbar .nav-item {
     text-decoration: none;
     font-size: 20px;
-    color: dimgrey;
+    color: #000000;
     font-weight: normal;
 }
 
@@ -79,15 +68,12 @@ a.navbar-header {
 }
 
 .custom-navbar .nav-link {
-    font-size: 20px;
-    color: dimgrey;
+    font-size: 23px;
+    color: #ffffff;
     font-weight: normal;
 !important;
 }
 
-.custom-navbar .nav-link:hover {
-    color: darkgrey;
-}
 
 .nav-bar-container-fluid {
     display: flex;
@@ -99,12 +85,12 @@ a.navbar-header {
 }
 
 .custom-nav-dropdown .dropdown-toggle {
-    background-color: #e3e5ea; /* Custom background color */
-    border: 2px solid #e3e5ea; /* Custom border color */
+    background-color: #001A59; /* Custom background color */
+    border: none;
     outline: none; /* Remove default outline */
     padding: 8px 15px;
-    color: dimgrey; /* Custom text color */
-    border-radius: 8px;
+    font-size: 23px;
+    color: #ffffff; /* Custom text color */
 }
 
 /*Other */
@@ -226,26 +212,41 @@ a.btn-link {
 }
 
 /*!* Make nav links look like buttons on hover *!*/
-/*.custom-navbar .nav-link,*/
-/*.dropdown-item {*/
-/*    padding: 8px 15px;*/
-/*    border-radius: 8px;*/
-/*    transition: background-color 0.3s ease, color 0.3s ease;*/
-/*    cursor: pointer;*/
-/*}*/
+.custom-navbar .nav-link,
+.custom-navbar .dropdown-item,
+.custom-navbar button {
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+}
 
-/*!* Hover effect for nav links *!*/
-/*.custom-navbar .nav-link:hover {*/
-/*    background-color: #d6d8de;*/
-/*    color: black;*/
-/*    text-decoration: none;*/
-/*}*/
+/* General hover for nav items */
+.custom-navbar a:hover,
+.custom-navbar button:hover,
+.custom-navbar .dropdown-item:hover,
+.custom-navbar .nav-link:hover {
+    color: #FD3735 !important;
+    transform: scale(1.01);
+}
 
-/*!* Hover effect for dropdown items *!*/
-/*.dropdown-item:hover {*/
-/*    background-color: #d6d8de;*/
-/*    color: black;*/
-/*}*/
+/* Special styling for the Home Helper brand link */
+.custom-navbar a.navbar-header.navbar-brand {
+    text-decoration: none;
+    font-size: 3rem;
+    color: #e8e7e7;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+    justify-content: flex-start;
+    display: inline-block;
+    transition: background-color 0.4s ease, transform 0.3s ease, color 0.3s ease;
+}
+
+.custom-navbar a.navbar-header.navbar-brand:hover {
+    color: #FD3735 !important;
+    transform: scale(1.1) !important;
+}
+
 
 /* All Renovation Styling */
 /* handles overflow of long description text on view all records cards */
