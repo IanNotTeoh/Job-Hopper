@@ -19,6 +19,15 @@
             font-size: 1.3rem;
             color: #F2F3F5;
         }
+        p, li {
+            color: #000000;
+            font-weight: normal !important;
+            font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+            font-family: Arial, sans-serif !important;
+        }
+        label.form-label {
+            font-size: 1.8rem!important;
+        }
     </style>
 
 </head>
@@ -43,7 +52,8 @@
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
                     <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
-                        <button class="btn view-btn rounded-4 p-1 mt-3">View
+                        <button
+                                class="btn view-btn rounded-4 p-1 mt-3 mb-4">View
                         </button>
                     </a>
                 </div>

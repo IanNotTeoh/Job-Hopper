@@ -77,6 +77,12 @@
                 </div>
             </div>
             <!-- Error Messages -->
+            <script>
+                <!-- Show the number of characters upon page load -->
+                document.addEventListener("DOMContentLoaded", function() {
+                    descriptionCount();
+                });
+            </script>
 
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
                  class="alert alert-danger mt-3" role="alert">
