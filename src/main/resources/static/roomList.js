@@ -47,7 +47,7 @@ function updateRoomList() {
         li.innerHTML = `
             <span>${room}</span>
             <input type="hidden" name="rooms" value="${room}">
-            <button type="button" class="btn btn-sm elimination" onclick="removeRoom(${index})">X</button>
+            <button type="button" class="btn btn-sm elimination " onclick="removeRoom(${index})">X</button>
         `;
 
         roomList.appendChild(li);
@@ -59,6 +59,9 @@ function updateRoomList() {
         button.style.color = "#ffffff";
         button.style.border = "none";
         button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
+        button.style.width = "40px";
+        button.style.padding = "8px 16px";  // Adjust padding for a smaller button
+        button.style.fontSize = "1rem";
 
         button.addEventListener("mouseover", function () {
             this.style.backgroundColor = "#001A59";

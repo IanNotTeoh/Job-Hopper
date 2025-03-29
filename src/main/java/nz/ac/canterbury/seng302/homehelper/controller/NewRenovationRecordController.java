@@ -64,15 +64,17 @@ public class NewRenovationRecordController {
 
     /**
      * Displays and populates data for the new renovation page
+     *
      * @param userId the id of the logged-in user
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @GetMapping("/new/{id}")
     public String displayNewRecord(@PathVariable("id") Long userId, Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
+        ;
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Long id = userService.getUserByEmail(userEmail).get().getUid();
         Optional<UserProfile> user = userService.getUserById(id);
@@ -82,10 +84,7 @@ public class NewRenovationRecordController {
         model.addAttribute("userId", id);
         List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(id));
         model.addAttribute("renovationRecords", renovations);
-        if (user.get().getProfilePicFilePath() != null) {
-            String userFilePath = user.get().getProfilePicFilePath();
-            model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-        }
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
         return "newRecord.html";
     }
 
@@ -105,7 +104,8 @@ public class NewRenovationRecordController {
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
-        };
+        }
+        ;
         int userIdAsInt = userId.intValue();
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms, true);
