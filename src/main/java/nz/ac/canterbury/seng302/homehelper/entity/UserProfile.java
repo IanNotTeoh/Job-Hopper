@@ -198,9 +198,11 @@ public class UserProfile {
     public void setProfilePicFilePath(String imagePath) {
         profilePicFilePath = imagePath;
     }
+
     public UUID getResetPasswordCode() {
         return resetCode;
     }
+
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
     }

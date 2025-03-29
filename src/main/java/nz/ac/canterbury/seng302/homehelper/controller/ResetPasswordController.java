@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -52,6 +51,7 @@ public class ResetPasswordController {
     public String getPage(@PathVariable("resetCode") UUID resetCode, Model model) {
         if (userService.getUserByResetCode(resetCode).isPresent()) {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
+            logger.info("redirected on resetpassword page");
             return "resetPassword.html";
         }
         return "notFound.html";
@@ -73,17 +73,17 @@ public class ResetPasswordController {
         try {
             // Validate users new password
             List<String> errors = new ArrayList<>();
+            UUID formattedCode = UUID.fromString(resetCode);
+            UserProfile user = userService.getUserByResetCode(formattedCode).orElse(null);
             userValidator.validatePassword(newPassword, errors);
+            userValidator.validatePasswordUnique(newPassword, user, errors);
             userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
             if (!errors.isEmpty()) {
-                logger.info("Password reset errors: {}", errors);
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
-            UUID formattedCode = UUID.fromString(resetCode);
-            Optional<UserProfile> user = userService.getUserByResetCode(formattedCode);
-            if (user.isPresent()) {
-                user.get().setPassword(passwordEncoder.encode(newPassword));
-                userRepository.save(user.get());
+            if (user != null) {
+                user.setPassword(passwordEncoder.encode(newPassword));
+                userRepository.save(user);
                 return "redirect:/login";
             }
 
