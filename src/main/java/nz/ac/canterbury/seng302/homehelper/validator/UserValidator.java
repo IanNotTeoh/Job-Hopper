@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
-import ch.qos.logback.core.boolex.Matcher;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
