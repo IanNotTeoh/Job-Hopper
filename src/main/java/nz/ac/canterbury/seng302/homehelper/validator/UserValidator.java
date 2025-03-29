@@ -140,10 +140,14 @@ public class UserValidator {
             String userFirstName = user.getFirstName().toLowerCase();
             String userLastName = user.getLastName().toLowerCase();
             String userEmail = user.getEmail().split("@")[0].toLowerCase();
-            if (!statedPassword.contains(userFirstName) && !statedPassword.contains(userLastName) && !statedPassword.contains(userEmail)) {
-                return;
+            if (!userLastName.isEmpty()) {
+                if (statedPassword.contains(userLastName)) {
+                    errors.add("Your password cannot contain any information from your name or email.");
+                }
             }
-            errors.add("Your password cannot contain any information from your name or email.");
+            if (statedPassword.contains(userFirstName) || statedPassword.contains(userEmail)) {
+                errors.add("Your password cannot contain any information from your name or email.");
+            }
         }
     }
 

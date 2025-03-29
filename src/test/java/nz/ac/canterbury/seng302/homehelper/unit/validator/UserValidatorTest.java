@@ -21,7 +21,7 @@ public class UserValidatorTest {
     static String longInvalidName = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     static String longWeirdCharName = "ëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëëë";
     static UserProfile user1 = new UserProfile("John", "Winter", "sammY@gmail.com", "Password123!");
-    static UserProfile user2 = new UserProfile("John", "Winter", "sammY@uclive.ac.nz", "Password123!");
+    static UserProfile user2 = new UserProfile("John", "", "sammY@uclive.ac.nz", "Password123!");
     TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
     UserRepository userRepository = Mockito.mock(UserRepository.class);
     UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
