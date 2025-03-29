@@ -160,6 +160,6 @@ public class ResetPasswordControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attribute("resetSuccess", false))
-                .andExpect(model().attribute("errorMessage", String.join(", ", errors)));
+                .andExpect(model().attribute("errorMessage", String.join("<br>", errors)));
     }
 }
