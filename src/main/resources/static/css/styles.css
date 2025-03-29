@@ -1,39 +1,35 @@
-/*titles*/
-h1 {
-    color: #001A59;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: bold;
-    text-align: center;
-}
-
-h3 {
-    color: #001A59;
-    font-family: 'Source Sans Pro', sans-serif;
-
-}
-
+/* Titles */
+h1,
+h3,
 h2.card-title {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
+}
+
+h1,
+h2.card-title {
     font-weight: bold;
-    font-size: 2.6rem;
-    margin: 0 2rem 3rem;
     text-align: center;
 }
 
-/*body color*/
+h2.card-title {
+    font-size: 2.6rem;
+    margin: 0 2rem 3rem;
+}
+
+/* Body */
 body {
     background: #F2F3F5;
 }
 
-/*form labels*/
+/* Form Labels */
 label.form-label {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
-    font-weight: normal;
     font-size: 1.5rem;
 }
 
+/* Navbar */
 .navbar-nav {
     display: flex;
     align-items: center;
@@ -41,59 +37,87 @@ label.form-label {
 }
 
 .custom-navbar {
+    position: fixed;
+    top: 0;
+    z-index: 9999; /* ensures it stays in front */
     padding: 14px 16px;
     background-color: #001A59;
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
 }
 
 .custom-navbar li {
     margin-right: 20px;
-    /* Add space between navbar items */
 }
-/*this is the name of user*/
+
 .custom-navbar .nav-item {
-    text-decoration: none;
     font-size: 20px;
     color: #000000;
-    font-weight: normal;
 }
 
 .custom-navbar .navbar-nav {
     display: flex;
-    align-items: center; /* Vertically center the items */
-    height: 100%; /* Ensure the items take up the full height of the navbar */
+    align-items: center;
+    height: 100%;
 }
 
 .custom-navbar .nav-link {
     font-size: 23px;
     color: #ffffff;
     font-weight: normal;
-!important;
 }
-
 
 .nav-bar-container-fluid {
     display: flex;
-    align-items: center; /* Vertically centers children */
-    justify-content: space-between; /* Spreads children out across the row */
+    align-items: center;
+    justify-content: space-between;
     width: 100%;
-    margin-right: 5vw;
-    margin-left: 5vw;
+    margin: 0 5vw;
 }
 
-.custom-nav-dropdown .dropdown-toggle {
-    background-color: #001A59; /* Custom background color */
+.custom-nav-dropdown,
+button.dropdown-toggle {
+    background-color: #001A59;
     border: none;
-    outline: none; /* Remove default outline */
+    outline: none;
     padding: 8px 15px;
     font-size: 23px;
-    color: #ffffff; /* Custom text color */
+    color: #ffffff;
 }
 
-/*Other */
+/* Dropdown */
+.dropdown-menu {
+    background-color: #001A59;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+}
+
+.dropdown-menu .dropdown-item {
+    color: white;
+    background-color: #001A59;
+    font-size: 18px;
+    padding: 10px 20px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #001A59;
+    color: #FD3735;
+}
+
+.dropdown-item.dropdown-toggle {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px; /* Optional */
+}
+/* Other Layout */
 div.d-grid {
     width: 100%;
     max-width: 35rem;
@@ -101,17 +125,13 @@ div.d-grid {
 }
 
 div.card {
-    margin-top: 2vw;
-    margin-bottom: 3vw;
+    margin: 2vw 0 3vw;
 }
 
 div.container-fluid {
     width: 50%;
-    /*padding-bottom: 5vw;*/
-    /*margin-top: 2vw;*/
-    /*margin-bottom: 2vw;*/
     font-size: 1rem;
-    padding: 2vw 5vw 3vw 5vw !important;
+    padding: 2vw 5vw 3vw !important;
 }
 
 .requiredText {
@@ -120,100 +140,74 @@ div.container-fluid {
     font-weight: 100;
 }
 
-
-/*buttons*/
-button.submit-btn {
-    min-width: fit-content;
-    min-height: fit-content;
-    font-size: 1.5rem;
-    background: #FD3735;
-    border: none;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: 300;
-    transition: background-color 0.4s ease, transform 0.3s ease;
-    color: #F2F3F5;
-
-}
-
-a.btn {
-    font-size: 1.5rem;
-    background: #FD3735;
-    font-family: 'Source Sans Pro', sans-serif;
-    border: none;
-    font-weight: 200;
-    width: 30%;
-    transition: background-color 0.4s ease, transform 0.3s ease;
-    text-align: center;
-}
-
-
-button.btn {
-    font-size: 2rem;
-    background: #FD3735;
-    font-family: 'Source Sans Pro', sans-serif;
-    border: none;
-    font-weight: 200;
-    width: 30%;
-    transition: background-color 0.4s ease, transform 0.3s ease;
-}
-
-button.btn:hover {
-    background-color: #001A59 !important;
-    transform: scale(1.05);
-}
-
-button.submit-btn:hover {
-    background-color: #001A59 !important;
-    transform: scale(1.05);
-}
-
-a.btn:hover {
-    background-color: #001A59;
-!important;
-    transform: scale(1.05);
-}
-
+/* Buttons */
+button.submit-btn,
+a.btn,
+button.btn,
 a.cancel-btn {
-    min-width: fit-content;
-    min-height: fit-content;
-    font-size: 1.5rem;
-    background: #6699CC;
     font-family: 'Source Sans Pro', sans-serif;
     border: none;
-    font-weight: 300;
-    align-items: center;
     transition: background-color 0.4s ease, transform 0.3s ease;
-    text-decoration-line: none;
-    color: #F2F3F5;
 }
 
+button.submit-btn {
+    font-size: 1.5rem;
+    background: #FD3735;
+    color: #F2F3F5;
+    font-weight: 300;
+}
+
+button.submit-btn:hover,
+button.btn:hover,
+a.btn:hover,
 a.cancel-btn:hover {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
 
-.register-buttons {
-    justify-content: space-evenly;
-    display: flex;
-    flex-direction: row;
+a.btn,
+button.btn {
+    font-size: 1.5rem;
+    background: #FD3735;
+    font-weight: 200;
+    width: 30%;
+    text-align: center;
 }
 
-a.btn-link:hover {
-    color: #0056b3; /* Darker blue on hover */
-    text-decoration: underline; /* Add underline on hover */
+button.btn {
+    font-size: 2rem;
+}
+
+a.cancel-btn {
+    font-size: 1.5rem;
+    background: #6699CC;
+    font-weight: 300;
+    color: #F2F3F5;
+    text-decoration: none;
+}
+
+.register-buttons {
+    display: flex;
+    justify-content: space-evenly;
+    flex-direction: row;
 }
 
 a.btn-link {
     font-size: 1vw;
-    color: #007bff; /* Bootstrap link blue */
+    color: #007bff;
     text-decoration: none;
     transition: color 0.2s ease-in-out;
-    /*margin-top: -6.25vw;*/
 }
 
-/*!* Make nav links look like buttons on hover *!*/
+a.btn-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+/* Nav Links Unified Look */
 .custom-navbar .nav-link,
 .custom-navbar .dropdown-item,
+.custom-navbar .dropdown-submenu,
 .custom-navbar button {
     padding: 8px 15px;
     border-radius: 8px;
@@ -221,23 +215,27 @@ a.btn-link {
     cursor: pointer;
 }
 
-/* General hover for nav items */
 .custom-navbar a:hover,
 .custom-navbar button:hover,
+.custom-navbar .dropdown-submenu:hover,
 .custom-navbar .dropdown-item:hover,
 .custom-navbar .nav-link:hover {
     color: #FD3735 !important;
     transform: scale(1.01);
 }
 
-/* Special styling for the Home Helper brand link */
+/* Remove forced white background on nested submenu */
+.custom-navbar .dropdown-submenu {
+    background: transparent;
+}
+
+/* Home Helper brand link */
 .custom-navbar a.navbar-header.navbar-brand {
     text-decoration: none;
     font-size: 3rem;
     color: #e8e7e7;
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: bold;
-    justify-content: flex-start;
     display: inline-block;
     transition: background-color 0.4s ease, transform 0.3s ease, color 0.3s ease;
 }
@@ -247,9 +245,7 @@ a.btn-link {
     transform: scale(1.1) !important;
 }
 
-
-/* All Renovation Styling */
-/* handles overflow of long description text on view all records cards */
+/* View All Records Cards */
 .card-text {
     overflow: hidden;
     display: -webkit-box;
@@ -275,24 +271,25 @@ a.view-card {
     padding: 15px;
 }
 
-/*New Reno Styling*/
+/* Form focus style */
 input.form-control:focus {
     outline: none;
-    border-color: #007bff; /* Highlight input on focus */
+    border-color: #007bff;
     box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
 }
 
+/* Room List */
 #roomList li {
     display: flex;
-    justify-content: space-between; /* Keeps text on left and button on right */
+    justify-content: space-between;
     align-items: center;
     padding: 10px;
 }
 
 #roomList li button {
-    margin-left: auto; /* Pushes the button as far right as possible */
-    margin-right: 10px; /* Adjust this value to move it more to the right */
-    padding: 5px 12px; /* Adds more space inside the button */
+    margin-left: auto;
+    margin-right: 10px;
+    padding: 5px 12px;
 }
 
 span.span-text {

@@ -8,11 +8,12 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <style>
         button.submit-btn {
-            width: 30%; /* Increase the width */
+            width: 35%; /* Increase the width */
             padding: 7px 8px 7px 8px; /* Add more padding for a larger button */
             font-size: 16px; /* Increase the text size */
             margin-top: 5px;
             margin-bottom: 5px;
+
         }
 
         a.btn.btn-primary{
@@ -22,6 +23,9 @@
         a.cancel-btn { margin-top: 5px;
             width: 30%; !important;
             height:fit-content;!important;
+        }
+        body{
+            padding-top: 80px;
         }
 
     </style>
@@ -86,8 +90,13 @@
             <p th:text="${message}"></p>
 
             <div class="text-center m-6 register-buttons d-flex justify-content-center gap-3">
-                <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Submit</button>
-                <a th:href="@{/redirectToUserProfile}" class=" btn-primary cancel-btn  rounded-4 p-3">Cancel</a>
+                <button type="submit"
+                        class="submit-btn btn-primary rounded-4 p-3 mx-5"
+                        style="width: 30%;">
+                    Submit</button>
+                <a th:href="@{/redirectToUserProfile}"
+                   class=" btn-primary cancel-btn  rounded-4 p-3 mx-5">Cancel
+                </a>
             </div>
         </form>
     </div>
