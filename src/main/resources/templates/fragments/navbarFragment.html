@@ -73,20 +73,6 @@
             </div>
         </div>
     </nav>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            let dropdowns = document.querySelectorAll(".dropdown-submenu .dropdown-toggle");
-            dropdowns.forEach(dropdown => {
-                dropdown.addEventListener("click", function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    let nextMenu = this.nextElementSibling;
-                    if (nextMenu) {
-                        nextMenu.classList.toggle("show");
-                    }
-                });
-            });
-        });
-    </script>
+    <script th:src="@{/navBar.js}"></script>
 </div>
 
