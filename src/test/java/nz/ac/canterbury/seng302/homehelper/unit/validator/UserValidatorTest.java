@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,8 @@ public class UserValidatorTest {
     static UserProfile user2 = new UserProfile("John", "", "sammY@uclive.ac.nz", "Password123!");
     TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
     UserRepository userRepository = Mockito.mock(UserRepository.class);
-    UserValidator userValidator = new UserValidator(userRepository, tempUserRepository);
+    PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+    UserValidator userValidator = new UserValidator(userRepository, tempUserRepository, passwordEncoder);
 
     static Stream<Arguments> invalidPasswordInputs() {
         return Stream.of(
