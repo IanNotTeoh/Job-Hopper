@@ -57,6 +57,28 @@ public class UserValidator {
         return true;
     }
 
+    /**
+     * Used by UpdatePasswordController to validate the user's new password.
+     *
+     * @param user              The User that's updating their password
+     * @param newPassword       The raw new password
+     * @param retypeNewPassword The raw new password, retyped for confirmation
+     * @param oldPassword       The raw old password entered by the user
+     * @throws IllegalArgumentException if any of the validation checks fail
+     */
+    public void validateNewPassword(UserProfile user, String newPassword, String retypeNewPassword, String oldPassword) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+        validatePassword(newPassword, errors);
+        validatePasswordUnique(newPassword, user, errors);
+        confirmationPassword(newPassword, retypeNewPassword, errors);
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            errors.add("Your old password is incorrect");
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("<br>", errors));
+        }
+    }
+
 
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
@@ -102,8 +124,7 @@ public class UserValidator {
             errors.add("Email address must be in the form `jane@doe.nz`");
         }
         if (!Objects.equals(newEmail, currentEmail)) {
-            // TODO CHECK THE TEMP USER DATABASE FOR EMAIL USAGE AS WELL :)
-            if (this.userRepository.findByEmail(newEmail).isPresent()) {
+            if (this.userRepository.findByEmail(newEmail).isPresent() || this.tempUserRepository.findByEmail(newEmail).isPresent()) {
                 errors.add("This email address is already in use.");
             }
         }
@@ -147,6 +168,7 @@ public class UserValidator {
             if (!userLastName.isEmpty()) {
                 if (statedPassword.contains(userLastName)) {
                     errors.add("Your password cannot contain any information from your name or email.");
+                    return;
                 }
             }
             if (statedPassword.contains(userFirstName) || statedPassword.contains(userEmail)) {
@@ -165,7 +187,7 @@ public class UserValidator {
      */
     public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
         if (!Objects.equals(newPassword, newPasswordRetype)) {
-            errors.add("Your passwords do not match.");
+            errors.add("The new passwords do not match");
         }
     }
 

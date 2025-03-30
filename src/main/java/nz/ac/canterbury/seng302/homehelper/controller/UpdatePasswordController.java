@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,13 +16,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * The controller for the update password page.
@@ -29,10 +30,8 @@ import java.util.*;
 public class UpdatePasswordController {
     private final UserValidator userValidator;
     Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
-
     private final SessionValidator sessionValidator;
     private final PasswordEncoder passwordEncoder;
-    Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final UserService userService;
     private final SendEmailService sendEmailService;
     private final RenovationService renovationService;
@@ -99,22 +98,15 @@ public class UpdatePasswordController {
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
             model.addAttribute("error", "User not logged in");
-            return "forward:/error";
+            return "redirect:";
         }
 
-        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(authentication.getName());
-
-        if (loggedInUser.isEmpty() || !Objects.equals(userId, loggedInUser.get().getUid())) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             model.addAttribute("error", "Oops, you're not allowed to access this!");
-            return "forward:/error";
+            return "redirect:/login";
         }
         model.addAttribute("userId", userId);
-        List<RenovationRecord> renovations;
-        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-        model.addAttribute("renovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser.get()));
-        model.addAttribute("firstName", loggedInUser.get().getFirstName());
+        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
 
@@ -126,9 +118,10 @@ public class UpdatePasswordController {
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
      * On success, the new password is passed to the userService for it to be updated in the user repo
-     * @param userId The ID of the user whose password is being changed
+     *
+     * @param userId      The ID of the user whose password is being changed
      * @param newPassword new password
-     * @param model The model containing user details for record updating.
+     * @param model       The model containing user details for record updating.
      * @return "userProfile.html" if successful; otherwise, forwards to "/error".
      */
     @PostMapping("/profile/editProfile/updatePassword/{id}")
@@ -140,17 +133,9 @@ public class UpdatePasswordController {
         logger.info("POST /profile/editProfile/updatePassword/{id}");
 
         try {
-            // Validate users new password
-            List<String> errors = new ArrayList<>();
             UserProfile user = userService.getUserById(userId).orElse(null);
-            userValidator.validateOldPassword(oldPassword, user, errors);
-            userValidator.validatePassword(newPassword, errors);
-            userValidator.validatePasswordUnique(newPassword, user, errors);
-            userValidator.confirmationPassword(newPassword, retypeNewPassword, errors); // check new re-entered password match
-            if (!errors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("<br>", errors));
-            }
             if (user != null) {
+                this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
                 String encodedPassword = passwordEncoder.encode(newPassword);
                 this.userService.updateUserPasswordById(userId, encodedPassword);
                 String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
@@ -159,11 +144,28 @@ public class UpdatePasswordController {
             }
 
         } catch (IllegalArgumentException e) {
-            logger.error("error has");
             model.addAttribute("errorMessage", e.getMessage());
         }
         model.addAttribute("userId", userId);
-        logger.info(model.toString());
+        model.addAttribute("oldPassword", oldPassword);
+        model.addAttribute("newPassword", newPassword);
+        model.addAttribute("retypeNewPassword", retypeNewPassword);
         return "updatePassword.html";
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations;
+        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }
