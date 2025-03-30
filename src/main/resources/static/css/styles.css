@@ -94,6 +94,8 @@ button.dropdown-toggle {
     border: none;
     border-radius: 8px;
     padding: 8px 0;
+    max-height:800px;
+    overflow-y: scroll;
 }
 
 .dropdown-menu .dropdown-item {
