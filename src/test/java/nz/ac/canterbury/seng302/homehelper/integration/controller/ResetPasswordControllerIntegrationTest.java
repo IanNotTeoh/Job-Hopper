@@ -3,13 +3,15 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ResetPasswordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -17,6 +19,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -28,22 +31,29 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@AutoConfigureMockMvc(addFilters = false)
 @SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class ResetPasswordControllerIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
-    private final AuthenticationManager authenticationManager;
     private final UUID user1ResetCode = UUID.fromString("e44589fc-18ad-4f51-87ba-fd69dd4735c4");
 
-    @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
 
     @Autowired
     private ResetPasswordController resetPasswordController;
 
     @Autowired
     private UserRepository userRepository;
+
+    @MockBean
+    private TempUserRepository tempUserRepository;
+
+    @MockBean
+    private TempUserService tempUserService;
 
     @Autowired
     private UserValidator userValidator;
@@ -53,6 +63,12 @@ public class ResetPasswordControllerIntegrationTest {
 
     @MockBean
     private JavaMailSender javaMailSender;
+
+    @BeforeEach
+    void resetRepository() {
+        userRepository.deleteAll();
+        SecurityContextHolder.clearContext();
+    }
 
     @Autowired
     public ResetPasswordControllerIntegrationTest(AuthenticationManager authenticationManager) {
@@ -65,13 +81,12 @@ public class ResetPasswordControllerIntegrationTest {
     }
 
     private void saveUser1() {
+        validUser.setResetPasswordCode(user1ResetCode);
         UserProfile user = userService.addUser(validUser);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));
         SecurityContextHolder.getContext().setAuthentication(key);
-        user.setResetPasswordCode(user1ResetCode);
-        userRepository.save(user);
     }
 
     @Test
@@ -87,15 +102,13 @@ public class ResetPasswordControllerIntegrationTest {
 
     @Test
     void PostResetPassword_ValidPasswords_PasswordResetSuccessful() throws Exception {
+        saveUser1();
         String newPassword = "1234Test!";
         String newPasswordRetype = "1234Test!";
-        List<String> errors = new ArrayList<>();
-        userValidator.validatePassword(newPassword, errors);
-        userValidator.confirmationPassword(newPassword, newPasswordRetype, errors);
 
         mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
-                        .param("newPassword", "1234Test!")
-                        .param("newPasswordRetype", "1234Test!"))
+                        .param("newPassword", newPassword)
+                        .param("newPasswordRetype", newPasswordRetype))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -105,13 +118,48 @@ public class ResetPasswordControllerIntegrationTest {
         String newPassword = "weak";
         List<String> errors = new ArrayList<>();
         userValidator.validatePassword(newPassword, errors);
+        userValidator.validatePasswordUnique(newPassword, validUser, errors);
 
         mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
-                        .param("newPassword", "weak")
-                        .param("newPasswordRetype", "weak"))
+                        .param("newPassword", newPassword)
+                        .param("newPasswordRetype", newPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attribute("resetSuccess", false))
                 .andExpect(model().attribute("errorMessage", String.join(", ", errors)));
+    }
+
+    @Test
+    void PostResetPassword_PasswordContainsUserName_PasswordResetFails() throws Exception {
+        saveUser1();
+        UserProfile user = userService.getUserByResetCode(user1ResetCode).orElse(null);
+        String newPassword = user.getFirstName() + "1!aA";
+        List<String> errors = new ArrayList<>();
+        userValidator.validatePasswordUnique(newPassword, user, errors);
+
+        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
+                        .param("newPassword", newPassword)
+                        .param("newPasswordRetype", newPassword))
+                .andExpect(status().isOk())
+                .andExpect(view().name("resetPassword.html"))
+                .andExpect(model().attribute("resetSuccess", false))
+                .andExpect(model().attribute("errorMessage", String.join(", ", errors)));
+    }
+
+    @Test
+    void PostResetPassword_PasswordContainsUserEmail_PasswordResetFails() throws Exception {
+        saveUser1();
+        UserProfile user = userService.getUserByResetCode(user1ResetCode).orElse(null);
+        String newPassword = user.getEmail().split("@")[0] + "1!aA";
+        List<String> errors = new ArrayList<>();
+        userValidator.validatePasswordUnique(newPassword, user, errors);
+
+        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
+                        .param("newPassword", newPassword)
+                        .param("newPasswordRetype", newPassword))
+                .andExpect(status().isOk())
+                .andExpect(view().name("resetPassword.html"))
+                .andExpect(model().attribute("resetSuccess", false))
+                .andExpect(model().attribute("errorMessage", String.join("<br>", errors)));
     }
 }

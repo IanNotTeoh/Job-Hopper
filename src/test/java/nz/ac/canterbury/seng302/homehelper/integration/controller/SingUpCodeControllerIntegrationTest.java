@@ -67,7 +67,7 @@ public class SingUpCodeControllerIntegrationTest {
         mockMvc.perform(post("/signupcode")
                         .param("uniqueCode", code.toString()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?userJustRegister=Your+account+has+been+activated%2C+please+log+in"));
+                .andExpect(redirectedUrl("/login?userJustRegister=true"));
 
         UserProfile updatedUser = userRepository.findByEmail(user.getEmail()).orElseThrow();
         assertNotNull(updatedUser);
