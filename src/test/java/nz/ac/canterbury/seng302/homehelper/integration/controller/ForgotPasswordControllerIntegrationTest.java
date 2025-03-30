@@ -23,11 +23,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Duration;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.awaitility.Awaitility.await;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -90,7 +88,7 @@ class ForgotPasswordControllerIntegrationTest {
 
     @Test
     void PostForgotPassword_WithUnregisteredEmail_ReturnsForgotPassword() throws Exception {
-        when(userService.getUserByEmail("unknown@example.com")).thenReturn(Optional.empty());
+        userService.getUserByEmail("unknown@example.com");
 
         mockMvc.perform(post("/forgotPassword").param("email", "unknown@example.com"))
                 .andExpect(status().isOk())
