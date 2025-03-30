@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -10,7 +11,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Objects;
@@ -91,7 +91,9 @@ public class LoginController {
      * @return login page on success
      */
     @GetMapping("/login")
-    public String getLoginConfirmation(@RequestParam(name = "userJustRegister", required = false) String userJustRegister, @RequestParam(value = "error", required = false) String error,
+    public String getLoginConfirmation(@RequestParam(name = "userJustRegister", required = false) String userJustRegister,
+                                       @RequestParam(value = "error", required = false) String error,
+                                       @RequestParam(name = "resetPasswordLinkExpired", required = false) String resetPasswordLinkExpired,
                                        Model model,
                                        HttpServletRequest request) {
 
@@ -100,6 +102,10 @@ public class LoginController {
             String message = "Your account has been " +
                     "activated, please log in";
             model.addAttribute("signUpCodeSuccess", message);
+        }
+
+        if (Objects.equals(resetPasswordLinkExpired, "true")) {
+            model.addAttribute("resetPasswordLinkExpired", "Reset password link has expired");
         }
 
         if (error != null) {
