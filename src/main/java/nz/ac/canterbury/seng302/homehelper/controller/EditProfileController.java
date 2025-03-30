@@ -196,6 +196,7 @@ public class EditProfileController {
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
         }
+        addNavBarAttributes(userId, model, userService.getUserByEmail(email).get());
         return "editProfile.html";
     }
 
@@ -254,5 +255,21 @@ public class EditProfileController {
         } catch (IOException e) {
             throw new FileUploadException("Image Upload Failed");
         }
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations;
+        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }
