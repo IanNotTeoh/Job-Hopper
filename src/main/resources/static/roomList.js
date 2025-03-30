@@ -41,7 +41,7 @@ function updateRoomList() {
     }
     rooms.forEach((room, index) => {
         const li = document.createElement("li");
-        li.classList.add("d-flex", "justify-content-between", "align-items-center", "p-2", "border", "rounded", "mb-2");
+        li.classList.add("d-flex", "justify-content-between", "align-items-center", "p-2", "border", "rounded", "mb-2", "text-break");
         li.id = `room-${index}`; // Corrected template string
 
         li.innerHTML = `
@@ -62,6 +62,7 @@ function updateRoomList() {
         button.style.width = "40px";
         button.style.padding = "8px 16px";  // Adjust padding for a smaller button
         button.style.fontSize = "1rem";
+        button.style.margin = "0 0 0 1rem"
 
         button.addEventListener("mouseover", function () {
             this.style.backgroundColor = "#001A59";
