@@ -188,7 +188,12 @@ public class UserService {
         UserProfile user = userRepository.findByEmail(email).orElse(null);
         if (user != null) {
             UUID resetCode = user.getResetPasswordCode();
-            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createMessageContent(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
+            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordMessage(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
         }
+    }
+
+    @Async
+    public void sendPasswordResetConfirmation(String email, String subject) {
+        sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordConfirmationMessage());
     }
 }

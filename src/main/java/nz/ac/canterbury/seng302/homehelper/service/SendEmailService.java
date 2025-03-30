@@ -4,7 +4,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.controller.ForgotPasswordController;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +14,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -84,7 +82,7 @@ public class SendEmailService {
      *
      * @param resetCode the email address to send the link to
      */
-    public String createMessageContent(UUID resetCode) {
+    public String createResetPasswordMessage(UUID resetCode) {
         String resetLink = "http://localhost:8080/resetPassword/" + resetCode;
         String messageContent = "<html><body>"
                 + "<h2>Reset Password</h2>"
@@ -93,5 +91,15 @@ public class SendEmailService {
                 + "<p>If you did not request this, please ignore this email.</p>"
                 + "</body></html>";
         return messageContent;
+    }
+
+    /**
+     * Creates message for reset password confirmation email
+     */
+    public String createResetPasswordConfirmationMessage() {
+        return "<html><body>"
+                + "<h2>Password Reset</h2>"
+                + "<p>You're password has been updated, you may now login as usual with your new password.</p>"
+                + "</body></html>";
     }
 }

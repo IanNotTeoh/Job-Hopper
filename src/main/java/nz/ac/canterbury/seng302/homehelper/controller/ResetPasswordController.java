@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -84,6 +85,8 @@ public class ResetPasswordController {
             if (user != null) {
                 user.setPassword(passwordEncoder.encode(newPassword));
                 userRepository.save(user);
+                userService.scheduleDeletePasswordResetCode(formattedCode, Duration.ofMillis(500));
+                userService.sendPasswordResetConfirmation(user.getEmail(), "Home Helper Password Reset Confirmation");
                 return "redirect:/login";
             }
 
