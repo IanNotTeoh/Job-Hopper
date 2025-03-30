@@ -62,7 +62,8 @@ public class UserValidator {
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
      * list of errors
      * Doesn't matter if the email exists or not.
-     * @param email string email
+     *
+     * @param email  string email
      * @param errors list of error messages
      */
     public void validateEmailGeneric(String email, List<String> errors) {
@@ -102,7 +103,7 @@ public class UserValidator {
         }
         if (!Objects.equals(newEmail, currentEmail)) {
             // TODO CHECK THE TEMP USER DATABASE FOR EMAIL USAGE AS WELL :)
-            if (this.userRepository.findByEmail(newEmail).isPresent() ) {
+            if (this.userRepository.findByEmail(newEmail).isPresent()) {
                 errors.add("This email address is already in use.");
             }
         }
@@ -143,29 +144,24 @@ public class UserValidator {
             String userFirstName = user.getFirstName().toLowerCase();
             String userLastName = user.getLastName().toLowerCase();
             String userEmail = user.getEmail().split("@")[0].toLowerCase();
-            if (!statedPassword.contains(userFirstName) && !statedPassword.contains(userLastName) && !statedPassword.contains(userEmail)) {
-                return;
+            if (!userLastName.isEmpty()) {
+                if (statedPassword.contains(userLastName)) {
+                    errors.add("Your password cannot contain any information from your name or email.");
+                }
             }
-            errors.add("Your password cannot contain any information from your name or email.");
-        }
-    }
-
-    public void validateOldPassword(String password, UserProfile user, List<String> errors) {
-        if (password != null && user != null) {
-            String userPassword = user.getPassword();
-            if (this.passwordEncoder.matches(password, userPassword)) {
-                return;
+            if (statedPassword.contains(userFirstName) || statedPassword.contains(userEmail)) {
+                errors.add("Your password cannot contain any information from your name or email.");
             }
-            errors.add("Your old password is incorrect.");
         }
     }
 
     /**
      * Checks to see if unencrypted new password is identical to the users old password
      * <br><br>
-     * @param newPassword unencrypted password
+     *
+     * @param newPassword       unencrypted password
      * @param newPasswordRetype unencrypted password
-     * @param errors list of error messages
+     * @param errors            list of error messages
      */
     public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
         if (!Objects.equals(newPassword, newPasswordRetype)) {

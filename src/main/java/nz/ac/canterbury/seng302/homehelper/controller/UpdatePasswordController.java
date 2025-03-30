@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -27,21 +30,21 @@ public class UpdatePasswordController {
     private final UserValidator userValidator;
     Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
 
-    @Autowired
+    private final SessionValidator sessionValidator;
     private final PasswordEncoder passwordEncoder;
-
-    @Autowired
+    Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final UserService userService;
-
-    @Autowired
     private final SendEmailService sendEmailService;
+    private final RenovationService renovationService;
 
     @Autowired
-    public UpdatePasswordController(UserService userService, PasswordEncoder passwordEncoder, UserValidator userValidator, SendEmailService sendEmailService) {
+    public UpdatePasswordController(UserService userService, UserValidator userValidator, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, RenovationService renovationService) {
         this.userService = userService;
+        this.sessionValidator = sessionValidator;
         this.passwordEncoder = passwordEncoder;
         this.userValidator = userValidator;
         this.sendEmailService = sendEmailService;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -92,7 +95,6 @@ public class UpdatePasswordController {
     @GetMapping("/profile/editProfile/updatePassword/{id}")
     public String displayUpdatePassword(@PathVariable("id") Long userId, Model model) {
 
-        logger.info("reached user's updatepassword form");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
@@ -107,6 +109,12 @@ public class UpdatePasswordController {
             return "forward:/error";
         }
         model.addAttribute("userId", userId);
+        List<RenovationRecord> renovations;
+        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser.get()));
+        model.addAttribute("firstName", loggedInUser.get().getFirstName());
         return "updatePassword.html";
     }
 
@@ -130,6 +138,7 @@ public class UpdatePasswordController {
                              @PathVariable("id") Long userId,
                              Model model) {
         logger.info("POST /profile/editProfile/updatePassword/{id}");
+
         try {
             // Validate users new password
             List<String> errors = new ArrayList<>();
@@ -158,33 +167,3 @@ public class UpdatePasswordController {
         return "updatePassword.html";
     }
 }
-/*
-@PostMapping("/resetPassword/{resetCode}")
-public String resetPassword(@RequestParam String newPassword,
-                            @RequestParam String newPasswordRetype,
-                            @PathVariable("resetCode") String resetCode,
-                            Model model) {
-    logger.info("POST /resetPassword{resetCode}");
-    try {
-        // Validate users new password
-        List<String> errors = new ArrayList<>();
-        UUID formattedCode = UUID.fromString(resetCode);
-        UserProfile user = userService.getUserByResetCode(formattedCode).orElse(null);
-        userValidator.validatePassword(newPassword, errors);
-        userValidator.validatePasswordUnique(newPassword, user, errors);
-        userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
-        if (user != null) {
-            user.setPassword(passwordEncoder.encode(newPassword));
-            userRepository.save(user);
-            return "redirect:/login";
-        }
-
-    } catch (IllegalArgumentException e) {
-        model.addAttribute("resetSuccess", false);
-        model.addAttribute("errorMessage", e.getMessage());
-    }
-    return "resetPassword.html";
-}*/

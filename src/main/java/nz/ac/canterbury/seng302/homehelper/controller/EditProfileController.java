@@ -21,12 +21,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -37,7 +41,7 @@ import java.util.Optional;
 public class EditProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
     private final FileUploadService fileUploadService;
-    private  final RenovationService renovationService;
+    private final RenovationService renovationService;
     private final UserService userService;
     private final FileUploadValidator fileUploadValidation;
 
@@ -122,15 +126,12 @@ public class EditProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            populateFields(model,user.getFirstName(),user.getLastName(),user.getEmail());
+            populateFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
             model.addAttribute("loggedIn", true);
             model.addAttribute("userId", user.getUid());
             List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(user.getUid()));
             model.addAttribute("renovationRecords", renovations);
-            if (user.getProfilePicFilePath() != null) {
-                String userFilePath = user.getProfilePicFilePath();
-                model.addAttribute("profileImage", "/profilePic/"+userService.getProfilePicFileName(userFilePath));
-            }
+            model.addAttribute("profileImage", userService.getUserProfilePicPath(user));
             return "editProfile.html";
         }
 
@@ -148,21 +149,21 @@ public class EditProfileController {
      * On success, the model is populated with the user's first name, last name,
      * and email. Any altered values are updated in the user repo.
      *
-     * @param file profile pic user wants to change to
-     * @param firstName first name of user
-     * @param lastName last name of user
-     * @param email email of user
+     * @param file         profile pic user wants to change to
+     * @param firstName    first name of user
+     * @param lastName     last name of user
+     * @param email        email of user
      * @param errorMessage any relevant error messages
-     * @param model  The model containing user details for record updating.
+     * @param model        The model containing user details for record updating.
      * @return "userProfile.html" if successful; otherwise, forwards to "/error".
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
                              @RequestParam(value = "image", required = false) MultipartFile file,
-                             @RequestParam(name="firstName", required = false) String firstName,
-                             @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
-                             @RequestParam(name="email", required = false) String email,
-                             @RequestParam(name="errorMessage", required = false) String errorMessage,
+                             @RequestParam(name = "firstName", required = false) String firstName,
+                             @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
+                             @RequestParam(name = "email", required = false) String email,
+                             @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /editProfile");
         try {
@@ -175,8 +176,8 @@ public class EditProfileController {
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
             if (file != null && !file.isEmpty()) {
-                try{
-                    handleFileUpload(userId,file);
+                try {
+                    handleFileUpload(userId, file);
                 } catch (FileUploadException e) {
                     errors.add(e.getMessage());
                 }
@@ -188,7 +189,7 @@ public class EditProfileController {
             //update the authentication key for the security context holder in case email changes
             updateHttpSecurityContext(email, request);
             return "redirect:/redirectToUserProfile";
-        } catch(IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             populateFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
@@ -200,7 +201,8 @@ public class EditProfileController {
 
     /**
      * Updates the security context holder to hold the new user's email
-     * @param email the newly updated user email
+     *
+     * @param email   the newly updated user email
      * @param request the current {@link HttpServletRequest}
      */
     private void updateHttpSecurityContext(String email, HttpServletRequest request) {
@@ -217,10 +219,11 @@ public class EditProfileController {
 
     /**
      * Sets the firstName, lastName, email fields of the model
-     * @param model the model to set the fields to
+     *
+     * @param model     the model to set the fields to
      * @param firstName first name of user
-     * @param lastName last name of user
-     * @param email email of user
+     * @param lastName  last name of user
+     * @param email     email of user
      */
     private static void populateFields(Model model, String firstName, String lastName, String email) {
         model.addAttribute("firstName", firstName);
@@ -234,8 +237,8 @@ public class EditProfileController {
      * Then attempts to upload to file system via fileUploadService and save the filepath
      * to the logged in user attribute profilePicPath
      *
-     * @param userId  id of user to upload profile pic to
-     * @param file of image to be uploaded
+     * @param userId id of user to upload profile pic to
+     * @param file   of image to be uploaded
      */
     private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
         fileUploadValidation.validateFile(file);
