@@ -102,7 +102,9 @@ public class LoginController {
      * @return login page on success
      */
     @GetMapping("/login")
-    public String getLoginConfirmation(@RequestParam(name = "userJustRegister", required = false) String userJustRegister, @RequestParam(value = "error", required = false) String error,
+    public String getLoginConfirmation(@RequestParam(name = "userJustRegister", required = false) String userJustRegister,
+                                       @RequestParam(value = "error", required = false) String error,
+                                       @RequestParam(name = "resetPasswordLinkExpired", required = false) String resetPasswordLinkExpired,
                                        Model model,
                                        HttpServletRequest request) {
 
@@ -111,6 +113,10 @@ public class LoginController {
             String message = "Your account has been " +
                     "activated, please log in";
             model.addAttribute("signUpCodeSuccess", message);
+        }
+
+        if (Objects.equals(resetPasswordLinkExpired, "true")) {
+            model.addAttribute("resetPasswordLinkExpired", "Reset password link has expired");
         }
 
         if (error != null) {

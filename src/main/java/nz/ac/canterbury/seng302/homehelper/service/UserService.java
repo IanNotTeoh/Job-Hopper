@@ -2,15 +2,18 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -23,11 +26,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SendEmailService sendEmailService;
+    private final ScheduledExecutorService scheduledExecutorService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sendEmailService = sendEmailService;
+        this.scheduledExecutorService = scheduledExecutorService;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
@@ -132,5 +139,75 @@ public class UserService {
      */
     public void updateUserPasswordById(Long userId, String newPassword) {
         this.userRepository.updateUserPasswordById(userId, newPassword);
+    }
+
+    /**
+     * This deletes user with the provided UUID from teh temporary user table
+     * this will be done when the delay time is reach
+     *
+     * @param uuid  uniqueCode the unique verification code linked to the user
+     * @param delay {@link Duration} to wait before the user is deleted.
+     */
+    @Async
+    public void scheduleDeletePasswordResetCode(UUID uuid, Duration delay) {
+        scheduledExecutorService.schedule(() -> {
+            UserProfile user = userRepository.findByResetCode(uuid).orElse(null);
+            if (user != null) {
+                user.setResetPasswordCode(null);
+                userRepository.save(user);
+            }
+        }, delay.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Checks to see if a user exist by that email, and if so, add the reset code to the user
+     * and send the reset password link to that user's email
+     *
+     * @param email string email of the user whose password is to be reset
+     */
+    public void attemptResetPasswordLinkForUser(String email) {
+        UserProfile user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            this.addResetPasswordCode(user);
+            this.sendPasswordReset(email, "Home Helper Password Reset");
+        }
+    }
+
+    /**
+     * Sends the registration email to the temporary user identified via their UUID.
+     * Then schedule the deletion of the temporary user after the duration expires.
+     *
+     * @param email   the string email to send to
+     * @param subject string subject of the email
+     */
+    @Async
+    public void sendPasswordReset(String email, String subject) {
+        UserProfile user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            UUID resetCode = user.getResetPasswordCode();
+            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordMessage(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
+        }
+    }
+
+    /**
+     * Sends the reset password html link via email to the provided user email
+     *
+     * @param email   the string email to send to
+     * @param subject the
+     */
+    @Async
+    public void sendPasswordResetConfirmation(String email, String subject) {
+        sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordConfirmationMessage());
+    }
+
+    /**
+     * Updates a user's password
+     *
+     * @param newPassword raw string version of the new password
+     * @param user        the user whose update is being updated
+     */
+    public void updateUserPassword(String newPassword, UserProfile user) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 }
