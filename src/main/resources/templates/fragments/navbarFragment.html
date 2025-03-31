@@ -35,27 +35,32 @@
                             <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
                             <div class="dropdown-divider" style=
                                     "background-color: #e8e7e7"></div>
-                            <div th:each="renovation : ${renovationRecords}"
-                                 class="dropdown-submenu" style="background:
-                                 #001A59;">
-                                <a class="dropdown-item dropdown-toggle"
-                                   href="#" th:text="${renovation.name}"></a>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item"
-                                           th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item"
-                                           th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">Edit</a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item"
-                                           th:href="@{/notFound}">Delete</a>
-                                    </li>
-                                </ul>
+                            <div th:each="renovation, iterStat : ${renovationRecords}"
+                                 class="dropdown-submenu renovation-entry"
+                                 style="background: #001A59; "
+                                 th:attr="data-index=${iterStat.index}">
+                                <a class="dropdown-item renovation-name" href="#">
+                                    <span th:text="${renovation.name}"
+                                          style="text-overflow: ellipsis;
+                                                 white-space: nowrap;
+                                                 overflow: hidden;
+                                                 display: inline-block;
+                                                 max-width: 200px;
+                                                 vertical-align: middle;"></span>
+                                    <span style="margin-left: 6px;">&#9662;</span>
+                                </a>
+
+
+                                <div class="renovation-actions-box"
+                                     style="display: none;">
+                                    <a class="dropdown-item"
+                                       th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">View</a>
+                                    <a class="dropdown-item"
+                                       th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">Edit</a>
+                                    <a class="dropdown-item"
+                                       th:href="@{/notFound}">Delete</a>
+                                </div>
                             </div>
-                        </div>
                     </li>
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
