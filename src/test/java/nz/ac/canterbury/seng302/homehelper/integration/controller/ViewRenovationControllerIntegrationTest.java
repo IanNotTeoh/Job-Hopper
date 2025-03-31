@@ -52,8 +52,9 @@ public class ViewRenovationControllerIntegrationTest {
 
     @Test
     void testViewRecord_ValidUserAndRecord_ReturnsRecordPage() throws Exception {
-        // make sure user is logged in
+        // make sure user is logged in and owns the record
         when(sessionValidator.isUserLoggedIn(validUser.getUid())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisRecord(validUser.getUid(), renovationRecord.getRenovationId())).thenReturn(true);
         // blue sky scenario
         mockMvc.perform(get("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
@@ -64,12 +65,11 @@ public class ViewRenovationControllerIntegrationTest {
     }
 
     @Test
-    public void testViewRecord_UserNotLoggedIn_ForwardToErrorPage() throws Exception {
+    public void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
         // make sure user is logged out
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         // Expect redirect to error page
         mockMvc.perform(get("/renovation/1/view/1"))
-                .andExpect(forwardedUrl("/error"))
-                .andExpect(model().attribute("error", "User not found"));
+                .andExpect(redirectedUrl("/login"));
     }
 }
