@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;

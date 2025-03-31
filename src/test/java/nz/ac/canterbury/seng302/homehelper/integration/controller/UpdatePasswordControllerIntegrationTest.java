@@ -28,26 +28,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class UpdatePasswordControllerIntegrationTest {
-    private MockMvc mockMvc;
-
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private UserRepository userRepository;
-
     @Autowired
     private final AuthenticationManager authenticationManager;
-
-    @Autowired
-    private UpdatePasswordController updatePasswordController;
-
     @Autowired
     private final PasswordEncoder passwordEncoder;
-
+    private MockMvc mockMvc;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private UpdatePasswordController updatePasswordController;
     @MockBean
     private JavaMailSender javaMailSender;
 
@@ -286,7 +279,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
-        String expectedErrorMessage = "The new passwords do not match";
+        String expectedErrorMessage = "The passwords do not match";
         mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
                         .param("retypeNewPassword", newPassword + "1")
                         .param("newPassword", newPassword)

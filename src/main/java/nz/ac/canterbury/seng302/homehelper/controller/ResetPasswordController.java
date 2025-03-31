@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -48,13 +50,13 @@ public class ResetPasswordController {
      * @return resetPassword page where they can enter a new password
      */
     @GetMapping("/resetPassword/{resetCode}")
-    public String getPage(@PathVariable("resetCode") UUID resetCode, Model model) {
+    public String getPage(@PathVariable("resetCode") UUID resetCode, Model model, RedirectAttributes redirectAttributes) {
         if (userService.getUserByResetCode(resetCode).isPresent()) {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
-            logger.info("redirected on resetpassword page");
             return "resetPassword.html";
         }
-        return "notFound.html";
+        redirectAttributes.addAttribute("resetPasswordLinkExpired", "true");
+        return "redirect:/login";
     }
 
     /**
@@ -68,7 +70,8 @@ public class ResetPasswordController {
     public String resetPassword(@RequestParam String newPassword,
                                 @RequestParam String newPasswordRetype,
                                 @PathVariable("resetCode") String resetCode,
-                                Model model) {
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
         logger.info("POST /resetPassword{resetCode}");
         try {
             // Validate users new password
@@ -82,10 +85,13 @@ public class ResetPasswordController {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
             if (user != null) {
-                user.setPassword(passwordEncoder.encode(newPassword));
-                userRepository.save(user);
-                return "redirect:/login";
+                userService.updateUserPassword(newPassword, user);
+                userService.scheduleDeletePasswordResetCode(formattedCode, Duration.ofMillis(500));
+                userService.sendPasswordResetConfirmation(user.getEmail(), "Home Helper Password Reset Confirmation");
+            } else {
+                redirectAttributes.addAttribute("resetPasswordLinkExpired", "true");
             }
+            return "redirect:/login";
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("resetSuccess", false);

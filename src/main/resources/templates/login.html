@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
     <title>Log In</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <style>
         label.form-label {
@@ -27,42 +27,46 @@
 
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
     <div class="card p-4 shadow-lg container-fluid">
-        <img th:src="@{/css/images/logIn.svg}"
-             alt="logIn icon" width="60" height="60"
-             class="mx-auto d-block mb-4 mt-3">
+        <img alt="logIn icon"
+             class="mx-auto d-block mb-4 mt-3" height="60" th:src="@{/css/images/logIn.svg}"
+             width="60">
         <h2 class="card-title mb-4">Please Log In</h2>
         <div
-                th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}"
-                class="alert alert-success mt-3" role="alert">
+                class="alert alert-success mt-3"
+                role="alert" th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}">
             <span th:utext="${signUpCodeSuccess}"></span>
         </div>
+        <div class="alert alert-danger mt-3" role="alert" th:if="${resetPasswordLinkExpired}">
+            <span th:utext="${resetPasswordLinkExpired}"></span>
+        </div>
 
-        <form th:action="@{/login}" method="post">
+
+        <form method="post" th:action="@{/login}">
             <div class="mb-3">
-                <label for="email" class="form-label">Email:</label>
-                <input type="text" class="form-control" id="email" placeholder=""
-                       th:name="email" th:value="${email}" data-cy="email" autofocus>
+                <label class="form-label" for="email">Email:</label>
+                <input autofocus class="form-control" data-cy="email" id="email"
+                       placeholder="" th:name="email" th:value="${email}" type="text">
             </div>
             <div class="mb-3">
-                <label for="password" class="form-label">Password:</label>
-                <input type="password" class="form-control" id="password"
-                       th:name="password" th:value="${password}" data-cy="password" autofocus>
-                <a th:href="@{/forgotPassword}" class="btn-link d-block mt-3">Forgot your password?</a>
+                <label class="form-label" for="password">Password:</label>
+                <input autofocus class="form-control" data-cy="password"
+                       id="password" th:name="password" th:value="${password}" type="password">
+                <a class="btn-link d-block mt-3" th:href="@{/forgotPassword}">Forgot your password?</a>
             </div>
 
             <!-- Show error message if authentication fails -->
             <div th:if="${loginError}">
-                <p th:text="${loginError}" class="alert alert-danger mt-3" role="alert"></p>
+                <p class="alert alert-danger mt-3" role="alert" th:text="${loginError}"></p>
             </div>
 
             <div class="text-center m-6 register-buttons mt-5">
-                <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Sign In</button>
-                <a th:href="@{/index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
+                <button class="submit-btn btn-primary rounded-4 p-3 " type="submit">Sign In</button>
+                <a class="cancel-btn btn-primary rounded-4 p-3" th:href="@{/index}">Cancel</a>
             </div>
         </form>
 
         <div class="mt-4 text-center flex-content">
-            <a th:href="@{/register}" class="btn-link d-block mt-3">Not registered? Create an account</a>
+            <a class="btn-link d-block mt-3" th:href="@{/register}">Not registered? Create an account</a>
         </div>
     </div>
 </div>

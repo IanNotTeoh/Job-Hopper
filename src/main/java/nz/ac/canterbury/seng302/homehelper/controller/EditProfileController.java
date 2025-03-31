@@ -96,14 +96,14 @@ public class EditProfileController {
      * Ensures that the requested user ID matches the currently logged-in user
      * as tracked by {@link SecurityContextHolder}.
      * <br><br>
-     * If the user IDs do not match, the request is forwarded to the error page.
+     * If the user IDs do not match, the request is forwarded to the login page.
      * <br><br>
      * On success, the model is populated with the user's first name, last name,
      * and email so that the form is pre-filled.
      *
      * @param userId The ID of the user whose profile is to be displayed.
      * @param model  The model containing user details for form pre-filling.
-     * @return "editProfile.html" if successful; otherwise, forwards to "/error".
+     * @return "editProfile.html" if successful; otherwise, forwards to "/login".
      */
     @GetMapping("/profile/{id}/editProfile")
     public String displayEditProfile(@PathVariable("id") Long userId, Model model) {
@@ -112,14 +112,14 @@ public class EditProfileController {
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
             model.addAttribute("error", "User not logged in");
-            return "forward:/error";
+            return "redirect:/login";
         }
 
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(authentication.getName());
 
         if (loggedInUser.isEmpty() || !Objects.equals(userId, loggedInUser.get().getUid())) {
             model.addAttribute("error", "Oops, you're not allowed to access this!");
-            return "forward:/error";
+            return "redirect:/login";
         }
 
         Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
@@ -136,7 +136,7 @@ public class EditProfileController {
         }
 
         model.addAttribute("error", "User not found");
-        return "forward:/error";
+        return "redirect:/login";
     }
 
     /**
@@ -144,7 +144,7 @@ public class EditProfileController {
      * Ensures that the requested user ID matches the currently logged-in user
      * as tracked by {@link SecurityContextHolder}.
      * <br><br>
-     * If the user IDs do not match, the request is forwarded to the error page.
+     * If the user IDs do not match, the request is forwarded to the login page.
      * <br><br>
      * On success, the model is populated with the user's first name, last name,
      * and email. Any altered values are updated in the user repo.
@@ -155,7 +155,7 @@ public class EditProfileController {
      * @param email        email of user
      * @param errorMessage any relevant error messages
      * @param model        The model containing user details for record updating.
-     * @return "userProfile.html" if successful; otherwise, forwards to "/error".
+     * @return "userProfile.html" if successful; otherwise, forwards to "/login".
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
@@ -169,7 +169,7 @@ public class EditProfileController {
         try {
             if (!this.sessionValidator.isUserLoggedIn(userId)) {
                 model.addAttribute("error", "Oops you're not allowed to that!");
-                return "forward:/error";
+                return "redirect:/login";
             }
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
@@ -196,6 +196,7 @@ public class EditProfileController {
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
         }
+        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         return "editProfile.html";
     }
 
@@ -254,5 +255,21 @@ public class EditProfileController {
         } catch (IOException e) {
             throw new FileUploadException("Image Upload Failed");
         }
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations;
+        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }
