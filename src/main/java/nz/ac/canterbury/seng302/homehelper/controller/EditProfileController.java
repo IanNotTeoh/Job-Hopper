@@ -169,7 +169,7 @@ public class EditProfileController {
         try {
             if (!this.sessionValidator.isUserLoggedIn(userId)) {
                 model.addAttribute("error", "Oops you're not allowed to that!");
-                return "forward:/error";
+                return "redirect:/login";
             }
             List<String> errors = new ArrayList<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
