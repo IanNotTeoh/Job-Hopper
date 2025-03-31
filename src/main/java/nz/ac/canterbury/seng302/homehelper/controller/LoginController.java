@@ -52,13 +52,24 @@ public class LoginController {
     }
 
     /**
-     * Method registers a new user, for testing purposes
+     * Method registers the following default users, for testing purposes
      *
      * @param userService used to save the new user to repository
      */
     private static void createTestUser(UserService userService) {
         UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
+        UserProfile homeHelperUser = new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!");
+        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word");
+        UserProfile jane = new UserProfile("Jane", "", "jane@example.com", "P4$$word");
+
+        homeHelperUser.grantAuthority("ROLE_USER");
         newUser.grantAuthority("ROLE_USER");
+        john.grantAuthority("ROLE_USER");
+        jane.grantAuthority("ROLE_USER");
+        
+        userService.addUser(homeHelperUser);
+        userService.addUser(john);
+        userService.addUser(jane);
         userService.addUser(newUser);
     }
 
