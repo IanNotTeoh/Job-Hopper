@@ -4,7 +4,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.controller.ForgotPasswordController;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,23 +14,14 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
-
-    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
     @Autowired
     private JavaMailSender javaMailSender;
-//    @Autowired
-//    private AsyncConfig asyncConfig;
-
-    @Autowired
-    public SendEmailService(UserService userService) {
-        this.userService = userService;
-    }
 
     @Value("$(spring.mail.username)")
     private String fromEmailId;
@@ -42,6 +32,7 @@ public class SendEmailService {
      * @param to      the email address to send to
      * @param subject the subject of the email
      * @param body    the text of the email
+     * @return A completed {@link CompletableFuture} if the email is sent successfully.
      */
     @Async
     public CompletableFuture<Void> sendEmail(String to, String subject, String body) {
@@ -86,23 +77,26 @@ public class SendEmailService {
     /**
      * Creates message content including link
      *
-     * @param email the email address to send the link to
+     * @param resetCode the email address to send the link to
      */
-    public String createMessageContent(String email) {
-        Optional<UserProfile> potentialUser = userService.getUserByEmail(email);
-        if (potentialUser.isPresent()) {
-            UserProfile user = potentialUser.get();
-            userService.addResetPasswordCode(user);
+    public String createResetPasswordMessage(UUID resetCode) {
+        String resetLink = "http://localhost:8080/resetPassword/" + resetCode;
+        String messageContent = "<html><body>"
+                + "<h2>Reset Password</h2>"
+                + "<p>Click the link below to reset your password:</p>"
+                + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
+                + "<p>If you did not request this, please ignore this email.</p>"
+                + "</body></html>";
+        return messageContent;
+    }
 
-            String resetLink = "http://localhost:8080/resetPassword/" + user.getResetPasswordCode();
-            String messageContent = "<html><body>"
-                    + "<h2>Reset Password</h2>"
-                    + "<p>Click the link below to reset your password:</p>"
-                    + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
-                    + "<p>If you did not request this, please ignore this email.</p>"
-                    + "</body></html>";
-            return messageContent;
-        }
-        return null;
+    /**
+     * Creates message for reset password confirmation email
+     */
+    public String createResetPasswordConfirmationMessage() {
+        return "<html><body>"
+                + "<h2>Password Reset</h2>"
+                + "<p>You're password has been updated, you may now login as usual with your new password.</p>"
+                + "</body></html>";
     }
 }
