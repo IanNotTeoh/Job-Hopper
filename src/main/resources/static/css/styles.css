@@ -96,6 +96,7 @@ button.dropdown-toggle {
     padding: 8px 0;
     max-height: 20vw;
     overflow-y: scroll;
+    overflow-x: hidden;
 }
 
 .dropdown-menu .dropdown-item {
