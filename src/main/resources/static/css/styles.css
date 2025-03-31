@@ -46,7 +46,7 @@ label.form-label {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
 .custom-navbar li {
@@ -94,6 +94,9 @@ button.dropdown-toggle {
     border: none;
     border-radius: 8px;
     padding: 8px 0;
+    max-height: 20vw;
+    overflow-y: scroll;
+    overflow-x: hidden;
 }
 
 .dropdown-menu .dropdown-item {
@@ -109,14 +112,6 @@ button.dropdown-toggle {
     color: #FD3735;
 }
 
-.dropdown-item.dropdown-toggle {
-    display: block;
-    width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 250px; /* Optional */
-}
 /* Other Layout */
 div.d-grid {
     width: 100%;
@@ -208,7 +203,8 @@ a.btn-link:hover {
 .custom-navbar .nav-link,
 .custom-navbar .dropdown-item,
 .custom-navbar .dropdown-submenu,
-.custom-navbar button {
+.custom-navbar button,
+.nav-link {
     padding: 8px 15px;
     border-radius: 8px;
     transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
@@ -219,7 +215,8 @@ a.btn-link:hover {
 .custom-navbar button:hover,
 .custom-navbar .dropdown-submenu:hover,
 .custom-navbar .dropdown-item:hover,
-.custom-navbar .nav-link:hover {
+.custom-navbar .nav-link:hover,
+.custom-navbar .nav-link:hover span {
     color: #FD3735 !important;
     transform: scale(1.01);
 }

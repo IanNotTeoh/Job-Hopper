@@ -107,9 +107,9 @@ public class NewRenovationRecordController {
         }
         ;
         int userIdAsInt = userId.intValue();
+        Optional<UserProfile> user = this.userService.getUserById(userId);
         try {
             renovationValidation.validateRecord(name, description, userIdAsInt, rooms, true);
-            Optional<UserProfile> user = this.userService.getUserById(userId);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
             }
@@ -121,7 +121,7 @@ public class NewRenovationRecordController {
             addModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userIdAsInt, name, description, rooms);
+            handleValidationError(e, model, userIdAsInt, name, description, rooms, user);
         }
         return "newRecord";
     }
@@ -148,12 +148,16 @@ public class NewRenovationRecordController {
      * @param e     IllegalArgumentException to display type of error that occurred
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      */
-    private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, List<String> rooms) {
+    private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name,
+                                       String description, List<String> rooms, Optional<UserProfile> user) {
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
         model.addAttribute("errorMessage", e.getMessage());
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
+        model.addAttribute("firstName", user.get().getFirstName());
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
     }
 }
