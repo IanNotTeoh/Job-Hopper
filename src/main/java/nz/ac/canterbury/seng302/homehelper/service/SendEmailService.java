@@ -19,13 +19,9 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
-
     Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
     @Autowired
     private JavaMailSender javaMailSender;
-//    @Autowired
-//    private AsyncConfig asyncConfig;
-
 
     @Value("$(spring.mail.username)")
     private String fromEmailId;
@@ -36,6 +32,7 @@ public class SendEmailService {
      * @param to      the email address to send to
      * @param subject the subject of the email
      * @param body    the text of the email
+     * @return A completed {@link CompletableFuture} if the email is sent successfully.
      */
     @Async
     public CompletableFuture<Void> sendEmail(String to, String subject, String body) {

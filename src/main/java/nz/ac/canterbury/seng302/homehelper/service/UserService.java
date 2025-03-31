@@ -2,12 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.h2.engine.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -82,7 +80,6 @@ public class UserService {
      *
      * @param user the user record that will have a code added to
      */
-    @Transactional
     public void addResetPasswordCode(UserProfile user) {
         UUID resetCode = UUID.randomUUID();
         user.setResetPasswordCode(resetCode);
@@ -192,8 +189,25 @@ public class UserService {
         }
     }
 
+    /**
+     * Sends the reset password html link via email to the provided user email
+     *
+     * @param email   the string email to send to
+     * @param subject the
+     */
     @Async
     public void sendPasswordResetConfirmation(String email, String subject) {
         sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordConfirmationMessage());
+    }
+
+    /**
+     * Updates a user's password
+     *
+     * @param newPassword raw string version of the new password
+     * @param user        the user whose update is being updated
+     */
+    public void updateUserPassword(String newPassword, UserProfile user) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 }

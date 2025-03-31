@@ -85,8 +85,7 @@ public class ResetPasswordController {
                 throw new IllegalArgumentException(String.join("<br>", errors));
             }
             if (user != null) {
-                user.setPassword(passwordEncoder.encode(newPassword));
-                userRepository.save(user);
+                userService.updateUserPassword(newPassword, user);
                 userService.scheduleDeletePasswordResetCode(formattedCode, Duration.ofMillis(500));
                 userService.sendPasswordResetConfirmation(user.getEmail(), "Home Helper Password Reset Confirmation");
             } else {
