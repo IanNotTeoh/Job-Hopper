@@ -112,14 +112,14 @@ public class EditProfileController {
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
             model.addAttribute("error", "User not logged in");
-            return "forward:/error";
+            return "redirect:/login";
         }
 
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(authentication.getName());
 
         if (loggedInUser.isEmpty() || !Objects.equals(userId, loggedInUser.get().getUid())) {
             model.addAttribute("error", "Oops, you're not allowed to access this!");
-            return "forward:/error";
+            return "redirect:/login";
         }
 
         Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
@@ -136,7 +136,7 @@ public class EditProfileController {
         }
 
         model.addAttribute("error", "User not found");
-        return "forward:/error";
+        return "redirect:/login";
     }
 
     /**
@@ -196,7 +196,7 @@ public class EditProfileController {
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
         }
-        addNavBarAttributes(userId, model, userService.getUserByEmail(email).get());
+        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         return "editProfile.html";
     }
 

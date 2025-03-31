@@ -119,9 +119,8 @@ public class EditProfileControllerIntegrationTest {
     @Test
     public void EditProfilePage_NotLoggedInUser_ForwardToError() throws Exception {
         mockMvc.perform(get("/profile/1/editProfile"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("forward:/error"))
-                .andExpect(model().attribute("error", "User not logged in"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
     }
 
     @Test
@@ -131,9 +130,8 @@ public class EditProfileControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser2();
         mockMvc.perform(get("/profile/1/editProfile"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("forward:/error"))
-                .andExpect(model().attribute("error", "Oops, you're not allowed to access this!"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
     }
 
     @Test
@@ -141,9 +139,8 @@ public class EditProfileControllerIntegrationTest {
         SecurityContextHolder.clearContext();
 
         mockMvc.perform(get("/profile/1/editProfile"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("forward:/error"))
-                .andExpect(model().attribute("error", "User not logged in"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
     }
 
     @Test
@@ -151,9 +148,8 @@ public class EditProfileControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         mockMvc.perform(get("/profile/343984903/editProfile"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("forward:/error"))
-                .andExpect(model().attribute("error", "Oops, you're not allowed to access this!"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
     }
 
     @Test
@@ -183,6 +179,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfile.html"))
                 .andExpect(model().attribute("errorMessage", "Invalid input: Email address must be in the form `jane@doe.nz`"));
+
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals(user.getFirstName(), validUser_1.getFirstName());
         Assertions.assertEquals(user.getLastName(), validUser_1.getLastName());
