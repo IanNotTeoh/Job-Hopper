@@ -96,14 +96,14 @@ public class EditProfileController {
      * Ensures that the requested user ID matches the currently logged-in user
      * as tracked by {@link SecurityContextHolder}.
      * <br><br>
-     * If the user IDs do not match, the request is forwarded to the error page.
+     * If the user IDs do not match, the request is forwarded to the login page.
      * <br><br>
      * On success, the model is populated with the user's first name, last name,
      * and email so that the form is pre-filled.
      *
      * @param userId The ID of the user whose profile is to be displayed.
      * @param model  The model containing user details for form pre-filling.
-     * @return "editProfile.html" if successful; otherwise, forwards to "/error".
+     * @return "editProfile.html" if successful; otherwise, forwards to "/login".
      */
     @GetMapping("/profile/{id}/editProfile")
     public String displayEditProfile(@PathVariable("id") Long userId, Model model) {
@@ -144,7 +144,7 @@ public class EditProfileController {
      * Ensures that the requested user ID matches the currently logged-in user
      * as tracked by {@link SecurityContextHolder}.
      * <br><br>
-     * If the user IDs do not match, the request is forwarded to the error page.
+     * If the user IDs do not match, the request is forwarded to the login page.
      * <br><br>
      * On success, the model is populated with the user's first name, last name,
      * and email. Any altered values are updated in the user repo.
@@ -155,7 +155,7 @@ public class EditProfileController {
      * @param email        email of user
      * @param errorMessage any relevant error messages
      * @param model        The model containing user details for record updating.
-     * @return "userProfile.html" if successful; otherwise, forwards to "/error".
+     * @return "userProfile.html" if successful; otherwise, forwards to "/login".
      */
     @PostMapping("/profile/{id}/editProfile")
     public String submitForm(@PathVariable("id") Long userId,
