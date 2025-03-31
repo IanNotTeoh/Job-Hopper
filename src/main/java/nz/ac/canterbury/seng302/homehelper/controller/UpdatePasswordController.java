@@ -150,6 +150,7 @@ public class UpdatePasswordController {
         model.addAttribute("oldPassword", oldPassword);
         model.addAttribute("newPassword", newPassword);
         model.addAttribute("retypeNewPassword", retypeNewPassword);
+        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
 
