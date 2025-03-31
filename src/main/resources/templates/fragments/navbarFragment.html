@@ -4,13 +4,14 @@
     <!--    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>-->
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
 
-    <nav class="navbar navbar-expand-lg custom-navbar px-4">
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
             <!--            collapse into hamburger menu on smaller screens -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -56,35 +57,35 @@
                             </div>
                         </div>
                     </li>
-
                     <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link " th:href="@{/redirectToUserProfile}">My Profile</a>
+                        <a class="nav-link d-flex align-items-center justify-content-around"
+                           th:href="@{/redirectToUserProfile}"
+                           style="text-decoration: none; color: inherit;">
+
+                            <span style="font-size: 23px; color: #F2F3F5;" th:text="'My Profile | ' + ${firstName}"></span>
+
+                            <div class="ml-1" style="
+                                        width: 60px;
+                                        height: 60px;
+                                        background-color: white;
+                                        border-radius: 50%;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        margin-left: 10px;">
+                                <img
+                                        th:src="@{${profileImage}}"
+                                        alt="Profile Image"
+                                        width="55"
+                                        height="55"
+                                        class="rounded-circle image-fluid"
+                                        style="object-fit: cover;" />
+                            </div>
+
+                        </a>
                     </li>
-                    <li class="nav-item">
-                        <span th:text="${firstName}"
-                              style="color: #F2F3F5; font-size: 23px"></span>
-                    </li>
-                    <li>
-                        <div style="
-                            width: 60px;
-                            height: 60px;
-                            background-color: white;
-                            border-radius: 50%;
-                            position: relative;
-                            float: right;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            ">
-                            <img
-                                    th:src="@{${profileImage}}"
-                                    alt="Profile Image"
-                                    width="55"
-                                    height="55"
-                                    class="rounded-circle image-fluid"
-                                    style="object-fit: cover;" />
-                        </div>
-                    </li>
+
+
                 </ul>
             </div>
         </div>
