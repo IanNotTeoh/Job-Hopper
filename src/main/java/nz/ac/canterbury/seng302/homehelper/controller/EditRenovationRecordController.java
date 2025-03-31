@@ -51,6 +51,9 @@ public class EditRenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
+            return "redirect:/redirectToAllRenovations";
+        }
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
         Optional<UserProfile> user = this.userService.getUserById((long) userId);
         int userIdAsInt = userId.intValue();
@@ -62,9 +65,8 @@ public class EditRenovationRecordController {
             model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
             return "editRecord.html";
         }
-        model.addAttribute("error", "User not found");
         model.addAttribute("loggedIn", false);
-        return "forward:/error";
+        return "redirect:/redirectToAllRenovations";
     }
 
     /**
@@ -85,7 +87,9 @@ public class EditRenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        ;
+        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
+            return "redirect:/redirectToAllRenovations";
+        }
         int userIdAsInt = userId.intValue();
         int recordIdAsInt = recordId.intValue();
         try {
