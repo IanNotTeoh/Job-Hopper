@@ -61,6 +61,7 @@
                 <input type="password" class="form-control" id="rePassword" placeholder="..."
                        th:name="rePassword" th:value="${rePassword}" data-cy="rePassword"
                        oninput="checkInput(this,'rePassword-required')" autofocus>
+                <input class="mt-4" type="checkbox" onclick="togglePasswords()"> Show Password
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3"
@@ -79,6 +80,7 @@
 
 </div>
 <!-- Source on how to get text input field: https://stackoverflow.com/questions/11563638/how-do-i-get-the-value-of-text-input-field-using-javascript -->
+<script th:src="@{/passwordToggle.js}"></script>
 <script>
     function checkInput(inputElement, requiredTextId) {
         var requiredText = document.getElementById(requiredTextId);
@@ -88,6 +90,7 @@
             requiredText.style.display = "inline"; //  show required * again if empty input
         }
     }
+
 </script>
 </body>
 </html>

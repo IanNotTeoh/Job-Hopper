@@ -21,6 +21,7 @@
         }
 
     </style>
+    <script th:src="@{/passwordToggle.js}"></script>
 </head>
 
 <body>
@@ -51,6 +52,7 @@
                 <label class="form-label" for="password">Password:</label>
                 <input autofocus class="form-control" data-cy="password"
                        id="password" th:name="password" th:value="${password}" type="password">
+                <input class="mt-4" type="checkbox" onclick="togglePasswords()"> Show Password
                 <a class="btn-link d-block mt-3" th:href="@{/forgotPassword}">Forgot your password?</a>
             </div>
 
@@ -71,4 +73,5 @@
     </div>
 </div>
 </body>
+
 </html>
