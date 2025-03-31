@@ -33,7 +33,7 @@
                              aria-labelledby="renoListDropdown">
                             <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
                             <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
-                            <div class="dropdown-divider" style =
+                            <div class="dropdown-divider" style=
                                     "background-color: #e8e7e7"></div>
                             <div th:each="renovation : ${renovationRecords}"
                                  class="dropdown-submenu" style="background:
@@ -62,7 +62,8 @@
                            th:href="@{/redirectToUserProfile}"
                            style="text-decoration: none; color: inherit;">
 
-                            <span style="font-size: 23px; color: #F2F3F5;" th:text="'My Profile | ' + ${firstName}"></span>
+                            <span style="font-size: 23px; color: #F2F3F5;"
+                                  th:text="'My Profile | ' + ${firstName}"></span>
 
                             <div class="ml-1" style="
                                         width: 60px;
@@ -79,9 +80,8 @@
                                         width="55"
                                         height="55"
                                         class="rounded-circle image-fluid"
-                                        style="object-fit: cover;" />
+                                        style="object-fit: cover;"/>
                             </div>
-
                         </a>
                     </li>
 
