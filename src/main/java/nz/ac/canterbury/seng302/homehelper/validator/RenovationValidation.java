@@ -24,7 +24,8 @@ public class RenovationValidation {
 
     /**
      * Throws error message depending on what validation fails
-     * @param name the renovation record name to validate
+     *
+     * @param name        the renovation record name to validate
      * @param description the renovation description to validate
      */
     public void validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
@@ -44,12 +45,13 @@ public class RenovationValidation {
 
     /**
      * validates a given string for empty white space, and non--alphanumeric characters
+     *
      * @param renovationName the given string to run validation on
-     * @param uid the user uid
+     * @param uid            the user uid
      * @return true if validation passes, else false
      */
     public void validateRenovationName(String renovationName, int uid, List<String> errors) {
-        String regexPattern = "^[\\p{L}0-9 .,'-]+$";
+        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
         if (renovationName.trim().isEmpty()) {
             errors.add("Renovation name cannot be empty");
         }
@@ -61,11 +63,12 @@ public class RenovationValidation {
 
     /**
      * Validates room names for empty white space and non-alphanumeric characters
+     *
      * @param rooms list of room names to be validated
      * @return true if validation passes, else false
      */
     public void validateRoomName(List<String> rooms, List<String> errors) {
-        String regexPattern = "^[\\p{L}0-9 .,'-]+$";
+        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
         for (String room : rooms) {
             // Check for blanks
             if (!Pattern.compile(regexPattern).matcher(room).matches()) {
@@ -78,8 +81,9 @@ public class RenovationValidation {
 
     /**
      * checks the user inputted record name to renovation records to see if there is already a record with that name
+     *
      * @param renovationRecordName the name the user is wanting to call their renovation record
-     * @param uid the user uid
+     * @param uid                  the user uid
      */
     public void duplicateRenovationName(String renovationRecordName, int uid, List<String> errors) {
         RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
@@ -91,6 +95,7 @@ public class RenovationValidation {
     /**
      * Validates the provided description to ensure that it does not go over the specified maximum length.
      * The regex is provided by regex101.com
+     *
      * @param renovationRecordDescription The specified description
      * @param errors
      */

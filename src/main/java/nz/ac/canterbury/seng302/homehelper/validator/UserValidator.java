@@ -236,7 +236,7 @@ public class UserValidator {
         if (email == null) {
             return false;
         }
-        String regexPattern = "^([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)$";
+        String regexPattern = "^([\\w!#$%&'*+/=?^_-]+(?:\\.[\\w!#$%&'*+/=?^_-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)$";
         return Pattern.compile(regexPattern).matcher(email).matches();
     }
 
@@ -250,7 +250,7 @@ public class UserValidator {
      * @return true if name matches the regex
      */
     private boolean isValidCharacterName(String name) {
-        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' \\-\\p{Lo}]+$";
+        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་]+$";
         return Pattern.compile(regexPattern).matcher(name).matches();
     }
 

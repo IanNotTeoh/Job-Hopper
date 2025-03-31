@@ -91,8 +91,7 @@ public class UserValidatorTest {
                 Arguments.of("John", "Walker", "johnwalker @gmail.com", "Password123!"),
                 Arguments.of("John", "Walker", "johnwalker@@gmail.com", "Password123!"),
                 Arguments.of("John", "Walker", "johnwalker@uclive.ac.nz.", "Password123!"),
-                Arguments.of("John", "Walker", "johnwalker@gmail.com ", "Password123!"),
-                Arguments.of("John", "Walker", "!johnwalker@gmail.com", "Password123!")
+                Arguments.of("John", "Walker", "johnwalker@gmail.com ", "Password123!")
         );
     }
 
