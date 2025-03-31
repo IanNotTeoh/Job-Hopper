@@ -32,9 +32,11 @@
                              aria-labelledby="renoListDropdown">
                             <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
                             <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
-                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-divider" style =
+                                    "background-color: #e8e7e7"></div>
                             <div th:each="renovation : ${renovationRecords}"
-                                 class="dropdown-submenu" style="background: #001A59">
+                                 class="dropdown-submenu" style="background:
+                                 #001A59;">
                                 <a class="dropdown-item dropdown-toggle"
                                    href="#" th:text="${renovation.name}"></a>
                                 <ul class="dropdown-menu">
@@ -63,11 +65,25 @@
                               style="color: #F2F3F5; font-size: 23px"></span>
                     </li>
                     <li>
-                        <img
-                                th:src="@{${profileImage}}"
-                                alt="Profile Image" width="55" height="55"
-                                class="rounded-circle float-end image-fluid "
-                                style="object-fit: cover">
+                        <div style="
+                            width: 60px;
+                            height: 60px;
+                            background-color: white;
+                            border-radius: 50%;
+                            position: relative;
+                            float: right;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            ">
+                            <img
+                                    th:src="@{${profileImage}}"
+                                    alt="Profile Image"
+                                    width="55"
+                                    height="55"
+                                    class="rounded-circle image-fluid"
+                                    style="object-fit: cover;" />
+                        </div>
                     </li>
                 </ul>
             </div>

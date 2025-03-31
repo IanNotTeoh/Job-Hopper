@@ -119,6 +119,26 @@ button.dropdown-toggle {
     text-overflow: ellipsis;
     max-width: 250px; /* Optional */
 }
+.dropdown-submenu {
+    position: relative;
+}
+
+.dropdown-submenu .dropdown-menu {
+    top: 0;
+    left: 100%;
+    position: absolute;
+    display: none;
+    margin-top: -1px;
+}
+
+.dropdown-submenu .dropdown-menu.show {
+    display: block;
+}
+.dropdown-menu {
+    position: relative;
+    z-index: 1000;
+    overflow: visible;
+}
 /* Other Layout */
 div.d-grid {
     width: 100%;
