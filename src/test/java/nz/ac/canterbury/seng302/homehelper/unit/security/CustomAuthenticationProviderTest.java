@@ -18,7 +18,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -55,6 +54,7 @@ public class CustomAuthenticationProviderTest {
         Authentication auth = authProvider.authenticate(
                 new UsernamePasswordAuthenticationToken(email, password)
         );
+        Mockito.when(tempUserService.createUniqueSignupCode()).thenReturn(123456);
 
         assertNotNull(auth);
         assertEquals(email, auth.getName());
@@ -108,7 +108,7 @@ public class CustomAuthenticationProviderTest {
         String password = "password123";
 
         TempUser mockTempUser = new TempUser("First", "Last", email, passwordEncoder.encode(password));
-        mockTempUser.setUniqueCode(UUID.randomUUID());
+        mockTempUser.setUniqueCode(tempUserService.createUniqueSignupCode());
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(tempUserService.getTempUserByEmail(email)).thenReturn(mockTempUser);

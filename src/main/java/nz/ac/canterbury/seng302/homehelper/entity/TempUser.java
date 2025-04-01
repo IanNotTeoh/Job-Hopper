@@ -3,8 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
-import java.util.UUID;
-
 
 /**
  * The UserProfile class that stores information about Users.
@@ -14,7 +12,7 @@ import java.util.UUID;
 public class TempUser {
     @Id
     @Column()
-    private UUID uniqueCode;
+    private Integer uniqueCode;
 
     @Column(nullable = false)
     private String firstName;
@@ -57,7 +55,6 @@ public class TempUser {
 
     }
 
-
     public String getFirstName() {
         return firstName;
     }
@@ -98,11 +95,11 @@ public class TempUser {
      *
      * @param code the unique UUID to set for the user
      */
-    public void setUniqueCode(UUID code) {
+    public void setUniqueCode(Integer code) {
         this.uniqueCode = code;
     }
 
-    public UUID getUniqueCode() {
+    public Integer getUniqueCode() {
         return uniqueCode;
     }
 }

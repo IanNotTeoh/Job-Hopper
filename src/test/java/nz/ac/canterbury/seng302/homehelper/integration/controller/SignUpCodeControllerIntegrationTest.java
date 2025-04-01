@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,15 +15,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.UUID;
-
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-public class SingUpCodeControllerIntegrationTest {
+public class SignUpCodeControllerIntegrationTest {
 
     @Autowired
     private WebApplicationContext context;
@@ -32,6 +31,9 @@ public class SingUpCodeControllerIntegrationTest {
 
     @Autowired
     private TempUserRepository tempUserRepository;
+
+    @Autowired
+    private TempUserService tempUserService;
 
     @MockBean
     private JavaMailSender mailSender;
@@ -55,10 +57,10 @@ public class SingUpCodeControllerIntegrationTest {
     }
 
     @Test
-    void PostSignupCode_ValidUUID_RedirectsToLogin() throws Exception {
+    void PostSignupCode_ValidUniqueCode_RedirectsToLogin() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        UUID code = UUID.randomUUID();
+        Integer code = tempUserService.createUniqueSignupCode();
         TempUser user = new TempUser("Jhoon", "Doe", "test@gmail.com",
                 "Hello1234!");
         user.setUniqueCode(code);
@@ -74,7 +76,7 @@ public class SingUpCodeControllerIntegrationTest {
     }
 
     @Test
-    void PostSignupCode_InvalidUUIDFormat_ShowsErrorMessage() throws Exception {
+    void PostSignupCode_InvalidUniqueCodeFormat_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
         mockMvc.perform(post("/signupcode")
@@ -85,11 +87,12 @@ public class SingUpCodeControllerIntegrationTest {
     }
 
     @Test
-    void PostSignupCode_UUIDNotFound_ShowsErrorMessage() throws Exception {
+    void PostSignupCode_UniqueCodeNotFound_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+        Integer code = tempUserService.createUniqueSignupCode();
 
         mockMvc.perform(post("/signupcode")
-                        .param("uniqueCode", UUID.randomUUID().toString()))
+                        .param("uniqueCode", code.toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute("errorMessage", "Signup code invalid"));
@@ -105,6 +108,4 @@ public class SingUpCodeControllerIntegrationTest {
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute("errorMessage", "Signup code invalid"));
     }
-
-
 }
