@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.SignupCodeController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -11,22 +10,18 @@ import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-public class SingUpCodeControllerTest {
+public class SignUpCodeControllerTest {
     private SignupCodeController signupCodeController;
     private TempUserService tempUserService;
     private RedirectAttributes redirectAttributes;
-    private UserService userService;
 
     @BeforeEach
     public void setup() {
-        userService = Mockito.mock(UserService.class);
         tempUserService = Mockito.mock(TempUserService.class);
-        signupCodeController = new SignupCodeController(userService, tempUserService);
+        signupCodeController = new SignupCodeController(tempUserService);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
     }
 
@@ -39,7 +34,7 @@ public class SingUpCodeControllerTest {
     }
 
     @Test
-    void submitForm_WithInvalidUUID_ReturnsFormWithError() {
+    void submitForm_WithInvalidUniqueCode_ReturnsFormWithError() {
         Model model = new ConcurrentModel();
         String result = signupCodeController.submitForm("fdfdljfsal;" +
                 "fajdfl1232423435348329048-184203", null, model, redirectAttributes);
@@ -48,9 +43,9 @@ public class SingUpCodeControllerTest {
     }
 
     @Test
-    void submitForm_WithUnknownUUID_ReturnsFormWithError() {
+    void submitForm_WithUnknownUUniqueCode_ReturnsFormWithError() {
         Model model = new ConcurrentModel();
-        UUID randomCode = UUID.randomUUID();
+        Integer randomCode = tempUserService.createUniqueSignupCode();
 
         when(tempUserService.getTempUserByUniqueCode(randomCode)).thenReturn(null);
 
@@ -61,9 +56,9 @@ public class SingUpCodeControllerTest {
     }
 
     @Test
-    void submitForm_WithValidUUID_ReturnsToLogIn() {
+    void submitForm_WithValidUniqueCode_ReturnsToLogIn() {
         Model model = new ConcurrentModel();
-        UUID randomCode = UUID.randomUUID();
+        Integer randomCode = tempUserService.createUniqueSignupCode();
         TempUser mockTempUserProfile = new TempUser("Maria", "Diaz",
                 "testEmial@gmail123", "paswords1234@W");
         mockTempUserProfile.setUniqueCode(randomCode);
@@ -71,5 +66,4 @@ public class SingUpCodeControllerTest {
         String result = signupCodeController.submitForm(randomCode.toString(), null, model, redirectAttributes);
         assertEquals("redirect:/login", result);
     }
-
 }

@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,8 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.UUID;
-
 /**
  * The controller for the SignupCode page.
  */
@@ -22,13 +19,10 @@ import java.util.UUID;
 public class SignupCodeController {
     private final Logger logger = LoggerFactory.getLogger(SignupCodeController.class);
 
-    private final UserService userService;
-
     private final TempUserService tempUserService;
 
     @Autowired
-    public SignupCodeController(UserService userService, TempUserService tempUserService) {
-        this.userService = userService;
+    public SignupCodeController(TempUserService tempUserService) {
         this.tempUserService = tempUserService;
     }
 
@@ -51,7 +45,7 @@ public class SignupCodeController {
      * any user, an appropriate error message is added to the model and the
      * user is redirected back to the signup code form.
      *
-     * @param uniqueCode         unique code send to user to its email
+     * @param signupCode         unique code send to user to its email
      * @param errorMessage       any relevant error messages
      * @param model              representation of relevant registration values
      *                           set to parameters
@@ -63,30 +57,29 @@ public class SignupCodeController {
      */
     @PostMapping("/signupcode")
     public String submitForm(@RequestParam(name = "uniqueCode",
-            required = false) String uniqueCode,
+            required = false) String signupCode,
                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /signupcode");
-        if (uniqueCode == null || uniqueCode.trim().isEmpty()) {
+        if (signupCode == null || signupCode.trim().isEmpty()) {
             model.addAttribute("errorMessage", "Signup code invalid");
             return "signUpCode";
         }
-        UUID uuidCode;
+        Integer uniqueCode;
         try {
-            uuidCode = UUID.fromString(uniqueCode.trim());
+            uniqueCode = Integer.parseInt(signupCode.trim());
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", "Signup code invalid");
             return "signUpCode";
         }
-        TempUser tempUser = tempUserService.getTempUserByUniqueCode(uuidCode);
+        TempUser tempUser = tempUserService.getTempUserByUniqueCode(uniqueCode);
         if (tempUser == null) {
             model.addAttribute("errorMessage", "Signup code invalid");
             return "signUpCode";
         }
-        tempUserService.deleteTempUserByUUID(tempUser.getUniqueCode());
+        tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
 
         redirectAttributes.addAttribute("userJustRegister","true");
         return "redirect:/login";
-
     }
 }
