@@ -1,12 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import java.util.UUID;
 
 
 /**
@@ -29,8 +30,12 @@ public class UserProfile {
     @Column(nullable = false, unique = true)
     private String email;
 
+
+    @Column(name = "image_data", length = 1024)
+    private String profilePicFilePath;
+
     @Column()
-    private String profilePic;
+    private UUID resetCode;
 
     /**
      * The hashed version of the password
@@ -46,44 +51,74 @@ public class UserProfile {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
-    /** Constructor required by JPA for entity instantiation**/
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<RenovationRecord> renovationRecords;
+
+    /**
+     * Constructor required by JPA for entity instantiation
+     **/
     protected UserProfile() {
         //JPA empty constructor
     }
 
     /**
      * Creates a user object
-     * @param firstName the string user first name
-     * @param lastName the string user last name
-     * @param email the string user email
+     *
+     * @param firstName  the string user first name
+     * @param lastName   the string user last name
+     * @param email      the string user email
      * @param profilePic the string file name of the profile picture
-     * @param password the hashed password of the user
+     * @param password   the hashed password of the user
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
-        this.profilePic = profilePic;
+        this.profilePicFilePath = profilePic;
         this.password = password;
+        this.renovationRecords = new ArrayList<>();
     }
+
     /**
      * Creates a user object without a profile picture
+     *
      * @param firstName the string user first name
-     * @param lastName the string user last name
-     * @param email the string user email
-     * @param password the hashed password of the user
+     * @param lastName  the string user last name
+     * @param email     the string user email
+     * @param password  the hashed password of the user
+     */
+    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.profilePicFilePath = null;
+        this.createdTimestamp = createdTimestamp;
+    }
+
+    /**
+     * Creates a user object without a profile picture
+     *
+     * @param firstName the string user first name
+     * @param lastName  the string user last name
+     * @param email     the string user email
+     * @param password  the hashed password of the user
      */
     public UserProfile(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-        this.profilePic = "default.png";
+        this.profilePicFilePath = null;
     }
+
     /**
      * Grants the specified authority to the user by adding it to the userRoles list.
      * If the list is null, it initializes a new list before adding the authority.
-     *  @param authority the authority to be granted to the user, represented as a String.
+     *
+     * @param authority the authority to be granted to the user, represented as a String.
      */
 
     public void grantAuthority(String authority) {
@@ -91,10 +126,12 @@ public class UserProfile {
             userRoles = new ArrayList<>();
         userRoles.add(new Authority(authority));
     }
+
     /**
      * Retrieves a list of granted authorities for the user.
      * Converts user roles into Spring Security's "GrantedAuthority"
      * format.
+     *
      * @return the users authorities as a list of GrantedAuthority
      * which Spring Security can understand.
      */
@@ -105,6 +142,13 @@ public class UserProfile {
         return authorities;
     }
 
+    public void addRenovationRecord(RenovationRecord record) {
+        this.renovationRecords.add(record);
+    }
+
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
 
     public String getFirstName() {
         return firstName;
@@ -118,12 +162,18 @@ public class UserProfile {
         return email;
     }
 
-    public String getProfilePic() {
-        return profilePic;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
-    public String getPassword() { return password; }
-    
+    public String getProfilePicFilePath() {
+        return profilePicFilePath;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
     public Long getUid() {
         return uid;
     }
@@ -135,14 +185,25 @@ public class UserProfile {
     public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
+
     /**
      * Sets the user's password.
+     *
      * @param hashedPassword the hashed password to be stored.
      */
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }
+
+    public void setProfilePicFilePath(String imagePath) {
+        profilePicFilePath = imagePath;
+    }
+
+    public UUID getResetPasswordCode() {
+        return resetCode;
+    }
+
+    public void setResetPasswordCode(UUID resetCode) {
+        this.resetCode = resetCode;
+    }
 }
-
-
-

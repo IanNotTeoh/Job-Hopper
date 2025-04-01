@@ -3,15 +3,17 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Pattern;
+import java.util.UUID;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -21,42 +23,52 @@ import java.util.regex.Pattern;
  */
 @Service
 public class UserService {
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SendEmailService sendEmailService;
+    private final ScheduledExecutorService scheduledExecutorService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sendEmailService = sendEmailService;
+        this.scheduledExecutorService = scheduledExecutorService;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
     }
 
-    public Optional<UserProfile> getUserById(Long id) { return this.userRepository.findById(id); }
 
     /**
-     * Adds a user to persistence, checks the fields according to U1 AC3, AC4, AC5, AC6, AC8
+     * Updates the user's first and last name, and email by their id
+     *
+     * @param firstName new first name
+     * @param lastName  new last name
+     * @param email     new email
+     * @param id        {@link Long} uid
+     */
+    public void updateUserById(String firstName, String lastName, String email, Long id) {
+        this.userRepository.updateUserProfileById(firstName, lastName, email, id);
+    }
+
+    public Optional<UserProfile> getUserById(Long id) {
+        return this.userRepository.findById(id);
+    }
+
+    public Optional<UserProfile> getUserByResetCode(UUID resetCode) {
+        return this.userRepository.findByResetCode(resetCode);
+    }
+
+    /**
+     * Adds a user to persistence, hashes and set the password and set the date of creation
+     *
      * @param user object to persist
-     * @param reEnteredPassword the re-entered password from registration form
      * @return the saved user object
      */
-    public UserProfile addUser(UserProfile user, String reEnteredPassword) throws IllegalArgumentException{
-        List<String> errors = new ArrayList<>();
-
-        validateFirstName(user.getFirstName(), errors);
-        validateLastName(user.getLastName(), errors);
-        validateEmail(user.getEmail(), errors);
-        validatePassword(user.getPassword(), errors);
-        if (!Objects.equals(reEnteredPassword, user.getPassword())) {
-            errors.add("Passwords do not match");
-        }
-
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
-
+    public UserProfile addUser(UserProfile user) throws IllegalArgumentException {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
@@ -64,104 +76,154 @@ public class UserService {
     }
 
     /**
-     * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
-     * list of errors
-     * @param email string email
-     * @param errors list of error messages
+     * Creates and adds a reset password code/id to the user record in the {@link UserRepository}
+     *
+     * @param user the user record that will have a code added to
      */
-    private void validateEmail(String email, List<String> errors) {
-        if (!isValidEmail(email)) {
-            errors.add("Email address must be in the form `jane@doe.nz`");
-        }
-        if (this.userRepository.findByEmail(email).isPresent()) {
-            errors.add("This email address is already in use.");
+    public void addResetPasswordCode(UserProfile user) {
+        UUID resetCode = UUID.randomUUID();
+        user.setResetPasswordCode(resetCode);
+        userRepository.save(user);
+    }
+
+    /**
+     * Uploads the profile pic for the given user, stores it on the external directory /tmp/uploads
+     * Filepath is saved to users profile/ record in db/ If directory doesnt exist, its created
+     *
+     * @param user     to upload profile pic of
+     * @param filePath string of where to upload image to
+     * @return filepath of where pic was saved
+     * @throws IOException if file upload fails
+     */
+    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
+        user.setProfilePicFilePath(filePath);
+        userRepository.save(user);
+        return null;
+    }
+
+    /**
+     * Retrieves the profile picture name from a filepath
+     * the replace method overrides windows storage method of \ forward slashes
+     * rather than / forward slashes on linux
+     *
+     * @param filePath containing the profile pic name
+     * @return string of the profile pic name
+     */
+    public String getProfilePicFileName(String filePath) {
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
+    }
+
+    /**
+     * Determines which file path to fetch the user profile picture from.
+     * Used by controllers that need to display the nav bar in order to add the
+     * file path to the model attribute
+     *
+     * @param user the User
+     * @return string path of the profile picture
+     */
+    public String getUserProfilePicPath(UserProfile user) {
+        String userFilePath = user.getProfilePicFilePath();
+        if (userFilePath != null) {
+            return "/profilePic/" + getProfilePicFileName(userFilePath);
+        } else {
+            return "/css/images/default_profile.png";
         }
     }
 
     /**
-     * Checks to see if unencrypted password is at least 8 characters long, has at least one uppercase, lowercase,
-     * number and special character. Else add the error message to the list of error messages.
-     * <br><br>
-     * Note: This Regex was generated by ChatGPT
-     * @param password unencrypted password
-     * @param errors list of error messages
+     * Updates users password by their id
+     *
+     * @param userId      the unique verification code linked to the user
+     * @param newPassword the new password that the user has chosen
      */
-    private void validatePassword(String password, List<String> errors) {
-        if (password != null) {
-            String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
-            if (Pattern.compile(regex).matcher(password).matches()) {
-                return;
+    public void updateUserPasswordById(Long userId, String newPassword) {
+        this.userRepository.updateUserPasswordById(userId, newPassword);
+    }
+
+    /**
+     * This deletes user with the provided UUID from teh temporary user table
+     * this will be done when the delay time is reach
+     *
+     * @param uuid  uniqueCode the unique verification code linked to the user
+     * @param delay {@link Duration} to wait before the user is deleted.
+     */
+    @Async
+    public void scheduleDeletePasswordResetCode(UUID uuid, Duration delay) {
+        scheduledExecutorService.schedule(() -> {
+            UserProfile user = userRepository.findByResetCode(uuid).orElse(null);
+            if (user != null) {
+                user.setResetPasswordCode(null);
+                userRepository.save(user);
             }
-        }
-        errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
-                " letter, one lowercase letter, one number, and one special character.");
+        }, delay.toMillis(), TimeUnit.MILLISECONDS);
     }
 
     /**
-     * checks to see that last name satisfies U1 AC3 and AC4. Add the error message to the list of error messages
-     * otherwise.
-     * @param lastName the string last name
-     * @param errors the list of error messages
+     * Checks to see if a user exist by that email, and if so, add the reset code to the user
+     * and send the reset password link to that user's email
+     *
+     * @param email string email of the user whose password is to be reset
      */
-    private void validateLastName(String lastName, List<String> errors) {
-        if (!lastName.isEmpty()) {
-            if (!isValidCharacterName(lastName)) {
-                errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
-            } else if (!isValidLength(lastName)) {
-                errors.add("Last name must be 64 characters long or less");
-            }
-        }
-    }
-    /**
-     * checks to see that first name satisfies U1 AC3 and AC4. Add the error message to the list of error messages
-     * otherwise.
-     * @param firstName the string first name
-     * @param errors the list of error messages
-     */
-    private void validateFirstName(String firstName, List<String> errors) {
-        if (firstName == null || firstName.trim().isEmpty()) {
-            errors.add("First name cannot be empty");
-        } else if (!isValidCharacterName(firstName)) {
-            errors.add("First name must only include letters, spaces, hyphens or apostrophes");
-        } else if (!isValidLength(firstName)) {
-            errors.add("First name must be 64 characters long or less");
+    public void attemptResetPasswordLinkForUser(String email) {
+        UserProfile user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            this.addResetPasswordCode(user);
+            this.sendPasswordReset(email, "Home Helper Password Reset");
         }
     }
 
     /**
-     * Checks and validates the input email via regex.
-     * Note: This regex expression was obtained from regex101: <a href="https://regex101.com/r/mX1xW0/1">...</a>
-     * @param email the string email
-     * @return true if email matches the regex
+     * Sends the registration email to the temporary user identified via their UUID.
+     * Then schedule the deletion of the temporary user after the duration expires.
+     *
+     * @param email   the string email to send to
+     * @param subject string subject of the email
      */
-    public boolean isValidEmail(String email) {
-        if (email == null ) {
+    @Async
+    public void sendPasswordReset(String email, String subject) {
+        UserProfile user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            UUID resetCode = user.getResetPasswordCode();
+            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordMessage(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
+        }
+    }
+
+    /**
+     * Sends the reset password html link via email to the provided user email
+     *
+     * @param email   the string email to send to
+     * @param subject the
+     */
+    @Async
+    public void sendPasswordResetConfirmation(String email, String subject) {
+        sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordConfirmationMessage());
+    }
+
+    /**
+     * Updates a user's password
+     *
+     * @param newPassword raw string version of the new password
+     * @param user        the user whose update is being updated
+     */
+    public void updateUserPassword(String newPassword, UserProfile user) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+
+    /**
+     * Verifies the reset code is a valid UUID
+     *
+     * @param resetCode the token that will be concatenated to the end of the url to make it distinct and secure
+     * @return boolean true/false depending on if it is valid or not
+     */
+    public boolean isValidUUID(String resetCode) {
+        try {
+            UUID.fromString(resetCode);
+            return true;
+        } catch (IllegalArgumentException e) {
             return false;
         }
-        String regexPattern = "^([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)$";
-        return Pattern.compile(regexPattern).matcher(email).matches();
-    }
-
-    /**
-     * Checks the input name to see that it contains no special characters except
-     * for spaces, hyphens and apostrophes.
-     * <br><br>
-     * Note: This regex expression was obtained from regex101 and modified with Chatgpt
-     * @param name the input string name
-     * @return true if name matches the regex
-     */
-    private boolean isValidCharacterName(String name) {
-        String regexPattern = "^[a-zA-Zà-ÿÀ-Ÿëïöüæœ' \\-\\p{Lo}]+$";
-        return Pattern.compile(regexPattern).matcher(name).matches();
-    }
-
-    /**
-     * Checks to see if a string is between 1 and 64 characters in length
-     * @param string the string to be tested
-     * @return true if the string is between 1 and 64 characters in length
-     */
-    private boolean isValidLength(String string) {
-        String regexPattern = "^.{1,64}$";
-        return Pattern.compile(regexPattern).matcher(string).matches();
     }
 }

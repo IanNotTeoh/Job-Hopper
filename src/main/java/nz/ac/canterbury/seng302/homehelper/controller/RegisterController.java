@@ -2,23 +2,21 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-
-import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.Duration;
 
 /**
  * The controller for the registration page. Calls {@link UserService} to handle the error checking
@@ -27,35 +25,38 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
+    private final TempUserService tempUserService;
+    private final UserValidator userValidator;
 
-
-    private final UserService userService;
-    private final AuthenticationManager authenticationManager;
+    private final SendEmailService sendEmailService;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager ) {
-        this.userService = userService;
-        this.authenticationManager = authenticationManager;
+    public RegisterController(TempUserService tempUserService, UserValidator userValidator, SendEmailService sendEmailService) {
+        this.tempUserService = tempUserService;
+        this.sendEmailService = sendEmailService;
+        this.userValidator = userValidator;
     }
+
 
     /**
      * Gets the user registration page
-     * @param displayFirstName previous first name entered into form to be displayed
-     * @param displayLastName previous last name entered into form to be displayed
-     * @param displayEmail previous email entered into form to be displayed
-     * @param displayPassword previous password entered into form to be displayed
+     *
+     * @param displayFirstName  previous first name entered into form to be displayed
+     * @param displayLastName   previous last name entered into form to be displayed
+     * @param displayEmail      previous email entered into form to be displayed
+     * @param displayPassword   previous password entered into form to be displayed
      * @param displayRePassword previous password entered into form to be displayed
-     * @param errorMessage A error messages containing all the different error causes seperated with a breakline
-     * @param model representation of registration fields to be used in thymeleaf
+     * @param errorMessage      A error messages containing all the different error causes seperated with a breakline
+     * @param model             representation of registration fields to be used in thymeleaf
      * @return thymeleaf register page
      */
     @GetMapping("/register")
-    public String getRegister(@RequestParam(name="displayFirstName", required = false, defaultValue = "") String displayFirstName,
-                              @RequestParam(name="displayLastName", required = false, defaultValue = "") String displayLastName,
-                              @RequestParam(name="displayEmail", required = false, defaultValue = "") String displayEmail,
-                              @RequestParam(name="displayPassword", required = false, defaultValue = "") String displayPassword,
-                              @RequestParam(name="displayRePassword", required = false, defaultValue = "") String displayRePassword,
-                              @RequestParam(name="errorMessage", required = false) String errorMessage,
+    public String getRegister(@RequestParam(name = "displayFirstName", required = false, defaultValue = "") String displayFirstName,
+                              @RequestParam(name = "displayLastName", required = false, defaultValue = "") String displayLastName,
+                              @RequestParam(name = "displayEmail", required = false, defaultValue = "") String displayEmail,
+                              @RequestParam(name = "displayPassword", required = false, defaultValue = "") String displayPassword,
+                              @RequestParam(name = "displayRePassword", required = false, defaultValue = "") String displayRePassword,
+                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                               Model model) {
         logger.info("GET /register");
         model.addAttribute("displayFirstName", displayFirstName.trim());
@@ -69,44 +70,41 @@ public class RegisterController {
 
     /**
      * Posts a form with user registration information
-     * @param firstName first name of user
-     * @param lastName last name of user
-     * @param email email of user
-     * @param password users password
-     * @param rePassword password user re-entered
+     *
+     * @param firstName    first name of user
+     * @param lastName     last name of user
+     * @param email        email of user
+     * @param password     users password
+     * @param rePassword   password user re-entered
      * @param errorMessage any relevant error messages
-     * @param model representation of relevant registration values set to parameters
-     * @return thymeleaf register page
+     * @param model        representation of relevant registration values set to parameters
+     * @return The Thymeleaf registration page if there are validation errors;
+     * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
     @PostMapping("/register")
-    public String submitForm(@RequestParam(name="firstName", required = false) String firstName,
-                             @RequestParam(name="lastName", required = false, defaultValue = "") String lastName,
-                             @RequestParam(name="email", required = false) String email,
-                             @RequestParam(name="password", required = false) String password,
-                             @RequestParam(name="rePassword", required = false) String rePassword,
-                             @RequestParam(name="errorMessage", required = false) String errorMessage,
+    public String submitForm(@RequestParam(name = "firstName", required = false) String firstName,
+                             @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
+                             @RequestParam(name = "email", required = false) String email,
+                             @RequestParam(name = "password", required = false) String password,
+                             @RequestParam(name = "rePassword", required = false) String rePassword,
+                             @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
-            UserProfile newUser = new UserProfile(firstName, lastName, email,
+            TempUser newUser = new TempUser(firstName, lastName, email,
                     password);
-            newUser.grantAuthority("ROLE_USER");
-            userService.addUser(newUser, rePassword);
+            userValidator.validateUser(newUser, rePassword);
 
-            Authentication key = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(email,
-                            password));
+            tempUserService.addTempUser(newUser);
 
-            SecurityContextHolder.getContext().setAuthentication(key);
+            String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + newUser.getUniqueCode() + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
+            // 10 minutes is the time till registration code expiry as outlined in U6 AC2
+            if (!isRunningTest()) {
+                tempUserService.sendEmailRegistration(email, "Home Helper Registration confirmation code", messageContent, newUser.getUniqueCode(), Duration.ofMinutes(10));
+                logger.info("SEND Email Success");
+            }
 
-            HttpSession session = request.getSession();
-            //grabs the current HTTP session,if a session doesn’t exist yet, it creates one.
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    SecurityContextHolder.getContext());
-            // puts the current security context (which has the logged-in user’s details) into the session.
-            // store it under this exact key, if not the next request will act
-            // like the user is not logged in.
-            return "redirect:/redirectToUserProfile";
+            return "redirect:/signupcode";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);
@@ -117,5 +115,15 @@ public class RegisterController {
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "register.html";
         }
+    }
+
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

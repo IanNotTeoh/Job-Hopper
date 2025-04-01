@@ -3,8 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,17 +20,19 @@ import org.springframework.ui.Model;
 public class RegisterControllerTest {
 
     private RegisterController registerController;
-    private UserService userServiceSpy;
-    private AuthenticationManager authenticationManagerMock;
+    private TempUserService tempUserService;
+    private UserValidator userValidator;
     private Model model;
-    private HttpServletRequest request ;
+    private HttpServletRequest request;
     private HttpSession session;
+    private SendEmailService sendEmailService;
 
     @BeforeEach
     public void setUp() {
-        userServiceSpy = Mockito.mock(UserService.class);
-        authenticationManagerMock = Mockito.mock(AuthenticationManager.class);
-        registerController = new RegisterController(userServiceSpy, authenticationManagerMock);
+        tempUserService = Mockito.mock(TempUserService.class);
+        userValidator = Mockito.mock(UserValidator.class);
+        sendEmailService = Mockito.mock(SendEmailService.class);
+        registerController = new RegisterController(tempUserService, userValidator, sendEmailService);
         request = Mockito.mock(HttpServletRequest.class);
         session = Mockito.mock(HttpSession.class);
         Mockito.when(request.getSession()).thenReturn(session);
@@ -51,7 +57,7 @@ public class RegisterControllerTest {
     // test valid entries
     @Test
     void PostRegister_ValidUserProvided_RegisterSuccess() {
-        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString())).thenReturn(null);
+        Mockito.when(tempUserService.addTempUser(Mockito.any(TempUser.class))).thenReturn(null);
 
         String firstName = "Jane";
         String lastName = "Doe";
@@ -59,18 +65,12 @@ public class RegisterControllerTest {
         String password = "Hello123!";
         String rePassword = "Hello123!";
 
-        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString())).thenReturn(null);
-
-        Authentication mockAuthentication = Mockito.mock(Authentication.class);
-        Mockito.when(authenticationManagerMock.authenticate(Mockito.any())).thenReturn(mockAuthentication);
-        Mockito.when(mockAuthentication.getName()).thenReturn(email);
         String view = registerController.submitForm(
                 firstName, lastName, email, password, rePassword, null, model, request
         );
 
-        Assertions.assertEquals("redirect:/redirectToUserProfile", view);
+        Assertions.assertEquals("redirect:/signupcode", view);
     }
-
 
     // test mis matching passwords
     @Test
@@ -80,10 +80,10 @@ public class RegisterControllerTest {
         String email = "jane.doe@gmail.com";
         String password = "Hello123!";
         String rePassword = "Hello456!";
-        Mockito.when(userServiceSpy.addUser(Mockito.any(UserProfile.class), Mockito.anyString()))
+        Mockito.when(userValidator.validateUser(Mockito.any(TempUser.class), Mockito.any(String.class)))
                 .thenThrow(new IllegalArgumentException("Passwords do not match"));
 
-        String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model,request);
+        String view = registerController.submitForm(firstName, lastName, email, password, rePassword, null, model, request);
         Assertions.assertEquals("register.html", view);
 
         Mockito.verify(model).addAttribute("firstName", firstName);

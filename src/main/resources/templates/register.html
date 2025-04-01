@@ -5,52 +5,74 @@
     <title>Registration Page</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link rel="stylesheet" th:href="@{/css/register.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<style>
+    button.submit-btn {
+        width: 30%;
+    }
+
+    button.btn-primary {
+        width: 30%;
+    }
+
+    a.cancel-btn {
+        width: 30%;
+    }
+</style>
 
 <body>
 <div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
-    <div class="card p-4 shadow-sm container-fluid">
+    <div class="card p-4 shadow-lg container-fluid">
         <h2 class="card-title mb-4 text-center">Register</h2>
         <form th:action="@{register}" method="post">
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input type="text" class="form-control" id="firstName" placeholder="Jane"
-                       th:name="firstName" th:value="*{firstName}" data-cy="firstName" oninput="checkInput(this,'firstName-required')"  autofocus>
+                       th:name="firstName" th:value="${firstName}" data-cy="firstName"
+                       oninput="checkInput(this,'firstName-required')" autofocus>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name </label>
                 <input type="text" class="form-control" id="lastName" placeholder="Doe"
-                       th:name="lastName" th:value="*{lastName}" data-cy="lastName"  autofocus>
+                       th:name="lastName" th:value="${lastName}" data-cy="lastName" autofocus>
             </div>
             <div class="mb-3">
-                <label for="email" class="form-label">Email <span class="requiredText" id="email-required">*</span></label>
+                <label for="email" class="form-label">Email <span class="requiredText"
+                                                                  id="email-required">*</span></label>
                 <input type="text" class="form-control" id="email" placeholder="jane@doe.nz"
-                       th:name="email" th:value="*{email}" data-cy="email" oninput="checkInput(this,'email-required')"  autofocus>
+                       th:name="email" th:value="${email}" data-cy="email" oninput="checkInput(this,'email-required')"
+                       autofocus>
             </div>
             <div class="mb-3">
-                <label for="password" class="form-label">Password <span class="requiredText" id="password-required">*</span></label>
+                <label for="password" class="form-label">Password <span class="requiredText"
+                                                                        id="password-required">*</span></label>
                 <div class="alert alert-info">
-                    Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.
+                    Your password must be at least 8 characters long and include at least one uppercase letter, one
+                    lowercase letter, one number, and one special character.
                 </div>
                 <input type="password" class="form-control" id="password" placeholder="..."
-                       th:name="password" th:value="*{password}" data-cy="password" oninput="checkInput(this,'password-required')" autofocus>
+                       th:name="password" th:value="${password}" data-cy="password"
+                       oninput="checkInput(this,'password-required')" autofocus>
             </div>
             <div class="mb-3">
-                <label for="rePassword" class="form-label">Re-enter Password <span class="requiredText" id="rePassword-required">*</span></label>
+                <label for="rePassword" class="form-label">Re-enter Password <span class="requiredText"
+                                                                                   id="rePassword-required">*</span></label>
                 <input type="password" class="form-control" id="rePassword" placeholder="..."
-                       th:name="rePassword" th:value="*{rePassword}" data-cy="rePassword" oninput="checkInput(this,'rePassword-required')" autofocus>
+                       th:name="rePassword" th:value="${rePassword}" data-cy="rePassword"
+                       oninput="checkInput(this,'rePassword-required')" autofocus>
+                <input class="mt-4" type="checkbox" onclick="togglePasswords()"> Show Password
             </div>
             <!-- Error Messages -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3"
+                 role="alert">
                 <span th:utext="${errorMessage}"></span>
             </div>
 
-            <div class="text-center m-6 register-buttons" >
-                <button type="submit" class="submit-btn btn-primary rounded-4 p-3 " >Sign up</button>
+            <div class="text-center m-6 register-buttons mt-4">
+                <button type="submit" class="submit-btn btn-primary rounded-4 p-3 ">Sign up</button>
                 <a th:href="@{index}" class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
             </div>
-
 
 
         </form>
@@ -58,15 +80,17 @@
 
 </div>
 <!-- Source on how to get text input field: https://stackoverflow.com/questions/11563638/how-do-i-get-the-value-of-text-input-field-using-javascript -->
+<script th:src="@{/passwordToggle.js}"></script>
 <script>
     function checkInput(inputElement, requiredTextId) {
         var requiredText = document.getElementById(requiredTextId);
-        if (inputElement.value.trim() !== "" ){
+        if (inputElement.value.trim() !== "") {
             requiredText.style.display = "none";
         } else {
             requiredText.style.display = "inline"; //  show required * again if empty input
         }
     }
+
 </script>
 </body>
 </html>

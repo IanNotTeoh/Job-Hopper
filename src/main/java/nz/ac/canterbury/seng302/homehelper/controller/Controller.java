@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class Controller {
     Logger logger = LoggerFactory.getLogger(Controller.class);
 
+    public Controller() {}
+
     /**
      * Handles the GET request for the root URL (`/`).
      * Redirects `/` to `/index`.
@@ -23,6 +25,7 @@ public class Controller {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
+
         return "redirect:./index";
     }
 
@@ -37,5 +40,18 @@ public class Controller {
     public String getTemplate() {
         logger.info("GET /index");
         return "index";
+    }
+
+    /**
+     * Handles the GET request for `/notFound`.
+     * Returns the Thymeleaf template for the not found page.
+     * This page displays 404 page
+     *
+     * @return The Thymeleaf `notFound.html` template.
+     */
+    @GetMapping("/notFound")
+    public String getNotFound() {
+        logger.info("GET /notFound");
+        return "notFound.html";
     }
 }

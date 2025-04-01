@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.controller.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -10,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -25,7 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class UserProfileIntegrationTest {
 
     private MockMvc mockMvc;
-
+    @MockBean
+    private JavaMailSender javaMailSender;
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
 
@@ -42,7 +45,7 @@ public class UserProfileIntegrationTest {
     private UserProfileController userProfileController;
 
     @Autowired
-    public UserProfileIntegrationTest(AuthenticationManager authenticationManager, EntityManager entityManager) {
+    public UserProfileIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -59,7 +62,7 @@ public class UserProfileIntegrationTest {
     }
 
     private void saveUser1() {
-        userService.addUser(validUser, validUserPassword);
+        UserProfile user = userService.addUser(validUser);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(),
                         validUserPassword));
@@ -75,7 +78,6 @@ public class UserProfileIntegrationTest {
 
     @Test
     public void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
-        System.out.println("1");
         saveUser1();
 
         mockMvc.perform(get("/redirectToUserProfile"))
@@ -85,20 +87,16 @@ public class UserProfileIntegrationTest {
 
     @Test
     public void TryToViewUserProfile2_UserLoggedInIsNotUser2_RedirectedToErrorPage() throws Exception {
-        System.out.println("2");
         saveUser1();
 
-        String errorMessage = "Oops you're not allowed to that!";
         mockMvc.perform(get("/profile/2"))
-                .andExpect(model().attribute("error", errorMessage))
-                .andExpect(status().isOk())
-                .andExpect(forwardedUrl("/error"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
         userRepository.deleteAll();
     }
 
     @Test
     public void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
-        System.out.println("3");
         saveUser1();
         System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
         mockMvc.perform(get("/profile/1"))

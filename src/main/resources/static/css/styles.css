@@ -1,27 +1,298 @@
-h1 {
+/* Titles */
+h1,
+h3,
+h2.card-title {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
-    font-weight: bold;
 }
 
-a.btn {
-    font-size: 2rem;
-    background: #FD3735;
+h1,
+h2.card-title {
+    font-weight: bold;
+    text-align: center;
+}
+
+h2.card-title {
+    font-size: 2.6rem;
+    margin: 0 2rem 3rem;
+}
+
+/* Body */
+body {
+    background: #F2F3F5;
+}
+
+/* Form Labels */
+label.form-label {
+    color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1.5rem;
+}
+
+/* Navbar */
+.navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.custom-navbar {
+    position: fixed;
+    top: 0;
+    z-index: 9999; /* ensures it stays in front */
+    padding: 14px 16px;
+    background-color: #001A59;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.custom-navbar li {
+    margin-right: 20px;
+}
+
+.custom-navbar .nav-item {
+    font-size: 20px;
+    color: #000000;
+}
+
+.custom-navbar .navbar-nav {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.custom-navbar .nav-link {
+    font-size: 23px;
+    color: #ffffff;
+    font-weight: normal;
+}
+
+.nav-bar-container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0 5vw;
+}
+
+.custom-nav-dropdown,
+button.dropdown-toggle {
+    background-color: #001A59;
+    border: none;
+    outline: none;
+    padding: 8px 15px;
+    font-size: 23px;
+    color: #ffffff;
+}
+
+/* Dropdown */
+.dropdown-menu {
+    background-color: #001A59;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+    max-height: 20vw;
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+
+.dropdown-menu .dropdown-item {
+    color: white;
+    background-color: #001A59;
+    font-size: 18px;
+    padding: 10px 20px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #001A59;
+    color: #FD3735;
+}
+
+/* Other Layout */
+div.d-grid {
+    width: 100%;
+    max-width: 35rem;
+    margin: 0 auto;
+}
+
+div.card {
+    margin: 2vw 0 3vw;
+}
+
+div.container-fluid {
+    width: 50%;
+    font-size: 1rem;
+    padding: 2vw 5vw 3vw !important;
+}
+
+.requiredText {
+    color: #FD3735;
+    font-size: 1.2rem;
+    font-weight: 100;
+}
+
+/* Buttons */
+button.submit-btn,
+a.btn,
+button.btn,
+a.cancel-btn {
     font-family: 'Source Sans Pro', sans-serif;
     border: none;
-    font-weight:200;
-    width: 30%;
     transition: background-color 0.4s ease, transform 0.3s ease;
 }
 
-a.btn:hover {
+button.submit-btn {
+    font-size: 1.5rem;
+    background: #FD3735;
+    color: #F2F3F5;
+    font-weight: 300;
+}
+
+button.submit-btn:hover,
+button.btn:hover,
+a.btn:hover,
+a.cancel-btn:hover {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
 
+a.btn,
+button.btn {
+    font-size: 1.5rem;
+    background: #FD3735;
+    font-weight: 200;
+    width: 30%;
+    text-align: center;
+}
 
+button.btn {
+    font-size: 2rem;
+}
 
-body {
-    background: #F2F3F5;
+a.cancel-btn {
+    font-size: 1.5rem;
+    background: #6699CC;
+    font-weight: 300;
+    color: #F2F3F5;
+    text-decoration: none;
+}
+
+.register-buttons {
+    display: flex;
+    justify-content: space-evenly;
+    flex-direction: row;
+}
+
+a.btn-link {
+    font-size: 1vw;
+    color: #007bff;
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+}
+
+a.btn-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+/* Nav Links Unified Look */
+.custom-navbar .nav-link,
+.custom-navbar .dropdown-item,
+.custom-navbar .dropdown-submenu,
+.custom-navbar button,
+.nav-link {
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+}
+
+.custom-navbar a:hover,
+.custom-navbar button:hover,
+.custom-navbar .dropdown-submenu:hover,
+.custom-navbar .dropdown-item:hover,
+.custom-navbar .nav-link:hover,
+.custom-navbar .nav-link:hover span {
+    color: #FD3735 !important;
+    transform: scale(1.01);
+}
+
+/* Remove forced white background on nested submenu */
+.custom-navbar .dropdown-submenu {
+    background: transparent;
+}
+
+/* Home Helper brand link */
+.custom-navbar a.navbar-header.navbar-brand {
+    text-decoration: none;
+    font-size: 3rem;
+    color: #e8e7e7;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+    display: inline-block;
+    transition: background-color 0.4s ease, transform 0.3s ease, color 0.3s ease;
+}
+
+.custom-navbar a.navbar-header.navbar-brand:hover {
+    color: #FD3735 !important;
+    transform: scale(1.1) !important;
+}
+
+/* View All Records Cards */
+.card-text {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    margin-bottom: 1rem;
+}
+
+a.view-card {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    pointer-events: none;
+}
+
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px;
+}
+
+/* Form focus style */
+input.form-control:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
+}
+
+/* Room List */
+#roomList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+}
+
+#roomList li button {
+    margin-left: auto;
+    margin-right: 10px;
+    padding: 5px 12px;
+}
+
+span.span-text {
+    color: #000000;
+    font-weight: normal !important;
+    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+    font-family: Arial, sans-serif !important;
 }
 

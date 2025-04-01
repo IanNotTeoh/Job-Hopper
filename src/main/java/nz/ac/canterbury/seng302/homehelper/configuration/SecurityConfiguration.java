@@ -10,36 +10,35 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
 /**
  * Custom Security Configuration
  * Such functionality was previously handled by WebSecurityConfigurerAdapter
- 4 */
+ * 4
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
-    /** Defines the password encoder bean using BCrypt hashing.
+    /**
+     * Defines the password encoder bean using BCrypt hashing.
+     *
      * @return an instance of {@link BCryptPasswordEncoder}
      **/
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
     /**
      * Create an Authentication Manager with our {@link CustomAuthenticationProvider}
-     * @param http http security configuration object from Spring
+     *
+     * @param http                         http security configuration object from Spring
      * @param customAuthenticationProvider a custom authentication provider for validating user credentials
      * @return a new authentication manager instance
      * @throws Exception if the AuthenticationManager can not be built
      */
-// it is disposable for authenticating users, it injects and register the
-// CustomAuthenticationProvider  our custom logic fo r authenticating user
-// email and password. This function is used when Spring Security processes
-// login requests (POST /login), it is inside using the default authenticator
-// provider it users teh custom authenticator we made
-
-
     @Bean
-    public AuthenticationManager authManager(HttpSecurity http , CustomAuthenticationProvider customAuthenticationProvider) throws Exception {
+    public AuthenticationManager authManager(HttpSecurity http, CustomAuthenticationProvider customAuthenticationProvider) throws Exception {
         //HttpSecurity http is to configure security settings in Spring
         // Security.
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
@@ -68,24 +67,25 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to H2 database
-                        .requestMatchers("/", "/register", "/login","/index"
-                                ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
+                        .requestMatchers("/", "/register", "/login", "/index", "/signupCode", "/forgotPassword", "/resetPassword/**"
+                        ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
+                        .requestMatchers("/profile/**", "redirectToUserProfile", "/renovation/**", "/redirectToAllRenovations").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/editProfile", "redirectToUserProfile"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
-                                .loginPage("/login") // current login page using Get
-                                // /login
-                                .loginProcessingUrl("/login") //// Specifies what url to validate the credentials, in this case POST /login is handled for us by Spring Security
-                                .usernameParameter("email")  //Matches login
-                                // form input name
-                                .passwordParameter("password")  //Matches login form input name
-                                //// Redirect to /user if log in is successful
-                                .defaultSuccessUrl("/main")
+                        .loginPage("/login") // current login page using Get
+                        // /login
+                        .loginProcessingUrl("/login") //// Specifies what url to validate the credentials, in this case POST /login is handled for us by Spring Security
+                        .usernameParameter("email")  //Matches login
+                        // form input name
+                        .passwordParameter("password")  //Matches login form input name
+                        //// Redirect to /user if log in is successful
+                        .defaultSuccessUrl("/main")
                 )
                 // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/login", invalidate
                 //session and remove cookie
@@ -94,7 +94,8 @@ public class SecurityConfiguration {
                         .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
-                );
+                )
+                .exceptionHandling(exception -> exception.accessDeniedPage("/login"));
         return http.build();
     }
 }
