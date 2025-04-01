@@ -93,9 +93,9 @@
 
             <div class="mt-4 d-flex justify-content-start gap-3 register-buttons">
                 <button type="submit"
-                        class="submit-btn btn-primary rounded-4 p-2 text-center ">Update
+                        class="submit-btn btn-primary rounded-4 p-2 text-center ">Submit
                 </button>
-                <a onclick="history.back()"
+                <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
                    class="cancel-btn btn-primary rounded-4 p-2 text-center ">Cancel</a>
             </div>
 

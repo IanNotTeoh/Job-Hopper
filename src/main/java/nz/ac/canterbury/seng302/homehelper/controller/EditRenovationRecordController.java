@@ -93,7 +93,6 @@ public class EditRenovationRecordController {
         int userIdAsInt = userId.intValue();
         int recordIdAsInt = recordId.intValue();
         try {
-            renovationValidation.validateRecord(name, description, userIdAsInt, rooms, false);
             Optional<UserProfile> user = this.userService.getUserById(userId);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
@@ -102,6 +101,7 @@ public class EditRenovationRecordController {
             Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
             if (recordToUpdate.isPresent()) {
                 RenovationRecord record = recordToUpdate.get();
+                renovationValidation.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
                 record.setName(name);
                 record.setDescription(description);
                 record.setRoomsList(rooms);
@@ -113,6 +113,7 @@ public class EditRenovationRecordController {
         } catch (IllegalArgumentException e) {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
+        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         return "editRecord.html";
     }
 
@@ -145,5 +146,21 @@ public class EditRenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations;
+        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }
