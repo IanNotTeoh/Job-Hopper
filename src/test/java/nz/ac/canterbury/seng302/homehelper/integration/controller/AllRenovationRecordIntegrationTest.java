@@ -35,7 +35,7 @@ public class AllRenovationRecordIntegrationTest {
 
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", validUserPassword_1);
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword_1);
     @Autowired
     private UserService userService;
 
@@ -127,12 +127,12 @@ public class AllRenovationRecordIntegrationTest {
 
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
-                                    .andExpect(status().isOk())
-                                    .andExpect(view().name("allRecords"))
-                                    .andExpect(model().attribute("hasRenovations", true))
-                                    .andExpect(model().attribute("userId", 1L))
-                                    .andExpect(view().name("allRecords"))
-                                    .andReturn();
+                .andExpect(status().isOk())
+                .andExpect(view().name("allRecords"))
+                .andExpect(model().attribute("hasRenovations", true))
+                .andExpect(model().attribute("userId", 1L))
+                .andExpect(view().name("allRecords"))
+                .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("renovationRecords");
