@@ -111,8 +111,9 @@ public class UpdatePasswordControllerIntegrationTest {
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
-                .andExpect(status().isOk())
-                .andExpect(view().name("editProfile.html"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/profile/redirectEditProfile"));
+
 
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertTrue(passwordEncoder.matches(newPassword, user.getPassword()));

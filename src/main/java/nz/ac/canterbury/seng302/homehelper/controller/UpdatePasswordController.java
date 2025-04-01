@@ -142,7 +142,7 @@ public class UpdatePasswordController {
                 this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
                 addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
                 addEditFields(model, user);
-                return "editProfile";
+                return "redirect:/profile/redirectEditProfile";
             }
 
         } catch (IllegalArgumentException e) {
