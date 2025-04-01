@@ -69,7 +69,7 @@ public class ViewRenovationControllerIntegrationTest {
         // make sure user is logged out
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         // Expect redirect to error page
-        mockMvc.perform(get("/renovation/1/view/1"))
-                .andExpect(redirectedUrl("/login"));
+        mockMvc.perform(get("/renovation/1/view/1")).andExpect(view().name("loggedInError"));
+
     }
 }
