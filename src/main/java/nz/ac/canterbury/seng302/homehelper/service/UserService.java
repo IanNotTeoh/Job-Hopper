@@ -210,4 +210,20 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
+
+
+    /**
+     * Verifies the reset code is a valid UUID
+     *
+     * @param resetCode the token that will be concatenated to the end of the url to make it distinct and secure
+     * @return boolean true/false depending on if it is valid or not
+     */
+    public boolean isValidUUID(String resetCode) {
+        try {
+            UUID.fromString(resetCode);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
 }

@@ -43,6 +43,7 @@ public class ResetPasswordController {
         this.userValidator = userValidator;
     }
 
+
     /**
      * Gets the page url with resetCode
      *
@@ -50,8 +51,8 @@ public class ResetPasswordController {
      * @return resetPassword page where they can enter a new password
      */
     @GetMapping("/resetPassword/{resetCode}")
-    public String getPage(@PathVariable("resetCode") UUID resetCode, Model model, RedirectAttributes redirectAttributes) {
-        if (userService.getUserByResetCode(resetCode).isPresent()) {
+    public String getPage(@PathVariable("resetCode") String resetCode, Model model, RedirectAttributes redirectAttributes) {
+        if (userService.isValidUUID(resetCode) && userService.getUserByResetCode(UUID.fromString(resetCode)).isPresent()) {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
             return "resetPassword.html";
         }
