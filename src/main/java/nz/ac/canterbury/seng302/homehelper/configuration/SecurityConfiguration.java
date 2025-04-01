@@ -67,11 +67,11 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to H2 database
-                        .requestMatchers("/", "/register", "/login", "/index", "/signupCode"
+                        .requestMatchers("/", "/register", "/login", "/index", "/signupCode", "/forgotPassword", "/resetPassword/**"
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
-                        .requestMatchers("/profile/**", "redirectToUserProfile", "/renovation/**").authenticated()
+                        .requestMatchers("/profile/**", "redirectToUserProfile", "/renovation/**", "/redirectToAllRenovations").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
