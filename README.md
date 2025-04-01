@@ -1,12 +1,36 @@
 # SENG302 Team 600 Project
+
 Home Helper project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
+## Dependencies
+
+This project requires Java version >=
+21, [click here to get the latest stable OpenJDK release (as of time of writing)](https://jdk.java.net/21/)
+
+## Technologies
+
+This project makes use of several technologies that you will have to work with. Here are some helpful links to
+documentation/resources for the big one:
+
+- [Spring Boot](https://spring.io/projects/spring-boot) - Used to provide http server functionality
+- [Spring Data JPA](https://spring.io/projects/spring-data-jpa) - Used to implement JPA (Java Persistence API)
+  repositories
+- [h2](https://www.h2database.com/html/main.html) - Used as an SQL JDBC and embedded database
+- [Thymeleaf](https://www.thymeleaf.org/) - A templating engine to render HTML on the server, as opposed to a separate
+  client-side application (such as React)
+- [Gradle](https://gradle.org/) - A build tool that greatly simplifies getting application up and running, even managing
+  our dependencies (for those who did SENG202, you can think of Gradle as a Maven replacement)
+- [Spring Boot Gradle Plugin](https://docs.spring.io/spring-boot/docs/3.0.2/gradle-plugin/reference/html/) - Allows us
+  to more easily integrate our Spring Boot application with Gradle
 
 ## How to run
+
 ### 1 - Running the project
-From the root directory ...
+
+In the terminal from the root directory ...
 
 On Linux & Windows:
+
 ```
 ./gradlew bootRun
 ```
@@ -14,6 +38,7 @@ On Linux & Windows:
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
 ### 2 - Using the application
+
 Default users (use to login for testing purposes):
 | Email | Password |
 | ----- | -------- |
@@ -23,17 +48,16 @@ Default users (use to login for testing purposes):
 
 Home page link: http://localhost:8080/index
 
-
 ## How to run tests
+
 - Right click on the java folder at src/java
 - Press run
 - If a pop up asks for unit or integration pick either
 - If you would like to change the tests you are running (unit/integration):
-  - Click on the elephant next to the green run arrow at the top of Intellij
-  - Click edit configurations
-  - Under run enter either ':integration' or ':unit'
-  - Press apply then run
-
+    - Click on the elephant next to the green run arrow at the top of Intellij
+    - Click edit configurations
+    - Under run enter either ':integration' or ':unit'
+    - Press apply then run
 
 ## Contributors
 
