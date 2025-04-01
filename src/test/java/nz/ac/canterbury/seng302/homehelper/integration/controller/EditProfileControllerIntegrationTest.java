@@ -11,9 +11,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -25,7 +25,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 
 @SpringBootTest
@@ -33,9 +32,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class EditProfileControllerIntegrationTest {
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", "testImage.jpg", validUserPassword_1);
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", "testImage.jpg", validUserPassword_1);
     private final String validUserPassword_2 = "Password123!1";
-    private final UserProfile validUser_2 = new UserProfile("Jhon", "Doe", "Jhon_Doe@gmail.com", "testImage.jpg", validUserPassword_2);
+    private final UserProfile validUser_2 = new UserProfile("Jhon", "Doe", "johndoe@gmail.com", "testImage.jpg", validUserPassword_2);
     private final MockMultipartFile file = new MockMultipartFile("image", "testImage.jpg", "image/jpeg", "testImagecontent".getBytes());
     private final MockMultipartFile nullFile = null;
 
@@ -194,7 +193,7 @@ public class EditProfileControllerIntegrationTest {
         mockMvc.perform(post("/profile/1/editProfile")
                         .param("firstName", "Jay")
                         .param("lastName", "Doe")
-                        .param("email", "Jane_Doe@gmail.com"))
+                        .param("email", "janedoe@gmail.com"))
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals("Jay", user.getFirstName());
@@ -207,7 +206,7 @@ public class EditProfileControllerIntegrationTest {
         mockMvc.perform(post("/profile/1/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Yeeeeeee")
-                        .param("email", "Jane_Doe@gmail.com"))
+                        .param("email", "janedoe@gmail.com"))
                 .andExpect(view().name("redirect:/redirectToUserProfile"));
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals("Yeeeeeee", user.getLastName());
@@ -220,7 +219,7 @@ public class EditProfileControllerIntegrationTest {
         mockMvc.perform(post("/profile/1/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "1234")
-                        .param("email", "Jane_Doe@gmail.com"))
+                        .param("email", "janedoe@gmail.com"))
                 .andExpect(view().name("editProfile.html"));
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals("Doe", user.getLastName());
@@ -233,7 +232,7 @@ public class EditProfileControllerIntegrationTest {
         mockMvc.perform(post("/profile/1/editProfile")
                         .param("firstName", "1234")
                         .param("lastName", "Doe")
-                        .param("email", "Jane_Doe@gmail.com"))
+                        .param("email", "janedoe@gmail.com"))
                 .andExpect(view().name(("editProfile.html")));
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals("Jane", user.getFirstName());

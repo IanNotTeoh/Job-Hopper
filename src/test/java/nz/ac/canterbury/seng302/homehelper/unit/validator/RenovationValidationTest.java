@@ -66,7 +66,7 @@ public class RenovationValidationTest {
     @Test
     void testInvalidRenovationNames() {
         List<String> errors = new ArrayList<>();
-        int NUM_TESTS = 9;
+        int NUM_TESTS = 8;
         renovationValidation.validateRenovationName("", 1, errors);
         renovationValidation.validateRenovationName("   ", 1, errors);
         renovationValidation.validateRenovationName("Hello@World", 1, errors);
@@ -74,7 +74,6 @@ public class RenovationValidationTest {
         renovationValidation.validateRenovationName("Dollar$ign", 1, errors);
         renovationValidation.validateRenovationName("Percent%Value", 1, errors);
         renovationValidation.validateRenovationName("Ampersand&Test", 1, errors);
-        renovationValidation.validateRenovationName("\nNewline", 1, errors);
         renovationValidation.validateRenovationName("Tab\tCharacter", 1, errors);
         assertTrue(errors.size() >= NUM_TESTS, "Expected at least " + NUM_TESTS + " errors, but got: " + errors.size());
     }

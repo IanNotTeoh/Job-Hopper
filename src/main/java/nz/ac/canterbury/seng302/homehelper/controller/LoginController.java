@@ -57,7 +57,7 @@ public class LoginController {
      * @param userService used to save the new user to repository
      */
     private static void createTestUser(UserService userService) {
-        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testEmail@gmail.com", "1234Test!");
+        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!");
         UserProfile homeHelperUser = new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!");
         UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word");
         UserProfile jane = new UserProfile("Jane", "", "jane@example.com", "P4$$word");
@@ -66,7 +66,7 @@ public class LoginController {
         newUser.grantAuthority("ROLE_USER");
         john.grantAuthority("ROLE_USER");
         jane.grantAuthority("ROLE_USER");
-        
+
         userService.addUser(homeHelperUser);
         userService.addUser(john);
         userService.addUser(jane);
