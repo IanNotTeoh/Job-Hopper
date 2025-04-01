@@ -145,7 +145,11 @@ public class UserValidatorTest {
         return Stream.of(
                 Arguments.of("John", "Zoëy", "johnwalker@gmail.com", "Password123!"),
                 Arguments.of("John", "Zoëy", "john@uclive.ac.nz", "Password123!"),
-                Arguments.of("John", "Zoëy", "n@u.com", "Password123!")
+                Arguments.of("John", "Zoëy", "n@u.com", "Password123!"),
+                Arguments.of("John", "Zoëy", "test-123@u.com", "Password123!"),
+                Arguments.of("John", "Zoëy", "test+123@u.com", "Password123!"),
+                Arguments.of("John", "Zoëy", "78u!!eddd@u.com", "Password123!"),
+                Arguments.of("John", "Zoëy", "test123xd@u.com", "Password123!")
         );
     }
 

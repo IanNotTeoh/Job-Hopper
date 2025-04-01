@@ -227,7 +227,7 @@ public class UserValidator {
 
     /**
      * Checks and validates the input email via regex.
-     * Note: This regex expression was obtained from regex101: <a href="https://regex101.com/r/mX1xW0/1">...</a>
+     * Note: This regex expression was obtained from regex101: <a href="https://emailregex.com/">...</a>
      *
      * @param email the string email
      * @return true if email matches the regex
@@ -236,7 +236,7 @@ public class UserValidator {
         if (email == null) {
             return false;
         }
-        String regexPattern = "^([\\w!#$%&'*+/=?^_-]+(?:\\.[\\w!#$%&'*+/=?^_-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)$";
+        String regexPattern = "^(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])$";
         return Pattern.compile(regexPattern).matcher(email).matches();
     }
 
