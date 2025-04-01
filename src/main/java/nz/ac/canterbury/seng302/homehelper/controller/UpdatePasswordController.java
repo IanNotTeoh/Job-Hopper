@@ -29,12 +29,12 @@ import java.util.Optional;
 @Controller
 public class UpdatePasswordController {
     private final UserValidator userValidator;
-    Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
     private final SessionValidator sessionValidator;
     private final PasswordEncoder passwordEncoder;
     private final UserService userService;
     private final SendEmailService sendEmailService;
     private final RenovationService renovationService;
+    Logger logger = LoggerFactory.getLogger(ResetPasswordController.class);
 
     @Autowired
     public UpdatePasswordController(UserService userService, UserValidator userValidator, SessionValidator sessionValidator, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, RenovationService renovationService) {
@@ -140,6 +140,7 @@ public class UpdatePasswordController {
                 this.userService.updateUserPasswordById(userId, encodedPassword);
                 String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
                 this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
+                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
                 return "editProfile.html";
             }
 
