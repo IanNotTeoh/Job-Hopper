@@ -141,7 +141,8 @@ public class UpdatePasswordController {
                 String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
                 this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
                 addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
-                return "editProfile.html";
+                addEditFields(model, user);
+                return "editProfile";
             }
 
         } catch (IllegalArgumentException e) {
@@ -169,5 +170,17 @@ public class UpdatePasswordController {
         model.addAttribute("loggedIn", true);
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
         model.addAttribute("firstName", loggedInUser.getFirstName());
+    }
+
+    /**
+     * Adds editProfile attribute
+     *
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addEditFields(Model model, UserProfile loggedInUser) {
+        model.addAttribute("firstName", loggedInUser.getFirstName());
+        model.addAttribute("lastName", loggedInUser.getLastName());
+        model.addAttribute("email", loggedInUser.getEmail());
     }
 }
