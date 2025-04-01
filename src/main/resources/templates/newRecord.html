@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <title>Home Helper</title>
+    <title>New Record</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
@@ -10,15 +10,18 @@
         button.submit-btn {
             width: 50%;
         }
+
         a.cancel-btn {
             width: 50%;
         }
+
         button.submit-btn.p-1 {
             width: 30%;
             min-width: fit-content;
             font-size: 1.3rem;
         }
-        body{
+
+        body {
             padding-top: 80px;
         }
     </style>
@@ -79,7 +82,7 @@
             <!-- Error Messages -->
             <script>
                 <!-- Show the number of characters upon page load -->
-                document.addEventListener("DOMContentLoaded", function() {
+                document.addEventListener("DOMContentLoaded", function () {
                     descriptionCount();
                 });
             </script>

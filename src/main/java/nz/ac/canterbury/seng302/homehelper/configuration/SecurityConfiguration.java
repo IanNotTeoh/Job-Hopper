@@ -71,7 +71,7 @@ public class SecurityConfiguration {
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
-                        .requestMatchers("/profile/**", "redirectToUserProfile").authenticated()
+                        .requestMatchers("/profile/**", "redirectToUserProfile", "/renovation/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))

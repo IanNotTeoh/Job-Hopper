@@ -54,8 +54,9 @@ public class ViewRenovationRecordController {
                 return "viewRecord";
             }
         }
-        model.addAttribute("loggedIn", false);
-        return "redirect:/login";
+        model.addAttribute("errorTitle", "Not Found 404");
+        model.addAttribute("errorMessage", "To return to Main Page please click HomeHelper logo in the nav bar");
+        return "loggedInError";
     }
 
     private void addNavBarAttributes(int userId, int recordId, Model model, Optional<UserProfile> user) {

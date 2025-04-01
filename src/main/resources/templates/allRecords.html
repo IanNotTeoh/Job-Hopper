@@ -9,9 +9,11 @@
         .card-text.description {
             max-height: 300px;
         }
+
         .card-text.rooms {
             max-height: 120px;
         }
+
         button.view-btn.p-1 {
             pointer-events: auto; /* can only click on button */
             width: 30%;
@@ -19,14 +21,21 @@
             font-size: 1.3rem;
             color: #F2F3F5;
         }
+
         p, li {
             color: #000000;
             font-weight: normal !important;
-            font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+            font-size: clamp(1.1rem, 1.1vw, 1.1rem);
             font-family: Arial, sans-serif !important;
         }
+
         label.form-label {
-            font-size: 1.8rem!important;
+            font-size: 1.8rem !important;
+        }
+
+        body {
+            padding-top: 80px;
+            padding-bottom: 80px;
         }
     </style>
 
@@ -35,9 +44,7 @@
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 
-<div class="container mt-5">
-    <h2 class="text-center mb-5">My Renovation Records</h2>
-
+<div class="container mt-5 mb-5">
     <!-- if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-3 g-4" th:if="${hasRenovations}">
         <div class="col" th:each="renovation : ${renovationRecords}">
@@ -45,10 +52,12 @@
                 <div class="card-body mx-5">
                     <label class="form-label mt-4 text-center"
                            th:text="${renovation.getName()}"></label>
-                    <p class="card-text description" th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
+                    <p class="card-text description"
+                       th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
                     <!-- Rooms list - show up to 3 rooms, then ... -->
-                    <ul class="card-text rooms list-unstyled">
-                        <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}" th:if="${iterStat.index < 3}"></li>
+                    <ul class="card-text rooms">
+                        <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}"
+                            th:if="${iterStat.index < 3}"></li>
                         <li th:if="${renovation.getRooms().size() > 3}">...</li>
                     </ul>
                     <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
@@ -63,7 +72,7 @@
 
     <!-- else no renovations exist -->
     <div class="d-flex justify-content-center align-items-center min-vh-100" th:unless="${hasRenovations}">
-            <h3>You have no renovations!</h3>
+        <h3>You have no renovations!</h3>
     </div>
 </div>
 </body>
