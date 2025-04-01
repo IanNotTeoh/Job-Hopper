@@ -16,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.Duration;
-import java.util.UUID;
 
 import static org.awaitility.Awaitility.await;
 
@@ -30,7 +29,7 @@ public class TempUserServiceTest {              // needed because we are using s
     private final TempUserService tempUserService;
     @Autowired
     private final UserService userService;
-    private UUID tempUserUuid;
+    private Integer tempUserUniqueCode;
     private final TempUser tempUser = new TempUser("Sammy", "", "sammy@gmail.com", "Password1!");
 
     @Autowired
@@ -41,25 +40,25 @@ public class TempUserServiceTest {              // needed because we are using s
 
     @BeforeEach
     void setUpTempUser() {
-        tempUserUuid = tempUserService.addTempUser(tempUser).getUniqueCode();
+        tempUserUniqueCode = tempUserService.addTempUser(tempUser).getUniqueCode();
     }
 
     @Test
     void ScheduledTempUserDeletion_TimeExceeded_TempUserDeleted() {
         Duration delay = Duration.ofSeconds(2);
-        Assertions.assertNotNull(tempUserService.getTempUserByUniqueCode(tempUserUuid));
-        tempUserService.scheduleDeleteUser(tempUserUuid, delay);
+        Assertions.assertNotNull(tempUserService.getTempUserByUniqueCode(tempUserUniqueCode));
+        tempUserService.scheduleDeleteUser(tempUserUniqueCode, delay);
         await()
                 .atMost(Duration.ofSeconds(5))
                 .pollInterval(Duration.ofMillis(500))
-                .until(() -> tempUserService.getTempUserByUniqueCode(tempUserUuid) == null);
+                .until(() -> tempUserService.getTempUserByUniqueCode(tempUserUniqueCode) == null);
     }
 
     @Test
     void MovingTempUserToUser_TimeNotExceeded_TempUserDeletedAndMovedToUser() {
-        Assertions.assertNotNull(tempUserService.getTempUserByUniqueCode(tempUserUuid));
-        tempUserService.deleteTempUserByUUID(tempUserUuid);
-        Assertions.assertNull(tempUserService.getTempUserByUniqueCode(tempUserUuid));
+        Assertions.assertNotNull(tempUserService.getTempUserByUniqueCode(tempUserUniqueCode));
+        tempUserService.deleteTempUserByUniqueCode(tempUserUniqueCode);
+        Assertions.assertNull(tempUserService.getTempUserByUniqueCode(tempUserUniqueCode));
 
         UserProfile newlyAddedUser = userService.getUserByEmail(tempUser.getEmail()).orElse(null);
 

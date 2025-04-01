@@ -12,10 +12,9 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.Random;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-
 
 /**
  * Service class for TempUserService, defined by the @link{Service} annotation.
@@ -24,13 +23,13 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class TempUserService {
 
-
     private final PasswordEncoder passwordEncoder;
     private final TempUserRepository tempUserRepository;
     private final UserRepository userRepository;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
-
+    private final Integer UNIQUE_CODE_MAX = 900000;
+    private final Integer UNIQUE_CODE_MIN = 1000000;
 
     @Autowired
     public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
@@ -51,13 +50,13 @@ public class TempUserService {
      * this function should only be use when the user has been confirm in the
      * singupCdoeController
      *
-     * @param uuid uniqueCode the unique verification code linked to the user
+     * @param uniqueCode the unique verification code linked to the user
      */
-    public void deleteTempUserByUUID(UUID uuid) {
-        TempUser tempUser = getTempUserByUniqueCode(uuid);
+    public void deleteTempUserByUniqueCode(Integer uniqueCode) {
+        TempUser tempUser = getTempUserByUniqueCode(uniqueCode);
         UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedTimestamp());
         user.grantAuthority("ROLE_USER");
-        this.tempUserRepository.deleteTempUserByUUID(uuid);
+        this.tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
         this.userRepository.save(user);
     }
 
@@ -65,15 +64,15 @@ public class TempUserService {
      * This deletes user with the provided UUID from teh temporary user table
      * this will be done when the delay time is reach
      *
-     * @param uuid  uniqueCode the unique verification code linked to the user
+     * @param uniqueCode the unique verification code linked to the user
      * @param delay {@link Duration} to wait before the user is deleted.
      */
     @Async
-    public void scheduleDeleteUser(UUID uuid, Duration delay) {
+    public void scheduleDeleteUser(Integer uniqueCode, Duration delay) {
         scheduledExecutorService.schedule(() -> {
-            Optional<TempUser> user = tempUserRepository.findByUniqueCode(uuid);
+            Optional<TempUser> user = tempUserRepository.findByUniqueCode(uniqueCode);
             if (user.isPresent()) {
-                tempUserRepository.deleteTempUserByUUID(uuid);
+                tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
             }
         }, delay.toMillis(), TimeUnit.MILLISECONDS);
     }
@@ -85,12 +84,12 @@ public class TempUserService {
      * @param email      the string email to send to
      * @param subject    string subject of the email
      * @param body       string body of the email
-     * @param uuid       the UUID for the registration of the temporary user
+     * @param uniqueCode       the unique code for the registration of the temporary user
      * @param expiryTime {@link Duration} till the UUID expires
      */
     @Async
-    public void sendEmailRegistration(String email, String subject, String body, UUID uuid, Duration expiryTime) {
-        sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uuid, expiryTime));
+    public void sendEmailRegistration(String email, String subject, String body, Integer uniqueCode, Duration expiryTime) {
+        sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uniqueCode, expiryTime));
     }
 
 
@@ -102,7 +101,7 @@ public class TempUserService {
      * @param uniqueCode uniqueCode the unique verification code linked to the user
      * @return TempUser is found, else null
      */
-    public TempUser getTempUserByUniqueCode(UUID uniqueCode) {
+    public TempUser getTempUserByUniqueCode(Integer uniqueCode) {
         Optional<TempUser> tempUser = this.tempUserRepository.findByUniqueCode(uniqueCode);
         return tempUser.orElse(null);
     }
@@ -116,10 +115,28 @@ public class TempUserService {
      */
     public TempUser addTempUser(TempUser user) throws IllegalArgumentException {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
-        UUID uuid = UUID.randomUUID();
-        user.setUniqueCode(uuid);
+        Integer signupcode = createUniqueSignupCode();
+        user.setUniqueCode(signupcode);
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         return tempUserRepository.save(user);
+    }
+
+    /**
+     * Generates a unique 6-digit signup code that is not already assigned to an existing temp user.
+     * This method generates a random 6 digit number, checks the database to ensure that the generated code is unique,
+     * and repeats until a unique code is found.
+     *
+     * @return a unique 6-digit unique signup code
+     */
+    public int createUniqueSignupCode(){
+        Random random = new Random();
+        int signupCode;
+        Optional<TempUser> userWithExisingCode;
+        do {
+            signupCode = random.nextInt(UNIQUE_CODE_MAX) + UNIQUE_CODE_MIN;
+            userWithExisingCode = tempUserRepository.findByUniqueCode(signupCode);
+        } while (userWithExisingCode.isPresent());
+        return signupCode;
     }
 }
