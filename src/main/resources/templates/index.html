@@ -2,6 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Home Helper Main</title>
     <!-- Font Source Sana Pro link from Google fonts, use to add the font -->
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
@@ -9,15 +10,13 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <style>
         h1 {
-            font-size: clamp(8rem, 14vw, 12rem);
-            margin: 0 2rem 3rem;
+            font-size: clamp(5.5rem, 12vw, 12rem);
         }
 
         a.btn.index-btn {
-            font-size: 2.3rem;
+            font-size: clamp(1.7rem, 2vw, 2.3rem);
             font-weight: 400;
-            width: 39vw;
-        !important;
+            width:clamp(15rem, 39vw, 39rem);
             padding: 1rem;
         }
 
@@ -28,6 +27,7 @@
             padding-right: 5vw;
             padding-bottom: 10vw;
         }
+
     </style>
 
 
@@ -39,8 +39,9 @@
             <h1>Home Helper</h1>
         </div>
 
-        <div class="d-flex justify-content-center w-100 h-100 ">
-            <div class="d-grid  justify-content-center align-content-center gap-5 w-100">
+        <div class="d-flex justify-content-center mx-auto">
+            <div
+                    class="d-grid  justify-content-center align-content-center gap-5 w-100 mt-5">
                 <a th:href="@{login}" class="btn btn-primary rounded-5 p-3 index-btn">Sign In</a>
 
 
