@@ -67,7 +67,9 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to H2 database
-                        .requestMatchers("/", "/register", "/login", "/index", "/signupCode", "/forgotPassword", "/resetPassword/**"
+                        .requestMatchers("/", "/register", "/login", "/index"
+                                , "/signupcode", "/forgotPassword",
+                                "/resetPassword/**"
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")

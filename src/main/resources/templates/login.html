@@ -51,19 +51,23 @@
             </div>
 
             <!-- Show error message if authentication fails -->
-            <div th:if="${loginError}">
-                <p class="alert alert-danger mt-3" role="alert"
-                   th:text="${loginError}"></p>
+            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:utext="${errorMessage}"></span>
+            </div>
+            <div th:if="${loginError}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:text="${loginError}"></span>
             </div>
 
             <div class="text-center m-6 register-buttons mt-4">
                 <button
                         class="submit-btn btn-primary rounded-4 text-center pt-2 pb-2"
-                        type="submit">
-                    Sign In</button>
+                        type="submit"> Sign In
+                </button>
                 <a
                         class="cancel-btn btn-primary rounded-4 text-center pt-2 pb-2"
-                   th:href="@{/index}">Cancel</a>
+                        th:href="@{/index}">Cancel</a>
             </div>
         </form>
 

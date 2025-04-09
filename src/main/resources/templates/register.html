@@ -60,16 +60,15 @@
                        th:value="${rePassword}" data-cy="rePassword"
                        oninput="checkInput(this,'rePassword-required')"
                        autofocus>
-                <a class="btn-link d-block mt-3" th:href="@{/forgotPassword}">Forgot your password?</a>
-                <div class="form-check mt-3">
-                    <input class="form-check-input" type="checkbox" id="togglePassword" onclick="togglePasswords()">
-                    <label class="form-check-label" for="togglePassword">Show Password</label>
-                </div>
             </div>
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" id="togglePassword" onclick="togglePasswords()">
+                <label class="form-check-label" for="togglePassword">Show Password</label>
+            </div>
+
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
-                 class="alert alert-danger mt-3"
-                 role="alert">
+                 class="alert alert-danger mt-2" role="alert">
                 <span th:utext="${errorMessage}"></span>
             </div>
 
