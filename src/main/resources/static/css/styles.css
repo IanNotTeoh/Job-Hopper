@@ -36,23 +36,24 @@ label.form-label {
 
 /* Navbar */
 .navbar-nav {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+    /*display: flex;*/
+    /*align-items: center;*/
+    gap: 10px;
 }
 
 .custom-navbar {
     position: fixed;
     top: 0;
-    z-index: 9999; /* ensures it stays in front */
+    z-index: 9999;
     padding: 14px 16px;
     background-color: #001A59;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    /*display: flex;*/
+    /*align-items: center;*/
+    /*justify-content: space-between;*/
     width: 100%;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
+
 
 .custom-navbar li {
     margin-right: 20px;
@@ -92,6 +93,33 @@ button.dropdown-toggle {
     font-size: 23px;
     color: #ffffff;
 }
+.nav-link.d-flex.align-items-center.justify-content-around {
+    text-decoration: none;
+    color: inherit;
+}
+
+.nav-link .profile-name {
+    font-size: 23px;
+    color: #F2F3F5;
+}
+
+.profile-image-container {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+}
+
+.profile-image-container img {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+}
+
 
 /* Dropdown */
 .dropdown-menu {
@@ -281,18 +309,18 @@ input.form-control:focus {
 }
 
 /* Room List */
-#roomList li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-}
+/*#roomList li {*/
+/*    display: flex;*/
+/*    justify-content: space-between;*/
+/*    align-items: center;*/
+/*    padding: 10px;*/
+/*}*/
 
-#roomList li button {
-    margin-left: auto;
-    margin-right: 10px;
-    padding: 5px 12px;
-}
+/*#roomList li button {*/
+/*    margin-left: auto;*/
+/*    margin-right: 10px;*/
+/*    padding: 5px 12px;*/
+/*}*/
 
 span.span-text {
     color: #000000;
@@ -308,7 +336,7 @@ span.span-text {
 
 
 /* iPad / Tablet */
-@media screen and (max-width: 1024px) and (max-height: 1368px) {
+@media screen and (max-width: 1200px) and (max-height: 1368px) {
     div.container-fluid {
         width: 70%;
         font-size: clamp(1rem, 1rem, 1.3rem);
@@ -353,6 +381,38 @@ span.span-text {
     div.alert {
         font-size: 1.3rem;
     }
+    /*make the hamburger menu display in the button */
+    .custom-navbar {
+        position: fixed;
+        top: 0;
+        z-index: 9999;
+        width: 100%;
+        background-color: #001A59;
+        padding: 14px 16px;
+    }
+
+    #navbarSupportedContent {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        z-index: 9998;
+        background-color: #001A59;
+    }
+    .dropdown-toggle,
+    a.nav-link,
+    span.profile-name {
+        font-size: 1.9rem !important;
+    }
+    .dropdown-toggle, a.nav-link, li.nav-item{
+            padding-bottom: 1rem !important;
+    }
+
+    a.dropdown-item {
+        font-size: 1.5rem!important;
+    }
+
+
 
 }
 
@@ -416,6 +476,26 @@ span.span-text {
     div.alert {
         font-size: 0.8rem;
     }
+    /*#navbarSupportedContent {*/
+    /*    position: absolute;*/
+    /*    top: 100%;*/
+    /*    left: 0;*/
+    /*    width: 100%;*/
+    /*    z-index: 9998;*/
+    /*    background-color: #001A59;*/
+    /*}*/
+
+    /*.dropdown-toggle,*/
+    /*a.nav-link,*/
+    /*li.nav-item {*/
+    /*    font-size: 1.6rem !important;*/
+    /*    padding-bottom: 1rem !important;*/
+    /*}*/
+
+    /*a.dropdown-item {*/
+    /*    font-size: 1.2rem !important;*/
+    /*}*/
+
 }
 
 
