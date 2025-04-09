@@ -10,16 +10,10 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <style>
-    button.submit-btn {
-        width: 30%;
-    }
-
-    button.btn-primary {
-        width: 30%;
-    }
-
+    button.submit-btn,
+    button.btn-primary,
     a.cancel-btn {
-        width: 30%;
+        width: clamp(90px, 40%, 300px);
     }
 </style>
 
@@ -66,10 +60,11 @@
                        th:value="${rePassword}" data-cy="rePassword"
                        oninput="checkInput(this,'rePassword-required')"
                        autofocus>
-                <label>
-                    <input class="mt-4" type="checkbox"
-                           onclick="togglePasswords()"> Show Password
-                </label>
+                <a class="btn-link d-block mt-3" th:href="@{/forgotPassword}">Forgot your password?</a>
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="togglePassword" onclick="togglePasswords()">
+                    <label class="form-check-label" for="togglePassword">Show Password</label>
+                </div>
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
@@ -80,10 +75,10 @@
 
             <div class="text-center m-6 register-buttons mt-4">
                 <button type="submit"
-                        class="submit-btn btn-primary rounded-4 ">
+                        class="submit-btn btn-primary rounded-4 pt-2 pb-2">
                     Register </button>
                 <a th:href="@{index}"
-                   class="cancel-btn btn-primary rounded-4 p-3">Cancel</a>
+                   class="cancel-btn btn-primary rounded-4  pt-2 pb-2">Cancel</a>
             </div>
         </form>
     </div>
