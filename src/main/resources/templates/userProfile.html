@@ -1,80 +1,49 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>User Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
     <style>
-        a.btn.btn-primary {
-            font-size: clamp(1.5rem, 1.5vw, 2rem);
-            background: #6699CC;
-        }
         body{
-            padding-top: 80px;
+            padding-top: 150px;
         }
-
-        a.btn.btn-danger {
-            font-size: clamp(1.5rem, 1.5vw, 2rem);
-            background: #FD3735;
-            margin-left: auto;
-        }
-
-        a.btn:hover {
-            transform: scale(1.05);
-            background-color: #001A59 !important;
-        }
-
-        a.btn {
-
-            font-weight: 100;
-            width: 20vw;
-            min-width: fit-content;
-            padding: 0.5rem 2rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         div.container-fluid {
-            width: 40%;
+            max-width: 50rem;
+            min-width: 50rem;
         }
 
-        div.d-flex.align-items-center {
-            padding-right: 4rem;
-        }
 
-        div.text-end {
-            padding-right: 3rem;
-        }
-
-        h1.mb-5 {
-            padding-right: 4rem;
-        }
     </style>
 </head>
-<body>
+<body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-<div class="d-flex justify-content-center align-items-start pt-5">
-    <div class="card container-fluid p-5 shadow-lg w-auto ">
+<div class="d-flex justify-content-center align-items-start">
+    <div class="card container-fluid p-4 shadow-lg container p-5">
         <div>
-            <h1 class="mb-5 ms-5 mt-2">
+            <h2 class="card-title mb-5 text-center">
                 Profile
-            </h1>
-            <div class="d-flex align-items-center gap-4">
+            </h2>
+            <div
+                    class="profile-flex-container d-flex align-items-center gap-4 mb-3">
                 <!-- Profile Image Section -->
-                <div class="text-center p-3 mb-8 ms-4">
+                <div class="profileImageContainer text-center p-3 mb-8 ms-4">
                     <img
+                            id="profileImage"
                             th:src="@{${profileImage}}"
-                            alt="Profile Image" width="300" height="300"
-                            class="rounded float-end image-fluid "
+                            alt="Profile Image"
+                            width="300"
+                            height="300"
+                            class="rounded float-end image-fluid"
                             style="object-fit: cover">
                 </div>
 
                 <!-- Profile Information -->
-                <div class="ms-5">
+                <div class="ms-5" id="userDetailsProfile">
                     <div class="mb-2">
                         <label class="form-label mb-0">First Name<br>
                             <span th:text="${firstName} "
@@ -86,24 +55,37 @@
                                   class="text-break span-text"></span> </label>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label mb-0">Email<br>
+                        <label class="form-label mb-0"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="16"
+                                height="16" fill="currentColor"
+                                class="bi bi-envelope-fill mb-1"
+                                viewBox="0 0 16 16">
+                            <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/>
+                        </svg> Email<br>
                             <span th:text="${email}"
                                   class="text-break span-text"></span></label>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label mb-0">Date Created<br>
+                        <label class="form-label mb-0"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="16"
+                                height="16" fill="currentColor"
+                                class="bi bi-calendar-fill mb-1"
+                                viewBox="0 0 16 16">
+                            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5h16V4H0V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5"/>
+                        </svg>  Date Created<br>
                             <span th:text="${timeStamp}"
                                   class="text-break span-text"></span></label>
                     </div>
                 </div>
             </div>
 
-            <div class="text-end mb-2 mr-4 d-flex justify-content-evenly">
+            <div class="d-flex justify-content-evenly w-100 mt-4"
+                 id="profileButtons">
                 <a th:href="@{/main}"
-                   class="btn btn-danger rounded-4 px-4 mb-2 ms-5 mt-5">Return to
+                   class="btn btn-danger rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">Return to
                     Main</a>
                 <a th:href="@{/profile/redirectEditProfile}"
-                   class="btn btn-primary rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">
+                   class="cancel-btn rounded-4 d-flex align-items-center mb-2  ms-5 mt-5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="25"
                          height="25" fill="currentColor"
                          class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
