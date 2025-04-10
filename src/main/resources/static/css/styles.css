@@ -315,19 +315,6 @@ input.form-control:focus {
     box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
 }
 
-/* Room List */
-/*#roomList li {*/
-/*    display: flex;*/
-/*    justify-content: space-between;*/
-/*    align-items: center;*/
-/*    padding: 10px;*/
-/*}*/
-
-/*#roomList li button {*/
-/*    margin-left: auto;*/
-/*    margin-right: 10px;*/
-/*    padding: 5px 12px;*/
-/*}*/
 
 span.span-text {
     color: #000000;
@@ -363,8 +350,8 @@ span.span-text {
         font-size: clamp(1.2rem, 1.7rem, 2rem);
     }
 
-    input.form-control {
-        font-size: clamp(1rem, 1.2rem, 1.8rem);
+    input.form-control,textarea.form-control {
+        font-size: clamp(1rem, 1.2rem, 1.8rem)!important;
     }
 
     a.btn-link {
@@ -383,15 +370,12 @@ span.span-text {
         width: 70%;
     }
 
-    input.form-control {
-        font-size: clamp(1.2rem, 1.6vw, 1.9rem);
-    }
 
     p {
         font-size: 1.5rem;
     }
 
-    div.alert {
+    div.alert,div.alert span {
         font-size: 1.3rem;
     }
     /*make the hamburger menu display in the button */
@@ -445,14 +429,6 @@ span.span-text {
 }
 
 
-
-
-
-
-
-
-
-
 /*Phone*/
 @media screen and (max-width: 700px) and (max-height: 932px) {
     div.card {
@@ -471,8 +447,9 @@ span.span-text {
         font-size: clamp(1.1rem, 1.5vw, 1.5rem);
     }
 
-    input.form-control {
-        font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+    input.form-control,
+    textarea.form-control {
+        font-size: clamp(0.8rem, 1.2vw, 1.2rem) !important;
     }
 
     button.submit-btn,
@@ -511,9 +488,11 @@ span.span-text {
         height: auto;
     }
 
-    div.alert {
-        font-size: 0.8rem;
+    div.alert,
+    div.alert span {
+        font-size: 0.8rem !important;
     }
+
     .dropdown-toggle,
     a.nav-link,
     span.profile-name,
@@ -523,6 +502,9 @@ span.span-text {
     }
     span {
         font-size: 1rem !important;
+    }
+    #counter{
+        font-size: 0.7rem !important;
     }
     li.nav-item{
         padding-bottom: 1rem !important;
@@ -563,7 +545,7 @@ span.span-text {
     #pageWithNavbar {
         padding-top: 80px;
     }
-    #profileButtons{
+    #profileButtons {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -576,6 +558,10 @@ span.span-text {
         width: 15px;
         height: 15px;
     }
+    ul.list-container {
+        font-size: 0.5rem !important;
+    }
+
 
 
 
