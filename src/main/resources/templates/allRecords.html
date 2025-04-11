@@ -10,25 +10,15 @@
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
 
     <style>
-        body {
-            padding-top: 80px;
-            padding-bottom: 80px;
-        }
-
         .custom-card {
             width: 100%;
             max-width: 400px;
         }
 
-        @media (max-width: 767.98px) {
-            .custom-card {
-                margin: 0 auto;
-            }
-        }
     </style>
 </head>
 
-<body>
+<body id="pageWithNavbar">
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-5 mb-5">
@@ -51,7 +41,7 @@
                     </ul>
 
                     <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
-                       class="btn btn-danger rounded-4 d-flex align-items-center justify-content-center mt-4">
+                       class="btn btn-danger rounded-4 d-flex align-items-end justify-content-center mb-2 ms-5 mt-5 pt-2 pb-2">
                         View
                     </a>
                 </div>

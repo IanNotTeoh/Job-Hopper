@@ -1,4 +1,4 @@
-/* Titles */
+/* Titles, Text */
 h1,
 h3.card-title,
 h2.card-title {
@@ -17,24 +17,21 @@ h2.card-title {
     font-size: 2.6rem;
     margin: 0 2rem 3rem;
 }
-h1 {
-    font-size: clamp(5.5rem, 12vw, 12rem);
-}
-
-a.btn.index-btn {
-    font-size: clamp(1.7rem, 2vw, 2.3rem);
-    font-weight: 400;
-    width:clamp(15rem, 39vw, 39rem);
-    padding: 1rem;
-}
 h3.card-title{
     font-size: 2rem;
 }
-
-/* Body */
-body {
-    background: #F2F3F5;
+span.span-text {
+    color: #000000;
+    font-weight: normal !important;
+    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+    font-family: Arial, sans-serif !important;
 }
+.requiredText {
+    color: #FD3735;
+    font-size: 1.2rem;
+    font-weight: 100;
+}
+
 
 /* Form Labels */
 label.form-label {
@@ -43,10 +40,18 @@ label.form-label {
     font-size: 1.5rem;
 }
 
+
+/* Body */
+body {
+    background: #F2F3F5;
+}
+#pageWithNavbar{
+    padding-top: 150px;
+}
+
+
 /* Navbar */
 .navbar-nav {
-    /*display: flex;*/
-    /*align-items: center;*/
     gap: 10px;
 }
 
@@ -56,13 +61,9 @@ label.form-label {
     z-index: 9999;
     padding: 14px 16px;
     background-color: #001A59;
-    /*display: flex;*/
-    /*align-items: center;*/
-    /*justify-content: space-between;*/
     width: 100%;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
-
 
 .custom-navbar li {
     margin-right: 20px;
@@ -130,7 +131,7 @@ button.dropdown-toggle {
 }
 
 
-/* Dropdown */
+/* Dropdown menu */
 .dropdown-menu {
     background-color: #001A59;
     border: none;
@@ -154,7 +155,13 @@ button.dropdown-toggle {
     color: #FD3735;
 }
 
-/* Other Layout */
+.custom-navbar .dropdown-submenu {/* Remove forced white background on nested submenu */
+    background: transparent;
+}
+
+
+
+/* Other Layout for div */
 div.d-grid {
     width: 100%;
     max-width: 35rem;
@@ -170,14 +177,17 @@ div.container-fluid {
     font-size: 1rem;
     padding: 2rem 5rem 3rem !important;
 }
-
-.requiredText {
-    color: #FD3735;
-    font-size: 1.2rem;
-    font-weight: 100;
+#specialCard {
+    width: 30%;
+    padding: 2rem 5rem 3rem !important;
+}
+#indexContentFluid{
+    width:100%;
 }
 
-/* Buttons */
+
+
+/* Buttons and Links */
 button.submit-btn,
 a.btn,
 button.btn,
@@ -248,6 +258,14 @@ a.btn-link:hover {
     text-decoration: underline;
 }
 
+a.btn.index-btn {
+    font-size: clamp(1.7rem, 2vw, 2.3rem);
+    font-weight: 400;
+    width:clamp(15rem, 39vw, 39rem);
+    padding: 1rem;
+}
+
+
 /* Nav Links Unified Look */
 .custom-navbar .nav-link,
 .custom-navbar .dropdown-item,
@@ -268,11 +286,6 @@ a.btn-link:hover {
 .custom-navbar .nav-link:hover span {
     color: #FD3735 !important;
     transform: scale(1.01);
-}
-
-/* Remove forced white background on nested submenu */
-.custom-navbar .dropdown-submenu {
-    background: transparent;
 }
 
 /* Home Helper brand link */
@@ -325,17 +338,7 @@ input.form-control:focus {
 }
 
 
-span.span-text {
-    color: #000000;
-    font-weight: normal !important;
-    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
-    font-family: Arial, sans-serif !important;
-}
 
-#specialCard {
-    width: 30%;
-    padding: 2rem 5rem 3rem !important;
-}
 
 
 /* iPad / Tablet */
@@ -595,12 +598,6 @@ span.span-text {
     #indexContentFluid{
         min-width: 1rem!important;
     }
-
-
-
-
-
-
 
 }
 
