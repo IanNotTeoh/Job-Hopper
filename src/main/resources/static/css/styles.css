@@ -353,6 +353,9 @@ span.span-text {
     input.form-control,textarea.form-control {
         font-size: clamp(1rem, 1.2rem, 1.8rem)!important;
     }
+    ul.room{
+        font-size: 1.3rem;
+    }
 
     a.btn-link {
         font-size: 1.2rem;
@@ -425,6 +428,10 @@ span.span-text {
     #pageWithNavbar {
         padding-top: 100px;
     }
+    #recordAllRecords {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
 
 }
 
@@ -480,7 +487,7 @@ span.span-text {
     }
 
     p {
-        font-size: 0.8rem;
+        font-size: 0.9rem;
     }
 
     .icon-img {
@@ -561,6 +568,17 @@ span.span-text {
     ul.list-container {
         font-size: 0.5rem !important;
     }
+    #recordAllRecords {
+        display: flex !important;
+        flex: 0 0 100%;
+        max-width:100%!important;
+        align-items: center;
+    }
+    ul.rooms{
+        font-size: 0.9rem;
+    }
+
+
 
 
 
