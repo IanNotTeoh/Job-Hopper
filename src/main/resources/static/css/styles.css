@@ -17,7 +17,16 @@ h2.card-title {
     font-size: 2.6rem;
     margin: 0 2rem 3rem;
 }
+h1 {
+    font-size: clamp(5.5rem, 12vw, 12rem);
+}
 
+a.btn.index-btn {
+    font-size: clamp(1.7rem, 2vw, 2.3rem);
+    font-weight: 400;
+    width:clamp(15rem, 39vw, 39rem);
+    padding: 1rem;
+}
 h3.card-title{
     font-size: 2rem;
 }
@@ -175,7 +184,7 @@ button.btn,
 a.cancel-btn {
     font-weight: 100;
     min-width: fit-content;
-    padding: 0.5rem 2rem;
+    padding: 1rem 2rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -466,6 +475,7 @@ span.span-text {
         white-space: nowrap;
         width: 6rem;
         margin: 0 !important;
+        padding: 0.8rem;
 
     }
 
@@ -565,6 +575,11 @@ span.span-text {
         width: 15px;
         height: 15px;
     }
+    .bi-key-fill,
+    .bi-cloud-upload-fill{
+        width: 20px;
+        height: 20px;
+    }
     ul.list-container {
         font-size: 0.5rem !important;
     }
@@ -576,6 +591,9 @@ span.span-text {
     }
     ul.rooms{
         font-size: 0.9rem;
+    }
+    #indexContentFluid{
+        min-width: 1rem!important;
     }
 
 
