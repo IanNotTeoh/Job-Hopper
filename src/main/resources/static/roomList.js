@@ -60,8 +60,9 @@ function updateRoomList() {
         button.style.border = "none";
         button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
         button.style.width = "40px";
-        button.style.padding = "8px 16px";  // Adjust padding for a smaller button
-        button.style.fontSize = "1rem";
+        button.style.padding = "5px 10px";  // Adjust padding for a smaller
+        // button
+        button.style.fontSize = "0.7rem";
         button.style.margin = "0 0 0 1rem"
 
         button.addEventListener("mouseover", function () {

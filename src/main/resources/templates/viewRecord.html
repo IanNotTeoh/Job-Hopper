@@ -3,45 +3,17 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>View Record</title>
-
-
-    <!-- Stylesheets -->
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-
-
-    <!-- Inline Styles -->
-    <style>
-        body {
-            padding-top: 100px;
-        }
-
-
-        div.container-fluid.card {
-            max-width: 55%;
-            padding-bottom: 30vw;
-        }
-
-
-        a.btn {
-            font-weight: 100;
-            width: 20rem;
-            min-width: fit-content;
-            padding: 0.5rem 2rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
 </head>
 
 
-<body>
+<body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-
-<div class="d-flex justify-content-center align-items-start pt-5">
+<div class="d-flex justify-content-center align-items-start">
     <div class="card container-fluid p-5 shadow-lg w-auto">
         <div>
             <h2 class=" card-title mb-4 text-center mb-4"> View renovation record:</h2>
