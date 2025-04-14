@@ -127,11 +127,7 @@ public class EditProfileController {
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
             populateFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
-            model.addAttribute("loggedIn", true);
-            model.addAttribute("userId", user.getUid());
-            List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(user.getUid()));
-            model.addAttribute("renovationRecords", renovations);
-            model.addAttribute("profileImage", userService.getUserProfilePicPath(user));
+            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
             return "editProfile.html";
         }
 
@@ -265,8 +261,8 @@ public class EditProfileController {
      * @param loggedInUser the logged-in UserProfile
      */
     private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations;
-        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovations);
         model.addAttribute("loggedIn", true);
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));

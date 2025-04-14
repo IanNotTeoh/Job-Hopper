@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -38,7 +39,7 @@ public class ViewRenovationRecordController {
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<UserProfile> user = this.userService.getUserById((long) userId);
-            addNavBarAttributes(userId, recordId, model, user);
+            addNavBarAttributes((long) userId, model, user.get());
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
                 model.addAttribute("errorMessage", "Renovation record does not exist");
                 model.addAttribute("errorTitle", "Not Found 404");
@@ -47,10 +48,7 @@ public class ViewRenovationRecordController {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
             if (recordToDisplay.isPresent() && user.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
-                model.addAttribute("name", record.getName());
-                model.addAttribute("description", record.getDescription());
-                model.addAttribute("rooms", record.getRooms());
-
+                addModelAttributes(model, record, userId);
                 return "viewRecord";
             }
         }
@@ -59,12 +57,34 @@ public class ViewRenovationRecordController {
         return "loggedInError";
     }
 
-    private void addNavBarAttributes(int userId, int recordId, Model model, Optional<UserProfile> user) {
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
         model.addAttribute("userId", userId);
-        model.addAttribute("recordId", recordId);
-        model.addAttribute("firstName", user.get().getFirstName());
+        model.addAttribute("renovationRecords", renovations);
         model.addAttribute("loggedIn", true);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
-        model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(Math.toIntExact(userId)));
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
+    }
+
+    /**
+     * Adds renovation attributes to the given html model
+     *
+     * @param model            (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param renovationRecord to display on the html page
+     * @param userId           the id if the signed-in user
+     */
+    private void addModelAttributes(Model model, RenovationRecord renovationRecord, Integer userId) {
+        model.addAttribute("name", renovationRecord.getName());
+        model.addAttribute("description", renovationRecord.getDescription());
+        model.addAttribute("rooms", renovationRecord.getRooms());
+        model.addAttribute("userId", userId);
+        model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
 }

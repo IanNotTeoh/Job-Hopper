@@ -67,14 +67,26 @@ public class AllRenovationRecordController {
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-            model.addAttribute("renovationRecords", renovations);
             model.addAttribute("hasRenovations", !renovations.isEmpty());
-            model.addAttribute("userId", userId);
-            model.addAttribute("firstName", user.get().getFirstName());
-            model.addAttribute("loggedIn", true);
-            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
+            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
             return "allRecords";
         }
         return "redirect:/login";
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }

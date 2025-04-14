@@ -55,14 +55,11 @@ public class EditRenovationRecordController {
             return "redirect:/redirectToAllRenovations";
         }
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
-        Optional<UserProfile> user = this.userService.getUserById((long) userId);
         int userIdAsInt = userId.intValue();
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addModelAttributes(model, record, userIdAsInt);
-            model.addAttribute("firstName", user.get().getFirstName());
-            model.addAttribute("loggedIn", true);
-            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
+            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
             return "editRecord.html";
         }
         model.addAttribute("loggedIn", false);
@@ -156,8 +153,8 @@ public class EditRenovationRecordController {
      * @param loggedInUser the logged-in UserProfile
      */
     private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations;
-        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovations);
         model.addAttribute("loggedIn", true);
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
