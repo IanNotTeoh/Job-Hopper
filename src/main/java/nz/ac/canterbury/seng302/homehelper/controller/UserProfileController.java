@@ -14,7 +14,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -81,21 +80,42 @@ public class UserProfileController {
     public String displayProfile(@PathVariable("id") Long userId, Model model) {
         if (sessionValidator.isUserLoggedIn(userId)) {
             Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
-            List<RenovationRecord> renovations = new ArrayList<>();
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
-                model.addAttribute("firstName", user.getFirstName());
-                model.addAttribute("lastName", user.getLastName());
-                model.addAttribute("email", user.getEmail());
-                model.addAttribute("timeStamp", user.getCreatedTimestamp());
-                model.addAttribute("userId", userId);
-                renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-                model.addAttribute("renovationRecords", renovations);
-                model.addAttribute("loggedIn", true);
-                model.addAttribute("profileImage", userService.getUserProfilePicPath(user));
+                addProfileFields(model, user);
+                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
                 return "userProfile";
             }
         }
         return "redirect:/login";
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
+    }
+
+    /**
+     * Adds user profile attributes
+     *
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addProfileFields(Model model, UserProfile loggedInUser) {
+        model.addAttribute("firstName", loggedInUser.getFirstName());
+        model.addAttribute("lastName", loggedInUser.getLastName());
+        model.addAttribute("email", loggedInUser.getEmail());
+        model.addAttribute("timeStamp", loggedInUser.getCreatedTimestamp());
     }
 }

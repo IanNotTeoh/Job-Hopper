@@ -74,17 +74,7 @@ public class NewRenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        ;
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        Long id = userService.getUserByEmail(userEmail).get().getUid();
-        Optional<UserProfile> user = userService.getUserById(id);
-        model.addAttribute("userId", userId);
-        model.addAttribute("firstName", user.get().getFirstName());
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("userId", id);
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(id));
-        model.addAttribute("renovationRecords", renovations);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
+        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         return "newRecord.html";
     }
 
@@ -121,7 +111,8 @@ public class NewRenovationRecordController {
             addModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userIdAsInt, name, description, rooms, user);
+            handleValidationError(e, model, userIdAsInt, name, description, rooms);
+            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         }
         return "newRecord";
     }
@@ -139,7 +130,6 @@ public class NewRenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
-        model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
     }
 
     /**
@@ -149,15 +139,28 @@ public class NewRenovationRecordController {
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      */
     private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name,
-                                       String description, List<String> rooms, Optional<UserProfile> user) {
+                                       String description, List<String> rooms) {
+        model.addAttribute("userId", userId);
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
-        model.addAttribute("errorMessage", e.getMessage());
-        model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
-        model.addAttribute("renovationRecords", renovationService.getAllRenovationRecords(userId));
-        model.addAttribute("firstName", user.get().getFirstName());
+        model.addAttribute("errorMessage", e.getMessage());
+
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
+        model.addAttribute("renovationRecords", renovations);
         model.addAttribute("loggedIn", true);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }

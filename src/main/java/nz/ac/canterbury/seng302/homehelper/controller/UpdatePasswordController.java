@@ -105,7 +105,6 @@ public class UpdatePasswordController {
             model.addAttribute("error", "Oops, you're not allowed to access this!");
             return "redirect:/login";
         }
-        model.addAttribute("userId", userId);
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
@@ -148,10 +147,7 @@ public class UpdatePasswordController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
         }
-        model.addAttribute("userId", userId);
-        model.addAttribute("oldPassword", oldPassword);
-        model.addAttribute("newPassword", newPassword);
-        model.addAttribute("retypeNewPassword", retypeNewPassword);
+        addPasswordAttributes(model, oldPassword, newPassword, retypeNewPassword);
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
@@ -164,8 +160,8 @@ public class UpdatePasswordController {
      * @param loggedInUser the logged-in UserProfile
      */
     private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations;
-        renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovations);
         model.addAttribute("loggedIn", true);
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
@@ -182,5 +178,18 @@ public class UpdatePasswordController {
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());
         model.addAttribute("email", loggedInUser.getEmail());
+    }
+
+    /**
+     * Adds password attributes to the model
+     * @param model        the model of the page
+     * @param oldPassword users old password
+     * @param newPassword users new inputted password
+     * @param retypeNewPassword users new inputted password retyped
+     */
+    private void addPasswordAttributes(Model model, String oldPassword, String newPassword, String retypeNewPassword) {
+        model.addAttribute("oldPassword", oldPassword);
+        model.addAttribute("newPassword", newPassword);
+        model.addAttribute("retypeNewPassword", retypeNewPassword);
     }
 }

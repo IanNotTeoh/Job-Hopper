@@ -12,7 +12,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,15 +56,26 @@ public class MainController {
             return "redirect:/login";
         }
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
-        List<RenovationRecord> renovations = new ArrayList<>();
         if (user.isPresent()) {
-            model.addAttribute("userId", user.get().getUid());
-            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(user.get().getUid()));
-            model.addAttribute("renovationRecords", renovations);
-            model.addAttribute("loggedIn", true);
-            model.addAttribute("firstName", user.get().getFirstName());
-            model.addAttribute("profileImage", userService.getUserProfilePicPath(user.get()));
+            Long userId =  user.get().getUid();
+            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         }
         return "main.html";
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId       the current logged-in user id
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
+        model.addAttribute("userId", userId);
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("firstName", loggedInUser.getFirstName());
     }
 }
