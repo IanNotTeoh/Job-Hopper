@@ -68,7 +68,7 @@ public class EditProfileController {
      * @return redirect to log in on error, else redirect to edit profile page
      */
 
-    @GetMapping("/profile/redirectEditProfile")
+    @GetMapping("/profile/redirect-edit-profile")
     public String redirectEditProfile() {
         String userEmail;
 
@@ -88,7 +88,7 @@ public class EditProfileController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:/profile/" + id + "/editProfile";
+        return "redirect:/profile/" + id + "/edit-profile";
     }
 
     /**
@@ -105,7 +105,7 @@ public class EditProfileController {
      * @param model  The model containing user details for form pre-filling.
      * @return "editProfile.html" if successful; otherwise, forwards to "/login".
      */
-    @GetMapping("/profile/{id}/editProfile")
+    @GetMapping("/profile/{id}/edit-profile")
     public String displayEditProfile(@PathVariable("id") Long userId, Model model) {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -153,7 +153,7 @@ public class EditProfileController {
      * @param model        The model containing user details for record updating.
      * @return "userProfile.html" if successful; otherwise, forwards to "/login".
      */
-    @PostMapping("/profile/{id}/editProfile")
+    @PostMapping("/profile/{id}/edit-profile")
     public String submitForm(@PathVariable("id") Long userId,
                              @RequestParam(value = "image", required = false) MultipartFile file,
                              @RequestParam(name = "firstName", required = false) String firstName,
@@ -161,7 +161,7 @@ public class EditProfileController {
                              @RequestParam(name = "email", required = false) String email,
                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
-        logger.info("POST /editProfile");
+        logger.info("POST /edit-profile");
         try {
             if (!this.sessionValidator.isUserLoggedIn(userId)) {
                 model.addAttribute("error", "Oops you're not allowed to that!");
@@ -184,7 +184,7 @@ public class EditProfileController {
             this.userService.updateUserById(firstName, lastName, email, userId);
             //update the authentication key for the security context holder in case email changes
             updateHttpSecurityContext(email, request);
-            return "redirect:/redirectToUserProfile";
+            return "redirect:/redirect-user-profile";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             populateFields(model, firstName, lastName, email);

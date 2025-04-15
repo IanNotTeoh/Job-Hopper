@@ -35,9 +35,9 @@ public class ForgotPasswordController {
      *
      * @return the forgotPassword page
      */
-    @GetMapping("/forgotPassword")
+    @GetMapping("/forgot-password")
     public String getPage(Model model) {
-        logger.info("GET /forgotPassword");
+        logger.info("GET /forgot-password");
         model.addAttribute("emailSent", false);
         return "forgotPassword.html";
     }
@@ -48,9 +48,9 @@ public class ForgotPasswordController {
      * @param email where the link will be sent to
      * @return forgotPassword page
      */
-    @PostMapping("/forgotPassword")
+    @PostMapping("/forgot-password")
     public String sendEmail(@RequestParam(name = "email") String email, Model model) {
-        logger.info("POST /forgotPassword");
+        logger.info("POST /forgot-password");
         try {
             List<String> errors = new ArrayList<>();
             userValidator.validateEmailGeneric(email, errors);

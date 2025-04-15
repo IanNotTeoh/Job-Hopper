@@ -32,7 +32,7 @@
                         <div class="dropdown-menu"
                              aria-labelledby="renoListDropdown">
                             <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
-                            <a class="dropdown-item" th:href="@{/redirectToAllRenovations}">View All Records</a>
+                            <a class="dropdown-item" th:href="@{/redirect-all-renovations}">View All Records</a>
                             <div class="dropdown-divider" style=
                                     "background-color: #e8e7e7"></div>
                             <div th:each="renovation, iterStat : ${renovationRecords}"
@@ -51,14 +51,15 @@
 
                     </li>
                     <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link d-flex align-items-center justify-content-around" th:href="@{/redirectToUserProfile}">
+                        <a class="nav-link d-flex align-items-center justify-content-around"
+                           th:href="@{/redirect-user-profile}">
                             <span class="profile-name" th:text="'My Profile | ' + ${firstName}"></span>
 
                             <div class="profile-image-container ml-1">
                                 <img
                                         th:src="@{${profileImage}}"
                                         alt="Profile Image"
-                                        class="rounded-circle image-fluid" />
+                                        class="rounded-circle image-fluid"/>
                             </div>
                         </a>
                     </li>

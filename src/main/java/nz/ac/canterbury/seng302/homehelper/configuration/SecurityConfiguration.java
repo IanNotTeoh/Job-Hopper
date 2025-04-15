@@ -68,16 +68,16 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to H2 database
                         .requestMatchers("/", "/register", "/login", "/index"
-                                , "/signupcode", "/forgotPassword",
-                                "/resetPassword/**"
+                                , "/signupcode", "/forgot-password",
+                                "/reset-password/**"
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
-                        .requestMatchers("/profile/**", "redirectToUserProfile", "/renovation/**", "/redirectToAllRenovations").authenticated()
+                        .requestMatchers("/profile/**", "redirect-user-profile", "/renovation/**", "/redirect-all-renovations").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/editProfile", "redirectToUserProfile"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
                         .loginPage("/login") // current login page using Get

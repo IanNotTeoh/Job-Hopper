@@ -45,7 +45,7 @@ public class UserProfileController {
      *
      * @return redirect to login on error, else redirect to profile
      */
-    @GetMapping("/redirectToUserProfile")
+    @GetMapping("/redirect-user-profile")
     public String redirectToUserProfile() {
         String userEmail;
         try {

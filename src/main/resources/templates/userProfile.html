@@ -52,24 +52,28 @@
                                   class="text-break span-text"></span> </label>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label mb-0"><svg
-                                xmlns="http://www.w3.org/2000/svg" width="16"
-                                height="16" fill="currentColor"
-                                class="bi bi-envelope-fill mb-1"
-                                viewBox="0 0 16 16">
-                            <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/>
-                        </svg> Email<br>
+                        <label class="form-label mb-0">
+                            <svg
+                                    xmlns="http://www.w3.org/2000/svg" width="16"
+                                    height="16" fill="currentColor"
+                                    class="bi bi-envelope-fill mb-1"
+                                    viewBox="0 0 16 16">
+                                <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/>
+                            </svg>
+                            Email<br>
                             <span th:text="${email}"
                                   class="text-break span-text"></span></label>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label mb-0"><svg
-                                xmlns="http://www.w3.org/2000/svg" width="16"
-                                height="16" fill="currentColor"
-                                class="bi bi-calendar-fill mb-1"
-                                viewBox="0 0 16 16">
-                            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5h16V4H0V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5"/>
-                        </svg>  Date Created<br>
+                        <label class="form-label mb-0">
+                            <svg
+                                    xmlns="http://www.w3.org/2000/svg" width="16"
+                                    height="16" fill="currentColor"
+                                    class="bi bi-calendar-fill mb-1"
+                                    viewBox="0 0 16 16">
+                                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5h16V4H0V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5"/>
+                            </svg>
+                            Date Created<br>
                             <span th:text="${timeStamp}"
                                   class="text-break span-text"></span></label>
                     </div>
@@ -78,11 +82,11 @@
 
             <div
                     class=" d-flex justify-content-around g-1 register-buttons"
-                 id="profileButtons">
+                    id="profileButtons">
                 <a th:href="@{/main}"
                    class="btn btn-danger rounded-4 d-flex align-items-center mb-2 ms-5 mt-5 ">Return to
                     Main</a>
-                <a th:href="@{/profile/redirectEditProfile}"
+                <a th:href="@{/profile/redirect-edit-profile}"
                    class="cancel-btn rounded-4 d-flex align-items-center mb-2  ms-5 mt-5 ">
                     <svg xmlns="http://www.w3.org/2000/svg" width="25"
                          height="25" fill="currentColor"

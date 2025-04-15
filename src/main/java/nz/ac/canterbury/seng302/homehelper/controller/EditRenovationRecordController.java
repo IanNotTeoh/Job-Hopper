@@ -52,7 +52,7 @@ public class EditRenovationRecordController {
             return "redirect:/login";
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
-            return "redirect:/redirectToAllRenovations";
+            return "redirect:/redirect-all-renovations";
         }
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
         int userIdAsInt = userId.intValue();
@@ -63,7 +63,7 @@ public class EditRenovationRecordController {
             return "editRecord.html";
         }
         model.addAttribute("loggedIn", false);
-        return "redirect:/redirectToAllRenovations";
+        return "redirect:/redirect-all-renovations";
     }
 
     /**
@@ -84,8 +84,8 @@ public class EditRenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
-            return "redirect:/redirectToAllRenovations";
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            return "redirect:/redirect-all-renovations";
         }
         int userIdAsInt = userId.intValue();
         int recordIdAsInt = recordId.intValue();

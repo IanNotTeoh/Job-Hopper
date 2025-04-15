@@ -91,7 +91,7 @@ public class AllRenovationRecordIntegrationTest {
 
     @Test
     void RedirectTooAllRenovations_UserIsInvalid_RedirectToLoginPage() throws Exception {
-        mockMvc.perform(get("/redirectToAllRenovations"))
+        mockMvc.perform(get("/redirect-all-renovations"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
@@ -99,7 +99,7 @@ public class AllRenovationRecordIntegrationTest {
     @Test
     void RedirectTooAllRenovations_UserIsValid_RedirectToAllRenovationsPage() throws Exception {
         saveUser1();
-        mockMvc.perform(get("/redirectToAllRenovations"))
+        mockMvc.perform(get("/redirect-all-renovations"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("renovation/all/1"));
     }

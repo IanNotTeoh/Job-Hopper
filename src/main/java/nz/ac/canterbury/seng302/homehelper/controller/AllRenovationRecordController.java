@@ -36,7 +36,7 @@ public class AllRenovationRecordController {
      *
      * @return the html page to redirect user
      */
-    @GetMapping("/redirectToAllRenovations")
+    @GetMapping("/redirect-all-renovations")
     public String redirectToAllRenovations() {
         String userEmail;
         try {

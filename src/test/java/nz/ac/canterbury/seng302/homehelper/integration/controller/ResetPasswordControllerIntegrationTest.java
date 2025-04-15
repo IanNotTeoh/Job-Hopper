@@ -93,7 +93,7 @@ public class ResetPasswordControllerIntegrationTest {
     void GetResetPasswordPage_ValidUser_ReturnsResetPasswordView() throws Exception {
         saveUser1();
         Assertions.assertNotNull(userService.getUserByResetCode(user1ResetCode));
-        mockMvc.perform(get("/resetPassword/{resetCode}", user1ResetCode))
+        mockMvc.perform(get("/reset-password/{resetCode}", user1ResetCode))
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attributeExists("resetSuccess"))
@@ -106,7 +106,7 @@ public class ResetPasswordControllerIntegrationTest {
         String newPassword = "1234Test!";
         String newPasswordRetype = "1234Test!";
 
-        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
+        mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
                         .param("newPassword", newPassword)
                         .param("newPasswordRetype", newPasswordRetype))
                 .andExpect(status().isFound())
@@ -120,7 +120,7 @@ public class ResetPasswordControllerIntegrationTest {
         userValidator.validatePassword(newPassword, errors);
         userValidator.validatePasswordUnique(newPassword, validUser, errors);
 
-        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
+        mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
                         .param("newPassword", newPassword)
                         .param("newPasswordRetype", newPassword))
                 .andExpect(status().isOk())
@@ -137,7 +137,7 @@ public class ResetPasswordControllerIntegrationTest {
         List<String> errors = new ArrayList<>();
         userValidator.validatePasswordUnique(newPassword, user, errors);
 
-        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
+        mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
                         .param("newPassword", newPassword)
                         .param("newPasswordRetype", newPassword))
                 .andExpect(status().isOk())
@@ -154,7 +154,7 @@ public class ResetPasswordControllerIntegrationTest {
         List<String> errors = new ArrayList<>();
         userValidator.validatePasswordUnique(newPassword, user, errors);
 
-        mockMvc.perform(post("/resetPassword/{resetCode}", user1ResetCode)
+        mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
                         .param("newPassword", newPassword)
                         .param("newPasswordRetype", newPassword))
                 .andExpect(status().isOk())

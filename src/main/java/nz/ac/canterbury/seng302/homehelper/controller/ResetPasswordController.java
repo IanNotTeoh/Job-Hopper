@@ -50,8 +50,8 @@ public class ResetPasswordController {
      * @param resetCode the token that will be concatenated to the end of the url to make it distinct and secure
      * @return resetPassword page where they can enter a new password
      */
-    @GetMapping("/resetPassword/{resetCode}")
-    public String getPage(@PathVariable("resetCode") String resetCode, Model model, RedirectAttributes redirectAttributes) {
+    @GetMapping("/reset-password/{resetCode}")
+    public String getResetPasswordPage(@PathVariable("resetCode") String resetCode, Model model, RedirectAttributes redirectAttributes) {
         if (userService.isValidUUID(resetCode) && userService.getUserByResetCode(UUID.fromString(resetCode)).isPresent()) {
             model.addAttribute("resetSuccess", false);  // hide password reset success message
             return "resetPassword.html";
@@ -67,13 +67,13 @@ public class ResetPasswordController {
      * @param newPasswordRetype the retyped new password the user typed
      * @return forgotPassword page
      */
-    @PostMapping("/resetPassword/{resetCode}")
+    @PostMapping("/reset-password/{resetCode}")
     public String resetPassword(@RequestParam String newPassword,
                                 @RequestParam String newPasswordRetype,
                                 @PathVariable("resetCode") String resetCode,
                                 Model model,
                                 RedirectAttributes redirectAttributes) {
-        logger.info("POST /resetPassword{resetCode}");
+        logger.info("POST /reset-password/{resetCode}");
         try {
             // Validate users new password
             List<String> errors = new ArrayList<>();
