@@ -3,12 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.LoginController;
-
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -100,7 +98,7 @@ class LogInControllerIntegrationTest {
                         .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION",
                                 new BadCredentialsException("User not registered, please try again")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/signupcode"));
+                .andExpect(redirectedUrl("/sign-up-code"));
     }
 
     @Test
@@ -112,6 +110,7 @@ class LogInControllerIntegrationTest {
                 .andExpect(view().name("login.html"))
                 .andExpect(model().attributeDoesNotExist("signUpCodeSuccess"));
     }
+
     @Test
     void LoggingIn_UrlTrue_ShowsActivationMessage() throws Exception {
         mockMvc.perform(get("/login")
@@ -120,6 +119,7 @@ class LogInControllerIntegrationTest {
                 .andExpect(view().name("login.html"))
                 .andExpect(model().attribute("signUpCodeSuccess", "Your account has been activated, please log in"));
     }
+
     @Test
     void LoggingIn_UrlRandom_NoMessage() throws Exception {
         mockMvc.perform(get("/login")
@@ -129,7 +129,6 @@ class LogInControllerIntegrationTest {
                 .andExpect(view().name("login.html"))
                 .andExpect(model().attributeDoesNotExist("signUpCodeSuccess"));
     }
-
 
 
 }

@@ -16,8 +16,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -50,7 +51,7 @@ public class SignUpCodeControllerIntegrationTest {
     void GetSignupCode_ReturnsSignupCodePage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(get("/signupcode"))
+        mockMvc.perform(get("/sign-up-code"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
                 .andExpect(content().string(containsString("Verify Your Registration")));
@@ -66,7 +67,7 @@ public class SignUpCodeControllerIntegrationTest {
         user.setUniqueCode(code);
         user = tempUserRepository.save(user);
 
-        mockMvc.perform(post("/signupcode")
+        mockMvc.perform(post("/sign-up-code")
                         .param("uniqueCode", code.toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?userJustRegister=true"));
@@ -79,7 +80,7 @@ public class SignUpCodeControllerIntegrationTest {
     void PostSignupCode_InvalidUniqueCodeFormat_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(post("/signupcode")
+        mockMvc.perform(post("/sign-up-code")
                         .param("uniqueCode", "not-a-valid-uuid"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
@@ -91,7 +92,7 @@ public class SignUpCodeControllerIntegrationTest {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         Integer code = tempUserService.createUniqueSignupCode();
 
-        mockMvc.perform(post("/signupcode")
+        mockMvc.perform(post("/sign-up-code")
                         .param("uniqueCode", code.toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
@@ -102,7 +103,7 @@ public class SignUpCodeControllerIntegrationTest {
     void PostSignupCode_EmptyCode_ShowsErrorMessage() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        mockMvc.perform(post("/signupcode")
+        mockMvc.perform(post("/sign-up-code")
                         .param("uniqueCode", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))

@@ -129,7 +129,7 @@ public class LoginController {
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
                     if (errorSecurity.equals("User not registered, please try again")) {
-                        return "redirect:/signupcode";
+                        return "redirect:/sign-up-code";
                     }
                     model.addAttribute("loginError", errorSecurity);
                     logger.warn("Login failed: " + errorSecurity);
