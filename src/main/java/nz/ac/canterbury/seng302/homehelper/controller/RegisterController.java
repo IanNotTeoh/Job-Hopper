@@ -104,7 +104,7 @@ public class RegisterController {
                 logger.info("SEND Email Success");
             }
 
-            return "redirect:/signupcode";
+            return "redirect:/sign-up-code";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName);

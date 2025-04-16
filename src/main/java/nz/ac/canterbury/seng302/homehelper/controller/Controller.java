@@ -8,13 +8,13 @@ import org.springframework.web.bind.annotation.GetMapping;
  * This is a basic Spring Boot controller template obtained from SENG302 project template
  * The {@link org.springframework.stereotype.Controller} annotation defines this class as a Spring MVC controller.
  * This controller defines endpoints with specific HTTP mappings.
- *
  */
 @org.springframework.stereotype.Controller
 public class Controller {
     Logger logger = LoggerFactory.getLogger(Controller.class);
 
-    public Controller() {}
+    public Controller() {
+    }
 
     /**
      * Handles the GET request for the root URL (`/`).
@@ -43,15 +43,15 @@ public class Controller {
     }
 
     /**
-     * Handles the GET request for `/notFound`.
+     * Handles the GET request for `/not-found`.
      * Returns the Thymeleaf template for the not found page.
      * This page displays 404 page
      *
      * @return The Thymeleaf `notFound.html` template.
      */
-    @GetMapping("/notFound")
+    @GetMapping("/not-found")
     public String getNotFound() {
-        logger.info("GET /notFound");
+        logger.info("GET /not-found");
         return "notFound.html";
     }
 }

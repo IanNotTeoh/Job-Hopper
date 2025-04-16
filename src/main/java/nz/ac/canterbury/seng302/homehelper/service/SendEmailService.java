@@ -80,7 +80,7 @@ public class SendEmailService {
      * @param resetCode the email address to send the link to
      */
     public String createResetPasswordMessage(UUID resetCode) {
-        String resetLink = "http://localhost:8080/resetPassword/" + resetCode;
+        String resetLink = "http://localhost:8080/reset-password/" + resetCode;
         String messageContent = "<html><body>"
                 + "<h2>Reset Password</h2>"
                 + "<p>Click the link below to reset your password:</p>"

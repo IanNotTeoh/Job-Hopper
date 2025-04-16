@@ -31,9 +31,9 @@ public class SignupCodeController {
      *
      * @return signUpCode register page
      */
-    @GetMapping("/signupcode")
+    @GetMapping("/sign-up-code")
     public String getSignupCode() {
-        logger.info("GET /signupcode");
+        logger.info("GET /sign-up-code");
         return "signUpCode";
     }
 
@@ -55,12 +55,12 @@ public class SignupCodeController {
      * @return The Thymeleaf registration page if there are validation errors;
      * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
-    @PostMapping("/signupcode")
+    @PostMapping("/sign-up-code")
     public String submitForm(@RequestParam(name = "uniqueCode",
             required = false) String signupCode,
                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, RedirectAttributes redirectAttributes) {
-        logger.info("POST /signupcode");
+        logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
             model.addAttribute("errorMessage", "Signup code invalid");
             return "signUpCode";
@@ -79,7 +79,7 @@ public class SignupCodeController {
         }
         tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
 
-        redirectAttributes.addAttribute("userJustRegister","true");
+        redirectAttributes.addAttribute("userJustRegister", "true");
         return "redirect:/login";
     }
 }

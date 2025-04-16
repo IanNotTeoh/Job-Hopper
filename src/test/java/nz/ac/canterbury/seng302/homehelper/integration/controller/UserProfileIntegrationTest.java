@@ -71,7 +71,7 @@ public class UserProfileIntegrationTest {
 
     @Test
     public void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
-        mockMvc.perform(get("/redirectToUserProfile"))
+        mockMvc.perform(get("/redirect-user-profile"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -80,7 +80,7 @@ public class UserProfileIntegrationTest {
     public void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
         saveUser1();
 
-        mockMvc.perform(get("/redirectToUserProfile"))
+        mockMvc.perform(get("/redirect-user-profile"))
                 .andExpect(status().is3xxRedirection()) //redirect to profile 1 since it's the first user
                 .andExpect(view().name("redirect:profile/1"));
     }

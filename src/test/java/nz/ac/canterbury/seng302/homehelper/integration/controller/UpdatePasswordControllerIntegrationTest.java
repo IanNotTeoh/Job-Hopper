@@ -71,7 +71,7 @@ public class UpdatePasswordControllerIntegrationTest {
 
     @Test
     public void ViewUpdatePassword_NoUserLoggedIn_RedirectToLogin() throws Exception {
-        mockMvc.perform(get("/redirectUpdatePassword"))
+        mockMvc.perform(get("/redirect-update-password"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -80,15 +80,15 @@ public class UpdatePasswordControllerIntegrationTest {
     public void ViewUpdatePassword_UserLoggedIn_RedirectToViewUpdatePassword() throws Exception {
         saveUser1();
 
-        mockMvc.perform(get("/redirectUpdatePassword"))
+        mockMvc.perform(get("/redirect-update-password"))
                 .andExpect(status().is3xxRedirection()) //redirect to profile 1 since it's the first user
-                .andExpect(view().name("redirect:/profile/editProfile/updatePassword/" + 1));
+                .andExpect(view().name("redirect:/profile/edit-profile/update-password/" + 1));
     }
 
     @Test
     public void TryToViewUser2UpdatePassword_UserLoggedInIsNotUser2_RedirectedToErrorPage() throws Exception {
         saveUser1();
-        mockMvc.perform(get("/profile/editProfile/updatePassword/" + 2))
+        mockMvc.perform(get("/profile/edit-profile/update-password/" + 2))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
         userRepository.deleteAll();
@@ -97,7 +97,7 @@ public class UpdatePasswordControllerIntegrationTest {
     @Test
     public void ViewUser1UpdatePassword_UserLoggedInIsUser1_User1UpdatePasswordShown() throws Exception {
         saveUser1();
-        mockMvc.perform(get("/profile/editProfile/updatePassword/" + 1))
+        mockMvc.perform(get("/profile/edit-profile/update-password/" + 1))
                 .andExpect(status().isOk())
                 .andExpect(view().name(("updatePassword.html")));
     }
@@ -107,12 +107,12 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/profile/redirectEditProfile"));
+                .andExpect(redirectedUrl("/profile/redirect-edit-profile"));
 
 
         UserProfile user = userService.getUserById(1L).get();
@@ -124,7 +124,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewLucy1!";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -141,7 +141,7 @@ public class UpdatePasswordControllerIntegrationTest {
         saveUser1();
         String newPassword = "TheNewLucy1!";
         String expectedErrorMessage = "Your password cannot contain any information from your name or email.";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -159,7 +159,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewGreyrat1!";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -176,7 +176,7 @@ public class UpdatePasswordControllerIntegrationTest {
         saveUser1();
         String newPassword = "TheNewLucy1!";
         String expectedErrorMessage = "Your password cannot contain any information from your name or email.";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -194,7 +194,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "Thelucygreyrat1!";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -211,7 +211,7 @@ public class UpdatePasswordControllerIntegrationTest {
         saveUser1();
         String newPassword = "Thelucygreyrat1!";
         String expectedErrorMessage = "Your password cannot contain any information from your name or email.";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -229,7 +229,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword + "wrong"))
@@ -246,7 +246,7 @@ public class UpdatePasswordControllerIntegrationTest {
         saveUser1();
         String newPassword = "TheNewPassword1!";
         String expectedErrorMessage = "Your old password is incorrect";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword + "wrong"))
@@ -264,7 +264,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword + "1")
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
@@ -281,7 +281,7 @@ public class UpdatePasswordControllerIntegrationTest {
         saveUser1();
         String newPassword = "TheNewPassword1!";
         String expectedErrorMessage = "The passwords do not match";
-        mockMvc.perform(post("/profile/editProfile/updatePassword/" + 1)
+        mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword + "1")
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))

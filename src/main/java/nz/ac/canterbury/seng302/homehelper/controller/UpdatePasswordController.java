@@ -55,7 +55,7 @@ public class UpdatePasswordController {
      *
      * @return redirect to log in on error, else redirect to change password page
      */
-    @GetMapping("/redirectUpdatePassword")
+    @GetMapping("/redirect-update-password")
     public String redirectUpdatePassword() {
         String userEmail;
 
@@ -75,7 +75,7 @@ public class UpdatePasswordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        return "redirect:/profile/editProfile/updatePassword/" + id;
+        return "redirect:/profile/edit-profile/update-password/" + id;
     }
 
     /**
@@ -91,7 +91,7 @@ public class UpdatePasswordController {
      * @param model  The model containing user details for form pre-filling.
      * @return "updatePassword.html" if successful; otherwise, forwards to "/error".
      */
-    @GetMapping("/profile/editProfile/updatePassword/{id}")
+    @GetMapping("/profile/edit-profile/update-password/{id}")
     public String displayUpdatePassword(@PathVariable("id") Long userId, Model model) {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -123,13 +123,13 @@ public class UpdatePasswordController {
      * @param model       The model containing user details for record updating.
      * @return "userProfile.html" if successful; otherwise, forwards to "/error".
      */
-    @PostMapping("/profile/editProfile/updatePassword/{id}")
+    @PostMapping("/profile/edit-profile/update-password/{id}")
     public String submitForm(@RequestParam String newPassword,
                              @RequestParam String retypeNewPassword,
                              @RequestParam String oldPassword,
                              @PathVariable("id") Long userId,
                              Model model) {
-        logger.info("POST /profile/editProfile/updatePassword/{id}");
+        logger.info("POST /profile/edit-profile/update-password/{id}");
 
         try {
             UserProfile user = userService.getUserById(userId).orElse(null);
@@ -141,7 +141,7 @@ public class UpdatePasswordController {
                 this.sendEmailService.sendEmail(this.userService.getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
                 addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
                 addEditFields(model, user);
-                return "redirect:/profile/redirectEditProfile";
+                return "redirect:/profile/redirect-edit-profile";
             }
 
         } catch (IllegalArgumentException e) {
@@ -169,7 +169,7 @@ public class UpdatePasswordController {
     }
 
     /**
-     * Adds editProfile attribute
+     * Adds edit-profile attribute
      *
      * @param model        the model of the page
      * @param loggedInUser the logged-in UserProfile
@@ -182,9 +182,10 @@ public class UpdatePasswordController {
 
     /**
      * Adds password attributes to the model
-     * @param model        the model of the page
-     * @param oldPassword users old password
-     * @param newPassword users new inputted password
+     *
+     * @param model             the model of the page
+     * @param oldPassword       users old password
+     * @param newPassword       users new inputted password
      * @param retypeNewPassword users new inputted password retyped
      */
     private void addPasswordAttributes(Model model, String oldPassword, String newPassword, String retypeNewPassword) {

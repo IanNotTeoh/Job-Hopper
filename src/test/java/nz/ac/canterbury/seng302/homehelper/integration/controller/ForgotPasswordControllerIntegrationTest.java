@@ -80,7 +80,7 @@ class ForgotPasswordControllerIntegrationTest {
 
     @Test
     void GetForgotPasswordPage_NoParams_ReturnsForgotPassword() throws Exception {
-        mockMvc.perform(get("/forgotPassword"))
+        mockMvc.perform(get("/forgot-password"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("forgotPassword.html"))
                 .andExpect(model().attributeExists("emailSent"));
@@ -90,7 +90,7 @@ class ForgotPasswordControllerIntegrationTest {
     void PostForgotPassword_WithUnregisteredEmail_ReturnsForgotPassword() throws Exception {
         userService.getUserByEmail("unknown@example.com");
 
-        mockMvc.perform(post("/forgotPassword").param("email", "unknown@example.com"))
+        mockMvc.perform(post("/forgot-password").param("email", "unknown@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("forgotPassword.html"));
     }

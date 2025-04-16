@@ -72,7 +72,7 @@ public class RegisterControllerIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().is(302))
-                .andExpect(view().name("redirect:/signupcode"));
+                .andExpect(view().name("redirect:/sign-up-code"));
 
         TempUser newlyAddedTempUser = tempUserService.getTempUserByEmail("janedoe@gmail.com");
         Assertions.assertNotNull(newlyAddedTempUser);
