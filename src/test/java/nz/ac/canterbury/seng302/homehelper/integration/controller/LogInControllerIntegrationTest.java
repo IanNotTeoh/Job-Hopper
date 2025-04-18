@@ -1,25 +1,30 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.LoginController;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 class LogInControllerIntegrationTest {
 
+    @Autowired
     private MockMvc mockMvc;
 
     @MockBean
@@ -28,11 +33,8 @@ class LogInControllerIntegrationTest {
     @Autowired
     private LoginController loginController; // Real controller
 
-
-    @PostConstruct
-    public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(loginController).build();
-    }
+    @Autowired
+    private UserRepository userRepository;
 
     @Test
     void LoggingIn_NoErrors_ReturnLoginHtml() throws Exception {
@@ -57,7 +59,6 @@ class LogInControllerIntegrationTest {
                 .andExpect(model().attribute("loginError", "Invalid username or password"));
     }
 
-
     @Test
     void LoggingIn_NoError_LoginHtmlReturned() throws Exception {
         mockMvc.perform(get("/login"))
@@ -76,7 +77,6 @@ class LogInControllerIntegrationTest {
                 .andExpect(view().name("login.html"))
                 .andExpect(model().attribute("loginError", longMessage));
     }
-
 
     @Test
     void LoggingIn_MultipleExceptions_OnlyBadCredentialsShown() throws Exception {
@@ -130,5 +130,10 @@ class LogInControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("signUpCodeSuccess"));
     }
 
-
+    @Test
+    public void SignOut_PostLogout_ReturnsRedirectToIndex() throws Exception {
+        mockMvc.perform(post("/logout").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/index"));
+    }
 }
