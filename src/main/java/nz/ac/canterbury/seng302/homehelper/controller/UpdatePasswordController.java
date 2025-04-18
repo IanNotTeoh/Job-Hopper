@@ -146,6 +146,21 @@ public class UpdatePasswordController {
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
+
+            Object errorAttr = model.getAttribute("errorMessage");
+            if (errorAttr instanceof String errorMessage) {
+                if (errorMessage.contains("Your old password is incorrect")) {
+                    oldPassword = "";
+                }
+                if (errorMessage.contains("Your password must be at least 8 characters long and include at least one " +
+                        "uppercase letter, one lowercase letter, one number, and one special character.")) {
+                    newPassword = "";
+                    retypeNewPassword = "";
+                }
+                if (errorMessage.contains("The new passwords do not match")) {
+                    retypeNewPassword = "";
+                }
+            }
         }
         addPasswordAttributes(model, oldPassword, newPassword, retypeNewPassword);
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());

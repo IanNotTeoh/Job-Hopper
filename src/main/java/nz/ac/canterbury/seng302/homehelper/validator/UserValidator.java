@@ -187,7 +187,7 @@ public class UserValidator {
      */
     public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
         if (!Objects.equals(newPassword, newPasswordRetype)) {
-            errors.add("The passwords do not match");
+            errors.add("The new passwords do not match");
         }
     }
 

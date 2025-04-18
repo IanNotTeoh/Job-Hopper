@@ -280,7 +280,7 @@ public class UpdatePasswordControllerIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
-        String expectedErrorMessage = "The passwords do not match";
+        String expectedErrorMessage = "The new passwords do not match";
         mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword + "1")
                         .param("newPassword", newPassword)
