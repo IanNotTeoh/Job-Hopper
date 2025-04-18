@@ -1,13 +1,12 @@
 <div th:fragment="navbar">
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <!--    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>-->
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
 
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
-            <!--            collapse into hamburger menu on smaller screens -->
+            <!-- collapse into hamburger menu on smaller screens -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent"
                     aria-controls="navbarSupportedContent"
@@ -18,17 +17,18 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ms-auto">
 
+                    <!-- home redirect -->
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link" th:href="@{/main}">Home</a>
                     </li>
-                    <li class="nav-item dropdown custom-nav-dropdown">
 
+                    <!-- my renovations dropdown -->
+                    <li class="nav-item dropdown custom-nav-dropdown">
                         <button class="dropdown-toggle" type="button" id="renoListDropdown"
                                 data-bs-toggle="dropdown"
                                 aria-haspopup="true" aria-expanded="false">
                             My Renovations
                         </button>
-
                         <div class="dropdown-menu"
                              aria-labelledby="renoListDropdown">
                             <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
@@ -48,21 +48,26 @@
                                                  vertical-align: middle;"></a>
                             </div>
                         </div>
-
                     </li>
+
+                    <!-- user profile -->
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
                            th:href="@{/redirect-user-profile}">
                             <span class="profile-name" th:text="'My Profile | ' + ${firstName}"></span>
-
                             <div class="profile-image-container ml-1">
                                 <img
-                                        th:src="@{${profileImage}}"
-                                        alt="Profile Image"
-                                        class="rounded-circle image-fluid"/>
+                                    th:src="@{${profileImage}}"
+                                    alt="Profile Image"
+                                    class="rounded-circle image-fluid"/>
                             </div>
                         </a>
                     </li>
+
+                    <!-- logout functionality -->
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="signout-btn">Sign out</button>
+                    </form>
                 </ul>
             </div>
         </div>
