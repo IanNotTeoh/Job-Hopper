@@ -1,19 +1,25 @@
 # Merge Request Review
+
+## Reviewee Section
+*(Complete this on MR ***creation***)*
+- [ ] My pipline passes [SELF]
+- [ ] Manual tested for bugs and regression checked [SELF]
+- [ ] Manual tested for ACs and documented results [SELF]
+- [ ] Moved my scrumboard task into 'under-review' [SELF]
+- [ ] Logged my time spent on this feature [SELF]
+- [ ] Removed below checklist items N/A for this MR [SELF]
+
 ## Tests
-- *(All tests should be run and pass locally before requesting merge)*
 - [ ] Appropriate integration tests
 - [ ] Appropriate unit tests
-- [ ] Bug manual testing has been performed and documented by reviewer
-- [ ] Bug manual testing has been performed and documented by reviewee [SELF]
+- [ ] Bug manual testing has been performed by reviewer
 - [ ] Edge cases have been considered and tested
 - [ ] Regression check - feature doesn't break existing functionality
 
 ## Acceptance Criteria
 - *(Read the user stories AC upon reviewing merge)*
 - [ ] Relevant ACs have been identified, PO clarified and understood by reviewer
-- [ ] Relevant ACs have been identified, PO clarified and understood by reviewee [SELF]
-- [ ] AC manual testing have been performed and documented by reviewee [SELF]
-- [ ] AC manual testing have been performed and documented by reviewer
+- [ ] AC manual testing has been performed and documented by reviewer
 - [ ] Appropriate cucumber tests
 
 ## Non-Functional Requirements
@@ -31,7 +37,6 @@
   - [ ] a. Pressing tab must move the user to the next element in an ordered manner.
 
 ## Code Smells
-- *(Todos are acceptable if relevant for future implementation of tasks)*
 - [ ] No unused imports, functions, classes, etc
 - [ ] No functions longer than 30 lines
 - [ ] Appropriate comments and sufficient javadoc
@@ -45,18 +50,14 @@
 ## Feature
 - [ ] The merge is reviewed by someone experienced or familiar with the feature
 - [ ] The merge is reviewed briefly by 'fresh eyes'
-- [ ] The branch is up to date with the main-dev branch
 - [ ] The merged feature is fully implemented
-- [ ] Auto-merge is set or pipeline has passed
-- [ ] Scrum board task has been moved into 'under-review'
+- [ ] All merge conflicts have been resolved
 
 ## Final Check
-*(Reviewee section once request is ***approved***)*
-- As the reviewee, I have:
-  - [ ] Resolved merge conflicts with latest version of target branch [SELF]
+*(Reviewee section once MR is ***approved***)*
   - [ ] Checked all checkboxes are marked [SELF]
   - [ ] Read and understood the feedback from my reviewers [SELF]
-  - [ ] Logged the relevant time spent on this feature [SELF]
-  - [ ] Checked reviewers have logged their time reviewing and manual testing this feature [SELF]
-  - [ ] Merged my owned request into target branch or have closed request [SELF]
+  - [ ] Reviewers have logged their time for 'review' and 'manual testing' [SELF]
   - [ ] Moved my own scrumboard task to done [SELF]
+  - [ ] The branch is upto date with target branch [SELF]
+  - Merged my owned MR into target branch
