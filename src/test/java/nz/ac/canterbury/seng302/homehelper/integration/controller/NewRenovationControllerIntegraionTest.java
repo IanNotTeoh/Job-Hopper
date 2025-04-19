@@ -1,14 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.NewRenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,9 +33,10 @@ public class NewRenovationControllerIntegraionTest {
     private UserRepository userRepository;
 
     @Autowired
-    private NewRenovationRecordController newRenovationRecordController;
+    private RenovationRecordController renovationRecordController;
 
-    public NewRenovationControllerIntegraionTest() {}
+    public NewRenovationControllerIntegraionTest() {
+    }
 
     @BeforeEach
     void resetRepository() {
@@ -46,10 +46,10 @@ public class NewRenovationControllerIntegraionTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(newRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
     }
 
-    private void saveUser(){
+    private void saveUser() {
         // Register a user in the repository
         userRepository.save(validUser);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));

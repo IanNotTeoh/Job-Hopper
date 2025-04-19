@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.EditRenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -17,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import java.util.Arrays;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class EditRenovationControllerIntegrationTest {
+public class RenovationRecordControllerEditIntegrationTest {
 
     private MockMvc mockMvc;
     @MockBean
@@ -35,12 +36,13 @@ public class EditRenovationControllerIntegrationTest {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private EditRenovationRecordController editRenovationRecordController;
-    private RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
+    private RenovationRecordController renovationRecordController;
+    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     @Autowired
     private RenovationService renovationService;
 
-    public EditRenovationControllerIntegrationTest() {}
+    public RenovationRecordControllerEditIntegrationTest() {
+    }
 
     @BeforeEach
     void resetRepository() {
@@ -50,10 +52,10 @@ public class EditRenovationControllerIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(editRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
     }
 
-    private void saveUser(){
+    private void saveUser() {
         // Register a user in the repository
         userRepository.save(validUser);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));

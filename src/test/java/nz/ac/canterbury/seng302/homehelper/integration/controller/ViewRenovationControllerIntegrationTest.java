@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.ViewRenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
@@ -32,7 +32,7 @@ public class ViewRenovationControllerIntegrationTest {
     private SessionValidator sessionValidator;
 
     @Autowired
-    private ViewRenovationRecordController viewRenovationRecordController;
+    private RenovationRecordController renovationRecordController;
 
     @Autowired
     private UserRepository userRepository;
@@ -45,7 +45,7 @@ public class ViewRenovationControllerIntegrationTest {
 
     @BeforeEach
     void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(viewRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         validUser = userRepository.save(new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!"));
         renovationRecord = recordRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
     }

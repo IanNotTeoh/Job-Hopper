@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.AllRenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -46,7 +46,7 @@ public class AllRenovationRecordIntegrationTest {
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    private AllRenovationRecordController allRenovationRecordController;
+    private RenovationRecordController renovationRecordController;
 
     @Autowired
     private RenovationService renovationService;
@@ -67,7 +67,7 @@ public class AllRenovationRecordIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(allRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
     }
 
     private void saveUser1() {
