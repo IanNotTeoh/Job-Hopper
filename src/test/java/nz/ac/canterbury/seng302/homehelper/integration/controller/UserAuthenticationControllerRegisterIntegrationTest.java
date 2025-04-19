@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
@@ -21,9 +21,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-public class RegisterControllerIntegrationTest {
+public class UserAuthenticationControllerRegisterIntegrationTest {
     @Autowired
-    private RegisterController registerController;
+    private UserAuthenticationController userAuthenticationController;
 
     private MockMvc mockMvc;
 
@@ -41,7 +41,7 @@ public class RegisterControllerIntegrationTest {
 
     @PostConstruct // Set up MockMvc manually
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(registerController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(userAuthenticationController).build();
     }
 
     @AfterEach
