@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ForgotPasswordController;
-import nz.ac.canterbury.seng302.homehelper.controller.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
@@ -51,9 +50,6 @@ class ForgotPasswordControllerIntegrationTest {
 
     @Autowired
     private AuthenticationManager authenticationManager;
-
-    @Autowired
-    private UserProfileController userProfileController;
 
     @Autowired
     private ForgotPasswordController forgotPasswordController;

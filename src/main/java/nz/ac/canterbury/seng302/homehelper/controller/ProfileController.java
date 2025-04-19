@@ -14,10 +14,10 @@ import org.apache.tomcat.util.http.fileupload.FileUploadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,25 +38,79 @@ import java.util.Optional;
  * This is the controller class for the user profile edit form.
  */
 @Controller
-public class EditProfileController {
-    Logger logger = LoggerFactory.getLogger(UserProfileController.class);
+public class ProfileController {
+    Logger logger = LoggerFactory.getLogger(ProfileController.class);
     private final FileUploadService fileUploadService;
     private final RenovationService renovationService;
     private final UserService userService;
     private final FileUploadValidator fileUploadValidation;
-
     private final SessionValidator sessionValidator;
-
     private final UserValidator userValidator;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public EditProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, AuthenticationManager authenticationManager, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
         this.renovationService = renovationService;
+        this.passwordEncoder = passwordEncoder;
+
+    }
+
+    /**
+     * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
+     * It then redirects to the profile page of that obtained uid.
+     * <br><br>
+     * If any errors occur, the user is redirected back to the login page instead
+     *
+     * @return redirect to login on error, else redirect to profile
+     */
+    @GetMapping("/redirect-user-profile")
+    public String redirectToUserProfile() {
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error("Unable to obtain user email");
+            return "redirect:/login";
+        }
+        logger.info(userEmail);
+        if (userEmail.equals("anonymousUser") || userEmail.isEmpty()) {
+            return "redirect:/login";
+        }
+        Long id = userService.getUserByEmail(userEmail).get().getUid();
+        Optional<UserProfile> user = userService.getUserById(id);
+        if (user.isEmpty()) {
+            return "redirect:/login";
+        }
+        return "redirect:profile/" + id;
+    }
+
+    /**
+     * Displays the profile of the provided user id. Checks if the given id is the same user as the
+     * current logged in User tracked by {@link SecurityContextHolder}
+     * <br><br>
+     * If the user ids do not match, redirect to the error page
+     *
+     * @param userId the user id to display
+     * @param model  representation of relevant user values set to parameters
+     * @return userProfile on success else forward:/error
+     */
+    @GetMapping("/profile/{id}")
+    public String displayProfile(@PathVariable("id") Long userId, Model model) {
+        if (sessionValidator.isUserLoggedIn(userId)) {
+            Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
+            if (userToDisplay.isPresent()) {
+                UserProfile user = userToDisplay.get();
+                addProfileFields(model, user);
+                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+                return "userProfile";
+            }
+        }
+        return "redirect:/login";
     }
 
     /**
@@ -126,7 +180,7 @@ public class EditProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            populateFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+            addEditFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
             return "editProfile.html";
         }
@@ -187,13 +241,118 @@ public class EditProfileController {
             return "redirect:/redirect-user-profile";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            populateFields(model, firstName, lastName, email);
+            addEditFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
         }
         addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         return "editProfile.html";
+    }
+
+    /**
+     * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
+     * It then redirects to the edit profile page of that obtained uid.
+     * br><br>
+     * If any errors occur, the user is redirected back to the login page instead
+     * Copied any changed from EditProfileController
+     *
+     * @return redirect to log in on error, else redirect to change password page
+     */
+    @GetMapping("/redirect-update-password")
+    public String redirectUpdatePassword() {
+        String userEmail;
+
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error("Unable to obtain user email");
+            return "redirect:/login";
+        }
+
+        if (userEmail.equals("anonymousUser")) {
+            return "redirect:/login";
+        }
+        Long id = userService.getUserByEmail(userEmail).get().getUid();
+        Optional<UserProfile> user = userService.getUserById(id);
+
+        if (user.isEmpty()) {
+            return "redirect:/login";
+        }
+        return "redirect:/profile/edit-profile/update-password/" + id;
+    }
+
+    /**
+     * Displays the update password page for the specified user ID.
+     * Ensures that the requested user ID matches the currently logged-in user
+     * as tracked by {@link SecurityContextHolder}.
+     * <br><br>
+     * If the user IDs do not match, the request is forwarded to the error page.
+     * <br><br>
+     * Copied and changed from EditProfileController
+     *
+     * @param userId The ID of the user whose password is being changed
+     * @param model  The model containing user details for form pre-filling.
+     * @return "updatePassword.html" if successful; otherwise, forwards to "/error".
+     */
+    @GetMapping("/profile/edit-profile/update-password/{id}")
+    public String displayUpdatePassword(@PathVariable("id") Long userId, Model model) {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || authentication.getName().equals("anonymousUser")) {
+            model.addAttribute("error", "User not logged in");
+            return "redirect:";
+        }
+
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            model.addAttribute("error", "Oops, you're not allowed to access this!");
+            return "redirect:/login";
+        }
+        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+        return "updatePassword.html";
+    }
+
+    /**
+     * Makes changes in the profile fields update the user repo.
+     * Ensures that the requested user ID matches the currently logged-in user
+     * as tracked by {@link SecurityContextHolder}.
+     * <br><br>
+     * If the user IDs do not match, the request is forwarded to the error page.
+     * <br><br>
+     * On success, the new password is passed to the userService for it to be updated in the user repo
+     *
+     * @param userId      The ID of the user whose password is being changed
+     * @param newPassword new password
+     * @param model       The model containing user details for record updating.
+     * @return "userProfile.html" if successful; otherwise, forwards to "/error".
+     */
+    @PostMapping("/profile/edit-profile/update-password/{id}")
+    public String submitForm(@RequestParam String newPassword,
+                             @RequestParam String retypeNewPassword,
+                             @RequestParam String oldPassword,
+                             @PathVariable("id") Long userId,
+                             Model model) {
+        logger.info("POST /profile/edit-profile/update-password/{id}");
+
+        try {
+            UserProfile user = userService.getUserById(userId).orElse(null);
+            if (user != null) {
+                this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
+                String encodedPassword = passwordEncoder.encode(newPassword);
+                this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
+
+                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+                addEditFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+                return "redirect:/profile/redirect-edit-profile";
+            }
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+        }
+        addPasswordAttributes(model, oldPassword, newPassword, retypeNewPassword);
+        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+        return "updatePassword.html";
     }
 
     /**
@@ -222,7 +381,7 @@ public class EditProfileController {
      * @param lastName  last name of user
      * @param email     email of user
      */
-    private static void populateFields(Model model, String firstName, String lastName, String email) {
+    private static void addEditFields(Model model, String firstName, String lastName, String email) {
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
         model.addAttribute("email", email);
@@ -267,5 +426,32 @@ public class EditProfileController {
         model.addAttribute("loggedIn", true);
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
         model.addAttribute("firstName", loggedInUser.getFirstName());
+    }
+
+    /**
+     * Adds user profile attributes
+     *
+     * @param model        the model of the page
+     * @param loggedInUser the logged-in UserProfile
+     */
+    private void addProfileFields(Model model, UserProfile loggedInUser) {
+        model.addAttribute("firstName", loggedInUser.getFirstName());
+        model.addAttribute("lastName", loggedInUser.getLastName());
+        model.addAttribute("email", loggedInUser.getEmail());
+        model.addAttribute("timeStamp", loggedInUser.getCreatedTimestamp());
+    }
+
+    /**
+     * Adds password attributes to the model
+     *
+     * @param model             the model of the page
+     * @param oldPassword       users old password
+     * @param newPassword       users new inputted password
+     * @param retypeNewPassword users new inputted password retyped
+     */
+    private void addPasswordAttributes(Model model, String oldPassword, String newPassword, String retypeNewPassword) {
+        model.addAttribute("oldPassword", oldPassword);
+        model.addAttribute("newPassword", newPassword);
+        model.addAttribute("retypeNewPassword", retypeNewPassword);
     }
 }

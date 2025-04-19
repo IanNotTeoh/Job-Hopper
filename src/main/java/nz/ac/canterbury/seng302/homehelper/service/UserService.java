@@ -142,7 +142,7 @@ public class UserService {
     }
 
     /**
-     * This deletes user with the provided UUID from teh temporary user table
+     * This deletes user with the provided UUID from the temporary user table
      * this will be done when the delay time is reach
      *
      * @param uuid  uniqueCode the unique verification code linked to the user
@@ -201,6 +201,21 @@ public class UserService {
     }
 
     /**
+     * Encodes the plaintext password and updates the user password.
+     * Send the confirmation email afterward.
+     *
+     * @param newPassword plaintext string new password
+     * @param userId      the id of the user to update
+     */
+    public void updateUserPasswordAndSendEmail(String newPassword, Long userId) {
+        String messageContent = "Your HomeHelper password has been updated successfully. If you did not request this change, please take immediate action to secure your account.";
+
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        updateUserPasswordById(userId, encodedPassword);
+        this.sendEmailService.sendEmail(getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
+    }
+
+    /**
      * Updates a user's password
      *
      * @param newPassword raw string version of the new password
@@ -210,7 +225,6 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
-
 
     /**
      * Verifies the reset code is a valid UUID

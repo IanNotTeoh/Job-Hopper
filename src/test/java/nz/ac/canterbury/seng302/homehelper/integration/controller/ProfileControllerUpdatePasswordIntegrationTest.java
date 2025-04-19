@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.UpdatePasswordController;
+import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class UpdatePasswordControllerIntegrationTest {
+public class ProfileControllerUpdatePasswordIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     @Autowired
@@ -40,12 +40,12 @@ public class UpdatePasswordControllerIntegrationTest {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private UpdatePasswordController updatePasswordController;
+    private ProfileController profileController;
     @MockBean
     private JavaMailSender javaMailSender;
 
     @Autowired
-    public UpdatePasswordControllerIntegrationTest(AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder) {
+    public ProfileControllerUpdatePasswordIntegrationTest(AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.passwordEncoder = passwordEncoder;
     }
@@ -58,7 +58,7 @@ public class UpdatePasswordControllerIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(profileController).build();
     }
 
     private void saveUser1() {
