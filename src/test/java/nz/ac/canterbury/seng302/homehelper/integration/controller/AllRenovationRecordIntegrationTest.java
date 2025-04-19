@@ -135,7 +135,7 @@ public class AllRenovationRecordIntegrationTest {
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
-        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("renovationRecords");
+        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
         Assertions.assertEquals(modelRecords.getFirst().getRenovationId(), 1L);
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
@@ -156,7 +156,7 @@ public class AllRenovationRecordIntegrationTest {
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
-        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("renovationRecords");
+        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
         Assertions.assertTrue(modelRecords.isEmpty());
     }

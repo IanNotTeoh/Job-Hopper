@@ -72,7 +72,7 @@ public class MainControllerIntegrationTest {
         saveUser1();
         mockMvc.perform(get("/main"))
                 .andExpect(model().attribute("loggedIn", true))
-                .andExpect(model().attribute("firstName", validUser.getFirstName()));
+                .andExpect(model().attribute("navFirstName", validUser.getFirstName()));
     }
 
     private void saveUser1() {
@@ -87,7 +87,7 @@ public class MainControllerIntegrationTest {
     public void ShowNavbarImage_LoggedInWithProfileImage_ImagePathwayPassed() throws Exception {
         saveUser1();
         mockMvc.perform(get("/main"))
-                .andExpect(model().attribute("profileImage", "/profilePic/Skink02.png"));
+                .andExpect(model().attribute("navProfileImage", "/profilePic/Skink02.png"));
     }
 }
 
