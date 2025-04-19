@@ -84,9 +84,9 @@ public class AllRenovationRecordController {
     private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
         List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
         model.addAttribute("userId", userId);
-        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("navRenovationRecords", renovations);
         model.addAttribute("loggedIn", true);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("firstName", loggedInUser.getFirstName());
+        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 }

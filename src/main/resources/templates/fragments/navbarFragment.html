@@ -35,7 +35,7 @@
                             <a class="dropdown-item" th:href="@{/redirect-all-renovations}">View All Records</a>
                             <div class="dropdown-divider" style=
                                     "background-color: #e8e7e7"></div>
-                            <div th:each="renovation, iterStat : ${renovationRecords}"
+                            <div th:each="renovation, iterStat : ${navRenovationRecords}"
                                  class="dropdown-submenu renovation-entry"
                                  style="background: #001A59; ">
                                 <a class="dropdown-item" th:text="${renovation.name}"
@@ -54,12 +54,12 @@
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
                            th:href="@{/redirect-user-profile}">
-                            <span class="profile-name" th:text="'My Profile | ' + ${firstName}"></span>
+                            <span class="profile-name" th:text="'My Profile | ' + ${navFirstName}"></span>
                             <div class="profile-image-container ml-1">
                                 <img
-                                    th:src="@{${profileImage}}"
-                                    alt="Profile Image"
-                                    class="rounded-circle image-fluid"/>
+                                        th:src="@{${navProfileImage}}"
+                                        alt="Profile Image"
+                                        class="rounded-circle image-fluid"/>
                             </div>
                         </a>
                     </li>

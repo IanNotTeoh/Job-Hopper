@@ -35,7 +35,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * This is the controller class for the user profile edit form.
+ * This is the controller class for the user profile.
+ * Handles the editing of user information and viewing the user profile.
  */
 @Controller
 public class ProfileController {
@@ -77,7 +78,6 @@ public class ProfileController {
             logger.error("Unable to obtain user email");
             return "redirect:/login";
         }
-        logger.info(userEmail);
         if (userEmail.equals("anonymousUser") || userEmail.isEmpty()) {
             return "redirect:/login";
         }
@@ -225,7 +225,7 @@ public class ProfileController {
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
-            if (file != null && !file.isEmpty()) {
+            if (file != null && !file.isEmpty() && !errors.isEmpty()) {
                 try {
                     handleFileUpload(userId, file);
                 } catch (FileUploadException e) {
@@ -255,7 +255,6 @@ public class ProfileController {
      * It then redirects to the edit profile page of that obtained uid.
      * br><br>
      * If any errors occur, the user is redirected back to the login page instead
-     * Copied any changed from EditProfileController
      *
      * @return redirect to log in on error, else redirect to change password page
      */
@@ -289,7 +288,6 @@ public class ProfileController {
      * <br><br>
      * If the user IDs do not match, the request is forwarded to the error page.
      * <br><br>
-     * Copied and changed from EditProfileController
      *
      * @param userId The ID of the user whose password is being changed
      * @param model  The model containing user details for form pre-filling.
@@ -328,11 +326,11 @@ public class ProfileController {
      * @return "userProfile.html" if successful; otherwise, forwards to "/error".
      */
     @PostMapping("/profile/edit-profile/update-password/{id}")
-    public String submitForm(@RequestParam String newPassword,
-                             @RequestParam String retypeNewPassword,
-                             @RequestParam String oldPassword,
-                             @PathVariable("id") Long userId,
-                             Model model) {
+    public String submitPasswordForm(@RequestParam String newPassword,
+                                     @RequestParam String retypeNewPassword,
+                                     @RequestParam String oldPassword,
+                                     @PathVariable("id") Long userId,
+                                     Model model) {
         logger.info("POST /profile/edit-profile/update-password/{id}");
 
         try {
@@ -422,10 +420,10 @@ public class ProfileController {
     private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
         List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
         model.addAttribute("userId", userId);
-        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("navRenovationRecords", renovations);
         model.addAttribute("loggedIn", true);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("firstName", loggedInUser.getFirstName());
+        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 
     /**
@@ -439,6 +437,7 @@ public class ProfileController {
         model.addAttribute("lastName", loggedInUser.getLastName());
         model.addAttribute("email", loggedInUser.getEmail());
         model.addAttribute("timeStamp", loggedInUser.getCreatedTimestamp());
+        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
     }
 
     /**

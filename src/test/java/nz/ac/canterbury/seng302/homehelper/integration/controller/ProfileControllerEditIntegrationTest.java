@@ -53,7 +53,7 @@ public class ProfileControllerEditIntegrationTest {
 
 
     @Autowired
-    private ProfileController editProfileController;
+    private ProfileController profileController;
 
 
     @Autowired
@@ -71,7 +71,7 @@ public class ProfileControllerEditIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(editProfileController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(profileController).build();
     }
 
 
