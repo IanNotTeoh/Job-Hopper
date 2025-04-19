@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.ResetPasswordController;
+import nz.ac.canterbury.seng302.homehelper.controller.PasswordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class ResetPasswordControllerIntegrationTest {
+public class PasswordControllerResetIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final UUID user1ResetCode = UUID.fromString("e44589fc-18ad-4f51-87ba-fd69dd4735c4");
@@ -44,7 +44,7 @@ public class ResetPasswordControllerIntegrationTest {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    private ResetPasswordController resetPasswordController;
+    private PasswordController passwordController;
 
     @Autowired
     private UserRepository userRepository;
@@ -71,13 +71,13 @@ public class ResetPasswordControllerIntegrationTest {
     }
 
     @Autowired
-    public ResetPasswordControllerIntegrationTest(AuthenticationManager authenticationManager) {
+    public PasswordControllerResetIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(resetPasswordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(passwordController).build();
     }
 
     private void saveUser1() {

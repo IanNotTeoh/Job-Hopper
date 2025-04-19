@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.ForgotPasswordController;
+import nz.ac.canterbury.seng302.homehelper.controller.PasswordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class ForgotPasswordControllerIntegrationTest {
+class PasswordControllerForgotIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private MockMvc mockMvc;
@@ -52,11 +52,11 @@ class ForgotPasswordControllerIntegrationTest {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    private ForgotPasswordController forgotPasswordController;
+    private PasswordController passwordController;
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(forgotPasswordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(passwordController).build();
     }
 
     @BeforeEach
