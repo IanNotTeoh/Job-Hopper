@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.ViewRenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class ViewRenovationControllerIntegrationTest {
+public class RenovationControllerViewIntegrationTest {
 
     private MockMvc mockMvc;
     @MockBean
@@ -32,22 +32,22 @@ public class ViewRenovationControllerIntegrationTest {
     private SessionValidator sessionValidator;
 
     @Autowired
-    private ViewRenovationRecordController viewRenovationRecordController;
+    private RenovationRecordController renovationRecordController;
 
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
-    private RecordRepository recordRepository;
+    private RenovationRepository renovationRepository;
 
     private UserProfile validUser;
     private RenovationRecord renovationRecord;
 
     @BeforeEach
     void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(viewRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         validUser = userRepository.save(new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!"));
-        renovationRecord = recordRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
+        renovationRecord = renovationRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
     }
 
     @Test
@@ -58,7 +58,7 @@ public class ViewRenovationControllerIntegrationTest {
         // blue sky scenario
         mockMvc.perform(get("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("viewRecord"))
+                .andExpect(view().name("viewRenovation"))
                 .andExpect(model().attribute("name", renovationRecord.getName()))
                 .andExpect(model().attribute("description", renovationRecord.getDescription()))
                 .andExpect(model().attribute("userId", validUser.getUid().intValue()));

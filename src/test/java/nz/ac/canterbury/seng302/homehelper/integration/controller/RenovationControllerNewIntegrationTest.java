@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.EditRenovationRecordController;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +15,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import java.util.Arrays;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class EditRenovationControllerIntegrationTest {
+public class RenovationControllerNewIntegrationTest {
 
     private MockMvc mockMvc;
     @MockBean
@@ -34,13 +31,12 @@ public class EditRenovationControllerIntegrationTest {
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private EditRenovationRecordController editRenovationRecordController;
-    private RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
-    @Autowired
-    private RenovationService renovationService;
 
-    public EditRenovationControllerIntegrationTest() {}
+    @Autowired
+    private RenovationRecordController renovationRecordController;
+
+    public RenovationControllerNewIntegrationTest() {
+    }
 
     @BeforeEach
     void resetRepository() {
@@ -50,39 +46,45 @@ public class EditRenovationControllerIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(editRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
     }
 
-    private void saveUser(){
+    private void saveUser() {
         // Register a user in the repository
         userRepository.save(validUser);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));
     }
 
     @Test
-    public void testDisplayEditRecord_ValidUser_ReturnsEditRecordPage() throws Exception {
+    public void testNewRecord_NotLoggedIn_RedirectToLogin() throws Exception {
+        mockMvc.perform(get("/renovation/new"))
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    public void testNewRecord_LoggedIn_ReturnsNewRecordPage() throws Exception {
         saveUser();
-        renovationService.newRenovationRecord(renovationRecord);
-        mockMvc.perform(get("/renovation/{id}/edit/{recordId}", validUser.getUid(), renovationRecord.getRenovationId()))
+        mockMvc.perform(get("/renovation/new"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("new/" + validUser.getUid()));
+    }
+
+    @Test
+    public void testDisplayNewRecord_ValidUser_ReturnsNewRecordPage() throws Exception {
+        saveUser();
+        mockMvc.perform(get("/renovation/new/" + validUser.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("editRecord.html"))
-                .andExpect(model().attribute("name", renovationRecord.getName()))
-                .andExpect(model().attribute("description", renovationRecord.getDescription()));
+                .andExpect(view().name("newRenovation.html"));
     }
 
     @Test
     public void testSubmitRecord_SuccessfulCreation_RedirectsToView() throws Exception {
         saveUser();
-        // Update renovation record
-        renovationRecord.setName("Update name");
-        renovationRecord.setDescription("Update description");
-        renovationRecord.setRoomsList(Arrays.asList("room1", "room2"));
-        renovationService.newRenovationRecord(renovationRecord);
-        // Check parameters are the updated renovation data
-        mockMvc.perform(post("/renovation/{id}/edit/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
-                        .param("name", "Update name")
-                        .param("description", "Update description")
-                        .param("rooms", "room1", "room2"))
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+        mockMvc.perform(post("/renovation/new/" + validUser.getUid())
+                        .param("name", "Kitchen Renovation")
+                        .param("description", "Complete kitchen overhaul")
+                        .param("rooms", "kitchen, living room"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/1"));
     }
 }

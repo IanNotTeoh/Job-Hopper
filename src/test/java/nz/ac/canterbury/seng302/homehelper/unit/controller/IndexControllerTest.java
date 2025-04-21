@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 
-import nz.ac.canterbury.seng302.homehelper.controller.Controller;
+import nz.ac.canterbury.seng302.homehelper.controller.IndexController;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,10 +13,10 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 
-@WebMvcTest(Controller.class)
-public class ControllerTest {
+@WebMvcTest(IndexController.class)
+public class IndexControllerTest {
 
-    private static final Logger logger = LoggerFactory.getLogger(ControllerTest.class);
+    private static final Logger logger = LoggerFactory.getLogger(IndexControllerTest.class);
 
     @Autowired
     private MockMvc mockMvc;

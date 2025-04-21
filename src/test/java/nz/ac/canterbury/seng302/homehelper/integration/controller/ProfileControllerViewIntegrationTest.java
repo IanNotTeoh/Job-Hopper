@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.UserProfileController;
+import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class UserProfileIntegrationTest {
+public class ProfileControllerViewIntegrationTest {
 
     private MockMvc mockMvc;
     @MockBean
@@ -42,10 +42,10 @@ public class UserProfileIntegrationTest {
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    private UserProfileController userProfileController;
+    private ProfileController profileController;
 
     @Autowired
-    public UserProfileIntegrationTest(AuthenticationManager authenticationManager) {
+    public ProfileControllerViewIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -58,7 +58,7 @@ public class UserProfileIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(profileController).build();
     }
 
     private void saveUser1() {

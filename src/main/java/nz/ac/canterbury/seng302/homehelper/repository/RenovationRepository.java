@@ -10,14 +10,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * RecordRepository accessor using Spring's @link{CrudRepository}.
+ * RenovationRepository accessor using Spring's @link{CrudRepository}.
  * These (basic) methods are provided for us without the need to write our own implementations
  */
 @Repository
-public interface RecordRepository extends CrudRepository<RenovationRecord, Long> {
+public interface RenovationRepository extends CrudRepository<RenovationRecord, Long> {
 
     /**
      * Gets one specific RenovationRecord from persistence
+     *
      * @param id long to uniquely identify a RenovationRecord
      * @return the requested RenovationRecord currently saved in persistence
      */
@@ -25,6 +26,7 @@ public interface RecordRepository extends CrudRepository<RenovationRecord, Long>
 
     /**
      * Gets all RenovationRecords from persistence
+     *
      * @return all RenovationRecord currently saved in persistence
      */
     List<RenovationRecord> findAll();
@@ -34,8 +36,9 @@ public interface RecordRepository extends CrudRepository<RenovationRecord, Long>
 
     /**
      * Gets a renovation record for a user
+     *
      * @param name string to search on name
-     * @param uid Long uid
+     * @param uid  Long uid
      * @return all RenovationRecord currently saved in persistence
      */
     @Query("SELECT f FROM RenovationRecord f WHERE f.name = :name AND f.userProfile.uid = :uid")

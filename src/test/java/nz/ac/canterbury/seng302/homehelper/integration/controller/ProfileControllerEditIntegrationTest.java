@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.EditProfileController;
+import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class EditProfileControllerIntegrationTest {
+public class ProfileControllerEditIntegrationTest {
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
     private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", "testImage.jpg", validUserPassword_1);
@@ -53,11 +53,11 @@ public class EditProfileControllerIntegrationTest {
 
 
     @Autowired
-    private EditProfileController editProfileController;
+    private ProfileController profileController;
 
 
     @Autowired
-    public EditProfileControllerIntegrationTest(AuthenticationManager authenticationManager) {
+    public ProfileControllerEditIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -71,7 +71,7 @@ public class EditProfileControllerIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(editProfileController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(profileController).build();
     }
 
 

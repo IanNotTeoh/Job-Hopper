@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.AllRenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class AllRenovationRecordIntegrationTest {
+public class RenovationControllerAllIntegrationTest {
 
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
@@ -46,7 +46,7 @@ public class AllRenovationRecordIntegrationTest {
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    private AllRenovationRecordController allRenovationRecordController;
+    private RenovationRecordController renovationRecordController;
 
     @Autowired
     private RenovationService renovationService;
@@ -55,7 +55,7 @@ public class AllRenovationRecordIntegrationTest {
     private JavaMailSender javaMailSender;
 
     @Autowired
-    private AllRenovationRecordIntegrationTest(AuthenticationManager authenticationManager) {
+    private RenovationControllerAllIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -67,7 +67,7 @@ public class AllRenovationRecordIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(allRenovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
     }
 
     private void saveUser1() {
@@ -109,7 +109,7 @@ public class AllRenovationRecordIntegrationTest {
         saveUser1();
         mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("allRecords"));
+                .andExpect(view().name("allRenovations"));
     }
 
     @Test
@@ -128,14 +128,14 @@ public class AllRenovationRecordIntegrationTest {
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", true))
                 .andExpect(model().attribute("userId", 1L))
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
-        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("renovationRecords");
+        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
         Assertions.assertEquals(modelRecords.getFirst().getRenovationId(), 1L);
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
@@ -149,14 +149,14 @@ public class AllRenovationRecordIntegrationTest {
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", false))
                 .andExpect(model().attribute("userId", 1L))
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
-        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("renovationRecords");
+        List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
         Assertions.assertTrue(modelRecords.isEmpty());
     }
