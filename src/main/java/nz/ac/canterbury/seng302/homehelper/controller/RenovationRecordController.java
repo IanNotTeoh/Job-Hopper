@@ -4,7 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,17 +24,17 @@ import java.util.Optional;
 public class RenovationRecordController {
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
     private final RenovationService renovationService;
-    private final RenovationValidation renovationValidation;
+    private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,
-                                      RenovationValidation renovationValidation,
+                                      RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
                                       UserService userService) {
         this.renovationService = renovationService;
-        this.renovationValidation = renovationValidation;
+        this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
     }
@@ -78,7 +78,7 @@ public class RenovationRecordController {
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("renovationRecords", renovations);
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
-            return "allRecords";
+            return "allRenovations";
         }
         return "redirect:/login";
     }
@@ -92,7 +92,9 @@ public class RenovationRecordController {
      * @return the next html page to load
      */
     @GetMapping("/renovation/{id}/edit/{recordId}")
-    public String displayEditRecord(@PathVariable int recordId, @PathVariable("id") Long userId, Model model) {
+    public String displayEditRecord(@PathVariable int recordId,
+                                    @PathVariable("id") Long userId,
+                                    Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
@@ -105,7 +107,7 @@ public class RenovationRecordController {
             RenovationRecord record = displayRecord.get();
             addRecordModelAttributes(model, record, userIdAsInt);
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
-            return "editRecord.html";
+            return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
         return "redirect:/redirect-all-renovations";
@@ -143,7 +145,7 @@ public class RenovationRecordController {
             Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
             if (recordToUpdate.isPresent()) {
                 RenovationRecord record = recordToUpdate.get();
-                renovationValidation.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
+                renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
                 record.setName(name);
                 record.setDescription(description);
                 record.setRoomsList(rooms);
@@ -156,7 +158,7 @@ public class RenovationRecordController {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
         addNavBarAttributes(userId, model, userService.getUserById(userId).get());
-        return "editRecord.html";
+        return "editRenovation.html";
     }
 
     /**
@@ -165,7 +167,7 @@ public class RenovationRecordController {
      * @param userId   the user id
      * @param recordId the record id
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the viewRecord.html page
+     * @return the viewRenovation.html page
      */
     @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
@@ -183,7 +185,7 @@ public class RenovationRecordController {
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
-                return "viewRecord";
+                return "viewRenovation";
             }
         }
         model.addAttribute("errorTitle", "Not Found 404");
@@ -231,7 +233,7 @@ public class RenovationRecordController {
             return "redirect:/login";
         }
         addNavBarAttributes(userId, model, userService.getUserById(userId).get());
-        return "newRecord.html";
+        return "newRenovation.html";
     }
 
     /**
@@ -254,7 +256,7 @@ public class RenovationRecordController {
         int userIdAsInt = userId.intValue();
         Optional<UserProfile> user = this.userService.getUserById(userId);
         try {
-            renovationValidation.validateRecord(name, description, userIdAsInt, rooms, true);
+            renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
             }
@@ -269,7 +271,7 @@ public class RenovationRecordController {
             handleValidationError(e, model, userIdAsInt, name, description, rooms);
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         }
-        return "newRecord";
+        return "newRenovation";
     }
 
     /**

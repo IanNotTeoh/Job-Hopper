@@ -67,7 +67,7 @@ public class RenovationRecordControllerEditIntegrationTest {
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(get("/renovation/{id}/edit/{recordId}", validUser.getUid(), renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("editRecord.html"))
+                .andExpect(view().name("editRenovation.html"))
                 .andExpect(model().attribute("name", renovationRecord.getName()))
                 .andExpect(model().attribute("description", renovationRecord.getDescription()));
     }

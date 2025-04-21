@@ -136,7 +136,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
     }
 
     @Test
-    public void SubmitUpdatePasswordForm_NewPasswordContainsLastName_UpdatePasswordFormReturnedWithFieldsPopulated() throws Exception {
+    public void SubmitUpdatePasswordForm_NewPasswordContainsLastName_UpdatePasswordFormReturned() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewLucy1!";
@@ -147,10 +147,6 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
-                .andExpect(model().attribute("newPassword", newPassword))
-                .andExpect(model().attribute("oldPassword", validUserPassword))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
                 .andExpect(model().attribute("errorMessage", expectedErrorMessage));
     }
 
@@ -171,7 +167,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
     }
 
     @Test
-    public void SubmitUpdatePasswordForm_NewPasswordContainsFirstName_UpdatePasswordFormReturnedWithFieldsPopulated() throws Exception {
+    public void SubmitUpdatePasswordForm_NewPasswordContainsFirstName_UpdatePasswordFormReturned() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewLucy1!";
@@ -182,10 +178,6 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
-                .andExpect(model().attribute("newPassword", newPassword))
-                .andExpect(model().attribute("oldPassword", validUserPassword))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
                 .andExpect(model().attribute("errorMessage", expectedErrorMessage));
     }
 
@@ -206,7 +198,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
     }
 
     @Test
-    public void SubmitUpdatePasswordForm_NewPasswordContainsEmail_UpdatePasswordFormReturnedWithFieldsPopulated() throws Exception {
+    public void SubmitUpdatePasswordForm_NewPasswordContainsEmail_UpdatePasswordFormReturned() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "Thelucygreyrat1!";
@@ -217,10 +209,6 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
-                .andExpect(model().attribute("newPassword", newPassword))
-                .andExpect(model().attribute("oldPassword", validUserPassword))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
                 .andExpect(model().attribute("errorMessage", expectedErrorMessage));
     }
 
@@ -241,7 +229,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
     }
 
     @Test
-    public void SubmitUpdatePasswordForm_OldPasswordInvalid_UpdatePasswordFormReturnedWithFieldsPopulated() throws Exception {
+    public void SubmitUpdatePasswordForm_OldPasswordInvalid_UpdatePasswordFormReturned() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
@@ -252,10 +240,6 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword + "wrong"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
-                .andExpect(model().attribute("newPassword", newPassword))
-                .andExpect(model().attribute("oldPassword", validUserPassword + "wrong"))
-                .andExpect(model().attribute("retypeNewPassword", newPassword))
                 .andExpect(model().attribute("errorMessage", expectedErrorMessage));
     }
 
@@ -276,7 +260,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
     }
 
     @Test
-    public void SubmitUpdatePasswordForm_RetypePasswordDontMatch_UpdatePasswordFormReturnedWithFieldsPopulated() throws Exception {
+    public void SubmitUpdatePasswordForm_RetypePasswordDontMatch_UpdatePasswordFormReturned() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
@@ -287,10 +271,6 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("retypeNewPassword", newPassword + "1"))
-                .andExpect(model().attribute("newPassword", newPassword))
-                .andExpect(model().attribute("oldPassword", validUserPassword))
-                .andExpect(model().attribute("retypeNewPassword", newPassword + "1"))
                 .andExpect(model().attribute("errorMessage", expectedErrorMessage));
     }
 }

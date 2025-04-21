@@ -2,9 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidation;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
@@ -17,48 +17,48 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@Import(RenovationValidation.class)
-public class RenovationValidationTest {
+@Import(RenovationValidator.class)
+public class RenovationValidatorTest {
 
-    private RenovationValidation renovationValidation;
+    private RenovationValidator renovationValidator;
     private RenovationService recordService;
-    private RecordRepository recordRepository;
+    private RenovationRepository renovationRepository;
     private RenovationRecord renovationRecord;
     private UserProfile userProfile;
 
     @BeforeEach
     public void setUp() {
         recordService = mock(RenovationService.class);
-        recordRepository = mock(RecordRepository.class);
+        renovationRepository = mock(RenovationRepository.class);
         renovationRecord = mock(RenovationRecord.class);
         userProfile = mock(UserProfile.class);
-        renovationValidation = new RenovationValidation(recordService, recordRepository);
+        renovationValidator = new RenovationValidator(recordService, renovationRepository);
     }
 
     @Test
     void testValidRenovationName() {
         List<String> errors = new ArrayList<>();
         // Should pass for [\\p{L} .,'-]+
-        renovationValidation.validateRenovationName("hello", 1, errors);
-        renovationValidation.validateRenovationName("HELLO", 1, errors);
-        renovationValidation.validateRenovationName("commaTest,", 1, errors);
-        renovationValidation.validateRenovationName("apostropheTest'", 1, errors);
-        renovationValidation.validateRenovationName("dotTest.", 1, errors);
-        renovationValidation.validateRenovationName("hyphen-Test", 1, errors);
-        renovationValidation.validateRenovationName("Name With Spaces", 1, errors);
+        renovationValidator.validateRenovationName("hello", 1, errors);
+        renovationValidator.validateRenovationName("HELLO", 1, errors);
+        renovationValidator.validateRenovationName("commaTest,", 1, errors);
+        renovationValidator.validateRenovationName("apostropheTest'", 1, errors);
+        renovationValidator.validateRenovationName("dotTest.", 1, errors);
+        renovationValidator.validateRenovationName("hyphen-Test", 1, errors);
+        renovationValidator.validateRenovationName("Name With Spaces", 1, errors);
         // Accented characters
-        renovationValidation.validateRenovationName("Café", 1, errors);
-        renovationValidation.validateRenovationName("Māori", 1, errors);
-        renovationValidation.validateRenovationName("São Paulo", 1, errors);
-        renovationValidation.validateRenovationName("École", 1, errors);
+        renovationValidator.validateRenovationName("Café", 1, errors);
+        renovationValidator.validateRenovationName("Māori", 1, errors);
+        renovationValidator.validateRenovationName("São Paulo", 1, errors);
+        renovationValidator.validateRenovationName("École", 1, errors);
         // Kanji characters
-        renovationValidation.validateRenovationName("東京", 1, errors);
-        renovationValidation.validateRenovationName("漢字テスト", 1, errors);
+        renovationValidator.validateRenovationName("東京", 1, errors);
+        renovationValidator.validateRenovationName("漢字テスト", 1, errors);
         // Numbers are valid
-        renovationValidation.validateRenovationName("0123456789", 1, errors);
+        renovationValidator.validateRenovationName("0123456789", 1, errors);
         // Mix of valid characters
-        renovationValidation.validateRenovationName("École Internationale, Tokyo123", 1, errors);
-        renovationValidation.validateRenovationName("Ngāti Raukawa - Māori Heritage", 1, errors);
+        renovationValidator.validateRenovationName("École Internationale, Tokyo123", 1, errors);
+        renovationValidator.validateRenovationName("Ngāti Raukawa - Māori Heritage", 1, errors);
         // Test for errors
         assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors);
     }
@@ -67,14 +67,14 @@ public class RenovationValidationTest {
     void testInvalidRenovationNames() {
         List<String> errors = new ArrayList<>();
         int NUM_TESTS = 8;
-        renovationValidation.validateRenovationName("", 1, errors);
-        renovationValidation.validateRenovationName("   ", 1, errors);
-        renovationValidation.validateRenovationName("Hello@World", 1, errors);
-        renovationValidation.validateRenovationName("Test#String", 1, errors);
-        renovationValidation.validateRenovationName("Dollar$ign", 1, errors);
-        renovationValidation.validateRenovationName("Percent%Value", 1, errors);
-        renovationValidation.validateRenovationName("Ampersand&Test", 1, errors);
-        renovationValidation.validateRenovationName("Tab\tCharacter", 1, errors);
+        renovationValidator.validateRenovationName("", 1, errors);
+        renovationValidator.validateRenovationName("   ", 1, errors);
+        renovationValidator.validateRenovationName("Hello@World", 1, errors);
+        renovationValidator.validateRenovationName("Test#String", 1, errors);
+        renovationValidator.validateRenovationName("Dollar$ign", 1, errors);
+        renovationValidator.validateRenovationName("Percent%Value", 1, errors);
+        renovationValidator.validateRenovationName("Ampersand&Test", 1, errors);
+        renovationValidator.validateRenovationName("Tab\tCharacter", 1, errors);
         assertTrue(errors.size() >= NUM_TESTS, "Expected at least " + NUM_TESTS + " errors, but got: " + errors.size());
     }
 
@@ -88,7 +88,7 @@ public class RenovationValidationTest {
         when(userProfile.getUid()).thenReturn((long) userId);
         when(recordService.getRenovationRecord(renovationRecordName, userId)).thenReturn(null);
 
-        renovationValidation.duplicateRenovationName(renovationRecordName, userId, errors);
+        renovationValidator.duplicateRenovationName(renovationRecordName, userId, errors);
         assertTrue(errors.isEmpty(), "Duplicate renovation record should not produce validation errors: " + errors);
     }
 
@@ -103,7 +103,7 @@ public class RenovationValidationTest {
         when(userProfile.getUid()).thenReturn((long) userId);
         when(recordService.getRenovationRecord(renovationRecordName, userId)).thenReturn(mockRecord);
 
-        renovationValidation.duplicateRenovationName(renovationRecordName, userId, errors);
+        renovationValidator.duplicateRenovationName(renovationRecordName, userId, errors);
         assertFalse(errors.isEmpty(), "Received errors: " + errors);
     }
 
@@ -111,7 +111,7 @@ public class RenovationValidationTest {
     void testCheckDescriptionValid() {
         List<String> errors = new ArrayList<>();
         String validDescription = "This is a short renovation record description.";
-        renovationValidation.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkDescriptionNotLong(validDescription, errors);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -119,7 +119,7 @@ public class RenovationValidationTest {
     void testCheckDescriptionInvalid() {
         List<String> errors = new ArrayList<>();
         String invalidDescription = "A".repeat(513);  // String with 513 characters
-        renovationValidation.checkDescriptionNotLong(invalidDescription, errors);
+        renovationValidator.checkDescriptionNotLong(invalidDescription, errors);
         assertFalse(errors.isEmpty(), errors.toString());
     }
 
@@ -127,7 +127,7 @@ public class RenovationValidationTest {
     public void testValidRoomNames() {
         List<String> errors = new ArrayList<>();
         List<String> validRooms = Arrays.asList("Living Room", "Bedroom", "Office", "Salle à manger", "Espaço Zen", "Büro", "Kinderzimmer");
-        renovationValidation.validateRoomName(validRooms, errors);
+        renovationValidator.validateRoomName(validRooms, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
 
@@ -135,7 +135,7 @@ public class RenovationValidationTest {
     public void testKanjiRoomNames() {
         List<String> errors = new ArrayList<>();
         List<String> kanjiRooms = Arrays.asList("寝室", "書斎", "台所");
-        renovationValidation.validateRoomName(kanjiRooms, errors);
+        renovationValidator.validateRoomName(kanjiRooms, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
 
@@ -143,7 +143,7 @@ public class RenovationValidationTest {
     public void testInvalidCharacters() {
         List<String> errors = new ArrayList<>();
         List<String> rooms = Arrays.asList("Room%", "B@throom", "Bedroom!");
-        renovationValidation.validateRoomName(rooms, errors);
+        renovationValidator.validateRoomName(rooms, errors);
         assertFalse(errors.isEmpty(), "Expected invalid room name, but got: " + errors);
     }
 
@@ -151,7 +151,7 @@ public class RenovationValidationTest {
     public void testNumbersInRoomName() {
         List<String> errors = new ArrayList<>();
         List<String> rooms = Arrays.asList("0123456789", "Room 2");
-        renovationValidation.validateRoomName(rooms, errors);
+        renovationValidator.validateRoomName(rooms, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
 
@@ -162,6 +162,6 @@ public class RenovationValidationTest {
         int userId = 1;
         List<String> rooms = new ArrayList<>();
         // Assert that the method does not throw an exception for valid input
-        assertDoesNotThrow(() -> renovationValidation.validateRecord(name, description, userId, rooms, true));
+        assertDoesNotThrow(() -> renovationValidator.validateRecord(name, description, userId, rooms, true));
     }
 }

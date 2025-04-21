@@ -1,10 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -13,15 +12,15 @@ import java.util.Optional;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
- * This class links automatically with @link{RecordRepository}, see the @link{Autowired} annotation below
+ * This class links automatically with @link{RenovationRepository}, see the @link{Autowired} annotation below
  */
 @Service
 public class RenovationService {
-    private final RecordRepository recordRepository;
+    private final RenovationRepository renovationRepository;
 
     @Autowired
-    public RenovationService(RecordRepository recordRepository) {
-        this.recordRepository = recordRepository;
+    public RenovationService(RenovationRepository renovationRepository) {
+        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -31,20 +30,22 @@ public class RenovationService {
      * @return all RenovationRecord by the user, empty list if no records are found
      */
     public List<RenovationRecord> getAllRenovationRecords(int uid) {
-        Optional<List<RenovationRecord>> renovationRecords = this.recordRepository.findAllRecordByUser((long) uid);
+        Optional<List<RenovationRecord>> renovationRecords = this.renovationRepository.findAllRecordByUser((long) uid);
         return renovationRecords.orElse(new ArrayList<RenovationRecord>());
     }
 
     /**
      * Fetch renovation record by a name for a user
+     *
      * @param name renovation record name
-     * @param uid uid
+     * @param uid  uid
      * @return the renovation record, if none found, returns null
      */
     public RenovationRecord getRenovationRecord(String name, int uid) {
-        Optional<RenovationRecord> renovationRecord = this.recordRepository.findRecordByNameAndUid(name, (long) uid);
+        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, (long) uid);
         return renovationRecord.orElse(null);
     }
+
     /**
      * Gets one specific RenovationRecord from persistence
      *
@@ -52,7 +53,7 @@ public class RenovationService {
      * @return the requested RenovationRecord currently saved in persistence
      */
     public Optional<RenovationRecord> getOneRenovationRecord(int id) {
-        return recordRepository.findById(id);
+        return renovationRepository.findById(id);
     }
 
     /**
@@ -60,6 +61,6 @@ public class RenovationService {
      */
     public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
-        recordRepository.save(renovationRecord);
+        renovationRepository.save(renovationRecord);
     }
 }

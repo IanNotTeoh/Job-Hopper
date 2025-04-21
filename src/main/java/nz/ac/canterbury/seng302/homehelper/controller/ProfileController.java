@@ -58,7 +58,6 @@ public class ProfileController {
         this.fileUploadValidation = fileUploadValidation;
         this.renovationService = renovationService;
         this.passwordEncoder = passwordEncoder;
-
     }
 
     /**
@@ -121,7 +120,6 @@ public class ProfileController {
      *
      * @return redirect to log in on error, else redirect to edit profile page
      */
-
     @GetMapping("/profile/redirect-edit-profile")
     public String redirectEditProfile() {
         String userEmail;
@@ -199,12 +197,11 @@ public class ProfileController {
      * On success, the model is populated with the user's first name, last name,
      * and email. Any altered values are updated in the user repo.
      *
-     * @param file         profile pic user wants to change to
-     * @param firstName    first name of user
-     * @param lastName     last name of user
-     * @param email        email of user
-     * @param errorMessage any relevant error messages
-     * @param model        The model containing user details for record updating.
+     * @param file      profile pic user wants to change to
+     * @param firstName first name of user
+     * @param lastName  last name of user
+     * @param email     email of user
+     * @param model     The model containing user details for record updating.
      * @return "userProfile.html" if successful; otherwise, forwards to "/login".
      */
     @PostMapping("/profile/{id}/edit-profile")
@@ -213,7 +210,6 @@ public class ProfileController {
                              @RequestParam(name = "firstName", required = false) String firstName,
                              @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name = "email", required = false) String email,
-                             @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /edit-profile");
         try {
@@ -337,7 +333,6 @@ public class ProfileController {
             UserProfile user = userService.getUserById(userId).orElse(null);
             if (user != null) {
                 this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
-                String encodedPassword = passwordEncoder.encode(newPassword);
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
 
                 addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
@@ -348,7 +343,6 @@ public class ProfileController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
         }
-        addPasswordAttributes(model, oldPassword, newPassword, retypeNewPassword);
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
@@ -438,19 +432,5 @@ public class ProfileController {
         model.addAttribute("email", loggedInUser.getEmail());
         model.addAttribute("timeStamp", loggedInUser.getCreatedTimestamp());
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
-    }
-
-    /**
-     * Adds password attributes to the model
-     *
-     * @param model             the model of the page
-     * @param oldPassword       users old password
-     * @param newPassword       users new inputted password
-     * @param retypeNewPassword users new inputted password retyped
-     */
-    private void addPasswordAttributes(Model model, String oldPassword, String newPassword, String retypeNewPassword) {
-        model.addAttribute("oldPassword", oldPassword);
-        model.addAttribute("newPassword", newPassword);
-        model.addAttribute("retypeNewPassword", retypeNewPassword);
     }
 }

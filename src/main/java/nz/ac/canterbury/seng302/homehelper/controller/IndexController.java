@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
  * This controller defines endpoints with specific HTTP mappings.
  */
 @org.springframework.stereotype.Controller
-public class Controller {
-    Logger logger = LoggerFactory.getLogger(Controller.class);
+public class IndexController {
+    Logger logger = LoggerFactory.getLogger(IndexController.class);
 
-    public Controller() {
+    public IndexController() {
     }
 
     /**

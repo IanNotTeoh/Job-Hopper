@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.RecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 @Service
-public class RenovationValidation {
+public class RenovationValidator {
 
     private final RenovationService recordService;
-    private final RecordRepository recordRepository;
+    private final RenovationRepository renovationRepository;
 
     @Autowired
-    public RenovationValidation(RenovationService recordService, RecordRepository recordRepository) {
+    public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
         this.recordService = recordService;
-        this.recordRepository = recordRepository;
+        this.renovationRepository = renovationRepository;
     }
 
     /**

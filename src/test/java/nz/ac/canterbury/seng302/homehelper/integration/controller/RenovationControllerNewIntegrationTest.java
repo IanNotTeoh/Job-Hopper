@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class NewRenovationControllerIntegraionTest {
+public class RenovationControllerNewIntegrationTest {
 
     private MockMvc mockMvc;
     @MockBean
@@ -35,7 +35,7 @@ public class NewRenovationControllerIntegraionTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
 
-    public NewRenovationControllerIntegraionTest() {
+    public RenovationControllerNewIntegrationTest() {
     }
 
     @BeforeEach
@@ -74,7 +74,7 @@ public class NewRenovationControllerIntegraionTest {
         saveUser();
         mockMvc.perform(get("/renovation/new/" + validUser.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("newRecord.html"));
+                .andExpect(view().name("newRenovation.html"));
     }
 
     @Test

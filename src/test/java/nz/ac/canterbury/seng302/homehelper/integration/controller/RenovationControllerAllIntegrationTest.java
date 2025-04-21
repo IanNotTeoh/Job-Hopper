@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class AllRenovationRecordIntegrationTest {
+public class RenovationControllerAllIntegrationTest {
 
     private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
@@ -55,7 +55,7 @@ public class AllRenovationRecordIntegrationTest {
     private JavaMailSender javaMailSender;
 
     @Autowired
-    private AllRenovationRecordIntegrationTest(AuthenticationManager authenticationManager) {
+    private RenovationControllerAllIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
@@ -109,7 +109,7 @@ public class AllRenovationRecordIntegrationTest {
         saveUser1();
         mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("allRecords"));
+                .andExpect(view().name("allRenovations"));
     }
 
     @Test
@@ -128,10 +128,10 @@ public class AllRenovationRecordIntegrationTest {
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", true))
                 .andExpect(model().attribute("userId", 1L))
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
@@ -149,10 +149,10 @@ public class AllRenovationRecordIntegrationTest {
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", false))
                 .andExpect(model().attribute("userId", 1L))
-                .andExpect(view().name("allRecords"))
+                .andExpect(view().name("allRenovations"))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);

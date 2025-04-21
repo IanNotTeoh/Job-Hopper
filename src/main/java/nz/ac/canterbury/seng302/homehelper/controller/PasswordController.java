@@ -68,8 +68,7 @@ public class PasswordController {
                 userService.attemptResetPasswordLinkForUser(email);
                 logger.info("SEND Email Success");
             }
-
-
+            
         } catch (IllegalArgumentException e) {
             // Repopulate validation failing user email
             model.addAttribute("email", email);

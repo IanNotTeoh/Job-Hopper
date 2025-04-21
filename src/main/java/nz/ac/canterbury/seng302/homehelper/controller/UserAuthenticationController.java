@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
@@ -43,7 +42,6 @@ public class UserAuthenticationController {
         }
     }
 
-
     /**
      * Gets the user registration page
      *
@@ -77,13 +75,12 @@ public class UserAuthenticationController {
     /**
      * Posts a form with user registration information
      *
-     * @param firstName    first name of user
-     * @param lastName     last name of user
-     * @param email        email of user
-     * @param password     users password
-     * @param rePassword   password user re-entered
-     * @param errorMessage any relevant error messages
-     * @param model        representation of relevant registration values set to parameters
+     * @param firstName  first name of user
+     * @param lastName   last name of user
+     * @param email      email of user
+     * @param password   users password
+     * @param rePassword password user re-entered
+     * @param model      representation of relevant registration values set to parameters
      * @return The Thymeleaf registration page if there are validation errors;
      * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
@@ -93,8 +90,7 @@ public class UserAuthenticationController {
                                      @RequestParam(name = "email", required = false) String email,
                                      @RequestParam(name = "password", required = false) String password,
                                      @RequestParam(name = "rePassword", required = false) String rePassword,
-                                     @RequestParam(name = "errorMessage", required = false) String errorMessage,
-                                     Model model, HttpServletRequest request) {
+                                     Model model) {
         logger.info("POST /register");
         try {
             TempUser newUser = new TempUser(firstName, lastName, email,
@@ -112,14 +108,25 @@ public class UserAuthenticationController {
             return "redirect:/sign-up-code";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("firstName", firstName);
-            model.addAttribute("lastName", lastName);
-            model.addAttribute("email", email);
-            model.addAttribute("password", password);
-            model.addAttribute("rePassword", rePassword);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            addRegisterModelAttributes(firstName, lastName, email, model, e);
             return "register.html";
         }
+    }
+
+    /**
+     * Repopulates the field with error messages
+     *
+     * @param firstName the first name
+     * @param lastName  the entered last name
+     * @param email     the entered email
+     * @param model     representation of relevant registration values set to parameters
+     * @param e         the error message to display
+     */
+    private static void addRegisterModelAttributes(String firstName, String lastName, String email, Model model, IllegalArgumentException e) {
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+        model.addAttribute("email", email);
+        model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
     }
 
     /**
@@ -226,12 +233,10 @@ public class UserAuthenticationController {
         }
 
         if (error != null) {
-
             HttpSession session = request.getSession(false);
 
             if (session != null) {
                 Object exception = session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION");
-
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
                     if (errorSecurity.equals("User not registered, please try again")) {
