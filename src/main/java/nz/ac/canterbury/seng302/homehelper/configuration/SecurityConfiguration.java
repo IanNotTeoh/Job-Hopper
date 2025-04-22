@@ -96,15 +96,15 @@ public class SecurityConfiguration {
                             response.sendRedirect("/login?error=true");  // Redirect to login page with error
                         })
                 )
-                // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/login", invalidate
+                // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/index", invalidate
                 //session and remove cookie
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login")
+                        .logoutSuccessUrl("/index")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                 )
-                .exceptionHandling(exception -> exception.accessDeniedPage("/login"));
+                .exceptionHandling(exception -> exception.accessDeniedPage("/index"));
         return http.build();
     }
 }

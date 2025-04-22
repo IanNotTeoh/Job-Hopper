@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -29,7 +29,7 @@ class UserRepositoryTest {
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
-    private RegisterController registerController;
+    private UserAuthenticationController userAuthenticationController;
 
     private MockMvc mockMvc;
 
@@ -38,7 +38,7 @@ class UserRepositoryTest {
              to be manually set up after Spring hence its @PostConstruct annotation.*/
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(registerController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(userAuthenticationController).build();
     }
 
     @AfterEach

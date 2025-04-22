@@ -58,7 +58,7 @@ public class UserValidator {
     }
 
     /**
-     * Used by UpdatePasswordController to validate the user's new password.
+     * Used by ProfileController to validate the user's new password when updating the user password.
      *
      * @param user              The User that's updating their password
      * @param newPassword       The raw new password

@@ -57,7 +57,7 @@ public class MainController {
         }
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
         if (user.isPresent()) {
-            Long userId =  user.get().getUid();
+            Long userId = user.get().getUid();
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
         }
         return "main.html";
@@ -73,9 +73,9 @@ public class MainController {
     private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
         List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
         model.addAttribute("userId", userId);
-        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("navRenovationRecords", renovations);
         model.addAttribute("loggedIn", true);
-        model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("firstName", loggedInUser.getFirstName());
+        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 }
