@@ -40,7 +40,6 @@ import java.util.Optional;
  */
 @Controller
 public class ProfileController {
-    Logger logger = LoggerFactory.getLogger(ProfileController.class);
     private final FileUploadService fileUploadService;
     private final RenovationService renovationService;
     private final UserService userService;
@@ -48,6 +47,7 @@ public class ProfileController {
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
     private final PasswordEncoder passwordEncoder;
+    Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
     public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
@@ -58,6 +58,20 @@ public class ProfileController {
         this.fileUploadValidation = fileUploadValidation;
         this.renovationService = renovationService;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    /**
+     * Sets the firstName, lastName, email fields of the model
+     *
+     * @param model     the model to set the fields to
+     * @param firstName first name of user
+     * @param lastName  last name of user
+     * @param email     email of user
+     */
+    private static void addEditFields(Model model, String firstName, String lastName, String email) {
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+        model.addAttribute("email", email);
     }
 
     /**
@@ -342,7 +356,25 @@ public class ProfileController {
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
+
+            Object errorAttr = model.getAttribute("errorMessage");
+            if (errorAttr instanceof String errorMessage) {
+                if (errorMessage.contains("Your old password is incorrect")) {
+                    oldPassword = "";
+                }
+                if (errorMessage.contains("Your password must be at least 8 characters long and include at least one " +
+                        "uppercase letter, one lowercase letter, one number, and one special character.")) {
+                    newPassword = "";
+                    retypeNewPassword = "";
+                }
+                if (errorMessage.contains("The new passwords do not match")) {
+                    retypeNewPassword = "";
+                }
+            }
         }
+        model.addAttribute("oldPassword", oldPassword);
+        model.addAttribute("newPassword", newPassword);
+        model.addAttribute("retypeNewPassword", retypeNewPassword);
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
@@ -363,20 +395,6 @@ public class ProfileController {
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                     SecurityContextHolder.getContext());
         }
-    }
-
-    /**
-     * Sets the firstName, lastName, email fields of the model
-     *
-     * @param model     the model to set the fields to
-     * @param firstName first name of user
-     * @param lastName  last name of user
-     * @param email     email of user
-     */
-    private static void addEditFields(Model model, String firstName, String lastName, String email) {
-        model.addAttribute("firstName", firstName);
-        model.addAttribute("lastName", lastName);
-        model.addAttribute("email", email);
     }
 
     /**

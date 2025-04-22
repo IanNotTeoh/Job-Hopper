@@ -10,7 +10,10 @@ import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,10 +29,10 @@ import java.util.Objects;
  */
 @Controller
 public class UserAuthenticationController {
-    Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
     public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService) {
@@ -40,6 +43,74 @@ public class UserAuthenticationController {
         if (!isRunningTest()) {
             createTestUser();
         }
+    }
+
+    /**
+     * Repopulates the field with error messages
+     *
+     * @param firstName the first name
+     * @param lastName  the entered last name
+     * @param email     the entered email
+     * @param model     representation of relevant registration values set to parameters
+     * @param e         the error message to display
+     */
+    private static void addRegisterModelAttributes(String firstName, String lastName, String email, Model model, IllegalArgumentException e) {
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+        model.addAttribute("email", email);
+        model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+    }
+
+    /**
+     * Checks the stack trace to see if its being run in a test environment.
+     * This is so that createTestUser isn't being called during tests and breaking them.
+     * Should really move it somewhere else though if this logic is needed by multiple classes
+     * or if test user creation is moved elsewhere.
+     * <p>
+     * Note: This code was obtained from a StackOverflow thread
+     *
+     * @return true if in test environment.
+     */
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * This function was generated with the help of ChatGPT.
+     * Configures the security filter chain, including custom login page
+     * and a failure handler that preserves the user's email input after
+     * a failed login attempt.
+     * <p>
+     * If login fails, the email is stored in the session and the user is
+     * redirected to the login page with an error query parameter.
+     *
+     * @param http The {@link HttpSecurity} configuration object.
+     * @return The configured {@link SecurityFilterChain} for the application.
+     * @throws Exception if an error occurs during configuration.
+     */
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .failureHandler((request, response, exception) -> {
+                            String email = request.getParameter("email");
+                            request.getSession().setAttribute("email", email);
+                            request.getSession().setAttribute("SPRING_SECURITY_LAST_EXCEPTION", exception);
+                            response.sendRedirect("/login?error=true");
+                        })
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().authenticated()
+                );
+
+        return http.build();
     }
 
     /**
@@ -108,25 +179,24 @@ public class UserAuthenticationController {
             return "redirect:/sign-up-code";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            Object errorAttr = model.getAttribute("errorMessage");
+            if (errorAttr instanceof String errorMessage) {
+                if (errorMessage.contains("Your password must be at least 8 characters long and include at least one " +
+                        "uppercase letter, one lowercase letter, one number, and one special character.")) {
+                    password = "";
+                    rePassword = "";
+                }
+                if (errorMessage.contains("The new passwords do not match")) {
+                    rePassword = "";
+                }
+            }
+            model.addAttribute("password", password);
+            model.addAttribute("rePassword", rePassword);
             addRegisterModelAttributes(firstName, lastName, email, model, e);
             return "register.html";
         }
-    }
-
-    /**
-     * Repopulates the field with error messages
-     *
-     * @param firstName the first name
-     * @param lastName  the entered last name
-     * @param email     the entered email
-     * @param model     representation of relevant registration values set to parameters
-     * @param e         the error message to display
-     */
-    private static void addRegisterModelAttributes(String firstName, String lastName, String email, Model model, IllegalArgumentException e) {
-        model.addAttribute("firstName", firstName);
-        model.addAttribute("lastName", lastName);
-        model.addAttribute("email", email);
-        model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
     }
 
     /**
@@ -160,7 +230,7 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-            required = false) String signupCode,
+                                         required = false) String signupCode,
                                  @RequestParam(name = "errorMessage", required = false) String errorMessage,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
@@ -220,7 +290,6 @@ public class UserAuthenticationController {
                                        @RequestParam(name = "resetPasswordLinkExpired", required = false) String resetPasswordLinkExpired,
                                        Model model,
                                        HttpServletRequest request) {
-
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
             String message = "Your account has been " +
@@ -233,10 +302,12 @@ public class UserAuthenticationController {
         }
 
         if (error != null) {
+
             HttpSession session = request.getSession(false);
 
             if (session != null) {
                 Object exception = session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION");
+
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
                     if (errorSecurity.equals("User not registered, please try again")) {
@@ -248,29 +319,11 @@ public class UserAuthenticationController {
                     logger.warn("Login failed: Unknown authentication error");
                     model.addAttribute("loginError", "Invalid credentials.");
                 }
+                String email = (String) session.getAttribute("email");
+                model.addAttribute("email", email);
             }
         }
         return "login.html";
-    }
-
-    /**
-     * Checks the stack trace to see if its being run in a test environment.
-     * This is so that createTestUser isn't being called during tests and breaking them.
-     * Should really move it somewhere else though if this logic is needed by multiple classes
-     * or if test user creation is moved elsewhere.
-     * <p>
-     * Note: This code was obtained from a StackOverflow thread
-     *
-     * @return true if in test environment.
-     */
-    private static boolean isRunningTest() {
-        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
-            if (element.getClassName().startsWith("org.junit.") ||
-                    element.getClassName().startsWith("org.springframework.boot.test.")) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
