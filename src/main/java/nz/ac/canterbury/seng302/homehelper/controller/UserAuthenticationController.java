@@ -10,10 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -79,38 +76,6 @@ public class UserAuthenticationController {
             }
         }
         return false;
-    }
-
-    /**
-     * This function was generated with the help of ChatGPT.
-     * Configures the security filter chain, including custom login page
-     * and a failure handler that preserves the user's email input after
-     * a failed login attempt.
-     * <p>
-     * If login fails, the email is stored in the session and the user is
-     * redirected to the login page with an error query parameter.
-     *
-     * @param http The {@link HttpSecurity} configuration object.
-     * @return The configured {@link SecurityFilterChain} for the application.
-     * @throws Exception if an error occurs during configuration.
-     */
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .failureHandler((request, response, exception) -> {
-                            String email = request.getParameter("email");
-                            request.getSession().setAttribute("email", email);
-                            request.getSession().setAttribute("SPRING_SECURITY_LAST_EXCEPTION", exception);
-                            response.sendRedirect("/login?error=true");
-                        })
-                )
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated()
-                );
-
-        return http.build();
     }
 
     /**
@@ -188,7 +153,7 @@ public class UserAuthenticationController {
                     password = "";
                     rePassword = "";
                 }
-                if (errorMessage.contains("The new passwords do not match")) {
+                if (errorMessage.contains("Passwords do not match")) {
                     rePassword = "";
                 }
             }

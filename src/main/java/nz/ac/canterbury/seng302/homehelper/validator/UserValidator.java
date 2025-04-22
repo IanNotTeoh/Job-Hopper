@@ -48,7 +48,7 @@ public class UserValidator {
         validateEmail(user.getEmail(), errors);
         validatePassword(user.getPassword(), errors);
         if (!Objects.equals(reEnteredPassword, user.getPassword())) {
-            errors.add("The new passwords do not match");
+            errors.add("Passwords do not match");
         }
 
         if (!errors.isEmpty()) {
