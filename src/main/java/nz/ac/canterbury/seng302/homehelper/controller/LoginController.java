@@ -7,7 +7,10 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -73,6 +76,27 @@ public class LoginController {
         userService.addUser(newUser);
     }
 
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .failureHandler((request, response, exception) -> {
+                            String email = request.getParameter("email");
+                            request.getSession().setAttribute("email", email);
+                            request.getSession().setAttribute("SPRING_SECURITY_LAST_EXCEPTION", exception);
+                            response.sendRedirect("/login?error=true");
+                        })
+                )
+                // other config...
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().authenticated()
+                );
+
+        return http.build();
+    }
+
+
     /**
      * This function was generated with the help of ChatGPT.
      * <br><br>
@@ -107,7 +131,6 @@ public class LoginController {
                                        @RequestParam(name = "resetPasswordLinkExpired", required = false) String resetPasswordLinkExpired,
                                        Model model,
                                        HttpServletRequest request) {
-
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
             String message = "Your account has been " +
@@ -137,6 +160,8 @@ public class LoginController {
                     logger.warn("Login failed: Unknown authentication error");
                     model.addAttribute("loginError", "Invalid credentials.");
                 }
+                String email = (String) session.getAttribute("email");
+                model.addAttribute("email", email);
             }
         }
         return "login.html";

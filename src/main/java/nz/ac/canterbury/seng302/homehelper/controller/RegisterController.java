@@ -24,11 +24,10 @@ import java.time.Duration;
  */
 @Controller
 public class RegisterController {
-    Logger logger = LoggerFactory.getLogger(RegisterController.class);
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
-
     private final SendEmailService sendEmailService;
+    Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     @Autowired
     public RegisterController(TempUserService tempUserService, UserValidator userValidator, SendEmailService sendEmailService) {
@@ -37,6 +36,15 @@ public class RegisterController {
         this.userValidator = userValidator;
     }
 
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /**
      * Gets the user registration page
@@ -71,13 +79,12 @@ public class RegisterController {
     /**
      * Posts a form with user registration information
      *
-     * @param firstName    first name of user
-     * @param lastName     last name of user
-     * @param email        email of user
-     * @param password     users password
-     * @param rePassword   password user re-entered
-     * @param errorMessage any relevant error messages
-     * @param model        representation of relevant registration values set to parameters
+     * @param firstName  first name of user
+     * @param lastName   last name of user
+     * @param email      email of user
+     * @param password   users password
+     * @param rePassword password user re-entered
+     * @param model      representation of relevant registration values set to parameters
      * @return The Thymeleaf registration page if there are validation errors;
      * otherwise, it returns the Thymeleaf sign-up confirmation page.
      */
@@ -87,7 +94,6 @@ public class RegisterController {
                              @RequestParam(name = "email", required = false) String email,
                              @RequestParam(name = "password", required = false) String password,
                              @RequestParam(name = "rePassword", required = false) String rePassword,
-                             @RequestParam(name = "errorMessage", required = false) String errorMessage,
                              Model model, HttpServletRequest request) {
         logger.info("POST /register");
         try {
@@ -107,23 +113,27 @@ public class RegisterController {
             return "redirect:/sign-up-code";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            Object errorAttr = model.getAttribute("errorMessage");
+            if (errorAttr instanceof String errorMessage) {
+                if (errorMessage.contains("Your password must be at least 8 characters long and include at least one " +
+                        "uppercase letter, one lowercase letter, one number, and one special character.")) {
+                    password = "";
+                    rePassword = "";
+                }
+                if (errorMessage.contains("The new passwords do not match")) {
+                    password = "";
+                }
+            }
+
             model.addAttribute("firstName", firstName);
             model.addAttribute("lastName", lastName);
             model.addAttribute("email", email);
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
             return "register.html";
         }
-    }
-
-    private static boolean isRunningTest() {
-        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
-            if (element.getClassName().startsWith("org.junit.") ||
-                    element.getClassName().startsWith("org.springframework.boot.test.")) {
-                return true;
-            }
-        }
-        return false;
     }
 }
