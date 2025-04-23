@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+
 @Service
 public class RenovationValidator {
 
@@ -56,8 +58,7 @@ public class RenovationValidator {
             errors.add("Renovation name cannot be empty");
         }
         if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
-            errors.add("Renovation record name must only include letters," +
-                    "numbers, spaces, dots, hyphens or apostrophes");
+            errors.add(INVALID_RENOVATION_FORMAT);
         }
     }
 
@@ -72,8 +73,7 @@ public class RenovationValidator {
         for (String room : rooms) {
             // Check for blanks
             if (!Pattern.compile(regexPattern).matcher(room).matches()) {
-                errors.add("Renovation record room names must only include letters,\n" +
-                        "numbers, spaces, dots, hyphens or apostrophes");
+                errors.add(INVALID_RENOVATION_FORMAT);
                 break;
             }
         }
@@ -88,7 +88,7 @@ public class RenovationValidator {
     public void duplicateRenovationName(String renovationRecordName, int uid, List<String> errors) {
         RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
         if (record != null) {
-            errors.add("Renovation record name already in use");
+            errors.add(PREEXISTING_RENOVATION_NAME);
         }
     }
 
@@ -102,7 +102,7 @@ public class RenovationValidator {
     public void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
         String regex = "^(?:[\\s\\S]{513,})$";
         if (Pattern.compile(regex).matcher(renovationRecordDescription).matches()) {
-            errors.add("Renovation record description must be 512 characters or less");
+            errors.add(INVALID_RENOVATION_DESCRIPTION_LENGTH);
         }
     }
 }

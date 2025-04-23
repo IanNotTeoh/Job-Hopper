@@ -21,6 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.Duration;
 import java.util.Objects;
 
+import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+
 /**
  * The controller for the registration, sign up code, and login page.
  */
@@ -148,12 +150,11 @@ public class UserAuthenticationController {
 
             Object errorAttr = model.getAttribute("errorMessage");
             if (errorAttr instanceof String errorMessage) {
-                if (errorMessage.contains("Your password must be at least 8 characters long and include at least one " +
-                        "uppercase letter, one lowercase letter, one number, and one special character.")) {
+                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
                     password = "";
                     rePassword = "";
                 }
-                if (errorMessage.contains("Passwords do not match")) {
+                if (errorMessage.contains(PASSWORD_MISMATCH)) {
                     rePassword = "";
                 }
             }
@@ -200,19 +201,19 @@ public class UserAuthenticationController {
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
-            model.addAttribute("errorMessage", "Signup code invalid");
+            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         Integer uniqueCode;
         try {
             uniqueCode = Integer.parseInt(signupCode.trim());
         } catch (IllegalArgumentException e) {
-            model.addAttribute("errorMessage", "Signup code invalid");
+            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         TempUser tempUser = tempUserService.getTempUserByUniqueCode(uniqueCode);
         if (tempUser == null) {
-            model.addAttribute("errorMessage", "Signup code invalid");
+            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
@@ -257,13 +258,11 @@ public class UserAuthenticationController {
                                        HttpServletRequest request) {
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
-            String message = "Your account has been " +
-                    "activated, please log in";
-            model.addAttribute("signUpCodeSuccess", message);
+            model.addAttribute("signUpCodeSuccess", SIGNUP_CODE_SUCCESS);
         }
 
         if (Objects.equals(resetPasswordLinkExpired, "true")) {
-            model.addAttribute("resetPasswordLinkExpired", "Reset password link has expired");
+            model.addAttribute("resetPasswordLinkExpired", EXPIRED_PASSWORD_RESET_LINK);
         }
 
         if (error != null) {
@@ -275,14 +274,14 @@ public class UserAuthenticationController {
 
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
-                    if (errorSecurity.equals("User not registered, please try again")) {
+                    if (errorSecurity.equals(USER_NOT_REGISTERED)) {
                         return "redirect:/sign-up-code";
                     }
                     model.addAttribute("loginError", errorSecurity);
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
                     logger.warn("Login failed: Unknown authentication error");
-                    model.addAttribute("loginError", "Invalid credentials.");
+                    model.addAttribute("loginError", INVALID_CREDENTIALS);
                 }
                 String email = (String) session.getAttribute("email");
                 model.addAttribute("email", email);

@@ -34,6 +34,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+
 /**
  * This is the controller class for the user profile.
  * Handles the editing of user information and viewing the user profile.
@@ -177,14 +179,14 @@ public class ProfileController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
-            model.addAttribute("error", "User not logged in");
+            model.addAttribute("error", NOT_LOGGED_IN);
             return "redirect:/login";
         }
 
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(authentication.getName());
 
         if (loggedInUser.isEmpty() || !Objects.equals(userId, loggedInUser.get().getUid())) {
-            model.addAttribute("error", "Oops, you're not allowed to access this!");
+            model.addAttribute("error", INVALID_ACCESS);
             return "redirect:/login";
         }
 
@@ -197,7 +199,7 @@ public class ProfileController {
             return "editProfile.html";
         }
 
-        model.addAttribute("error", "User not found");
+        model.addAttribute("error", USER_NOT_FOUND);
         return "redirect:/login";
     }
 
@@ -228,7 +230,7 @@ public class ProfileController {
         logger.info("POST /edit-profile");
         try {
             if (!this.sessionValidator.isUserLoggedIn(userId)) {
-                model.addAttribute("error", "Oops you're not allowed to that!");
+                model.addAttribute("error", INVALID_ACCESS);
                 return "redirect:/login";
             }
             List<String> errors = new ArrayList<>();
@@ -309,12 +311,12 @@ public class ProfileController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
-            model.addAttribute("error", "User not logged in");
+            model.addAttribute("error", NOT_LOGGED_IN);
             return "redirect:";
         }
 
         if (!sessionValidator.isUserLoggedIn(userId)) {
-            model.addAttribute("error", "Oops, you're not allowed to access this!");
+            model.addAttribute("error", INVALID_ACCESS);
             return "redirect:/login";
         }
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
@@ -359,15 +361,14 @@ public class ProfileController {
 
             Object errorAttr = model.getAttribute("errorMessage");
             if (errorAttr instanceof String errorMessage) {
-                if (errorMessage.contains("Your old password is incorrect")) {
+                if (errorMessage.contains(OLD_PASSWORD_INCORRECT)) {
                     oldPassword = "";
                 }
-                if (errorMessage.contains("Your password must be at least 8 characters long and include at least one " +
-                        "uppercase letter, one lowercase letter, one number, and one special character.")) {
+                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
                     newPassword = "";
                     retypeNewPassword = "";
                 }
-                if (errorMessage.contains("The new passwords do not match")) {
+                if (errorMessage.contains(NEW_PASSWORD_MISMATCH)) {
                     retypeNewPassword = "";
                 }
             }
