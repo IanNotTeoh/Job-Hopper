@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
  * The class in charge of checking that the user details are valid before user service adds it to the database

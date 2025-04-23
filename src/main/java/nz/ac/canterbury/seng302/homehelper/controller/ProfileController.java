@@ -34,7 +34,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
  * This is the controller class for the user profile.
@@ -48,7 +49,6 @@ public class ProfileController {
     private final FileUploadValidator fileUploadValidation;
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
-    private final PasswordEncoder passwordEncoder;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
@@ -59,21 +59,6 @@ public class ProfileController {
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
         this.renovationService = renovationService;
-        this.passwordEncoder = passwordEncoder;
-    }
-
-    /**
-     * Sets the firstName, lastName, email fields of the model
-     *
-     * @param model     the model to set the fields to
-     * @param firstName first name of user
-     * @param lastName  last name of user
-     * @param email     email of user
-     */
-    private static void addEditFields(Model model, String firstName, String lastName, String email) {
-        model.addAttribute("firstName", firstName);
-        model.addAttribute("lastName", lastName);
-        model.addAttribute("email", email);
     }
 
     /**
@@ -194,7 +179,7 @@ public class ProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            addEditFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+            addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
             return "editProfile.html";
         }
@@ -253,7 +238,7 @@ public class ProfileController {
             return "redirect:/redirect-user-profile";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            addEditFields(model, firstName, lastName, email);
+            addUserFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
@@ -352,7 +337,7 @@ public class ProfileController {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
 
                 addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
-                addEditFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+                addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
                 return "redirect:/profile/redirect-edit-profile";
             }
 

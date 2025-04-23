@@ -6,7 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
  * Validation class for upload of images

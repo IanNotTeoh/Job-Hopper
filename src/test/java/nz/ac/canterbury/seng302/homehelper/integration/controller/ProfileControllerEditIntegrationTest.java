@@ -30,28 +30,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class ProfileControllerEditIntegrationTest {
-    private MockMvc mockMvc;
     private final String validUserPassword_1 = "Password123!";
     private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", "testImage.jpg", validUserPassword_1);
     private final String validUserPassword_2 = "Password123!1";
     private final UserProfile validUser_2 = new UserProfile("Jhon", "Doe", "johndoe@gmail.com", "testImage.jpg", validUserPassword_2);
     private final MockMultipartFile file = new MockMultipartFile("image", "testImage.jpg", "image/jpeg", "testImagecontent".getBytes());
     private final MockMultipartFile nullFile = null;
-
-    @MockBean
-    private JavaMailSender javaMailSender;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private UserRepository userRepository;
-
-
     @Autowired
     private final AuthenticationManager authenticationManager;
-
-
+    private MockMvc mockMvc;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
     @Autowired
     private ProfileController profileController;
 

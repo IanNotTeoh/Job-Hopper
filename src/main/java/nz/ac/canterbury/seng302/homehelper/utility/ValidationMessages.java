@@ -1,5 +1,9 @@
-package nz.ac.canterbury.seng302.homehelper.constants;
+package nz.ac.canterbury.seng302.homehelper.utility;
 
+/**
+ * This class stores all the constants for validation/confirmation messages.
+ * This should only be used in the validator classes and sometimes in the controllers.
+ */
 public class ValidationMessages {
     public static final String PASSWORD_MISMATCH = "Passwords do not match";
     public static final String PREEXISTING_EMAIL = "This email address is already in use.";

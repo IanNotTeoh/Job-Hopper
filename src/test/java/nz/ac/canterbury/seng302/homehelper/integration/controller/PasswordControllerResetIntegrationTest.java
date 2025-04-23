@@ -41,7 +41,7 @@ public class PasswordControllerResetIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private AuthenticationManager authenticationManager;
+    private final AuthenticationManager authenticationManager;
 
     @Autowired
     private PasswordController passwordController;
@@ -64,15 +64,15 @@ public class PasswordControllerResetIntegrationTest {
     @MockBean
     private JavaMailSender javaMailSender;
 
+    @Autowired
+    public PasswordControllerResetIntegrationTest(AuthenticationManager authenticationManager) {
+        this.authenticationManager = authenticationManager;
+    }
+
     @BeforeEach
     void resetRepository() {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
-    }
-
-    @Autowired
-    public PasswordControllerResetIntegrationTest(AuthenticationManager authenticationManager) {
-        this.authenticationManager = authenticationManager;
     }
 
     @PostConstruct

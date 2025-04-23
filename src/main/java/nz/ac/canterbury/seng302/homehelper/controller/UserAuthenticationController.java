@@ -21,7 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.Duration;
 import java.util.Objects;
 
-import static nz.ac.canterbury.seng302.homehelper.constants.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
  * The controller for the registration, sign up code, and login page.
@@ -44,21 +45,6 @@ public class UserAuthenticationController {
         }
     }
 
-    /**
-     * Repopulates the field with error messages
-     *
-     * @param firstName the first name
-     * @param lastName  the entered last name
-     * @param email     the entered email
-     * @param model     representation of relevant registration values set to parameters
-     * @param e         the error message to display
-     */
-    private static void addRegisterModelAttributes(String firstName, String lastName, String email, Model model, IllegalArgumentException e) {
-        model.addAttribute("firstName", firstName);
-        model.addAttribute("lastName", lastName);
-        model.addAttribute("email", email);
-        model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-    }
 
     /**
      * Checks the stack trace to see if its being run in a test environment.
@@ -160,7 +146,7 @@ public class UserAuthenticationController {
             }
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
-            addRegisterModelAttributes(firstName, lastName, email, model, e);
+            addUserFields(model, firstName, lastName, email, e);
             return "register.html";
         }
     }
