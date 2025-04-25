@@ -1,13 +1,19 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.BreakIterator;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 @Service
@@ -15,6 +21,7 @@ public class RenovationValidator {
 
     private final RenovationService recordService;
     private final RenovationRepository renovationRepository;
+    Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -93,16 +100,43 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates the provided description to ensure that it does not go over the specified maximum length.
-     * The regex is provided by regex101.com
+     * Validates that the provided renovation record description does not exceed
+     * 512 user-visible characters (grapheme clusters).
+     * <p>
+     * This method normalizes the input to Unicode NFC form to ensure that composed
+     * characters (e.g., 'é') and emojis are counted correctly as a single character.
+     * It uses a {@link BreakIterator} with the default locale to accurately count
+     * grapheme clusters according to language-specific text boundaries.
+     * </p>
      *
-     * @param renovationRecordDescription The specified description
-     * @param errors
+     * @param renovationRecordDescription the text description to validate
+     * @param errors the list to which a validation message will be added if the limit is exceeded
      */
     public void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
-        String regex = "^(?:[\\s\\S]{513,})$";
-        if (Pattern.compile(regex).matcher(renovationRecordDescription).matches()) {
+        String normalized = Normalizer.normalize(renovationRecordDescription,
+                Normalizer.Form.NFC); // this normalizes unicode canonical
+        // composition (NFC) so characters like é are not stored as e + ´ ;
+        // this ensures those characters are count as one
+        BreakIterator charIterator =
+                BreakIterator.getCharacterInstance(Locale.getDefault());//
+        // This is a character base iterator that knows how to break a
+        // string into user visible characters, so we can iterate through the
+        // normalized string and count the characters as one when need to.
+        // Locale.getDefault() is used to determine the boundaries base on
+        // the language-specific rules.
+        charIterator.setText(normalized);
+        // here we assign the normalized text to the breakIterator so it
+        // knows what string to operate on, and starts calculating visible
+        // character boundaries
+        int count = 0;
+        for (int pos = charIterator.first(); pos != BreakIterator.DONE; pos = charIterator.next()) {
+            count++;
+        }
+        count--; // remove one as it counting the end position
+        logger.info(String.valueOf(count));
+        if (count > 512) {
             errors.add("Renovation record description must be 512 characters or less");
         }
     }
+
 }
