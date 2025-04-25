@@ -128,7 +128,7 @@ public class RenovationValidator {
         for (int pos = charIterator.first(); pos != BreakIterator.DONE; pos = charIterator.next()) {
             count++;
         }
-        count--; // remove one as it counting the end position
+        count--; // remove one as it counting the end position.
         if (count > 512) {
             errors.add("Renovation record description must be 512 characters or less");
         }
