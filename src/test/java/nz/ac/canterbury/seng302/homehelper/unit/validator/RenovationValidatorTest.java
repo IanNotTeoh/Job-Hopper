@@ -114,6 +114,41 @@ public class RenovationValidatorTest {
         renovationValidator.checkDescriptionNotLong(validDescription, errors);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
+    @Test
+    void testCheckDescriptionValid_newLine() {
+        List<String> errors = new ArrayList<>();
+        String validDescription = "\n".repeat(512);
+        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
+    }
+    @Test
+    void testCheckDescriptionValid_emoji() {
+        List<String> errors = new ArrayList<>();
+        String validDescription = "\uD83D\uDE0D".repeat(512);
+        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
+    }
+    @Test
+    void testCheckDescriptionValid_chinese() {
+        List<String> errors = new ArrayList<>();
+        String validDescription = "你好我\n".repeat(128);
+        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
+    }
+    @Test
+    void testCheckDescriptionValid_specialCharacter() {
+        List<String> errors = new ArrayList<>();
+        String validDescription = "êôà\n".repeat(128);
+        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
+    }
+    @Test
+    void testCheckDescriptionValid_tab() {
+        List<String> errors = new ArrayList<>();
+        String validDescription = "\t".repeat(512);
+        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
+    }
 
     @Test
     void testCheckDescriptionInvalid() {
