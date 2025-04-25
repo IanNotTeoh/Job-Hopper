@@ -21,15 +21,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.Duration;
 import java.util.Objects;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+
 /**
  * The controller for the registration, sign up code, and login page.
  */
 @Controller
 public class UserAuthenticationController {
-    Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
     public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService) {
@@ -40,6 +43,27 @@ public class UserAuthenticationController {
         if (!isRunningTest()) {
             createTestUser();
         }
+    }
+
+
+    /**
+     * Checks the stack trace to see if its being run in a test environment.
+     * This is so that createTestUser isn't being called during tests and breaking them.
+     * Should really move it somewhere else though if this logic is needed by multiple classes
+     * or if test user creation is moved elsewhere.
+     * <p>
+     * Note: This code was obtained from a StackOverflow thread
+     *
+     * @return true if in test environment.
+     */
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -108,25 +132,23 @@ public class UserAuthenticationController {
             return "redirect:/sign-up-code";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            addRegisterModelAttributes(firstName, lastName, email, model, e);
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            Object errorAttr = model.getAttribute("errorMessage");
+            if (errorAttr instanceof String errorMessage) {
+                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
+                    password = "";
+                    rePassword = "";
+                }
+                if (errorMessage.contains(PASSWORD_MISMATCH)) {
+                    rePassword = "";
+                }
+            }
+            model.addAttribute("password", password);
+            model.addAttribute("rePassword", rePassword);
+            addUserFields(model, firstName, lastName, email, e);
             return "register.html";
         }
-    }
-
-    /**
-     * Repopulates the field with error messages
-     *
-     * @param firstName the first name
-     * @param lastName  the entered last name
-     * @param email     the entered email
-     * @param model     representation of relevant registration values set to parameters
-     * @param e         the error message to display
-     */
-    private static void addRegisterModelAttributes(String firstName, String lastName, String email, Model model, IllegalArgumentException e) {
-        model.addAttribute("firstName", firstName);
-        model.addAttribute("lastName", lastName);
-        model.addAttribute("email", email);
-        model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
     }
 
     /**
@@ -160,24 +182,24 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-            required = false) String signupCode,
+                                         required = false) String signupCode,
                                  @RequestParam(name = "errorMessage", required = false) String errorMessage,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
-            model.addAttribute("errorMessage", "Signup code invalid");
+            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         Integer uniqueCode;
         try {
             uniqueCode = Integer.parseInt(signupCode.trim());
         } catch (IllegalArgumentException e) {
-            model.addAttribute("errorMessage", "Signup code invalid");
+            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         TempUser tempUser = tempUserService.getTempUserByUniqueCode(uniqueCode);
         if (tempUser == null) {
-            model.addAttribute("errorMessage", "Signup code invalid");
+            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
@@ -220,57 +242,38 @@ public class UserAuthenticationController {
                                        @RequestParam(name = "resetPasswordLinkExpired", required = false) String resetPasswordLinkExpired,
                                        Model model,
                                        HttpServletRequest request) {
-
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
-            String message = "Your account has been " +
-                    "activated, please log in";
-            model.addAttribute("signUpCodeSuccess", message);
+            model.addAttribute("signUpCodeSuccess", SIGNUP_CODE_SUCCESS);
         }
 
         if (Objects.equals(resetPasswordLinkExpired, "true")) {
-            model.addAttribute("resetPasswordLinkExpired", "Reset password link has expired");
+            model.addAttribute("resetPasswordLinkExpired", EXPIRED_PASSWORD_RESET_LINK);
         }
 
         if (error != null) {
+
             HttpSession session = request.getSession(false);
 
             if (session != null) {
                 Object exception = session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION");
+
                 if (exception instanceof BadCredentialsException) {
                     String errorSecurity = ((BadCredentialsException) exception).getMessage();
-                    if (errorSecurity.equals("User not registered, please try again")) {
+                    if (errorSecurity.equals(USER_NOT_REGISTERED)) {
                         return "redirect:/sign-up-code";
                     }
                     model.addAttribute("loginError", errorSecurity);
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
                     logger.warn("Login failed: Unknown authentication error");
-                    model.addAttribute("loginError", "Invalid credentials.");
+                    model.addAttribute("loginError", INVALID_CREDENTIALS);
                 }
+                String email = (String) session.getAttribute("email");
+                model.addAttribute("email", email);
             }
         }
         return "login.html";
-    }
-
-    /**
-     * Checks the stack trace to see if its being run in a test environment.
-     * This is so that createTestUser isn't being called during tests and breaking them.
-     * Should really move it somewhere else though if this logic is needed by multiple classes
-     * or if test user creation is moved elsewhere.
-     * <p>
-     * Note: This code was obtained from a StackOverflow thread
-     *
-     * @return true if in test environment.
-     */
-    private static boolean isRunningTest() {
-        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
-            if (element.getClassName().startsWith("org.junit.") ||
-                    element.getClassName().startsWith("org.springframework.boot.test.")) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

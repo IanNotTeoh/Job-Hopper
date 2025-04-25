@@ -36,6 +36,23 @@ public class PasswordController {
     }
 
     /**
+     * Checks to see if the code is running in a test. Does so by checking the thread name
+     * and see if it's a test thread. Used to prevent controller from firing a 10-minute thread
+     * blocking task.
+     *
+     * @return true if in test environment
+     */
+    private static boolean isRunningTest() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getClassName().startsWith("org.junit.") ||
+                    element.getClassName().startsWith("org.springframework.boot.test.")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Gets page contents
      *
      * @return the forgotPassword page
@@ -68,7 +85,7 @@ public class PasswordController {
                 userService.attemptResetPasswordLinkForUser(email);
                 logger.info("SEND Email Success");
             }
-            
+
         } catch (IllegalArgumentException e) {
             // Repopulate validation failing user email
             model.addAttribute("email", email);
@@ -133,22 +150,5 @@ public class PasswordController {
             model.addAttribute("errorMessage", e.getMessage());
         }
         return "resetPassword.html";
-    }
-
-    /**
-     * Checks to see if the code is running in a test. Does so by checking the thread name
-     * and see if it's a test thread. Used to prevent controller from firing a 10-minute thread
-     * blocking task.
-     *
-     * @return true if in test environment
-     */
-    private static boolean isRunningTest() {
-        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
-            if (element.getClassName().startsWith("org.junit.") ||
-                    element.getClassName().startsWith("org.springframework.boot.test.")) {
-                return true;
-            }
-        }
-        return false;
     }
 }

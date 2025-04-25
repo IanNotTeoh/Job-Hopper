@@ -26,21 +26,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class ProfileControllerViewIntegrationTest {
 
+    private final String validUserPassword = "Password123!";
+    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    @Autowired
+    private final AuthenticationManager authenticationManager;
     private MockMvc mockMvc;
     @MockBean
     private JavaMailSender javaMailSender;
-    private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private final AuthenticationManager authenticationManager;
-
     @Autowired
     private ProfileController profileController;
 
