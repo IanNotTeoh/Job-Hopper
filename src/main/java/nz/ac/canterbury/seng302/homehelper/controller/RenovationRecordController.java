@@ -256,12 +256,14 @@ public class RenovationRecordController {
         int userIdAsInt = userId.intValue();
         Optional<UserProfile> user = this.userService.getUserById(userId);
         try {
+            name= name.trim();
+            description=description.trim();
             renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
             if (user.isEmpty()) {
                 throw new IllegalArgumentException("User doesn't exist");
             }
             // Create and save new renovation record
-            RenovationRecord renovationRecord = new RenovationRecord(name.trim(), description.trim(), user.get());
+            RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
             renovationRecord.setRoomsList(rooms);
             renovationService.newRenovationRecord(renovationRecord);
             // Update html model attributes

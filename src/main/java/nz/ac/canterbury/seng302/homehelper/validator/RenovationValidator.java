@@ -21,7 +21,6 @@ public class RenovationValidator {
 
     private final RenovationService recordService;
     private final RenovationRepository renovationRepository;
-    Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -133,7 +132,6 @@ public class RenovationValidator {
             count++;
         }
         count--; // remove one as it counting the end position
-        logger.info(String.valueOf(count));
         if (count > 512) {
             errors.add("Renovation record description must be 512 characters or less");
         }
