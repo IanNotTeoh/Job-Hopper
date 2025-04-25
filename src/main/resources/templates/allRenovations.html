@@ -31,7 +31,8 @@
                            th:text="${renovation.getName()}"></label>
 
                     <p class="card-text description"
-                       th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
+                       th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"
+                       style="white-space: pre-wrap;"></p>
 
                     <!-- Rooms list -->
                     <ul class="card-text rooms ps-3">
