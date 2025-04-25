@@ -22,11 +22,11 @@ import java.util.Optional;
 
 @Controller
 public class RenovationRecordController {
-    Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
     private final RenovationService renovationService;
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,

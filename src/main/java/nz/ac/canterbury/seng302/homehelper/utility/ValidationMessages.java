@@ -1,0 +1,36 @@
+package nz.ac.canterbury.seng302.homehelper.utility;
+
+/**
+ * This class stores all the constants for validation/confirmation messages.
+ * This should only be used in the validator classes and sometimes in the controllers.
+ */
+public class ValidationMessages {
+    public static final String PASSWORD_MISMATCH = "Passwords do not match";
+    public static final String PREEXISTING_EMAIL = "This email address is already in use.";
+    public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
+    public static final String NEW_PASSWORD_MISMATCH = "The new passwords do not match";
+    public static final String INCORRECT_EMAIL_FORMAT = "Email address must be in the form `jane@doe.nz`";
+    public static final String FAILED_PASSWORD_REQUIREMENTS = "Your password must be at least 8 characters long and include at least one " +
+            "uppercase letter, one lowercase letter, one number, and one special character.";
+    public static final String PASSWORD_CONTAINS_PERSONAL_INFO = "Your password cannot contain any information from your name or email.";
+    public static final String FIRSTNAME_EMPTY = "First name cannot be empty";
+    public static final String INVALID_FIRSTNAME_FORMAT = "First name must only include letters, spaces, hyphens or apostrophes";
+    public static final String INVALID_FIRSTNAME_LENGTH = "First name must be 64 characters long or less";
+    public static final String INVALID_LASTNAME_FORMAT = "Last name must only include letters, spaces, hyphens or apostrophes";
+    public static final String INVALID_LASTNAME_LENGTH = "Last name must be 64 characters long or less";
+    public static final String NOT_LOGGED_IN = "User not logged in";
+    public static final String INVALID_ACCESS = "Oops, you're not allowed to access this!";
+    public static final String USER_NOT_FOUND = "User not found";
+    public static final String INVALID_RENOVATION_FORMAT = "Renovation record name must only include letters," +
+            "numbers, spaces, dots, hyphens or apostrophes";
+    public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
+    public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
+    public static final String EMPTY_FILE = "File is empty";
+    public static final String INVALID_IMAGE_SIZE = "Image must be less than 10MB";
+    public static final String INVALID_IMAGE_TYPE = "Image must be of type png, jpg or svg";
+    public static final String INVALID_SIGNUP_CODE = "Signup code invalid";
+    public static final String SIGNUP_CODE_SUCCESS = "Your account has been activated, please log in";
+    public static final String EXPIRED_PASSWORD_RESET_LINK = "Reset password link has expired";
+    public static final String INVALID_CREDENTIALS = "Invalid credentials.";
+    public static final String USER_NOT_REGISTERED = "User not registered, please try again";
+}

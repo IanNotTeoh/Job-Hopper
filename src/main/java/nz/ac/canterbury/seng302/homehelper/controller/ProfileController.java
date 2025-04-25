@@ -34,20 +34,22 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+
 /**
  * This is the controller class for the user profile.
  * Handles the editing of user information and viewing the user profile.
  */
 @Controller
 public class ProfileController {
-    Logger logger = LoggerFactory.getLogger(ProfileController.class);
     private final FileUploadService fileUploadService;
     private final RenovationService renovationService;
     private final UserService userService;
     private final FileUploadValidator fileUploadValidation;
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
-    private final PasswordEncoder passwordEncoder;
+    Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
     public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
@@ -57,7 +59,6 @@ public class ProfileController {
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
         this.renovationService = renovationService;
-        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -163,14 +164,14 @@ public class ProfileController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
-            model.addAttribute("error", "User not logged in");
+            model.addAttribute("error", NOT_LOGGED_IN);
             return "redirect:/login";
         }
 
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(authentication.getName());
 
         if (loggedInUser.isEmpty() || !Objects.equals(userId, loggedInUser.get().getUid())) {
-            model.addAttribute("error", "Oops, you're not allowed to access this!");
+            model.addAttribute("error", INVALID_ACCESS);
             return "redirect:/login";
         }
 
@@ -178,12 +179,12 @@ public class ProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            addEditFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+            addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
             addNavBarAttributes(userId, model, userService.getUserById(userId).get());
             return "editProfile.html";
         }
 
-        model.addAttribute("error", "User not found");
+        model.addAttribute("error", USER_NOT_FOUND);
         return "redirect:/login";
     }
 
@@ -214,7 +215,7 @@ public class ProfileController {
         logger.info("POST /edit-profile");
         try {
             if (!this.sessionValidator.isUserLoggedIn(userId)) {
-                model.addAttribute("error", "Oops you're not allowed to that!");
+                model.addAttribute("error", INVALID_ACCESS);
                 return "redirect:/login";
             }
             List<String> errors = new ArrayList<>();
@@ -237,7 +238,7 @@ public class ProfileController {
             return "redirect:/redirect-user-profile";
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            addEditFields(model, firstName, lastName, email);
+            addUserFields(model, firstName, lastName, email);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
@@ -295,12 +296,12 @@ public class ProfileController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || authentication.getName().equals("anonymousUser")) {
-            model.addAttribute("error", "User not logged in");
+            model.addAttribute("error", NOT_LOGGED_IN);
             return "redirect:";
         }
 
         if (!sessionValidator.isUserLoggedIn(userId)) {
-            model.addAttribute("error", "Oops, you're not allowed to access this!");
+            model.addAttribute("error", INVALID_ACCESS);
             return "redirect:/login";
         }
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
@@ -336,13 +337,30 @@ public class ProfileController {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
 
                 addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
-                addEditFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+                addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
                 return "redirect:/profile/redirect-edit-profile";
             }
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
+
+            Object errorAttr = model.getAttribute("errorMessage");
+            if (errorAttr instanceof String errorMessage) {
+                if (errorMessage.contains(OLD_PASSWORD_INCORRECT)) {
+                    oldPassword = "";
+                }
+                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
+                    newPassword = "";
+                    retypeNewPassword = "";
+                }
+                if (errorMessage.contains(NEW_PASSWORD_MISMATCH)) {
+                    retypeNewPassword = "";
+                }
+            }
         }
+        model.addAttribute("oldPassword", oldPassword);
+        model.addAttribute("newPassword", newPassword);
+        model.addAttribute("retypeNewPassword", retypeNewPassword);
         addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
         return "updatePassword.html";
     }
@@ -363,20 +381,6 @@ public class ProfileController {
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                     SecurityContextHolder.getContext());
         }
-    }
-
-    /**
-     * Sets the firstName, lastName, email fields of the model
-     *
-     * @param model     the model to set the fields to
-     * @param firstName first name of user
-     * @param lastName  last name of user
-     * @param email     email of user
-     */
-    private static void addEditFields(Model model, String firstName, String lastName, String email) {
-        model.addAttribute("firstName", firstName);
-        model.addAttribute("lastName", lastName);
-        model.addAttribute("email", email);
     }
 
     /**
