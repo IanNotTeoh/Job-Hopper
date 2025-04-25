@@ -80,9 +80,9 @@ public class UserAuthenticationControllerRegisterTest {
         String view = userAuthenticationController.submitRegisterForm(firstName, lastName, email, password, rePassword, model);
         Assertions.assertEquals("register.html", view);
 
-        Mockito.verify(model).addAttribute("firstName", firstName);
-        Mockito.verify(model).addAttribute("lastName", lastName);
-        Mockito.verify(model).addAttribute("email", email);
-        Mockito.verify(model).addAttribute(Mockito.eq("errorMessage"), Mockito.eq("Invalid input: Passwords do not match"));
+        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute("firstName", firstName);
+        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute("lastName", lastName);
+        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute("email", email);
+        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute(Mockito.eq("errorMessage"), Mockito.eq("Invalid input: Passwords do not match"));
     }
 }

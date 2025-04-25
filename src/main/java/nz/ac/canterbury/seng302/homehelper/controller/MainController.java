@@ -24,11 +24,9 @@ import java.util.Optional;
  */
 @Controller
 public class MainController {
-    Logger logger = LoggerFactory.getLogger(MainController.class);
-
     private final RenovationService renovationService;
-
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(MainController.class);
 
     @Autowired
     public MainController(RenovationService renovationService, UserService userService) {
