@@ -19,8 +19,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Objects;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
@@ -116,11 +118,10 @@ public class UserAuthenticationController {
                                      @RequestParam(name = "rePassword", required = false) String rePassword,
                                      Model model) {
         logger.info("POST /register");
-        try {
-            TempUser newUser = new TempUser(firstName, lastName, email,
-                    password);
-            userValidator.validateUser(newUser, rePassword);
-
+        TempUser newUser = new TempUser(firstName, lastName, email,
+                password);
+        HashMap<String, String> errors = userValidator.validateUser(newUser, rePassword);
+        if (errors.isEmpty()) {
             tempUserService.addTempUser(newUser);
 
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
@@ -130,23 +131,19 @@ public class UserAuthenticationController {
             }
 
             return "redirect:/sign-up-code";
-        } catch (IllegalArgumentException e) {
-            logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-
-            Object errorAttr = model.getAttribute("errorMessage");
-            if (errorAttr instanceof String errorMessage) {
-                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
-                    password = "";
-                    rePassword = "";
-                }
-                if (errorMessage.contains(PASSWORD_MISMATCH)) {
-                    rePassword = "";
-                }
+        } else {
+            logger.warn("Registration form submission error");
+            addErrorFields(model, errors);
+            if (errors.containsValue(FAILED_PASSWORD_REQUIREMENTS)) {
+                password = "";
+                rePassword = "";
+            }
+            if (errors.containsValue(PASSWORD_MISMATCH)) {
+                rePassword = "";
             }
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
-            addUserFields(model, firstName, lastName, email, e);
+            addUserFields(model, firstName, lastName, email);
             return "register.html";
         }
     }
@@ -171,7 +168,6 @@ public class UserAuthenticationController {
      * user is redirected back to the signup code form.
      *
      * @param signupCode         unique code send to user to its email
-     * @param errorMessage       any relevant error messages
      * @param model              representation of relevant registration values
      *                           set to parameters
      * @param redirectAttributes special interface provided by Spring MVC
@@ -183,14 +179,13 @@ public class UserAuthenticationController {
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
             required = false) String signupCode,
-                                 @RequestParam(name = "errorMessage", required = false) String errorMessage,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
             model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
-        Integer uniqueCode;
+        int uniqueCode;
         try {
             uniqueCode = Integer.parseInt(signupCode.trim());
         } catch (IllegalArgumentException e) {
@@ -266,7 +261,9 @@ public class UserAuthenticationController {
                     if (errorSecurity.equals(INVALID_EMAIL_FORMAT)) {
                         model.addAttribute(EMAIL_ERROR_ATTRIBUTE, errorSecurity);
                     }
-                    model.addAttribute(LOGIN_ERROR_ATTRIBUTE, errorSecurity);
+                    if (errorSecurity.equals(INVALID_LOGIN_CREDENTIALS)) {
+                        model.addAttribute(LOGIN_ERROR_ATTRIBUTE, errorSecurity);
+                    }
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
                     logger.warn("Login failed: Unknown authentication error");
