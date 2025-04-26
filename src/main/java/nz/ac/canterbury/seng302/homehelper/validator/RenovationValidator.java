@@ -106,7 +106,7 @@ public class RenovationValidator {
      * </p>
      *
      * @param renovationRecordDescription the text description to validate
-     * @param errors the list to which a validation message will be added if the limit is exceeded
+     * @param errors                      the list to which a validation message will be added if the limit is exceeded
      */
     public void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
         String normalized = Normalizer.normalize(renovationRecordDescription,
@@ -130,7 +130,7 @@ public class RenovationValidator {
         }
         count--; // remove one as it counting the end position.
         if (count > 512) {
-            errors.add("Renovation record description must be 512 characters or less");
+            errors.add(INVALID_RENOVATION_DESCRIPTION_LENGTH);
         }
     }
 }
