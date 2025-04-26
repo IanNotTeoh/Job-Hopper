@@ -6,10 +6,16 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  */
 public class ValidationMessages {
     public static final String LOGIN_ERROR_ATTRIBUTE = "loginErrorMessage";
-    public static final String LNAME_ERROR_ATTRIBUTE = "lastNameErrorMessage";
-    public static final String FNAME_ERROR_ATTRIBUTE = "firstNameErrorMessage";
+    public static final String LASTNAME_ERROR_ATTRIBUTE = "lastNameErrorMessage";
+    public static final String FIRSTNAME_ERROR_ATTRIBUTE = "firstNameErrorMessage";
     public static final String EMAIL_ERROR_ATTRIBUTE = "emailErrorMessage";
+    /**
+     * This is for errors relating to when user enters their old password
+     */
     public static final String OLD_PASSWORD_ERROR_ATTRIBUTE = "oldPasswordErrorMessage";
+    /**
+     * This is for errors relating to newPassword
+     */
     public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
     public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
     public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";

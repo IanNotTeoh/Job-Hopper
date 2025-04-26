@@ -29,9 +29,6 @@ public class UserAuthenticationControllerRegisterTest {
         userValidator = Mockito.mock(UserValidator.class);
         userService = Mockito.mock(UserService.class);
         userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, userService);
-//        request = Mockito.mock(HttpServletRequest.class);
-//        session = Mockito.mock(HttpSession.class);
-//        Mockito.when(request.getSession()).thenReturn(session);
 
         model = Mockito.mock(Model.class);
     }

@@ -3,8 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.validator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
@@ -19,27 +19,27 @@ public class FileUploadValidator {
      * File uploaded to validate for byte size, emptiness and valid content type
      *
      * @param file to validate
+     * @return HashMap<String, String> of errors
      */
-    public void validateFile(MultipartFile file) {
-        ArrayList<String> errors = new ArrayList<String>();
+    public HashMap<String, String> validateFile(MultipartFile file) {
+        HashMap<String, String> errors = new HashMap<>();
 
         if (file.isEmpty()) {
-            errors.add(EMPTY_FILE);
+            addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, EMPTY_FILE);
         }
 
         if (file.getSize() > MAX_FILE_BYTES) {
-            errors.add(INVALID_IMAGE_SIZE);
+            addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_SIZE);
         }
 
         String contentType = file.getContentType();
         String fileExtension = getFileExtension(file.getName());
         String[] validContentTypes = {"image/png", "image/jpeg", "image/svg+xml"};
         if (fileExtension == null && !Arrays.asList(validContentTypes).contains(contentType)) {
-            errors.add(INVALID_IMAGE_TYPE);
+            addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE);
         }
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
+
+        return errors;
     }
 
     /**
@@ -53,5 +53,23 @@ public class FileUploadValidator {
             return fileName.substring(fileName.lastIndexOf(".") + 1);
         }
         return null;
+    }
+
+    /**
+     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * if an entry for an errorAttribute already exist, add the new error message as a newline
+     * to the entry
+     *
+     * @param errors         Hashmap of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+
+    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+        if (errors.containsKey(errorAttribute)) {
+            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
+        } else {
+            errors.put(errorAttribute, errorMessage);
+        }
     }
 }

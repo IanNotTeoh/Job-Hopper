@@ -35,7 +35,7 @@
 
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name </label>
-                <input type="text" class="form-control" id="lastName" placeholder="Doe"
+                <input type="text" class="form-control" id="lastName" placeholder="..."
                        th:name="lastName" th:value="${lastName}" data-cy="lastName" autofocus>
             </div>
             <div th:if="${lastNameErrorMessage != null and #strings.trim(lastNameErrorMessage) != ''}"
