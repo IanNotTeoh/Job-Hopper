@@ -5,11 +5,25 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  * This should only be used in the validator classes and sometimes in the controllers.
  */
 public class ValidationMessages {
+    public static final String LOGIN_ERROR_ATTRIBUTE = "loginErrorMessage";
+    public static final String LNAME_ERROR_ATTRIBUTE = "lastNameErrorMessage";
+    public static final String FNAME_ERROR_ATTRIBUTE = "firstNameErrorMessage";
+    public static final String EMAIL_ERROR_ATTRIBUTE = "emailErrorMessage";
+    public static final String OLD_PASSWORD_ERROR_ATTRIBUTE = "oldPasswordErrorMessage";
+    public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
+    public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
+    public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";
+    public static final String RENOVATION_NAME_ERROR_ATTRIBUTE = "renovationNameErrorMessage";
+    public static final String RENOVATION_DESC_ERROR_ATTRIBUTE = "renovationDescErrorMessage";
+    public static final String SIGNUP_CODE_SUCCESS_ATTRIBUTE = "signUpCodeSuccess";
+    public static final String SIGNUP_CODE_ERROR_ATTRIBUTE = "signUpCodeErrorMessage";
+    public static final String RESET_PASSWORD_EXPIRED_ATTRIBUTE = "resetPasswordLinkExpired";
+    public static final String INVALID_LOGIN_CREDENTIALS = "The email address is unknown, or the password is invalid";
     public static final String PASSWORD_MISMATCH = "Passwords do not match";
     public static final String PREEXISTING_EMAIL = "This email address is already in use.";
     public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
     public static final String NEW_PASSWORD_MISMATCH = "The new passwords do not match";
-    public static final String INCORRECT_EMAIL_FORMAT = "Email address must be in the form `jane@doe.nz`";
+    public static final String INVALID_EMAIL_FORMAT = "Email address must be in the form `jane@doe.nz`";
     public static final String FAILED_PASSWORD_REQUIREMENTS = "Your password must be at least 8 characters long and include at least one " +
             "uppercase letter, one lowercase letter, one number, and one special character.";
     public static final String PASSWORD_CONTAINS_PERSONAL_INFO = "Your password cannot contain any information from your name or email.";
