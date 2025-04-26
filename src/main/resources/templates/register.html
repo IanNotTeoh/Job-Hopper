@@ -28,11 +28,21 @@
                        th:name="firstName" th:value="${firstName}" data-cy="firstName"
                        oninput="checkInput(this,'firstName-required')" autofocus>
             </div>
+            <div th:if="${firstNameErrorMessage != null and #strings.trim(firstNameErrorMessage) != ''}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:utext="${firstNameErrorMessage}"></span>
+            </div>
+
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name </label>
                 <input type="text" class="form-control" id="lastName" placeholder="Doe"
                        th:name="lastName" th:value="${lastName}" data-cy="lastName" autofocus>
             </div>
+            <div th:if="${lastNameErrorMessage != null and #strings.trim(lastNameErrorMessage) != ''}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:utext="${lastNameErrorMessage}"></span>
+            </div>
+
             <div class="mb-3">
                 <label for="email" class="form-label">Email <span
                         class="requiredText" id="email-required">*</span></label>
@@ -41,6 +51,11 @@
                        th:value="${email}" data-cy="email" oninput="checkInput(this,'email-required')"
                        autofocus>
             </div>
+            <div th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:utext="${emailErrorMessage}"></span>
+            </div>
+
             <div class="mb-3">
                 <label for="password" class="form-label">Password <span
                         class="requiredText" id="password-required">*</span></label>
@@ -52,6 +67,11 @@
                        th:name="password" th:value="${password}" data-cy="password"
                        oninput="checkInput(this,'password-required')" autofocus>
             </div>
+            <div th:if="${passwordErrorMessage != null and #strings.trim(passwordErrorMessage) != ''}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:utext="${passwordErrorMessage}"></span>
+            </div>
+
             <div class="mb-3">
                 <label for="rePassword" class="form-label">Re-enter Password
                     <span class="requiredText" id="rePassword-required">*</span></label>
@@ -61,21 +81,22 @@
                        oninput="checkInput(this,'rePassword-required')"
                        autofocus>
             </div>
+            <div th:if="${rePasswordErrorMessage != null and #strings.trim(rePasswordErrorMessage) != ''}"
+                 class="alert alert-danger mt-2" role="alert">
+                <span th:utext="${rePasswordErrorMessage}"></span>
+            </div>
+
             <div class="form-check mt-3">
                 <input class="form-check-input" type="checkbox" id="togglePassword" onclick="togglePasswords()">
                 <label class="form-check-label" for="togglePassword">Show Password</label>
             </div>
 
             <!-- Error Messages -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
-                 class="alert alert-danger mt-2" role="alert">
-                <span th:utext="${errorMessage}"></span>
-            </div>
-
             <div class="text-center m-6 register-buttons mt-4">
                 <button type="submit"
                         class="submit-btn btn-primary rounded-4 pt-2 pb-2">
-                    Register </button>
+                    Register
+                </button>
                 <a th:href="@{index}"
                    class="cancel-btn btn-primary rounded-4  pt-2 pb-2">Cancel</a>
             </div>

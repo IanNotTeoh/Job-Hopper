@@ -42,6 +42,11 @@
                 <input autofocus class="form-control" data-cy="email" id="email"
                        placeholder="" th:name="email" th:value="${email}" type="text">
             </div>
+            <div th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}"
+                 class="alert alert-danger mt-3"
+                 role="alert">
+                <span th:utext="${emailErrorMessage}"></span>
+            </div>
             <div class="mb-3">
                 <label class="form-label" for="password">Password:</label>
                 <input autofocus class="form-control" data-cy="password"
@@ -49,15 +54,10 @@
                 <input class="mt-4" type="checkbox" onclick="togglePasswords()"> Show Password
                 <a class="btn-link d-block mt-3" th:href="@{/forgot-password}">Forgot your password?</a>
             </div>
-
             <!-- Show error message if authentication fails -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+            <div th:if="${loginErrorMessage}"
                  class="alert alert-danger mt-2" role="alert">
-                <span th:utext="${errorMessage}"></span>
-            </div>
-            <div th:if="${loginError}"
-                 class="alert alert-danger mt-2" role="alert">
-                <span th:text="${loginError}"></span>
+                <span th:text="${loginErrorMessage}"></span>
             </div>
 
             <div class="text-center m-6 register-buttons mt-4">

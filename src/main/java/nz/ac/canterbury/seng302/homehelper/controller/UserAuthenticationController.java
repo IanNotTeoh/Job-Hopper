@@ -182,24 +182,24 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-                                         required = false) String signupCode,
+            required = false) String signupCode,
                                  @RequestParam(name = "errorMessage", required = false) String errorMessage,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
-            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
+            model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         Integer uniqueCode;
         try {
             uniqueCode = Integer.parseInt(signupCode.trim());
         } catch (IllegalArgumentException e) {
-            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
+            model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         TempUser tempUser = tempUserService.getTempUserByUniqueCode(uniqueCode);
         if (tempUser == null) {
-            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
+            model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
@@ -244,11 +244,11 @@ public class UserAuthenticationController {
                                        HttpServletRequest request) {
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
-            model.addAttribute("signUpCodeSuccess", SIGNUP_CODE_SUCCESS);
+            model.addAttribute(SIGNUP_CODE_SUCCESS_ATTRIBUTE, SIGNUP_CODE_SUCCESS);
         }
 
         if (Objects.equals(resetPasswordLinkExpired, "true")) {
-            model.addAttribute("resetPasswordLinkExpired", EXPIRED_PASSWORD_RESET_LINK);
+            model.addAttribute(RESET_PASSWORD_EXPIRED_ATTRIBUTE, EXPIRED_PASSWORD_RESET_LINK);
         }
 
         if (error != null) {
@@ -263,7 +263,10 @@ public class UserAuthenticationController {
                     if (errorSecurity.equals(USER_NOT_REGISTERED)) {
                         return "redirect:/sign-up-code";
                     }
-                    model.addAttribute("loginError", errorSecurity);
+                    if (errorSecurity.equals(INVALID_EMAIL_FORMAT)) {
+                        model.addAttribute(EMAIL_ERROR_ATTRIBUTE, errorSecurity);
+                    }
+                    model.addAttribute(LOGIN_ERROR_ATTRIBUTE, errorSecurity);
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
                     logger.warn("Login failed: Unknown authentication error");

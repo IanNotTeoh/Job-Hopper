@@ -90,7 +90,7 @@ public class UserValidator {
      */
     public void validateEmailGeneric(String email, List<String> errors) {
         if (!isValidEmail(email)) {
-            errors.add(INCORRECT_EMAIL_FORMAT);
+            errors.add(INVALID_EMAIL_FORMAT);
         }
     }
 
@@ -103,7 +103,7 @@ public class UserValidator {
      */
     public void validateEmail(String email, List<String> errors) {
         if (!isValidEmail(email)) {
-            errors.add(INCORRECT_EMAIL_FORMAT);
+            errors.add(INVALID_EMAIL_FORMAT);
         }
         if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
             errors.add(PREEXISTING_EMAIL);
@@ -121,7 +121,7 @@ public class UserValidator {
      */
     public void validateEmail(String newEmail, List<String> errors, String currentEmail) {
         if (!isValidEmail(newEmail)) {
-            errors.add(INCORRECT_EMAIL_FORMAT);
+            errors.add(INVALID_EMAIL_FORMAT);
         }
         if (!Objects.equals(newEmail, currentEmail)) {
             if (this.userRepository.findByEmail(newEmail).isPresent() || this.tempUserRepository.findByEmail(newEmail).isPresent()) {

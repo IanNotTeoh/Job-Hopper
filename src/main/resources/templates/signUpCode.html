@@ -36,9 +36,9 @@
             </div>
 
 
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+            <div th:if="${signUpCodeErrorMessage != null and #strings.trim(signUpCodeErrorMessage) != ''}"
                  class="alert alert-danger mt-2" role="alert">
-                <span th:utext="${errorMessage}"></span>
+                <span th:utext="${signUpCodeErrorMessage}"></span>
             </div>
 
 
