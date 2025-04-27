@@ -82,6 +82,10 @@
                     </ul>
                 </div>
             </div>
+            <div th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}"
+                 class="alert alert-danger mt-2 custom-error" role="alert">
+                <span th:utext="${roomErrorMessage}"></span>
+            </div>
             <!-- Error Messages -->
             <script>
                 <!-- Show the number of characters upon page load -->

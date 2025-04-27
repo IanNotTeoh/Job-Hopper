@@ -17,8 +17,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
 @Controller
 public class RenovationRecordController {
@@ -77,7 +80,7 @@ public class RenovationRecordController {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("renovationRecords", renovations);
-            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+            addNavBarAttributes(userId, model, user.get().getFirstName(), renovations, userService.getUserProfilePicPath(user.get()));
             return "allRenovations";
         }
         return "redirect:/login";
@@ -106,7 +109,8 @@ public class RenovationRecordController {
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addRecordModelAttributes(model, record, userIdAsInt);
-            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+            UserProfile userProfile = userService.getUserById(userId).get();
+            addNavBarAttributes(userId, model, userProfile.getFirstName(), renovationService.getAllRenovationRecords(userIdAsInt), userService.getUserProfilePicPath(userProfile));
             return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
@@ -136,16 +140,16 @@ public class RenovationRecordController {
         }
         int userIdAsInt = userId.intValue();
         int recordIdAsInt = recordId.intValue();
-        try {
-            Optional<UserProfile> user = this.userService.getUserById(userId);
-            if (user.isEmpty()) {
-                throw new IllegalArgumentException("User doesn't exist");
-            }
-            // Create and save updating renovation record
-            Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
-            if (recordToUpdate.isPresent()) {
-                RenovationRecord record = recordToUpdate.get();
-                renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
+        Optional<UserProfile> user = this.userService.getUserById(userId);
+        if (user.isEmpty()) {
+            return "redirect:/login";
+        }
+        // Create and save updating renovation record
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
+        if (recordToUpdate.isPresent()) {
+            RenovationRecord record = recordToUpdate.get();
+            HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
+            if (errors.isEmpty()) {
                 record.setName(name);
                 record.setDescription(description);
                 record.setRoomsList(rooms);
@@ -153,11 +157,12 @@ public class RenovationRecordController {
                 // Update html model attributes
                 addRecordModelAttributes(model, record, userIdAsInt);
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+            } else {
+                addErrorFields(model, errors);
+                rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
             }
-        } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userIdAsInt, name, description, rooms);
         }
-        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+        addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(Math.toIntExact(userId)), userService.getUserProfilePicPath(user.get()));
         return "editRenovation.html";
     }
 
@@ -175,7 +180,7 @@ public class RenovationRecordController {
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<UserProfile> user = this.userService.getUserById((long) userId);
-            addNavBarAttributes((long) userId, model, user.get());
+            addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
                 model.addAttribute("errorMessage", "Renovation record does not exist");
                 model.addAttribute("errorTitle", "Not Found 404");
@@ -232,7 +237,8 @@ public class RenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+        UserProfile user = userService.getUserById(userId).get();
+        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "newRenovation.html";
     }
 
@@ -255,13 +261,14 @@ public class RenovationRecordController {
         }
         int userIdAsInt = userId.intValue();
         Optional<UserProfile> user = this.userService.getUserById(userId);
-        try {
-            name= name.trim();
-            description=description.trim();
-            renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
-            if (user.isEmpty()) {
-                throw new IllegalArgumentException("User doesn't exist");
-            }
+        if (user.isEmpty()) {
+            return "redirect:/login";
+        }
+
+        name = name.trim();
+        description = description.trim();
+        HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
+        if (errors.isEmpty()) {
             // Create and save new renovation record
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
             renovationRecord.setRoomsList(rooms);
@@ -269,9 +276,10 @@ public class RenovationRecordController {
             // Update html model attributes
             addRecordModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
-        } catch (IllegalArgumentException e) {
-            handleValidationError(e, model, userIdAsInt, name, description, rooms);
-            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+        } else {
+            addErrorFields(model, errors);
+            rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
+            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
         }
         return "newRenovation";
     }
@@ -289,35 +297,5 @@ public class RenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
-    }
-
-    /**
-     * Sets the error message from e, and adds user input to html to retain input fields
-     *
-     * @param e     IllegalArgumentException to display type of error that occurred
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     */
-    private void handleValidationError(IllegalArgumentException e, Model model, Integer userId, String name, String description, List<String> rooms) {
-        model.addAttribute("name", name.trim());
-        model.addAttribute("description", description.trim());
-        model.addAttribute("errorMessage", e.getMessage());
-        model.addAttribute("userId", userId);
-        model.addAttribute("rooms", rooms);
-    }
-
-    /**
-     * Adds the required attributes to populate the nav bar
-     *
-     * @param userId       the current logged-in user id
-     * @param model        the model of the page
-     * @param loggedInUser the logged-in UserProfile
-     */
-    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-        model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 }
