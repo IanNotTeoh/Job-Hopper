@@ -62,24 +62,4 @@ public class UserAuthenticationControllerRegisterTest {
 
         Assertions.assertEquals("redirect:/sign-up-code", view);
     }
-
-    // test mis matching passwords
-    @Test
-    public void PostRegister_PasswordMismatched_ErrorDisplayed() {
-        String firstName = "Jane";
-        String lastName = "Doe";
-        String email = "jane.doe@gmail.com";
-        String password = "Hello123!";
-        String rePassword = "Hello456!";
-        Mockito.when(userValidator.validateUser(Mockito.any(TempUser.class), Mockito.any(String.class)))
-                .thenThrow(new IllegalArgumentException("Passwords do not match"));
-
-        String view = userAuthenticationController.submitRegisterForm(firstName, lastName, email, password, rePassword, model);
-        Assertions.assertEquals("register.html", view);
-
-        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute("firstName", firstName);
-        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute("lastName", lastName);
-        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute("email", email);
-        Mockito.verify(model, Mockito.atLeastOnce()).addAttribute(Mockito.eq("errorMessage"), Mockito.eq("Invalid input: Passwords do not match"));
-    }
 }

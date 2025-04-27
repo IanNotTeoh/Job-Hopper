@@ -30,7 +30,7 @@ public class ValidationMessages {
     public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
     public static final String NEW_PASSWORD_MISMATCH = "The new passwords do not match";
     public static final String INVALID_EMAIL_FORMAT = "Email address must be in the form `jane@doe.nz`";
-    public static final String FAILED_PASSWORD_REQUIREMENTS = "Your password must be at least 8 characters long and include at least one " +
+    public static final String INVALID_PASSWORD_FORMAT = "Your password must be at least 8 characters long and include at least one " +
             "uppercase letter, one lowercase letter, one number, and one special character.";
     public static final String PASSWORD_CONTAINS_PERSONAL_INFO = "Your password cannot contain any information from your name or email.";
     public static final String FIRSTNAME_EMPTY = "First name cannot be empty";

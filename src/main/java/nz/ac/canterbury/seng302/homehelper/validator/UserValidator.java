@@ -37,9 +37,8 @@ public class UserValidator {
      * @param user              object to persist
      * @param reEnteredPassword the re-entered password from registration form
      * @return a hashmap of errorAttribute : errorMessage. Empty if no errors
-     * @throws IllegalArgumentException if any fields are invalid
      */
-    public HashMap<String, String> validateUser(TempUser user, String reEnteredPassword) throws IllegalArgumentException {
+    public HashMap<String, String> validateUser(TempUser user, String reEnteredPassword) {
         HashMap<String, String> errors = new HashMap<>();
 
         validateFirstName(user.getFirstName(), errors);
@@ -62,7 +61,7 @@ public class UserValidator {
      * @param oldPassword       The raw old password entered by the user
      * @return a hashmap of errorAttribute : errorMessage. Empty if no errors
      */
-    public HashMap<String, String> validateNewPassword(UserProfile user, String newPassword, String retypeNewPassword, String oldPassword) throws IllegalArgumentException {
+    public HashMap<String, String> validateNewPassword(UserProfile user, String newPassword, String retypeNewPassword, String oldPassword) {
         HashMap<String, String> errors = new HashMap<>();
         validatePassword(newPassword, errors);
         validatePasswordUnique(newPassword, user, errors);
@@ -140,7 +139,7 @@ public class UserValidator {
                 return;
             }
         }
-        addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, FAILED_PASSWORD_REQUIREMENTS);
+        addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT);
     }
 
     /**

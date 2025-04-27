@@ -346,7 +346,7 @@ public class ProfileController {
                 if (errors.containsValue(OLD_PASSWORD_INCORRECT)) {
                     oldPassword = "";
                 }
-                if (errors.containsValue(FAILED_PASSWORD_REQUIREMENTS)) {
+                if (errors.containsValue(INVALID_PASSWORD_FORMAT)) {
                     newPassword = "";
                     retypeNewPassword = "";
                 }

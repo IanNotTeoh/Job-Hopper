@@ -134,7 +134,7 @@ public class UserAuthenticationController {
         } else {
             logger.warn("Registration form submission error");
             addErrorFields(model, errors);
-            if (errors.containsValue(FAILED_PASSWORD_REQUIREMENTS)) {
+            if (errors.containsValue(INVALID_PASSWORD_FORMAT)) {
                 password = "";
                 rePassword = "";
             }
@@ -267,7 +267,7 @@ public class UserAuthenticationController {
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
                     logger.warn("Login failed: Unknown authentication error");
-                    model.addAttribute("loginError", INVALID_CREDENTIALS);
+                    model.addAttribute(LOGIN_ERROR_ATTRIBUTE, INVALID_CREDENTIALS);
                 }
                 String email = (String) session.getAttribute("email");
                 model.addAttribute("email", email);
