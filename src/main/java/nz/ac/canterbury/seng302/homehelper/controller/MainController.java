@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -12,8 +11,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.List;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
 
 /**
  * Controller for the main page of the application - currently underdeveloped, but this will change in time.
@@ -56,24 +56,8 @@ public class MainController {
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
         if (user.isPresent()) {
             Long userId = user.get().getUid();
-            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
         }
         return "main.html";
-    }
-
-    /**
-     * Adds the required attributes to populate the nav bar
-     *
-     * @param userId       the current logged-in user id
-     * @param model        the model of the page
-     * @param loggedInUser the logged-in UserProfile
-     */
-    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-        model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 }
