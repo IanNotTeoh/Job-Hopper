@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -29,13 +28,12 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
@@ -107,7 +105,7 @@ public class ProfileController {
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
                 addProfileFields(model, user);
-                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+                addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
                 return "userProfile";
             }
         }
@@ -181,7 +179,7 @@ public class ProfileController {
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
             addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
-            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+            addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
             return "editProfile.html";
         }
 
@@ -245,7 +243,8 @@ public class ProfileController {
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute(FILE_ERROR_ATTRIBUTE, "Max upload size exceeded: " + e.getMessage());
         }
-        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+        UserProfile user = this.userService.getUserById(userId).get();
+        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "editProfile.html";
     }
 
@@ -306,7 +305,8 @@ public class ProfileController {
             model.addAttribute("error", INVALID_ACCESS);
             return "redirect:/login";
         }
-        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+        UserProfile user = this.userService.getUserById(userId).get();
+        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "updatePassword.html";
     }
 
@@ -338,7 +338,7 @@ public class ProfileController {
             if (errors.isEmpty()) {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
 
-                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+                addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
                 addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
                 return "redirect:/profile/redirect-edit-profile";
             } else {
@@ -358,7 +358,7 @@ public class ProfileController {
         model.addAttribute("oldPassword", oldPassword);
         model.addAttribute("newPassword", newPassword);
         model.addAttribute("retypeNewPassword", retypeNewPassword);
-        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+        addNavBarAttributes(userId, model, "", new ArrayList<>(), userService.getUserProfilePicPath(user));
         return "updatePassword.html";
     }
 
@@ -402,22 +402,6 @@ public class ProfileController {
         } catch (IOException e) {
             throw new FileUploadException("Image Upload Failed");
         }
-    }
-
-    /**
-     * Adds the required attributes to populate the nav bar
-     *
-     * @param userId       the current logged-in user id
-     * @param model        the model of the page
-     * @param loggedInUser the logged-in UserProfile
-     */
-    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-        model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 
     /**
