@@ -1,25 +1,33 @@
-/* Titles */
+/* Titles, Text */
 h1,
-h3,
+h3.card-title,
 h2.card-title {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
 }
-
 h1,
+h3.card-title,
 h2.card-title {
     font-weight: bold;
     text-align: center;
 }
-
 h2.card-title {
     font-size: 2.6rem;
     margin: 0 2rem 3rem;
 }
-
-/* Body */
-body {
-    background: #F2F3F5;
+h3.card-title{
+    font-size: 2rem;
+}
+span.span-text {
+    color: #000000;
+    font-weight: normal !important;
+    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+    font-family: Arial, sans-serif !important;
+}
+.requiredText {
+    color: #FD3735;
+    font-size: 1.2rem;
+    font-weight: 100;
 }
 
 /* Form Labels */
@@ -29,47 +37,44 @@ label.form-label {
     font-size: 1.5rem;
 }
 
-/* Navbar */
-.navbar-nav {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+/* Body */
+body {
+    background: #F2F3F5;
+}
+#pageWithNavbar{
+    padding-top: 150px;
 }
 
+/* Navbar */
+.navbar-nav {
+    gap: 10px;
+}
 .custom-navbar {
     position: fixed;
     top: 0;
-    z-index: 9999; /* ensures it stays in front */
+    z-index: 9999;
     padding: 14px 16px;
     background-color: #001A59;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     width: 100%;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
-
 .custom-navbar li {
     margin-right: 20px;
 }
-
 .custom-navbar .nav-item {
     font-size: 20px;
     color: #000000;
 }
-
 .custom-navbar .navbar-nav {
     display: flex;
     align-items: center;
     height: 100%;
 }
-
 .custom-navbar .nav-link {
     font-size: 23px;
     color: #ffffff;
     font-weight: normal;
 }
-
 .nav-bar-container-fluid {
     display: flex;
     align-items: center;
@@ -77,7 +82,6 @@ label.form-label {
     width: 100%;
     margin: 0 5vw;
 }
-
 .custom-nav-dropdown,
 button.dropdown-toggle {
     background-color: #001A59;
@@ -87,8 +91,31 @@ button.dropdown-toggle {
     font-size: 23px;
     color: #ffffff;
 }
+.nav-link.d-flex.align-items-center.justify-content-around {
+    text-decoration: none;
+    color: inherit;
+}
+.nav-link .profile-name {
+    font-size: 23px;
+    color: #F2F3F5;
+}
+.profile-image-container {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+}
+.profile-image-container img {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+}
 
-/* Dropdown */
+/* Dropdown menu */
 .dropdown-menu {
     background-color: #001A59;
     border: none;
@@ -98,7 +125,6 @@ button.dropdown-toggle {
     overflow-y: scroll;
     overflow-x: hidden;
 }
-
 .dropdown-menu .dropdown-item {
     color: white;
     background-color: #001A59;
@@ -106,52 +132,65 @@ button.dropdown-toggle {
     padding: 10px 20px;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
-
 .dropdown-menu .dropdown-item:hover {
     background-color: #001A59;
     color: #FD3735;
 }
+.custom-navbar .dropdown-submenu {/* Remove forced white background on nested submenu */
+    background: transparent;
+}
 
-/* Other Layout */
+/* Other Layout for div */
 div.d-grid {
     width: 100%;
     max-width: 35rem;
     margin: 0 auto;
 }
-
 div.card {
-    margin: 2vw 0 3vw;
+    margin: 2rem 0 3rem;
 }
-
 div.container-fluid {
     width: 50%;
     font-size: 1rem;
-    padding: 2vw 5vw 3vw !important;
+    padding: 2rem 5rem 3rem !important;
+}
+#specialCard {
+    width: 30%;
+    padding: 2rem 5rem 3rem !important;
+}
+#indexContentFluid{
+    width:100%;
 }
 
-.requiredText {
-    color: #FD3735;
-    font-size: 1.2rem;
-    font-weight: 100;
-}
-
-/* Buttons */
+/* Buttons and Links */
 button.submit-btn,
+button.signout-btn,
 a.btn,
 button.btn,
 a.cancel-btn {
+    font-weight: 100;
+    min-width: fit-content;
+    padding: 1rem 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-family: 'Source Sans Pro', sans-serif;
     border: none;
     transition: background-color 0.4s ease, transform 0.3s ease;
 }
-
+button.signout-btn {
+    font-size: 1rem;
+    background: #FD3735;
+    color: #F2F3F5;
+    font-weight: 300;
+}
 button.submit-btn {
     font-size: 1.5rem;
     background: #FD3735;
     color: #F2F3F5;
     font-weight: 300;
 }
-
+button.signout-btn:hover,
 button.submit-btn:hover,
 button.btn:hover,
 a.btn:hover,
@@ -159,20 +198,18 @@ a.cancel-btn:hover {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
-
 a.btn,
 button.btn {
     font-size: 1.5rem;
     background: #FD3735;
+    margin-left: auto;
     font-weight: 200;
     width: 30%;
     text-align: center;
 }
-
 button.btn {
     font-size: 2rem;
 }
-
 a.cancel-btn {
     font-size: 1.5rem;
     background: #6699CC;
@@ -180,23 +217,26 @@ a.cancel-btn {
     color: #F2F3F5;
     text-decoration: none;
 }
-
 .register-buttons {
     display: flex;
     justify-content: space-evenly;
     flex-direction: row;
 }
-
 a.btn-link {
-    font-size: 1vw;
+    font-size: 1.1rem;
     color: #007bff;
     text-decoration: none;
     transition: color 0.2s ease-in-out;
 }
-
 a.btn-link:hover {
     color: #0056b3;
     text-decoration: underline;
+}
+a.btn.index-btn {
+    font-size: clamp(1.7rem, 2vw, 2.3rem);
+    font-weight: 400;
+    width:clamp(15rem, 39vw, 39rem);
+    padding: 1rem;
 }
 
 /* Nav Links Unified Look */
@@ -210,7 +250,6 @@ a.btn-link:hover {
     transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
     cursor: pointer;
 }
-
 .custom-navbar a:hover,
 .custom-navbar button:hover,
 .custom-navbar .dropdown-submenu:hover,
@@ -219,11 +258,6 @@ a.btn-link:hover {
 .custom-navbar .nav-link:hover span {
     color: #FD3735 !important;
     transform: scale(1.01);
-}
-
-/* Remove forced white background on nested submenu */
-.custom-navbar .dropdown-submenu {
-    background: transparent;
 }
 
 /* Home Helper brand link */
@@ -236,7 +270,6 @@ a.btn-link:hover {
     display: inline-block;
     transition: background-color 0.4s ease, transform 0.3s ease, color 0.3s ease;
 }
-
 .custom-navbar a.navbar-header.navbar-brand:hover {
     color: #FD3735 !important;
     transform: scale(1.1) !important;
@@ -251,7 +284,6 @@ a.btn-link:hover {
     text-overflow: ellipsis;
     margin-bottom: 1rem;
 }
-
 a.view-card {
     display: flex;
     justify-content: center;
@@ -259,7 +291,6 @@ a.view-card {
     text-decoration: none;
     pointer-events: none;
 }
-
 .card-body {
     flex: 1;
     display: flex;
@@ -275,24 +306,238 @@ input.form-control:focus {
     box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
 }
 
-/* Room List */
-#roomList li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
+/* iPad / Tablet */
+@media screen and (max-width: 1200px) and (max-height: 1368px) {
+    div.container-fluid {
+        width: 70%;
+        min-width: 40rem !important;
+        font-size: clamp(1rem, 1rem, 1.3rem);
+    }
+    a.btn{
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+    h2.card-title {
+        font-size: clamp(1.6rem, 2.8rem, 3rem);
+        margin-bottom: 1rem!important;
+    }
+    label.form-label {
+        font-size: clamp(1.2rem, 1.7rem, 2rem);
+    }
+    input.form-control,textarea.form-control {
+        font-size: clamp(1rem, 1.2rem, 1.8rem)!important;
+    }
+    ul.room{
+        font-size: 1.3rem;
+    }
+    a.btn-link {
+        font-size: 1.2rem;
+    }
+    div.form-check {
+        font-size: 1.5rem;
+    }
+    h3.card-title{
+        font-size: clamp(1.8rem, 2rem, 2rem);
+    }
+    #specialCard {
+        width: 70%;
+    }
+    p {
+        font-size: 1.5rem;
+    }
+    div.alert,div.alert span {
+        font-size: 1.3rem;
+    }
+    button.signout-btn {
+        margin-bottom: 1rem !important;
+    }
+
+    /*make the hamburger menu display in the button */
+    .custom-navbar {
+        position: fixed;
+        top: 0;
+        z-index: 9999;
+        width: 100%;
+        background-color: #001A59;
+        padding: 14px 16px;
+    }
+    #navbarSupportedContent {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        z-index: 9998;
+        background-color: #001A59;
+    }
+    .dropdown-toggle,
+    a.nav-link, a.btn,
+    span.profile-name {
+        font-size: 1.5rem !important;
+    }
+    li.nav-item{
+            padding-bottom: 1rem !important;
+    }
+
+    a.dropdown-item {
+        font-size: 1.3rem!important;
+    }
+    .navbar-brand {
+        font-size: 2.5rem!important;
+    }
+    .profile-flex-container {
+        flex-direction: column;
+        align-items: start;
+    }
+    #userDetailsProfile {
+        margin-left: -8rem !important;
+    }
+    #profileImage {
+        width:200px;
+        height:200px;
+    }
+    #pageWithNavbar {
+        padding-top: 100px;
+    }
+    #recordAllRecords {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
 }
 
-#roomList li button {
-    margin-left: auto;
-    margin-right: 10px;
-    padding: 5px 12px;
-}
+/*Phone*/
+@media screen and (max-width: 700px) and (max-height: 932px) {
+    div.card {
+        width:80% !important;
+        min-width: 20rem !important;
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 2rem 1.2rem 2rem !important;
+    }
+    h2.card-title,
+    h3.card-title {
+        font-size: clamp(1.7rem, 1.5vw, 1.8rem);
+    }
+    label.form-label {
+        font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+    }
+    input.form-control,
+    textarea.form-control {
+        font-size: clamp(0.8rem, 1.2vw, 1.2rem) !important;
+    }
+    button.submit-btn,
+    button.signout-btn,
+    button.btn-primary,
+    a.cancel-btn, a.btn{
+        font-size: clamp(1rem, 1.6vw, 1.6rem);
+        white-space: nowrap;
+        width: 6rem;
+        margin: 0 !important;
+        padding: 0.8rem;
+    }
+    button.signout-btn {
+        margin-bottom: 1rem !important;
+    }
+    .requiredText {
+        font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+    }
+    a.btn-link {
+        font-size: 0.8rem;
 
-span.span-text {
-    color: #000000;
-    font-weight: normal !important;
-    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
-    font-family: Arial, sans-serif !important;
+    }
+    div.form-check {
+        font-size: 0.9rem;
+    }
+    #specialCard {
+        width: 70%;
+        padding: 1rem 1.2rem 1rem !important;
+    }
+    p {
+        font-size: 0.9rem;
+    }
+    .icon-img {
+        width: 40px;
+        height: auto;
+    }
+    div.alert,
+    div.alert span {
+        font-size: 0.8rem !important;
+    }
+    .dropdown-toggle,
+    a.nav-link,
+    span.profile-name,
+    a.btn{
+        font-size: 1rem !important;
+    }
+    span {
+        font-size: 1rem !important;
+    }
+    #counter{
+        font-size: 0.7rem !important;
+    }
+    li.nav-item{
+        padding-bottom: 1rem !important;
+    }
+    a.dropdown-item {
+        font-size: 0.8rem!important;
+    }
+    .navbar-brand {
+        font-size: 1.7rem!important;
+    }
+    .profile-image-container {
+        width: 36px;
+        height: 36px;
+    }
+    .profile-image-container img {
+        width: 34px;
+        height: 34px;
+    }
+    .custom-navbar .navbar-nav {
+        gap: 0 !important;
+    }
+    .custom-navbar .navbar-nav .nav-item {
+    margin: 0 !important;
+    padding: 0 !important;
+    }
+    #userDetailsProfile {
+        margin-left: 0 !important;
+    }
+    #profileImage {
+        width:100px;
+        height:100px;
+    }
+    #pageWithNavbar {
+        padding-top: 80px;
+    }
+    #profileButtons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 !important;
+        gap: 1rem;
+    }
+    .bi-pencil-square,
+    .bi-calendar-fill,
+    .bi-envelope-fill{
+        width: 15px;
+        height: 15px;
+    }
+    .bi-key-fill,
+    .bi-cloud-upload-fill{
+        width: 20px;
+        height: 20px;
+    }
+    ul.list-container {
+        font-size: 0.5rem !important;
+    }
+    #recordAllRecords {
+        display: flex !important;
+        flex: 0 0 100%;
+        max-width:100%!important;
+        align-items: center;
+    }
+    ul.rooms{
+        font-size: 0.9rem;
+    }
+    #indexContentFluid{
+        min-width: 1rem!important;
+    }
 }
-

@@ -19,7 +19,7 @@ public class RenovationRecord {
     @Column(nullable = false)
     private String name;
 
-    @Column(length = 512)
+    @Column(length = 1024)
     private String description;
 
     @ElementCollection

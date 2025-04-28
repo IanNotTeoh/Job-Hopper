@@ -65,7 +65,7 @@ public class TempUserService {
      * this will be done when the delay time is reach
      *
      * @param uniqueCode the unique verification code linked to the user
-     * @param delay {@link Duration} to wait before the user is deleted.
+     * @param delay      {@link Duration} to wait before the user is deleted.
      */
     @Async
     public void scheduleDeleteUser(Integer uniqueCode, Duration delay) {
@@ -82,14 +82,15 @@ public class TempUserService {
      * Then schedule the deletion of the temporary user after the duration expires.
      *
      * @param email      the string email to send to
-     * @param subject    string subject of the email
-     * @param body       string body of the email
-     * @param uniqueCode       the unique code for the registration of the temporary user
+     * @param uniqueCode the unique code for the registration of the temporary user
      * @param expiryTime {@link Duration} till the UUID expires
      */
     @Async
-    public void sendEmailRegistration(String email, String subject, String body, Integer uniqueCode, Duration expiryTime) {
-        sendEmailService.sendEmail(email, subject, body).thenRun(() -> scheduleDeleteUser(uniqueCode, expiryTime));
+    public void sendEmailRegistration(String email, Integer uniqueCode, Duration expiryTime) {
+        String subject = "Home Helper Registration confirmation code";
+        String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + uniqueCode + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
+
+        sendEmailService.sendEmail(email, subject, messageContent).thenRun(() -> scheduleDeleteUser(uniqueCode, expiryTime));
     }
 
 
@@ -129,7 +130,7 @@ public class TempUserService {
      *
      * @return a unique 6-digit unique signup code
      */
-    public int createUniqueSignupCode(){
+    public int createUniqueSignupCode() {
         Random random = new Random();
         int signupCode;
         Optional<TempUser> userWithExisingCode;

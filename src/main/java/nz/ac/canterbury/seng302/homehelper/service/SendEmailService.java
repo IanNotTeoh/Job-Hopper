@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.controller.ForgotPasswordController;
+import nz.ac.canterbury.seng302.homehelper.controller.PasswordController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
-    Logger logger = LoggerFactory.getLogger(ForgotPasswordController.class);
+    Logger logger = LoggerFactory.getLogger(PasswordController.class);
     @Autowired
     private JavaMailSender javaMailSender;
 
@@ -80,7 +80,7 @@ public class SendEmailService {
      * @param resetCode the email address to send the link to
      */
     public String createResetPasswordMessage(UUID resetCode) {
-        String resetLink = "http://localhost:8080/resetPassword/" + resetCode;
+        String resetLink = "http://localhost:8080/reset-password/" + resetCode;
         String messageContent = "<html><body>"
                 + "<h2>Reset Password</h2>"
                 + "<p>Click the link below to reset your password:</p>"

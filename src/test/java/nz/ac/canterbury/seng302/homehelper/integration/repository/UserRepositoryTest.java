@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,14 +12,13 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import java.util.Optional;
-import java.util.UUID;
 
 @SpringBootTest
 class UserRepositoryTest {
@@ -32,7 +29,7 @@ class UserRepositoryTest {
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
-    private RegisterController registerController;
+    private UserAuthenticationController userAuthenticationController;
 
     private MockMvc mockMvc;
 
@@ -41,7 +38,7 @@ class UserRepositoryTest {
              to be manually set up after Spring hence its @PostConstruct annotation.*/
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(registerController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(userAuthenticationController).build();
     }
 
     @AfterEach
@@ -76,7 +73,7 @@ class UserRepositoryTest {
                         .param("rePassword", "John1234@")
                         .param("errorMessage", "Invalid input"))
                 .andExpect(status().isFound())
-                .andExpect(view().name("redirect:/signupcode"));
+                .andExpect(view().name("redirect:/sign-up-code"));
 
         // Check the data in the repository.
         List<TempUser> users = tempUserRepository.findAll();

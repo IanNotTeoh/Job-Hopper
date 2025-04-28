@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+
 /**
  * The class in charge of checking that the user details are valid before user service adds it to the database
  */
@@ -20,9 +22,7 @@ import java.util.regex.Pattern;
 public class UserValidator {
 
     private final UserRepository userRepository;
-
     private final TempUserRepository tempUserRepository;
-
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -48,7 +48,7 @@ public class UserValidator {
         validateEmail(user.getEmail(), errors);
         validatePassword(user.getPassword(), errors);
         if (!Objects.equals(reEnteredPassword, user.getPassword())) {
-            errors.add("Passwords do not match");
+            errors.add(PASSWORD_MISMATCH);
         }
 
         if (!errors.isEmpty()) {
@@ -58,7 +58,7 @@ public class UserValidator {
     }
 
     /**
-     * Used by UpdatePasswordController to validate the user's new password.
+     * Used by ProfileController to validate the user's new password when updating the user password.
      *
      * @param user              The User that's updating their password
      * @param newPassword       The raw new password
@@ -72,7 +72,7 @@ public class UserValidator {
         validatePasswordUnique(newPassword, user, errors);
         confirmationPassword(newPassword, retypeNewPassword, errors);
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            errors.add("Your old password is incorrect");
+            errors.add(OLD_PASSWORD_INCORRECT);
         }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("<br>", errors));
@@ -90,7 +90,7 @@ public class UserValidator {
      */
     public void validateEmailGeneric(String email, List<String> errors) {
         if (!isValidEmail(email)) {
-            errors.add("Email address must be in the form `jane@doe.nz`");
+            errors.add(INCORRECT_EMAIL_FORMAT);
         }
     }
 
@@ -103,10 +103,10 @@ public class UserValidator {
      */
     public void validateEmail(String email, List<String> errors) {
         if (!isValidEmail(email)) {
-            errors.add("Email address must be in the form `jane@doe.nz`");
+            errors.add(INCORRECT_EMAIL_FORMAT);
         }
         if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
-            errors.add("This email address is already in use.");
+            errors.add(PREEXISTING_EMAIL);
         }
     }
 
@@ -121,11 +121,11 @@ public class UserValidator {
      */
     public void validateEmail(String newEmail, List<String> errors, String currentEmail) {
         if (!isValidEmail(newEmail)) {
-            errors.add("Email address must be in the form `jane@doe.nz`");
+            errors.add(INCORRECT_EMAIL_FORMAT);
         }
         if (!Objects.equals(newEmail, currentEmail)) {
             if (this.userRepository.findByEmail(newEmail).isPresent() || this.tempUserRepository.findByEmail(newEmail).isPresent()) {
-                errors.add("This email address is already in use.");
+                errors.add(PREEXISTING_EMAIL);
             }
         }
     }
@@ -146,8 +146,7 @@ public class UserValidator {
                 return;
             }
         }
-        errors.add("Your password must be at least 8 characters long and include at least one uppercase" +
-                " letter, one lowercase letter, one number, and one special character.");
+        errors.add(FAILED_PASSWORD_REQUIREMENTS);
     }
 
     /**
@@ -167,12 +166,12 @@ public class UserValidator {
             String userEmail = user.getEmail().split("@")[0].toLowerCase();
             if (!userLastName.isEmpty()) {
                 if (statedPassword.contains(userLastName)) {
-                    errors.add("Your password cannot contain any information from your name or email.");
+                    errors.add(PASSWORD_CONTAINS_PERSONAL_INFO);
                     return;
                 }
             }
             if (statedPassword.contains(userFirstName) || statedPassword.contains(userEmail)) {
-                errors.add("Your password cannot contain any information from your name or email.");
+                errors.add(PASSWORD_CONTAINS_PERSONAL_INFO);
             }
         }
     }
@@ -187,7 +186,7 @@ public class UserValidator {
      */
     public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
         if (!Objects.equals(newPassword, newPasswordRetype)) {
-            errors.add("The passwords do not match");
+            errors.add(NEW_PASSWORD_MISMATCH);
         }
     }
 
@@ -201,9 +200,9 @@ public class UserValidator {
     public void validateLastName(String lastName, List<String> errors) {
         if (!lastName.isEmpty()) {
             if (!isValidCharacterName(lastName)) {
-                errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
+                errors.add(INVALID_LASTNAME_FORMAT);
             } else if (!isValidLength(lastName)) {
-                errors.add("Last name must be 64 characters long or less");
+                errors.add(INVALID_LASTNAME_LENGTH);
             }
         }
     }
@@ -217,11 +216,11 @@ public class UserValidator {
      */
     public void validateFirstName(String firstName, List<String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
-            errors.add("First name cannot be empty");
+            errors.add(FIRSTNAME_EMPTY);
         } else if (!isValidCharacterName(firstName)) {
-            errors.add("First name must only include letters, spaces, hyphens or apostrophes");
+            errors.add(INVALID_FIRSTNAME_FORMAT);
         } else if (!isValidLength(firstName)) {
-            errors.add("First name must be 64 characters long or less");
+            errors.add(INVALID_FIRSTNAME_LENGTH);
         }
     }
 

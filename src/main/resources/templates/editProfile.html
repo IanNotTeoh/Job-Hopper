@@ -2,49 +2,46 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Edit User Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <style>
-        button.submit-btn {
-            padding: 7px 8px 7px 8px;
-            margin-top: 5px;
-            margin-bottom: 5px;
-
-        }
-
-        a.btn.btn-primary{
-            width: fit-content; !important;
-            height: fit-content;!important;
-        }
-        a.cancel-btn { margin-top: 5px;
-            width: 30%; !important;
-            height:fit-content;!important;
-        }
-        body{
-            padding-top: 80px;
-        }
-
+        button.submit-btn,
+    button.btn-primary,
+    a.cancel-btn {
+        width: clamp(90px, 40%, 300px);
+    }
     </style>
+
 </head>
 
-<body>
+
+<body id="pageWithNavbar">
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-<div class="d-flex justify-content-center align-items-start pt-3">
-    <div class="card container-fluid p-5 shadow-lg w-50 mx-auto mt-5">
+<div class="d-flex justify-content-center align-items-start ">
+    <div class="card container-fluid p-5 shadow-lg w-50 mx-auto">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
 
-        <form th:action="@{editProfile}" method="post", enctype="multipart/form-data"> <!-- TODO: Change register to a new edit action -->
+        <form th:action="@{edit-profile}" method="post", enctype="multipart/form-data">
             <div class="mb-4 mt-3">
                 <div class="form-group">
                     <input type="file" name="image" id="image" accept="image/*" class="form-control" style="display: none;" onchange="displayFileName()"/>
-                    <button type="button" class="submit-btn rounded-3 btn-primary mt-3" onclick="document.getElementById('image').click();">
-                        <i class="bi bi-upload"></i> Edit Profile Picture <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-cloud-upload-fill" viewBox="0 0 16 16">
+                    <button type="button"
+                            class="submit-btn rounded-3 btn-primary mt-3 pt-2 pb-2"
+                            onclick="document.getElementById('image').click();">
+                        <i class="bi bi-upload"></i> Edit Profile Picture
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30"
+                             height="30" fill="currentColor"
+                             class="bi bi-cloud-upload-fill ms-2"
+                             viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M8 0a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 4.095 0 5.555 0 7.318 0 9.366 1.708 11 3.781 11H7.5V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11h4.188C14.502 11 16 9.57 16 7.773c0-1.636-1.242-2.969-2.834-3.194C12.923 1.999 10.69 0 8 0m-.5 14.5V11h1v3.5a.5.5 0 0 1-1 0"/>
                     </svg> </button>
                     <p id="fileName" class="mt-2"></p>
-                    <a th:href="@{/redirectUpdatePassword}" class="btn submit-btn rounded-3 btn-primary mt-3"> Change Password <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-key-fill" viewBox="0 0 16 16">
+                    <a th:href="@{/redirect-update-password}"
+                       class="btn submit-btn rounded-3 btn-primary mt-3 pt-2 pb-2">
+                        Change Password <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-key-fill ms-2" viewBox="0 0 16 16">
                         <path d="M3.5 11.5a3.5 3.5 0 1 1 3.163-5H14L15.5 8 14 9.5l-1-1-1 1-1-1-1 1-1-1-1 1H6.663a3.5 3.5 0 0 1-3.163 2M2.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
                     </svg></a>
                 </div>
@@ -92,7 +89,7 @@
                         class="submit-btn btn-primary rounded-4 p-3 mx-5"
                         style="width: 30%;">
                     Submit</button>
-                <a th:href="@{/redirectToUserProfile}"
+                <a th:href="@{/redirect-user-profile}"
                    class=" btn-primary cancel-btn  rounded-4 p-3 mx-5">Cancel
                 </a>
             </div>

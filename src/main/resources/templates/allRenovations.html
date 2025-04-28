@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>All Renovation Records</title>
+
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+
+    <style>
+        .custom-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+    </style>
+</head>
+
+<body id="pageWithNavbar">
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+<div class="container mt-5 mb-5">
+    <!-- if Renovations exist -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" th:if="${hasRenovations}">
+        <div class="col d-flex justify-content-center" th:each="renovation : ${renovationRecords}" id="recordAllRecords">
+            <div class="card shadow-lg h-100 custom-card">
+                <div class="card-body mx-4">
+                    <label class="form-label mt-4 text-center w-100"
+                           th:text="${renovation.getName()}"></label>
+
+                    <p class="card-text description"
+                       th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"
+                       style="white-space: pre-wrap;"></p>
+
+                    <!-- Rooms list -->
+                    <ul class="card-text rooms ps-3">
+                        <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}"
+                            th:if="${iterStat.index < 3}"></li>
+                        <li th:if="${renovation.getRooms().size() > 3}">...</li>
+                    </ul>
+
+                    <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
+                       class="btn btn-danger rounded-4 d-flex align-items-end justify-content-center mb-2 ms-5 mt-5 pt-2 pb-2">
+                        View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- else no renovations exist -->
+    <div class="d-flex justify-content-center align-items-center min-vh-100" th:unless="${hasRenovations}">
+        <h3 class="card-title">You have no renovations!</h3>
+    </div>
+</div>
+</body>
+</html>
