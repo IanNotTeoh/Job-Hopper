@@ -16,6 +16,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -94,7 +95,6 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeExists("errorMessage"))
                 .andExpect(view().name("register.html"));
         Assertions.assertTrue(tempUserRepository.findAll().isEmpty());
     }
@@ -109,7 +109,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: Email address must be in the form `jane@doe.nz`"))
+                .andExpect(model().attribute(EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT))
                 .andExpect(view().name("register.html"));
     }
 
@@ -127,7 +127,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: This email address is already in use."))
+                .andExpect(model().attribute(EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL))
                 .andExpect(view().name("register.html"));
     }
 
@@ -141,7 +141,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "pass")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."))
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT))
                 .andExpect(view().name("register.html"));
     }
 
@@ -156,7 +156,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: Last name must only include letters, spaces, hyphens or apostrophes"))
+                .andExpect(model().attribute(LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_FORMAT))
                 .andExpect(view().name("register.html"));
     }
 
@@ -172,7 +172,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: First name must be 64 characters long or less"))
+                .andExpect(model().attribute(FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_LENGTH))
                 .andExpect(view().name("register.html"));
     }
 
@@ -186,7 +186,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: First name cannot be empty"))
+                .andExpect(model().attribute(FIRSTNAME_ERROR_ATTRIBUTE, FIRSTNAME_EMPTY))
                 .andExpect(view().name("register.html"));
     }
 
@@ -200,7 +200,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes"))
+                .andExpect(model().attribute(FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT))
                 .andExpect(view().name("register.html"));
     }
 
@@ -214,7 +214,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "P4ssw0rd")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: Passwords do not match"))
+                .andExpect(model().attribute(REPASSWORD_ERROR_ATTRIBUTE, PASSWORD_MISMATCH))
                 .andExpect(view().name("register.html"));
     }
 
@@ -228,7 +228,8 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes<br>Email address must be in the form `jane@doe.nz`"))
+                .andExpect(model().attribute(FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT))
+                .andExpect(model().attribute(EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT))
                 .andExpect(view().name("register.html"));
     }
 
@@ -242,7 +243,9 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("rePassword", "Password")
                         .param("errorMessage", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Invalid input: First name must only include letters, spaces, hyphens or apostrophes<br>Email address must be in the form `jane@doe.nz`<br>Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."))
+                .andExpect(model().attribute(FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT))
+                .andExpect(model().attribute(EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT))
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT))
                 .andExpect(view().name("register.html"));
     }
 

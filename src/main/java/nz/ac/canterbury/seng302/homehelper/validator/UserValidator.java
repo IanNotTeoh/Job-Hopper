@@ -8,8 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -37,24 +36,20 @@ public class UserValidator {
      *
      * @param user              object to persist
      * @param reEnteredPassword the re-entered password from registration form
-     * @return true if user is valid
-     * @throws IllegalArgumentException if any fields are invalid
+     * @return a hashmap of errorAttribute : errorMessage. Empty if no errors
      */
-    public boolean validateUser(TempUser user, String reEnteredPassword) throws IllegalArgumentException {
-        List<String> errors = new ArrayList<>();
+    public HashMap<String, String> validateUser(TempUser user, String reEnteredPassword) {
+        HashMap<String, String> errors = new HashMap<>();
 
         validateFirstName(user.getFirstName(), errors);
         validateLastName(user.getLastName(), errors);
         validateEmail(user.getEmail(), errors);
         validatePassword(user.getPassword(), errors);
         if (!Objects.equals(reEnteredPassword, user.getPassword())) {
-            errors.add(PASSWORD_MISMATCH);
+            addErrorsToHashMap(errors, REPASSWORD_ERROR_ATTRIBUTE, PASSWORD_MISMATCH);
         }
 
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
-        return true;
+        return errors;
     }
 
     /**
@@ -64,19 +59,17 @@ public class UserValidator {
      * @param newPassword       The raw new password
      * @param retypeNewPassword The raw new password, retyped for confirmation
      * @param oldPassword       The raw old password entered by the user
-     * @throws IllegalArgumentException if any of the validation checks fail
+     * @return a hashmap of errorAttribute : errorMessage. Empty if no errors
      */
-    public void validateNewPassword(UserProfile user, String newPassword, String retypeNewPassword, String oldPassword) throws IllegalArgumentException {
-        List<String> errors = new ArrayList<>();
+    public HashMap<String, String> validateNewPassword(UserProfile user, String newPassword, String retypeNewPassword, String oldPassword) {
+        HashMap<String, String> errors = new HashMap<>();
         validatePassword(newPassword, errors);
         validatePasswordUnique(newPassword, user, errors);
         confirmationPassword(newPassword, retypeNewPassword, errors);
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            errors.add(OLD_PASSWORD_INCORRECT);
+            addErrorsToHashMap(errors, OLD_PASSWORD_ERROR_ATTRIBUTE, OLD_PASSWORD_INCORRECT);
         }
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
+        return errors;
     }
 
 
@@ -86,11 +79,11 @@ public class UserValidator {
      * Doesn't matter if the email exists or not.
      *
      * @param email  string email
-     * @param errors list of error messages
+     * @param errors HashMap<String, String> of error messages
      */
-    public void validateEmailGeneric(String email, List<String> errors) {
+    public void validateEmailGeneric(String email, HashMap<String, String> errors) {
         if (!isValidEmail(email)) {
-            errors.add(INCORRECT_EMAIL_FORMAT);
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
         }
     }
 
@@ -99,14 +92,14 @@ public class UserValidator {
      * list of errors
      *
      * @param email  string email
-     * @param errors list of error messages
+     * @param errors hash map of error messages
      */
-    public void validateEmail(String email, List<String> errors) {
+    public void validateEmail(String email, HashMap<String, String> errors) {
         if (!isValidEmail(email)) {
-            errors.add(INCORRECT_EMAIL_FORMAT);
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
         }
         if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
-            errors.add(PREEXISTING_EMAIL);
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
         }
     }
 
@@ -116,16 +109,16 @@ public class UserValidator {
      * the email. If the email is changed, check to see if the new one is already in use
      *
      * @param newEmail     string new email
-     * @param errors       list of error messages
+     * @param errors       HashMap<String, String> of error messages
      * @param currentEmail the current email of the logged in user
      */
-    public void validateEmail(String newEmail, List<String> errors, String currentEmail) {
+    public void validateEmail(String newEmail, HashMap<String, String> errors, String currentEmail) {
         if (!isValidEmail(newEmail)) {
-            errors.add(INCORRECT_EMAIL_FORMAT);
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
         }
         if (!Objects.equals(newEmail, currentEmail)) {
             if (this.userRepository.findByEmail(newEmail).isPresent() || this.tempUserRepository.findByEmail(newEmail).isPresent()) {
-                errors.add(PREEXISTING_EMAIL);
+                addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
             }
         }
     }
@@ -137,16 +130,16 @@ public class UserValidator {
      * Note: This Regex was generated by ChatGPT
      *
      * @param password unencrypted password
-     * @param errors   list of error messages
+     * @param errors   hashmap of error messages
      */
-    public void validatePassword(String password, List<String> errors) {
+    public void validatePassword(String password, HashMap<String, String> errors) {
         if (password != null) {
             String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
             if (Pattern.compile(regex).matcher(password).matches()) {
                 return;
             }
         }
-        errors.add(FAILED_PASSWORD_REQUIREMENTS);
+        addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT);
     }
 
     /**
@@ -156,9 +149,9 @@ public class UserValidator {
      *
      * @param password Unencrypted password
      * @param user     user profile with which to check the other fields
-     * @param errors   List of error messages
+     * @param errors   HashMap<String, String> of error messages
      */
-    public void validatePasswordUnique(String password, UserProfile user, List<String> errors) {
+    public void validatePasswordUnique(String password, UserProfile user, HashMap<String, String> errors) {
         if (password != null && user != null) {
             String statedPassword = password.toLowerCase();
             String userFirstName = user.getFirstName().toLowerCase();
@@ -166,12 +159,12 @@ public class UserValidator {
             String userEmail = user.getEmail().split("@")[0].toLowerCase();
             if (!userLastName.isEmpty()) {
                 if (statedPassword.contains(userLastName)) {
-                    errors.add(PASSWORD_CONTAINS_PERSONAL_INFO);
+                    addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO);
                     return;
                 }
             }
             if (statedPassword.contains(userFirstName) || statedPassword.contains(userEmail)) {
-                errors.add(PASSWORD_CONTAINS_PERSONAL_INFO);
+                addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO);
             }
         }
     }
@@ -182,11 +175,11 @@ public class UserValidator {
      *
      * @param newPassword       unencrypted password
      * @param newPasswordRetype unencrypted password
-     * @param errors            list of error messages
+     * @param errors            HashMap<String, String> of error messages
      */
-    public void confirmationPassword(String newPassword, String newPasswordRetype, List<String> errors) {
+    public void confirmationPassword(String newPassword, String newPasswordRetype, HashMap<String, String> errors) {
         if (!Objects.equals(newPassword, newPasswordRetype)) {
-            errors.add(NEW_PASSWORD_MISMATCH);
+            addErrorsToHashMap(errors, REPASSWORD_ERROR_ATTRIBUTE, NEW_PASSWORD_MISMATCH);
         }
     }
 
@@ -195,14 +188,14 @@ public class UserValidator {
      * otherwise.
      *
      * @param lastName the string last name
-     * @param errors   the list of error messages
+     * @param errors   the hashmap of error messages
      */
-    public void validateLastName(String lastName, List<String> errors) {
+    public void validateLastName(String lastName, HashMap<String, String> errors) {
         if (!lastName.isEmpty()) {
             if (!isValidCharacterName(lastName)) {
-                errors.add(INVALID_LASTNAME_FORMAT);
+                addErrorsToHashMap(errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_FORMAT);
             } else if (!isValidLength(lastName)) {
-                errors.add(INVALID_LASTNAME_LENGTH);
+                addErrorsToHashMap(errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_LENGTH);
             }
         }
     }
@@ -212,15 +205,15 @@ public class UserValidator {
      * otherwise.
      *
      * @param firstName the string first name
-     * @param errors    the list of error messages
+     * @param errors    the hashmap of error attribute: error messages
      */
-    public void validateFirstName(String firstName, List<String> errors) {
+    public void validateFirstName(String firstName, HashMap<String, String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
-            errors.add(FIRSTNAME_EMPTY);
+            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, FIRSTNAME_EMPTY);
         } else if (!isValidCharacterName(firstName)) {
-            errors.add(INVALID_FIRSTNAME_FORMAT);
+            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT);
         } else if (!isValidLength(firstName)) {
-            errors.add(INVALID_FIRSTNAME_LENGTH);
+            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_LENGTH);
         }
     }
 
@@ -262,5 +255,23 @@ public class UserValidator {
     private boolean isValidLength(String string) {
         String regexPattern = "^.{1,64}$";
         return Pattern.compile(regexPattern).matcher(string).matches();
+    }
+
+    /**
+     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * if an entry for an errorAttribute already exist, add the new error message as a newline
+     * to the entry
+     *
+     * @param errors         Hashmap of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+
+    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+        if (errors.containsKey(errorAttribute)) {
+            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
+        } else {
+            errors.put(errorAttribute, errorMessage);
+        }
     }
 }

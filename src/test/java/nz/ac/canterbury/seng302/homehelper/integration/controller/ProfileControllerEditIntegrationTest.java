@@ -23,6 +23,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.EMAIL_ERROR_ATTRIBUTE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_EMAIL_FORMAT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -170,7 +172,7 @@ public class ProfileControllerEditIntegrationTest {
                         .param("email", "I PLAN TO TAKEOVER THE WORLD"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfile.html"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Email address must be in the form `jane@doe.nz`"));
+                .andExpect(model().attribute(EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT));
 
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals(user.getFirstName(), validUser_1.getFirstName());

@@ -36,19 +36,20 @@
             </div>
 
 
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+            <div th:if="${signUpCodeErrorMessage != null and #strings.trim(signUpCodeErrorMessage) != ''}"
                  class="alert alert-danger mt-2" role="alert">
-                <span th:utext="${errorMessage}"></span>
+                <span th:utext="${signUpCodeErrorMessage}"></span>
             </div>
 
 
-        <div class="text-center">
-            <button type="submit"
-                    class="submit-btn btn-primary rounded-4 pt-2 pb-2">
-                Confirm
-            </button>
-        </div>
-     </div>
+            <div class="text-center">
+                <button type="submit"
+                        class="submit-btn btn-primary rounded-4 pt-2 pb-2">
+                    Confirm
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 

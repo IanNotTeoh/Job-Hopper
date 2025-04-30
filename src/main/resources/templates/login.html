@@ -16,6 +16,7 @@
 
     </style>
     <script th:src="@{/passwordToggle.js}"></script>
+    <script th:src="@{/inputForm.js}"></script>
 </head>
 
 <body>
@@ -38,26 +39,30 @@
 
         <form method="post" th:action="@{/login}">
             <div class="mb-3">
-                <label class="form-label" for="email">Email:</label>
+                <label class="form-label" for="email">Email:<span
+                        class="requiredText" id="email-required">*</span></label>
                 <input autofocus class="form-control" data-cy="email" id="email"
-                       placeholder="" th:name="email" th:value="${email}" type="text">
+                       placeholder="" th:name="email" th:value="${email}" type="text"
+                       oninput="checkInput(this,'email-required')">
+            </div>
+            <div th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}"
+                 class="alert alert-danger mt-3"
+                 role="alert">
+                <span th:utext="${emailErrorMessage}"></span>
             </div>
             <div class="mb-3">
-                <label class="form-label" for="password">Password:</label>
+                <label class="form-label" for="password">Password:<span
+                        class="requiredText" id="password-required">*</span></label>
                 <input autofocus class="form-control" data-cy="password"
-                       id="password" th:name="password" th:value="${password}" type="password">
+                       id="password" th:name="password" th:value="${password}" type="password"
+                       oninput="checkInput(this,'password-required')">
                 <input class="mt-4" type="checkbox" onclick="togglePasswords()"> Show Password
                 <a class="btn-link d-block mt-3" th:href="@{/forgot-password}">Forgot your password?</a>
             </div>
-
             <!-- Show error message if authentication fails -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+            <div th:if="${loginErrorMessage}"
                  class="alert alert-danger mt-2" role="alert">
-                <span th:utext="${errorMessage}"></span>
-            </div>
-            <div th:if="${loginError}"
-                 class="alert alert-danger mt-2" role="alert">
-                <span th:text="${loginError}"></span>
+                <span th:text="${loginErrorMessage}"></span>
             </div>
 
             <div class="text-center m-6 register-buttons mt-4">

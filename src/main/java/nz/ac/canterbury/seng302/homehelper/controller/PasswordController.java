@@ -15,9 +15,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 import java.util.UUID;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 
 /**
  * This is the controller class for the forgotPassword form.
@@ -73,25 +74,22 @@ public class PasswordController {
     @PostMapping("/forgot-password")
     public String sendEmail(@RequestParam(name = "email") String email, Model model) {
         logger.info("POST /forgot-password");
-        try {
-            List<String> errors = new ArrayList<>();
-            userValidator.validateEmailGeneric(email, errors);
-            if (!errors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("<br>", errors));
-            }
+        HashMap<String, String> errors = new HashMap<>();
+        userValidator.validateEmailGeneric(email, errors);
+        if (errors.isEmpty()) {
             // show message and remove submit button even if user doesn't exist to block malicious users
             model.addAttribute("emailSent", true);
             if (!isRunningTest()) {
                 userService.attemptResetPasswordLinkForUser(email);
                 logger.info("SEND Email Success");
             }
-
-        } catch (IllegalArgumentException e) {
+        } else {
             // Repopulate validation failing user email
             model.addAttribute("email", email);
             model.addAttribute("emailSent", false);  // Don't show reset password email sent
-            model.addAttribute("errorMessage", e.getMessage());
+            addErrorFields(model, errors);
         }
+
         return "forgotPassword.html";
     }
 
@@ -125,17 +123,13 @@ public class PasswordController {
                                 Model model,
                                 RedirectAttributes redirectAttributes) {
         logger.info("POST /reset-password/{resetCode}");
-        try {
-            // Validate users new password
-            List<String> errors = new ArrayList<>();
-            UUID formattedCode = UUID.fromString(resetCode);
-            UserProfile user = userService.getUserByResetCode(formattedCode).orElse(null);
-            userValidator.validatePassword(newPassword, errors);
-            userValidator.validatePasswordUnique(newPassword, user, errors);
-            userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
-            if (!errors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("<br>", errors));
-            }
+        HashMap<String, String> errors = new HashMap<>();
+        UUID formattedCode = UUID.fromString(resetCode);
+        UserProfile user = userService.getUserByResetCode(formattedCode).orElse(null);
+        userValidator.validatePassword(newPassword, errors);
+        userValidator.validatePasswordUnique(newPassword, user, errors);
+        userValidator.confirmationPassword(newPassword, newPasswordRetype, errors); // check new re-entered password match
+        if (errors.isEmpty()) {
             if (user != null) {
                 userService.updateUserPassword(newPassword, user);
                 userService.scheduleDeletePasswordResetCode(formattedCode, Duration.ofMillis(500));
@@ -144,10 +138,9 @@ public class PasswordController {
                 redirectAttributes.addAttribute("resetPasswordLinkExpired", "true");
             }
             return "redirect:/login";
-
-        } catch (IllegalArgumentException e) {
+        } else {
             model.addAttribute("resetSuccess", false);
-            model.addAttribute("errorMessage", e.getMessage());
+            addErrorFields(model, errors);
         }
         return "resetPassword.html";
     }

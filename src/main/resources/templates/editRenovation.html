@@ -7,6 +7,8 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <script th:src="@{/roomList.js}"></script>
+    <script th:src="@{/inputForm.js}"></script>
     <style>
         button.submit-btn,
         button.btn-primary,
@@ -26,9 +28,16 @@
         <h2 class="card-title mb-5 text-center">Edit renovation record</h2>
         <form th:action="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}" method="post">
             <div class="mb-3">
-                <label for="name" class="form-label"> Name </label>
+                <label for="name" class="form-label"> Name <span class="requiredText"
+                                                                 id="name-required">*</span></label>
                 <input type="text" class="form-control" id="name" placeholder="Add Name..."
-                       th:name="name" th:value="*{name}" data-cy="name" autofocus>
+                       th:name="name" th:value="*{name}" data-cy="name"
+                       oninput="checkInput(this,'name-required')"
+                       autofocus>
+            </div>
+            <div th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}"
+                 class="alert alert-danger mt-3" role="alert">
+                <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
             <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
@@ -39,8 +48,12 @@
                           data-cy="description"
                           maxlength="1000"
                           style="height: 200px; font-size: 16px; resize: vertical;"></textarea>
-                <small id="maxValue" ><span id="counter">0</span> / 512
+                <small id="maxValue"><span id="counter">0</span> / 512
                     characters</small>
+            </div>
+            <div th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}"
+                 class="alert alert-danger mt-3" role="alert">
+                <span th:utext="${renovationDescErrorMessage}"></span>
             </div>
             <div>
                 <div class="mb-3">
@@ -83,12 +96,6 @@
                     descriptionCount();
                 });
             </script>
-            <!-- Error Messages -->
-
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
-                 class="alert alert-danger mt-3" role="alert">
-                <span th:utext="${errorMessage}"></span>
-            </div>
 
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
                 <button type="submit"
@@ -101,7 +108,5 @@
         </form>
     </div>
 </div>
-
-<script th:src="@{/roomList.js}"></script>
 </body>
 </html>

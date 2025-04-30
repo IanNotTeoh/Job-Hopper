@@ -1,6 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.ui.Model;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class AddAttributes {
 
@@ -32,5 +37,52 @@ public class AddAttributes {
      */
     public static void addUserFields(Model model, String firstName, String lastName, String email) {
         addUserFields(model, firstName, lastName, email, null);
+    }
+
+    /**
+     * Adds the error messages to the respective error attribute fields
+     *
+     * @param model  the model to set the fields to
+     * @param errors hashmap of errorAttribute : errorMessage
+     */
+    public static void addErrorFields(Model model, HashMap<String, String> errors) {
+        for (Map.Entry<String, String> entry : errors.entrySet()) {
+            String errorAttribute = entry.getKey();
+            String errorMessage = entry.getValue();
+            model.addAttribute(errorAttribute, errorMessage);
+        }
+    }
+
+    /**
+     * Sets the error message from e, and adds user input to html to retain input fields
+     *
+     * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param userId      int user id
+     * @param name        string name of the renovation record
+     * @param description string description of the renovation record
+     * @param rooms       List of string room names
+     */
+    public static void rePopulateRenovationFormFields(Model model, Integer userId, String name, String description, List<String> rooms) {
+        model.addAttribute("name", name.trim());
+        model.addAttribute("description", description.trim());
+        model.addAttribute("userId", userId);
+        model.addAttribute("rooms", rooms);
+    }
+
+    /**
+     * Adds the required attributes to populate the nav bar
+     *
+     * @param userId        the current logged-in user id
+     * @param model         the model of the page
+     * @param userFirstName the logged-in UserProfile first name
+     * @param renovations   list of {@link RenovationRecord}
+     * @param pfpPath       the file path for the user profile picture
+     */
+    public static void addNavBarAttributes(Long userId, Model model, String userFirstName, List<RenovationRecord> renovations, String pfpPath) {
+        model.addAttribute("userId", userId);
+        model.addAttribute("navRenovationRecords", renovations);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("navProfileImage", pfpPath);
+        model.addAttribute("navFirstName", userFirstName);
     }
 }

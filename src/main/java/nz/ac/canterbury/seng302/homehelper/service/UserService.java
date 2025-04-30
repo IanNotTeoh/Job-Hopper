@@ -123,6 +123,9 @@ public class UserService {
      * @return string path of the profile picture
      */
     public String getUserProfilePicPath(UserProfile user) {
+        if (user == null) {
+            return "/css/images/default_profile.png";
+        }
         String userFilePath = user.getProfilePicFilePath();
         if (userFilePath != null) {
             return "/profilePic/" + getProfilePicFileName(userFilePath);

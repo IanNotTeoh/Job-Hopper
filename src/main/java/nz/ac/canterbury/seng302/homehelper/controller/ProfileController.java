@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -30,11 +29,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
@@ -106,7 +105,7 @@ public class ProfileController {
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
                 addProfileFields(model, user);
-                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+                addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
                 return "userProfile";
             }
         }
@@ -180,7 +179,7 @@ public class ProfileController {
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
             addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
-            addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+            addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
             return "editProfile.html";
         }
 
@@ -218,32 +217,34 @@ public class ProfileController {
                 model.addAttribute("error", INVALID_ACCESS);
                 return "redirect:/login";
             }
-            List<String> errors = new ArrayList<>();
+            HashMap<String, String> errors = new HashMap<>();
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
-            if (file != null && !file.isEmpty() && !errors.isEmpty()) {
+            if (file != null && !file.isEmpty()) {
                 try {
-                    handleFileUpload(userId, file);
+                    errors.putAll(fileUploadValidation.validateFile(file));
+                    if (errors.isEmpty()) {
+                        handleFileUpload(userId, file);
+                    }
                 } catch (FileUploadException e) {
-                    errors.add(e.getMessage());
+                    errors.put(FILE_ERROR_ATTRIBUTE, e.getMessage());
                 }
             }
-            if (!errors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("<br>", errors));
+            if (errors.isEmpty()) {
+                this.userService.updateUserById(firstName, lastName, email, userId);
+                //update the authentication key for the security context holder in case email changes
+                updateHttpSecurityContext(email, request);
+                return "redirect:/redirect-user-profile";
+            } else {
+                addUserFields(model, firstName, lastName, email);
+                addErrorFields(model, errors);
             }
-            this.userService.updateUserById(firstName, lastName, email, userId);
-            //update the authentication key for the security context holder in case email changes
-            updateHttpSecurityContext(email, request);
-            return "redirect:/redirect-user-profile";
-        } catch (IllegalArgumentException e) {
-            logger.warn("Form submission error: " + e.getMessage());
-            addUserFields(model, firstName, lastName, email);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         } catch (MaxUploadSizeExceededException e) {
-            model.addAttribute("errorMessage", "Max upload size exceeded: " + e.getMessage());
+            model.addAttribute(FILE_ERROR_ATTRIBUTE, "Max upload size exceeded: " + e.getMessage());
         }
-        addNavBarAttributes(userId, model, userService.getUserById(userId).get());
+        UserProfile user = this.userService.getUserById(userId).get();
+        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "editProfile.html";
     }
 
@@ -304,7 +305,8 @@ public class ProfileController {
             model.addAttribute("error", INVALID_ACCESS);
             return "redirect:/login";
         }
-        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+        UserProfile user = this.userService.getUserById(userId).get();
+        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "updatePassword.html";
     }
 
@@ -330,30 +332,25 @@ public class ProfileController {
                                      Model model) {
         logger.info("POST /profile/edit-profile/update-password/{id}");
 
-        try {
-            UserProfile user = userService.getUserById(userId).orElse(null);
-            if (user != null) {
-                this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
+        UserProfile user = userService.getUserById(userId).orElse(null);
+        if (user != null) {
+            HashMap<String, String> errors = this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
+            if (errors.isEmpty()) {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
 
-                addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+                addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
                 addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
                 return "redirect:/profile/redirect-edit-profile";
-            }
-
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("errorMessage", e.getMessage());
-
-            Object errorAttr = model.getAttribute("errorMessage");
-            if (errorAttr instanceof String errorMessage) {
-                if (errorMessage.contains(OLD_PASSWORD_INCORRECT)) {
+            } else {
+                addErrorFields(model, errors);
+                if (errors.containsValue(OLD_PASSWORD_INCORRECT)) {
                     oldPassword = "";
                 }
-                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
+                if (errors.containsValue(INVALID_PASSWORD_FORMAT)) {
                     newPassword = "";
                     retypeNewPassword = "";
                 }
-                if (errorMessage.contains(NEW_PASSWORD_MISMATCH)) {
+                if (errors.containsValue(NEW_PASSWORD_MISMATCH)) {
                     retypeNewPassword = "";
                 }
             }
@@ -361,7 +358,7 @@ public class ProfileController {
         model.addAttribute("oldPassword", oldPassword);
         model.addAttribute("newPassword", newPassword);
         model.addAttribute("retypeNewPassword", retypeNewPassword);
-        addNavBarAttributes(userId, model, this.userService.getUserById(userId).get());
+        addNavBarAttributes(userId, model, "", new ArrayList<>(), userService.getUserProfilePicPath(user));
         return "updatePassword.html";
     }
 
@@ -393,7 +390,6 @@ public class ProfileController {
      * @param file   of image to be uploaded
      */
     private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
-        fileUploadValidation.validateFile(file);
         try {
             UserProfile currentUser = userService.getUserById(userId).get();
             String currentFilePath = currentUser.getProfilePicFilePath();
@@ -406,22 +402,6 @@ public class ProfileController {
         } catch (IOException e) {
             throw new FileUploadException("Image Upload Failed");
         }
-    }
-
-    /**
-     * Adds the required attributes to populate the nav bar
-     *
-     * @param userId       the current logged-in user id
-     * @param model        the model of the page
-     * @param loggedInUser the logged-in UserProfile
-     */
-    private void addNavBarAttributes(Long userId, Model model, UserProfile loggedInUser) {
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-        model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(loggedInUser));
-        model.addAttribute("navFirstName", loggedInUser.getFirstName());
     }
 
     /**

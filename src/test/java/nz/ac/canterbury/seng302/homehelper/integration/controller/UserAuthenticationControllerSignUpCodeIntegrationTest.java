@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_SIGNUP_CODE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.SIGNUP_CODE_ERROR_ATTRIBUTE;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -84,7 +86,7 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
                         .param("uniqueCode", "not-a-valid-uuid"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
-                .andExpect(model().attribute("errorMessage", "Signup code invalid"));
+                .andExpect(model().attribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE));
     }
 
     @Test
@@ -96,7 +98,7 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
                         .param("uniqueCode", code.toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
-                .andExpect(model().attribute("errorMessage", "Signup code invalid"));
+                .andExpect(model().attribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE));
     }
 
     @Test
@@ -107,6 +109,6 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
                         .param("uniqueCode", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
-                .andExpect(model().attribute("errorMessage", "Signup code invalid"));
+                .andExpect(model().attribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE));
     }
 }

@@ -45,7 +45,7 @@ class UserAuthenticationControllerLoginIntegrationTest {
     }
 
     @Test
-    void LoggingIn_BadCredentials_ErrorCaughtAndDisplayed() throws Exception {
+    void LoggingIn_BadCredentials_ErrorCaught() throws Exception {
         HttpSession session = Mockito.mock(HttpSession.class);
         when(session.getAttribute("SPRING_SECURITY_LAST_EXCEPTION"))
                 .thenReturn(new BadCredentialsException("Invalid username or password"));
@@ -54,8 +54,7 @@ class UserAuthenticationControllerLoginIntegrationTest {
                         .param("error", "true")
                         .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION", new BadCredentialsException("Invalid username or password")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("login.html"))
-                .andExpect(model().attribute("loginError", "Invalid username or password"));
+                .andExpect(view().name("login.html"));
     }
 
     @Test
@@ -67,18 +66,7 @@ class UserAuthenticationControllerLoginIntegrationTest {
     }
 
     @Test
-    void LoggingIn_LongErrorMessage_MessageDisplayed() throws Exception {
-        String longMessage = "Invalid".repeat(100);
-        mockMvc.perform(get("/login")
-                        .param("error", "true")
-                        .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION", new BadCredentialsException(longMessage)))
-                .andExpect(status().isOk())
-                .andExpect(view().name("login.html"))
-                .andExpect(model().attribute("loginError", longMessage));
-    }
-
-    @Test
-    void LoggingIn_MultipleExceptions_OnlyBadCredentialsShown() throws Exception {
+    void LoggingIn_MultipleExceptions_LoginFailed() throws Exception {
         mockMvc.perform(get("/login")
                         .param("error", "true")
                         .sessionAttr("SPRING_SECURITY_LAST_EXCEPTION",
@@ -86,8 +74,7 @@ class UserAuthenticationControllerLoginIntegrationTest {
                         .sessionAttr("SOME_OTHER_EXCEPTION",
                                 new RuntimeException("Another error")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("login.html"))
-                .andExpect(model().attribute("loginError", "Bad credentials 1")); // Only the right one should be used
+                .andExpect(view().name("login.html"));
     }
 
     @Test

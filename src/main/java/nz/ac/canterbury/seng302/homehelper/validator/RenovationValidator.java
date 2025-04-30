@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.text.BreakIterator;
 import java.text.Normalizer;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -32,9 +32,10 @@ public class RenovationValidator {
      *
      * @param name        the renovation record name to validate
      * @param description the renovation description to validate
+     * @return HashMap<String, String> of errors, if there are none, returns an empty Hashmap
      */
-    public void validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
-        List<String> errors = new ArrayList<>();
+    public HashMap<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
+        HashMap<String, String> errors = new HashMap<>();
         validateRenovationName(name, uid, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
             duplicateRenovationName(name, uid, errors);
@@ -43,9 +44,7 @@ public class RenovationValidator {
             validateRoomName(rooms, errors);
         }
         checkDescriptionNotLong(description, errors);
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join("<br>", errors));
-        }
+        return errors;
     }
 
     /**
@@ -53,30 +52,29 @@ public class RenovationValidator {
      *
      * @param renovationName the given string to run validation on
      * @param uid            the user uid
-     * @return true if validation passes, else false
+     * @param errors         HashMap<String, String> of errors
      */
-    public void validateRenovationName(String renovationName, int uid, List<String> errors) {
+    public void validateRenovationName(String renovationName, int uid, HashMap<String, String> errors) {
         String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
         if (renovationName.trim().isEmpty()) {
-            errors.add("Renovation name cannot be empty");
+            addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
         }
         if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
-            errors.add(INVALID_RENOVATION_FORMAT);
+            addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
         }
     }
 
     /**
      * Validates room names for empty white space and non-alphanumeric characters
      *
-     * @param rooms list of room names to be validated
-     * @return true if validation passes, else false
+     * @param rooms  list of room names to be validated
+     * @param errors HashMap<String, String> of errors
      */
-    public void validateRoomName(List<String> rooms, List<String> errors) {
+    public void validateRoomName(List<String> rooms, HashMap<String, String> errors) {
         String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
         for (String room : rooms) {
-            // Check for blanks
             if (!Pattern.compile(regexPattern).matcher(room).matches()) {
-                errors.add(INVALID_RENOVATION_FORMAT);
+                addErrorsToHashMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                 break;
             }
         }
@@ -87,11 +85,12 @@ public class RenovationValidator {
      *
      * @param renovationRecordName the name the user is wanting to call their renovation record
      * @param uid                  the user uid
+     * @param errors               HashMap<String, String> of errors
      */
-    public void duplicateRenovationName(String renovationRecordName, int uid, List<String> errors) {
+    public void duplicateRenovationName(String renovationRecordName, int uid, HashMap<String, String> errors) {
         RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
         if (record != null) {
-            errors.add(PREEXISTING_RENOVATION_NAME);
+            addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
         }
     }
 
@@ -106,31 +105,38 @@ public class RenovationValidator {
      * </p>
      *
      * @param renovationRecordDescription the text description to validate
-     * @param errors the list to which a validation message will be added if the limit is exceeded
+     * @param errors                      the Hashmap to which a validation message will be added if the limit is exceeded
      */
-    public void checkDescriptionNotLong(String renovationRecordDescription, List<String> errors) {
+    public void checkDescriptionNotLong(String renovationRecordDescription, HashMap<String, String> errors) {
         String normalized = Normalizer.normalize(renovationRecordDescription,
-                Normalizer.Form.NFC); // this normalizes unicode canonical
-        // composition (NFC) so characters like é are not stored as e + ´ ;
-        // this ensures those characters are count as one
-        BreakIterator charIterator =
-                BreakIterator.getCharacterInstance(Locale.getDefault());//
-        // This is a character base iterator that knows how to break a
-        // string into user visible characters, so we can iterate through the
-        // normalized string and count the characters as one when need to.
-        // Locale.getDefault() is used to determine the boundaries base on
-        // the language-specific rules.
+                Normalizer.Form.NFC);
+        BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
         charIterator.setText(normalized);
-        // here we assign the normalized text to the breakIterator so it
-        // knows what string to operate on, and starts calculating visible
-        // character boundaries
         int count = 0;
         for (int pos = charIterator.first(); pos != BreakIterator.DONE; pos = charIterator.next()) {
             count++;
         }
-        count--; // remove one as it counting the end position.
+        count--; // remove one as it's counting the end position as well.
         if (count > 512) {
-            errors.add("Renovation record description must be 512 characters or less");
+            addErrorsToHashMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+        }
+    }
+
+    /**
+     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * if an entry for an errorAttribute already exist, add the new error message as a newline
+     * to the entry
+     *
+     * @param errors         Hashmap of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+
+    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+        if (errors.containsKey(errorAttribute)) {
+            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
+        } else {
+            errors.put(errorAttribute, errorMessage);
         }
     }
 }
