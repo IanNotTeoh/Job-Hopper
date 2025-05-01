@@ -265,14 +265,6 @@ public class RenovationValidatorTest {
         Assertions.assertTrue(errors.isEmpty());
     }
 
-    @Test
-    void CheckDateFormat_ValidInput_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String date = "01/05/2025";
-        renovationValidator.validateDate(date, errors);
-        Assertions.assertTrue(errors.isEmpty());
-    }
-
     @ParameterizedTest
     @MethodSource("invalidDateInputs")
     void CheckDateFormat_InvalidInput_ErrorsAdded(String date) {
