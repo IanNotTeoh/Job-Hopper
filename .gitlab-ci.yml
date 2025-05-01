@@ -71,7 +71,7 @@ branch-build:
   except:
     - tags
     - main
-    - dev
+    - main-dev
 
 deploy-staging:
   stage: deploy
@@ -89,7 +89,7 @@ deploy-staging:
     paths:
       - build/libs
   only:
-    - dev
+    - main-dev
 
 deploy-production:
   stage: deploy
