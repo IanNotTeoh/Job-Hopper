@@ -13,6 +13,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.context.annotation.Import;
 
+import java.time.LocalDate;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -32,15 +34,6 @@ public class RenovationValidatorTest {
     private RenovationRepository renovationRepository;
     private RenovationRecord renovationRecord;
     private UserProfile userProfile;
-
-    @BeforeEach
-    public void setUp() {
-        recordService = mock(RenovationService.class);
-        renovationRepository = mock(RenovationRepository.class);
-        renovationRecord = mock(RenovationRecord.class);
-        userProfile = mock(UserProfile.class);
-        renovationValidator = new RenovationValidator(recordService, renovationRepository);
-    }
 
     static Stream<Arguments> validRenovationNameInputs() {
         return Stream.of(
@@ -62,14 +55,6 @@ public class RenovationValidatorTest {
         );
     }
 
-    @ParameterizedTest
-    @MethodSource("validRenovationNameInputs")
-    void CheckRenovationName_ValidInputs_NoErrorsAdded(String name) {
-        HashMap<String, String> errors = new HashMap<>();
-        renovationValidator.validateRenovationName(name, 1, errors);
-        assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors.size());
-    }
-
     static Stream<Arguments> invalidRenovationNameInputs() {
         return Stream.of(
                 Arguments.of(""),
@@ -80,6 +65,68 @@ public class RenovationValidatorTest {
                 Arguments.of("Percent%Value"),
                 Arguments.of("Ampersand&Test")
         );
+    }
+
+    /**
+     * Gets the next leap year
+     *
+     * @return a year integer
+     */
+    private static int getNextLeapYear() {
+        int year = LocalDate.now().getYear() + 1;
+        while (!Year.isLeap(year)) {
+            year++;
+        }
+        return year;
+    }
+
+    /**
+     * Gets the next year that's not a leap year
+     *
+     * @return a year integer
+     */
+    private static int getNextNonLeapYear() {
+        int year = LocalDate.now().getYear() + 1;
+        while (Year.isLeap(year)) {
+            year++;
+        }
+        return year;
+    }
+
+    static Stream<Arguments> invalidDateInputs() {
+        int futureYear = LocalDate.now().plusYears(2).getYear();
+        return Stream.of(
+                Arguments.of("29/02/" + getNextNonLeapYear()),
+                Arguments.of("17/-05\\" + futureYear),
+                Arguments.of("lvy/alrg/alwg"),
+                Arguments.of("11/03/2003"), // Past date
+                Arguments.of("")
+        );
+    }
+
+    static Stream<Arguments> validDateInputs() {
+        int futureYear = LocalDate.now().plusYears(2).getYear();
+        return Stream.of(
+                Arguments.of("29/02/" + getNextLeapYear()),
+                Arguments.of("12-02-" + futureYear)
+        );
+    }
+
+    @BeforeEach
+    public void setUp() {
+        recordService = mock(RenovationService.class);
+        renovationRepository = mock(RenovationRepository.class);
+        renovationRecord = mock(RenovationRecord.class);
+        userProfile = mock(UserProfile.class);
+        renovationValidator = new RenovationValidator(recordService, renovationRepository);
+    }
+
+    @ParameterizedTest
+    @MethodSource("validRenovationNameInputs")
+    void CheckRenovationName_ValidInputs_NoErrorsAdded(String name) {
+        HashMap<String, String> errors = new HashMap<>();
+        renovationValidator.validateRenovationName(name, 1, errors);
+        assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors.size());
     }
 
     @ParameterizedTest
@@ -215,6 +262,30 @@ public class RenovationValidatorTest {
         List<String> rooms = new ArrayList<>();
         // Assert that the method does not throw an exception for valid input
         HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userId, rooms, true);
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void CheckDateFormat_ValidInput_NoErrorsAdded() {
+        HashMap<String, String> errors = new HashMap<>();
+        String date = "01/05/2025";
+        renovationValidator.validateDate(date, errors);
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidDateInputs")
+    void CheckDateFormat_InvalidInput_ErrorsAdded(String date) {
+        HashMap<String, String> errors = new HashMap<>();
+        renovationValidator.validateDate(date, errors);
+        Assertions.assertFalse(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("validDateInputs")
+    void CheckDateFormat_ValidInput_NoErrorsAdded(String date) {
+        HashMap<String, String> errors = new HashMap<>();
+        renovationValidator.validateDate(date, errors);
         Assertions.assertTrue(errors.isEmpty());
     }
 }

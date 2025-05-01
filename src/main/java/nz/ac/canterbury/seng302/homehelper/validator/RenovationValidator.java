@@ -8,9 +8,10 @@ import org.springframework.stereotype.Service;
 
 import java.text.BreakIterator;
 import java.text.Normalizer;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Year;
+import java.util.*;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -25,6 +26,24 @@ public class RenovationValidator {
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
         this.recordService = recordService;
         this.renovationRepository = renovationRepository;
+    }
+
+    /**
+     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * if an entry for an errorAttribute already exist, add the new error message as a newline
+     * to the entry
+     *
+     * @param errors         Hashmap of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+
+    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+        if (errors.containsKey(errorAttribute)) {
+            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
+        } else {
+            errors.put(errorAttribute, errorMessage);
+        }
     }
 
     /**
@@ -81,6 +100,33 @@ public class RenovationValidator {
     }
 
     /**
+     * Checks that the input date is valid, in the correct format, and in the future
+     *
+     * @param dateInput the date input from the user on the task add or edit form
+     * @param errors    HashMap<String, String> of errors
+     */
+    public void validateDate(String dateInput, HashMap<String, String> errors) {
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        formatter.setLenient(false);
+        try {
+            String normalizedInput = dateInput.replace("-", "/");
+            Date date = formatter.parse(normalizedInput);
+            Date today = new Date();
+
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(date);
+
+            if (cal.get(Calendar.MONTH) == Calendar.FEBRUARY && cal.get(Calendar.DAY_OF_MONTH) > 28 && !Year.isLeap(cal.get(Calendar.YEAR))) {
+                addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+            } else if (date.before(today)) {
+                addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
+            }
+        } catch (ParseException e) {
+            addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+        }
+    }
+
+    /**
      * checks the user inputted record name to renovation records to see if there is already a record with that name
      *
      * @param renovationRecordName the name the user is wanting to call their renovation record
@@ -119,24 +165,6 @@ public class RenovationValidator {
         count--; // remove one as it's counting the end position as well.
         if (count > 512) {
             addErrorsToHashMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        }
-    }
-
-    /**
-     * adds errorAttribute: errorMessage entries to the hashmap of errors
-     * if an entry for an errorAttribute already exist, add the new error message as a newline
-     * to the entry
-     *
-     * @param errors         Hashmap of errors
-     * @param errorAttribute the errorAttribute
-     * @param errorMessage   the errorMessage to be added
-     */
-
-    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
-        if (errors.containsKey(errorAttribute)) {
-            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
-        } else {
-            errors.put(errorAttribute, errorMessage);
         }
     }
 }
