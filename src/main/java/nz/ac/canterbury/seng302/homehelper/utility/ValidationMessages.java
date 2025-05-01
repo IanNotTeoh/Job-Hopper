@@ -56,4 +56,7 @@ public class ValidationMessages {
     public static final String EXPIRED_PASSWORD_RESET_LINK = "Reset password link has expired";
     public static final String INVALID_CREDENTIALS = "Invalid credentials.";
     public static final String USER_NOT_REGISTERED = "User not registered, please try again";
+    public static final String INVALID_DATE_FORMAT = "Date is not in valid format, DD/MM/YYYY";
+    public static final String RENOVATION_TASK_DATE_ERROR_ATTRIBUTE = "renovationTaskDateErrorMessage";
+    public static final String DATE_IN_PAST_ERROR = "Due date must be in the future";
 }
