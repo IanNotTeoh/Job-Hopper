@@ -59,4 +59,8 @@ public class ValidationMessages {
     public static final String INVALID_DATE_FORMAT = "Date is not in valid format, DD/MM/YYYY";
     public static final String RENOVATION_TASK_DATE_ERROR_ATTRIBUTE = "renovationTaskDateErrorMessage";
     public static final String DATE_IN_PAST_ERROR = "Due date must be in the future";
+    public static final String INVALID_TASK_NAME_FORMAT = "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty.";
+    public static final String TASK_NAME_ERROR_ATTRIBUTE = "taskNameErrorMessage";
+    public static final String TASK_DESCRIPTION_ERROR_ATTRIBUTE = "taskDescriptionErrorMessage";
 }

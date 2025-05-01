@@ -167,4 +167,29 @@ public class RenovationValidator {
             addErrorsToHashMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         }
     }
+
+    /**
+     * validates task name string for empty white space, and non--alphanumeric characters
+     *
+     * @param taskName the given string to run validation on
+     * @param errors   HashMap<String, String> of errors
+     */
+    public void validateTaskName(String taskName, HashMap<String, String> errors) {
+        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+        if (!Pattern.compile(regexPattern).matcher(taskName).matches() || taskName.trim().isEmpty()) {
+            addErrorsToHashMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
+        }
+    }
+
+    /**
+     * validates task description to see if empty
+     *
+     * @param taskDescription the given string to run validation on
+     * @param errors          HashMap<String, String> of errors
+     */
+    public void validateTaskDescription(String taskDescription, HashMap<String, String> errors) {
+        if(taskDescription.trim().isEmpty()) {
+            addErrorsToHashMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
+        }
+    }
 }

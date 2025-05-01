@@ -117,6 +117,38 @@ public class RenovationValidatorTest {
         );
     }
 
+    static Stream<Arguments> validTaskNameInputs() {
+        return Stream.of(
+                Arguments.of("hello"),
+                Arguments.of("commaTest,"),
+                Arguments.of("apostropheTest'"),
+                Arguments.of("dotTest."),
+                Arguments.of("hyphen-Test"),
+                Arguments.of("Name With Spaces"),
+                Arguments.of("Café"),
+                Arguments.of("Māori"),
+                Arguments.of("São Paulo"),
+                Arguments.of("École"),
+                Arguments.of("東京"),
+                Arguments.of("漢字テスト"),
+                Arguments.of("0123456789"),
+                Arguments.of("École Internationale, Tokyo123"),
+                Arguments.of("Ngāti Raukawa - Māori Heritage")
+        );
+    }
+
+    static Stream<Arguments> invalidTaskNameInputs() {
+        return Stream.of(
+                Arguments.of(""),
+                Arguments.of("   "),
+                Arguments.of("Hello@World"),
+                Arguments.of("Test#String"),
+                Arguments.of("Dollar$ign"),
+                Arguments.of("Percent%Value"),
+                Arguments.of("Ampersand&Test")
+        );
+    }
+
     @BeforeEach
     public void setUp() {
         recordService = mock(RenovationService.class);
@@ -285,4 +317,38 @@ public class RenovationValidatorTest {
         renovationValidator.validateDate(date, errors);
         Assertions.assertTrue(errors.isEmpty());
     }
+
+    @ParameterizedTest
+    @MethodSource("validTaskNameInputs")
+    void CheckTaskName_ValidInputs_NoErrorsAdded(String name) {
+        HashMap<String, String> errors = new HashMap<>();
+        renovationValidator.validateTaskName(name, errors);
+        assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors.size());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidTaskNameInputs")
+    void CheckTaskName_InvalidInputs_ErrorsAdded(String name) {
+        HashMap<String, String> errors = new HashMap<>();
+        renovationValidator.validateTaskName(name, errors);
+        assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors.size());
+    }
+
+    @Test
+    public void CheckTaskDescription_Empty_NoErrorsAdded() {
+        HashMap<String, String> errors = new HashMap<>();
+        String description = "Hello this is a description";
+        renovationValidator.validateTaskDescription(description, errors);
+        assertTrue(errors.isEmpty(), "Valid description should not produce validation error: " + errors);
+    }
+
+    @Test
+    public void CheckTaskDescription_Empty_ErrorsAdded() {
+        HashMap<String, String> errors = new HashMap<>();
+        String description = "     ";
+        renovationValidator.validateTaskDescription(description, errors);
+        assertFalse(errors.isEmpty(), "Invalid description should produce validation error: " + errors);
+    }
+
+
 }
