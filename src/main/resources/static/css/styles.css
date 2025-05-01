@@ -121,9 +121,10 @@ button.dropdown-toggle {
     border: none;
     border-radius: 8px;
     padding: 8px 0;
-    max-height: 20vw;
-    overflow-y: scroll;
-    overflow-x: hidden;
+    max-height: fit-content;
+    // TODO: ChANGE THE RESPONISVE SIZE AND STYLE BUTTON.
+    /*overflow-y: scroll;*/
+    /*overflow-x: hidden;*/
 }
 .dropdown-menu .dropdown-item {
     color: white;

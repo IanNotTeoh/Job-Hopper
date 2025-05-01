@@ -33,10 +33,11 @@
                              aria-labelledby="renoListDropdown">
                             <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
                             <a class="dropdown-item" th:href="@{/redirect-all-renovations}">View All Records</a>
-                            <div class="dropdown-divider" style=
+                            <div class="dropdown-divider d-none d-lg-block" style=
                                     "background-color: #e8e7e7"></div>
                             <div th:each="renovation, iterStat : ${navRenovationRecords}"
-                                 class="dropdown-submenu renovation-entry"
+                                 th:if="${iterStat.index < 2}"
+                                 class="dropdown-submenu renovation-entry d-none d-lg-block"
                                  style="background: #001A59; ">
                                 <a class="dropdown-item" th:text="${renovation.name}"
                                    th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
@@ -47,6 +48,11 @@
                                                  max-width: 200px;
                                                  vertical-align: middle;"></a>
                             </div>
+                            <a class="dropdown-item d-none d-lg-block m-lg-1"
+                               th:if="${navRenovationRecords.size() > 2}"
+                               th:href="@{/redirect-all-renovations}">
+                                   More.....
+                            </a>
                         </div>
                     </li>
 
