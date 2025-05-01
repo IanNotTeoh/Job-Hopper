@@ -36,7 +36,7 @@ public class MainController {
 
     /**
      * Checks the current user using the {@link SecurityContextHolder} to see if they exist, and if so,
-     * retrieves their name and id with which to populate the navbar. Then, redirects back to the main page.
+     * retrieves their name and id with which to populate the navbar. Then, redirects back to the app's main page.
      * <br><br>
      * If any errors occur, no attributes are passed, and the page is routed to accordingly.
      *
