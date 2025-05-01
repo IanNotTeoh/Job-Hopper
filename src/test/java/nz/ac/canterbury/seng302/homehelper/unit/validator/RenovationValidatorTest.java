@@ -31,7 +31,6 @@ public class RenovationValidatorTest {
 
     private RenovationValidator renovationValidator;
     private RenovationService recordService;
-    private RenovationRepository renovationRepository;
     private RenovationRecord renovationRecord;
     private UserProfile userProfile;
 
@@ -100,6 +99,11 @@ public class RenovationValidatorTest {
                 Arguments.of("17/-05\\" + futureYear),
                 Arguments.of("lvy/alrg/alwg"),
                 Arguments.of("11/03/2003"), // Past date
+                Arguments.of("50/09/" + futureYear),
+                Arguments.of("30/02/" + getNextLeapYear()),
+                Arguments.of("14/04/55000"),
+                Arguments.of("14/04/550"),
+                Arguments.of("//"),
                 Arguments.of("")
         );
     }
@@ -108,14 +112,15 @@ public class RenovationValidatorTest {
         int futureYear = LocalDate.now().plusYears(2).getYear();
         return Stream.of(
                 Arguments.of("29/02/" + getNextLeapYear()),
-                Arguments.of("12-02-" + futureYear)
+                Arguments.of("12/02/" + futureYear),
+                Arguments.of("12/4/" + futureYear)
         );
     }
 
     @BeforeEach
     public void setUp() {
         recordService = mock(RenovationService.class);
-        renovationRepository = mock(RenovationRepository.class);
+        RenovationRepository renovationRepository = mock(RenovationRepository.class);
         renovationRecord = mock(RenovationRecord.class);
         userProfile = mock(UserProfile.class);
         renovationValidator = new RenovationValidator(recordService, renovationRepository);

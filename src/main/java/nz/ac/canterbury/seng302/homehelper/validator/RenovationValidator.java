@@ -20,12 +20,10 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class RenovationValidator {
 
     private final RenovationService recordService;
-    private final RenovationRepository renovationRepository;
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
         this.recordService = recordService;
-        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -101,6 +99,7 @@ public class RenovationValidator {
 
     /**
      * Checks that the input date is valid, in the correct format, and in the future
+     * Note: given how our UI is set up the user will only be able to enter the date with the / characters already there
      *
      * @param dateInput the date input from the user on the task add or edit form
      * @param errors    HashMap<String, String> of errors
@@ -109,8 +108,7 @@ public class RenovationValidator {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         formatter.setLenient(false);
         try {
-            String normalizedInput = dateInput.replace("-", "/");
-            Date date = formatter.parse(normalizedInput);
+            Date date = formatter.parse(dateInput);
             Date today = new Date();
 
             Calendar cal = Calendar.getInstance();
@@ -120,6 +118,8 @@ public class RenovationValidator {
                 addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
             } else if (date.before(today)) {
                 addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
+            } else if (cal.get(Calendar.YEAR) > 9999) {
+                addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
             }
         } catch (ParseException e) {
             addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
