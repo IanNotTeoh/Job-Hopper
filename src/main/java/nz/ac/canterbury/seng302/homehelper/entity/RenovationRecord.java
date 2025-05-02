@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,9 @@ public class RenovationRecord {
     @ElementCollection
     private List<String> rooms;
 
+    @ElementCollection
+    private List<Task> tasks;
+
     private LocalDate createdTimestamp;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -33,6 +37,7 @@ public class RenovationRecord {
 
     /**
      * Creates a new RenovationRecord with specified detail
+     *
      * @param name        the name of the renovation project
      * @param description a details of the renovation project
      * @param userProfile unique user to keep RenovationRecord belonging to it
@@ -42,12 +47,14 @@ public class RenovationRecord {
         this.description = description;
         this.userProfile = userProfile;
         this.rooms = new ArrayList<>();
+        this.tasks = new ArrayList<>();
     }
 
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {}
+    public RenovationRecord() {
+    }
 
     public Long getRenovationId() {
         return renovationId;
@@ -57,8 +64,16 @@ public class RenovationRecord {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getDescription() {
         return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public List<String> getRooms() {
@@ -73,12 +88,12 @@ public class RenovationRecord {
         return userProfile;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public List<Task> getTasks() {
+        return tasks;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
     }
 
     public void setRoomsList(List<String> rooms) {

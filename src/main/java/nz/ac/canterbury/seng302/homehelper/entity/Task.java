@@ -72,7 +72,7 @@ public class Task {
         this.description = description;
     }
 
-    public Date getDueDate(Date dueDate) {
+    public Date getDueDate() {
         return dueDate;
     }
 

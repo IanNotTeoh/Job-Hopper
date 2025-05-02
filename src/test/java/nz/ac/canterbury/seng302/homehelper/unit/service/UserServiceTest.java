@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
@@ -28,6 +29,8 @@ public class UserServiceTest {
     private PasswordEncoder passwordEncoder;
     @MockBean
     private UserRepository userRepository;
+    @MockBean
+    private TaskRepository taskRepository;
     @MockBean
     private CustomAuthenticationProvider authProvider;
     @MockBean

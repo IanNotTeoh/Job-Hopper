@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.security;
 
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -38,6 +39,9 @@ public class CustomAuthenticationProviderTest {
 
     @MockBean
     private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private TaskRepository taskRepository;
 
     @MockBean
     private JavaMailSender javaMailSender;

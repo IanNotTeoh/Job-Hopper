@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.security;
 
 
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -10,19 +11,19 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @SpringBootTest
 @AutoConfigureMockMvc
 public class SecurityTest {
-    @MockBean
-    private JavaMailSender javaMailSender;
-
     @Autowired
     MockMvc mockMvc;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    @MockBean
+    private TaskRepository taskRepository;
 
     @Test
     @WithMockUser
