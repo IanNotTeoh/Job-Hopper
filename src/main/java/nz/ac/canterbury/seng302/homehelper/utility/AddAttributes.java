@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.ui.Model;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -43,9 +42,9 @@ public class AddAttributes {
      * Adds the error messages to the respective error attribute fields
      *
      * @param model  the model to set the fields to
-     * @param errors hashmap of errorAttribute : errorMessage
+     * @param errors map of errorAttribute : errorMessage
      */
-    public static void addErrorFields(Model model, HashMap<String, String> errors) {
+    public static void addErrorFields(Model model, Map<String, String> errors) {
         for (Map.Entry<String, String> entry : errors.entrySet()) {
             String errorAttribute = entry.getKey();
             String errorMessage = entry.getValue();

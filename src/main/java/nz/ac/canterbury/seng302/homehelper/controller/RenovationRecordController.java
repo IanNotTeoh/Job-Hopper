@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
@@ -148,7 +148,7 @@ public class RenovationRecordController {
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
-            HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
+            Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
             if (errors.isEmpty()) {
                 record.setName(name);
                 record.setDescription(description);
@@ -267,7 +267,7 @@ public class RenovationRecordController {
 
         name = name.trim();
         description = description.trim();
-        HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
+        Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
         if (errors.isEmpty()) {
             // Create and save new renovation record
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
