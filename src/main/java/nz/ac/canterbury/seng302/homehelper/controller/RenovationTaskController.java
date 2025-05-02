@@ -6,11 +6,15 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.Optional;
 
@@ -23,6 +27,7 @@ public class RenovationTaskController {
     private final RenovationService renovationService;
     private final RenovationValidator renovationValidator;
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
@@ -36,34 +41,65 @@ public class RenovationTaskController {
     }
 
     /**
-     * Displays and populates data for the add new task renovation page
+     * Displays and populates data for adding renovation task page
      *
-     * @param recordId the id of the renovation record
-     * @param userId   the id of the logged-in user
-     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param userId the id of the logged-in user
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
-    @GetMapping("/renovation/{id}/task/edit/{recordId}")
-    public String displayEditRecord(@PathVariable int recordId,
-                                    @PathVariable("id") Long userId,
-                                    Model model) {
+    @GetMapping("/renovation/{id}/task/new/{recordId}")
+    public String displayNewTask(@PathVariable("id") Long userId,
+                                   @PathVariable("recordId") Long recordId,
+                                   Model model) {
+        logger.info("GET /renovation/{id}/task/new/{recordId}");
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
             return "redirect:/redirect-all-renovations";
         }
-        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
+
         int userIdAsInt = userId.intValue();
+        int recordIdAsInt = recordId.intValue();
+        UserProfile user = userService.getUserById(userId).get();
+        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordIdAsInt);
+
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addRecordModelAttributes(model, record, userIdAsInt);
-            UserProfile userProfile = userService.getUserById(userId).get();
-            addNavBarAttributes(userId, model, userProfile.getFirstName(), renovationService.getAllRenovationRecords(userIdAsInt), userService.getUserProfilePicPath(userProfile));
-            return "editRenovation.html";
+            addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
+            return "addTask.html";
         }
         model.addAttribute("loggedIn", false);
         return "redirect:/redirect-all-renovations";
+    }
+
+    /**
+     * Displays and populates data for adding renovation task page
+     *
+     * @param userId the id of the logged-in user
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next html page to load
+     */
+    @PostMapping("/renovation/{id}/task/new/{recordId}")
+    public String createNewTask(@PathVariable("id") Long userId,
+                                 @PathVariable("recordId") Long recordId,
+                                 Model model) {
+        logger.info("POST /renovation/{id}/task/new/{recordId}");
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            return "redirect:/redirect-all-renovations";
+        }
+
+        int recordIdAsInt = recordId.intValue();
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
+        if (recordToUpdate.isPresent()) {
+            RenovationRecord record = recordToUpdate.get();
+            return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+        }
+        return "addTask.html";
     }
 
     /**
