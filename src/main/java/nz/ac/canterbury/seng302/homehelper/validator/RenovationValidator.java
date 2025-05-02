@@ -20,6 +20,8 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class RenovationValidator {
 
     private final RenovationService recordService;
+    // Regex for task name, reno name and room name
+    private final String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -27,16 +29,16 @@ public class RenovationValidator {
     }
 
     /**
-     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * adds errorAttribute: errorMessage entries to the map of errors
      * if an entry for an errorAttribute already exist, add the new error message as a newline
      * to the entry
      *
-     * @param errors         Hashmap of errors
+     * @param errors         map of errors
      * @param errorAttribute the errorAttribute
      * @param errorMessage   the errorMessage to be added
      */
 
-    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+    private static void addErrorsToMap(Map<String, String> errors, String errorAttribute, String errorMessage) {
         if (errors.containsKey(errorAttribute)) {
             errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
         } else {
@@ -49,10 +51,10 @@ public class RenovationValidator {
      *
      * @param name        the renovation record name to validate
      * @param description the renovation description to validate
-     * @return HashMap<String, String> of errors, if there are none, returns an empty Hashmap
+     * @return Map<String, String> of errors, if there are none, returns an empty map
      */
-    public HashMap<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
-        HashMap<String, String> errors = new HashMap<>();
+    public Map<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
+        Map<String, String> errors = new HashMap<>();
         validateRenovationName(name, uid, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
             duplicateRenovationName(name, uid, errors);
@@ -69,15 +71,14 @@ public class RenovationValidator {
      *
      * @param renovationName the given string to run validation on
      * @param uid            the user uid
-     * @param errors         HashMap<String, String> of errors
+     * @param errors         Map<String, String> of errors
      */
-    public void validateRenovationName(String renovationName, int uid, HashMap<String, String> errors) {
-        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+    public void validateRenovationName(String renovationName, int uid, Map<String, String> errors) {
         if (renovationName.trim().isEmpty()) {
-            addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
+            addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
         }
         if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
-            addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
+            addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
         }
     }
 
@@ -85,13 +86,12 @@ public class RenovationValidator {
      * Validates room names for empty white space and non-alphanumeric characters
      *
      * @param rooms  list of room names to be validated
-     * @param errors HashMap<String, String> of errors
+     * @param errors Map<String, String> of errors
      */
-    public void validateRoomName(List<String> rooms, HashMap<String, String> errors) {
-        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+    public void validateRoomName(List<String> rooms, Map<String, String> errors) {
         for (String room : rooms) {
             if (!Pattern.compile(regexPattern).matcher(room).matches()) {
-                addErrorsToHashMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
+                addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                 break;
             }
         }
@@ -102,9 +102,9 @@ public class RenovationValidator {
      * Note: given how our UI is set up the user will only be able to enter the date with the / characters already there
      *
      * @param dateInput the date input from the user on the task add or edit form
-     * @param errors    HashMap<String, String> of errors
+     * @param errors    Map<String, String> of errors
      */
-    public void validateDate(String dateInput, HashMap<String, String> errors) {
+    public void validateDate(String dateInput, Map<String, String> errors) {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         formatter.setLenient(false);
         try {
@@ -115,14 +115,14 @@ public class RenovationValidator {
             cal.setTime(date);
 
             if (cal.get(Calendar.MONTH) == Calendar.FEBRUARY && cal.get(Calendar.DAY_OF_MONTH) > 28 && !Year.isLeap(cal.get(Calendar.YEAR))) {
-                addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
             } else if (date.before(today)) {
-                addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
+                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
             } else if (cal.get(Calendar.YEAR) > 9999) {
-                addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
             }
         } catch (ParseException e) {
-            addErrorsToHashMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
         }
     }
 
@@ -131,12 +131,12 @@ public class RenovationValidator {
      *
      * @param renovationRecordName the name the user is wanting to call their renovation record
      * @param uid                  the user uid
-     * @param errors               HashMap<String, String> of errors
+     * @param errors               Map<String, String> of errors
      */
-    public void duplicateRenovationName(String renovationRecordName, int uid, HashMap<String, String> errors) {
+    public void duplicateRenovationName(String renovationRecordName, int uid, Map<String, String> errors) {
         RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
         if (record != null) {
-            addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
+            addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
         }
     }
 
@@ -151,9 +151,9 @@ public class RenovationValidator {
      * </p>
      *
      * @param renovationRecordDescription the text description to validate
-     * @param errors                      the Hashmap to which a validation message will be added if the limit is exceeded
+     * @param errors                      the map to which a validation message will be added if the limit is exceeded
      */
-    public void checkDescriptionNotLong(String renovationRecordDescription, HashMap<String, String> errors) {
+    public void checkDescriptionNotLong(String renovationRecordDescription, Map<String, String> errors) {
         String normalized = Normalizer.normalize(renovationRecordDescription,
                 Normalizer.Form.NFC);
         BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
@@ -164,7 +164,31 @@ public class RenovationValidator {
         }
         count--; // remove one as it's counting the end position as well.
         if (count > 512) {
-            addErrorsToHashMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+            addErrorsToMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+        }
+    }
+
+    /**
+     * validates task name string to make sure no empty white space, and no non--alphanumeric characters
+     *
+     * @param taskName the given string to run validation on
+     * @param errors   Map<String, String> of errors
+     */
+    public void validateTaskName(String taskName, Map<String, String> errors) {
+        if (!Pattern.compile(regexPattern).matcher(taskName).matches() || taskName.trim().isEmpty()) {
+            addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
+        }
+    }
+
+    /**
+     * Validates task description to make sure it isn't empty
+     *
+     * @param taskDescription the given string to run validation on
+     * @param errors          Map<String, String> of errors
+     */
+    public void validateTaskDescription(String taskDescription, Map<String, String> errors) {
+        if(taskDescription.trim().isEmpty()) {
+            addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
         }
     }
 }
