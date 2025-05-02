@@ -30,16 +30,16 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
      */
     List<Task> findAll();
 
-    @Query("SELECT f FROM Task f WHERE f.renovationRecord.uid = :uid")
-    Optional<List<Task>> findAllTasksByRecord(@Param("uid") Long uid);
+    @Query("SELECT f FROM Task f WHERE f.renovationRecord.renovationId = :renovation_id")
+    Optional<List<Task>> findAllTasksByRecord(@Param("renovation_id") Long renovation_id);
 
     /**
      * Gets a task for a renovation record
      *
-     * @param name string to search on name
-     * @param uid  Long uid
+     * @param name          string to search on name
+     * @param renovation_id Long renovation_id
      * @return all Tasks currently saved in persistence
      */
-    @Query("SELECT f FROM Task f WHERE f.name = :name AND f.renovationRecord.uid = :uid")
-    Optional<Task> findTaskByNameAndUid(@Param("name") String name, @Param("uid") Long uid);
+    @Query("SELECT f FROM Task f WHERE f.name = :name AND f.renovationRecord.renovationId = :renovation_id")
+    Optional<Task> findTaskByNameAndUid(@Param("name") String name, @Param("renovation_id") Long renovation_id);
 }

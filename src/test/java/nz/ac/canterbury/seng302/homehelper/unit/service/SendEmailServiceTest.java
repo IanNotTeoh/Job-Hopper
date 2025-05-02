@@ -4,7 +4,6 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -46,9 +45,6 @@ public class SendEmailServiceTest {
 
     @MockBean
     private UserRepository userRepository;
-
-    @MockBean
-    private TaskRepository taskRepository;
 
     @MockBean
     private AuthenticationManager authenticationManager;

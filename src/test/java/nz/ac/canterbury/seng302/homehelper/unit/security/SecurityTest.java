@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.security;
 
 
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,8 +21,6 @@ public class SecurityTest {
     MockMvc mockMvc;
     @MockBean
     private JavaMailSender javaMailSender;
-    @MockBean
-    private TaskRepository taskRepository;
 
     @Test
     @WithMockUser

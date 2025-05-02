@@ -15,25 +15,23 @@ public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_id", nullable = false)
-    private Long renovationId;  // Used to uniquely identify a renovation record\
-
+    private Long renovationId;  // Used to uniquely identify a renovation record
     @Column(nullable = false)
     private String name;
-
     @Column(length = 1024)
     private String description;
-
     @ElementCollection
     private List<String> rooms;
-
-    @ElementCollection
-    private List<Task> tasks;
 
     private LocalDate createdTimestamp;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
     private UserProfile userProfile;
+
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Task> tasks;
+
 
     /**
      * Creates a new RenovationRecord with specified detail
@@ -88,13 +86,14 @@ public class RenovationRecord {
         return userProfile;
     }
 
+    public void addTask(Task task) {
+        this.tasks.add(task);
+    }
+
     public List<Task> getTasks() {
         return tasks;
     }
 
-    public void setTasks(List<Task> tasks) {
-        this.tasks = tasks;
-    }
 
     public void setRoomsList(List<String> rooms) {
         this.rooms = rooms;
