@@ -198,6 +198,7 @@ a.cancel-btn:hover {
     background-color: #001A59 !important;
     transform: scale(1.05);
 }
+
 a.btn,
 button.btn {
     font-size: 1.5rem;
@@ -207,9 +208,8 @@ button.btn {
     width: 30%;
     text-align: center;
 }
-button.btn {
-    font-size: 2rem;
-}
+
+button.cancel-btn,
 a.cancel-btn {
     font-size: 1.5rem;
     background: #6699CC;
@@ -217,6 +217,7 @@ a.cancel-btn {
     color: #F2F3F5;
     text-decoration: none;
 }
+
 .register-buttons {
     display: flex;
     justify-content: space-evenly;
