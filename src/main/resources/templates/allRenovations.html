@@ -10,10 +10,6 @@
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
 
     <style>
-        .custom-card {
-            width: 100%;
-            max-width: 400px;
-        }
         a.btn,
         a.cancel-btn,
         button.btn {
@@ -21,7 +17,6 @@
             width: 50% !important;
             color: white !important;
         }
-
     </style>
 </head>
 
@@ -32,12 +27,11 @@
     <!-- if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" th:if="${hasRenovations}">
         <div class="col d-flex justify-content-center" th:each="renovation : ${renovationRecords}" id="recordAllRecords">
-            <div class="card shadow-lg h-100 custom-card">
+            <div class="card shadow-lg h-100 w-100">
                 <div class="card-body mx-4">
                     <div>
                         <label class="form-label mt-4 text-center w-100"
                                th:text="${renovation.getName()}"></label>
-
                         <p class="card-text description"
                            th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"
                            style="white-space: pre-wrap;"></p>
@@ -90,7 +84,6 @@
                         <button type="button" class="cancel-btn btn flex-fill rounded-4" autofocus data-bs-dismiss="modal" >
                             Cancel
                         </button>
-
                         <button class="btn btn-danger flex-fill rounded-4 ">
                             Delete
                         </button>
