@@ -8,6 +8,28 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
           rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('locationToggle');
+            const collapseTarget = document.getElementById('locationSection');
+
+            // Rotate arrow immediately based on intent
+            toggle.addEventListener('click', () => {
+                const willExpand = !collapseTarget.classList.contains('show');
+                toggle.classList.toggle('expanded', willExpand);
+            });
+
+            // Safety: If something changes state via JS or user interaction,
+            // keep state consistent after collapse finishes
+            collapseTarget.addEventListener('shown.bs.collapse', () => {
+                toggle.classList.add('expanded');
+            });
+
+            collapseTarget.addEventListener('hidden.bs.collapse', () => {
+                toggle.classList.remove('expanded');
+            });
+        });
+    </script>
 </head>
 <style>
     button.submit-btn,
@@ -86,12 +108,23 @@
                 <span th:utext="${rePasswordErrorMessage}"></span>
             </div>
 
-            <div class="form-check mt-3">
+            <div class="form-check mb-3 mt-3">
                 <input class="form-check-input" type="checkbox" id="togglePassword" onclick="togglePasswords()">
                 <label class="form-check-label" for="togglePassword">Show Password</label>
             </div>
 
-            <!-- Error Messages -->
+            <!-- Toggle Link Style -->
+            <p class="location-toggle mb-3" data-bs-toggle="collapse" data-bs-target="#locationSection"
+               aria-expanded="false" aria-controls="locationSection" id="locationToggle">
+                <span id="locationToggleText">Add Location (Optional)</span>
+                <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
+                <!--                <i class="fas fa-chevron-down ms-2" id="locationToggleIcon"></i>-->
+            </p>
+            <!-- Collapsible Section that contains the fragment -->
+            <div class="collapse" id="locationSection">
+                <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
+            </div>
+
             <div class="text-center m-6 register-buttons mt-4">
                 <button type="submit"
                         class="submit-btn btn-primary rounded-4 pt-2 pb-2">
