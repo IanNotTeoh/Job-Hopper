@@ -99,13 +99,20 @@ public class ProfileController {
      * @return userProfile on success else forward:/error
      */
     @GetMapping("/profile/{id}")
-    public String displayProfile(@PathVariable("id") Long userId, Model model) {
+    public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
         if (sessionValidator.isUserLoggedIn(userId)) {
             Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
+                model.addAttribute("currentUri", request.getRequestURI()); // ✅ Add current URI here
                 addProfileFields(model, user);
-                addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
+                addNavBarAttributes(
+                        userId,
+                        model,
+                        user.getFirstName(),
+                        renovationService.getAllRenovationRecords(userId.intValue()),
+                        userService.getUserProfilePicPath(user)
+                );
                 return "userProfile";
             }
         }
