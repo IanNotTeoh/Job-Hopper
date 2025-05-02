@@ -9,22 +9,27 @@
           rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script>
+        // provided by chatGPT
         document.addEventListener('DOMContentLoaded', () => {
             const toggle = document.getElementById('locationToggle');
             const collapseTarget = document.getElementById('locationSection');
 
-            // Rotate arrow immediately based on intent
+            let isCooldown = false;
+
             toggle.addEventListener('click', () => {
-                const willExpand = !collapseTarget.classList.contains('show');
-                toggle.classList.toggle('expanded', willExpand);
+                if (isCooldown) return; // Ignore if locked
+
+                // Lock further clicks
+                isCooldown = true;
+                setTimeout(() => {
+                    isCooldown = false;
+                }, 400); // Slightly more than Bootstrap's collapse duration
+
+                // Toggle arrow direction
+                toggle.classList.toggle('expanded');
             });
 
-            // Safety: If something changes state via JS or user interaction,
-            // keep state consistent after collapse finishes
-            collapseTarget.addEventListener('shown.bs.collapse', () => {
-                toggle.classList.add('expanded');
-            });
-
+            // Safety: Remove expanded class after collapse completes
             collapseTarget.addEventListener('hidden.bs.collapse', () => {
                 toggle.classList.remove('expanded');
             });
