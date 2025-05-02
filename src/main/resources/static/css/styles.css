@@ -138,9 +138,7 @@ button.signout-btn {
     border: none;
     border-radius: 8px;
     padding: 8px 0;
-    max-height: 20vw;
-    overflow-y: scroll;
-    overflow-x: hidden;
+    max-height: fit-content;
 }
 
 .dropdown-menu .dropdown-item {
@@ -460,7 +458,6 @@ input.form-control:focus {
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
         padding: 2rem 1.2rem 2rem !important;
     }
-
     h2.card-title,
     h3.card-title {
         font-size: clamp(1.7rem, 1.5vw, 1.8rem);
@@ -476,6 +473,7 @@ input.form-control:focus {
     }
 
     button.submit-btn,
+    button.signout-btn,
     button.btn-primary,
     a.cancel-btn, a.btn {
         font-size: clamp(1rem, 1.6vw, 1.6rem);
