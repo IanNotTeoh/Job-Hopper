@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
+//import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
 
 /**
  * Controller for the main page of the application - currently underdeveloped, but this will change in time.
@@ -56,7 +56,7 @@ public class MainController {
         Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
         if (user.isPresent()) {
             Long userId = user.get().getUid();
-            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
+//            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
         }
         return "main.html";
     }

@@ -80,7 +80,6 @@ public class RenovationRecordController {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("renovationRecords", renovations);
-            addNavBarAttributes(userId, model, user.get().getFirstName(), renovations, userService.getUserProfilePicPath(user.get()));
             return "allRenovations";
         }
         return "redirect:/login";
@@ -109,8 +108,6 @@ public class RenovationRecordController {
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addRecordModelAttributes(model, record, userIdAsInt);
-            UserProfile userProfile = userService.getUserById(userId).get();
-            addNavBarAttributes(userId, model, userProfile.getFirstName(), renovationService.getAllRenovationRecords(userIdAsInt), userService.getUserProfilePicPath(userProfile));
             return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
@@ -162,7 +159,6 @@ public class RenovationRecordController {
                 rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
             }
         }
-        addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(Math.toIntExact(userId)), userService.getUserProfilePicPath(user.get()));
         return "editRenovation.html";
     }
 
@@ -179,8 +175,6 @@ public class RenovationRecordController {
                              @PathVariable("recordId") int recordId,
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
-            Optional<UserProfile> user = this.userService.getUserById((long) userId);
-            addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
                 model.addAttribute("errorMessage", "Renovation record does not exist");
                 model.addAttribute("errorTitle", "Not Found 404");
@@ -237,8 +231,6 @@ public class RenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        UserProfile user = userService.getUserById(userId).get();
-        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "newRenovation.html";
     }
 
@@ -279,7 +271,6 @@ public class RenovationRecordController {
         } else {
             addErrorFields(model, errors);
             rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
-            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
         }
         return "newRenovation";
     }
