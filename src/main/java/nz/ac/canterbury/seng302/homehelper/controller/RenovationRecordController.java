@@ -12,10 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -191,6 +188,41 @@ public class RenovationRecordController {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
                 return "viewRenovation";
+            }
+        }
+        model.addAttribute("errorTitle", "Not Found 404");
+        model.addAttribute("errorMessage", "To return to Main Page please click HomeHelper logo in the nav bar");
+        return "loggedInError";
+    }
+
+    /**
+     * Deletes the specified record from the user's collection.
+     * When this deletion is successful, the navbar attributes are filled out AFTER the deletion,
+     *  so that the model does not display it.
+     *
+     * @param userId   the user id
+     * @param recordId the record id
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the viewRenovation.html page
+     */
+    @DeleteMapping("/renovation/{id}/delete/{recordId}")
+    public String deleteRecord(@PathVariable("id") int userId,
+                             @PathVariable("recordId") int recordId,
+                             Model model) {
+        if (sessionValidator.isUserLoggedIn((long) userId)) {
+            Optional<UserProfile> user = this.userService.getUserById((long) userId);
+            if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
+                addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
+                model.addAttribute("errorMessage", "Renovation record does not exist");
+                model.addAttribute("errorTitle", "Not Found 404");
+                return "loggedInError";
+            }
+            Optional<RenovationRecord> recordToDelete = this.renovationService.getOneRenovationRecord(recordId);
+            if (recordToDelete.isPresent()) {
+                RenovationRecord record = recordToDelete.get();
+                this.renovationService.deleteRenovationRecord(record.getName(), userId);
+                addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
+                return "redirect:/redirect-all-renovations";
             }
         }
         model.addAttribute("errorTitle", "Not Found 404");
