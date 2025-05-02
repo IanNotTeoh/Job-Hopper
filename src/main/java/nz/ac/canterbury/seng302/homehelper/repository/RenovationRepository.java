@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -50,6 +51,7 @@ public interface RenovationRepository extends CrudRepository<RenovationRecord, L
      * @param name String name of renovation record to be deleted
      * @param uid  Long user ID of the user who we are deleting a record from
      */
+    @Modifying
     @Query("DELETE FROM RenovationRecord f WHERE f.name = :name AND f.userProfile.uid = :uid")
     void deleteRecordByNameAndUid(@Param("name") String name, @Param("uid") Long uid);
 }
