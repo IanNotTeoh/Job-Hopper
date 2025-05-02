@@ -96,10 +96,10 @@ body {
 }
 
 .custom-nav-dropdown,
-button.dropdown-toggle {
+button.dropdown-toggle,
+button.signout-btn {
     background-color: #001A59;
     border: none;
-    outline: none;
     padding: 8px 15px;
     font-size: 23px;
     color: #ffffff;
@@ -186,7 +186,6 @@ div.container-fluid {
 
 /* Buttons and Links */
 button.submit-btn,
-button.signout-btn,
 a.btn,
 button.btn,
 a.cancel-btn {
@@ -201,13 +200,6 @@ a.cancel-btn {
     transition: background-color 0.4s ease, transform 0.3s ease;
 }
 
-button.signout-btn {
-    font-size: 1rem;
-    background: #FD3735;
-    color: #F2F3F5;
-    font-weight: 300;
-}
-
 button.submit-btn {
     font-size: 1.5rem;
     background: #FD3735;
@@ -215,7 +207,6 @@ button.submit-btn {
     font-weight: 300;
 }
 
-button.signout-btn:hover,
 button.submit-btn:hover,
 button.btn:hover,
 a.btn:hover,
@@ -396,9 +387,6 @@ input.form-control:focus {
         font-size: 1.3rem;
     }
 
-    button.signout-btn {
-        margin-bottom: 1rem !important;
-    }
 
     /*make the hamburger menu display in the button */
     .custom-navbar {
@@ -420,6 +408,7 @@ input.form-control:focus {
     }
 
     .dropdown-toggle,
+    .button.signout-btn,
     a.nav-link, a.btn,
     span.profile-name {
         font-size: 1.5rem !important;
@@ -469,7 +458,6 @@ input.form-control:focus {
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
         padding: 2rem 1.2rem 2rem !important;
     }
-
     h2.card-title,
     h3.card-title {
         font-size: clamp(1.7rem, 1.5vw, 1.8rem);
@@ -493,10 +481,6 @@ input.form-control:focus {
         width: 6rem;
         margin: 0 !important;
         padding: 0.8rem;
-    }
-
-    button.signout-btn {
-        margin-bottom: 1rem !important;
     }
 
     .requiredText {
@@ -532,6 +516,7 @@ input.form-control:focus {
     }
 
     .dropdown-toggle,
+    button.signout-btn,
     a.nav-link,
     span.profile-name,
     a.btn {
