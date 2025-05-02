@@ -15,10 +15,7 @@ import org.springframework.context.annotation.Import;
 
 import java.time.LocalDate;
 import java.time.Year;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -298,7 +295,7 @@ public class RenovationValidatorTest {
         int userId = 1;
         List<String> rooms = new ArrayList<>();
         // Assert that the method does not throw an exception for valid input
-        HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userId, rooms, true);
+        Map<String, String> errors = renovationValidator.validateRecord(name, description, userId, rooms, true);
         Assertions.assertTrue(errors.isEmpty());
     }
 
@@ -335,7 +332,7 @@ public class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckTaskDescription_Empty_NoErrorsAdded() {
+    public void CheckTaskDescription_NotEmpty_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "Hello this is a description";
         renovationValidator.validateTaskDescription(description, errors);
