@@ -169,7 +169,7 @@ public class RenovationValidator {
     }
 
     /**
-     * validates task name string for empty white space, and non--alphanumeric characters
+     * validates task name string to make sure no empty white space, and no non--alphanumeric characters
      *
      * @param taskName the given string to run validation on
      * @param errors   Map<String, String> of errors
@@ -181,7 +181,7 @@ public class RenovationValidator {
     }
 
     /**
-     * validates task description to see if empty
+     * Validates task description to make sure it isn't empty
      *
      * @param taskDescription the given string to run validation on
      * @param errors          Map<String, String> of errors
