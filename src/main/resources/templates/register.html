@@ -17,19 +17,16 @@
             let isCooldown = false;
 
             toggle.addEventListener('click', () => {
-                if (isCooldown) return; // Ignore if locked
+                if (isCooldown) return;
 
-                // Lock further clicks
                 isCooldown = true;
                 setTimeout(() => {
                     isCooldown = false;
-                }, 400); // Slightly more than Bootstrap's collapse duration
+                }, 400);
 
-                // Toggle arrow direction
                 toggle.classList.toggle('expanded');
             });
 
-            // Safety: Remove expanded class after collapse completes
             collapseTarget.addEventListener('hidden.bs.collapse', () => {
                 toggle.classList.remove('expanded');
             });
@@ -118,14 +115,11 @@
                 <label class="form-check-label" for="togglePassword">Show Password</label>
             </div>
 
-            <!-- Toggle Link Style -->
             <p class="location-toggle mb-3" data-bs-toggle="collapse" data-bs-target="#locationSection"
                aria-expanded="false" aria-controls="locationSection" id="locationToggle">
                 <span id="locationToggleText">Add Location (Optional)</span>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
-                <!--                <i class="fas fa-chevron-down ms-2" id="locationToggleIcon"></i>-->
             </p>
-            <!-- Collapsible Section that contains the fragment -->
             <div class="collapse" id="locationSection">
                 <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
             </div>

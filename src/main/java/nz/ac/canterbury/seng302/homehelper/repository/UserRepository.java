@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +16,7 @@ import java.util.UUID;
  * User repository accessor using Spring's @link{CrudRepository}.
  */
 @Repository
-public interface UserRepository extends CrudRepository<UserProfile, Long> {
+public interface UserRepository extends JpaRepository<UserProfile, Long> {
     List<UserProfile> findAll();
 
     /**
@@ -46,10 +46,13 @@ public interface UserRepository extends CrudRepository<UserProfile, Long> {
             ":resetCode")
     Optional<UserProfile> findByResetCode(@Param("resetCode") UUID resetCode);
 
+    @Query("SELECT u FROM UserProfile u LEFT JOIN FETCH u.location WHERE u.uid = :uid")
+    Optional<UserProfile> findByIdWithLocation(@Param("id") Long id);
+
     /**
      * Sets the password of a user to the new password based on the user's ID
      *
-     * @param uid e ID of the user whose password is being changed
+     * @param uid      e ID of the user whose password is being changed
      * @param password new password being set for the user
      */
     @Transactional
