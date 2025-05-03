@@ -36,7 +36,7 @@ public class TempUser {
      * No cascade as to prevent the location from being deleted when temp user is removed.
      */
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "location_id", referencedColumnName = "id")
+    @JoinColumn(name = "location_id")
     private Location location;
 
     /**

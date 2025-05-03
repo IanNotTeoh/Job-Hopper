@@ -37,8 +37,8 @@ public interface TempUserRepository extends JpaRepository<TempUser, String> {
     @Query("DELETE FROM TempUser user WHERE user.uniqueCode = :uniqueCode")
     void deleteTempUserByUniqueCode(@Param("uniqueCode") Integer uniqueCode);
 
-    @Query("SELECT u FROM TempUser u LEFT JOIN FETCH u.location WHERE u.uid = :uid")
-    Optional<UserProfile> findByIdWithLocation(@Param("id") Long id);
+    @Query("SELECT u FROM TempUser u LEFT JOIN FETCH u.location WHERE u.uniqueCode = :uniqueCode")
+    Optional<UserProfile> findByUniqueCodeWithLocation(@Param("uniqueCode") Long uniqueCode);
 
     /**
      * Queries the database for a user based on email.

@@ -47,7 +47,7 @@ public interface UserRepository extends JpaRepository<UserProfile, Long> {
     Optional<UserProfile> findByResetCode(@Param("resetCode") UUID resetCode);
 
     @Query("SELECT u FROM UserProfile u LEFT JOIN FETCH u.location WHERE u.uid = :uid")
-    Optional<UserProfile> findByIdWithLocation(@Param("id") Long id);
+    Optional<UserProfile> findByIdWithLocation(@Param("uid") Long uid);
 
     /**
      * Sets the password of a user to the new password based on the user's ID
