@@ -17,6 +17,13 @@
             width: 50% !important;
             color: white !important;
         }
+
+        @media (max-width: 576px) {
+            .custom-modal-width {
+                max-width: 85vw;
+                margin: 0 auto;
+            }
+        }
     </style>
 </head>
 
@@ -70,7 +77,7 @@
 
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true"
       data-bs-backdrop="static" data-bs-keyboard="false" >
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered custom-modal-width">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Delete Renovation</h5>
