@@ -47,7 +47,7 @@
                 <!--Task name input-->
                 <div class="mb-3">
                     <label for="taskName" class="form-label"> Task Name <span class="requiredText" id="name-required">*</span></label>
-                    <input type="text" class="form-control" id="taskName" placeholder="Add task Name..."
+                    <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
                            autofocus>
@@ -77,9 +77,10 @@
 
                 <!--Task room input-->
                 <div class="mb-3">
-                    <label id="roomTitle" class="form-label" th:if="${rooms != null and rooms.size() > 0}">Room List</label>
+                    <label id="roomTitle" class="form-label" style="display:none">Room List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
-                        <!-- Rooms will be populated here -->
+                        <li th:each="room : ${rooms}" th:text="${room}"
+                            th:id="'room-' + ${room}"></li>
                     </ul>
                 </div>
 
@@ -95,7 +96,7 @@
                     <span th:utext="${renovationDateErrorMessage}"></span>
                 </div>
 
-                <!-- Error Messages -->
+                <!-- Other Error Messages -->
                 <div th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">
                     <span th:utext="${roomErrorMessage}"></span>
@@ -113,11 +114,7 @@
             <!-- Show the number of characters upon page load -->
             <script>
                 document.addEventListener("DOMContentLoaded", function () {
-                    let rooms = /*[[${rooms}]]*/ [];
                     descriptionCount();
-                    rooms.forEach(function (room) {
-                        addRoomList(room);
-                    })
                 });
             </script>
         </div>
