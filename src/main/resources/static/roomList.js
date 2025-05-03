@@ -1,12 +1,119 @@
 let rooms = [];
-let error = []
+let taskRooms = [];
+let error = [];
 
-// Function to add a new room
+// Event listeners to run on page load
+document.addEventListener("DOMContentLoaded", function () {
+    let roomElements = document.querySelectorAll("li[id^='room-']");
+    const listContainer = document.getElementById("list-container");
+    roomElements.forEach(function (roomElement) {
+        rooms.push(roomElement.textContent);
+    });
+    if (listContainer && listContainer.dataset.roomType === "task") {
+        updateTaskRoomList();
+    } else {
+        updateRoomList();
+    }
+    formatDatePicker();
+    descriptionCount();
+});
+
+function updateTaskRoomList() {
+    const roomList = document.getElementById("list-container");
+    roomList.innerHTML = "";
+    rooms.forEach((room, index) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        const button = document.createElement("button");
+        const isSelected = taskRooms.includes(room);
+
+        li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-break";
+        li.id = `room-${index}`;
+        span.textContent = room;
+        span.style.opacity = taskRooms.includes(room) ? "1" : "0.2";
+        button.type = "button";
+        button.className = "btn btn-sm elimination";
+        button.textContent = taskRooms.includes(room) ? "x" : "Add";
+
+        styleToggleButton(button, isSelected);
+        button.onclick = () => {
+            if (isSelected) {
+                taskRooms = taskRooms.filter(r => r !== room);
+            } else {
+                taskRooms.push(room);
+            }
+            updateTaskRoomList();
+        };
+        li.appendChild(span);
+        li.appendChild(button);
+        roomList.appendChild(li);
+    });
+}
+
+function updateRoomList() {
+    const roomList = document.getElementById("list-container");
+    const title = document.getElementById("roomTitle");
+
+    roomList.innerHTML = "";
+    title.style.display = rooms.length ? "block" : "none";
+    rooms.forEach((room, index) => {
+        const li = document.createElement("li");
+        li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-break";
+        li.id = `room-${index}`;
+        li.innerHTML = `
+            <span>${room}</span>
+            <input type="hidden" name="rooms" value="${room}">
+            <button type="button" class="btn btn-sm elimination">x</button>
+        `;
+        roomList.appendChild(li);
+        const button = li.querySelector("button");
+        styleRedButton(button);
+        button.onclick = () => removeRoom(index);
+    });
+}
+
+function styleToggleButton(button, isSelected) {
+    if (isSelected) {
+        styleRedButton(button); // x = red
+    } else {
+        styleBlueButton(button); // Add = blue
+    }
+}
+
+function styleRedButton(button) {
+    styleButtonBase(button);
+    button.style.background = "#FD3735";
+    button.addEventListener("mouseout", () => button.style.backgroundColor = "#FD3735");
+}
+
+function styleBlueButton(button) {
+    styleButtonBase(button);
+    button.style.background = "#6699CC";
+    button.addEventListener("mouseout", () => button.style.backgroundColor = "#6699CC");
+}
+
+function styleButtonBase(button) {
+    button.style.color = "#ffffff";
+    button.style.border = "none";
+    button.style.width = "40px";
+    button.style.padding = "5px 10px";
+    button.style.fontSize = "0.7rem";
+    button.style.marginLeft = "1rem";
+    button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
+    button.addEventListener("mouseover", () => {
+        button.style.backgroundColor = "#001A59";
+        button.style.transform = "scale(1.05)";
+    });
+    button.addEventListener("mouseout", () => {
+        button.style.transform = "scale(1)";
+    });
+}
+
+// Add a new room from input field to rooms list
 function addRoom() {
     const inputField = document.getElementById("name_room");
     const errorField = document.getElementById("roomNameError");
     const errorDiv = document.getElementById("room_error");
-
     let roomName = inputField.value.trim();
     const regexPattern = /^[\p{L}0-9 .,'-]+$/u;
     if (!regexPattern.test(roomName)) {
@@ -16,83 +123,20 @@ function addRoom() {
             " apostrophes";
         return false;
     }
-
     errorDiv.style.display = "none";
     errorField.innerHTML = "";
     inputField.value = "";
-
     rooms.push(roomName);
     updateRoomList();
 }
 
-function addRoomList(roomName) {
-    rooms.push(roomName);
-    updateRoomList();
-}
-
-function updateRoomList() {
-    const roomListTitle = document.getElementById("roomTitle");
-    const roomList = document.getElementById("list-container");
-    roomList.innerHTML = "";
-    if (rooms.length === 0) {
-        roomListTitle.style.display = "none";
-    } else {
-        roomListTitle.style.display = "block";
-    }
-    rooms.forEach((room, index) => {
-        const li = document.createElement("li");
-        li.classList.add("d-flex", "justify-content-between", "align-items-center", "p-2", "border", "rounded", "mb-2", "text-break");
-        li.id = `room-${index}`; // Corrected template string
-
-        li.innerHTML = `
-            <span>${room}</span>
-            <input type="hidden" name="rooms" value="${room}">
-            <button type="button" class="btn btn-sm elimination " onclick="removeRoom(${index})">X</button>
-        `;
-
-        roomList.appendChild(li);
-    });
-
-    // Select all buttons and apply styles
-    document.querySelectorAll(".elimination").forEach(button => {
-        button.style.background = "#6699CC";
-        button.style.color = "#ffffff";
-        button.style.border = "none";
-        button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
-        button.style.width = "40px";
-        button.style.padding = "5px 10px";  // Adjust padding for a smaller
-        // button
-        button.style.fontSize = "0.7rem";
-        button.style.margin = "0 0 0 1rem"
-
-        button.addEventListener("mouseover", function () {
-            this.style.backgroundColor = "#001A59";
-            this.style.transform = "scale(1.05)";
-        });
-
-        button.addEventListener("mouseout", function () {
-            this.style.backgroundColor = "#6699CC";
-            this.style.transform = "scale(1)";
-        });
-    });
-
-}
-
-// Function to remove a room
+// Remove a room from rooms list
 function removeRoom(index) {
     rooms.splice(index, 1);
     updateRoomList();
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-    let roomElements = document.querySelectorAll("li[id^='room-']");
-    roomElements.forEach(function (roomElement) {
-        addRoomList(roomElement.textContent);
-    });
-    formatDatePicker();
-    descriptionCount();
-});
-
+// Setup task date selector
 function formatDatePicker() {
     flatpickr("#taskDate", {
         dateFormat: "d/m/Y",
@@ -101,6 +145,7 @@ function formatDatePicker() {
     });
 }
 
+// Counting description characters
 function descriptionCount() {
     const counter = document.getElementById("counter");
     const description = document.getElementById("description");
@@ -115,3 +160,21 @@ function descriptionCount() {
         maxValue.style.color = "black";
     }
 }
+
+// Update rooms list on form submit
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("taskForm");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+        // Clear existing hidden inputs (all rooms)
+        form.querySelectorAll("input[name='rooms']").forEach(input => input.remove());
+        // Add new hidden inputs (task rooms)
+        taskRooms.forEach(room => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "rooms";
+            input.value = room;
+            form.appendChild(input);
+        });
+    });
+});

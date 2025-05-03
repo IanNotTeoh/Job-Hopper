@@ -43,8 +43,8 @@
                 <span class="span-text" th:text="${description}" style="white-space: pre-wrap;"></span>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label d-block">Rooms</label>
+            <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
+            <label class="form-label d-block">Rooms</label>
                 <ul>
                     <li class="span-text" th:each="room : ${rooms}"
                         th:text="${room}"></li>

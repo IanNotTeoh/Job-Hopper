@@ -10,7 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
@@ -28,18 +28,15 @@ public class RenovationTaskController {
 
     private final SessionValidator sessionValidator;
     private final RenovationService renovationService;
-    private final RenovationValidator renovationValidator;
     private final UserService userService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
                              RenovationService renovationService,
-                             RenovationValidator renovationValidator,
                              UserService userService) {
         this.sessionValidator = sessionValidator;
         this.renovationService = renovationService;
-        this.renovationValidator = renovationValidator;
         this.userService = userService;
     }
 
@@ -86,10 +83,13 @@ public class RenovationTaskController {
     @PostMapping("/renovation/{id}/task/new/{recordId}")
     public String createNewTask(@PathVariable("id") Long userId,
                                 @PathVariable("recordId") Long recordId,
-                                @RequestParam("date") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
+                                @RequestParam(value = "date", required = false)
+                                @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
+                                @RequestParam(name = "rooms", required = false) List<String> taskRooms,
                                 Model model) {
         logger.info("POST /renovation/{id}/task/new/{recordId}");
-        logger.info("Date received: " + date);
+        logger.info("Received Date: " + date);
+        logger.info("Received Rooms :" + taskRooms);
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }

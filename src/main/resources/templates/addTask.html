@@ -25,21 +25,17 @@
     <div class="card container-fluid p-5 shadow-lg w-50">
         <div>
             <!-- Renovation title and details -->
-            <div class="mb-4">
+            <div class="mb-3">
                 <h2 class="card-title m-0" th:text="'My ' + ${name} + ' Renovation'"></h2>
-                <span class="span-text d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
             </div>
-            <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
-                <label class="form-label d-block">Renovation Rooms</label>
-                <ul>
-                    <li class="span-text" th:each="room : ${rooms}" th:text="${room}"></li>
-                </ul>
+            <div class="mb-3">
+                <span class="span-text d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
             </div>
 
             <!--Add task form-->
             <hr style="height: 2px; background-color: black; border: none;">
             <h3 class="card-title m-0 text-center">Add Tasks:</h3>
-            <form th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}" method="post">
+            <form id="taskForm" th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}" method="post">
                 <!--Task name input-->
                 <div class="mb-3">
                     <label for="taskName" class="form-label"> Task Name <span class="requiredText" id="name-required">*</span></label>
@@ -72,9 +68,9 @@
                 </div>
 
                 <!--Task room selection-->
-                <div class="mb-3">
-                    <label id="roomTitle" class="form-label" style="display:none">Room List</label>
-                    <ul id="list-container" style="list-style-type: none; padding: 0;">
+                <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
+                <label id="roomTitle" class="form-label">Add task rooms</label>
+                    <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}" th:text="${room}"
                             th:id="'room-' + ${room}"></li>
                     </ul>
