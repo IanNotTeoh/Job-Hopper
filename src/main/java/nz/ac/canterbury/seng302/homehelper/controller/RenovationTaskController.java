@@ -61,14 +61,12 @@ public class RenovationTaskController {
 
         UserProfile user = userService.getUserById(userId).get();
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
-
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addRecordModelAttributes(model, record, userId.intValue());
             addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
             return "addTask.html";
         }
-        model.addAttribute("loggedIn", false);
         return "redirect:/redirect-all-renovations";
     }
 
@@ -83,25 +81,40 @@ public class RenovationTaskController {
     @PostMapping("/renovation/{id}/task/new/{recordId}")
     public String createNewTask(@PathVariable("id") Long userId,
                                 @PathVariable("recordId") Long recordId,
-                                @RequestParam(value = "date", required = false)
-                                @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
+                                @RequestParam String taskName,
+                                @RequestParam String taskDescription,
                                 @RequestParam(name = "rooms", required = false) List<String> taskRooms,
+                                @RequestParam(value = "date", required = false)
+                                    @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
                                 Model model) {
         logger.info("POST /renovation/{id}/task/new/{recordId}");
+
+        //todo: below loggers were used during manual testing and can be removed after we create task entity
+        logger.info("Received Task Name: " + taskName);
+        logger.info("Received Task Description: " + taskDescription);
+        logger.info("Received Rooms: " + taskRooms);
         logger.info("Received Date: " + date);
-        logger.info("Received Rooms :" + taskRooms);
+
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
             return "redirect:/redirect-all-renovations";
         }
-
+        // todo: 1. validate task data - remember to trim the input first
+        // todo: 2. create task object
+        // todo: 3. assign task to below record
+        UserProfile user = userService.getUserById(userId).get();
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
             return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
         }
+
+        // Re populate model attributes, error has occurred
+        addRecordModelAttributes(model, recordToUpdate.get(), userId.intValue());
+        addTaskModelAttributes(model, taskName, taskDescription, taskRooms, date);
+        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
     }
 
@@ -118,5 +131,22 @@ public class RenovationTaskController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
+    }
+
+    /**
+     * Populates the model with the user’s input so that form fields retain their values
+     * after validation errors.
+     *
+     * @param model            the Spring MVC Model to which attributes are added
+     * @param taskName         the name of the task entered by the user
+     * @param taskDescription  the description of the task entered by the user
+     * @param rooms            the list of room names selected for this task
+     * @param date             the date chosen by the user for the renovation task
+     */
+    public void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, LocalDate date) {
+        model.addAttribute("taskName", taskName);
+        model.addAttribute("taskDescription", taskDescription);
+        model.addAttribute("rooms", rooms);
+        model.addAttribute("date", date);
     }
 }
