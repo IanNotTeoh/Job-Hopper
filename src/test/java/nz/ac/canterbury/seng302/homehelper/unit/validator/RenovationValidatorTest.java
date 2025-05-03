@@ -130,7 +130,7 @@ public class RenovationValidatorTest {
     @MethodSource("validRenovationNameInputs")
     void CheckRenovationName_ValidInputs_NoErrorsAdded(String name) {
         HashMap<String, String> errors = new HashMap<>();
-        renovationValidator.validateRenovationName(name, 1, errors);
+        renovationValidator.validateRenovationName(name, errors);
         assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors.size());
     }
 
@@ -138,7 +138,7 @@ public class RenovationValidatorTest {
     @MethodSource("invalidRenovationNameInputs")
     void CheckRenovationName_InvalidInputs_ErrorsAdded(String name) {
         HashMap<String, String> errors = new HashMap<>();
-        renovationValidator.validateRenovationName(name, 1, errors);
+        renovationValidator.validateRenovationName(name, errors);
         assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors.size());
     }
 

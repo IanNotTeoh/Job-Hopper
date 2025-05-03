@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.ui.Model;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +68,38 @@ public class AddAttributes {
         model.addAttribute("description", description.trim());
         model.addAttribute("userId", userId);
         model.addAttribute("rooms", rooms);
+    }
+
+    /**
+     * Adds renovation attributes to the given html model, for already existing renovations
+     *
+     * @param model            (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param renovationRecord to display on the html page
+     * @param userId           the id if the signed-in user
+     */
+    public static void rePopulateExistingRenovationFormFields(Model model, RenovationRecord renovationRecord, Integer userId) {
+        model.addAttribute("name", renovationRecord.getName());
+        model.addAttribute("description", renovationRecord.getDescription());
+        model.addAttribute("rooms", renovationRecord.getRooms());
+        model.addAttribute("userId", userId);
+        model.addAttribute("recordId", renovationRecord.getRenovationId());
+    }
+
+    /**
+     * Populates the model with the user’s input so that form fields retain their values
+     * after validation errors.
+     *
+     * @param model            the Spring MVC Model to which attributes are added
+     * @param taskName         the name of the task entered by the user
+     * @param taskDescription  the description of the task entered by the user
+     * @param rooms            the list of room names selected for this task
+     * @param date             the date chosen by the user for the renovation task
+     */
+    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, LocalDate date) {
+        model.addAttribute("taskName", taskName);
+        model.addAttribute("taskDescription", taskDescription);
+        model.addAttribute("rooms", rooms);
+        model.addAttribute("date", date);
     }
 
     /**

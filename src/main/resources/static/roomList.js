@@ -2,18 +2,34 @@ let rooms = [];
 let taskRoomIndices = [];
 let error = [];
 
-// Event listeners to run on page load
+// Event listeners to run on pages
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
     const listContainer = document.getElementById("list-container");
-    roomElements.forEach(function (roomElement) {
-        rooms.push(roomElement.textContent);
-    });
+    roomElements.forEach(roomElement => rooms.push(roomElement.textContent));
+
+    // Initialize room/task list depending on context
     if (listContainer && listContainer.dataset.roomType === "task") {
         updateTaskRoomList();
     } else {
         updateRoomList();
     }
+
+    // Setup form submit behavior (task room list only)
+    const form = document.getElementById("taskForm");
+    if (form) {
+        form.addEventListener("submit", function () {
+            form.querySelectorAll("input[name='rooms']").forEach(i => i.remove());
+            taskRoomIndices.forEach(i => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "rooms";
+                input.value = rooms[i];
+                form.appendChild(input);
+            });
+        });
+    }
+    // Setup widgets
     formatDatePicker();
     descriptionCount();
 });
@@ -161,17 +177,17 @@ function descriptionCount() {
 }
 
 // Update rooms list on form submit
-document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("taskForm");
-    if (!form) return;
-    form.addEventListener("submit", function () {
-        form.querySelectorAll("input[name='rooms']").forEach(i=>i.remove());
-        taskRoomIndices.forEach(i => {
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = "rooms";
-            input.value = rooms[i];
-            form.appendChild(input);
-        });
-    });
-});
+// document.addEventListener("DOMContentLoaded", function () {
+//     const form = document.getElementById("taskForm");
+//     if (!form) return;
+//     form.addEventListener("submit", function () {
+//         form.querySelectorAll("input[name='rooms']").forEach(i=>i.remove());
+//         taskRoomIndices.forEach(i => {
+//             const input = document.createElement("input");
+//             input.type = "hidden";
+//             input.name = "rooms";
+//             input.value = rooms[i];
+//             form.appendChild(input);
+//         });
+//     });
+// });

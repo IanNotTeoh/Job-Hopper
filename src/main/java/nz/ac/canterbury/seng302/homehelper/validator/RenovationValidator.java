@@ -10,7 +10,9 @@ import java.text.BreakIterator;
 import java.text.Normalizer;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.Year;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -53,7 +55,7 @@ public class RenovationValidator {
      */
     public HashMap<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
         HashMap<String, String> errors = new HashMap<>();
-        validateRenovationName(name, uid, errors);
+        validateRenovationName(name, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
             duplicateRenovationName(name, uid, errors);
         }
@@ -65,13 +67,39 @@ public class RenovationValidator {
     }
 
     /**
+     * Validates the task input fields: name, description, rooms, and date.
+     * Adds appropriate error messages to the returned HashMap if any validation fails.
+     *
+     * @param taskName        the renovation task name to validate
+     * @param taskDescription the renovation description to validate
+     * @param taskRooms       the list of rooms associated with the task (validated if not null or empty)
+     * @param date            the task date to validate; must be in the future and correctly formatted
+     * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
+     */
+    public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, LocalDate date) {
+        HashMap<String, String> errors = new HashMap<>();
+        validateRenovationName(taskName, errors);
+
+        if (taskRooms != null && !taskRooms.isEmpty()) {
+            validateRoomName(taskRooms, errors);
+        }
+        checkDescriptionNotLong(taskDescription, errors);
+        // Convert LocalDate to String in "dd/MM/yyyy" format
+        if (date != null) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String formattedDate = date.format(formatter);
+            validateDate(formattedDate, errors);
+        }
+        return errors;
+    }
+
+    /**
      * validates a given string for empty white space, and non--alphanumeric characters
      *
      * @param renovationName the given string to run validation on
-     * @param uid            the user uid
      * @param errors         HashMap<String, String> of errors
      */
-    public void validateRenovationName(String renovationName, int uid, HashMap<String, String> errors) {
+    public void validateRenovationName(String renovationName, HashMap<String, String> errors) {
         String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
         if (renovationName.trim().isEmpty()) {
             addErrorsToHashMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);

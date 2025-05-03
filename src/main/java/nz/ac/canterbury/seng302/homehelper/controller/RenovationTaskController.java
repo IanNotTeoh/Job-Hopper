@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,24 +18,27 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
 @Controller
 public class RenovationTaskController {
-
     private final SessionValidator sessionValidator;
+    private final RenovationValidator renovationValidator;
     private final RenovationService renovationService;
     private final UserService userService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
+                             RenovationValidator renovationValidator,
                              RenovationService renovationService,
                              UserService userService) {
         this.sessionValidator = sessionValidator;
+        this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.userService = userService;
     }
@@ -62,7 +66,7 @@ public class RenovationTaskController {
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
-            addRecordModelAttributes(model, record, userId.intValue());
+            rePopulateExistingRenovationFormFields(model, record, userId.intValue());
             addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
             return "addTask.html";
         }
@@ -100,52 +104,29 @@ public class RenovationTaskController {
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
             return "redirect:/redirect-all-renovations";
         }
-        // todo: 1. validate task data - remember to trim the input first
-        // todo: 2. create task object
-        // todo: 3. assign task to below record
         UserProfile user = userService.getUserById(userId).get();
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
-            return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+
+            // Validation
+            taskName = taskName.trim();
+            taskDescription = taskDescription.trim();
+            HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, taskRooms, date);
+            if (errors.isEmpty()) {
+                // todo: create task object and assign it to renovation
+
+                return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+            }
+            else {
+                addErrorFields(model, errors);
+            }
         }
 
-        // Re populate model attributes, error has occurred
-        addRecordModelAttributes(model, recordToUpdate.get(), userId.intValue());
+        // Re populate model attributes
+        rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
         addTaskModelAttributes(model, taskName, taskDescription, taskRooms, date);
         addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
-    }
-
-    /**
-     * Adds renovation attributes to the given html model
-     *
-     * @param model            (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @param renovationRecord to display on the html page
-     * @param userId           the id if the signed-in user
-     */
-    private void addRecordModelAttributes(Model model, RenovationRecord renovationRecord, Integer userId) {
-        model.addAttribute("name", renovationRecord.getName());
-        model.addAttribute("description", renovationRecord.getDescription());
-        model.addAttribute("rooms", renovationRecord.getRooms());
-        model.addAttribute("userId", userId);
-        model.addAttribute("recordId", renovationRecord.getRenovationId());
-    }
-
-    /**
-     * Populates the model with the user’s input so that form fields retain their values
-     * after validation errors.
-     *
-     * @param model            the Spring MVC Model to which attributes are added
-     * @param taskName         the name of the task entered by the user
-     * @param taskDescription  the description of the task entered by the user
-     * @param rooms            the list of room names selected for this task
-     * @param date             the date chosen by the user for the renovation task
-     */
-    public void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, LocalDate date) {
-        model.addAttribute("taskName", taskName);
-        model.addAttribute("taskDescription", taskDescription);
-        model.addAttribute("rooms", rooms);
-        model.addAttribute("date", date);
     }
 }
