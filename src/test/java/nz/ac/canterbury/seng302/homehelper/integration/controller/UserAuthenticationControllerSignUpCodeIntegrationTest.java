@@ -5,18 +5,18 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-
+import nz.ac.canterbury.seng302.homehelper.utility.GlobalModelAttributes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.context.WebApplicationContext;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_SIGNUP_CODE;
@@ -26,12 +26,26 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @SpringBootTest
-@AutoConfigureMockMvc
+@Import(UserAuthenticationControllerSignUpCodeIntegrationTest.NoGlobalModelAttributesConfig.class)
 public class UserAuthenticationControllerSignUpCodeIntegrationTest {
 
+    @TestConfiguration
+    static class NoGlobalModelAttributesConfig {
+        @Bean
+        public GlobalModelAttributes globalModelAttributes() {
+            return new GlobalModelAttributes() {
+                @Override
+                public void addNavBarAttributes(org.springframework.ui.Model model) {
+                    // Disable logic for test context
+                }
+            };
+        }
+    }
 
+
+    @Autowired
+    private WebApplicationContext context;
 
     @Autowired
     private UserRepository userRepository;
@@ -45,7 +59,6 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
     @MockBean
     private JavaMailSender mailSender;
 
-    @Autowired
     private MockMvc mockMvc;
 
     @AfterEach
@@ -56,6 +69,7 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
 
     @Test
     void GetSignupCode_ReturnsSignupCodePage() throws Exception {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
         mockMvc.perform(get("/sign-up-code"))
                 .andExpect(status().isOk())
@@ -63,17 +77,18 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
                 .andExpect(content().string(containsString("Verify Your Registration")));
     }
 
-
     @Test
     void PostSignupCode_ValidUniqueCode_RedirectsToLogin() throws Exception {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+
         Integer code = tempUserService.createUniqueSignupCode();
-        TempUser user = new TempUser("Jhoon", "Doe", "test@gmail.com", "Hello1234!");
+        TempUser user = new TempUser("Jhoon", "Doe", "test@gmail.com",
+                "Hello1234!");
         user.setUniqueCode(code);
         user = tempUserRepository.save(user);
 
         mockMvc.perform(post("/sign-up-code")
-                        .param("uniqueCode", code.toString())
-                        .with(csrf()))
+                        .param("uniqueCode", code.toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?userJustRegister=true"));
 
@@ -81,12 +96,12 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
         assertNotNull(updatedUser);
     }
 
-
     @Test
     void PostSignupCode_InvalidUniqueCodeFormat_ShowsErrorMessage() throws Exception {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+
         mockMvc.perform(post("/sign-up-code")
-                        .param("uniqueCode", "not-a-valid-uuid")
-                        .with(csrf()))
+                        .param("uniqueCode", "not-a-valid-uuid"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE));
@@ -94,10 +109,11 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
 
     @Test
     void PostSignupCode_UniqueCodeNotFound_ShowsErrorMessage() throws Exception {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         Integer code = tempUserService.createUniqueSignupCode();
 
         mockMvc.perform(post("/sign-up-code")
-                        .param("uniqueCode", code.toString()).with(csrf()))
+                        .param("uniqueCode", code.toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE));
@@ -105,9 +121,10 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
 
     @Test
     void PostSignupCode_EmptyCode_ShowsErrorMessage() throws Exception {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
         mockMvc.perform(post("/sign-up-code")
-                        .param("uniqueCode", "").with(csrf()))
+                        .param("uniqueCode", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("signUpCode"))
                 .andExpect(model().attribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE));
