@@ -1,5 +1,5 @@
 let rooms = [];
-let taskRooms = [];
+let taskRoomIndices = [];
 let error = [];
 
 // Event listeners to run on page load
@@ -25,22 +25,21 @@ function updateTaskRoomList() {
         const li = document.createElement("li");
         const span = document.createElement("span");
         const button = document.createElement("button");
-        const isSelected = taskRooms.includes(room);
+        const isSelected = taskRoomIndices.includes(index);
 
         li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-break";
         li.id = `room-${index}`;
         span.textContent = room;
-        span.style.opacity = taskRooms.includes(room) ? "1" : "0.2";
+        span.style.opacity = isSelected ? "1" : "0.3";
         button.type = "button";
         button.className = "btn btn-sm elimination";
-        button.textContent = taskRooms.includes(room) ? "x" : "Add";
-
+        button.textContent = isSelected ? "x" : "Add";
         styleToggleButton(button, isSelected);
         button.onclick = () => {
             if (isSelected) {
-                taskRooms = taskRooms.filter(r => r !== room);
+                taskRoomIndices = taskRoomIndices.filter(i => i !== index);
             } else {
-                taskRooms.push(room);
+                taskRoomIndices.push(index);
             }
             updateTaskRoomList();
         };
@@ -165,15 +164,13 @@ function descriptionCount() {
 document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("taskForm");
     if (!form) return;
-    form.addEventListener("submit", function (e) {
-        // Clear existing hidden inputs (all rooms)
-        form.querySelectorAll("input[name='rooms']").forEach(input => input.remove());
-        // Add new hidden inputs (task rooms)
-        taskRooms.forEach(room => {
+    form.addEventListener("submit", function () {
+        form.querySelectorAll("input[name='rooms']").forEach(i=>i.remove());
+        taskRoomIndices.forEach(i => {
             const input = document.createElement("input");
             input.type = "hidden";
             input.name = "rooms";
-            input.value = room;
+            input.value = rooms[i];
             form.appendChild(input);
         });
     });
