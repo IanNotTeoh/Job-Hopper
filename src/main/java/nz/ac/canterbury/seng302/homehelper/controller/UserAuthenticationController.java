@@ -129,11 +129,12 @@ public class UserAuthenticationController {
         HashMap<String, String> errors = userValidator.validateUser(newUser, rePassword);
         if (errors.isEmpty()) {
             Location location = null;
-            if (streetAddress != null || suburb != null || city != null || postcode != null || country != null) {
+            if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
                 location = new Location(streetAddress, suburb, city, postcode, country);
+                locationService.addLocation(location);
+                newUser.setLocation(location);
             }
-            locationService.addLocation(location);
-            newUser.setLocation(location);
+
             tempUserService.addTempUser(newUser);
 
 
