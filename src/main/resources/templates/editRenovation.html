@@ -43,7 +43,7 @@
                 <label for="description" class="form-label">Description</label>
                 <textarea type="text" class="form-control" id="description"
                           placeholder="Add description..."
-                          th:name="description" th:text="*{description}"
+                          th:name="description" th:text="${description}"
                           oninput="descriptionCount()"
                           data-cy="description"
                           maxlength="1000"

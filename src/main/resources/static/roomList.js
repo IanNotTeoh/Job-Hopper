@@ -86,12 +86,20 @@ function removeRoom(index) {
 
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
-
     roomElements.forEach(function (roomElement) {
         addRoomList(roomElement.textContent);
     });
+    formatDatePicker();
+    descriptionCount();
 });
 
+function formatDatePicker() {
+    flatpickr("#taskDate", {
+        dateFormat: "d/m/Y",
+        weekNumbers: false,
+        allowInput: true
+    });
+}
 
 function descriptionCount() {
     const counter = document.getElementById("counter");

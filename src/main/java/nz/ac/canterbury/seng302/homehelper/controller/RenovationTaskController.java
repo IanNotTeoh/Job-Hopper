@@ -9,13 +9,16 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
@@ -59,14 +62,12 @@ public class RenovationTaskController {
             return "redirect:/redirect-all-renovations";
         }
 
-        int userIdAsInt = userId.intValue();
-        int recordIdAsInt = recordId.intValue();
         UserProfile user = userService.getUserById(userId).get();
-        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordIdAsInt);
+        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
 
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
-            addRecordModelAttributes(model, record, userIdAsInt);
+            addRecordModelAttributes(model, record, userId.intValue());
             addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
             return "addTask.html";
         }
@@ -76,16 +77,19 @@ public class RenovationTaskController {
 
     /**
      * Displays and populates data for adding renovation task page
-     *
      * @param userId the id of the logged-in user
+     * @param recordId the id of the renovation being updated
+     * @param date the date of the task for renovation
      * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @PostMapping("/renovation/{id}/task/new/{recordId}")
     public String createNewTask(@PathVariable("id") Long userId,
-                                 @PathVariable("recordId") Long recordId,
-                                 Model model) {
+                                @PathVariable("recordId") Long recordId,
+                                @RequestParam("date") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
+                                Model model) {
         logger.info("POST /renovation/{id}/task/new/{recordId}");
+        logger.info("Date received: " + date);
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
@@ -93,8 +97,7 @@ public class RenovationTaskController {
             return "redirect:/redirect-all-renovations";
         }
 
-        int recordIdAsInt = recordId.intValue();
-        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
             return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();

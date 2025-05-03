@@ -554,3 +554,48 @@ input.form-control:focus {
         min-width: 1rem!important;
     }
 }
+
+/* Flatpickr Datepicker Styles */
+.flatpickr-day.selected {
+    background-color: #FD3735 !important;
+    color: #fff !important;
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+.flatpickr-calendar {
+    background-color: #fff !important;
+    color: #001A59 !important;
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+.flatpickr-weekday {
+    color: #001A59 !important;
+}
+
+.flatpickr-year,
+.flatpickr-month,
+.flatpickr-months,
+.flatpickr-next-month:hover,
+.flatpickr-monthDropdown-months:focus {
+    background-color: #001A59 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day:hover {
+    background-color: #6699CC !important;
+    color: #fff !important;
+}
+
+.flatpickr-prev-month svg,
+.flatpickr-next-month svg {
+    fill: #fff !important;
+}
+
+/* Center the Flatpickr calendar */
+.flatpickr-calendar {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 9999;
+}

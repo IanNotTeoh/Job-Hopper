@@ -7,6 +7,8 @@
     <title>View Record</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script th:src="@{/roomList.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <style>
@@ -22,26 +24,20 @@
 <div class="d-flex justify-content-center align-items-start">
     <div class="card container-fluid p-5 shadow-lg w-50">
         <div>
-            <!-- Header and Add Task Button -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <!-- Renovation title and details -->
+            <div class="mb-4">
                 <h2 class="card-title m-0" th:text="'My ' + ${name} + ' Renovation'"></h2>
+                <span class="span-text d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
             </div>
-
-            <!--Display renovation details-->
-            <div class="mb-3">
-                <label class="form-label d-block">Renovation Description</label>
-                <span class="span-text" th:text="${description}" style="white-space: pre-wrap;"></span>
-            </div>
-            <div class="mb-3">
+            <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                 <label class="form-label d-block">Renovation Rooms</label>
                 <ul>
-                    <li class="span-text" th:each="room : ${rooms}"
-                        th:text="${room}"></li>
+                    <li class="span-text" th:each="room : ${rooms}" th:text="${room}"></li>
                 </ul>
             </div>
-            <hr style="height: 2px; background-color: black; border: none;">
 
             <!--Add task form-->
+            <hr style="height: 2px; background-color: black; border: none;">
             <h3 class="card-title m-0 text-center">Add Tasks:</h3>
             <form th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}" method="post">
                 <!--Task name input-->
@@ -52,9 +48,9 @@
                            oninput="checkInput(this,'name-required')"
                            autofocus>
                 </div>
-                <div th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}"
+                <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">
-                    <span th:utext="${renovationNameErrorMessage}"></span>
+                    <span th:utext="${taskNameErrorMessage}"></span>
                 </div>
 
                 <!--Task description input-->
@@ -75,7 +71,7 @@
                     <span th:utext="${renovationDescErrorMessage}"></span>
                 </div>
 
-                <!--Task room input-->
+                <!--Task room selection-->
                 <div class="mb-3">
                     <label id="roomTitle" class="form-label" style="display:none">Room List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
@@ -87,9 +83,7 @@
                 <!--Task date input-->
                 <div class="mb-3">
                     <label for="taskDate" class="form-label">Task Date</label>
-                    <input type="text" class="form-control" id="taskDate" placeholder="dd/mm/yyyy..."
-                           th:name="taskDate" th:value="${taskDate}" data-cy="taskDate"
-                           autofocus>
+                    <input id="taskDate" name="date" type="text" class="form-control" placeholder="dd/mm/yyyy">
                 </div>
                 <div th:if="${renovationDateErrorMessage != null and #strings.trim(renovationDateErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">
@@ -102,6 +96,7 @@
                     <span th:utext="${roomErrorMessage}"></span>
                 </div>
 
+                <!-- Form buttons -->
                 <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
                     <button type="submit"
                             class="submit-btn btn-primary rounded-4 p-2 text-center">Create
@@ -110,13 +105,6 @@
                        class="cancel-btn btn-primary rounded-4 p-2 text-center">Cancel</a>
                 </div>
             </form>
-
-            <!-- Show the number of characters upon page load -->
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-                    descriptionCount();
-                });
-            </script>
         </div>
     </div>
 </div>
