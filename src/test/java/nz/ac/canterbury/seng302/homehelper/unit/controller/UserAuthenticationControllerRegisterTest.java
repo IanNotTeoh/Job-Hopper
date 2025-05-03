@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
@@ -22,13 +23,15 @@ public class UserAuthenticationControllerRegisterTest {
     private HttpServletRequest request;
     private HttpSession session;
     private UserService userService;
+    private LocationService locationService;
 
     @BeforeEach
     public void setUp() {
         tempUserService = Mockito.mock(TempUserService.class);
         userValidator = Mockito.mock(UserValidator.class);
         userService = Mockito.mock(UserService.class);
-        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, userService);
+        locationService = Mockito.mock(LocationService.class);
+        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, userService, locationService);
 
         model = Mockito.mock(Model.class);
     }
@@ -36,7 +39,7 @@ public class UserAuthenticationControllerRegisterTest {
     // Basic tests display values
     @Test
     void GetRegister_EmptyParamPassed_ParamAddedToModelAndRegisterReturned() {
-        String viewEntries = userAuthenticationController.getRegister("", "", "", "", "", null, model);
+        String viewEntries = userAuthenticationController.getRegister("", "", "", "", "", model);
 
         Assertions.assertEquals("register.html", viewEntries);
         Mockito.verify(model).addAttribute("displayFirstName", "");
@@ -44,7 +47,6 @@ public class UserAuthenticationControllerRegisterTest {
         Mockito.verify(model).addAttribute("displayEmail", "");
         Mockito.verify(model).addAttribute("displayPassword", "");
         Mockito.verify(model).addAttribute("displayRePassword", "");
-        Mockito.verify(model).addAttribute("errorMessage", null);
     }
 
     // test valid entries
@@ -58,7 +60,7 @@ public class UserAuthenticationControllerRegisterTest {
         String password = "Hello123!";
         String rePassword = "Hello123!";
 
-        String view = userAuthenticationController.submitRegisterForm(firstName, lastName, email, password, rePassword, model);
+        String view = userAuthenticationController.submitRegisterForm(firstName, lastName, email, password, rePassword, "", "", "", "", "", model);
 
         Assertions.assertEquals("redirect:/sign-up-code", view);
     }

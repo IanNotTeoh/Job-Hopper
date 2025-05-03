@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
@@ -34,13 +36,15 @@ public class UserAuthenticationController {
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
     private final UserService userService;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
-    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService) {
+    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService, LocationService locationService) {
         this.tempUserService = tempUserService;
         this.userService = userService;
         this.userValidator = userValidator;
+        this.locationService = locationService;
 
         if (!isRunningTest()) {
             createTestUser();
@@ -76,7 +80,6 @@ public class UserAuthenticationController {
      * @param displayEmail      previous email entered into form to be displayed
      * @param displayPassword   previous password entered into form to be displayed
      * @param displayRePassword previous password entered into form to be displayed
-     * @param errorMessage      A error messages containing all the different error causes seperated with a breakline
      * @param model             representation of registration fields to be used in thymeleaf
      * @return thymeleaf register page
      */
@@ -86,7 +89,6 @@ public class UserAuthenticationController {
                               @RequestParam(name = "displayEmail", required = false, defaultValue = "") String displayEmail,
                               @RequestParam(name = "displayPassword", required = false, defaultValue = "") String displayPassword,
                               @RequestParam(name = "displayRePassword", required = false, defaultValue = "") String displayRePassword,
-                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                               Model model) {
         logger.info("GET /register");
         model.addAttribute("displayFirstName", displayFirstName.trim());
@@ -94,7 +96,6 @@ public class UserAuthenticationController {
         model.addAttribute("displayEmail", displayEmail.trim());
         model.addAttribute("displayPassword", displayPassword.trim());
         model.addAttribute("displayRePassword", displayRePassword.trim());
-        model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
         return "register.html";
     }
 
@@ -116,13 +117,25 @@ public class UserAuthenticationController {
                                      @RequestParam(name = "email", required = false) String email,
                                      @RequestParam(name = "password", required = false) String password,
                                      @RequestParam(name = "rePassword", required = false) String rePassword,
+                                     @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                                     @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                     @RequestParam(name = "city", required = false) String city,
+                                     @RequestParam(name = "postcode", required = false) String postcode,
+                                     @RequestParam(name = "country", required = false) String country,
                                      Model model) {
         logger.info("POST /register");
         TempUser newUser = new TempUser(firstName, lastName, email,
                 password);
         HashMap<String, String> errors = userValidator.validateUser(newUser, rePassword);
         if (errors.isEmpty()) {
+            Location location = null;
+            if (streetAddress != null || suburb != null || city != null || postcode != null || country != null) {
+                location = new Location(streetAddress, suburb, city, postcode, country);
+            }
+            locationService.addLocation(location);
+            newUser.setLocation(location);
             tempUserService.addTempUser(newUser);
+
 
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
             if (!isRunningTest()) {

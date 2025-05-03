@@ -20,8 +20,7 @@ public class Location {
 
     @Column(nullable = false)
     private String streetAddress;
-
-    @Column()
+    
     private String suburb;
 
     @Column(nullable = false)

@@ -10,7 +10,7 @@
         <div class="mb-3">
             <label for="streetAddress" class="form-label">Street Address <span class="requiredText">*</span></label>
             <input type="text" id="streetAddress" name="streetAddress" class="form-control"
-                   placeholder="123 Example St" data-cy="streetAddress" autocomplete="off">
+                   placeholder="e.g., 45 Greyrat Street" data-cy="streetAddress" autocomplete="off">
         </div>
         <div th:if="${streetAddressErrorMessage != null and #strings.trim(streetAddressErrorMessage) != ''}"
              class="alert alert-danger mt-2" role="alert">
@@ -21,14 +21,18 @@
         <div class="mb-3">
             <label for="suburb" class="form-label">Suburb (Optional)</label>
             <input type="text" id="suburb" name="suburb" class="form-control"
-                   placeholder="e.g., Ponsonby" data-cy="suburb" autocomplete="off">
+                   placeholder="e.g., Ranoa" data-cy="suburb" autocomplete="off">
+        </div>
+        <div th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}"
+             class="alert alert-danger mt-2" role="alert">
+            <span th:utext="${suburbErrorMessage}"></span>
         </div>
 
         <!-- City -->
         <div class="mb-3">
             <label for="city" class="form-label">City <span class="requiredText">*</span></label>
             <input type="text" id="city" name="city" class="form-control"
-                   placeholder="e.g., Auckland" data-cy="city" autocomplete="off">
+                   placeholder="e.g., Sharia" data-cy="city" autocomplete="off">
         </div>
         <div th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}"
              class="alert alert-danger mt-2" role="alert">
