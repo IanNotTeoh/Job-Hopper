@@ -60,8 +60,8 @@ class GlobalModelAttributesIntegrationTest {
                 "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
         userService.addUser(user);
 
-        RenovationRecord record = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
-        renovationRepository.save(record);
+        RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
+        renovationRepository.save(recordTest);
 
         mockMvc.perform(get("/profile/" + user.getUid()))
                 .andExpect(status().isOk())
