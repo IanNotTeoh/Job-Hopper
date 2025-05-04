@@ -17,6 +17,16 @@
         a.cancel-btn {
             width: clamp(90px, 40%, 300px);
         }
+        /*todo: remove below styles after css colour refactor*/
+        button.submit-btn {
+            background-color: #001A59 !important;
+        }
+        button.btn-primary {
+            background-color: #6699CC !important;
+        }
+        a.cancel-btn {
+            background-color: #FD3735 !important;
+        }
     </style>
 </head>
 <body id="pageWithNavbar">
@@ -81,9 +91,13 @@
                 </div>
 
                 <!--Task date input-->
-                <div class="mb-3">
+                <div class="mb-3 position-relative">
                     <label for="taskDate" class="form-label">Task Date</label>
-                    <input id="taskDate" name="date" type="text" class="form-control" placeholder="dd/mm/yyyy">
+                    <div class="input-group">
+                        <input id="taskDate" name="date" type="text" class="form-control" placeholder="dd/mm/yyyy">
+                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
+                                style="width: 60px" >📅</button>
+                    </div>
                 </div>
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">

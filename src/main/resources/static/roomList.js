@@ -28,8 +28,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
-    // Setup widgets
-    formatDatePicker();
     descriptionCount();
 });
 
@@ -151,13 +149,25 @@ function removeRoom(index) {
 }
 
 // Setup task date selector
-function formatDatePicker() {
-    flatpickr("#taskDate", {
+document.addEventListener("DOMContentLoaded", function () {
+    const hiddenInput = document.createElement("input");
+    const taskDateInput = document.getElementById("taskDate");
+    hiddenInput.style.display = "none";
+    document.body.appendChild(hiddenInput);
+
+    const picker = flatpickr(hiddenInput, {
         dateFormat: "d/m/Y",
-        weekNumbers: false,
-        allowInput: true,
+        defaultDate: null,
+        onChange: function(selectedDates, dateStr) {
+            if (selectedDates.length > 0) {
+                taskDateInput.value = dateStr;
+            }
+        }
     });
-}
+    document.getElementById("openDatePicker").addEventListener("click", function () {
+        picker.open();
+    });
+});
 
 // Counting description characters
 function descriptionCount() {

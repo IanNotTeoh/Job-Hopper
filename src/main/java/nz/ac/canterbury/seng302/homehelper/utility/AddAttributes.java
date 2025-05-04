@@ -95,11 +95,11 @@ public class AddAttributes {
      * @param rooms            the list of room names selected for this task
      * @param date             the date chosen by the user for the renovation task
      */
-    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, LocalDate date) {
+    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, String date) {
         model.addAttribute("taskName", taskName);
         model.addAttribute("taskDescription", taskDescription);
         model.addAttribute("rooms", rooms);
-        model.addAttribute("date", date);
+        model.addAttribute("taskDate", date);
     }
 
     /**

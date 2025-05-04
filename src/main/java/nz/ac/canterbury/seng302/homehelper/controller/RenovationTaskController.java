@@ -89,7 +89,7 @@ public class RenovationTaskController {
                                 @RequestParam(name = "rooms", required = false) List<String> rooms,
                                 @RequestParam(name = "taskRooms", required = false) List<String> taskRooms,
                                 @RequestParam(value = "date", required = false)
-                                    @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
+                                    @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
         logger.info("POST /renovation/{id}/task/new/{recordId}");
 

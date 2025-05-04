@@ -78,7 +78,7 @@ public class RenovationValidator {
      * @param date            the task date to validate; must be in the future and correctly formatted
      * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
      */
-    public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, LocalDate date) {
+    public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, String date) {
         HashMap<String, String> errors = new HashMap<>();
         validateTaskName(taskName, errors);
 
@@ -86,12 +86,7 @@ public class RenovationValidator {
             validateRoomName(taskRooms, errors);
         }
         validateTaskDescription(taskDescription, errors);
-        // Convert LocalDate to String in "dd/MM/yyyy" format
-        if (date != null) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            String formattedDate = date.format(formatter);
-            validateDate(formattedDate, errors);
-        }
+        validateDate(date, errors);
         return errors;
     }
 
