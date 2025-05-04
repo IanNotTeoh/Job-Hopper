@@ -4,7 +4,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.GlobalModelAttributes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -32,16 +34,25 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
 
     @TestConfiguration
     static class NoGlobalModelAttributesConfig {
+
+        @MockBean
+        private UserService userService;
+
+        @MockBean
+        private RenovationService renovationService;
+
         @Bean
-        public GlobalModelAttributes globalModelAttributes() {
-            return new GlobalModelAttributes() {
+        public GlobalModelAttributes globalModelAttributes(UserService userService, RenovationService renovationService) {
+            return new GlobalModelAttributes(userService, renovationService) {
                 @Override
                 public void addNavBarAttributes(org.springframework.ui.Model model) {
                     // Disable logic for test context
+                    model.addAttribute("loggedIn", false); // Optional: mimic minimal default
                 }
             };
         }
     }
+
 
 
     @Autowired
