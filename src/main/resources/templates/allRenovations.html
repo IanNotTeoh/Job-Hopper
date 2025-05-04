@@ -10,11 +10,31 @@
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
 
     <style>
-        .custom-card {
-            width: 100%;
-            max-width: 400px;
+        a.btn,
+        a.cancel-btn,
+        button.btn {
+            font-size: 1.2rem !important;
+            width: 35% !important;
+            color: white !important;
+            padding: 0 !important;
+            margin-left: 0 !important;
         }
 
+        @media (max-width: 576px) {
+            .custom-modal-width {
+                max-width: 85vw;
+                margin: 0 auto;
+            }
+
+            a.btn,
+            a.cancel-btn,
+            button.btn {
+                font-size: 1rem !important;
+                width: 40% !important;
+                color: white !important;
+                gap: 0.5rem !important;
+            }
+        }
     </style>
 </head>
 
@@ -25,26 +45,34 @@
     <!-- if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" th:if="${hasRenovations}">
         <div class="col d-flex justify-content-center" th:each="renovation : ${renovationRecords}" id="recordAllRecords">
-            <div class="card shadow-lg h-100 custom-card">
-                <div class="card-body mx-4">
-                    <label class="form-label mt-4 text-center w-100"
-                           th:text="${renovation.getName()}"></label>
+            <div class="card shadow-lg h-100 w-100">
+                <div class="card-body mx-4 mb-3">
+                    <div>
+                        <label class="form-label mt-4 text-center w-100"
+                               th:text="${renovation.getName()}"></label>
+                        <p class="card-text description"
+                           th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"
+                           style="white-space: pre-wrap;"></p>
 
-                    <p class="card-text description"
-                       th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"
-                       style="white-space: pre-wrap;"></p>
-
-                    <!-- Rooms list -->
-                    <ul class="card-text rooms ps-3">
-                        <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}"
-                            th:if="${iterStat.index < 3}"></li>
-                        <li th:if="${renovation.getRooms().size() > 3}">...</li>
-                    </ul>
-
-                    <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
-                       class="btn btn-danger rounded-4 d-flex align-items-end justify-content-center mb-2 ms-5 mt-5 pt-2 pb-2">
-                        View
-                    </a>
+                        <!-- Rooms list -->
+                        <ul class="card-text rooms ps-3">
+                            <li th:each="room, iterStat : ${renovation.getRooms()}" th:text="${room}"
+                                th:if="${iterStat.index < 3}"></li>
+                            <li th:if="${renovation.getRooms().size() > 3}">...</li>
+                        </ul>
+                    </div>
+                    <div class="d-flex justify-content-center mt-4 w-100" style="gap:1.5rem; height: 16%;" >
+                        <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
+                           class="cancel-btn btn rounded-3" >
+                            View
+                        </a>
+                        <button class="btn btn-danger rounded-3"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteModal"
+                                th:attr="data-id=${renovation.getRenovationId()}">
+                            Delete
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -55,5 +83,30 @@
         <h3 class="card-title">You have no renovations!</h3>
     </div>
 </div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true"
+      data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal-dialog modal-dialog-centered custom-modal-width">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Renovation</h5>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this renovation record?
+            </div>
+            <div class="modal-footer">
+                <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;" >
+                    <button type="button" class="cancel-btn btn rounded-4" data-bs-dismiss="modal" >
+                        Cancel
+                    </button>
+                    <button class="btn btn-danger rounded-4 ">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>

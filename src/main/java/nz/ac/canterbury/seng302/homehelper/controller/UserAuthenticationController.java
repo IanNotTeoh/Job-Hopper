@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
@@ -280,19 +282,19 @@ public class UserAuthenticationController {
      * Method registers the following default users, for testing purposes
      */
     private void createTestUser() {
-        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!");
-        UserProfile homeHelperUser = new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!");
-        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word");
-        UserProfile jane = new UserProfile("Jane", "", "jane@example.com", "P4$$word");
-
-        homeHelperUser.grantAuthority("ROLE_USER");
-        newUser.grantAuthority("ROLE_USER");
-        john.grantAuthority("ROLE_USER");
-        jane.grantAuthority("ROLE_USER");
-
-        this.userService.addUser(homeHelperUser);
-        this.userService.addUser(john);
-        this.userService.addUser(jane);
-        this.userService.addUser(newUser);
+        List<UserProfile> usersToAdd = new ArrayList<>();
+        usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!"));
+        usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!"));
+        usersToAdd.add(new UserProfile("John", "", "john@example.com", "P4$$word"));
+        usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word"));
+        for (UserProfile user : usersToAdd) {
+            user.grantAuthority("ROLE_USER");
+            if (userService.getUserByEmail(user.getEmail()).isEmpty()) {
+                logger.info("Adding intital user: " + user.getEmail());
+                userService.addUser(user);
+            } else {
+                logger.info("Initial user " + user.getEmail() + " already exists");
+            }
+        }
     }
 }
