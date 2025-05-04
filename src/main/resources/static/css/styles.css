@@ -248,6 +248,16 @@ a.cancel-btn:focus{
     flex-direction: row;
 }
 
+.horizontal-collapse {
+    width: 0;
+    overflow: hidden;
+    transition: width 0.3s ease;
+}
+
+.horizontal-collapse.show {
+    width: 200px; /* or whatever width you want */
+}
+
 a.btn-link {
     font-size: 1.1rem;
     color: #007bff;
