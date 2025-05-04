@@ -94,7 +94,7 @@
                 <div class="mb-3 position-relative">
                     <label for="taskDate" class="form-label">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate" name="date" type="text" class="form-control" placeholder="dd/mm/yyyy">
+                        <input id="taskDate" name="date" type="text" class="form-control" th:value="${taskDate}" placeholder="dd/mm/yyyy">
                         <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
                                 style="width: 60px" >📅</button>
                     </div>
