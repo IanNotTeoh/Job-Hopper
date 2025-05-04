@@ -19,11 +19,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("taskForm");
     if (form) {
         form.addEventListener("submit", function () {
-            form.querySelectorAll("input[name='rooms']").forEach(i => i.remove());
             taskRoomIndices.forEach(i => {
                 const input = document.createElement("input");
                 input.type = "hidden";
-                input.name = "rooms";
+                input.name = "taskRooms";
                 input.value = rooms[i];
                 form.appendChild(input);
             });
@@ -175,19 +174,3 @@ function descriptionCount() {
         maxValue.style.color = "black";
     }
 }
-
-// Update rooms list on form submit
-// document.addEventListener("DOMContentLoaded", function () {
-//     const form = document.getElementById("taskForm");
-//     if (!form) return;
-//     form.addEventListener("submit", function () {
-//         form.querySelectorAll("input[name='rooms']").forEach(i=>i.remove());
-//         taskRoomIndices.forEach(i => {
-//             const input = document.createElement("input");
-//             input.type = "hidden";
-//             input.name = "rooms";
-//             input.value = rooms[i];
-//             form.appendChild(input);
-//         });
-//     });
-// });

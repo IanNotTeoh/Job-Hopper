@@ -86,7 +86,8 @@ public class RenovationTaskController {
                                 @PathVariable("recordId") Long recordId,
                                 @RequestParam String taskName,
                                 @RequestParam String taskDescription,
-                                @RequestParam(name = "rooms", required = false) List<String> taskRooms,
+                                @RequestParam(name = "rooms", required = false) List<String> rooms,
+                                @RequestParam(name = "taskRooms", required = false) List<String> taskRooms,
                                 @RequestParam(value = "date", required = false)
                                     @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate date,
                                 Model model) {
@@ -95,7 +96,8 @@ public class RenovationTaskController {
         //todo: below loggers were used during manual testing and can be removed after we create task entity
         logger.info("Received Task Name: " + taskName);
         logger.info("Received Task Description: " + taskDescription);
-        logger.info("Received Rooms: " + taskRooms);
+        logger.info("Received Task Rooms: " + taskRooms);
+        logger.info("Received Reno Rooms: " + rooms);
         logger.info("Received Date: " + date);
 
         if (!sessionValidator.isUserLoggedIn(userId)) {
@@ -125,7 +127,7 @@ public class RenovationTaskController {
 
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, taskRooms, date);
+        addTaskModelAttributes(model, taskName, taskDescription, rooms, date);
         addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
     }

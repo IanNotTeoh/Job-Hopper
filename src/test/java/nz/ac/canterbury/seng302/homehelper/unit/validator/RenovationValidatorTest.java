@@ -346,6 +346,4 @@ public class RenovationValidatorTest {
         renovationValidator.validateTaskDescription(description, errors);
         assertFalse(errors.isEmpty(), "Invalid description should produce validation error: " + errors);
     }
-
-
 }

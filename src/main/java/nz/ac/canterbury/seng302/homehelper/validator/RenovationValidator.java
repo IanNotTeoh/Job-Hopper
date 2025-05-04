@@ -80,12 +80,12 @@ public class RenovationValidator {
      */
     public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, LocalDate date) {
         HashMap<String, String> errors = new HashMap<>();
-        validateRenovationName(taskName, errors);
+        validateTaskName(taskName, errors);
 
         if (taskRooms != null && !taskRooms.isEmpty()) {
             validateRoomName(taskRooms, errors);
         }
-        checkDescriptionNotLong(taskDescription, errors);
+        validateTaskDescription(taskDescription, errors);
         // Convert LocalDate to String in "dd/MM/yyyy" format
         if (date != null) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -100,7 +100,6 @@ public class RenovationValidator {
      *
      * @param renovationName the given string to run validation on
      * @param errors         HashMap<String, String> of errors
-     * @param uid            the user uid
      * @param errors         Map<String, String> of errors
      */
     public void validateRenovationName(String renovationName, Map<String, String> errors) {
