@@ -25,12 +25,14 @@ import java.util.Optional;
  */
 @ControllerAdvice
 public class GlobalModelAttributes {
+    private final UserService userService;
+    private final RenovationService renovationService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private RenovationService renovationService;
+    public GlobalModelAttributes(UserService userService, RenovationService renovationService) {
+       this. userService = userService;
+       this.renovationService = renovationService;
+    }
 
     /**
      * Adds navigation-related attributes to the model if the user is authenticated.
@@ -43,31 +45,27 @@ public class GlobalModelAttributes {
 
     @ModelAttribute
     public void addNavBarAttributes(Model model) {
+        boolean loggedIn = false;
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && auth.getName() != null
+                && !auth.getName().equalsIgnoreCase("anonymousUser")) {
 
-        if (auth == null || !auth.isAuthenticated()) {
-            model.addAttribute("loggedIn", false);
-            return;
+            Optional<UserProfile> optionalUser = userService.getUserByEmail(auth.getName());
+            if (optionalUser.isPresent()) {
+                UserProfile user = optionalUser.get();
+                Long userId = user.getUid();
+
+                model.addAttribute("userId", userId);
+                model.addAttribute("navFirstName", user.getFirstName());
+                model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
+                model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
+
+                loggedIn = true;
+            }
         }
-        String email = auth.getName();
-        if (email == null || email.equalsIgnoreCase("anonymousUser")) {
-            model.addAttribute("loggedIn", false);
-            return;
-        }
 
-        Optional<UserProfile> optionalUser = userService.getUserByEmail(email);
-        if (optionalUser.isEmpty()) {
-            model.addAttribute("loggedIn", false);
-            return;
-        }
-
-        UserProfile user = optionalUser.get();
-        Long userId = user.getUid();
-
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("userId", userId);
-        model.addAttribute("navFirstName", user.getFirstName());
-        model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
-        model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
+        model.addAttribute("loggedIn", loggedIn);
     }
 }
