@@ -5,8 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.Arguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -100,12 +98,12 @@ class GlobalModelAttributesIntegrationTest {
 
     private static Stream<Arguments> pageAccessScenarios() {
         return Stream.of(
-                Arguments.of("Main Page",               "/main", false),
-                Arguments.of("New Renovation Page",     "/renovation/new/%d", false),
-                Arguments.of("View All Renovations",    "/renovation/all/%d", false),
-                Arguments.of("Edit Profile Page",       "/profile/%d/edit-profile", false),
-                Arguments.of("Update Password Page",    "/profile/edit-profile/update-password/%d", false),
-                Arguments.of("View Renovation Record",  "/renovation/%d/view/%d", true)
+                Arguments.of("Main Page", "/main", false),
+                Arguments.of("New Renovation Page", "/renovation/new/%d", false),
+                Arguments.of("View All Renovations", "/renovation/all/%d", false),
+                Arguments.of("Edit Profile Page", "/profile/%d/edit-profile", false),
+                Arguments.of("Update Password Page", "/profile/edit-profile/update-password/%d", false),
+                Arguments.of("View Renovation Record", "/renovation/%d/view/%d", true)
         );
     }
 }
