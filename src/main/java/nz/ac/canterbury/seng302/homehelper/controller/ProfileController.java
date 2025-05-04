@@ -327,8 +327,6 @@ public class ProfileController {
             HashMap<String, String> errors = this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
             if (errors.isEmpty()) {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
-
-//                addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
                 addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
                 return "redirect:/profile/redirect-edit-profile";
             } else {
