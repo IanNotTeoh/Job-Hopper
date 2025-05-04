@@ -51,11 +51,12 @@
 
                 <!--Task description input-->
                 <div class="mb-3">
-                    <label for="description" class="form-label">Task Description</label>
+                    <label for="description" class="form-label">Task Description
+                        <span class="requiredText" id="description-required">*</span></label>
                     <textarea type="text" class="form-control" id="description"
                               placeholder="Add task description..."
                               th:name="taskDescription" th:text="${taskDescription}"
-                              oninput="descriptionCount()"
+                              oninput="descriptionCount(); checkInput(this, 'description-required')"
                               data-cy="description"
                               maxlength="1000"
                               style="height: 200px; font-size: 16px; resize: vertical;"></textarea>

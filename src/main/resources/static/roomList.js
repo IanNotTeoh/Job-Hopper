@@ -155,7 +155,7 @@ function formatDatePicker() {
     flatpickr("#taskDate", {
         dateFormat: "d/m/Y",
         weekNumbers: false,
-        allowInput: true
+        allowInput: true,
     });
 }
 
