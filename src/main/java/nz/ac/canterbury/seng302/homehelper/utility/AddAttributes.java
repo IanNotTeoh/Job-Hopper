@@ -62,7 +62,11 @@ public class AddAttributes {
      * @param description string description of the renovation record
      * @param rooms       List of string room names
      */
-    public static void rePopulateRenovationFormFields(Model model, Integer userId, String name, String description, List<String> rooms) {
+    public static void rePopulateRenovationFormFields(Model model,
+                                                      Integer userId,
+                                                      String name,
+                                                      String description,
+                                                      List<Object> rooms) {
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
         model.addAttribute("userId", userId);

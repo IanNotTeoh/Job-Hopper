@@ -129,7 +129,8 @@ public class RenovationRecordController {
                                @PathVariable("recordId") Long recordId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               @RequestParam(name = "rooms",
+                                       required = false) List<Object> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -147,13 +148,15 @@ public class RenovationRecordController {
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
+
             Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
             if (errors.isEmpty()) {
                 record.setName(name);
                 record.setDescription(description);
-
-//                record.setRoomsList(rooms);
-                renovationService.newRenovationRecord(record);
+                List<Room> roomList = renovationService.createRooms(rooms,
+                        record);
+                record.setRoomsList(roomList);
+                renovationService.updateRenovationRecord(record);
                 // Update html model attributes
                 addRecordModelAttributes(model, record, userIdAsInt);
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
@@ -249,7 +252,8 @@ public class RenovationRecordController {
     public String submitRecord(@PathVariable("id") Long userId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               @RequestParam(name = "rooms",
+                                       required = false) List<Object> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -291,7 +295,6 @@ public class RenovationRecordController {
         model.addAttribute("name", renovationRecord.getName());
         model.addAttribute("description", renovationRecord.getDescription());
         model.addAttribute("rooms", renovationRecord.getRooms());
-        logger.error(renovationRecord.getRooms().get(0).getName());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }

@@ -54,7 +54,8 @@ public class RenovationValidator {
      * @param description the renovation description to validate
      * @return Map<String, String> of errors, if there are none, returns an empty map
      */
-    public Map<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
+    public Map<String, String> validateRecord(String name, String description
+            , int uid, List<Object> rooms, boolean newRenovation) {
         Map<String, String> errors = new HashMap<>();
         validateRenovationName(name, uid, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
@@ -84,19 +85,25 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates room names for empty white space and non-alphanumeric characters
+     * Validates room names for empty white space and non-alphanumeric
+     * characters
+     * TODO
      *
      * @param rooms  list of room names to be validated
      * @param errors Map<String, String> of errors
      */
-    public void validateRoomName(List<String> rooms, Map<String, String> errors) {
-        for (String room : rooms) {
-            if (!Pattern.compile(regexPattern).matcher(room).matches()) {
-                addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
-                break;
+    public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
+        for (Object room : rooms) {
+            if (room instanceof String ) { // pattern matching in Java 16+ or just cast
+                String name = (String) room;
+                if (!Pattern.compile(regexPattern).matcher(name).matches()) {
+                    addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
+                    break;
+                }
             }
         }
     }
+
 
     /**
      * Checks that the input date is valid, in the correct format, and in the future

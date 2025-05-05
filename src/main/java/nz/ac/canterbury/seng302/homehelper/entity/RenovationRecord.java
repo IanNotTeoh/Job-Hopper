@@ -29,7 +29,8 @@ public class RenovationRecord {
 
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Task> tasks;
-    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER,
+            cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Room> rooms;
 
 
@@ -104,6 +105,9 @@ public class RenovationRecord {
     }
 
     public void setRoomsList(List<Room> rooms) {
-        this.rooms = rooms;
+        this.rooms.clear();
+        if (rooms != null) {
+            this.rooms.addAll(rooms);
+        }
     }
 }

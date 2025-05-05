@@ -84,7 +84,7 @@
                     none">Room
                         List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
-                        <li th:each="room : ${rooms}" th:text="${room}"
+                        <li th:each="room : ${rooms}" th:text="${room.name}"
                             th:id="'room-' + ${room}"></li>
                     </ul>
                 </div>
