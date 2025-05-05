@@ -1,11 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationController;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,21 +11,16 @@ import org.mockito.Mockito;
 import org.springframework.ui.Model;
 
 public class UserAuthenticationControllerRegisterTest {
-
     private UserAuthenticationController userAuthenticationController;
     private TempUserService tempUserService;
     private UserValidator userValidator;
     private Model model;
-    private HttpServletRequest request;
-    private HttpSession session;
-    private UserService userService;
 
     @BeforeEach
     public void setUp() {
         tempUserService = Mockito.mock(TempUserService.class);
         userValidator = Mockito.mock(UserValidator.class);
-        userService = Mockito.mock(UserService.class);
-        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, userService);
+        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator);
 
         model = Mockito.mock(Model.class);
     }
