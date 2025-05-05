@@ -199,13 +199,15 @@ public class RenovationRecordController {
      * Deletes the specified record from the user's collection.
      * When this deletion is successful, the navbar attributes are filled out AFTER the deletion,
      *  so that the model does not display it.
+     * This uses a GetMapping instead of a DeleteMapping, because Thymeleaf doesn't seem to interact
+     *  well with the latter.
      *
      * @param userId   the user id
      * @param recordId the record id
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the viewRenovation.html page
      */
-    @DeleteMapping("/renovation/{id}/delete/{recordId}")
+    @GetMapping("/renovation/{id}/delete/{recordId}")
     public String deleteRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
                              Model model) {
