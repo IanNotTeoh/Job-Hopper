@@ -86,7 +86,9 @@ public class RenovationValidator {
             validateRoomName(taskRooms, errors);
         }
         validateTaskDescription(taskDescription, errors);
-        validateDate(date, errors);
+        if (!Objects.equals(date, "")) {
+            validateDate(date, errors);
+        }
         return errors;
     }
 
