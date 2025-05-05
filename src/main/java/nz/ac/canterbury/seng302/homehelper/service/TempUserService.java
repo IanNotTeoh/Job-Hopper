@@ -2,8 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,9 +25,10 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class TempUserService {
-
+    Logger logger = LoggerFactory.getLogger(TempUserService.class);
     private final PasswordEncoder passwordEncoder;
     private final TempUserRepository tempUserRepository;
+    private final LocationRepository locationRepository;
     private final UserRepository userRepository;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
@@ -32,12 +36,13 @@ public class TempUserService {
     private final Integer UNIQUE_CODE_MIN = 1000000;
 
     @Autowired
-    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
+    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
         this.tempUserRepository = tempUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.sendEmailService = sendEmailService;
         this.scheduledExecutorService = scheduledExecutorService;
+        this.locationRepository = locationRepository;
     }
 
     public TempUser getTempUserByEmail(String email) {
@@ -46,9 +51,10 @@ public class TempUserService {
     }
 
     /**
-     * This makes the token of theuser with matching uid to be null
-     * this function should only be use when the user has been confirm in the
-     * singupCdoeController
+     * This function is called by the /POST signUpCode request to authenticate a temp user.
+     * The temp user is deleted and moved to the UserProfile table instead.
+     * <br>
+     * Additionally, the newly moved UserProfile is linked to the location
      *
      * @param uniqueCode the unique verification code linked to the user
      */
@@ -56,24 +62,32 @@ public class TempUserService {
         TempUser tempUser = getTempUserByUniqueCode(uniqueCode);
         UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedTimestamp());
         user.grantAuthority("ROLE_USER");
+        if (tempUser.getLocation() != null) {
+            user.setLocation(tempUser.getLocation());
+        }
         this.tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
         this.userRepository.save(user);
     }
 
     /**
      * This deletes user with the provided UUID from teh temporary user table
-     * this will be done when the delay time is reach
+     * this will be done when the delay time is reach. It also deletes that temp user's
+     * location.
      *
      * @param uniqueCode the unique verification code linked to the user
      * @param delay      {@link Duration} to wait before the user is deleted.
      */
     @Async
     public void scheduleDeleteUser(Integer uniqueCode, Duration delay) {
+        logger.info("Scheduling to delete temp user " + uniqueCode + " in" + delay);
         scheduledExecutorService.schedule(() -> {
+            logger.info("Deleting temp user " + uniqueCode);
             Optional<TempUser> user = tempUserRepository.findByUniqueCode(uniqueCode);
             if (user.isPresent()) {
                 tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
+                locationRepository.deleteById(user.get().getLocation().getId());
             }
+            logger.info("Deleted temp user " + uniqueCode);
         }, delay.toMillis(), TimeUnit.MILLISECONDS);
     }
 
