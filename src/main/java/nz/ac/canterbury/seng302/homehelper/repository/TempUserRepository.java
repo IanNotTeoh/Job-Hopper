@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -38,8 +37,8 @@ public interface TempUserRepository extends JpaRepository<TempUser, String> {
     void deleteTempUserByUniqueCode(@Param("uniqueCode") Integer uniqueCode);
 
     @Query("SELECT u FROM TempUser u LEFT JOIN FETCH u.location WHERE u.uniqueCode = :uniqueCode")
-    Optional<UserProfile> findByUniqueCodeWithLocation(@Param("uniqueCode") Long uniqueCode);
-
+    Optional<TempUser> findByUniqueCodeWithLocation(@Param("uniqueCode") Integer uniqueCode);
+    
     /**
      * Queries the database for a user based on email.
      *

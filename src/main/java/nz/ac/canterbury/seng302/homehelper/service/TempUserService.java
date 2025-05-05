@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
@@ -58,8 +59,9 @@ public class TempUserService {
      *
      * @param uniqueCode the unique verification code linked to the user
      */
-    public void deleteTempUserByUniqueCode(Integer uniqueCode) {
-        TempUser tempUser = getTempUserByUniqueCode(uniqueCode);
+    @Transactional
+    public void authenticateTestUserByUniqueCode(Integer uniqueCode) {
+        TempUser tempUser = getTempUserWithLocation(uniqueCode);
         UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedTimestamp());
         user.grantAuthority("ROLE_USER");
         if (tempUser.getLocation() != null) {
@@ -70,9 +72,17 @@ public class TempUserService {
     }
 
     /**
-     * This deletes user with the provided UUID from teh temporary user table
-     * this will be done when the delay time is reach. It also deletes that temp user's
-     * location.
+     * Gets the temp user with location not lazily loaded
+     *
+     * @param uniqueCode unique code for temp user
+     * @return TempUser
+     */
+    public TempUser getTempUserWithLocation(Integer uniqueCode) {
+        return tempUserRepository.findByUniqueCodeWithLocation(uniqueCode).orElse(null);
+    }
+
+    /**
+     * This schedules the call to deleteTempUser when the delay time is reach.
      *
      * @param uniqueCode the unique verification code linked to the user
      * @param delay      {@link Duration} to wait before the user is deleted.
@@ -81,14 +91,25 @@ public class TempUserService {
     public void scheduleDeleteUser(Integer uniqueCode, Duration delay) {
         logger.info("Scheduling to delete temp user " + uniqueCode + " in" + delay);
         scheduledExecutorService.schedule(() -> {
-            logger.info("Deleting temp user " + uniqueCode);
-            Optional<TempUser> user = tempUserRepository.findByUniqueCode(uniqueCode);
-            if (user.isPresent()) {
-                tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
-                locationRepository.deleteById(user.get().getLocation().getId());
-            }
-            logger.info("Deleted temp user " + uniqueCode);
+            deleteTempUser(uniqueCode);
         }, delay.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * This deletes user with the provided UUID from teh temporary user table
+     * this will be done when the delay time is reach. It also deletes that temp user's
+     * location.
+     *
+     * @param uniqueCode the unique verification code linked to the user
+     */
+    public void deleteTempUser(Integer uniqueCode) {
+        logger.info("Deleting temp user " + uniqueCode);
+        Optional<TempUser> user = tempUserRepository.findByUniqueCode(uniqueCode);
+        if (user.isPresent()) {
+            tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
+            locationRepository.deleteById(user.get().getLocation().getId());
+        }
+        logger.info("Deleted temp user " + uniqueCode);
     }
 
     /**
@@ -135,6 +156,17 @@ public class TempUserService {
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         return tempUserRepository.save(user);
+    }
+
+    /**
+     * Updates the tempUser matching the same UUID as the input tempUser
+     * Handled by spring JPA magic.
+     *
+     * @param tempUser the tempUser to update
+     * @return newly updated tempUser
+     */
+    public TempUser updateTempUser(TempUser tempUser) {
+        return tempUserRepository.save(tempUser);
     }
 
     /**

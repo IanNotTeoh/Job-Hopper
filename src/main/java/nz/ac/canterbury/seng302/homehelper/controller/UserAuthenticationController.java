@@ -211,7 +211,7 @@ public class UserAuthenticationController {
             model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
-        tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
+        tempUserService.authenticateTestUserByUniqueCode(tempUser.getUniqueCode());
 
         redirectAttributes.addAttribute("userJustRegister", "true");
         return "redirect:/login";

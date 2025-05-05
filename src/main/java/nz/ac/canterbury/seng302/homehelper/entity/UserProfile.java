@@ -56,7 +56,7 @@ public class UserProfile {
     @JoinColumn(name = "user_id")
     private List<RenovationRecord> renovationRecords;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "location_id")
     private Location location;
 
