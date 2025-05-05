@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -150,7 +151,8 @@ public class RenovationRecordController {
             if (errors.isEmpty()) {
                 record.setName(name);
                 record.setDescription(description);
-                record.setRoomsList(rooms);
+
+//                record.setRoomsList(rooms);
                 renovationService.newRenovationRecord(record);
                 // Update html model attributes
                 addRecordModelAttributes(model, record, userIdAsInt);
@@ -264,8 +266,10 @@ public class RenovationRecordController {
         if (errors.isEmpty()) {
             // Create and save new renovation record
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
-            renovationRecord.setRoomsList(rooms);
+            List<Room> roomList = renovationService.createRooms(rooms,renovationRecord);
+            renovationRecord.setRoomsList(roomList);
             renovationService.newRenovationRecord(renovationRecord);
+            renovationService.newRooms(roomList);
             // Update html model attributes
             addRecordModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
@@ -287,7 +291,9 @@ public class RenovationRecordController {
         model.addAttribute("name", renovationRecord.getName());
         model.addAttribute("description", renovationRecord.getDescription());
         model.addAttribute("rooms", renovationRecord.getRooms());
+        logger.error(renovationRecord.getRooms().get(0).getName());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
+
 }

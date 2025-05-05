@@ -8,7 +8,7 @@ public class Room {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "room_id", nullable = false)
-    private Long roomId;  // Used to uniquely identify a task
+    private Long id;
 
     @Column(nullable = false)
     private String name;
@@ -39,4 +39,14 @@ public class Room {
     public String getName() {
         return name;
     }
+
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
+    }
+
+    public void setRenovationRecord(RenovationRecord renovationRecord) {
+        this.renovationRecord = renovationRecord;
+    }
+
 }

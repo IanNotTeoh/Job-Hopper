@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +19,13 @@ import java.util.Optional;
 @Service
 public class RenovationService {
     private final RenovationRepository renovationRepository;
+    private final RoomRepository roomRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository) {
         this.renovationRepository = renovationRepository;
+        this.roomRepository = roomRepository;
+
     }
 
     /**
@@ -89,5 +93,21 @@ public class RenovationService {
         return null;
 
 
+    }
+
+    public List<Room> createRooms(List<String> rooms,RenovationRecord renovationRecord) {
+        List<Room> roomList = new ArrayList<>();
+        for (String room : rooms) {
+            Room roomObj = new Room(room);
+            roomObj.setRenovationRecord(renovationRecord);
+            roomList.add(roomObj);
+        }
+        return roomList;
+
+    }
+    public void newRooms(List<Room> rooms ) {
+        for (Room room : rooms) {
+            roomRepository.save(room);
+        }
     }
 }

@@ -36,7 +36,7 @@
                 <label class="form-label d-block">Rooms</label>
                 <ul>
                     <li class="span-text" th:each="room : ${rooms}"
-                        th:text="${room}"></li>
+                        th:text="${room.name}"></li>
                 </ul>
             </div>
             <div class="d-flex justify-content-center" style="padding-right: 10px;">
