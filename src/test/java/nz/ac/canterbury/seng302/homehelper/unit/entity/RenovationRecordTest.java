@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.entity;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,8 @@ public class RenovationRecordTest {
 
     @Test
     public void SetRoomsTest() {
-        List<String> rooms = new ArrayList<>(Arrays.asList("Garage", "Bedroom", "Kitchen"));
+        List<Room> rooms = new ArrayList<>(Arrays.asList(new Room("Garage"), new Room("Bedroom"),
+                new Room("Kitchen")));
         renovationRecord.setRoomsList(rooms);
         assertEquals(rooms, renovationRecord.getRooms());
     }

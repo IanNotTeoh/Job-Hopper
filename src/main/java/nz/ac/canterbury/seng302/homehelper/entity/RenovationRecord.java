@@ -20,8 +20,6 @@ public class RenovationRecord {
     private String name;
     @Column(length = 1024)
     private String description;
-    @ElementCollection
-    private List<String> rooms;
 
     private LocalDate createdTimestamp;
 
@@ -31,6 +29,8 @@ public class RenovationRecord {
 
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Task> tasks;
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Room> rooms;
 
 
     /**
@@ -74,7 +74,7 @@ public class RenovationRecord {
         this.description = description;
     }
 
-    public List<String> getRooms() {
+    public List<Room> getRooms() {
         return rooms;
     }
 
@@ -95,11 +95,14 @@ public class RenovationRecord {
     }
 
 
-    public void setRoomsList(List<String> rooms) {
-        this.rooms = rooms;
+    public void addRoom(Room room) {
+        this.rooms.add(room);
     }
 
     public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
+    }
+
+    public void setRoomsList(List<Room> rooms) {
     }
 }

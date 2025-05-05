@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -77,7 +78,7 @@ public class RenovationControllerAllIntegrationTest {
     }
 
     public RenovationRecord saveRecords(UserProfile userProfile) {
-        List<String> rooms = List.of("room1", "room2", "room3");
+        List<Room> rooms = List.of(new Room("room1"), new Room("room2"), new Room("room3"));
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
 
         record1.setRoomsList(rooms);

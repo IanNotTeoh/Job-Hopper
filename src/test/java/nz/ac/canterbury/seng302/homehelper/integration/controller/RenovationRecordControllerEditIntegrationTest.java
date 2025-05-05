@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -78,7 +79,7 @@ public class RenovationRecordControllerEditIntegrationTest {
         // Update renovation record
         renovationRecord.setName("Update name");
         renovationRecord.setDescription("Update description");
-        renovationRecord.setRoomsList(Arrays.asList("room1", "room2"));
+        renovationRecord.setRoomsList(Arrays.asList(new Room("room1"), new Room("room2")));
         renovationService.newRenovationRecord(renovationRecord);
         // Check parameters are the updated renovation data
         mockMvc.perform(post("/renovation/{id}/edit/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -130,7 +131,7 @@ public class RenovationRecordController {
                                @PathVariable("recordId") Long recordId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               @RequestParam(name = "rooms", required = false) List<Room> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -254,7 +255,7 @@ public class RenovationRecordController {
     public String submitRecord(@PathVariable("id") Long userId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               @RequestParam(name = "rooms", required = false) List<String> roomNames,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";

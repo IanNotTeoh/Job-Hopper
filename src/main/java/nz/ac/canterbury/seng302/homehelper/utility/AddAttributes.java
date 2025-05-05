@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import org.springframework.ui.Model;
 
 import java.util.HashMap;
@@ -62,7 +63,7 @@ public class AddAttributes {
      * @param description string description of the renovation record
      * @param rooms       List of string room names
      */
-    public static void rePopulateRenovationFormFields(Model model, Integer userId, String name, String description, List<String> rooms) {
+    public static void rePopulateRenovationFormFields(Model model, Integer userId, String name, String description, List<Room> rooms) {
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
         model.addAttribute("userId", userId);

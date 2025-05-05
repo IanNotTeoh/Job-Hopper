@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -230,7 +231,7 @@ public class RenovationValidatorTest {
     @Test
     public void CheckRoomNames_ValidRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<String> validRooms = Arrays.asList("Living Room", "Bedroom", "Office", "Salle à manger", "Espaço Zen", "Büro", "Kinderzimmer");
+        List<Room> validRooms = Arrays.asList(new Room("Living Room"), new Room("Bedroom"), new Room("Office"), new Room("Salle à manger"), new Room("Espaço Zen"), new Room("Büro"), new Room("Kinderzimmer"));
         renovationValidator.validateRoomName(validRooms, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
@@ -238,7 +239,7 @@ public class RenovationValidatorTest {
     @Test
     public void CheckRoomNames_ValidKanjiRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<String> kanjiRooms = Arrays.asList("寝室", "書斎", "台所");
+        List<Room> kanjiRooms = Arrays.asList(new Room("寝室"), new Room("書斎"), new Room("台所"));
         renovationValidator.validateRoomName(kanjiRooms, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
@@ -246,7 +247,7 @@ public class RenovationValidatorTest {
     @Test
     public void CheckRoomNames_InvalidRoomNames_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<String> rooms = Arrays.asList("Room%", "B@throom", "Bedroom!");
+        List<Room> rooms = Arrays.asList(new Room("Room%"), new Room("B@throom"), new Room("Bedroom!"));
         renovationValidator.validateRoomName(rooms, errors);
         assertFalse(errors.isEmpty(), "Expected invalid room name, but got: " + errors);
     }
@@ -254,7 +255,7 @@ public class RenovationValidatorTest {
     @Test
     public void CheckRoomNames_ValidNumberRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<String> rooms = Arrays.asList("0123456789", "Room 2");
+        List<Room> rooms = Arrays.asList(new Room("0123456789"), new Room("Room 2"));
         renovationValidator.validateRoomName(rooms, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
@@ -264,7 +265,7 @@ public class RenovationValidatorTest {
         String name = "Valid Renovation";
         String description = "A valid description that is not too long.";
         int userId = 1;
-        List<String> rooms = new ArrayList<>();
+        List<Room> rooms = new ArrayList<>();
         // Assert that the method does not throw an exception for valid input
         HashMap<String, String> errors = renovationValidator.validateRecord(name, description, userId, rooms, true);
         Assertions.assertTrue(errors.isEmpty());

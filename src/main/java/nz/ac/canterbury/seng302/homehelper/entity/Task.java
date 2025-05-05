@@ -27,11 +27,11 @@ public class Task {
     private String description;
     @Column
     private Date dueDate;
-    @ElementCollection
-    private List<String> rooms;
+    @OneToMany(mappedBy = "task", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Room> rooms;
 
     /**
-     * Creates a new Task with specified detail
+     * Creates a new Task
      *
      * @param name             the name of the task
      * @param description      a details of the task
@@ -80,7 +80,7 @@ public class Task {
         this.dueDate = dueDate;
     }
 
-    public List<String> getRooms() {
+    public List<Room> getRooms() {
         return rooms;
     }
 
@@ -92,7 +92,7 @@ public class Task {
         return renovationRecord;
     }
 
-    public void setRoomsList(List<String> rooms) {
+    public void setRoomsList(List<Room> rooms) {
         this.rooms = rooms;
     }
 

@@ -63,4 +63,8 @@ public class RenovationService {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         renovationRepository.save(renovationRecord);
     }
+
+    public void getRenovationRooms() {
+        
+    }
 }
