@@ -17,17 +17,20 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ms-auto">
 
-                    <!-- Collapsible Search Bar -->
-                    <li class="nav-item">
+                    <!-- collapsible search bar -->
+                    <li class="nav-item" >
                         <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
-                            <form th:action="@{/search}" method="get" class="d-flex align-items-center ms-2">
-                                <input name="query" class="form-control" type="text" placeholder="Search..." />
-                            </form>
+                            <nav class="navbar justify-content-between">
+                                <form class="d-flex align-items-center">
+                                    <input class="form-control py-2" type="search" placeholder="Search" aria-label="Search">
+                                    <button class="btn submit-btn search-btn py-2" type="submit">Search</button>
+                                </form>
+                            </nav>
                         </div>
                     </li>
 
-                    <!-- Search Toggle -->
-                    <li class="nav-item">
+                    <!-- search toggle, disappears on click -->
+                    <li class="nav-item" onclick="this.style.display='none';">
                         <button class="btn btn-outline-light" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#navbarSearchCollapse" aria-expanded="false" aria-controls="navbarSearchCollapse">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
@@ -100,3 +103,4 @@
         </div>
     </nav>
 </div>
+
