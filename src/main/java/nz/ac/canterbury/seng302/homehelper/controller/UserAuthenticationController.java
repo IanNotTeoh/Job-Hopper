@@ -21,8 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.Objects;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
@@ -35,22 +34,16 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class UserAuthenticationController {
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
-    private final UserService userService;
     private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
-    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService, LocationService locationService) {
+    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, LocationService locationService) {
         this.tempUserService = tempUserService;
-        this.userService = userService;
         this.userValidator = userValidator;
         this.locationService = locationService;
 
-        if (!isRunningTest()) {
-            createTestUser();
-        }
     }
-
 
     /**
      * Checks the stack trace to see if its being run in a test environment.
@@ -288,25 +281,5 @@ public class UserAuthenticationController {
             }
         }
         return "login.html";
-    }
-
-    /**
-     * Method registers the following default users, for testing purposes
-     */
-    private void createTestUser() {
-        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!");
-        UserProfile homeHelperUser = new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!");
-        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word");
-        UserProfile jane = new UserProfile("Jane", "", "jane@example.com", "P4$$word");
-
-        homeHelperUser.grantAuthority("ROLE_USER");
-        newUser.grantAuthority("ROLE_USER");
-        john.grantAuthority("ROLE_USER");
-        jane.grantAuthority("ROLE_USER");
-
-        this.userService.addUser(homeHelperUser);
-        this.userService.addUser(john);
-        this.userService.addUser(jane);
-        this.userService.addUser(newUser);
     }
 }
