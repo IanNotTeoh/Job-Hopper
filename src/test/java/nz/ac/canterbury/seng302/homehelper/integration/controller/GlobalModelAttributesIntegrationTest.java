@@ -5,7 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -95,14 +97,43 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(content().string(not(containsString("Sign Out"))));
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("pageAccessScenarios")
+    @WithMockUser(username = "testemail@example.com", roles = "USER")
+    void GlobalModelAttributes_getStreamPages_checkNavBarPresence(String view, String url, Boolean shouldItShow) throws Exception {
+        UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
+        user = userService.addUser(user);
+        RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
+        renovationRepository.save(recordTest);
+        if (!view.equals("View Renovation Record")) {
+
+            mockMvc.perform(get(String.format(url, user.getUid())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("loggedIn", shouldItShow))
+                    .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
+                    .andExpect(model().attribute("userId", user.getUid()))
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                    .andExpect(model().attribute("navFirstName", user.getFirstName()));
+        } else {
+            mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("loggedIn", shouldItShow))
+                    .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
+                    .andExpect(model().attribute("userId", user.getUid().intValue()))
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                    .andExpect(model().attribute("navFirstName", user.getFirstName()));
+        }
+    }
+
 
     private static Stream<Arguments> pageAccessScenarios() {
         return Stream.of(
-                Arguments.of("Main Page", "/main", false),
-                Arguments.of("New Renovation Page", "/renovation/new/%d", false),
-                Arguments.of("View All Renovations", "/renovation/all/%d", false),
-                Arguments.of("Edit Profile Page", "/profile/%d/edit-profile", false),
-                Arguments.of("Update Password Page", "/profile/edit-profile/update-password/%d", false),
+                Arguments.of("Main Page", "/main", true),
+                Arguments.of("New Renovation Page", "/renovation/new/%d", true),
+                Arguments.of("View All Renovations", "/renovation/all/%d", true),
+                Arguments.of("Edit Profile Page", "/profile/%d/edit-profile", true),
+                Arguments.of("Update Password Page", "/profile/edit-profile/update-password/%d", true),
                 Arguments.of("View Renovation Record", "/renovation/%d/view/%d", true)
         );
     }
