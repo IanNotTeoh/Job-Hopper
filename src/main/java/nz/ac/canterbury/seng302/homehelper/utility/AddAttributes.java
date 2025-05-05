@@ -4,7 +4,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import org.springframework.ui.Model;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -44,9 +43,9 @@ public class AddAttributes {
      * Adds the error messages to the respective error attribute fields
      *
      * @param model  the model to set the fields to
-     * @param errors hashmap of errorAttribute : errorMessage
+     * @param errors map of errorAttribute : errorMessage
      */
-    public static void addErrorFields(Model model, HashMap<String, String> errors) {
+    public static void addErrorFields(Model model, Map<String, String> errors) {
         for (Map.Entry<String, String> entry : errors.entrySet()) {
             String errorAttribute = entry.getKey();
             String errorMessage = entry.getValue();
@@ -70,20 +69,5 @@ public class AddAttributes {
         model.addAttribute("rooms", rooms);
     }
 
-    /**
-     * Adds the required attributes to populate the nav bar
-     *
-     * @param userId        the current logged-in user id
-     * @param model         the model of the page
-     * @param userFirstName the logged-in UserProfile first name
-     * @param renovations   list of {@link RenovationRecord}
-     * @param pfpPath       the file path for the user profile picture
-     */
-    public static void addNavBarAttributes(Long userId, Model model, String userFirstName, List<RenovationRecord> renovations, String pfpPath) {
-        model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", pfpPath);
-        model.addAttribute("navFirstName", userFirstName);
-    }
+
 }
