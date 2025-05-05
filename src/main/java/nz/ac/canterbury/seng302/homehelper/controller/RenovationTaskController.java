@@ -127,7 +127,7 @@ public class RenovationTaskController {
 
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, rooms, date);
+        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, date);
         addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
     }

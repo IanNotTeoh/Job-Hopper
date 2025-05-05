@@ -79,6 +79,7 @@
                 </div>
 
                 <!--Task room selection-->
+                <div id="taskRoomsData" th:data-task-rooms="${taskRooms}"></div>
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <label id="roomTitle" class="form-label">Add task rooms</label>
                     <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
@@ -94,9 +95,8 @@
                 <div class="mb-3 position-relative">
                     <label for="taskDate" class="form-label">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate" name="date" type="text" class="form-control" th:value="${taskDate}" placeholder="dd/mm/yyyy">
-                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
-                                style="width: 60px" >📅</button>
+                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control" placeholder="dd/mm/yyyy">
+                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2" style="width:60px">📅</button>
                     </div>
                 </div>
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"

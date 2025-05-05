@@ -680,3 +680,7 @@ input.form-control:focus {
     transform: translate(-50%, -50%) !important;
     z-index: 9999;
 }
+
+.flatpickr-input {
+    display: none !important;
+}

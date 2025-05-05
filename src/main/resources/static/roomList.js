@@ -149,24 +149,23 @@ function removeRoom(index) {
 }
 
 // Setup task date selector
-document.addEventListener("DOMContentLoaded", function () {
-    const hiddenInput = document.createElement("input");
-    const taskDateInput = document.getElementById("taskDate");
-    hiddenInput.style.display = "none";
-    document.body.appendChild(hiddenInput);
+document.addEventListener("DOMContentLoaded", () => {
+    const displayInput = document.getElementById("taskDate");
+    const btn          = document.getElementById("openDatePicker");
+    const hook = document.createElement("input");
+    hook.type = "hidden";
+    document.body.appendChild(hook);
 
-    const picker = flatpickr(hiddenInput, {
-        dateFormat: "d/m/Y",
-        defaultDate: null,
-        onChange: function(selectedDates, dateStr) {
-            if (selectedDates.length > 0) {
-                taskDateInput.value = dateStr;
-            }
-        }
+    const picker = flatpickr(hook, {
+        appendTo:    document.body,
+        clickOpens:  false,
+        allowInput:  true,
+        disableMobile: true,
+        positionElement: btn,
+        dateFormat:  "d/m/Y",
+        onChange:    (d, str) => str && (displayInput.value = str)
     });
-    document.getElementById("openDatePicker").addEventListener("click", function () {
-        picker.open();
-    });
+    btn.addEventListener("click", () => picker.open());
 });
 
 // Counting description characters
