@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
@@ -19,10 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
@@ -35,20 +31,14 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class UserAuthenticationController {
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
-    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
-    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService) {
+    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator) {
         this.tempUserService = tempUserService;
-        this.userService = userService;
         this.userValidator = userValidator;
 
-        if (!isRunningTest()) {
-            createTestUser();
-        }
     }
-
 
     /**
      * Checks the stack trace to see if its being run in a test environment.
@@ -276,25 +266,5 @@ public class UserAuthenticationController {
             }
         }
         return "login.html";
-    }
-
-    /**
-     * Method registers the following default users, for testing purposes
-     */
-    private void createTestUser() {
-        List<UserProfile> usersToAdd = new ArrayList<>();
-        usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!"));
-        usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!"));
-        usersToAdd.add(new UserProfile("John", "", "john@example.com", "P4$$word"));
-        usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word"));
-        for (UserProfile user : usersToAdd) {
-            user.grantAuthority("ROLE_USER");
-            if (userService.getUserByEmail(user.getEmail()).isEmpty()) {
-                logger.info("Adding intital user: " + user.getEmail());
-                userService.addUser(user);
-            } else {
-                logger.info("Initial user " + user.getEmail() + " already exists");
-            }
-        }
     }
 }
