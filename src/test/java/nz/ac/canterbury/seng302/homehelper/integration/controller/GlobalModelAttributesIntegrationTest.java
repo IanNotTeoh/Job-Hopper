@@ -45,15 +45,27 @@ class GlobalModelAttributesIntegrationTest {
         mockMvc.perform(get("/index"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(model().attribute("loggedIn", false));
+                .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attributeDoesNotExist("userId", "navFirstName", "navProfileImage", "navRenovationRecords"));
     }
 
     @Test
     void GlobalModelAttributes_getNotFound_SetLoggedInFalse() throws Exception {
         mockMvc.perform(get("/not-found"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("loggedIn", false));
+                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("userId", "navFirstName", "navProfileImage", "navRenovationRecords"))
+        ;
     }
+
+    @WithMockUser(username = "missinguser@example.com", roles = "USER")
+    @Test
+    void GlobalModelAttributes_authenticatedUserNotFound_SetsLoggedInFalse() throws Exception {
+        mockMvc.perform(get("/index"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attributeDoesNotExist("userId", "navFirstName", "navProfileImage", "navRenovationRecords"));
+    }
+
 
     @WithMockUser(username = "testemail@example.com", roles = "USER")
     @Test
