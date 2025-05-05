@@ -131,7 +131,7 @@ public class RenovationRecordController {
                                @PathVariable("recordId") Long recordId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<Room> rooms,
+                               @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -255,7 +255,7 @@ public class RenovationRecordController {
     public String submitRecord(@PathVariable("id") Long userId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> roomNames,
+                               @RequestParam(name = "rooms", required = false) List<String> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";

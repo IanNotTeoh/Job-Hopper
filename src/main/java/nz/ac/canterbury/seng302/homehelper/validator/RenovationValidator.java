@@ -52,7 +52,7 @@ public class RenovationValidator {
      * @param description the renovation description to validate
      * @return HashMap<String, String> of errors, if there are none, returns an empty Hashmap
      */
-    public HashMap<String, String> validateRecord(String name, String description, int uid, List<Room> rooms, boolean newRenovation) {
+    public HashMap<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
         HashMap<String, String> errors = new HashMap<>();
         validateRenovationName(name, uid, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
@@ -88,10 +88,10 @@ public class RenovationValidator {
      * @param rooms  list of room names to be validated
      * @param errors HashMap<String, String> of errors
      */
-    public void validateRoomName(List<Room> rooms, HashMap<String, String> errors) {
+    public void validateRoomName(List<String> rooms, HashMap<String, String> errors) {
         String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
-        for (Room room : rooms) {
-            if (!Pattern.compile(regexPattern).matcher(room.getName()).matches()) {
+        for (String room : rooms) {
+            if (!Pattern.compile(regexPattern).matcher(room).matches()) {
                 addErrorsToHashMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                 break;
             }

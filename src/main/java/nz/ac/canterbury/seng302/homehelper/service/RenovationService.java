@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -64,7 +65,29 @@ public class RenovationService {
         renovationRepository.save(renovationRecord);
     }
 
-    public void getRenovationRooms() {
-        
+    public ArrayList<Room> roomStringsToObjects(List<String> rooms) {
+        ArrayList<Room> roomList = new ArrayList<>();
+        if (!rooms.isEmpty()){
+            for (String room : rooms) {
+                roomList.add(new Room(room));
+            }
+        }
+        return roomList;
+    }
+
+    public ArrayList<String> getRenovationRooms(int id) {
+        RenovationRecord record = renovationRepository.findById(id).orElse(null);
+        if (record != null) {
+            List<Room> room = record.getRooms();
+            ArrayList<String> roomStrings = new ArrayList<>();
+            for (Room r : room) {
+                roomStrings.add(r.getName());
+
+            }
+            return roomStrings;
+        }
+        return null;
+
+
     }
 }

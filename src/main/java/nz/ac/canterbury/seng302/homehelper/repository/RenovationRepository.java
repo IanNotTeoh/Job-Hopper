@@ -43,4 +43,6 @@ public interface RenovationRepository extends CrudRepository<RenovationRecord, L
      */
     @Query("SELECT f FROM RenovationRecord f WHERE f.name = :name AND f.userProfile.uid = :uid")
     Optional<RenovationRecord> findRecordByNameAndUid(@Param("name") String name, @Param("uid") Long uid);
+
+
 }

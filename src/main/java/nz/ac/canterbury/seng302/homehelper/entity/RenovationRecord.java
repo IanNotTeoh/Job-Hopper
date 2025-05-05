@@ -103,6 +103,6 @@ public class RenovationRecord {
         this.createdTimestamp = createdTimestamp;
     }
 
-    public void setRoomsList(List<Room> rooms) {
+    public void setRoomsList(List<String> rooms) {
     }
 }
