@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNavBarAttributes;
 
 /**
  * Controller for the main page of the application - currently underdeveloped, but this will change in time.
@@ -45,18 +44,11 @@ public class MainController {
     @GetMapping("/main")
     public String getMainPage(Model model) {
         logger.info("GET /main");
-        String userEmail;
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || authentication.getName().equals("anonymousUser")) {
             logger.error("Email invalid");
             model.addAttribute("loggedIn", false);
             return "redirect:/login";
-        }
-        Optional<UserProfile> user = this.userService.getUserByEmail(userEmail);
-        if (user.isPresent()) {
-            Long userId = user.get().getUid();
-            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
         }
         return "main.html";
     }

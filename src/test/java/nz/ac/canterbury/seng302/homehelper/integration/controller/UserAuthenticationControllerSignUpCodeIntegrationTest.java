@@ -4,12 +4,18 @@ import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.GlobalModelAttributes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -22,9 +28,32 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @SpringBootTest
+@Import(UserAuthenticationControllerSignUpCodeIntegrationTest.NoGlobalModelAttributesConfig.class)
 public class UserAuthenticationControllerSignUpCodeIntegrationTest {
+
+    @TestConfiguration
+    static class NoGlobalModelAttributesConfig {
+
+        @MockBean
+        private UserService userService;
+
+        @MockBean
+        private RenovationService renovationService;
+
+        @Bean
+        public GlobalModelAttributes globalModelAttributes(UserService userService, RenovationService renovationService) {
+            return new GlobalModelAttributes(userService, renovationService) {
+                @Override
+                public void addNavBarAttributes(org.springframework.ui.Model model) {
+                    // Disable logic for test context
+                    model.addAttribute("loggedIn", false); // Optional: mimic minimal default
+                }
+            };
+        }
+    }
+
+
 
     @Autowired
     private WebApplicationContext context;
