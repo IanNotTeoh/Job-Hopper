@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -62,5 +63,15 @@ public class RenovationService {
     public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         renovationRepository.save(renovationRecord);
+    }
+
+    /**
+     * gets unique room indices, so no duplicate rooms are added when room task is repopulated after error
+     * TODO: refactor into room service once implemented
+     */
+    public  List<String> getUniqueTaskRoomIndices(List<String> taskRoomIndicesList){
+        return taskRoomIndicesList.stream()
+                .distinct()
+                .collect(Collectors.toList());
     }
 }

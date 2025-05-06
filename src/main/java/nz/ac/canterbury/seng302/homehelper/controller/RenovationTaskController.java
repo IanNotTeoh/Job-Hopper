@@ -127,12 +127,11 @@ public class RenovationTaskController {
                 addErrorFields(model, errors);
             }
         }
-        List<String> uniqueTaskRooms = taskRoomIndicesList.stream()
-                .distinct()
-                .collect(Collectors.toList());
+        List<String> unqiueTaskRoomIndices = renovationService.getUniqueTaskRoomIndices(taskRoomIndicesList);
+
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, uniqueTaskRooms, date);
+        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, unqiueTaskRoomIndices, date);
         addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
     }
