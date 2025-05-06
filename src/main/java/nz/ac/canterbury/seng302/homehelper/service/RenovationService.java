@@ -69,55 +69,51 @@ public class RenovationService {
         renovationRepository.save(renovationRecord);
     }
 
+    /**
+     * Updates the name and description of the renovation record (not task or date)
+     *
+     * @param renovationRecord the record being updated
+     *                         TODO: Make test for this
+     */
     public void updateRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRepository.save(renovationRecord);
     }
 
-//    public ArrayList<Room> roomStringsToObjects(List<String> rooms) {
-//        ArrayList<Room> roomList = new ArrayList<>();
-//        if (!rooms.isEmpty()){
-//            for (String room : rooms) {
-//                roomList.add(new Room(room));
-//            }
-//        }
-//        return roomList;
-//    }
-//
-//    public ArrayList<String> getRenovationRooms(int id) {
-//        RenovationRecord record = renovationRepository.findById(id).orElse(null);
-//        if (record != null) {
-//            List<Room> room = record.getRooms();
-//            ArrayList<String> roomStrings = new ArrayList<>();
-//            for (Room r : room) {
-//                roomStrings.add(r.getName());
-//
-//            }
-//            return roomStrings;
-//        }
-//        return null;
-//
-//
-//    }
-
+    /**
+     * Takes a list of objects and converts them to Room objects to be stored in database
+     *
+     * @param rooms            a list of objects which could be either String or Room objects
+     * @param renovationRecord the record the room is created for
+     * @return the list of Room objects
+     * TODO: Make test for this
+     */
     public List<Room> createRooms(List<Object> rooms,
                                   RenovationRecord renovationRecord) {
         renovationRecord.setRoomsList(new ArrayList<>());
         List<Room> roomList = new ArrayList<>();
         if (rooms != null) {
-        for (Object room : rooms) {
-            if (room instanceof String roomName) {
-                Room newRoom = new Room(roomName);
-                newRoom.setRenovationRecord(renovationRecord);
-                roomList.add(newRoom);
-            } else if (room instanceof Room existingRoom){
-                existingRoom.setRenovationRecord(renovationRecord);
-                roomList.add(existingRoom);
+            for (Object room : rooms) {
+                if (room instanceof String roomName) {
+                    Room newRoom = new Room(roomName);
+                    newRoom.setRenovationRecord(renovationRecord);
+                    roomList.add(newRoom);
+                } else if (room instanceof Room existingRoom) {
+                    existingRoom.setRenovationRecord(renovationRecord);
+                    roomList.add(existingRoom);
+                }
             }
-        }}
+        }
         return roomList;
 
     }
-    public void newRooms(List<Room> rooms ) {
+
+    /**
+     * Saves list of rooms to room repository
+     *
+     * @param rooms the list of Room objects
+     *              TODO: Make test for this
+     */
+    public void newRooms(List<Room> rooms) {
         for (Room room : rooms) {
             roomRepository.save(room);
         }

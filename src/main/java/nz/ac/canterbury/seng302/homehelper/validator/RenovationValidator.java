@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,15 +86,13 @@ public class RenovationValidator {
     /**
      * Validates room names for empty white space and non-alphanumeric
      * characters
-     * TODO
      *
      * @param rooms  list of room names to be validated
      * @param errors Map<String, String> of errors
      */
     public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
         for (Object room : rooms) {
-            if (room instanceof String ) { // pattern matching in Java 16+ or just cast
-                String name = (String) room;
+            if (room instanceof String name) { // pattern matching in Java 16+ or just cast
                 if (!Pattern.compile(regexPattern).matcher(name).matches()) {
                     addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                     break;
@@ -195,7 +192,7 @@ public class RenovationValidator {
      * @param errors          Map<String, String> of errors
      */
     public void validateTaskDescription(String taskDescription, Map<String, String> errors) {
-        if(taskDescription.trim().isEmpty()) {
+        if (taskDescription.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
         }
     }
