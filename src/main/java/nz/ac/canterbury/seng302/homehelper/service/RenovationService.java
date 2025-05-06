@@ -71,7 +71,6 @@ public class RenovationService {
 
     /**
      * Updates the name and description of the renovation record (not task or date)
-     *
      * @param renovationRecord the record being updated
      *                                                                                                 TODO: Make test for this
      */
@@ -80,12 +79,28 @@ public class RenovationService {
     }
 
     /**
-     * Takes a list of objects and converts them to Room objects to be stored in database
+     * Creates room entities form input list and they are associated with
+     * the RenovationRecord
+     * <p>
+     * This method is designed to handle input where each item in the provided list can either be:
+     * <ul>
+     *     <li>A String, representing a new room name that we receive from the
+     *     UI — a new  Room will be
+     *     created for each string.</li>
+     *     <li>An existing Room instance — which will be associated with the
+     *     given  RenovationRecord.</li>
+     * </ul>
+     * The {@code renovationRecord}'s internal room list is cleared and replaced with the processed rooms.
+     * If the input list contains any element that is neither a String nor a  Room, an
+     * IllegalArgumentException is thrown.
+     * </p>
      *
-     * @param rooms            a list of objects which could be either String or Room objects
-     * @param renovationRecord the record the room is created for
-     * @return the list of Room objects
-     * TODO: Make test for this
+     * @param rooms             a list containing either String room names or  Room instances
+     * @param renovationRecord  the renovation record to which the rooms should be associated
+     * @return a list of Room objects, either newly created or associated
+     * that is used to assign it to the renovation
+     * @throws IllegalArgumentException if an element in the list is neither
+     * a String nor a Room
      */
     public List<Room> createRooms(List<Object> rooms,
                                   RenovationRecord renovationRecord) throws IllegalArgumentException {
@@ -110,10 +125,9 @@ public class RenovationService {
     }
 
     /**
-     * Saves list of rooms to room repository
+     * Saves each room in the list of rooms to room repository
      *
-     * @param rooms the list of Room objects
-     *                                                     TODO: Make test for this
+
      */
     public void newRooms(List<Room> rooms) {
         for (Room room : rooms) {

@@ -104,6 +104,15 @@ public class RenovationRecord {
         this.createdTimestamp = createdTimestamp;
     }
 
+    /**
+     * Sets the list of rooms for this entity by replacing any existing entries.
+     * This method clears the current list of rooms and adds all rooms from the provided list.
+     * If the provided list is {@code null}, no action is taken after clearing.
+     *
+     * @param rooms the new list of {@link Room} objects to associate with this entity;
+     * if null, the current list will be cleared with no additions
+     */
+
     public void setRoomsList(List<Room> rooms) {
         this.rooms.clear();
         if (rooms != null) {

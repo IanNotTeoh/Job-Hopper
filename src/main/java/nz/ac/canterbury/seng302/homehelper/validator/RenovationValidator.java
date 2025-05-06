@@ -51,6 +51,10 @@ public class RenovationValidator {
      *
      * @param name        the renovation record name to validate
      * @param description the renovation description to validate
+     * @param uid         id of the user
+     * @param rooms       List Containing String or Room entity
+     * @param newRenovation boolean indicating if the renovation was a new
+     *                      renovation
      * @return Map<String, String> of errors, if there are none, returns an empty map
      */
     public Map<String, String> validateRecord(String name, String description
@@ -84,10 +88,10 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates room names for empty white space and non-alphanumeric
-     * characters
+     * Validates room names if they are of string type for empty white space
+     * and non-alphanumeric characters
      *
-     * @param rooms  list of room names to be validated
+     * @param rooms  list of String and Room Entity to be validated
      * @param errors Map<String, String> of errors
      */
     public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
