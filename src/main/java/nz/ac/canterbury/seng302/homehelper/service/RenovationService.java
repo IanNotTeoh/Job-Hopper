@@ -66,8 +66,9 @@ public class RenovationService {
     }
 
     /**
-     * gets unique room indices, so no duplicate rooms are added when room task is repopulated after error
-     * TODO: refactor into room service once implemented
+     * Filters the room indices, so no duplicate rooms are added when room task is repopulated after error
+     * @param taskRoomIndicesList list of selected rooms of a task
+     * @return unique indices of task rooms
      */
     public  List<String> getUniqueTaskRoomIndices(List<String> taskRoomIndicesList){
         return taskRoomIndicesList.stream()
