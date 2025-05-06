@@ -206,9 +206,7 @@ public class RenovationRecordController {
                              @PathVariable("recordId") int recordId,
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
-            Optional<UserProfile> user = this.userService.getUserById((long) userId);
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
-                //addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
                 model.addAttribute("errorMessage", "Renovation record does not exist");
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
@@ -217,7 +215,6 @@ public class RenovationRecordController {
             if (recordToDelete.isPresent()) {
                 RenovationRecord record = recordToDelete.get();
                 this.renovationService.deleteRenovationRecord(record.getName(), userId);
-                //addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
                 return "redirect:/redirect-all-renovations";
             }
         }
