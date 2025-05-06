@@ -73,7 +73,7 @@ public class RenovationService {
      * Updates the name and description of the renovation record (not task or date)
      *
      * @param renovationRecord the record being updated
-     *                         TODO: Make test for this
+     *                                                                                                 TODO: Make test for this
      */
     public void updateRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRepository.save(renovationRecord);
@@ -88,7 +88,7 @@ public class RenovationService {
      * TODO: Make test for this
      */
     public List<Room> createRooms(List<Object> rooms,
-                                  RenovationRecord renovationRecord) {
+                                  RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setRoomsList(new ArrayList<>());
         List<Room> roomList = new ArrayList<>();
         if (rooms != null) {
@@ -100,6 +100,8 @@ public class RenovationService {
                 } else if (room instanceof Room existingRoom) {
                     existingRoom.setRenovationRecord(renovationRecord);
                     roomList.add(existingRoom);
+                } else {
+                    throw new IllegalArgumentException("Invalid room type");
                 }
             }
         }
@@ -111,7 +113,7 @@ public class RenovationService {
      * Saves list of rooms to room repository
      *
      * @param rooms the list of Room objects
-     *              TODO: Make test for this
+     *                                                     TODO: Make test for this
      */
     public void newRooms(List<Room> rooms) {
         for (Room room : rooms) {

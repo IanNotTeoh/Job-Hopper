@@ -260,32 +260,34 @@ public class RenovationValidatorTest {
     @Test
     public void CheckRoomNames_ValidRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<Room> validRooms = Arrays.asList(new Room("Living Room"), new Room("Bedroom"), new Room("Office"), new Room("Salle à manger"), new Room("Espaço Zen"), new Room("Büro"), new Room("Kinderzimmer"));
-        renovationValidator.validateRoomName(validRooms, errors);
+        List<Object> validRoomNames = Arrays.asList("Living Room", "Bedroom", "Office", "Salle à manger", "Espaço Zen", "Büro", "Kinderzimmer");
+        renovationValidator.validateRoomName(validRoomNames, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
 
     @Test
     public void CheckRoomNames_ValidKanjiRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<Room> kanjiRooms = Arrays.asList(new Room("寝室"), new Room("書斎"), new Room("台所"));
-        renovationValidator.validateRoomName(kanjiRooms, errors);
+        List<Object> kanjiRoomNames = Arrays.asList("寝室", "書斎", "台所");
+
+        renovationValidator.validateRoomName(kanjiRoomNames, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
 
     @Test
     public void CheckRoomNames_InvalidRoomNames_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<Room> rooms = Arrays.asList(new Room("Room%"), new Room("B@throom"), new Room("Bedroom!"));
-        renovationValidator.validateRoomName(rooms, errors);
+        List<Object> roomNames = Arrays.asList("Room%", "B@throom", "Bedroom!");
+        renovationValidator.validateRoomName(roomNames, errors);
         assertFalse(errors.isEmpty(), "Expected invalid room name, but got: " + errors);
     }
 
     @Test
     public void CheckRoomNames_ValidNumberRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<Room> rooms = Arrays.asList(new Room("0123456789"), new Room("Room 2"));
-        renovationValidator.validateRoomName(rooms, errors);
+        List<Object> roomNames = Arrays.asList("0123456789", "Room 2");
+
+        renovationValidator.validateRoomName(roomNames, errors);
         assertTrue(errors.isEmpty(), "Expected valid room name, but got: " + errors);
     }
 
@@ -294,7 +296,7 @@ public class RenovationValidatorTest {
         String name = "Valid Renovation";
         String description = "A valid description that is not too long.";
         int userId = 1;
-        List<Room> rooms = new ArrayList<>();
+        List<Object> rooms = new ArrayList<>();
         // Assert that the method does not throw an exception for valid input
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userId, rooms, true);
         Assertions.assertTrue(errors.isEmpty());

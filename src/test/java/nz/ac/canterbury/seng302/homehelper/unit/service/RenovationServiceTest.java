@@ -1,23 +1,61 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.context.annotation.Import;
 
-@SpringBootTest
+import java.util.*;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+
+
+@Import(RenovationService.class)
 public class RenovationServiceTest {
 
-    @Autowired
-    private RenovationService renovationService;
+    private static RenovationRecord renovationRecord;
+    private static RenovationService renovationService;
 
-    @MockBean
-    private RenovationRecord renovationRecord;
 
-    @Test
-    public void UpdateRecord_ValidRecord_RecordAddedToRepo() {
-        renovationService.updateRenovationRecord(renovationRecord);
+    @BeforeEach
+    public void setUp() {
+        renovationRecord = mock(RenovationRecord.class);
+        renovationService = mock(RenovationService.class);
     }
+
+
+    static Stream<Arguments> ValidRoomInput() {
+        return Stream.of(
+                Arguments.of(new ArrayList<>(Arrays.asList("Kitchen", "Lounge"))),
+                Arguments.of(Arrays.asList(new Room("ROOM1"), new Room("ROOM2"))),
+                Arguments.of(Arrays.asList(new Room("ROOM1"), new Room("ROOM2"), "Potato Room"))
+        );
+    }
+
+    static Stream<Arguments> InvalidRoomInput() {
+        return Stream.of(
+                Arguments.of(new ArrayList<>(Arrays.asList(1, 2, 3))),
+                Arguments.of(new ArrayList<>(Arrays.asList(renovationRecord, "hola")))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("ValidRoomInput")
+    public void CreateRooms_ValidInput_NoErrors(List<Object> rooms) {
+        assertDoesNotThrow(() -> renovationService.createRooms(rooms, renovationRecord));
+    }
+
+    @ParameterizedTest
+    @MethodSource("InvalidRoomInput")
+    public void CreateRooms_InvalidInput_ThrowsException(List<Object> rooms) {
+        assertThrows(IllegalArgumentException.class, () -> renovationService.createRooms(rooms, renovationRecord));
+    }
+
 }
