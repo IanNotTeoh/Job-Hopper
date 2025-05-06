@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
@@ -46,15 +48,18 @@ public class ProfileController {
     private final FileUploadValidator fileUploadValidation;
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
+    private final LocationService locationService;
+    private Location location;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
+        this.locationService = locationService;
     }
 
     /**
@@ -189,14 +194,20 @@ public class ProfileController {
      * <br><br>
      * If the user IDs do not match, the request is forwarded to the login page.
      * <br><br>
-     * On success, the model is populated with the user's first name, last name,
-     * and email. Any altered values are updated in the user repo.
+     * On success, the model is populated with the user's first name, last name, location,
+     * and email. Any altered values are updated in the user repo/ location repo.
      *
      * @param file      profile pic user wants to change to
      * @param firstName first name of user
      * @param lastName  last name of user
      * @param email     email of user
      * @param model     The model containing user details for record updating.
+     * @param city users updated city
+     * @param country users updated country
+     * @param postcode users updated postcode
+     * @param suburb users updated suburb
+     * @param streetAddress users updated street address
+     * @param userId users ID
      * @return "userProfile.html" if successful; otherwise, forwards to "/login".
      */
     @PostMapping("/profile/{id}/edit-profile")
@@ -205,6 +216,11 @@ public class ProfileController {
                              @RequestParam(name = "firstName", required = false) String firstName,
                              @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name = "email", required = false) String email,
+                             @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                             @RequestParam(name = "suburb", required = false) String suburb,
+                             @RequestParam(name = "city", required = false) String city,
+                             @RequestParam(name = "postcode", required = false) String postcode,
+                             @RequestParam(name = "country", required = false) String country,
                              Model model, HttpServletRequest request) {
         logger.info("POST /edit-profile");
         try {
@@ -228,6 +244,9 @@ public class ProfileController {
             }
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
+                if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
+                    locationService.updateLocationById(streetAddress, suburb, city, postcode, country, userId);
+                }
                 updateHttpSecurityContext(email, request);
                 return "redirect:/redirect-user-profile";
             } else {

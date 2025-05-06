@@ -98,11 +98,76 @@
                        oninput="checkInput(this,'email-required')"
                        autofocus>
             </div>
+
             <div th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}"
                  class="alert alert-danger mt-3"
                  role="alert">
                 <span th:utext="${emailErrorMessage}"></span>
             </div>
+
+            <div class="mb-3">
+                <label for="streetAddress" class="form-label">Street Address</label>
+                <input type="text" class="form-control" id="streetAddress" placeholder=""
+                       th:name="streetAddress" th:value="${streetAddress}" th:placeholder="${streetAddress ?: 'Enter your street address'}" data-cy="streetAddress"
+                       autofocus>
+            </div>
+
+            <div th:if="${streetAddressErrorMessage != null and #strings.trim(streetAddressErrorMessage) != ''}"
+                 class="alert alert-danger mt-3"
+                 role="alert">
+                <span th:utext="${streetAddressErrorMessage}"></span>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-6">
+                    <label for="suburb" class="form-label">Suburb</label>
+                    <input type="text" class="form-control" id="suburb" placeholder="Enter your suburb"
+                           th:name="suburb" th:value="${suburb}" th:placeholder="${suburb ?: 'Enter your suburb'}" data-cy="suburb"
+                           autofocus>
+                </div>
+                <div th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}"
+                     class="alert alert-danger mt-3"
+                     role="alert">
+                    <span th:utext="${suburbErrorMessage}"></span>
+                </div>
+                <div class="col-6">
+                    <label for="city" class="form-label">City</label>
+                    <input type="text" class="form-control" id="city" placeholder="Enter your city"
+                           th:name="city" th:value="${city}" th:placeholder="${city?: 'Enter your city'}" data-cy="city"
+                           autofocus>
+                </div>
+                <div th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}"
+                     class="alert alert-danger mt-3"
+                     role="alert">
+                    <span th:utext="${cityErrorMessage}"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-6">
+                    <label for="postcode" class="form-label">Postcode</label>
+                    <input type="text" class="form-control" id="postcode" placeholder=""
+                           th:name="postcode" th:value="${postcode}" th:placeholder="${postcode?: 'Enter your postcode'}" data-cy="postcode"
+                           autofocus>
+                </div>
+                <div th:if="${postcodeErrorMessage != null and #strings.trim(postcodeErrorMessage) != ''}"
+                     class="alert alert-danger mt-3"
+                     role="alert">
+                    <span th:utext="${postcodErrorMessage}"></span>
+                </div>
+                <div class="col-6">
+                    <label for="country" class="form-label">Country</label>
+                    <input type="text" class="form-control" id="country" placeholder=""
+                           th:name="country" th:value="${country}" th:placeholder="${country?: 'Enter your country'}" data-cy="country"
+                           autofocus>
+                </div>
+                <div th:if="${countryErrorMessage != null and #strings.trim(countryErrorMessage) != ''}"
+                     class="alert alert-danger mt-3"
+                     role="alert">
+                    <span th:utext="${streetAddressErrorMessage}"></span>
+                </div>
+            </div>
+
             <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
                 <span th:text="${successMessage}"></span>
             </div>

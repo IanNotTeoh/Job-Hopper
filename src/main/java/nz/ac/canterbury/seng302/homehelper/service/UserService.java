@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -28,13 +30,15 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
+    private final LocationRepository locationRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.sendEmailService = sendEmailService;
         this.scheduledExecutorService = scheduledExecutorService;
+        this.locationRepository = locationRepository;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
