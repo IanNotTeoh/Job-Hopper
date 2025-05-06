@@ -46,6 +46,7 @@ public class RenovationTaskController {
      * Displays and populates data for adding renovation task page
      *
      * @param userId the id of the logged-in user
+     * @param recordId the record id of the renovation record
      * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
@@ -73,12 +74,19 @@ public class RenovationTaskController {
     }
 
     /**
-     * Displays and populates data for adding renovation task page
-     * @param userId the id of the logged-in user
-     * @param recordId the id of the renovation being updated
-     * @param date the date of the task for renovation
-     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the next html page to load
+     * Handles the submission of the "Add Renovation Task" form. It processes and displays
+     * relevant data for creating a new task related to a specific renovation record.
+     *
+     * @param userId the ID of the logged-in user
+     * @param recordId the ID of the renovation record to which the task is being added
+     * @param taskName the name of the new task
+     * @param taskDescription a textual description of the task
+     * @param rooms the list of available room names (optional)
+     * @param taskRooms the list of selected room names for this task (optional)
+     * @param taskRoomIndicesList the list of room indices associated with this task (optional)
+     * @param date the date of the task, formatted as "dd/MM/yyyy" (optional)
+     * @param model the model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next
      */
     @PostMapping("/renovation/{id}/task/new/{recordId}")
     public String createNewTask(@PathVariable("id") Long userId,
@@ -111,8 +119,6 @@ public class RenovationTaskController {
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
-
-            // Validation
             taskName = taskName.trim();
             taskDescription = taskDescription.trim();
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, taskRooms, date);

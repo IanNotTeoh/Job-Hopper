@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
         updateRoomList();
     }
 
-    // Setup form submit behavior (task room list only)
+    // Add hidden attributes on submit form
     const form = document.getElementById("taskForm");
     if (form) {
         form.addEventListener("submit", function () {
@@ -75,9 +75,9 @@ function updateTaskRoomList() {
 function updateRoomList() {
     const roomList = document.getElementById("list-container");
     const title = document.getElementById("roomTitle");
-
     roomList.innerHTML = "";
     title.style.display = rooms.length ? "block" : "none";
+
     rooms.forEach((room, index) => {
         const li = document.createElement("li");
         li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-break";
@@ -138,6 +138,7 @@ function addRoom() {
     const errorDiv = document.getElementById("room_error");
     let roomName = inputField.value.trim();
     const regexPattern = /^[\p{L}0-9 .,'-]+$/u;
+
     if (!regexPattern.test(roomName)) {
         errorDiv.style.display = "block";
         errorField.innerHTML = "Renovation record room names must only" +

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -70,9 +71,12 @@ public class RenovationService {
      * @param taskRoomIndicesList list of selected rooms of a task
      * @return unique indices of task rooms
      */
-    public  List<String> getUniqueTaskRoomIndices(List<String> taskRoomIndicesList){
-        return taskRoomIndicesList.stream()
-                .distinct()
-                .collect(Collectors.toList());
+    public  List<String> getUniqueTaskRoomIndices(List<String> taskRoomIndicesList) {
+        if (taskRoomIndicesList != null) {
+            return taskRoomIndicesList.stream()
+                    .distinct()
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }
