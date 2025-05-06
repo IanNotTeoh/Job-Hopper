@@ -17,11 +17,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
@@ -127,11 +125,11 @@ public class RenovationTaskController {
                 addErrorFields(model, errors);
             }
         }
-        List<String> unqiueTaskRoomIndices = renovationService.getUniqueTaskRoomIndices(taskRoomIndicesList);
+        List<String> uniqueTaskRoomIndices = renovationService.getUniqueTaskRoomIndices(taskRoomIndicesList);
 
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, unqiueTaskRoomIndices, date);
+        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, uniqueTaskRoomIndices, date);
         addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
     }
