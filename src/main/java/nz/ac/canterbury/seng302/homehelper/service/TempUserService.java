@@ -166,8 +166,7 @@ public class TempUserService {
      * @return a unique 6-digit unique signup code
      */
     public int createUniqueSignupCode() {
-        Random initialRandom = new Random();
-        int random = initialRandom.nextInt();
+        Random random = new Random();
         int signupCode;
         Optional<TempUser> userWithExisingCode;
         do {
