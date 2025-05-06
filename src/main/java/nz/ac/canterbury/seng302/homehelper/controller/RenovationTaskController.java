@@ -88,6 +88,7 @@ public class RenovationTaskController {
                                 @RequestParam String taskDescription,
                                 @RequestParam(name = "rooms", required = false) List<String> rooms,
                                 @RequestParam(name = "taskRooms", required = false) List<String> taskRooms,
+                                @RequestParam(name = "taskRoomIndicesList", required = false) List<String> taskRoomIndicesList,
                                 @RequestParam(value = "date", required = false)
                                     @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
@@ -98,6 +99,7 @@ public class RenovationTaskController {
         logger.info("Received Task Description: " + taskDescription);
         logger.info("Received Task Rooms: " + taskRooms);
         logger.info("Received Reno Rooms: " + rooms);
+        logger.info("Received Task Rooms Indices: " + taskRoomIndicesList);
         logger.info("Received Date: " + date);
 
         if (!sessionValidator.isUserLoggedIn(userId)) {
@@ -124,10 +126,9 @@ public class RenovationTaskController {
                 addErrorFields(model, errors);
             }
         }
-
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, date);
+        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, taskRoomIndicesList, date);
         addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
     }

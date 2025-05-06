@@ -25,6 +25,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 input.name = "taskRooms";
                 input.value = rooms[i];
                 form.appendChild(input);
+
+                const indexInput = document.createElement("input");
+                indexInput.type = "hidden";
+                indexInput.name = "taskRoomIndicesList";
+                indexInput.value = i;
+                form.appendChild(indexInput);
             });
         });
     }

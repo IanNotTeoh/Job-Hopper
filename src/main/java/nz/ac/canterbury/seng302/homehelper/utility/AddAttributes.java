@@ -92,14 +92,17 @@ public class AddAttributes {
      * @param model            the Spring MVC Model to which attributes are added
      * @param taskName         the name of the task entered by the user
      * @param taskDescription  the description of the task entered by the user
-     * @param rooms            the list of room names selected for this task
+     * @param rooms            all rooms in the renovation
+     * @param taskRooms        the list of room names selected for this task
+     * @param taskRoomIndicesList the indices of selected task rooms, as names aren't unique
      * @param date             the date chosen by the user for the renovation task
      */
-    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, List<String> taskRooms, String date) {
+    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, List<String> taskRooms, List<String> taskRoomIndicesList, String date) {
         model.addAttribute("taskName", taskName);
         model.addAttribute("taskDescription", taskDescription);
         model.addAttribute("rooms", rooms);
         model.addAttribute("taskRooms", taskRooms);
+        model.addAttribute("taskRoomIndicesList", taskRoomIndicesList);
         model.addAttribute("taskDate", date);
     }
 
