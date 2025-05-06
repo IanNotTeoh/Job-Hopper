@@ -20,7 +20,7 @@ public class Location {
 
     @Column(nullable = false)
     private String streetAddress;
-    
+
     private String suburb;
 
     @Column(nullable = false)
@@ -90,7 +90,7 @@ public class Location {
     }
 
     public String getCountry() {
-        return country;
+        return String.format(country);
     }
 
     public void setCountry(String country) {
@@ -99,8 +99,7 @@ public class Location {
 
     @Override
     public String toString() {
-        return streetAddress + ", " +
-                (suburb != null && !suburb.isBlank() ? suburb + ", " : "") +
-                city + ", " + postcode + ", " + country;
+        String formattedSuburb = (suburb != null && !suburb.isBlank()) ? suburb + ", " : "";
+        return String.format("%s, %s%s, %s, %s", streetAddress, formattedSuburb, city, postcode, country);
     }
 }

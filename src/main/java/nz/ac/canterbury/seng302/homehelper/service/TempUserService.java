@@ -26,7 +26,6 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class TempUserService {
-    Logger logger = LoggerFactory.getLogger(TempUserService.class);
     private final PasswordEncoder passwordEncoder;
     private final TempUserRepository tempUserRepository;
     private final LocationRepository locationRepository;
@@ -35,6 +34,7 @@ public class TempUserService {
     private final ScheduledExecutorService scheduledExecutorService;
     private final Integer UNIQUE_CODE_MAX = 900000;
     private final Integer UNIQUE_CODE_MIN = 1000000;
+    Logger logger = LoggerFactory.getLogger(TempUserService.class);
 
     @Autowired
     public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
@@ -125,7 +125,7 @@ public class TempUserService {
         String subject = "Home Helper Registration confirmation code";
         String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + uniqueCode + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
 
-        sendEmailService.sendEmail(email, subject, messageContent).thenRun(() -> scheduleDeleteUser(uniqueCode, expiryTime));
+        sendEmailService.sendEmail(email, subject, messageContent).thenRun(() -> this.scheduleDeleteUser(uniqueCode, expiryTime));
     }
 
 
@@ -159,17 +159,6 @@ public class TempUserService {
     }
 
     /**
-     * Updates the tempUser matching the same UUID as the input tempUser
-     * Handled by spring JPA magic.
-     *
-     * @param tempUser the tempUser to update
-     * @return newly updated tempUser
-     */
-    public TempUser updateTempUser(TempUser tempUser) {
-        return tempUserRepository.save(tempUser);
-    }
-
-    /**
      * Generates a unique 6-digit signup code that is not already assigned to an existing temp user.
      * This method generates a random 6 digit number, checks the database to ensure that the generated code is unique,
      * and repeats until a unique code is found.
@@ -177,7 +166,8 @@ public class TempUserService {
      * @return a unique 6-digit unique signup code
      */
     public int createUniqueSignupCode() {
-        Random random = new Random();
+        Random initialRandom = new Random();
+        int random = initialRandom.nextInt();
         int signupCode;
         Optional<TempUser> userWithExisingCode;
         do {
