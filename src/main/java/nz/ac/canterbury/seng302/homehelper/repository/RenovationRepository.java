@@ -3,8 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -16,7 +16,7 @@ import java.util.Optional;
  * These (basic) methods are provided for us without the need to write our own implementations
  */
 @Repository
-public interface RenovationRepository extends CrudRepository<RenovationRecord, Long> {
+public interface RenovationRepository extends JpaRepository<RenovationRecord, Long> {
 
     /**
      * Gets one specific RenovationRecord from persistence

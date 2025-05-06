@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="locationFields">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <div class="location-section-body">
+
+        <!-- Street Address -->
+        <div class="mb-3">
+            <label class="form-label" for="streetAddress">Street Address <span class="requiredText">*</span></label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="streetAddress"
+                   id="streetAddress"
+                   placeholder="e.g., 45 Greyrat Street" th:name="streetAddress" th:value="${streetAddress}"
+                   type="text">
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert"
+             th:if="${streetAddressErrorMessage != null and #strings.trim(streetAddressErrorMessage) != ''}">
+            <span th:utext="${streetAddressErrorMessage}"></span>
+        </div>
+
+        <!-- Suburb -->
+        <div class="mb-3">
+            <label class="form-label" for="suburb">Suburb (Optional)</label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="suburb" id="suburb"
+                   placeholder="e.g., Ranoa"
+                   th:name="suburb" th:value="${suburb}" type="text">
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert" th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}">
+            <span th:utext="${suburbErrorMessage}"></span>
+        </div>
+
+        <!-- City -->
+        <div class="mb-3">
+            <label class="form-label" for="city">City <span class="requiredText">*</span></label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
+                   th:name="city" th:value="${city}" type="text">
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert" th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}">
+            <span th:utext="${cityErrorMessage}"></span>
+        </div>
+
+        <!-- Postcode -->
+        <div class="mb-3">
+            <label class="form-label" for="postcode">Postcode <span class="requiredText">*</span></label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="postcode" id="postcode"
+                   placeholder="e.g., 1011"
+                   th:name="postcode" th:value="${postcode}" type="text">
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert" th:if="${postcodeErrorMessage != null and #strings.trim(postcodeErrorMessage) != ''}">
+            <span th:utext="${postcodeErrorMessage}"></span>
+        </div>
+
+        <!-- Country -->
+        <div class="mb-3">
+            <label class="form-label" for="country">Country <span class="requiredText">*</span></label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="country" id="country"
+                   placeholder="e.g., New Zealand"
+                   th:name="country" th:value="${country}" type="text">
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert" th:if="${countryErrorMessage != null and #strings.trim(countryErrorMessage) != ''}">
+            <span th:utext="${countryErrorMessage}"></span>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
