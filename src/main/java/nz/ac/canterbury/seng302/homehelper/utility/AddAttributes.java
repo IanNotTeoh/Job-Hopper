@@ -102,7 +102,7 @@ public class AddAttributes {
         model.addAttribute("taskDescription", taskDescription);
         model.addAttribute("rooms", rooms);
         model.addAttribute("taskRooms", taskRooms);
-        model.addAttribute("taskRoomIndicesList", taskRoomIndicesList);
+        model.addAttribute("selectedRoomIndices", taskRoomIndicesList);
         model.addAttribute("taskDate", date);
     }
 

@@ -80,11 +80,15 @@
 
                 <!--Task room selection-->
                 <div id="taskRoomsData" th:data-task-rooms="${taskRooms}"></div>
+
+
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <label id="roomTitle" class="form-label">Add task rooms</label>
                     <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}" th:text="${room}"
                             th:id="'room-' + ${room}"></li>
+                        <li th:each="roomIndex : ${selectedRoomIndices}" th:text="${roomIndex}"
+                            th:id="'roomIndex-' + ${roomIndex}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
                         <input type="hidden" name="rooms" th:value="${room}" />

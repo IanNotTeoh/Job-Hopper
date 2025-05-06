@@ -5,8 +5,12 @@ let error = [];
 // Event listeners to run on pages
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
+    let indexElements = document.querySelectorAll("li[id^='roomIndex-']");
     const listContainer = document.getElementById("list-container");
     roomElements.forEach(roomElement => rooms.push(roomElement.textContent));
+    indexElements.forEach(indexElement => {
+        taskRoomIndices.push(parseInt(indexElement.textContent, 10));
+    });
 
     // Initialize room/task list depending on context
     if (listContainer && listContainer.dataset.roomType === "task") {
