@@ -5,6 +5,11 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  * This should only be used in the validator classes and sometimes in the controllers.
  */
 public class ValidationMessages {
+    public static final String STREET_ADDRESS_ERROR_ATTRIBUTE = "streetAddressErrorMessage";
+    public static final String SUBURB_ERROR_ATTRIBUTE = "suburbErrorMessage";
+    public static final String CITY_ERROR_ATTRIBUTE = "cityErrorMessage";
+    public static final String POSTCODE_ERROR_ATTRIBUTE = "postcodeErrorMessage";
+    public static final String COUNTRY_ERROR_ATTRIBUTE = "countryErrorMessage";
     public static final String LOGIN_ERROR_ATTRIBUTE = "loginErrorMessage";
     public static final String LASTNAME_ERROR_ATTRIBUTE = "lastNameErrorMessage";
     public static final String FIRSTNAME_ERROR_ATTRIBUTE = "firstNameErrorMessage";
