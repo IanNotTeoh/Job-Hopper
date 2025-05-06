@@ -21,17 +21,18 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class RenovationControllerDeleteIntegrationTest {
+class RenovationControllerDeleteIntegrationTest {
 
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
@@ -53,6 +54,9 @@ public class RenovationControllerDeleteIntegrationTest {
 
     @MockBean
     private JavaMailSender javaMailSender;
+
+    @Autowired
+    private RenovationRecordController renovationRecordController;
     private Long userId;
 
     @Autowired
@@ -62,11 +66,10 @@ public class RenovationControllerDeleteIntegrationTest {
 
     @BeforeEach
     void resetRepository() {
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
     }
-
-
 
     private void saveUser() {
         UserProfile savedUser = userService.addUser(validUser);
@@ -86,21 +89,20 @@ public class RenovationControllerDeleteIntegrationTest {
         return record1;
     }
 
-//    @Test
-//    void DeleteRenovation_UserIsInvalid_RedirectToLogin() throws Exception {
-//        saveUser();
-//        mockMvc.perform(get("/renovation/2/delete/1"))
-//                .andExpect(status().is3xxRedirection())
-//                .andExpect(redirectedUrl("/login"));
-//    }
+    @Test
+    void DeleteRenovation_UserIsInvalid_RedirectToLogin() throws Exception {
+        saveUser();
+        mockMvc.perform(post("/renovation/2/delete/1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
 
     @Test
     void DeleteRenovation_UserIsValid_DeleteRenovation() throws Exception {
         saveUser();
         RenovationRecord userRecord = saveRecords(validUser);
 
-        // validUser has the uid 1
-        MvcResult result = mockMvc.perform(get("/renovation/" + userId + "/delete" + userRecord.getRenovationId()))
+        MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete" + userRecord.getRenovationId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("userId", userId))
