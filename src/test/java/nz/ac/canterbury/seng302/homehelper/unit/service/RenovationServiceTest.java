@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,8 +28,12 @@ public class RenovationServiceTest {
 
     @BeforeEach
     public void setUp() {
-        renovationRecord = mock(RenovationRecord.class);
-        renovationService = mock(RenovationService.class);
+        RoomRepository mockRoomRepo = mock(RoomRepository.class);
+        RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo);
+
+        renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
+
     }
 
 
