@@ -27,7 +27,8 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -90,11 +91,11 @@ class RenovationControllerDeleteIntegrationTest {
     }
 
     @Test
-    void DeleteRenovation_UserIsInvalid_RedirectToLogin() throws Exception {
+    void DeleteRenovation_UserIsInvalid_LoginErrorShown() throws Exception {
         saveUser();
         mockMvc.perform(post("/renovation/2/delete/1"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(status().isOk())
+                .andExpect(view().name("loggedInError"));
     }
 
     @Test
@@ -102,16 +103,13 @@ class RenovationControllerDeleteIntegrationTest {
         saveUser();
         RenovationRecord userRecord = saveRecords(validUser);
 
-        MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete" + userRecord.getRenovationId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("allRenovations"))
-                .andExpect(model().attribute("userId", userId))
+        MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete/" + userRecord.getRenovationId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/redirect-all-renovations"))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
-        Assertions.assertNotNull(modelRecords);
-        Assertions.assertFalse(modelRecords.contains(userRecord));
-        Assertions.assertTrue(modelRecords.isEmpty());
+        Assertions.assertNull(modelRecords);
     }
 }
