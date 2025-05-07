@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class RenovationControllerViewIntegrationTest {
+class RenovationControllerViewIntegrationTest {
 
     private MockMvc mockMvc;
     @MockBean
@@ -52,10 +52,8 @@ public class RenovationControllerViewIntegrationTest {
 
     @Test
     void testViewRecord_ValidUserAndRecord_ReturnsRecordPage() throws Exception {
-        // make sure user is logged in and owns the record
         when(sessionValidator.isUserLoggedIn(validUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(validUser.getUid(), renovationRecord.getRenovationId())).thenReturn(true);
-        // blue sky scenario
         mockMvc.perform(get("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viewRenovation"))
@@ -65,10 +63,8 @@ public class RenovationControllerViewIntegrationTest {
     }
 
     @Test
-    public void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
-        // make sure user is logged out
+    void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
-        // Expect redirect to error page
         mockMvc.perform(get("/renovation/1/view/1")).andExpect(view().name("loggedInError"));
 
     }

@@ -47,6 +47,15 @@ public class RenovationService {
     }
 
     /**
+     * Deletes a specified renovation record by a name for a user.
+     *
+     * @param recordId long ID of the renovation record to be deleted.
+     */
+    public void deleteRenovationRecord(long recordId) {
+        this.renovationRepository.deleteRecordByNameAndUid(recordId);
+    }
+
+    /**
      * Gets one specific RenovationRecord from persistence
      *
      * @param id int to uniquely identify a RenovationRecord
