@@ -28,7 +28,7 @@ public class RenovationValidator {
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
      */
-    private final String dateRegex = "^\\d{2}/\\d{2}/\\d{4}$";
+    private final String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
