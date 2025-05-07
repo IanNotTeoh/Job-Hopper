@@ -22,7 +22,7 @@ public class RenovationRecord {
     @Column(length = 1024)
     private String description;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<String> rooms;
 
     private LocalDate createdTimestamp;

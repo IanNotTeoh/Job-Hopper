@@ -7,8 +7,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -71,5 +73,19 @@ public class RenovationService {
     public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         renovationRepository.save(renovationRecord);
+    }
+
+    /**
+     * Filters the room indices, so no duplicate rooms are added when room task is repopulated after error
+     * @param taskRoomIndicesList list of selected rooms of a task
+     * @return unique indices of task rooms
+     */
+    public  List<String> getUniqueTaskRoomIndices(List<String> taskRoomIndicesList) {
+        if (taskRoomIndicesList != null) {
+            return taskRoomIndicesList.stream()
+                    .distinct()
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }
