@@ -84,17 +84,13 @@ public class RenovationValidator {
      *
      * @param taskName        the renovation task name to validate
      * @param taskDescription the renovation description to validate
-     * @param taskRooms       the list of rooms associated with the task (validated if not null or empty)
      * @param date            the task date to validate; must be in the future and correctly formatted
      * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
      */
-    public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, String date) {
+    public HashMap<String, String> validateTask(String taskName, String taskDescription, String date) {
         HashMap<String, String> errors = new HashMap<>();
         validateTaskName(taskName, errors);
 
-        if (taskRooms != null && !taskRooms.isEmpty()) {
-            validateRoomName(taskRooms, errors);
-        }
         checkTaskDescription(taskDescription, errors);
         if (!Objects.equals(date, "")) {
             validateDate(date, errors);

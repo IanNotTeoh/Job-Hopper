@@ -1,16 +1,17 @@
 let rooms = [];
-let taskRoomIndices = [];
+let taskRoom = [];
 let error = [];
 
 // Event listeners to run on pages
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
-    let indexElements = document.querySelectorAll("li[id^='roomIndex-']");
     const listContainer = document.getElementById("list-container");
-    roomElements.forEach(roomElement => rooms.push(roomElement.textContent));
-    indexElements.forEach(indexElement => {
-        taskRoomIndices.push(parseInt(indexElement.textContent, 10));
+    roomElements.forEach(roomElement => {
+        const roomId = roomElement.id.split("room-")[1];
+        const roomName = roomElement.textContent.trim();
+        rooms.push({ id: parseInt(roomId), name: roomName });
     });
+
 
     // Initialize room/task list depending on context
     if (listContainer && listContainer.dataset.roomType === "task") {
@@ -23,18 +24,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("taskForm");
     if (form) {
         form.addEventListener("submit", function () {
-            taskRoomIndices.forEach(i => {
+            taskRoom.forEach(id => {
                 const input = document.createElement("input");
                 input.type = "hidden";
                 input.name = "taskRooms";
-                input.value = rooms[i];
+                input.value = id;
                 form.appendChild(input);
-
-                const indexInput = document.createElement("input");
-                indexInput.type = "hidden";
-                indexInput.name = "taskRoomIndicesList";
-                indexInput.value = i;
-                form.appendChild(indexInput);
             });
         });
     }
@@ -45,14 +40,15 @@ function updateTaskRoomList() {
     const roomList = document.getElementById("list-container");
     roomList.innerHTML = "";
     rooms.forEach((room, index) => {
+        console.log(room,index);
         const li = document.createElement("li");
         const span = document.createElement("span");
         const button = document.createElement("button");
-        const isSelected = taskRoomIndices.includes(index);
+        const isSelected = taskRoom.includes(room.id);
 
         li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-break";
-        li.id = `room-${index}`;
-        span.textContent = room;
+        li.id = `room-${room.id}`;
+        span.textContent = room.name;
         span.style.opacity = isSelected ? "1" : "0.3";
         button.type = "button";
         button.className = "btn btn-sm elimination";
@@ -60,15 +56,16 @@ function updateTaskRoomList() {
         styleToggleButton(button, isSelected);
         button.onclick = () => {
             if (isSelected) {
-                taskRoomIndices = taskRoomIndices.filter(i => i !== index);
+                taskRoom = taskRoom.filter(id => id !== room.id);
             } else {
-                taskRoomIndices.push(index);
+                taskRoom.push(room.id);
             }
             updateTaskRoomList();
         };
         li.appendChild(span);
         li.appendChild(button);
         roomList.appendChild(li);
+        console.log(taskRoom)
     });
 }
 

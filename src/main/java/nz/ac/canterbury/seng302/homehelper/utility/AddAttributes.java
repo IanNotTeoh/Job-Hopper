@@ -100,12 +100,14 @@ public class AddAttributes {
      * @param taskRoomIndicesList the indices of selected task rooms, as names aren't unique
      * @param date             the date chosen by the user for the renovation task
      */
-    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, List<String> taskRooms, List<String> taskRoomIndicesList, String date) {
+    public static void addTaskModelAttributes(Model model, String taskName,
+                                              String taskDescription,
+                                              List<Room> rooms, List<Room> taskRooms, String date) {
         model.addAttribute("taskName", taskName);
         model.addAttribute("taskDescription", taskDescription);
         model.addAttribute("rooms", rooms);
         model.addAttribute("taskRooms", taskRooms);
-        model.addAttribute("selectedRoomIndices", taskRoomIndicesList);
+//        model.addAttribute("selectedRoomIndices", taskRoomIndicesList);
         model.addAttribute("taskDate", date);
     }
 }

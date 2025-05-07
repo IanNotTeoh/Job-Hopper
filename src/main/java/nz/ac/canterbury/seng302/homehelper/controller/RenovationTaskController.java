@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
@@ -49,6 +51,8 @@ public class RenovationTaskController {
     @GetMapping("/renovation/{id}/task/new/{recordId}")
     public String displayNewTask(@PathVariable("id") Long userId,
                                    @PathVariable("recordId") Long recordId,
+                                 @RequestParam(value = "taskRooms", required
+                                         = false) List<Room> selectedRoomIds,
                                    Model model) {
         logger.info("GET /renovation/{id}/task/new/{recordId}");
 
@@ -58,6 +62,9 @@ public class RenovationTaskController {
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             rePopulateExistingRenovationFormFields(model, record, userId.intValue());
+            if (selectedRoomIds != null) {
+                model.addAttribute("taskRooms", selectedRoomIds);
+            }
             return "addTask.html";
         }
         return "redirect:/redirect-all-renovations";
@@ -71,9 +78,7 @@ public class RenovationTaskController {
      * @param recordId the ID of the renovation record to which the task is being added
      * @param taskName the name of the new task
      * @param taskDescription a textual description of the task
-     * @param rooms the list of available room names (optional)
      * @param taskRooms the list of selected room names for this task (optional)
-     * @param taskRoomIndicesList the list of room indices associated with this task (optional)
      * @param date the date of the task, formatted as "dd/MM/yyyy" (optional)
      * @param model the model used to pass attributes to the Thymeleaf view
      * @return the name of the HTML template (view) to render next
@@ -83,9 +88,8 @@ public class RenovationTaskController {
                                 @PathVariable("recordId") Long recordId,
                                 @RequestParam String taskName,
                                 @RequestParam String taskDescription,
-                                @RequestParam(name = "rooms", required = false) List<String> rooms,
-                                @RequestParam(name = "taskRooms", required = false) List<String> taskRooms,
-                                @RequestParam(name = "taskRoomIndicesList", required = false) List<String> taskRoomIndicesList,
+                                @RequestParam(name = "taskRooms", required =
+                                        false) List<Room> taskRooms,
                                 @RequestParam(value = "date", required = false)
                                     @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
@@ -93,9 +97,9 @@ public class RenovationTaskController {
         //todo: below loggers were used during manual testing and can be removed after we create task entity
         logger.info("Received Task Name: " + taskName);
         logger.info("Received Task Description: " + taskDescription);
-        logger.info("Received Task Rooms: " + taskRooms);
-        logger.info("Received Reno Rooms: " + rooms);
-        logger.info("Received Task Rooms Indices: " + taskRoomIndicesList);
+        logger.info("Received Task Rooms: " + (taskRooms != null ? taskRooms.size() : "null"));
+
+//        logger.info("Received Task Rooms Indices: " + taskRoomIndicesList);
         logger.info("Received Date: " + date);
 
         String redirect = checkAuthenticatedUser(userId, recordId);
@@ -105,21 +109,23 @@ public class RenovationTaskController {
             RenovationRecord record = recordToUpdate.get();
             taskName = taskName.trim();
             taskDescription = taskDescription.trim();
-            HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, taskRooms, date);
+            HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
                 // todo: create task object and assign it to renovation
 
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
             }
             else {
+                model.addAttribute("rooms", taskRooms);
+                logger.info(String.valueOf(taskRooms.size()));
                 addErrorFields(model, errors);
             }
         }
-        List<String> uniqueTaskRoomIndices = renovationService.getUniqueTaskRoomIndices(taskRoomIndicesList);
+//        List<String> uniqueTaskRoomIndices = renovationService.getUniqueTaskRoomIndices(taskRoomIndicesList);
 
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, uniqueTaskRoomIndices, date);
+//        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, date);
         return "addTask.html";
     }
 
