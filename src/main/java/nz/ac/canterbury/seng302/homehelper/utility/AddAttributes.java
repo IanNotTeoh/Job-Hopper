@@ -3,8 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.ui.Model;
 
-import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 

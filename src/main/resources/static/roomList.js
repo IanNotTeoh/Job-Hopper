@@ -96,9 +96,9 @@ function updateRoomList() {
 
 function styleToggleButton(button, isSelected) {
     if (isSelected) {
-        styleRedButton(button); // x = red
+        styleRedButton(button);
     } else {
-        styleBlueButton(button); // Add = blue
+        styleBlueButton(button);
     }
 }
 
@@ -153,7 +153,6 @@ function addRoom() {
     updateRoomList();
 }
 
-// Remove a room from rooms list
 function removeRoom(index) {
     rooms.splice(index, 1);
     updateRoomList();

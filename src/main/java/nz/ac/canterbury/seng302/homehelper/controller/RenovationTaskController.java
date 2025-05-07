@@ -29,7 +29,7 @@ public class RenovationTaskController {
     private final RenovationValidator renovationValidator;
     private final RenovationService renovationService;
     private final UserService userService;
-    Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
+    Logger logger = LoggerFactory.getLogger(RenovationTaskController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
