@@ -225,6 +225,7 @@ div.container-fluid {
 button.submit-btn,
 a.btn,
 button.btn,
+a.task-btn,
 a.cancel-btn {
     font-weight: 100;
     min-width: fit-content;
@@ -247,8 +248,10 @@ button.submit-btn {
 button.submit-btn:hover,
 button.btn:hover,
 a.btn:hover,
+a.task-btn:hover,
 a.cancel-btn:hover {
     background-color: #001A59 !important;
+    color: #F2F3F5 !important;
     transform: scale(1.05);
 }
 
@@ -268,6 +271,14 @@ a.cancel-btn {
     background: #6699CC;
     font-weight: 300;
     color: #F2F3F5;
+    text-decoration: none;
+}
+a.task-btn {
+    font-size: 1rem;
+    background: #6699CC;
+    font-weight: 300;
+    color: #F2F3F5;
+    width: 1%;
     text-decoration: none;
 }
 
@@ -551,8 +562,10 @@ input.form-control:focus {
 
     button.submit-btn,
     button.signout-btn,
+    a.task-btn,
     button.btn-primary,
-    a.cancel-btn, a.btn {
+    a.cancel-btn,
+    a.btn {
         font-size: clamp(1rem, 1.6vw, 1.6rem);
         white-space: nowrap;
         width: 6rem;
@@ -691,4 +704,53 @@ input.form-control:focus {
     #indexContentFluid {
         min-width: 1rem !important;
     }
+}
+
+/* Flatpickr Datepicker Styles */
+.flatpickr-day.selected {
+    background-color: #FD3735 !important;
+    color: #fff !important;
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+.flatpickr-calendar {
+    background-color: #fff !important;
+    color: #001A59 !important;
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+.flatpickr-weekday {
+    color: #001A59 !important;
+}
+
+.flatpickr-year,
+.flatpickr-month,
+.flatpickr-months,
+.flatpickr-next-month:hover,
+.flatpickr-monthDropdown-months:focus {
+    background-color: #001A59 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day:hover {
+    background-color: #6699CC !important;
+    color: #fff !important;
+}
+
+.flatpickr-prev-month svg,
+.flatpickr-next-month svg {
+    fill: #fff !important;
+}
+
+/* Center the Flatpickr calendar */
+.flatpickr-calendar {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 9999;
+}
+
+.flatpickr-input {
+    display: none !important;
 }

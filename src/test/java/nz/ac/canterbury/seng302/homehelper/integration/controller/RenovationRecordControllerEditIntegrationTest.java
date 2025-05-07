@@ -20,7 +20,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.Arrays;
+import java.util.List;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -65,11 +67,13 @@ public class RenovationRecordControllerEditIntegrationTest {
     @Test
     public void testDisplayEditRecord_ValidUser_ReturnsEditRecordPage() throws Exception {
         saveUser();
+        renovationRecord.setRoomsList(List.of("room1", "room2"));
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(get("/renovation/{id}/edit/{recordId}", validUser.getUid(), renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editRenovation.html"))
                 .andExpect(model().attribute("name", renovationRecord.getName()))
+                .andExpect(model().attribute("rooms", contains("room1", "room2")))
                 .andExpect(model().attribute("description", renovationRecord.getDescription()));
     }
 

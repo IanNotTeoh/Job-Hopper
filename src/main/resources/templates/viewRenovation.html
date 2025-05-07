@@ -7,41 +7,52 @@
     <title>View Record</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <style>
+        a.task-btn {
+            width: clamp(70px, 10%, 200px);
+        }
+    </style>
 </head>
-
-
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
 <div class="d-flex justify-content-center align-items-start">
     <div class="card container-fluid p-5 shadow-lg w-50">
         <div>
-            <h2 class=" card-title mb-4 text-center mb-4"> View renovation record:</h2>
-
+            <!-- Header and Add Task Button -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="card-title m-0">View renovation record:</h2>
+                <a th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}"
+                   class="btn task-btn rounded-4 d-flex align-items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor"
+                         class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
+                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                        <path fill-rule="evenodd"
+                              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                    </svg>
+                    Add new task
+                </a>
+            </div>
 
             <div class="mb-3 mt-5">
                 <label class="form-label d-block">RenovationRecord Name</label>
                 <span class="span-text" th:text="${name}"></span>
             </div>
 
-
             <div class="mb-3">
                 <label class="form-label d-block">Description</label>
                 <span class="span-text" th:text="${description}" style="white-space: pre-wrap;"></span>
-
             </div>
 
-
-            <div class="mb-3">
-                <label class="form-label d-block">Rooms</label>
+            <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
+            <label class="form-label d-block">Rooms</label>
                 <ul>
                     <li class="span-text" th:each="room : ${rooms}"
                         th:text="${room.name}"></li>
                 </ul>
             </div>
+
             <div class="d-flex justify-content-center" style="padding-right: 10px;">
-
-
+                <!-- Edit Button -->
                 <a th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
                    class="btn btn-primary rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="25"
@@ -54,10 +65,14 @@
                     Edit
                 </a>
             </div>
+            <script>
+                <!-- Show the number of characters upon page load -->
+                document.addEventListener("DOMContentLoaded", function () {
+                    descriptionCount();
+                });
+            </script>
         </div>
     </div>
 </div>
-
-
 </body>
 </html>

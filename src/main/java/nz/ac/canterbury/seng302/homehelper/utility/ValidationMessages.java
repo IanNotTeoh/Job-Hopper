@@ -55,6 +55,7 @@ public class ValidationMessages {
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
     public static final String RECORD_NOT_FOUND = "Renovation record does not exist";
+    public static final String INVALID_TASK_DESCRIPTION_LENGTH = "Task description must be 512 characters or less";
     public static final String EMPTY_FILE = "File is empty";
     public static final String INVALID_IMAGE_SIZE = "Image must be less than 10MB";
     public static final String INVALID_IMAGE_TYPE = "Image must be of type png, jpg or svg";

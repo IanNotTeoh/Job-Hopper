@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +17,7 @@ public class RenovationRecord {
     private Long renovationId;  // Used to uniquely identify a renovation record
     @Column(nullable = false)
     private String name;
+
     @Column(length = 1024)
     private String description;
 
@@ -52,8 +52,7 @@ public class RenovationRecord {
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {
-    }
+    public RenovationRecord() {}
 
     public Long getRenovationId() {
         return renovationId;
