@@ -5,6 +5,11 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  * This should only be used in the validator classes and sometimes in the controllers.
  */
 public class ValidationMessages {
+    public static final String STREET_ADDRESS_ERROR_ATTRIBUTE = "streetAddressErrorMessage";
+    public static final String SUBURB_ERROR_ATTRIBUTE = "suburbErrorMessage";
+    public static final String CITY_ERROR_ATTRIBUTE = "cityErrorMessage";
+    public static final String POSTCODE_ERROR_ATTRIBUTE = "postcodeErrorMessage";
+    public static final String COUNTRY_ERROR_ATTRIBUTE = "countryErrorMessage";
     public static final String LOGIN_ERROR_ATTRIBUTE = "loginErrorMessage";
     public static final String LASTNAME_ERROR_ATTRIBUTE = "lastNameErrorMessage";
     public static final String FIRSTNAME_ERROR_ATTRIBUTE = "firstNameErrorMessage";
@@ -16,6 +21,7 @@ public class ValidationMessages {
     /**
      * This is for errors relating to newPassword
      */
+    public static final String ERROR_DIRECTION_MESSAGE = "To return to the Main Page, please click the HomeHelper logo at the top of the screen.";
     public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
     public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
     public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";
@@ -48,6 +54,7 @@ public class ValidationMessages {
     public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
+    public static final String RECORD_NOT_FOUND = "Renovation record does not exist";
     public static final String EMPTY_FILE = "File is empty";
     public static final String INVALID_IMAGE_SIZE = "Image must be less than 10MB";
     public static final String INVALID_IMAGE_TYPE = "Image must be of type png, jpg or svg";
