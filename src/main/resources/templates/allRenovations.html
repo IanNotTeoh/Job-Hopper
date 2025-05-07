@@ -57,7 +57,7 @@
                         <!-- Rooms list -->
                         <ul class="card-text rooms ps-3">
                             <li th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
-                                th:text="${room}"></li>
+                                th:text="${room.name}"></li>
                             <li th:if="${renovation.getRooms().size() > 3}">...</li>
                         </ul>
                     </div>

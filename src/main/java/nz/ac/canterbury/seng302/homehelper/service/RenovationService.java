@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -57,7 +58,8 @@ public class RenovationService {
      * @param recordId long ID of the renovation record to be deleted.
      */
     public void deleteRenovationRecord(long recordId) {
-        this.renovationRepository.deleteRecordByNameAndUid(recordId);
+        roomRepository.deleteRoomsByRenovationId(recordId);
+        renovationRepository.deleteRecordByUid(recordId);
     }
 
     /**

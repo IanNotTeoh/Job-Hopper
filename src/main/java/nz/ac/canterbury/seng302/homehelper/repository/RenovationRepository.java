@@ -54,5 +54,9 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     @Modifying
     @Transactional
     @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
-    void deleteRecordByNameAndUid(@Param("id") Long id);
+    void deleteRecordByUid(@Param("id") Long id);
+
+
+
+
 }
