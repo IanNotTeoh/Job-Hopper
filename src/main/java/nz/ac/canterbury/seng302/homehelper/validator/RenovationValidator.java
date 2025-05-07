@@ -69,7 +69,7 @@ public class RenovationValidator {
         if (rooms != null && !rooms.isEmpty()) {
             validateRoomName(rooms, errors);
         }
-        checkDescriptionNotLong(description, errors);
+        checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         return errors;
     }
 
@@ -90,8 +90,7 @@ public class RenovationValidator {
         if (taskRooms != null && !taskRooms.isEmpty()) {
             validateRoomName(taskRooms, errors);
         }
-        validateTaskDescription(taskDescription, errors);
-        checkTaskDescriptionNotLong(taskDescription, errors);
+        checkTaskDescription(taskDescription, errors);
         if (!Objects.equals(date, "")) {
             validateDate(date, errors);
         }
@@ -176,7 +175,7 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates that the provided renovation record description does not exceed
+     * Validates that the provided description does not exceed
      * 512 user-visible characters (grapheme clusters).
      * <p>
      * This method normalizes the input to Unicode NFC form to ensure that composed
@@ -188,7 +187,7 @@ public class RenovationValidator {
      * @param renovationRecordDescription the text description to validate
      * @param errors                      the map to which a validation message will be added if the limit is exceeded
      */
-    public void checkDescriptionNotLong(String renovationRecordDescription, Map<String, String> errors) {
+    public void checkTextLengthLimit(String renovationRecordDescription, Map<String, String> errors, String errorAttribute, String errorMessage) {
         String normalized = Normalizer.normalize(renovationRecordDescription,
                 Normalizer.Form.NFC);
         BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
@@ -199,36 +198,21 @@ public class RenovationValidator {
         }
         count--; // remove one as it's counting the end position as well.
         if (count > 512) {
-            addErrorsToMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+            addErrorsToMap(errors, errorAttribute, errorMessage);
         }
     }
 
     /**
-     * Validates that the provided renovation record description does not exceed
-     * 512 user-visible characters (grapheme clusters).
-     * <p>
-     * This method normalizes the input to Unicode NFC form to ensure that composed
-     * characters (e.g., 'é') and emojis are counted correctly as a single character.
-     * It uses a {@link BreakIterator} with the default locale to accurately count
-     * grapheme clusters according to language-specific text boundaries.
-     * </p>
+     * Validates that the provided renovation task description does not exceed the length limit of 512 characters.
+     * This method delegates the actual validation to a helper method that checks the character count using grapheme clusters
+     * and adds an error to the map if the description is too long.
      *
-     * @param renovationTaskDescription the text description to validate
-     * @param errors                    the map to which a validation message will be added if the limit is exceeded
+     * @param renovationTaskDescription the text description of the renovation task to validate
+     * @param errors                    the map to which a validation message will be added if the description exceeds the length limit
      */
-    public void checkTaskDescriptionNotLong(String renovationTaskDescription, Map<String, String> errors) {
-        String normalized = Normalizer.normalize(renovationTaskDescription,
-                Normalizer.Form.NFC);
-        BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
-        charIterator.setText(normalized);
-        int count = 0;
-        for (int pos = charIterator.first(); pos != BreakIterator.DONE; pos = charIterator.next()) {
-            count++;
-        }
-        count--; // remove one as it's counting the end position as well.
-        if (count > 512) {
-            addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH);
-        }
+    public void checkTaskDescription(String renovationTaskDescription, Map<String, String> errors) {
+        validateTaskDescription(renovationTaskDescription, errors);
+        checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH);
     }
 
     /**
