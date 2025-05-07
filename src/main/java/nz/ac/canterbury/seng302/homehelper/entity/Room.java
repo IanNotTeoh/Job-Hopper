@@ -26,8 +26,9 @@ public class Room {
      *
      * @param name the name of the room
      */
-    public Room(String name) {
+    public Room(String name,RenovationRecord renovationRecord) {
         this.name = name;
+        this.renovationRecord = renovationRecord;
     }
 
     /**

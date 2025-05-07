@@ -120,11 +120,9 @@ public class RenovationService {
         if (rooms != null) {
             for (Object room : rooms) {
                 if (room instanceof String roomName) {
-                    Room newRoom = new Room(roomName);
-                    newRoom.setRenovationRecord(renovationRecord);
+                    Room newRoom = new Room(roomName,renovationRecord);
                     roomList.add(newRoom);
                 } else if (room instanceof Room existingRoom) {
-                    existingRoom.setRenovationRecord(renovationRecord);
                     roomList.add(existingRoom);
                 } else {
                     throw new IllegalArgumentException("Invalid room type");

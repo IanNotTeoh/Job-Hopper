@@ -83,8 +83,10 @@ public class RenovationControllerAllIntegrationTest {
     }
 
     public RenovationRecord saveRecords(UserProfile userProfile) {
-        List<Room> rooms = List.of(new Room("room1"), new Room("room2"), new Room("room3"));
+
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
+        List<Room> rooms = List.of(new Room("room1",record1), new Room("room2",record1),
+                new Room("room3",record1));
 
         record1.setRoomsList(rooms);
 

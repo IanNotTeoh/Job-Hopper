@@ -34,8 +34,9 @@ public class RenovationRecordTest {
 
     @Test
     public void SetRoomsTest() {
-        List<Room> rooms = new ArrayList<>(Arrays.asList(new Room("Garage"), new Room("Bedroom"),
-                new Room("Kitchen")));
+        List<Room> rooms = new ArrayList<>(Arrays.asList(new Room("Garage",renovationRecord),
+                new Room("Bedroom",renovationRecord),
+                new Room("Kitchen",renovationRecord)));
         renovationRecord.setRoomsList(rooms);
         assertEquals(rooms, renovationRecord.getRooms());
     }

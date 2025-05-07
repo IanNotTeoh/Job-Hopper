@@ -40,8 +40,10 @@ public class RenovationServiceTest {
     static Stream<Arguments> ValidRoomInput() {
         return Stream.of(
                 Arguments.of(new ArrayList<>(Arrays.asList("Kitchen", "Lounge"))),
-                Arguments.of(Arrays.asList(new Room("ROOM1"), new Room("ROOM2"))),
-                Arguments.of(Arrays.asList(new Room("ROOM1"), new Room("ROOM2"), "Potato Room"))
+                Arguments.of(Arrays.asList(new Room("ROOM1",renovationRecord), new Room(
+                        "ROOM2",renovationRecord))),
+                Arguments.of(Arrays.asList(new Room("ROOM1",renovationRecord), new Room(
+                        "ROOM2",renovationRecord), "Potato Room"))
         );
     }
 

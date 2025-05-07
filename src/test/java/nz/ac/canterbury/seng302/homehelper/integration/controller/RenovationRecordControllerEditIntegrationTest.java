@@ -79,7 +79,8 @@ public class RenovationRecordControllerEditIntegrationTest {
         // Update renovation record
         renovationRecord.setName("Update name");
         renovationRecord.setDescription("Update description");
-        renovationRecord.setRoomsList(Arrays.asList(new Room("room1"), new Room("room2")));
+        renovationRecord.setRoomsList(Arrays.asList(new Room("room1",renovationRecord),
+                new Room("room2",renovationRecord)));
         renovationService.newRenovationRecord(renovationRecord);
         // Check parameters are the updated renovation data
         mockMvc.perform(post("/renovation/{id}/edit/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
