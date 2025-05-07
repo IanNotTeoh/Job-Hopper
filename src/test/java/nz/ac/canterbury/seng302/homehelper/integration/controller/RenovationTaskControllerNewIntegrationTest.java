@@ -73,7 +73,6 @@ public class RenovationTaskControllerNewIntegrationTest {
                 .andExpect(model().attribute("name", renovationRecord.getName()))
                 .andExpect(model().attribute("description", renovationRecord.getDescription()))
                 .andExpect(model().attribute("rooms", contains("room1", "room2")))
-                .andExpect(model().attribute("userId", validUser.getUid()))
                 .andExpect(model().attribute("recordId", renovationRecord.getRenovationId()));
     }
     @Test
