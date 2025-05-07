@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,4 +45,14 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      */
     @Query("SELECT f FROM RenovationRecord f WHERE f.name = :name AND f.userProfile.uid = :uid")
     Optional<RenovationRecord> findRecordByNameAndUid(@Param("name") String name, @Param("uid") Long uid);
+
+    /**
+     * Deletes the specified renovation record belonging to the specified user from the database.
+     *
+     * @param id  Long ID of the RenovationRecord that we are deleting
+     */
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
+    void deleteRecordByNameAndUid(@Param("id") Long id);
 }
