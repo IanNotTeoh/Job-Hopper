@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.text.BreakIterator;
 import java.text.Normalizer;
 import java.text.ParseException;
@@ -19,8 +20,15 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class RenovationValidator {
 
     private final RenovationService recordService;
-    // Regex for task name, reno name and room name
+    /**
+     * Regex for task name, reno name and room name
+     */
     private final String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+
+    /**
+     * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
+     */
+    private final String dateRegex = "^\\d{2}/\\d{2}/\\d{4}$";
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -129,6 +137,9 @@ public class RenovationValidator {
      * @param errors    Map<String, String> of errors
      */
     public void validateDate(String dateInput, Map<String, String> errors) {
+        if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
+            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+        }
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         formatter.setLenient(false);
         try {
@@ -203,7 +214,7 @@ public class RenovationValidator {
      * </p>
      *
      * @param renovationTaskDescription the text description to validate
-     * @param errors                      the map to which a validation message will be added if the limit is exceeded
+     * @param errors                    the map to which a validation message will be added if the limit is exceeded
      */
     public void checkTaskDescriptionNotLong(String renovationTaskDescription, Map<String, String> errors) {
         String normalized = Normalizer.normalize(renovationTaskDescription,
@@ -239,7 +250,7 @@ public class RenovationValidator {
      * @param errors          Map<String, String> of errors
      */
     public void validateTaskDescription(String taskDescription, Map<String, String> errors) {
-        if(taskDescription.trim().isEmpty()) {
+        if (taskDescription.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
         }
     }
