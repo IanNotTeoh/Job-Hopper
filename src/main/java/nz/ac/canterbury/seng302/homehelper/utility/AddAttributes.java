@@ -103,21 +103,4 @@ public class AddAttributes {
         model.addAttribute("selectedRoomIndices", taskRoomIndicesList);
         model.addAttribute("taskDate", date);
     }
-
-    /**
-     * Adds the required attributes to populate the nav bar
-     *
-     * @param userId        the current logged-in user id
-     * @param model         the model of the page
-     * @param userFirstName the logged-in UserProfile first name
-     * @param renovations   list of {@link RenovationRecord}
-     * @param pfpPath       the file path for the user profile picture
-     */
-    public static void addNavBarAttributes(Long userId, Model model, String userFirstName, List<RenovationRecord> renovations, String pfpPath) {
-        model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", pfpPath);
-        model.addAttribute("navFirstName", userFirstName);
-    }
 }

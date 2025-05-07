@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -28,18 +27,15 @@ public class RenovationTaskController {
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final RenovationService renovationService;
-    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(RenovationTaskController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
                              RenovationValidator renovationValidator,
-                             RenovationService renovationService,
-                             UserService userService) {
+                             RenovationService renovationService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
-        this.userService = userService;
     }
 
     /**
@@ -55,19 +51,13 @@ public class RenovationTaskController {
                                    @PathVariable("recordId") Long recordId,
                                    Model model) {
         logger.info("GET /renovation/{id}/task/new/{recordId}");
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            return "redirect:/login";
-        }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
-            return "redirect:/redirect-all-renovations";
-        }
 
-        UserProfile user = userService.getUserById(userId).get();
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             rePopulateExistingRenovationFormFields(model, record, userId.intValue());
-            addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
             return "addTask.html";
         }
         return "redirect:/redirect-all-renovations";
@@ -100,7 +90,6 @@ public class RenovationTaskController {
                                     @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
         logger.info("POST /renovation/{id}/task/new/{recordId}");
-
         //todo: below loggers were used during manual testing and can be removed after we create task entity
         logger.info("Received Task Name: " + taskName);
         logger.info("Received Task Description: " + taskDescription);
@@ -109,13 +98,8 @@ public class RenovationTaskController {
         logger.info("Received Task Rooms Indices: " + taskRoomIndicesList);
         logger.info("Received Date: " + date);
 
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            return "redirect:/login";
-        }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
-            return "redirect:/redirect-all-renovations";
-        }
-        UserProfile user = userService.getUserById(userId).get();
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
@@ -136,7 +120,24 @@ public class RenovationTaskController {
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
         addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, uniqueTaskRoomIndices, date);
-        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "addTask.html";
+    }
+
+    /**
+     * Redirect the user if they are not logged in or are not allowed to view this renovation
+     * @param userId user id of the logged-in user
+     * @param recordId renovation record id of the renovation in question
+     * @return string of the redirect path, null if the user is authenticated
+     */
+    private String checkAuthenticatedUser(Long userId, Long recordId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info("GET /login");
+            return "redirect:/login";
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            logger.info("GET /redirect-all-renovations");
+            return "redirect:/redirect-all-renovations";
+        }
+        return null;
     }
 }
