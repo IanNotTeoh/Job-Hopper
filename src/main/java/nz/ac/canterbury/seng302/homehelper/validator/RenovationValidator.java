@@ -86,6 +86,7 @@ public class RenovationValidator {
             validateRoomName(taskRooms, errors);
         }
         validateTaskDescription(taskDescription, errors);
+        checkTaskDescriptionNotLong(taskDescription, errors);
         if (!Objects.equals(date, "")) {
             validateDate(date, errors);
         }
@@ -191,6 +192,35 @@ public class RenovationValidator {
         count--; // remove one as it's counting the end position as well.
         if (count > 512) {
             addErrorsToMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+        }
+    }
+
+
+    /**
+     * Validates that the provided renovation record description does not exceed
+     * 512 user-visible characters (grapheme clusters).
+     * <p>
+     * This method normalizes the input to Unicode NFC form to ensure that composed
+     * characters (e.g., 'é') and emojis are counted correctly as a single character.
+     * It uses a {@link BreakIterator} with the default locale to accurately count
+     * grapheme clusters according to language-specific text boundaries.
+     * </p>
+     *
+     * @param renovationTaskDescription the text description to validate
+     * @param errors                      the map to which a validation message will be added if the limit is exceeded
+     */
+    public void checkTaskDescriptionNotLong(String renovationTaskDescription, Map<String, String> errors) {
+        String normalized = Normalizer.normalize(renovationTaskDescription,
+                Normalizer.Form.NFC);
+        BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
+        charIterator.setText(normalized);
+        int count = 0;
+        for (int pos = charIterator.first(); pos != BreakIterator.DONE; pos = charIterator.next()) {
+            count++;
+        }
+        count--; // remove one as it's counting the end position as well.
+        if (count > 512) {
+            addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH);
         }
     }
 
