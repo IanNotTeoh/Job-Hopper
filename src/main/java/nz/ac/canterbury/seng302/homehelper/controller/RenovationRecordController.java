@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.rePopulateRenovationFormFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Controller
 public class RenovationRecordController {
@@ -169,7 +170,7 @@ public class RenovationRecordController {
      * @param userId   the user id
      * @param recordId the record id
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the viewRenovation.html page
+     * @return the viewRenovation.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
      */
     @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
@@ -177,7 +178,7 @@ public class RenovationRecordController {
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
-                model.addAttribute("errorMessage", "Renovation record does not exist");
+                model.addAttribute("errorMessage", RECORD_NOT_FOUND);
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
             }
@@ -189,7 +190,7 @@ public class RenovationRecordController {
             }
         }
         model.addAttribute("errorTitle", "Not Found 404");
-        model.addAttribute("errorMessage", "To return to Main Page please click HomeHelper logo in the nav bar");
+        model.addAttribute("errorMessage", ERROR_DIRECTION_MESSAGE);
         return "loggedInError";
     }
 
@@ -202,7 +203,7 @@ public class RenovationRecordController {
      * @param userId   the user id
      * @param recordId the record id
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the viewRenovation.html page
+     * @return the allRenovations.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
      */
     @PostMapping("/renovation/{id}/delete/{recordId}")
     public String deleteRecord(@PathVariable("id") int userId,
@@ -210,19 +211,18 @@ public class RenovationRecordController {
                                Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
-                model.addAttribute("errorMessage", "Renovation record does not exist");
+                model.addAttribute("errorMessage", RECORD_NOT_FOUND);
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
             }
             Optional<RenovationRecord> recordToDelete = this.renovationService.getOneRenovationRecord(recordId);
             if (recordToDelete.isPresent()) {
-                RenovationRecord record = recordToDelete.get();
-                this.renovationService.deleteRenovationRecord(record.getName(), userId);
+                this.renovationService.deleteRenovationRecord(recordId);
                 return "redirect:/redirect-all-renovations";
             }
         }
         model.addAttribute("errorTitle", "Not Found 404");
-        model.addAttribute("errorMessage", "To return to Main Page please click HomeHelper logo in the nav bar");
+        model.addAttribute("errorMessage", ERROR_DIRECTION_MESSAGE);
         return "loggedInError";
     }
 

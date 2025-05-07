@@ -47,13 +47,12 @@ public class RenovationService {
     }
 
     /**
-     * Deletes a specified renovation record by a name for a user
+     * Deletes a specified renovation record by a name for a user.
      *
-     * @param name renovation record name
-     * @param uid  uid
+     * @param recordId long ID of the renovation record to be deleted.
      */
-    public void deleteRenovationRecord(String name, int uid) {
-        this.renovationRepository.deleteRecordByNameAndUid(name, (long) uid);
+    public void deleteRenovationRecord(long recordId) {
+        this.renovationRepository.deleteRecordByNameAndUid(recordId);
     }
 
     /**

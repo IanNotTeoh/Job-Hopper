@@ -103,6 +103,7 @@ class RenovationControllerDeleteIntegrationTest {
         saveUser();
         RenovationRecord userRecord = saveRecords(validUser);
 
+        Assertions.assertNotNull(renovationService.getRenovationRecord("Record1", 1));
         MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete/" + userRecord.getRenovationId()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/redirect-all-renovations"))
@@ -111,5 +112,6 @@ class RenovationControllerDeleteIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNull(modelRecords);
+        Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
     }
 }
