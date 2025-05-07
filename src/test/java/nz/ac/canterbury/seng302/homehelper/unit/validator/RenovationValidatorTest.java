@@ -18,6 +18,8 @@ import java.time.Year;
 import java.util.*;
 import java.util.stream.Stream;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_RENOVATION_DESCRIPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -204,7 +206,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_ValidDescription_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "This is a short renovation record description.";
-        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -212,7 +214,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_DescHasNewline_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "\n".repeat(512);
-        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -220,7 +222,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_DescHasEmoji_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "\uD83D\uDE0D".repeat(512);
-        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -228,7 +230,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_DescHasChinese_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "你好我\n".repeat(128);
-        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -236,7 +238,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_DescHasSpecialCharacters_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "êôà\n".repeat(128);
-        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -244,7 +246,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_DescHasTab_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "\t".repeat(512);
-        renovationValidator.checkDescriptionNotLong(validDescription, errors);
+        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -252,7 +254,7 @@ public class RenovationValidatorTest {
     void CheckRenovationDesc_DescInvalid_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String invalidDescription = "A".repeat(513);  // String with 513 characters
-        renovationValidator.checkDescriptionNotLong(invalidDescription, errors);
+        renovationValidator.checkTextLengthLimit(invalidDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
         assertFalse(errors.isEmpty(), errors.toString());
     }
 
