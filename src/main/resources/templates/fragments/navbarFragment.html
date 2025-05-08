@@ -1,7 +1,7 @@
-<div th:fragment="navbar">
+<div th:fragment="navbar" xmlns:th="http://www.w3.org/1999/xhtml">
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
@@ -23,7 +23,7 @@
                             <nav class="navbar justify-content-between">
                                 <form class="d-flex align-items-center">
                                     <input class="form-control py-2r" type="search" placeholder="Search" aria-label="Search">
-                                    <button class="btn search-btn py-1" type="submit">Search</button>
+                                    <button class="btn search-btn py-1 mx-3" type="submit">Search</button>
                                 </form>
                             </nav>
                         </div>
