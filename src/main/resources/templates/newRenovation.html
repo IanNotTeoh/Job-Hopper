@@ -7,7 +7,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
-    <script th:src="@{/roomList.js}"></script>
+    <script th:src="@{/RenovationRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <style>
         button.submit-btn,
@@ -34,7 +34,8 @@
                        type="text">
             </div>
             <div class="alert alert-danger mt-2 custom-error"
-                 role="alert" th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
+                 role="alert"
+                 th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
             <div class="mb-3">
@@ -50,7 +51,8 @@
                     characters</small>
             </div>
             <div class="alert alert-danger mt-2 custom-error"
-                 role="alert" th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
+                 role="alert"
+                 th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
                 <span th:utext="${renovationDescErrorMessage}"></span>
             </div>
             <div>
