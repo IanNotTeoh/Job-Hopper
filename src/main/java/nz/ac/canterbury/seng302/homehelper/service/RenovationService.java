@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -168,9 +167,36 @@ public class RenovationService {
         Task task = new Task(taskName, taskDescription, date, record);
         task.setRoomsList(taskRooms);
         taskRepository.save(task);
-
-
     }
 
+    /**
+     * Gets all rooms for a given renovation.
+     *
+     * @param renovationId the ID of the renovation
+     * @return an Optional containing the list of rooms, or empty if none found
+     */
+    public Optional<List<Room>> getRoomsByRenovationId(Long renovationId){
+        return roomRepository.findAllRoomsByRenovationId(renovationId);
+    }
 
+    /**
+     * Filters the rooms for a renovation by a list of room IDs.
+     *
+     * @param renovationId the ID of the renovation
+     * @param taskRoomIds the list of room IDs to include
+     * @return a list of rooms whose IDs match the given taskRoomIds
+     */
+    public List<Room> getSelectedRooms(Long renovationId, List<Long> taskRoomIds) {
+        List<Room> filteredRooms = new ArrayList<>();
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
+        if (taskRoomIds != null) {
+            for (Room room : allRooms) {
+                Long roomId = room.getId();
+                if (taskRoomIds.contains(roomId)) {
+                    filteredRooms.add(room);
+                }
+            }
+        }
+        return filteredRooms;
+    }
 }

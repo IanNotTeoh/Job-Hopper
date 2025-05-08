@@ -17,10 +17,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
@@ -43,9 +41,9 @@ public class RenovationTaskController {
     /**
      * Displays and populates data for adding renovation task page
      *
-     * @param userId   the id of the logged-in user
+     * @param userId the id of the logged-in user
      * @param recordId the record id of the renovation record
-     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @GetMapping("/renovation/{id}/task/new/{recordId}")
@@ -88,42 +86,35 @@ public class RenovationTaskController {
                                 @PathVariable("recordId") Long recordId,
                                 @RequestParam String taskName,
                                 @RequestParam String taskDescription,
-                                @RequestParam(name = "taskRooms", required =
-                                        false) List<Room> taskRooms,
+                                @RequestParam(name = "taskRooms", required = false) List<Long> taskRooms,
                                 @RequestParam(value = "date", required = false)
-                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                                    @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
-        logger.info("POST /renovation/{id}/task/new/{recordId}");
-        logger.info("Received Task Name: " + taskName);
-        logger.info("Received Task Description: " + taskDescription);
-        logger.info("Received Task Rooms: " + (taskRooms != null ? taskRooms.size() : "null"));
-        logger.info("Received Date: " + date);
 
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(record.getRenovationId()).get();
+            List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, taskRooms);
             taskName = taskName.trim();
             taskDescription = taskDescription.trim();
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
                 try {
-                    renovationService.createTask(taskName, taskDescription, taskRooms, date, record);
+                    renovationService.createTask(taskName, taskDescription, selectedRooms, date, record);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
             } else {
-                model.addAttribute("rooms", taskRooms);
-                logger.info(String.valueOf(taskRooms.size()));
+                // Re populate model attributes
                 addErrorFields(model, errors);
+                rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
+                addTaskModelAttributes(model, taskName, taskDescription, allRooms, taskRooms, date);
             }
         }
-        // Re populate model attributes
-        rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-        addTaskModelAttributes(model, taskName, taskDescription, recordToUpdate.get().getRooms(), taskRooms, date);
         return "addTask.html";
     }
 

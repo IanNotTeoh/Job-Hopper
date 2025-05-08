@@ -9,7 +9,7 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script th:src="@{/roomList.js}"></script>
+    <script th:src="@{/taskRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <style>
         button.submit-btn,
@@ -79,12 +79,14 @@
                 </div>
 
                 <!--Task room selection-->
-                <div id="taskRoomsData" th:data-task-rooms="${taskRooms}"></div>
+                <div id="taskRoomsData" ></div>
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <label id="roomTitle" class="form-label">Add task rooms</label>
                     <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}" th:text="${room.name}"
                             th:id="'room-' + ${room.id}"></li>
+                        <li th:each="taskRoomsId : ${taskRoomsIds}"
+                            th:id="'taskRoomsId-' + ${taskRoomsId}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
                         <input type="hidden" name="rooms"
