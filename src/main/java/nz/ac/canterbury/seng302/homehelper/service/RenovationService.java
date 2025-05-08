@@ -160,7 +160,7 @@ public class RenovationService {
 
     public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
         Date date = null;
-        if ((dueDate).isBlank()) {
+        if (!(dueDate).isBlank()) {
             SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
             date = formatter.parse(dueDate);
         }
