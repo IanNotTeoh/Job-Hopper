@@ -1,16 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.*;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -19,10 +21,15 @@ import java.util.stream.Collectors;
 @Service
 public class RenovationService {
     private final RenovationRepository renovationRepository;
+    private final RoomRepository roomRepository;
+    private final TaskRepository taskRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
         this.renovationRepository = renovationRepository;
+        this.roomRepository = roomRepository;
+        this.taskRepository = taskRepository;
+
     }
 
     /**
@@ -54,7 +61,8 @@ public class RenovationService {
      * @param recordId long ID of the renovation record to be deleted.
      */
     public void deleteRenovationRecord(long recordId) {
-        this.renovationRepository.deleteRecordByNameAndUid(recordId);
+        roomRepository.deleteRoomsByRenovationId(recordId);
+        renovationRepository.deleteRecordByUid(recordId);
     }
 
     /**
@@ -76,16 +84,119 @@ public class RenovationService {
     }
 
     /**
-     * Filters the room indices, so no duplicate rooms are added when room task is repopulated after error
-     * @param taskRoomIndicesList list of selected rooms of a task
-     * @return unique indices of task rooms
+     * Updates the name and description of the renovation record (not task or date)
+     *
+     * @param renovationRecord the record being updated
      */
-    public  List<String> getUniqueTaskRoomIndices(List<String> taskRoomIndicesList) {
-        if (taskRoomIndicesList != null) {
-            return taskRoomIndicesList.stream()
-                    .distinct()
-                    .collect(Collectors.toList());
+    public void updateRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
+        renovationRepository.save(renovationRecord);
+    }
+
+    /**
+     * Creates room entities form input list and they are associated with
+     * the RenovationRecord
+     * <p>
+     * This method is designed to handle input where each item in the provided list can either be:
+     * <ul>
+     *     <li>A String, representing a new room name that we receive from the
+     *     UI — a new  Room will be
+     *     created for each string.</li>
+     *     <li>An existing Room instance — which will be associated with the
+     *     given  RenovationRecord.</li>
+     * </ul>
+     * The {@code renovationRecord}'s internal room list is cleared and replaced with the processed rooms.
+     * If the input list contains any element that is neither a String nor a  Room, an
+     * IllegalArgumentException is thrown.
+     * </p>
+     *
+     * @param rooms            a list containing either String room names or  Room instances
+     * @param renovationRecord the renovation record to which the rooms should be associated
+     * @return a list of Room objects, either newly created or associated
+     * that is used to assign it to the renovation
+     * @throws IllegalArgumentException if an element in the list is neither
+     *                                  a String nor a Room
+     */
+    public List<Room> createRooms(List<Object> rooms,
+                                  RenovationRecord renovationRecord) throws IllegalArgumentException {
+        renovationRecord.setRoomsList(new ArrayList<>());
+        List<Room> roomList = new ArrayList<>();
+        if (rooms != null) {
+            for (Object room : rooms) {
+                if (room instanceof String roomName) {
+                    Room newRoom = new Room(roomName, renovationRecord);
+                    roomList.add(newRoom);
+                } else if (room instanceof Room existingRoom) {
+                    roomList.add(existingRoom);
+                } else {
+                    throw new IllegalArgumentException("Invalid room type");
+                }
+            }
         }
-        return Collections.emptyList();
+        return roomList;
+
+    }
+
+    /**
+     * Saves each room in the list of rooms to room repository
+     */
+    public void newRooms(List<Room> rooms) {
+        for (Room room : rooms) {
+            roomRepository.save(room);
+        }
+    }
+
+    /**
+     * Creates a Task  with the provided details and associated rooms.
+     *
+     * <p>If a non-empty due date string is provided, it is parsed into a {@link Date} object using the format "dd/MM/yyyy".</p>
+     *
+     * @param taskName        The name of the task to be created.
+     * @param taskDescription A short description of the task.
+     * @param taskRooms       A list of {@link Room} entities that this task is associated with.
+     * @param dueDate         A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
+     * @param record          The {@link RenovationRecord} that this task is linked to.
+     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
+     */
+
+    public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
+        Date date = null;
+        if (!(dueDate).isBlank()) {
+            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+            date = formatter.parse(dueDate);
+        }
+        Task task = new Task(taskName, taskDescription, date, record);
+        task.setRoomsList(taskRooms);
+        taskRepository.save(task);
+    }
+
+    /**
+     * Gets all rooms for a given renovation.
+     *
+     * @param renovationId the ID of the renovation
+     * @return an Optional containing the list of rooms, or empty if none found
+     */
+    public Optional<List<Room>> getRoomsByRenovationId(Long renovationId){
+        return roomRepository.findAllRoomsByRenovationId(renovationId);
+    }
+
+    /**
+     * Filters the rooms for a renovation by a list of room IDs.
+     *
+     * @param renovationId the ID of the renovation
+     * @param taskRoomIds the list of room IDs to include
+     * @return a list of rooms whose IDs match the given taskRoomIds
+     */
+    public List<Room> getSelectedRooms(Long renovationId, List<Long> taskRoomIds) {
+        List<Room> filteredRooms = new ArrayList<>();
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
+        if (taskRoomIds != null) {
+            for (Room room : allRooms) {
+                Long roomId = room.getId();
+                if (taskRoomIds.contains(roomId)) {
+                    filteredRooms.add(room);
+                }
+            }
+        }
+        return filteredRooms;
     }
 }
