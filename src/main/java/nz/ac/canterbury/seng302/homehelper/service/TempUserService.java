@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -126,6 +127,16 @@ public class TempUserService {
         String messageContent = "Thank you for registering with Home Helper!\n\nHere is your confirmation code:\n" + uniqueCode + "\n\n if you didn’t register, ignore this email, and your account will be deleted in 10 minutes.";
 
         sendEmailService.sendEmail(email, subject, messageContent).thenRun(() -> this.scheduleDeleteUser(uniqueCode, expiryTime));
+    }
+
+    // Run every 5 minutes
+    @Scheduled(fixedRate = 60000 * 5)
+    public void deleteExceededExistencePeriodUsers() {
+        for (TempUser tempUser : tempUserRepository.findAll()) {
+            if (Duration.between(tempUser.getCreatedTimestamp(), LocalDateTime.now()).toMinutes() > 10) {
+                tempUserRepository.deleteTempUserByUniqueCode(tempUser.getUniqueCode()); // or your deleteTempUser method
+            }
+        }
     }
 
 
