@@ -58,6 +58,10 @@ public class UserService {
         this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
+    public void updateUser(UserProfile userProfile) {
+        this.userRepository.save(userProfile);
+    }
+
     public Optional<UserProfile> getUserById(Long id) {
         return this.userRepository.findById(id);
     }

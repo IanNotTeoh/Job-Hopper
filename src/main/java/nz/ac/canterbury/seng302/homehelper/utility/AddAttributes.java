@@ -9,33 +9,48 @@ import java.util.Map;
 public class AddAttributes {
 
     /**
-     * Sets the firstName, lastName, email, and error message fields of the model
+     * Sets the firstName, lastName, email, location, and error message fields of the model
      *
-     * @param firstName the first name
-     * @param lastName  the entered last name
-     * @param email     the entered email
-     * @param model     representation of relevant registration values set to parameters
-     * @param e         the error message to display
+     * @param firstName     the first name
+     * @param lastName      the entered last name
+     * @param email         the entered email
+     * @param model         representation of relevant registration values set to parameters
+     * @param e             the error message to display
+     * @param streetAddress the entered street address
+     * @param suburb        the entered suburb
+     * @param city          the entered city
+     * @param postcode      the entered postcode
+     * @param country       the entered country
      */
-    public static void addUserFields(Model model, String firstName, String lastName, String email, IllegalArgumentException e) {
+    public static void addUserFields(Model model, String firstName, String lastName, String email, String streetAddress, String suburb, String city, String postcode, String country, IllegalArgumentException e) {
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
         model.addAttribute("email", email);
+        model.addAttribute("streetAddress", streetAddress);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+        model.addAttribute("postcode", postcode);
+        model.addAttribute("country", country);
         if (e != null) {
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         }
     }
 
     /**
-     * Sets the firstName, lastName, email fields of the model
+     * Sets the firstName, lastName, email and location fields of the model
      *
-     * @param model     the model to set the fields to
-     * @param firstName first name of user
-     * @param lastName  last name of user
-     * @param email     email of user
+     * @param model         the model to set the fields to
+     * @param firstName     first name of user
+     * @param lastName      last name of user
+     * @param email         email of user
+     * @param streetAddress users street address
+     * @param suburb        the entered suburb
+     * @param city          the entered city
+     * @param postcode      the entered postcode
+     * @param country       the entered country
      */
-    public static void addUserFields(Model model, String firstName, String lastName, String email) {
-        addUserFields(model, firstName, lastName, email, null);
+    public static void addUserFields(Model model, String firstName, String lastName, String email, String streetAddress, String suburb, String city, String postcode, String country) {
+        addUserFields(model, firstName, lastName, email, streetAddress, suburb, city, postcode, country, null);
     }
 
     /**

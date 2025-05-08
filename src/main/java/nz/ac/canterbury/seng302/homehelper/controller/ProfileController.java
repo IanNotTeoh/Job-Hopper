@@ -179,7 +179,7 @@ public class ProfileController {
 
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
-            addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+            addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail(), user.getLocation().getStreetAddress(), user.getLocation().getSuburb(), user.getLocation().getCity(), user.getLocation().getPostcode(), user.getLocation().getCountry());
             return "editProfile.html";
         }
 
@@ -243,14 +243,22 @@ public class ProfileController {
                 }
             }
             if (errors.isEmpty()) {
+                UserProfile user = userService.getUserById(userId).get();
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
-                    locationService.updateLocationById(streetAddress, suburb, city, postcode, country, userId);
+                    if(user.getLocation() == null) {
+                        Location location = new Location(streetAddress,suburb,city,postcode,country);
+                        locationService.addLocation(location);
+                        user.setLocation(location);
+                        this.userService.updateUser(user);
+                    } else {
+                        locationService.updateLocationById(streetAddress, suburb, city, postcode, country, user.getLocation().getId());
+                    }
                 }
                 updateHttpSecurityContext(email, request);
                 return "redirect:/redirect-user-profile";
             } else {
-                addUserFields(model, firstName, lastName, email);
+                addUserFields(model, firstName, lastName, email, streetAddress, suburb, city, postcode, country);
                 addErrorFields(model, errors);
             }
         } catch (MaxUploadSizeExceededException e) {
@@ -346,7 +354,7 @@ public class ProfileController {
             HashMap<String, String> errors = this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
             if (errors.isEmpty()) {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
-                addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+                addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail(), user.getLocation().getStreetAddress(), user.getLocation().getSuburb(), user.getLocation().getCity(), user.getLocation().getPostcode(), user.getLocation().getCountry());
                 return "redirect:/profile/redirect-edit-profile";
             } else {
                 addErrorFields(model, errors);

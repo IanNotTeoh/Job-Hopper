@@ -149,7 +149,7 @@ public class UserAuthenticationController {
             }
             model.addAttribute("password", password);
             model.addAttribute("rePassword", rePassword);
-            addUserFields(model, firstName, lastName, email);
+            addUserFields(model, firstName, lastName, email, streetAddress, suburb, city, postcode, country);
             return "register.html";
         }
     }
