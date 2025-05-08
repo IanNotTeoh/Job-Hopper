@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -17,6 +18,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 
 import static org.awaitility.Awaitility.await;
 
@@ -32,6 +34,8 @@ public class TempUserServiceTest {              // needed because we are using s
     private final UserService userService;
     @Autowired
     private final LocationService locationService;
+    @Autowired
+    private TempUserRepository tempUserRepository;
     private Integer tempUserUniqueCode;
     private Long locationId;
     private final TempUser tempUser = new TempUser("Sammy", "", "sammy@gmail.com", "Password1!");
@@ -76,7 +80,7 @@ public class TempUserServiceTest {              // needed because we are using s
         Assertions.assertEquals(newlyAddedUser.getFirstName(), tempUser.getFirstName());
         Assertions.assertEquals(newlyAddedUser.getLastName(), tempUser.getLastName());
         Assertions.assertEquals(tempUser.getPassword(), newlyAddedUser.getPassword());
-        Assertions.assertEquals(tempUser.getCreatedTimestamp(), newlyAddedUser.getCreatedTimestamp());
+        Assertions.assertEquals(tempUser.getCreatedDate(), newlyAddedUser.getCreatedTimestamp());
     }
 
     @Test
@@ -100,6 +104,26 @@ public class TempUserServiceTest {              // needed because we are using s
         Assertions.assertEquals(newlyAddedUser.getFirstName(), tempUser.getFirstName());
         Assertions.assertEquals(newlyAddedUser.getLastName(), tempUser.getLastName());
         Assertions.assertEquals(tempUser.getPassword(), newlyAddedUser.getPassword());
-        Assertions.assertEquals(tempUser.getCreatedTimestamp(), newlyAddedUser.getCreatedTimestamp());
+        Assertions.assertEquals(tempUser.getCreatedDate(), newlyAddedUser.getCreatedTimestamp());
+    }
+
+    @Test
+    void DeletingExpiredTempUser_TimeExceeded_TempUserDeleted() {
+        tempUser.setCreationTimeStamp(LocalDateTime.now().minusMinutes(11));
+        tempUserRepository.save(tempUser);
+
+        tempUserService.deleteExceededExistencePeriodUsers();
+
+        Assertions.assertTrue(tempUserRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void KeepTempUser_TimeNotExceeded_TempUserRemains() {
+        tempUser.setCreationTimeStamp(LocalDateTime.now().minusMinutes(4));
+        tempUserRepository.save(tempUser);
+
+        tempUserService.deleteExceededExistencePeriodUsers();
+
+        Assertions.assertFalse(tempUserRepository.findAll().isEmpty());
     }
 }

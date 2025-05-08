@@ -83,7 +83,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
         Assertions.assertEquals("janedoe@gmail.com", newlyAddedTempUser.getEmail());
         Assertions.assertNotNull(newlyAddedTempUser.getPassword());
         Assertions.assertNotEquals("Pa$$w0rd", newlyAddedTempUser.getPassword());
-        Assertions.assertNotNull(newlyAddedTempUser.getCreatedTimestamp());
+        Assertions.assertNotNull(newlyAddedTempUser.getCreatedDate());
     }
 
     @Test

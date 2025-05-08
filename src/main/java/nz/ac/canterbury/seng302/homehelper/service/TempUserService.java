@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Random;
@@ -63,7 +64,7 @@ public class TempUserService {
     @Transactional
     public void authenticateTestUserByUniqueCode(Integer uniqueCode) {
         TempUser tempUser = getTempUserWithLocation(uniqueCode);
-        UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedTimestamp());
+        UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedDate());
         user.grantAuthority("ROLE_USER");
         if (tempUser.getLocation() != null) {
             user.setLocation(tempUser.getLocation());
@@ -129,12 +130,15 @@ public class TempUserService {
         sendEmailService.sendEmail(email, subject, messageContent).thenRun(() -> this.scheduleDeleteUser(uniqueCode, expiryTime));
     }
 
-    // Run every 5 minutes
+
+    /**
+     * deletes users that have existed for over 10 minutes every 5 minutes
+     */
     @Scheduled(fixedRate = 60000 * 5)
     public void deleteExceededExistencePeriodUsers() {
         for (TempUser tempUser : tempUserRepository.findAll()) {
-            if (Duration.between(tempUser.getCreatedTimestamp(), LocalDateTime.now()).toMinutes() > 10) {
-                tempUserRepository.deleteTempUserByUniqueCode(tempUser.getUniqueCode()); // or your deleteTempUser method
+            if (Duration.between(tempUser.getCreationTimeStamp(), LocalDateTime.now()).toMinutes() > 10) {
+                tempUserRepository.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
             }
         }
     }
@@ -165,7 +169,8 @@ public class TempUserService {
         Integer signupcode = createUniqueSignupCode();
         user.setUniqueCode(signupcode);
         user.setPassword(hashedPassword);
-        user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
+        user.setCreatedDate(LocalDate.now());
+        user.setCreationTimeStamp(LocalDateTime.now());
         return tempUserRepository.save(user);
     }
 
