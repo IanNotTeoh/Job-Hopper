@@ -58,10 +58,6 @@ public class Task {
     public Task() {
     }
 
-    public Long getTaskId() {
-        return taskId;
-    }
-
     public String getName() {
         return name;
     }
@@ -78,31 +74,13 @@ public class Task {
         this.description = description;
     }
 
-    public Date getDueDate() {
-        return dueDate;
-    }
-
-    public void setDueDate(Date dueDate) {
-        this.dueDate = dueDate;
-    }
-
     public List<Room> getRooms() {
         return rooms;
-    }
-
-    public int getNumOfRooms() {
-        return rooms.size();
-    }
-
-    public RenovationRecord getRenovationRecord() {
-        return renovationRecord;
     }
 
     public void setRoomsList(List<Room> rooms) {
         this.rooms = rooms;
     }
 
-    public void setCreatedTimestamp(LocalDate createdTimestamp) {
-    }
 
 }
