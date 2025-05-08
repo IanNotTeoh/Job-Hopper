@@ -24,7 +24,8 @@ import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.rePopulateRenovationFormFields;
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
 @Controller
 public class RenovationRecordController {
@@ -335,5 +336,15 @@ public class RenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
+
+    @GetMapping("/renovation/search/{id}")
+    public String displayRenovationSearch(@PathVariable("id") int userId, Model model) {
+        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(userId);
+        model.addAttribute("renovationRecords", renovations);
+        model.addAttribute("userId", userId);
+        model.addAttribute("hasRenovations", !renovations.isEmpty());
+        return "searchResults";
+    }
+
 
 }
