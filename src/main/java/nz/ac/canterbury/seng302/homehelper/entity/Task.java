@@ -58,6 +58,14 @@ public class Task {
     public Task() {
     }
 
+    public Long getTaskId() {
+        return taskId;
+    }
+
+    public Date getDueDate() {
+        return dueDate;
+    }
+
     public String getName() {
         return name;
     }

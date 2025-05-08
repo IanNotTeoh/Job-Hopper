@@ -299,7 +299,6 @@ public class RenovationValidatorTest {
         String description = "A valid description that is not too long.";
         int userId = 1;
         List<Object> rooms = new ArrayList<>();
-        // Assert that the method does not throw an exception for valid input
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userId, rooms, true);
         Assertions.assertTrue(errors.isEmpty());
     }

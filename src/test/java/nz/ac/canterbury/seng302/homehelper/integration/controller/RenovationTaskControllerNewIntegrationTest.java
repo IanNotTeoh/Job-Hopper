@@ -26,9 +26,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.hamcrest.Matchers.contains;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -75,7 +77,7 @@ public class RenovationTaskControllerNewIntegrationTest {
 
         Room room1 = new Room("room1", renovationRecord);
         Room room2 = new Room("room2", renovationRecord);
-        
+
         renovationRecord.setRoomsList(List.of(room1, room2));
         renovationService.updateRenovationRecord(renovationRecord);
 
@@ -95,7 +97,6 @@ public class RenovationTaskControllerNewIntegrationTest {
     @Test
     public void testAddTask_UnownedRecord_ReturnsAddTaskPage() throws Exception {
         saveUser();
-        // Simulate a renovation created by someone else
         UserProfile userNathan = new UserProfile("Nathan", "Surname", "another@example.com", "1234Test!");
         userRepository.save(userNathan);
         renovationService.newRenovationRecord(new RenovationRecord("Nathan's Renovation", "Mine!", userNathan));
@@ -105,4 +106,37 @@ public class RenovationTaskControllerNewIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/redirect-all-renovations"));
     }
+
+    @Test
+    public void testCreateTask_WithValidInput_RedirectsToViewPage() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        Room room = new Room("cocina", renovationRecord);
+        renovationRecord.setRoomsList(List.of(room));
+        renovationService.updateRenovationRecord(renovationRecord);
+
+        mockMvc.perform(post("/renovation/{id}/task/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("taskName", "limpiar")
+                        .param("taskDescription", "Limpiar cocina")
+                        .param("date", "03/09/2025"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+    }
+
+    @Test
+    public void testCreateTask_WithInvalidInput_ReturnsFormWithErrors() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        Room room = new Room("cocina", renovationRecord);
+        renovationRecord.setRoomsList(List.of(room));
+        renovationService.updateRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/task/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("taskName", "")
+                        .param("taskDescription", "Limpiar cocina")
+                        .param("date", "03/09/2025"))
+                .andExpect(view().name("addTask.html"))
+                .andExpect(model().attributeExists("taskNameErrorMessage"));
+    }
+
+
 }

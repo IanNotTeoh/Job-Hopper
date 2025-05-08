@@ -48,7 +48,7 @@ public class RenovationServiceTest {
         RoomRepository mockRoomRepo = mock(RoomRepository.class);
         RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
         TaskRepository mockTaskRepo = mock(TaskRepository.class);
-        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo); // ❌ this breaks the mock
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo);
         renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
     }
 
