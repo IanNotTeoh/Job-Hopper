@@ -15,6 +15,7 @@ import java.util.Optional;
  * RenovationRepository accessor using Spring's @link{CrudRepository}.
  * These (basic) methods are provided for us without the need to write our own implementations
  */
+
 @Repository
 public interface RenovationRepository extends JpaRepository<RenovationRecord, Long> {
 
@@ -55,8 +56,4 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     @Transactional
     @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
     void deleteRecordByUid(@Param("id") Long id);
-
-
-
-
 }

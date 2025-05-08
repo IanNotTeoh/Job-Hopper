@@ -1,14 +1,11 @@
 let rooms = [];
 let error = []
 
-
 // Function to add a new room
 function addRoom() {
     const inputField = document.getElementById("name_room");
     const errorField = document.getElementById("roomNameError");
     const errorDiv = document.getElementById("room_error");
-
-
     let roomName = inputField.value.trim();
     const regexPattern = /^[\p{L}0-9 .,'-]+$/u;
     if (!regexPattern.test(roomName)) {
@@ -18,23 +15,17 @@ function addRoom() {
             " apostrophes";
         return false;
     }
-
-
     errorDiv.style.display = "none";
     errorField.innerHTML = "";
     inputField.value = "";
-
-
     rooms.push(roomName);
     updateRoomList();
 }
-
 
 function addRoomList(roomName) {
     rooms.push(roomName);
     updateRoomList();
 }
-
 
 function updateRoomList() {
     const roomListTitle = document.getElementById("roomTitle");
@@ -50,17 +41,13 @@ function updateRoomList() {
         li.classList.add("d-flex", "justify-content-between", "align-items-center", "p-2", "border", "rounded", "mb-2", "text-break");
         li.id = `room-${index}`; // Corrected template string
 
-
         li.innerHTML = `
            <span>${room}</span>
            <input type="hidden" name="rooms" value="${room}">
            <button type="button" class="btn btn-sm elimination " onclick="removeRoom(${index})">X</button>
        `;
-
-
         roomList.appendChild(li);
     });
-
 
     // Select all buttons and apply styles
     document.querySelectorAll(".elimination").forEach(button => {
@@ -74,22 +61,16 @@ function updateRoomList() {
         button.style.fontSize = "0.7rem";
         button.style.margin = "0 0 0 1rem"
 
-
         button.addEventListener("mouseover", function () {
             this.style.backgroundColor = "#001A59";
             this.style.transform = "scale(1.05)";
         });
-
-
         button.addEventListener("mouseout", function () {
             this.style.backgroundColor = "#6699CC";
             this.style.transform = "scale(1)";
         });
     });
-
-
 }
-
 
 // Function to remove a room
 function removeRoom(index) {
@@ -97,29 +78,9 @@ function removeRoom(index) {
     updateRoomList();
 }
 
-
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
-
-
     roomElements.forEach(function (roomElement) {
         addRoomList(roomElement.textContent);
     });
 });
-
-
-function descriptionCount() {
-    const counter = document.getElementById("counter");
-    const description = document.getElementById("description");
-    const maxValue = document.getElementById("maxValue");
-    const numberOfWords = [...description.value.normalize("NFC")].length.toString();
-    counter.textContent = [...description.value.normalize("NFC")].length.toString();
-    if (numberOfWords > 512) {
-        counter.style.color = "red";
-        maxValue.style.color = "red";
-    } else {
-        counter.style.color = "black";
-        maxValue.style.color = "black";
-    }
-}
-

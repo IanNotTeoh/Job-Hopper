@@ -141,9 +141,6 @@ public class RenovationValidator {
      * @param errors    Map<String, String> of errors
      */
     public void validateDate(String dateInput, Map<String, String> errors) {
-        if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
-            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-        }
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         formatter.setLenient(false);
         try {
@@ -158,6 +155,8 @@ public class RenovationValidator {
             } else if (date.before(today)) {
                 addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
             } else if (cal.get(Calendar.YEAR) > 9999) {
+                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+            } else if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
                 addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
             }
         } catch (ParseException e) {
