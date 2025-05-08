@@ -23,12 +23,12 @@ public class RenovationValidator {
     /**
      * Regex for task name, reno name and room name
      */
-    private final String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+    private static String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
 
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
      */
-    private final String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
+    private static String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -54,16 +54,18 @@ public class RenovationValidator {
     }
 
     /**
-     * Throws error message depending on what validation fails
+     * Validates the input fields for a renovation record and returns a map of error messages for any validation failures.
      *
-     * @param name        the renovation record name to validate
-     * @param description the renovation description to validate
-     * @param uid         id of the user
-     * @param rooms       List Containing String or Room entity
-     * @param newRenovation boolean indicating if the renovation was a new
-     *                      renovation
-     * @return Map<String, String> of errors, if there are none, returns an empty map
+     * @param name          The name of the renovation record to validate.
+     * @param description   The description of the renovation record to validate.
+     * @param uid           The ID of the user associated with the renovation.
+     * @param rooms         A list of either Strings or Room entities. This accounts for cases where, during editing,
+     *                      some Room objects may be removed and replaced with new room names as Strings.
+     * @param newRenovation A boolean indicating whether this is a new renovation (true) or an update to an existing one (false).
+     * @return A map of validation errors, where the key is the field name and the value is the corresponding error message.
+     * If there are no validation issues, the map will be empty.
      */
+
     public Map<String, String> validateRecord(String name, String description
             , int uid, List<Object> rooms, boolean newRenovation) {
         Map<String, String> errors = new HashMap<>();
@@ -115,19 +117,22 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates room names if they are of string type for empty white space
-     * and non-alphanumeric characters
+     * Validates room names that are provided as Strings, checking for empty whitespace and non-alphanumeric characters.
+     * <p>
+     * This method is used during both the creation and editing of renovation records. In these cases,
+     * the list may contain a mix of Room objects and Strings (e.g., new room names entered by the user).
+     * Only the String entries are validated by this method.
      *
-     * @param rooms  list of String and Room Entity to be validated
-     * @param errors Map<String, String> of errors
+     * @param rooms  A list containing a mix of {@link Room} entities and String values representing room names.
+     * @param errors A map to which any validation errors will be added, where the key is the error attribute and the value is the message.
      */
+
     public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
         for (Object room : rooms) {
-            if (room instanceof String name) { // pattern matching in Java 16+ or just cast
-                if (!Pattern.compile(regexPattern).matcher(name).matches()) {
-                    addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
-                    break;
-                }
+            if (room instanceof String name && !Pattern.compile(regexPattern).matcher(name).matches()) {
+                addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
+                break;
+
             }
         }
     }

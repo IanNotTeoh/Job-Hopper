@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+
 @Repository
 public interface RoomRepository extends CrudRepository<Room, Long> {
 
@@ -17,6 +18,3 @@ public interface RoomRepository extends CrudRepository<Room, Long> {
     @Query("DELETE FROM Room r WHERE r.renovationRecord.renovationId = :renovationId")
     void deleteRoomsByRenovationId(@Param("renovationId") Long renovationId);
 }
-
-
-

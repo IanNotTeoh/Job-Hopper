@@ -89,7 +89,6 @@ public class RenovationService {
      * Updates the name and description of the renovation record (not task or date)
      *
      * @param renovationRecord the record being updated
-     *                                                                                                                                                                                                                                                                         TODO: Make test for this
      */
     public void updateRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRepository.save(renovationRecord);
@@ -163,7 +162,7 @@ public class RenovationService {
 
     public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
         Date date = null;
-        if (dueDate.strip() != "") {
+        if ((dueDate).isBlank()) {
             SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
             date = formatter.parse(dueDate);
         }

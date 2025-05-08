@@ -49,14 +49,10 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     /**
      * Deletes the specified renovation record belonging to the specified user from the database.
      *
-     * @param id  Long ID of the RenovationRecord that we are deleting
+     * @param id Long ID of the RenovationRecord that we are deleting
      */
     @Modifying
     @Transactional
     @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
     void deleteRecordByUid(@Param("id") Long id);
-
-
-
-
 }

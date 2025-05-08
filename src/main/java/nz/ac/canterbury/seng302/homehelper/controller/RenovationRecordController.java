@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -153,7 +154,6 @@ public class RenovationRecordController {
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
-
             Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
             if (errors.isEmpty()) {
                 record.setName(name);
@@ -162,7 +162,7 @@ public class RenovationRecordController {
                         record);
                 record.setRoomsList(roomList);
                 renovationService.updateRenovationRecord(record);
-                // Update html model attributes
+
                 addRecordModelAttributes(model, record, userIdAsInt);
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
             } else {
@@ -307,14 +307,10 @@ public class RenovationRecordController {
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
         if (errors.isEmpty()) {
-            // Create new record
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
-            //transform of string to room entity
-            List<Room> roomList = renovationService.createRooms(rooms,renovationRecord);
+            List<Room> roomList = renovationService.createRooms(rooms, renovationRecord);
             renovationRecord.setRoomsList(roomList);
-            //add renovation record to repository
             renovationService.newRenovationRecord(renovationRecord);
-            // add rooms to teh repository
             renovationService.newRooms(roomList);
             addRecordModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
