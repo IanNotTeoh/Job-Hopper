@@ -20,8 +20,15 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class RenovationValidator {
 
     private final RenovationService recordService;
-    // Regex for task name, reno name and room name
+    /**
+     * Regex for task name, reno name and room name
+     */
     private final String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+
+    /**
+     * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
+     */
+    private final String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -55,14 +62,38 @@ public class RenovationValidator {
      */
     public Map<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
         Map<String, String> errors = new HashMap<>();
-        validateRenovationName(name, uid, errors);
+        validateRenovationName(name, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
             duplicateRenovationName(name, uid, errors);
         }
         if (rooms != null && !rooms.isEmpty()) {
             validateRoomName(rooms, errors);
         }
-        checkDescriptionNotLong(description, errors);
+        checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+        return errors;
+    }
+
+    /**
+     * Validates the task input fields: name, description, rooms, and date.
+     * Adds appropriate error messages to the returned HashMap if any validation fails.
+     *
+     * @param taskName        the renovation task name to validate
+     * @param taskDescription the renovation description to validate
+     * @param taskRooms       the list of rooms associated with the task (validated if not null or empty)
+     * @param date            the task date to validate; must be in the future and correctly formatted
+     * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
+     */
+    public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, String date) {
+        HashMap<String, String> errors = new HashMap<>();
+        validateTaskName(taskName, errors);
+
+        if (taskRooms != null && !taskRooms.isEmpty()) {
+            validateRoomName(taskRooms, errors);
+        }
+        checkTaskDescription(taskDescription, errors);
+        if (!Objects.equals(date, "")) {
+            validateDate(date, errors);
+        }
         return errors;
     }
 
@@ -70,10 +101,10 @@ public class RenovationValidator {
      * validates a given string for empty white space, and non--alphanumeric characters
      *
      * @param renovationName the given string to run validation on
-     * @param uid            the user uid
+     * @param errors         HashMap<String, String> of errors
      * @param errors         Map<String, String> of errors
      */
-    public void validateRenovationName(String renovationName, int uid, Map<String, String> errors) {
+    public void validateRenovationName(String renovationName, Map<String, String> errors) {
         if (renovationName.trim().isEmpty()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
         }
@@ -105,6 +136,9 @@ public class RenovationValidator {
      * @param errors    Map<String, String> of errors
      */
     public void validateDate(String dateInput, Map<String, String> errors) {
+        if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
+            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+        }
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         formatter.setLenient(false);
         try {
@@ -141,7 +175,7 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates that the provided renovation record description does not exceed
+     * Validates that the provided description does not exceed
      * 512 user-visible characters (grapheme clusters).
      * <p>
      * This method normalizes the input to Unicode NFC form to ensure that composed
@@ -153,7 +187,7 @@ public class RenovationValidator {
      * @param renovationRecordDescription the text description to validate
      * @param errors                      the map to which a validation message will be added if the limit is exceeded
      */
-    public void checkDescriptionNotLong(String renovationRecordDescription, Map<String, String> errors) {
+    public void checkTextLengthLimit(String renovationRecordDescription, Map<String, String> errors, String errorAttribute, String errorMessage) {
         String normalized = Normalizer.normalize(renovationRecordDescription,
                 Normalizer.Form.NFC);
         BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
@@ -164,8 +198,21 @@ public class RenovationValidator {
         }
         count--; // remove one as it's counting the end position as well.
         if (count > 512) {
-            addErrorsToMap(errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+            addErrorsToMap(errors, errorAttribute, errorMessage);
         }
+    }
+
+    /**
+     * Validates that the provided renovation task description does not exceed the length limit of 512 characters.
+     * This method delegates the actual validation to a helper method that checks the character count using grapheme clusters
+     * and adds an error to the map if the description is too long.
+     *
+     * @param renovationTaskDescription the text description of the renovation task to validate
+     * @param errors                    the map to which a validation message will be added if the description exceeds the length limit
+     */
+    public void checkTaskDescription(String renovationTaskDescription, Map<String, String> errors) {
+        validateTaskDescription(renovationTaskDescription, errors);
+        checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH);
     }
 
     /**
@@ -187,7 +234,7 @@ public class RenovationValidator {
      * @param errors          Map<String, String> of errors
      */
     public void validateTaskDescription(String taskDescription, Map<String, String> errors) {
-        if(taskDescription.trim().isEmpty()) {
+        if (taskDescription.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
         }
     }

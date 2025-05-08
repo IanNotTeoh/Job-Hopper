@@ -39,11 +39,12 @@
                  class="alert alert-danger mt-3" role="alert">
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
+
             <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
                 <textarea type="text" class="form-control" id="description"
                           placeholder="Add description..."
-                          th:name="description" th:text="*{description}"
+                          th:name="description" th:text="${description}"
                           oninput="descriptionCount()"
                           data-cy="description"
                           maxlength="1000"
@@ -55,12 +56,12 @@
                  class="alert alert-danger mt-3" role="alert">
                 <span th:utext="${renovationDescErrorMessage}"></span>
             </div>
+
             <div>
                 <div class="mb-3">
                     <label for="name_room"
                            class="form-label">Add Room
                         Name</label>
-
                     <div class="input-group">
                         <input type="text" class="form-control rounded-start-3"
                                id="name_room" placeholder="Add a name for your room...">
@@ -71,14 +72,11 @@
                             Add Room
                         </button>
                     </div>
-
                     <div id="room_error" class="alert alert-danger mt-3"
                          role="alert" style="display: none;">
                         <span id="roomNameError"></span>
                     </div>
-
                 </div>
-
                 <div class="mb-3">
                     <label id="roomTitle" class="form-label" style="display:
                     none">Room
@@ -96,7 +94,6 @@
                     descriptionCount();
                 });
             </script>
-
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
                 <button type="submit"
                         class="submit-btn btn-primary rounded-4 p-2 text-center">Submit
@@ -104,7 +101,6 @@
                 <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
                    class="cancel-btn btn-primary rounded-4 p-2 text-center">Cancel</a>
             </div>
-
         </form>
     </div>
 </div>

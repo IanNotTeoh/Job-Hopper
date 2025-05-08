@@ -21,6 +21,7 @@ public class ValidationMessages {
     /**
      * This is for errors relating to newPassword
      */
+    public static final String ERROR_DIRECTION_MESSAGE = "To return to the Main Page, please click the HomeHelper logo at the top of the screen.";
     public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
     public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
     public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";
@@ -53,6 +54,8 @@ public class ValidationMessages {
     public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
+    public static final String RECORD_NOT_FOUND = "Renovation record does not exist";
+    public static final String INVALID_TASK_DESCRIPTION_LENGTH = "Task description must be 512 characters or less";
     public static final String EMPTY_FILE = "File is empty";
     public static final String INVALID_IMAGE_SIZE = "Image must be less than 10MB";
     public static final String INVALID_IMAGE_TYPE = "Image must be of type png, jpg or svg";
