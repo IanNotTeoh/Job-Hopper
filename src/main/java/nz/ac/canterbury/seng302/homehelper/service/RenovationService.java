@@ -88,4 +88,14 @@ public class RenovationService {
         }
         return Collections.emptyList();
     }
+
+    /**
+     * Gets a list of records named similarly to search string
+     *
+     * @param searchString the string used to find records with similar names
+     * @return a list of similarly named records
+     */
+    public List<RenovationRecord> getSimilarRecordNames(String searchString) {
+        return renovationRepository.searchRenovationsBySimilarName(searchString);
+    }
 }

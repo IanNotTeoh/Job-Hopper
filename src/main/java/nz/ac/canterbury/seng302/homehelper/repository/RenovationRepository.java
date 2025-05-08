@@ -55,4 +55,13 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     @Transactional
     @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
     void deleteRecordByNameAndUid(@Param("id") Long id);
+
+    /**
+     * Gets all similar renovation records to input string
+     *
+     * @param name string to search on name
+     * @return all RenovationRecords that are like the name string
+     */
+    @Query("SELECT f FROM RenovationRecord f WHERE f.name LIKE CONCAT('%', :name, '%')")
+    List<RenovationRecord> searchRenovationsBySimilarName(@Param("name") String name);
 }
