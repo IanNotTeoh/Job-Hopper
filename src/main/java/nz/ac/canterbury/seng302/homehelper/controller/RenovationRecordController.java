@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -121,6 +122,11 @@ public class RenovationRecordController {
      *
      * @param name        of renovation record
      * @param description of renovation record
+     * @param userId      of user editing its renovation
+     * @param recordId    of record edited
+     * @param rooms       list containing rooms and strings, string of new
+     *                    room added and room object of  rooms that the
+     *                    record had
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
@@ -129,7 +135,8 @@ public class RenovationRecordController {
                                @PathVariable("recordId") Long recordId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               @RequestParam(name = "rooms",
+                                       required = false) List<Object> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -151,9 +158,11 @@ public class RenovationRecordController {
             if (errors.isEmpty()) {
                 record.setName(name);
                 record.setDescription(description);
-                record.setRoomsList(rooms);
-                renovationService.newRenovationRecord(record);
-                // Update html model attributes
+                List<Room> roomList = renovationService.createRooms(rooms,
+                        record);
+                record.setRoomsList(roomList);
+                renovationService.updateRenovationRecord(record);
+
                 addRecordModelAttributes(model, record, userIdAsInt);
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
             } else {
@@ -274,13 +283,16 @@ public class RenovationRecordController {
      * @param name        of renovation record
      * @param description of renovation record
      * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param rooms       list of object that contain teh room name that
+     *                    user want to add to create for the record
      * @return the next html page to load
      */
     @PostMapping("/renovation/new/{id}")
     public String submitRecord(@PathVariable("id") Long userId,
                                @RequestParam String name,
                                @RequestParam String description,
-                               @RequestParam(name = "rooms", required = false) List<String> rooms,
+                               @RequestParam(name = "rooms",
+                                       required = false) List<Object> rooms,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -295,11 +307,11 @@ public class RenovationRecordController {
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
         if (errors.isEmpty()) {
-            // Create and save new renovation record
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
-            renovationRecord.setRoomsList(rooms);
+            List<Room> roomList = renovationService.createRooms(rooms, renovationRecord);
+            renovationRecord.setRoomsList(roomList);
             renovationService.newRenovationRecord(renovationRecord);
-            // Update html model attributes
+            renovationService.newRooms(roomList);
             addRecordModelAttributes(model, renovationRecord, userIdAsInt);
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } else {
@@ -323,4 +335,5 @@ public class RenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
+
 }

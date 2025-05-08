@@ -23,12 +23,12 @@ public class RenovationValidator {
     /**
      * Regex for task name, reno name and room name
      */
-    private final String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+    private static String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
 
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
      */
-    private final String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
+    private static String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
 
     @Autowired
     public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
@@ -54,13 +54,20 @@ public class RenovationValidator {
     }
 
     /**
-     * Throws error message depending on what validation fails
+     * Validates the input fields for a renovation record and returns a map of error messages for any validation failures.
      *
-     * @param name        the renovation record name to validate
-     * @param description the renovation description to validate
-     * @return Map<String, String> of errors, if there are none, returns an empty map
+     * @param name          The name of the renovation record to validate.
+     * @param description   The description of the renovation record to validate.
+     * @param uid           The ID of the user associated with the renovation.
+     * @param rooms         A list of either Strings or Room entities. This accounts for cases where, during editing,
+     *                      some Room objects may be removed and replaced with new room names as Strings.
+     * @param newRenovation A boolean indicating whether this is a new renovation (true) or an update to an existing one (false).
+     * @return A map of validation errors, where the key is the field name and the value is the corresponding error message.
+     * If there are no validation issues, the map will be empty.
      */
-    public Map<String, String> validateRecord(String name, String description, int uid, List<String> rooms, boolean newRenovation) {
+
+    public Map<String, String> validateRecord(String name, String description
+            , int uid, List<Object> rooms, boolean newRenovation) {
         Map<String, String> errors = new HashMap<>();
         validateRenovationName(name, errors);
         if (newRenovation) {  // Only check duplicate name on renovation creation, not when editing
@@ -79,17 +86,13 @@ public class RenovationValidator {
      *
      * @param taskName        the renovation task name to validate
      * @param taskDescription the renovation description to validate
-     * @param taskRooms       the list of rooms associated with the task (validated if not null or empty)
      * @param date            the task date to validate; must be in the future and correctly formatted
      * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
      */
-    public HashMap<String, String> validateTask(String taskName, String taskDescription, List<String> taskRooms, String date) {
+    public HashMap<String, String> validateTask(String taskName, String taskDescription, String date) {
         HashMap<String, String> errors = new HashMap<>();
         validateTaskName(taskName, errors);
 
-        if (taskRooms != null && !taskRooms.isEmpty()) {
-            validateRoomName(taskRooms, errors);
-        }
         checkTaskDescription(taskDescription, errors);
         if (!Objects.equals(date, "")) {
             validateDate(date, errors);
@@ -114,19 +117,26 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates room names for empty white space and non-alphanumeric characters
+     * Validates room names that are provided as Strings, checking for empty whitespace and non-alphanumeric characters.
+     * <p>
+     * This method is used during both the creation and editing of renovation records. In these cases,
+     * the list may contain a mix of Room objects and Strings (e.g., new room names entered by the user).
+     * Only the String entries are validated by this method.
      *
-     * @param rooms  list of room names to be validated
-     * @param errors Map<String, String> of errors
+     * @param rooms  A list containing a mix of {@link Room} entities and String values representing room names.
+     * @param errors A map to which any validation errors will be added, where the key is the error attribute and the value is the message.
      */
-    public void validateRoomName(List<String> rooms, Map<String, String> errors) {
-        for (String room : rooms) {
-            if (!Pattern.compile(regexPattern).matcher(room).matches()) {
+
+    public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
+        for (Object room : rooms) {
+            if (room instanceof String name && !Pattern.compile(regexPattern).matcher(name).matches()) {
                 addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                 break;
+
             }
         }
     }
+
 
     /**
      * Checks that the input date is valid, in the correct format, and in the future
@@ -136,9 +146,6 @@ public class RenovationValidator {
      * @param errors    Map<String, String> of errors
      */
     public void validateDate(String dateInput, Map<String, String> errors) {
-        if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
-            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-        }
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         formatter.setLenient(false);
         try {
@@ -153,6 +160,8 @@ public class RenovationValidator {
             } else if (date.before(today)) {
                 addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
             } else if (cal.get(Calendar.YEAR) > 9999) {
+                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+            } else if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
                 addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
             }
         } catch (ParseException e) {

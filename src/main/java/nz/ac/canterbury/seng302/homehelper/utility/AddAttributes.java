@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -73,7 +74,11 @@ public class AddAttributes {
      * @param description string description of the renovation record
      * @param rooms       List of string room names
      */
-    public static void rePopulateRenovationFormFields(Model model, Integer userId, String name, String description, List<String> rooms) {
+    public static void rePopulateRenovationFormFields(Model model,
+                                                      Integer userId,
+                                                      String name,
+                                                      String description,
+                                                      List<Object> rooms) {
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
         model.addAttribute("userId", userId);
@@ -99,20 +104,20 @@ public class AddAttributes {
      * Populates the model with the user’s input so that form fields retain their values
      * after validation errors.
      *
-     * @param model               the Spring MVC Model to which attributes are added
-     * @param taskName            the name of the task entered by the user
-     * @param taskDescription     the description of the task entered by the user
-     * @param rooms               all rooms in the renovation
-     * @param taskRooms           the list of room names selected for this task
-     * @param taskRoomIndicesList the indices of selected task rooms, as names aren't unique
-     * @param date                the date chosen by the user for the renovation task
+     * @param model            the Spring MVC Model to which attributes are added
+     * @param taskName         the name of the task entered by the user
+     * @param taskDescription  the description of the task entered by the user
+     * @param allRooms            all rooms in the renovation
+     * @param selectedTaskRoomsIds        the list of room names selected for this task
+     * @param date             the date chosen by the user for the renovation task
      */
-    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, List<String> taskRooms, List<String> taskRoomIndicesList, String date) {
+    public static void addTaskModelAttributes(Model model, String taskName,
+                                              String taskDescription,
+                                              List<Room> allRooms, List<Long> selectedTaskRoomsIds, String date) {
         model.addAttribute("taskName", taskName);
         model.addAttribute("taskDescription", taskDescription);
-        model.addAttribute("rooms", rooms);
-        model.addAttribute("taskRooms", taskRooms);
-        model.addAttribute("selectedRoomIndices", taskRoomIndicesList);
+        model.addAttribute("rooms", allRooms);
+        model.addAttribute("taskRoomsIds", selectedTaskRoomsIds);
         model.addAttribute("taskDate", date);
     }
 }

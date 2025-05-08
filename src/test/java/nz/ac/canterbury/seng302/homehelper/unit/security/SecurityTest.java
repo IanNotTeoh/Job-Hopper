@@ -10,19 +10,17 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @SpringBootTest
 @AutoConfigureMockMvc
 public class SecurityTest {
-    @MockBean
-    private JavaMailSender javaMailSender;
-
     @Autowired
     MockMvc mockMvc;
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @Test
     @WithMockUser
