@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationController;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
@@ -249,4 +250,27 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                 .andExpect(view().name("register.html"));
     }
 
+    @Test
+    void RegisterUser_UserHasValidLocation_LocationIsAdded() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("firstName", "Janice")
+                        .param("lastName", "Dope")
+                        .param("email", "janice@gmail.com")
+                        .param("password", "Password123!")
+                        .param("rePassword", "Password123!")
+                        .param("streetAddress", "5 Greyrat Street")
+                        .param("suburb", "Asura")
+                        .param("city", "Ranoa City")
+                        .param("postcode", "1011")
+                        .param("country", "Six Faced World"))
+                .andExpect(status().is(302))
+                .andExpect(view().name("redirect:/sign-up-code"));
+        TempUser tempUser = tempUserService.getTempUserWithLocation(tempUserService.getTempUserByEmail("janice@gmail.com").getUniqueCode());
+        Location location = tempUser.getLocation();
+        Assertions.assertEquals("Ranoa City", location.getCity());
+        Assertions.assertEquals("5 Greyrat Street", location.getStreetAddress());
+        Assertions.assertEquals("Asura", location.getSuburb());
+        Assertions.assertEquals("1011", location.getPostcode());
+        Assertions.assertEquals("Six Faced World", location.getCountry());
+    }
 }

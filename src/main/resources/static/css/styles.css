@@ -35,6 +35,43 @@ span.span-text {
     font-weight: 100;
 }
 
+.location-toggle {
+    font-size: 1.5rem;
+    font-family: 'Source Sans Pro', sans-serif;
+    color: #001A59;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.location-toggle:hover {
+    color: #FD3735;
+}
+
+.location-toggle i {
+    transition: transform 0.1s ease;
+}
+
+.location-section-body {
+    padding: 1.5rem 1rem;
+    background-color: white;
+    border-radius: 0.5rem;
+    border: 1px solid #ccc;
+    width: 100%;
+}
+
+.dropdown-arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    font-size: 1.2rem;
+}
+
+.location-toggle.expanded .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
 /* Form Labels */
 label.form-label {
     color: #001A59;
@@ -188,6 +225,7 @@ div.container-fluid {
 button.submit-btn,
 a.btn,
 button.btn,
+a.task-btn,
 a.cancel-btn {
     font-weight: 100;
     min-width: fit-content;
@@ -210,8 +248,10 @@ button.submit-btn {
 button.submit-btn:hover,
 button.btn:hover,
 a.btn:hover,
+a.task-btn:hover,
 a.cancel-btn:hover {
     background-color: #001A59 !important;
+    color: #F2F3F5 !important;
     transform: scale(1.05);
 }
 
@@ -231,6 +271,14 @@ a.cancel-btn {
     background: #6699CC;
     font-weight: 300;
     color: #F2F3F5;
+    text-decoration: none;
+}
+a.task-btn {
+    font-size: 1rem;
+    background: #6699CC;
+    font-weight: 300;
+    color: #F2F3F5;
+    width: 1%;
     text-decoration: none;
 }
 
@@ -377,6 +425,15 @@ input.form-control:focus {
 
 /* iPad / Tablet */
 @media screen and (max-width: 1200px) and (max-height: 1368px) {
+    .location-toggle {
+        font-size: clamp(1.2rem, 1.7rem, 2rem);
+        margin-bottom: 1rem;
+    }
+
+    .location-toggle i {
+        font-size: 1rem;
+    }
+
     div.container-fluid {
         width: 70%;
         min-width: 40rem !important;
@@ -494,6 +551,30 @@ input.form-control:focus {
 
 /*Phone*/
 @media screen and (max-width: 700px) and (max-height: 932px) {
+    .location-section-body {
+        padding: 1rem 0.8rem;
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    /* Ensure all inputs shrink properly */
+    .location-section-body .form-control {
+        font-size: clamp(0.8rem, 1.2vw, 1.2rem) !important;
+    }
+
+    .location-toggle {
+        font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+        margin-bottom: 0.8rem;
+    }
+
+    .location-toggle i {
+        font-size: 0.9rem;
+    }
+
+    .dropdown-arrow {
+        font-size: 1rem;
+    }
+
     div.card {
         width: 80% !important;
         min-width: 20rem !important;
@@ -516,8 +597,10 @@ input.form-control:focus {
 
     button.submit-btn,
     button.signout-btn,
+    a.task-btn,
     button.btn-primary,
-    a.cancel-btn, a.btn {
+    a.cancel-btn,
+    a.btn {
         font-size: clamp(1rem, 1.6vw, 1.6rem);
         white-space: nowrap;
         width: 6rem;
@@ -656,4 +739,53 @@ input.form-control:focus {
     #indexContentFluid {
         min-width: 1rem !important;
     }
+}
+
+/* Flatpickr Datepicker Styles */
+.flatpickr-day.selected {
+    background-color: #FD3735 !important;
+    color: #fff !important;
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+.flatpickr-calendar {
+    background-color: #fff !important;
+    color: #001A59 !important;
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+.flatpickr-weekday {
+    color: #001A59 !important;
+}
+
+.flatpickr-year,
+.flatpickr-month,
+.flatpickr-months,
+.flatpickr-next-month:hover,
+.flatpickr-monthDropdown-months:focus {
+    background-color: #001A59 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day:hover {
+    background-color: #6699CC !important;
+    color: #fff !important;
+}
+
+.flatpickr-prev-month svg,
+.flatpickr-next-month svg {
+    fill: #fff !important;
+}
+
+/* Center the Flatpickr calendar */
+.flatpickr-calendar {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 9999;
+}
+
+.flatpickr-input {
+    display: none !important;
 }

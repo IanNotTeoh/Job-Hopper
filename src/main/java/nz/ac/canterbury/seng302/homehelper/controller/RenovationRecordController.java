@@ -21,7 +21,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.rePopulateRenovationFormFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Controller
 public class RenovationRecordController {
@@ -80,7 +82,6 @@ public class RenovationRecordController {
             renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("renovationRecords", renovations);
-            addNavBarAttributes(userId, model, user.get().getFirstName(), renovations, userService.getUserProfilePicPath(user.get()));
             return "allRenovations";
         }
         return "redirect:/login";
@@ -109,8 +110,6 @@ public class RenovationRecordController {
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
             addRecordModelAttributes(model, record, userIdAsInt);
-            UserProfile userProfile = userService.getUserById(userId).get();
-            addNavBarAttributes(userId, model, userProfile.getFirstName(), renovationService.getAllRenovationRecords(userIdAsInt), userService.getUserProfilePicPath(userProfile));
             return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
@@ -162,7 +161,6 @@ public class RenovationRecordController {
                 rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
             }
         }
-        addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(Math.toIntExact(userId)), userService.getUserProfilePicPath(user.get()));
         return "editRenovation.html";
     }
 
@@ -172,17 +170,15 @@ public class RenovationRecordController {
      * @param userId   the user id
      * @param recordId the record id
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the viewRenovation.html page
+     * @return the viewRenovation.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
      */
     @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
-            Optional<UserProfile> user = this.userService.getUserById((long) userId);
-            addNavBarAttributes((long) userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId), userService.getUserProfilePicPath(user.get()));
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
-                model.addAttribute("errorMessage", "Renovation record does not exist");
+                model.addAttribute("errorMessage", RECORD_NOT_FOUND);
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
             }
@@ -194,7 +190,39 @@ public class RenovationRecordController {
             }
         }
         model.addAttribute("errorTitle", "Not Found 404");
-        model.addAttribute("errorMessage", "To return to Main Page please click HomeHelper logo in the nav bar");
+        model.addAttribute("errorMessage", ERROR_DIRECTION_MESSAGE);
+        return "loggedInError";
+    }
+
+    /**
+     * Deletes the specified record from the user's collection.
+     * When this deletion is successful, the navbar attributes are filled out AFTER the deletion,
+     * so that the model does not display it.
+     * This uses a PostMapping instead of a DeleteMapping
+     *
+     * @param userId   the user id
+     * @param recordId the record id
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the allRenovations.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
+     */
+    @PostMapping("/renovation/{id}/delete/{recordId}")
+    public String deleteRecord(@PathVariable("id") int userId,
+                               @PathVariable("recordId") int recordId,
+                               Model model) {
+        if (sessionValidator.isUserLoggedIn((long) userId)) {
+            if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
+                model.addAttribute("errorMessage", RECORD_NOT_FOUND);
+                model.addAttribute("errorTitle", "Not Found 404");
+                return "loggedInError";
+            }
+            Optional<RenovationRecord> recordToDelete = this.renovationService.getOneRenovationRecord(recordId);
+            if (recordToDelete.isPresent()) {
+                this.renovationService.deleteRenovationRecord(recordId);
+                return "redirect:/redirect-all-renovations";
+            }
+        }
+        model.addAttribute("errorTitle", "Not Found 404");
+        model.addAttribute("errorMessage", ERROR_DIRECTION_MESSAGE);
         return "loggedInError";
     }
 
@@ -237,8 +265,6 @@ public class RenovationRecordController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        UserProfile user = userService.getUserById(userId).get();
-        addNavBarAttributes(userId, model, user.getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user));
         return "newRenovation.html";
     }
 
@@ -279,7 +305,6 @@ public class RenovationRecordController {
         } else {
             addErrorFields(model, errors);
             rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
-            addNavBarAttributes(userId, model, user.get().getFirstName(), renovationService.getAllRenovationRecords(userId.intValue()), userService.getUserProfilePicPath(user.get()));
         }
         return "newRenovation";
     }

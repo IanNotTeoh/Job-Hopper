@@ -92,12 +92,16 @@
                         </a>
                     </li>
 
-                    <!-- logout functionality -->
-                    <form th:action="@{/logout}" method="post">
+
+                    <form th:if="${currentUri != null and currentUri.contains('/profile/')}"
+                          th:action="@{/logout}"
+                          method="post">
                         <button type="submit" class="signout-btn" aria-label="Sign out of your account">
                             Sign Out
                         </button>
+
                     </form>
+
                 </ul>
             </div>
         </div>

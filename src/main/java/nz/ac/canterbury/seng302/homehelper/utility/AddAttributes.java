@@ -69,19 +69,38 @@ public class AddAttributes {
     }
 
     /**
-     * Adds the required attributes to populate the nav bar
+     * Adds renovation attributes to the given html model, for already existing renovations
      *
-     * @param userId        the current logged-in user id
-     * @param model         the model of the page
-     * @param userFirstName the logged-in UserProfile first name
-     * @param renovations   list of {@link RenovationRecord}
-     * @param pfpPath       the file path for the user profile picture
+     * @param model            (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param renovationRecord to display on the html page
+     * @param userId           the id if the signed-in user
      */
-    public static void addNavBarAttributes(Long userId, Model model, String userFirstName, List<RenovationRecord> renovations, String pfpPath) {
+    public static void rePopulateExistingRenovationFormFields(Model model, RenovationRecord renovationRecord, Integer userId) {
+        model.addAttribute("name", renovationRecord.getName());
+        model.addAttribute("description", renovationRecord.getDescription());
+        model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
-        model.addAttribute("navRenovationRecords", renovations);
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("navProfileImage", pfpPath);
-        model.addAttribute("navFirstName", userFirstName);
+        model.addAttribute("recordId", renovationRecord.getRenovationId());
+    }
+
+    /**
+     * Populates the model with the user’s input so that form fields retain their values
+     * after validation errors.
+     *
+     * @param model            the Spring MVC Model to which attributes are added
+     * @param taskName         the name of the task entered by the user
+     * @param taskDescription  the description of the task entered by the user
+     * @param rooms            all rooms in the renovation
+     * @param taskRooms        the list of room names selected for this task
+     * @param taskRoomIndicesList the indices of selected task rooms, as names aren't unique
+     * @param date             the date chosen by the user for the renovation task
+     */
+    public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, List<String> taskRooms, List<String> taskRoomIndicesList, String date) {
+        model.addAttribute("taskName", taskName);
+        model.addAttribute("taskDescription", taskDescription);
+        model.addAttribute("rooms", rooms);
+        model.addAttribute("taskRooms", taskRooms);
+        model.addAttribute("selectedRoomIndices", taskRoomIndicesList);
+        model.addAttribute("taskDate", date);
     }
 }

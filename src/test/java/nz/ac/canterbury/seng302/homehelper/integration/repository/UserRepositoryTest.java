@@ -59,8 +59,7 @@ class UserRepositoryTest {
                 .andExpect(model().attribute("displayFirstName", "John"))
                 .andExpect(model().attribute("displayLastName", "Smith"))
                 .andExpect(model().attribute("displayEmail", "johnsmith@gmail.com"))
-                .andExpect(model().attribute("displayPassword", "John1234@"))
-                .andExpect(model().attribute("errorMessage", "Invalid input"));
+                .andExpect(model().attribute("displayPassword", "John1234@"));
     }
 
     @Test

@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
@@ -36,6 +33,13 @@ public class TempUser {
     private LocalDate createdTimestamp;
 
     /**
+     * No cascade as to prevent the location from being deleted when temp user is removed.
+     */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id")
+    private Location location;
+
+    /**
      * Constructor required by JPA for entity instantiation
      **/
     protected TempUser() {
@@ -55,7 +59,6 @@ public class TempUser {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-
     }
 
     public String getFirstName() {
@@ -72,6 +75,10 @@ public class TempUser {
 
     public String getPassword() {
         return password;
+    }
+
+    public Location getLocation() {
+        return location;
     }
 
     public LocalDate getCreatedTimestamp() {
@@ -91,7 +98,6 @@ public class TempUser {
         password = hashedPassword;
     }
 
-
     /**
      * This method sets the unique code when a user registers.
      * It should only be used during the registration process and not elsewhere.
@@ -104,5 +110,9 @@ public class TempUser {
 
     public Integer getUniqueCode() {
         return uniqueCode;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 }
