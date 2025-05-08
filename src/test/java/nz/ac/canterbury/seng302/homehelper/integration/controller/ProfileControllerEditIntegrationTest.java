@@ -295,7 +295,7 @@ public class ProfileControllerEditIntegrationTest {
     }
 
     @Test
-    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsChanged() throws Exception {
+    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsAdded() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
         mockMvc.perform(post("/profile/1/edit-profile")
@@ -317,5 +317,33 @@ public class ProfileControllerEditIntegrationTest {
         Assertions.assertEquals("testSuburb", location.getSuburb());
         Assertions.assertEquals("testPostcode", location.getPostcode());
         Assertions.assertEquals("testCountry", location.getCountry());
+    }
+
+    @Test
+    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsChanged() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        UserProfile user = userService.getUserByEmail(validUser_1.getEmail()).orElse(null);
+        Location location = new Location("streetAddress", "suburb", "city", "postcode", "country");
+        user.setLocation(location);
+        userService.updateUser(user);
+        mockMvc.perform(post("/profile/1/edit-profile")
+                        .param("firstName", "IanWasHere")
+                        .param("lastName", "Teo")
+                        .param("email", "ianteo@gmail.com")
+                        .param("streetAddress", "testAddress")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("postcode", "testPostcode")
+                        .param("country", "testCountry"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/redirect-user-profile"));
+        UserProfile updatedUser = userService.getUserByEmail("ianteo@gmail.com").orElse(null);
+        Location locationGet = updatedUser.getLocation();
+        Assertions.assertEquals("testCity", locationGet.getCity());
+        Assertions.assertEquals("testAddress", locationGet.getStreetAddress());
+        Assertions.assertEquals("testSuburb", locationGet.getSuburb());
+        Assertions.assertEquals("testPostcode", locationGet.getPostcode());
+        Assertions.assertEquals("testCountry", locationGet.getCountry());
     }
 }
