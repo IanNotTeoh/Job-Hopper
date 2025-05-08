@@ -43,17 +43,17 @@ public class RenovationTaskController {
     /**
      * Displays and populates data for adding renovation task page
      *
-     * @param userId the id of the logged-in user
+     * @param userId   the id of the logged-in user
      * @param recordId the record id of the renovation record
-     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @GetMapping("/renovation/{id}/task/new/{recordId}")
     public String displayNewTask(@PathVariable("id") Long userId,
-                                   @PathVariable("recordId") Long recordId,
+                                 @PathVariable("recordId") Long recordId,
                                  @RequestParam(value = "taskRooms", required
                                          = false) List<Room> selectedRoomIds,
-                                   Model model) {
+                                 Model model) {
         logger.info("GET /renovation/{id}/task/new/{recordId}");
 
         String redirect = checkAuthenticatedUser(userId, recordId);
@@ -74,13 +74,13 @@ public class RenovationTaskController {
      * Handles the submission of the "Add Renovation Task" form. It processes and displays
      * relevant data for creating a new task related to a specific renovation record.
      *
-     * @param userId the ID of the logged-in user
-     * @param recordId the ID of the renovation record to which the task is being added
-     * @param taskName the name of the new task
+     * @param userId          the ID of the logged-in user
+     * @param recordId        the ID of the renovation record to which the task is being added
+     * @param taskName        the name of the new task
      * @param taskDescription a textual description of the task
-     * @param taskRooms the list of selected room names for this task (optional)
-     * @param date the date of the task, formatted as "dd/MM/yyyy" (optional)
-     * @param model the model used to pass attributes to the Thymeleaf view
+     * @param taskRooms       the list of selected room names for this task (optional)
+     * @param date            the date of the task, formatted as "dd/MM/yyyy" (optional)
+     * @param model           the model used to pass attributes to the Thymeleaf view
      * @return the name of the HTML template (view) to render next
      */
     @PostMapping("/renovation/{id}/task/new/{recordId}")
@@ -91,15 +91,12 @@ public class RenovationTaskController {
                                 @RequestParam(name = "taskRooms", required =
                                         false) List<Room> taskRooms,
                                 @RequestParam(value = "date", required = false)
-                                    @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
         logger.info("POST /renovation/{id}/task/new/{recordId}");
-        //todo: below loggers were used during manual testing and can be removed after we create task entity
         logger.info("Received Task Name: " + taskName);
         logger.info("Received Task Description: " + taskDescription);
         logger.info("Received Task Rooms: " + (taskRooms != null ? taskRooms.size() : "null"));
-
-//        logger.info("Received Task Rooms Indices: " + taskRoomIndicesList);
         logger.info("Received Date: " + date);
 
         String redirect = checkAuthenticatedUser(userId, recordId);
@@ -111,27 +108,29 @@ public class RenovationTaskController {
             taskDescription = taskDescription.trim();
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
-                // todo: create task object and assign it to renovation
+                try {
+                    renovationService.createTask(taskName, taskDescription, taskRooms, date, record);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
 
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
-            }
-            else {
+            } else {
                 model.addAttribute("rooms", taskRooms);
                 logger.info(String.valueOf(taskRooms.size()));
                 addErrorFields(model, errors);
             }
         }
-//        List<String> uniqueTaskRoomIndices = renovationService.getUniqueTaskRoomIndices(taskRoomIndicesList);
-
         // Re populate model attributes
         rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-//        addTaskModelAttributes(model, taskName, taskDescription, rooms, taskRooms, date);
+        addTaskModelAttributes(model, taskName, taskDescription, recordToUpdate.get().getRooms(), taskRooms, date);
         return "addTask.html";
     }
 
     /**
      * Redirect the user if they are not logged in or are not allowed to view this renovation
-     * @param userId user id of the logged-in user
+     *
+     * @param userId   user id of the logged-in user
      * @param recordId renovation record id of the renovation in question
      * @return string of the redirect path, null if the user is authenticated
      */

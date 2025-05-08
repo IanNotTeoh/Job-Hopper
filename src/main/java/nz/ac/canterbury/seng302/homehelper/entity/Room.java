@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Entity
 public class Room {
@@ -17,16 +20,13 @@ public class Room {
     @JoinColumn(name = "renovation_id", nullable = false)
     private RenovationRecord renovationRecord;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "task_id")
-    private Task task;
 
     /**
      * Creates a new Room
      *
      * @param name the name of the room
      */
-    public Room(String name,RenovationRecord renovationRecord) {
+    public Room(String name, RenovationRecord renovationRecord) {
         this.name = name;
         this.renovationRecord = renovationRecord;
     }
@@ -36,9 +36,11 @@ public class Room {
      */
     public Room() {
     }
+
     public Long getId() {
         return id;
     }
+
     public String getName() {
         return name;
     }
@@ -51,5 +53,6 @@ public class Room {
     public void setRenovationRecord(RenovationRecord renovationRecord) {
         this.renovationRecord = renovationRecord;
     }
+
 
 }

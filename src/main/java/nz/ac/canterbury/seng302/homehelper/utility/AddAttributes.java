@@ -92,13 +92,12 @@ public class AddAttributes {
      * Populates the model with the user’s input so that form fields retain their values
      * after validation errors.
      *
-     * @param model            the Spring MVC Model to which attributes are added
-     * @param taskName         the name of the task entered by the user
-     * @param taskDescription  the description of the task entered by the user
-     * @param rooms            all rooms in the renovation
-     * @param taskRooms        the list of room names selected for this task
-     * @param taskRoomIndicesList the indices of selected task rooms, as names aren't unique
-     * @param date             the date chosen by the user for the renovation task
+     * @param model           the Spring MVC Model to which attributes are added
+     * @param taskName        the name of the task entered by the user
+     * @param taskDescription the description of the task entered by the user
+     * @param rooms           all rooms in the renovation
+     * @param taskRooms       the list of room names selected for this task
+     * @param date            the date chosen by the user for the renovation task
      */
     public static void addTaskModelAttributes(Model model, String taskName,
                                               String taskDescription,
