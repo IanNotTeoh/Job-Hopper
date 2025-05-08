@@ -22,11 +22,26 @@ public class AddAttributes {
         model.addAttribute("email", email);
     }
 
+    /**
+     * Sets password and retype password
+     *
+     * @param password   the password
+     * @param rePassword the retype password
+     * @param model      representation of relevant registration values set to parameters
+     */
     public static void addPasswordAndRePasswordAttribute(String password, String rePassword, Model model) {
         model.addAttribute("password", password);
         model.addAttribute("rePassword", rePassword);
     }
 
+    /**
+     * @param streetAddress the street address
+     * @param suburb        the suburb
+     * @param city          the city
+     * @param postcode      the postcode
+     * @param country       the country
+     * @param model         representation of relevant registration values set to parameters
+     */
     public static void addLocationAttributes(String streetAddress, String suburb, String city, String postcode, String country, Model model) {
         model.addAttribute("streetAddress", streetAddress);
         model.addAttribute("suburb", suburb);

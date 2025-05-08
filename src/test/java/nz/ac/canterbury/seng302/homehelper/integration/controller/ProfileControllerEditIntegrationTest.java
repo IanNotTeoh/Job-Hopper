@@ -4,11 +4,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.h2.engine.User;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +51,8 @@ public class ProfileControllerEditIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private ProfileController profileController;
+    @Autowired
+    private LocationService locationService;
 
 
     @Autowired
@@ -297,22 +298,24 @@ public class ProfileControllerEditIntegrationTest {
     void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsChanged() throws Exception {
         SecurityContextHolder.clearContext();
         saveUser1();
-        mockMvc.perform(multipart("/profile/1/edit-profile")
-                        .file(file)
+        mockMvc.perform(post("/profile/1/edit-profile")
                         .param("firstName", "IanWasHere")
                         .param("lastName", "Teo")
                         .param("email", "ianteo@gmail.com")
                         .param("streetAddress", "testAddress")
                         .param("city", "testCity")
                         .param("suburb", "testSuburb")
-                        .param("postCode", "testPostCode")
+                        .param("postcode", "testPostcode")
                         .param("country", "testCountry"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(MockMvcResultMatchers.redirectedUrl("/redirect-user-profile"));
-        Assertions.assertEquals("testAddress", userService.getUserById(1L).get().getLocation().getStreetAddress());
-        Assertions.assertEquals("testCity", userService.getUserById(1L).get().getLocation().getCity());
-        Assertions.assertEquals("testSuburb", userService.getUserById(1L).get().getLocation().getSuburb());
-        Assertions.assertEquals("testPostCode", userService.getUserById(1L).get().getLocation().getPostcode());
-        Assertions.assertEquals("testCountry", userService.getUserById(1L).get().getLocation().getCountry());
+        UserProfile user = userService.getUserByEmail("ianteo@gmail.com").orElse(null);
+        Assertions.assertNotNull(user);
+        Location location = user.getLocation();
+        Assertions.assertEquals("testCity", location.getCity());
+        Assertions.assertEquals("testAddress", location.getStreetAddress());
+        Assertions.assertEquals("testSuburb", location.getSuburb());
+        Assertions.assertEquals("testPostcode", location.getPostcode());
+        Assertions.assertEquals("testCountry", location.getCountry());
     }
 }

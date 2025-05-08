@@ -235,19 +235,10 @@ public class ProfileController {
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
-            if (file != null && !file.isEmpty()) {
-                try {
-                    errors.putAll(fileUploadValidation.validateFile(file));
-                    if (errors.isEmpty()) {
-                        handleFileUpload(userId, file);
-                    }
-                } catch (FileUploadException e) {
-                    errors.put(FILE_ERROR_ATTRIBUTE, e.getMessage());
-                }
-            }
+            validateFileInput(userId, file, errors);
             if (errors.isEmpty()) {
-                UserProfile user = userService.getUserById(userId).get();
                 this.userService.updateUserById(firstName, lastName, email, userId);
+                UserProfile user = userService.getUserById(userId).get();
                 if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
                     if (user.getLocation() == null) {
                         Location location = new Location(streetAddress, suburb, city, postcode, country);
@@ -269,6 +260,19 @@ public class ProfileController {
             model.addAttribute(FILE_ERROR_ATTRIBUTE, "Max upload size exceeded: " + e.getMessage());
         }
         return "editProfile.html";
+    }
+
+    private void validateFileInput(Long userId, MultipartFile file, HashMap<String, String> errors) {
+        if (file != null && !file.isEmpty()) {
+            try {
+                errors.putAll(fileUploadValidation.validateFile(file));
+                if (errors.isEmpty()) {
+                    handleFileUpload(userId, file);
+                }
+            } catch (FileUploadException e) {
+                errors.put(FILE_ERROR_ATTRIBUTE, e.getMessage());
+            }
+        }
     }
 
     /**

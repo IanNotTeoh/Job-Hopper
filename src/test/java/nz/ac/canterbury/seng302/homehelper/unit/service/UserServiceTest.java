@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -36,6 +38,10 @@ public class UserServiceTest {
     private SendEmailService sendEmailService;
     @MockBean
     private ScheduledExecutorService scheduledExecutorService;
+    @Autowired
+    private LocationService locationService;
+    @Autowired
+    private LocationRepository locationRepository;
 
     @Test
     public void AddUser_ValidUser_UserAddedToRepo() {
@@ -43,7 +49,7 @@ public class UserServiceTest {
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
@@ -68,7 +74,7 @@ public class UserServiceTest {
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
