@@ -22,8 +22,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Objects;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
@@ -62,6 +61,12 @@ public class UserAuthenticationController {
             }
         }
         return false;
+    }
+
+    private static void repopulateInputFields(String firstName, String lastName, String email, String password, String rePassword, String streetAddress, String suburb, String city, String postcode, String country, Model model) {
+        addUserFields(model, firstName, lastName, email);
+        addPasswordAndRePasswordAttribute(password, rePassword, model);
+        addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
     }
 
     /**
@@ -129,7 +134,6 @@ public class UserAuthenticationController {
 
             tempUserService.addTempUser(newUser);
 
-
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
             if (!isRunningTest()) {
                 tempUserService.sendEmailRegistration(email, newUser.getUniqueCode(), Duration.ofMinutes(10));
@@ -147,9 +151,7 @@ public class UserAuthenticationController {
             if (errors.containsValue(PASSWORD_MISMATCH)) {
                 rePassword = "";
             }
-            model.addAttribute("password", password);
-            model.addAttribute("rePassword", rePassword);
-            addUserFields(model, firstName, lastName, email, streetAddress, suburb, city, postcode, country);
+            repopulateInputFields(firstName, lastName, email, password, rePassword, streetAddress, suburb, city, postcode, country, model);
             return "register.html";
         }
     }
@@ -184,7 +186,7 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-            required = false) String signupCode,
+                                         required = false) String signupCode,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {

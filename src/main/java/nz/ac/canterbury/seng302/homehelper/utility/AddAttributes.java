@@ -9,48 +9,30 @@ import java.util.Map;
 public class AddAttributes {
 
     /**
-     * Sets the firstName, lastName, email, location, and error message fields of the model
+     * Sets the firstName, lastName, email
      *
-     * @param firstName     the first name
-     * @param lastName      the entered last name
-     * @param email         the entered email
-     * @param model         representation of relevant registration values set to parameters
-     * @param e             the error message to display
-     * @param streetAddress the entered street address
-     * @param suburb        the entered suburb
-     * @param city          the entered city
-     * @param postcode      the entered postcode
-     * @param country       the entered country
+     * @param firstName the first name
+     * @param lastName  the entered last name
+     * @param email     the entered email
+     * @param model     representation of relevant registration values set to parameters
      */
-    public static void addUserFields(Model model, String firstName, String lastName, String email, String streetAddress, String suburb, String city, String postcode, String country, IllegalArgumentException e) {
+    public static void addUserFields(Model model, String firstName, String lastName, String email) {
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
         model.addAttribute("email", email);
+    }
+
+    public static void addPasswordAndRePasswordAttribute(String password, String rePassword, Model model) {
+        model.addAttribute("password", password);
+        model.addAttribute("rePassword", rePassword);
+    }
+
+    public static void addLocationAttributes(String streetAddress, String suburb, String city, String postcode, String country, Model model) {
         model.addAttribute("streetAddress", streetAddress);
         model.addAttribute("suburb", suburb);
         model.addAttribute("city", city);
         model.addAttribute("postcode", postcode);
         model.addAttribute("country", country);
-        if (e != null) {
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Sets the firstName, lastName, email and location fields of the model
-     *
-     * @param model         the model to set the fields to
-     * @param firstName     first name of user
-     * @param lastName      last name of user
-     * @param email         email of user
-     * @param streetAddress users street address
-     * @param suburb        the entered suburb
-     * @param city          the entered city
-     * @param postcode      the entered postcode
-     * @param country       the entered country
-     */
-    public static void addUserFields(Model model, String firstName, String lastName, String email, String streetAddress, String suburb, String city, String postcode, String country) {
-        addUserFields(model, firstName, lastName, email, streetAddress, suburb, city, postcode, country, null);
     }
 
     /**
@@ -102,13 +84,13 @@ public class AddAttributes {
      * Populates the model with the user’s input so that form fields retain their values
      * after validation errors.
      *
-     * @param model            the Spring MVC Model to which attributes are added
-     * @param taskName         the name of the task entered by the user
-     * @param taskDescription  the description of the task entered by the user
-     * @param rooms            all rooms in the renovation
-     * @param taskRooms        the list of room names selected for this task
+     * @param model               the Spring MVC Model to which attributes are added
+     * @param taskName            the name of the task entered by the user
+     * @param taskDescription     the description of the task entered by the user
+     * @param rooms               all rooms in the renovation
+     * @param taskRooms           the list of room names selected for this task
      * @param taskRoomIndicesList the indices of selected task rooms, as names aren't unique
-     * @param date             the date chosen by the user for the renovation task
+     * @param date                the date chosen by the user for the renovation task
      */
     public static void addTaskModelAttributes(Model model, String taskName, String taskDescription, List<String> rooms, List<String> taskRooms, List<String> taskRoomIndicesList, String date) {
         model.addAttribute("taskName", taskName);
