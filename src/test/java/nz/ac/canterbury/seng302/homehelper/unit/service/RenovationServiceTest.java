@@ -1,30 +1,46 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
+
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.annotation.Import;
+
+import java.text.ParseException;
 
 import java.util.*;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import static org.mockito.Mockito.mock;
 
-
+@ExtendWith(MockitoExtension.class)
 @Import(RenovationService.class)
 public class RenovationServiceTest {
 
     private static RenovationRecord renovationRecord;
-    private static RenovationService renovationService;
+
+    @Mock
+    private TaskRepository taskRepository;
+
+    private RenovationService renovationService;
 
 
     @BeforeEach
@@ -32,10 +48,8 @@ public class RenovationServiceTest {
         RoomRepository mockRoomRepo = mock(RoomRepository.class);
         RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
         TaskRepository mockTaskRepo = mock(TaskRepository.class);
-        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo);
-
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo); // ❌ this breaks the mock
         renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
-
     }
 
 
@@ -68,4 +82,18 @@ public class RenovationServiceTest {
         assertThrows(IllegalArgumentException.class, () -> renovationService.createRooms(rooms, renovationRecord));
     }
 
+    @Test
+    public void crateTask_WithDate_Error() {
+        String taskName = "Destroy Room";
+        String taskDescription = "Test Description";
+        String dueDate = "  f"; // malformed input
+
+        List<Room> rooms = Arrays.asList(
+                new Room("ROOM1", renovationRecord),
+                new Room("ROOM2", renovationRecord)
+        );
+
+        assertThrows(ParseException.class, () ->
+                renovationService.createTask(taskName, taskDescription, rooms, dueDate, renovationRecord));
+    }
 }

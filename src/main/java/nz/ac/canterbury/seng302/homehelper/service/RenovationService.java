@@ -14,7 +14,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -162,7 +161,7 @@ public class RenovationService {
 
     public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
         Date date = null;
-        if ((dueDate).isBlank()) {
+        if (!(dueDate).isBlank()) {
             SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
             date = formatter.parse(dueDate);
         }
