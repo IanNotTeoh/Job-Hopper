@@ -9,7 +9,7 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script th:src="@{/roomList.js}"></script>
+    <script th:src="@{/taskRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <style>
         button.submit-btn,
@@ -17,13 +17,16 @@
         a.cancel-btn {
             width: clamp(90px, 40%, 300px);
         }
+
         /*todo: remove below styles after css colour refactor*/
         button.submit-btn {
             background-color: #001A59 !important;
         }
+
         button.btn-primary {
             background-color: #6699CC !important;
         }
+
         a.cancel-btn {
             background-color: #FD3735 !important;
         }
@@ -45,10 +48,12 @@
             <!--Add task form-->
             <hr style="height: 2px; background-color: black; border: none;">
             <h3 class="card-title m-0 text-center">Add Tasks:</h3>
-            <form id="taskForm" th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}" method="post">
+            <form id="taskForm" th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}"
+                  method="post">
                 <!--Task name input-->
                 <div class="mb-3">
-                    <label for="taskName" class="form-label"> Task Name <span class="requiredText" id="name-required">*</span></label>
+                    <label for="taskName" class="form-label"> Task Name <span class="requiredText"
+                                                                              id="name-required">*</span></label>
                     <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
@@ -68,7 +73,7 @@
                               th:name="taskDescription" th:text="${taskDescription}"
                               oninput="descriptionCount(); checkInput(this, 'description-required')"
                               data-cy="description"
-                              maxlength="1000"
+                              maxlength="5000"
                               style="height: 200px; font-size: 16px; resize: vertical;"></textarea>
                     <small id="maxValue"><span id="counter">0</span> / 512
                         characters</small>
@@ -79,17 +84,18 @@
                 </div>
 
                 <!--Task room selection-->
-                <div id="taskRoomsData" th:data-task-rooms="${taskRooms}"></div>
+                <div id="taskRoomsData"></div>
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <label id="roomTitle" class="form-label">Add task rooms</label>
                     <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
-                        <li th:each="room : ${rooms}" th:text="${room}"
-                            th:id="'room-' + ${room}"></li>
-                        <li th:each="roomIndex : ${selectedRoomIndices}" th:text="${roomIndex}"
-                            th:id="'roomIndex-' + ${roomIndex}"></li>
+                        <li th:each="room : ${rooms}" th:text="${room.name}"
+                            th:id="'room-' + ${room.id}"></li>
+                        <li th:each="taskRoomsId : ${taskRoomsIds}"
+                            th:id="'taskRoomsId-' + ${taskRoomsId}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
-                        <input type="hidden" name="rooms" th:value="${room}" />
+                        <input type="hidden" name="rooms"
+                               th:value="${room.id}"/>
                     </div>
                 </div>
 
@@ -97,8 +103,11 @@
                 <div class="mb-3 position-relative">
                     <label for="taskDate" class="form-label">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control" placeholder="dd/mm/yyyy">
-                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2" style="width:60px">📅</button>
+                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control"
+                               placeholder="dd/mm/yyyy">
+                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
+                                style="width:60px">📅
+                        </button>
                     </div>
                 </div>
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
