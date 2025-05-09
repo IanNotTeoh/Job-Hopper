@@ -2,15 +2,16 @@ package nz.ac.canterbury.seng302.homehelper.configuration;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,17 +26,16 @@ import java.util.Optional;
 @ConditionalOnProperty(name = "load.test.data", havingValue = "true", matchIfMissing = false)
 public class TestDataLoader {
 
-    /** Flag to determine whether to load test data with default=false */
+    Logger logger = LoggerFactory.getLogger(TestDataLoader.class);
+    /**
+     * Flag to determine whether to load test data with default=false
+     */
     @Value("${load.test.data:false}")
     private boolean loadTestData;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private RenovationService renovationService;
-
-    Logger logger = LoggerFactory.getLogger(TestDataLoader.class);
 
     /**
      * Executes test data loading logic after the application context is initialized.
@@ -87,7 +87,14 @@ public class TestDataLoader {
             renovations.add(new RenovationRecord("Garden Improvements", "Plant flowers, dig out a pool", recordsUser));
             renovations.add(new RenovationRecord("Lounge Makeover", "Get rid of ugly wall, get new furniture", recordsUser));
             for (RenovationRecord record : renovations) {
+                List<Object> roomName = new ArrayList<>();
+                roomName.add("room 1");
+                roomName.add("room 2");
+                roomName.add("room 3");
+                List<Room> roomList = renovationService.createRooms(roomName, record);
+                record.setRoomsList(roomList);
                 renovationService.newRenovationRecord(record);
+                renovationService.newRooms(roomList);
                 logger.info("Added test renovation: " + record.getName() + " for " + record.getUserProfile().getEmail());
             }
         }
