@@ -190,6 +190,16 @@ public class RenovationService {
     }
 
     /**
+     * Finds the task that has the specified task ID.
+     *
+     * @param taskId the ID of the task that is to be searched.
+     * @return the corresponding task, or null if it does not exist.
+     */
+    public Optional<Task> getOneTask(Long taskId) {
+        return taskRepository.findById(taskId);
+    }
+
+    /**
      * Gets all rooms for a given renovation.
      *
      * @param renovationId the ID of the renovation
@@ -218,5 +228,26 @@ public class RenovationService {
             }
         }
         return filteredRooms;
+    }
+
+    /**
+     * Finds the IDs for each room associated to a task in a list, and returns them. This is used for the purpose of
+     * being able to display the rooms in the way mandated by the add/edit task forms.
+     *
+     * @param renovationId the ID of the renovation
+     * @param taskRooms the list of rooms associated with the task
+     * @return a list of Long IDs of the rooms
+     */
+    public List<Long> getRoomIds(Long renovationId, List<Room> taskRooms) {
+        List<Long> roomIds = new ArrayList<>();
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
+        if (taskRooms != null) {
+            for (Room room : allRooms) {
+                if (taskRooms.contains(room)) {
+                    roomIds.add(room.getId());
+                }
+            }
+        }
+        return roomIds;
     }
 }

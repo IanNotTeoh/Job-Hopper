@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -139,15 +140,16 @@ public class RenovationTaskController {
         if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
             return "redirect:/redirect-all-renovations";
         }
-        Optional<Task> displayTask = renovationService.getOneTask(taskId);
-        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId);
-        int userIdAsInt = userId.intValue();
+        Optional<Task> displayTask = renovationService.getOneTask((long) taskId);
+        Optional<RenovationRecord> recordToUpdate = renovationService.getOneRenovationRecord(recordId);
         if (displayTask.isPresent() && recordToUpdate.isPresent()) {
             Task editTask = displayTask.get();
             RenovationRecord thisRecord = recordToUpdate.get();
             List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
-            addTaskModelAttributes(model, editTask.getName(), editTask.getDescription(), allRooms, editTask.getRooms(), editTask.getDueDate());
-            return "editRenovation.html";
+            List<Long> taskRooms = renovationService.getRoomIds((long) recordId, editTask.getRooms());
+            String localDate = editTask.getDueDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+            addTaskModelAttributes(model, editTask.getName(), editTask.getDescription(), allRooms, taskRooms, localDate);
+            return "editTask.html";
         }
         model.addAttribute("loggedIn", false);
         return "redirect:/redirect-all-renovations";
