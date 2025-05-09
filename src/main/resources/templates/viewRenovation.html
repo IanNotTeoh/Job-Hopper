@@ -3,76 +3,132 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>View Record</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <style>
-        a.task-btn {
-            width: clamp(70px, 10%, 200px);
-        }
     </style>
 </head>
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-<div class="d-flex justify-content-center align-items-start">
-    <div class="card container-fluid p-5 shadow-lg w-50">
+<div class=" d-flex justify-content-center align-items-start w-auto">
+    <div class="container-fluid p-5 w-75 m-auto">
         <div>
-            <!-- Header and Add Task Button -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="card-title m-0">View renovation record:</h2>
-                <a th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}"
-                   class="btn task-btn rounded-4 d-flex align-items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor"
-                         class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-1">
+                    <h2 class="card-title mb-0 ms-0 text-wrap align-bottom" th:text="${name}"></h2>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
+                   th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
+                         width="20" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                        <path fill-rule="evenodd"
-                              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
+                              fill-rule="evenodd"/>
+                    </svg>
+                    Edit
+                </a>
+                <a class="cancel-btn rounded-4 p-2 pe-4 text-center"
+                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
+                         width="25" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
                     </svg>
                     Add new task
                 </a>
             </div>
 
-            <div class="mb-3 mt-5">
-                <label class="form-label d-block">RenovationRecord Name</label>
-                <span class="span-text" th:text="${name}"></span>
-            </div>
+            <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="description" aria-selected="true"
+                            class="nav-link active" data-bs-target="#description"
+                            data-bs-toggle="tab" id="description-tab" role="tab" type="button">
+                        Description
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="tasks" aria-selected="false"
+                            class="nav-link" data-bs-target="#tasks"
+                            data-bs-toggle="tab" id="tasks-tab" role="tab" type="button">
+                        Tasks
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="rooms" aria-selected="false"
+                            class="nav-link" data-bs-target="#rooms"
+                            data-bs-toggle="tab" id="rooms-tab" role="tab" type="button">
+                        Rooms
+                    </button>
+                </li>
+            </ul>
 
-            <div class="mb-3">
-                <label class="form-label d-block">Description</label>
-                <span class="span-text" th:text="${description}" style="white-space: pre-wrap;"></span>
-            </div>
-
-            <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
-            <label class="form-label d-block">Rooms</label>
-                <ul>
-                    <li class="span-text" th:each="room : ${rooms}"
-                        th:text="${room.name}"></li>
-                </ul>
-            </div>
-
-            <div class="d-flex justify-content-center" style="padding-right: 10px;">
-                <!-- Edit Button -->
-                <a th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
-                   class="btn btn-primary rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25"
-                         height="25" fill="currentColor"
-                         class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
-                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                        <path fill-rule="evenodd"
-                              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
-                    </svg>
-                    Edit
-                </a>
-            </div>
-            <script>
-                <!-- Show the number of characters upon page load -->
-                document.addEventListener("DOMContentLoaded", function () {
-                    descriptionCount();
-                });
-            </script>
         </div>
-    </div>
+        <div class="tab-content mt-3" id="recordTabsContent">
+            <div aria-labelledby="description-tab"
+                 class="tab-pane fade show active" id="description" role="tabpanel">
+                <p class="span-text" style="white-space: pre-wrap;" th:text="${description}"></p>
+                <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
+                    This renovation record does not have a description.
+                </div>
+            </div>
+            <div aria-labelledby="tasks-tab" class="tab-pane fade" id="tasks" role="tabpanel">
+                <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
+                    This renovation record does not have any tasks.
+                </div>
+
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" th:if="${renovationTasks != null}">
+                    <div class="col" th:each="task : ${renovationTasks}">
+                        <div class="card h-100" style="min-height: 150px; max-height: 350px;">
+                            <div class="card-body d-flex flex-column">
+                                <!-- generated by Chatgpt-->
+                                <!-- Task title with icon, fixed emoji on the right -->
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h4 class="card-title mb-0 text-wrap"
+                                        style="word-break: break-word;"
+                                        th:text="${task.getName()}"></h4>
+                                    <span aria-label="task-icon" role="img" style="font-size: 1.5rem; flex-shrink: 0;">🛠️</span>
+                                </div>
+
+                                <!-- Description -->
+                                <p class="card-text description ps-1"
+                                   style="white-space: pre-wrap;"
+                                   th:text="${#strings.abbreviate(task.getDescription(), 300)}"></p>
+
+                                <!-- Due date -->
+                                <p class="card-text mt-auto text-start text-muted"
+                                   th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+                <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
+                    <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
+                        <div class="d-flex flex-wrap gap-2">
+        <span class="badge rounded-pill fs-5 px-3 py-2"
+              style="background-color: #8a8aa5;"
+              th:each="room : ${rooms}"
+              th:text="${room.name}"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 alert alert-dark" th:if="${#lists.isEmpty(rooms)}">
+                        This renovation record does not have any rooms
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
 </div>
+
 </body>
 </html>

@@ -1,16 +1,22 @@
 /* Titles, Text */
 h1,
 h3.card-title,
-h2.card-title {
+h2.card-title,
+h4.card-title {
     color: #001A59;
     font-family: 'Source Sans Pro', sans-serif;
 }
 
 h1,
 h3.card-title,
-h2.card-title {
+h2.card-title,
+h4.card-title {
     font-weight: bold;
     text-align: center;
+}
+
+h4.card-title {
+    font-size: 1.5rem;
 }
 
 h2.card-title {
@@ -273,6 +279,7 @@ a.cancel-btn {
     color: #F2F3F5;
     text-decoration: none;
 }
+
 a.task-btn {
     font-size: 1rem;
     background: #6699CC;
@@ -283,7 +290,7 @@ a.task-btn {
 }
 
 button.cancel-btn:focus,
-a.cancel-btn:focus{
+a.cancel-btn:focus {
     background-color: #001A59 !important;
     transform: scale(1.05);
     border: 4px solid #6699CC; /* light blue border */
@@ -346,7 +353,8 @@ a.btn.index-btn {
 .horizontal-collapse.show {
     width: 300px; /* or whatever width you want */
 }
-.search-btn{
+
+.search-btn {
     font-size: 20px !important;
     white-space: nowrap;
     padding: 0.8rem;
@@ -354,7 +362,7 @@ a.btn.index-btn {
     min-width: fit-content;
     background-color: #001A59;
     color: #FFFFFF !important;
-    border:none;
+    border: none;
 }
 
 button.btn.search-btn:hover {
@@ -363,9 +371,9 @@ button.btn.search-btn:hover {
     transform: scale(1.01);
 }
 
-.magnify-btn{
+.magnify-btn {
     background-color: #001A59;
-    border:none;
+    border: none;
 }
 
 button.magnify-btn:hover{
@@ -420,7 +428,6 @@ input.form-control:focus {
     border-color: #007bff;
     box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
 }
-
 
 
 /* iPad / Tablet */
@@ -581,6 +588,7 @@ input.form-control:focus {
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
         padding: 2rem 1.2rem 2rem !important;
     }
+
     h2.card-title,
     h3.card-title {
         font-size: clamp(1.7rem, 1.5vw, 1.8rem);

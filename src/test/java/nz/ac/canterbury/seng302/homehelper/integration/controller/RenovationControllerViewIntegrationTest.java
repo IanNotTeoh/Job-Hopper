@@ -3,8 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ class RenovationControllerViewIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
-    private RenovationRepository renovationRepository;
+    private RenovationService renovationService;
 
     private UserProfile validUser;
     private RenovationRecord renovationRecord;
@@ -47,7 +47,7 @@ class RenovationControllerViewIntegrationTest {
     void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         validUser = userRepository.save(new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!"));
-        renovationRecord = renovationRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
+        renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
     }
 
     @Test
@@ -66,6 +66,5 @@ class RenovationControllerViewIntegrationTest {
     void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         mockMvc.perform(get("/renovation/1/view/1")).andExpect(view().name("loggedInError"));
-
     }
 }
