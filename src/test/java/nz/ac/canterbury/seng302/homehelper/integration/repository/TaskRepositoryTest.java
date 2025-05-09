@@ -2,12 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +14,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,7 +49,7 @@ public class TaskRepositoryTest {
     public void saveAndFindTask_WithValidDateAndRenovationRecord_ReturnsCorrectTask() throws Exception {
         String input = "1/31/44";
         SimpleDateFormat sdf = new SimpleDateFormat("M/d/yy");
-        Date date = sdf.parse(input);
+        LocalDate date = sdf.parse(input).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
         Task taskTest = new Task("HOla", "hola description", date, renovationRecord1);
         taskRepository.save(taskTest);
