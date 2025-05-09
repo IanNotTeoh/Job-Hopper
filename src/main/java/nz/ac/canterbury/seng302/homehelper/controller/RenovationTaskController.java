@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -116,6 +117,40 @@ public class RenovationTaskController {
             }
         }
         return "addTask.html";
+    }
+
+    /**
+     * Displays and populates data for the edit task page.
+     *
+     * @param recordId the id of the renovation record
+     * @param userId   the id of the logged-in user
+     * @param taskId   the id of the task for this renovation record
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next html page to load
+     */
+    @GetMapping("/renovation/{id}/task/edit/{recordId}/{taskId}")
+    public String displayEditRecord(@PathVariable int recordId,
+                                    @PathVariable("id") Long userId,
+                                    @PathVariable int taskId,
+                                    Model model) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
+            return "redirect:/redirect-all-renovations";
+        }
+        Optional<Task> displayTask = renovationService.getOneTask(taskId);
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId);
+        int userIdAsInt = userId.intValue();
+        if (displayTask.isPresent() && recordToUpdate.isPresent()) {
+            Task editTask = displayTask.get();
+            RenovationRecord thisRecord = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
+            addTaskModelAttributes(model, editTask.getName(), editTask.getDescription(), allRooms, editTask.getRooms(), editTask.getDueDate());
+            return "editRenovation.html";
+        }
+        model.addAttribute("loggedIn", false);
+        return "redirect:/redirect-all-renovations";
     }
 
     /**

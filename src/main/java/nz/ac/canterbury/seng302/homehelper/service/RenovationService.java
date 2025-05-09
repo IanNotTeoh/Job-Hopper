@@ -170,6 +170,16 @@ public class RenovationService {
     }
 
     /**
+     * Gets one specific Task from persistence.
+     *
+     * @param taskId int to uniquely identify a RenovationRecord
+     * @return the requested RenovationRecord currently saved in persistence
+     */
+    public Optional<Task> getOneTask(int taskId) {
+        return taskRepository.findById(taskId);
+    }
+
+    /**
      * Gets all rooms for a given renovation.
      *
      * @param renovationId the ID of the renovation
