@@ -3,7 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,15 +19,20 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class RenovationRepositoryIntegrationTest {
+class RenovationRepositoryIntegrationTest {
 
     @Autowired
     private RenovationRepository renovationRepository;
+    @Autowired
+    private TaskRepository taskRepository;
+    @Autowired
+    private RoomRepository roomRepository;
+    @Autowired
+    private RenovationService renovationService;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -73,5 +81,11 @@ public class RenovationRepositoryIntegrationTest {
         Optional<RenovationRecord> foundRecord = renovationRepository.findRecordByNameAndUid("Kitchen Upgrade", validUser.getUid());
         assertTrue(foundRecord.isPresent(), "Record should be found by name and user ID");
         assertEquals(renovationRecord1.getName(), foundRecord.get().getName(), "Record name should match");
+    }
+
+    @Test
+    void CompareString_SimilarString_SimilarRecordNamesOutput() {
+        List<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit");
+        assertFalse(similarRecords.isEmpty());
     }
 }

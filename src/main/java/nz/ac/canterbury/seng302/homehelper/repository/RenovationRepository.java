@@ -54,7 +54,7 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     @Modifying
     @Transactional
     @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
-    void deleteRecordByNameAndUid(@Param("id") Long id);
+    void deleteRecordByUid(@Param("id") Long id);
 
     /**
      * Gets all similar renovation records to input string
@@ -62,6 +62,6 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      * @param name string to search on name
      * @return all RenovationRecords that are like the name string
      */
-    @Query("SELECT f FROM RenovationRecord f WHERE f.name LIKE CONCAT('%', :name, '%')")
+    @Query("SELECT * FROM RenovationRecord f WHERE f.name LIKE CONCAT('%', :name, '%')")
     List<RenovationRecord> searchRenovationsBySimilarName(@Param("name") String name);
 }
