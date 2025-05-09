@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -338,13 +339,16 @@ public class RenovationRecordController {
     }
 
     @GetMapping("/renovation/search/{id}")
-    public String displayRenovationSearch(@PathVariable("id") int userId, Model model) {
-        List<RenovationRecord> renovations = renovationService.getAllRenovationRecords(userId);
+    public String displayRenovationSearch(@PathVariable("id") int userId,
+                                          Model model,
+                                          @RequestParam(defaultValue = "0") int pageNo,
+                                          @RequestParam(defaultValue = "6") int pageSize) {
+        Page<RenovationRecord> renovations = renovationService.paginateAll(pageNo, pageSize);
         model.addAttribute("renovationRecords", renovations);
         model.addAttribute("userId", userId);
         model.addAttribute("hasRenovations", !renovations.isEmpty());
+        model.addAttribute("pageNo", pageNo);
+        model.addAttribute("pageSize", pageSize);
         return "searchResults";
     }
-
-
 }

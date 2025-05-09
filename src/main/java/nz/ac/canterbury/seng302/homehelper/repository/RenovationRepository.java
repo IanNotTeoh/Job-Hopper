@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -56,4 +58,7 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     @Transactional
     @Query("DELETE FROM RenovationRecord f WHERE f.renovationId = :id")
     void deleteRecordByUid(@Param("id") Long id);
+
+    Page<RenovationRecord> findAll(Pageable pageable);
+
 }

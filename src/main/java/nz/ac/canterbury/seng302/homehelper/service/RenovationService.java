@@ -7,12 +7,18 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -175,7 +181,7 @@ public class RenovationService {
      * @param renovationId the ID of the renovation
      * @return an Optional containing the list of rooms, or empty if none found
      */
-    public Optional<List<Room>> getRoomsByRenovationId(Long renovationId){
+    public Optional<List<Room>> getRoomsByRenovationId(Long renovationId) {
         return roomRepository.findAllRoomsByRenovationId(renovationId);
     }
 
@@ -183,7 +189,7 @@ public class RenovationService {
      * Filters the rooms for a renovation by a list of room IDs.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRoomIds the list of room IDs to include
+     * @param taskRoomIds  the list of room IDs to include
      * @return a list of rooms whose IDs match the given taskRoomIds
      */
     public List<Room> getSelectedRooms(Long renovationId, List<Long> taskRoomIds) {
@@ -198,5 +204,10 @@ public class RenovationService {
             }
         }
         return filteredRooms;
+    }
+
+    public Page<RenovationRecord> paginateAll(int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return renovationRepository.findAll(pageable);
     }
 }

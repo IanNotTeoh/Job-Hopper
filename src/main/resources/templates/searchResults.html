@@ -41,6 +41,22 @@
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-5 mb-5">
+    <nav th:if="${renovationRecords.getTotalPages() > 1}">
+        <div class="d-flex justify-content-start">
+            <a class="btn btn-primary"
+               th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${renovationRecords.number + 1})}">
+                Next Page
+            </a>
+        </div>
+        <div class="d-flex justify-content-end">
+            <a class="btn btn-primary"
+               th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${renovationRecords.number - 1})}">
+                Prev Page
+            </a>
+        </div>
+    </nav>
     <h2 class="card-title m-0" th:text="'Search Results'">Search Results</h2>
     <!-- if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" th:if="${hasRenovations}">
@@ -54,26 +70,17 @@
                         <p class="card-text description"
                            style="white-space: pre-wrap;"
                            th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
-
-                        <!-- Rooms list -->
-                        <ul class="card-text rooms ps-3">
-                            <li th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
-                                th:text="${room}"></li>
-                            <li th:if="${renovation.getRooms().size() > 3}">...</li>
-                        </ul>
                     </div>
                     <div class="d-flex justify-content-center mt-4 w-100" style="gap:1.5rem; height: 16%;">
                         <a class="cancel-btn btn rounded-3"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
                             View
                         </a>
-
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
     <div class="d-flex justify-content-center align-items-center min-vh-100" th:unless="${hasRenovations}">
         <h3 class="card-title">No renovations match your search</h3>
     </div>
