@@ -132,9 +132,9 @@ public class TempUserService {
 
 
     /**
-     * deletes users that have existed for over 10 minutes every 5 minutes
+     * deletes users that have existed for over 10 minutes every minute
      */
-    @Scheduled(fixedRate = 60000 * 5)
+    @Scheduled(fixedRate = 60000)
     public void deleteExceededExistencePeriodUsers() {
         for (TempUser tempUser : tempUserRepository.findAll()) {
             if (Duration.between(tempUser.getCreationTimeStamp(), LocalDateTime.now()).toMinutes() > 10) {
