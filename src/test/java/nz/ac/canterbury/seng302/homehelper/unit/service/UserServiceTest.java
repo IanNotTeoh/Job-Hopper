@@ -3,18 +3,14 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CustomAuthenticationProvider;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -24,23 +20,11 @@ import java.util.concurrent.ScheduledExecutorService;
 @SpringBootTest
 public class UserServiceTest {
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!");
-    @Autowired
-    private UserService userService;
-    @MockBean
-    private PasswordEncoder passwordEncoder;
-    @MockBean
-    private UserRepository userRepository;
-    @MockBean
-    private CustomAuthenticationProvider authProvider;
-    @MockBean
-    private JavaMailSender javaMailSender;
     @MockBean
     private SendEmailService sendEmailService;
     @MockBean
     private ScheduledExecutorService scheduledExecutorService;
-    @Autowired
-    private LocationService locationService;
-    @Autowired
+    @MockBean
     private LocationRepository locationRepository;
 
     @Test
