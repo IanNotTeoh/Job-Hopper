@@ -66,6 +66,5 @@ class RenovationControllerViewIntegrationTest {
     void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         mockMvc.perform(get("/renovation/1/view/1")).andExpect(view().name("loggedInError"));
-
     }
 }
