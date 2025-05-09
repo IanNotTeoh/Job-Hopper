@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 
@@ -26,7 +25,7 @@ public class Task {
     @Column(length = 1024)
     private String description;
     @Column
-    private Date dueDate;
+    private LocalDate dueDate;
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(
             name = "task_room",
@@ -44,7 +43,7 @@ public class Task {
      * @param dueDate          the date the task is due
      * @param renovationRecord unique renovation record to keep task belonging to it
      */
-    public Task(String name, String description, Date dueDate, RenovationRecord renovationRecord) {
+    public Task(String name, String description, LocalDate dueDate, RenovationRecord renovationRecord) {
         this.name = name;
         this.description = description;
         this.renovationRecord = renovationRecord;
@@ -62,7 +61,7 @@ public class Task {
         return taskId;
     }
 
-    public Date getDueDate() {
+    public LocalDate getDueDate() {
         return dueDate;
     }
 

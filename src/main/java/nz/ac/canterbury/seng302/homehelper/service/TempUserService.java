@@ -10,10 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Random;
@@ -62,7 +64,7 @@ public class TempUserService {
     @Transactional
     public void authenticateTestUserByUniqueCode(Integer uniqueCode) {
         TempUser tempUser = getTempUserWithLocation(uniqueCode);
-        UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedTimestamp());
+        UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedDate());
         user.grantAuthority("ROLE_USER");
         if (tempUser.getLocation() != null) {
             user.setLocation(tempUser.getLocation());
@@ -130,6 +132,19 @@ public class TempUserService {
 
 
     /**
+     * deletes users that have existed for over 10 minutes every minute
+     */
+    @Scheduled(fixedRate = 60000)
+    public void deleteExceededExistencePeriodUsers() {
+        for (TempUser tempUser : tempUserRepository.findAll()) {
+            if (Duration.between(tempUser.getCreationTimeStamp(), LocalDateTime.now()).toMinutes() > 10) {
+                tempUserRepository.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
+            }
+        }
+    }
+
+
+    /**
      * Retrieves a temporary user associated with the given unique code.
      * This code is generated and stored when the user registers,
      * and is sent to the user via email for verification purposes.
@@ -154,7 +169,8 @@ public class TempUserService {
         Integer signupcode = createUniqueSignupCode();
         user.setUniqueCode(signupcode);
         user.setPassword(hashedPassword);
-        user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
+        user.setCreatedDate(LocalDate.now());
+        user.setCreationTimeStamp(LocalDateTime.now());
         return tempUserRepository.save(user);
     }
 
