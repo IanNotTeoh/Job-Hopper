@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -32,7 +34,10 @@ public class RenovationService {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
+    }
 
+    public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
+        return renovationRepository.save(recordToBeSaved);
     }
 
     /**
@@ -166,7 +171,9 @@ public class RenovationService {
             SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
             date = formatter.parse(dueDate);
         }
-        Task task = new Task(taskName, taskDescription, date, record);
+        assert date != null;
+        LocalDate dateWithoutTime = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        Task task = new Task(taskName, taskDescription, dateWithoutTime, record);
         task.setRoomsList(taskRooms);
         taskRepository.save(task);
     }
