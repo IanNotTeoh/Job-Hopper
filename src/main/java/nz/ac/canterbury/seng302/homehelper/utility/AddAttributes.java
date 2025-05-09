@@ -10,33 +10,45 @@ import java.util.Map;
 public class AddAttributes {
 
     /**
-     * Sets the firstName, lastName, email, and error message fields of the model
+     * Sets the firstName, lastName, email
      *
      * @param firstName the first name
      * @param lastName  the entered last name
      * @param email     the entered email
      * @param model     representation of relevant registration values set to parameters
-     * @param e         the error message to display
      */
-    public static void addUserFields(Model model, String firstName, String lastName, String email, IllegalArgumentException e) {
+    public static void addUserFields(Model model, String firstName, String lastName, String email) {
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
         model.addAttribute("email", email);
-        if (e != null) {
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-        }
     }
 
     /**
-     * Sets the firstName, lastName, email fields of the model
+     * Sets password and retype password
      *
-     * @param model     the model to set the fields to
-     * @param firstName first name of user
-     * @param lastName  last name of user
-     * @param email     email of user
+     * @param password   the password
+     * @param rePassword the retype password
+     * @param model      representation of relevant registration values set to parameters
      */
-    public static void addUserFields(Model model, String firstName, String lastName, String email) {
-        addUserFields(model, firstName, lastName, email, null);
+    public static void addPasswordAndRePasswordAttribute(String password, String rePassword, Model model) {
+        model.addAttribute("password", password);
+        model.addAttribute("rePassword", rePassword);
+    }
+
+    /**
+     * @param streetAddress the street address
+     * @param suburb        the suburb
+     * @param city          the city
+     * @param postcode      the postcode
+     * @param country       the country
+     * @param model         representation of relevant registration values set to parameters
+     */
+    public static void addLocationAttributes(String streetAddress, String suburb, String city, String postcode, String country, Model model) {
+        model.addAttribute("streetAddress", streetAddress);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+        model.addAttribute("postcode", postcode);
+        model.addAttribute("country", country);
     }
 
     /**

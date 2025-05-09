@@ -1,13 +1,37 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Edit User Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/inputForm.js}"></script>
+    <script>
+        // dropdown toggle provided by chatGPT
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('locationToggle');
+            const collapseTarget = document.getElementById('locationSection');
+
+            let isCooldown = false;
+
+            toggle.addEventListener('click', () => {
+                if (isCooldown) return;
+
+                isCooldown = true;
+                setTimeout(() => {
+                    isCooldown = false;
+                }, 400);
+
+                toggle.classList.toggle('expanded');
+            });
+
+            collapseTarget.addEventListener('hidden.bs.collapse', () => {
+                toggle.classList.remove('expanded');
+            });
+        });
+    </script>
     <script>
         //  display the file name when a file is selected
         function displayFileName() {
@@ -25,41 +49,40 @@
     </style>
 </head>
 
-
 <body id="pageWithNavbar">
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start ">
     <div class="card container-fluid p-5 shadow-lg w-50 mx-auto">
         <h2 class="card-title mb-4 text-center">Edit Profile</h2>
 
-        <form th:action="@{edit-profile}" method="post" , enctype="multipart/form-data">
+        <form enctype="multipart/form-data" method="post" th:action="@{edit-profile}">
             <div class="mb-4 mt-3">
                 <div class="form-group">
-                    <input type="file" name="image" id="image" accept="image/*" class="form-control"
-                           style="display: none;" onchange="displayFileName()"/>
-                    <button type="button"
-                            class="submit-btn rounded-3 btn-primary mt-3 pt-2 pb-2"
-                            onclick="document.getElementById('image').click();">
+                    <input accept="image/*" class="form-control" id="image" name="image" onchange="displayFileName()"
+                           style="display: none;" type="file"/>
+                    <button class="submit-btn rounded-3 btn-primary mt-3 pt-2 pb-2"
+                            onclick="document.getElementById('image').click();"
+                            type="button">
                         <i class="bi bi-upload"></i> Edit Profile Picture
-                        <svg xmlns="http://www.w3.org/2000/svg" width="30"
-                             height="30" fill="currentColor"
-                             class="bi bi-cloud-upload-fill ms-2"
-                             viewBox="0 0 16 16">
-                            <path fill-rule="evenodd"
-                                  d="M8 0a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 4.095 0 5.555 0 7.318 0 9.366 1.708 11 3.781 11H7.5V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11h4.188C14.502 11 16 9.57 16 7.773c0-1.636-1.242-2.969-2.834-3.194C12.923 1.999 10.69 0 8 0m-.5 14.5V11h1v3.5a.5.5 0 0 1-1 0"/>
+                        <svg class="bi bi-cloud-upload-fill ms-2" fill="currentColor"
+                             height="30" viewBox="0 0 16 16"
+                             width="30"
+                             xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 0a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 4.095 0 5.555 0 7.318 0 9.366 1.708 11 3.781 11H7.5V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11h4.188C14.502 11 16 9.57 16 7.773c0-1.636-1.242-2.969-2.834-3.194C12.923 1.999 10.69 0 8 0m-.5 14.5V11h1v3.5a.5.5 0 0 1-1 0"
+                                  fill-rule="evenodd"/>
                         </svg>
                     </button>
-                    <p id="fileName" class="mt-2"></p>
-                    <div th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}"
-                         class="alert alert-danger mt-3"
-                         role="alert">
+                    <p class="mt-2" id="fileName"></p>
+                    <div class="alert alert-danger mt-3"
+                         role="alert"
+                         th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}">
                         <span th:utext="${fileErrorMessage}"></span>
                     </div>
-                    <a th:href="@{/redirect-update-password}"
-                       class="btn submit-btn rounded-3 btn-primary mt-3 pt-2 pb-2">
+                    <a class="btn submit-btn rounded-3 btn-primary mt-3 pt-2 pb-2"
+                       th:href="@{/redirect-update-password}">
                         Change Password
-                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
-                             class="bi bi-key-fill ms-2" viewBox="0 0 16 16">
+                        <svg class="bi bi-key-fill ms-2" fill="currentColor" height="30" viewBox="0 0 16 16"
+                             width="30" xmlns="http://www.w3.org/2000/svg">
                             <path d="M3.5 11.5a3.5 3.5 0 1 1 3.163-5H14L15.5 8 14 9.5l-1-1-1 1-1-1-1 1-1-1-1 1H6.663a3.5 3.5 0 0 1-3.163 2M2.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
                         </svg>
                     </a>
@@ -67,60 +90,71 @@
             </div>
 
             <div class="mb-3">
-                <label for="firstName" class="form-label">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
-                <input type="text" class="form-control" id="firstName"
-                       th:name="firstName" th:value="${firstName}"
-                       th:placeholder="${firstName}"
-                       data-cy="firstName" oninput="checkInput(this,'firstName-required')" autofocus>
+                <label class="form-label" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
+                <input autofocus class="form-control" data-cy="firstName"
+                       id="firstName" oninput="checkInput(this,'firstName-required')"
+                       th:name="firstName"
+                       th:placeholder="${firstName}" th:value="${firstName}" type="text">
             </div>
-            <div th:if="${firstNameErrorMessage != null and #strings.trim(firstNameErrorMessage) != ''}"
-                 class="alert alert-danger mt-3"
-                 role="alert">
+            <div class="alert alert-danger mt-3"
+                 role="alert"
+                 th:if="${firstNameErrorMessage != null and #strings.trim(firstNameErrorMessage) != ''}">
                 <span th:utext="${firstNameErrorMessage}"></span>
             </div>
             <div class="mb-3">
-                <label for="lastName" class="form-label">Last Name </label>
-                <input type="text" class="form-control" id="lastName"
-                       th:name="lastName" th:value="${lastName}" th:placeholder="${lastName ?: 'Enter your last name'}"
-                       data-cy="lastName"
-                       autofocus>
+                <label class="form-label" for="lastName">Last Name </label>
+                <input autofocus class="form-control" data-cy="lastName"
+                       id="lastName" th:name="lastName" th:placeholder="${lastName ?: 'Enter your last name'}"
+                       th:value="${lastName}"
+                       type="text">
             </div>
-            <div th:if="${lastNameErrorMessage != null and #strings.trim(lastNameErrorMessage) != ''}"
-                 class="alert alert-danger mt-3"
-                 role="alert">
+            <div class="alert alert-danger mt-3"
+                 role="alert"
+                 th:if="${lastNameErrorMessage != null and #strings.trim(lastNameErrorMessage) != ''}">
                 <span th:utext="${lastNameErrorMessage}"></span>
             </div>
             <div class="mb-3">
-                <label for="email" class="form-label">Email <span class="requiredText"
+                <label class="form-label" for="email">Email <span class="requiredText"
                                                                   id="email-required">*</span></label>
-                <input type="text" class="form-control" id="email" placeholder=""
-                       th:name="email" th:value="${email}" th:placeholder="${email}" data-cy="email"
-                       oninput="checkInput(this,'email-required')"
-                       autofocus>
+                <input autofocus class="form-control" data-cy="email" id="email"
+                       oninput="checkInput(this,'email-required')" placeholder="" th:name="email"
+                       th:placeholder="${email}"
+                       th:value="${email}"
+                       type="text">
             </div>
-            <div th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}"
-                 class="alert alert-danger mt-3"
-                 role="alert">
+
+            <div class="alert alert-danger mt-3"
+                 role="alert"
+                 th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}">
                 <span th:utext="${emailErrorMessage}"></span>
             </div>
-            <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
+
+            <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
+               data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
+                <span id="locationToggleText">Edit Location</span>
+                <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
+            </p>
+            <div class="collapse" id="locationSection">
+                <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
+            </div>
+
+            <div class="alert alert-success mt-3" role="alert" th:if="${successMessage}">
                 <span th:text="${successMessage}"></span>
             </div>
             <p th:text="${message}"></p>
 
             <div class="text-center m-6 register-buttons d-flex justify-content-center gap-3">
-                <button type="submit"
-                        class="submit-btn btn-primary rounded-4 p-3 mx-5"
-                        style="width: 30%;">
+                <button class="submit-btn btn-primary rounded-4 p-3 mx-5"
+                        style="width: 30%;"
+                        type="submit">
                     Submit
                 </button>
-                <a th:href="@{/redirect-user-profile}"
-                   class=" btn-primary cancel-btn  rounded-4 p-3 mx-5">Cancel
+                <a class=" btn-primary cancel-btn  rounded-4 p-3 mx-5"
+                   th:href="@{/redirect-user-profile}">Cancel
                 </a>
             </div>
         </form>
     </div>
-
-
 </div>
 </body>
+</html>
