@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -204,9 +206,12 @@ public class RenovationService {
      * Gets a list of records named similarly to search string
      *
      * @param searchString the string used to find records with similar names
+     * @param pageNo page number
+     * @param pageSize the amount of records on each page
      * @return a list of similarly named records
      */
-    public List<RenovationRecord> getSimilarRecordNames(String searchString) {
-        return renovationRepository.searchRenovationsBySimilarName(searchString);
+    public List<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo-1, pageSize);
+        return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 }

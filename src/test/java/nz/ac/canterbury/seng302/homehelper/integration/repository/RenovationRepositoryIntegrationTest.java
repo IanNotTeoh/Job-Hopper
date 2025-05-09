@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,10 +28,6 @@ class RenovationRepositoryIntegrationTest {
 
     @Autowired
     private RenovationRepository renovationRepository;
-    @Autowired
-    private TaskRepository taskRepository;
-    @Autowired
-    private RoomRepository roomRepository;
     @Autowired
     private RenovationService renovationService;
     @MockBean
@@ -85,7 +82,13 @@ class RenovationRepositoryIntegrationTest {
 
     @Test
     void CompareString_SimilarString_SimilarRecordNamesOutput() {
-        List<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit");
-        assertFalse(similarRecords.isEmpty());
+        List<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit", 1, 6);
+        assertEquals(similarRecords.get(0).getName(), renovationRecord1.getName());
+    }
+
+    @Test
+    void CompareString_SimilarString_SimilarDescriptionNamesOutput() {
+        List<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("ink", 1, 6);
+        assertEquals(similarRecords.get(0).getName(), renovationRecord2.getName());
     }
 }
