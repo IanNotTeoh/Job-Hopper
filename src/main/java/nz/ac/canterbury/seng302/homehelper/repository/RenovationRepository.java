@@ -64,7 +64,7 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      * @param pageable allows records from specific page to be obtained instead of entire matching search
      * @return all RenovationRecords that are like the search term
      */
-    @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ORDER BY f.name ASC")
+    @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ORDER BY f.createdTimeStamp ASC")
     List<RenovationRecord> searchRenovationsBySimilarName(@Param("searchTerm") String searchTerm,
                                                           Pageable pageable);
 }
