@@ -42,4 +42,24 @@ public class LocationService {
     public Location getLocationById(Long id) {
         return locationRepository.findById(id).orElse(null);
     }
+
+    /**
+     * Updates users location in the location repository
+     * @param streetAddress users updated street address
+     * @param suburb users updated suburb
+     * @param city users updated city
+     * @param postcode users updated postcode
+     * @param country users updated country
+     * @param id users id
+     */
+    public void updateLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
+        Location location = getLocationById(id);
+        location.setStreetAddress(streetAddress);
+        if (suburb != null) location.setSuburb(suburb);
+        location.setCity(city);
+        location.setPostcode(postcode);
+        location.setCountry(country);
+
+        locationRepository.save(location);
+    }
 }
