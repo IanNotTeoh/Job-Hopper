@@ -328,7 +328,6 @@ a.btn.index-btn {
     cursor: pointer;
 }
 
-button.magnify-btn:hover,
 .custom-navbar a:hover,
 .custom-navbar button:hover,
 .custom-navbar .dropdown-submenu:hover,
@@ -336,7 +335,7 @@ button.magnify-btn:hover,
 .custom-navbar .nav-link:hover,
 .custom-navbar .nav-link:hover span {
     color: #FD3735 !important;
-    transform: scale(1.5);
+    transform: scale(1.01);
 }
 
 .horizontal-collapse {
@@ -368,6 +367,10 @@ button.btn.search-btn:hover {
 .magnify-btn{
     background-color: #001A59;
     border:none;
+}
+
+button.magnify-btn:hover{
+    transform: scale(1.5);
 }
 
 /* Home Helper brand link */
