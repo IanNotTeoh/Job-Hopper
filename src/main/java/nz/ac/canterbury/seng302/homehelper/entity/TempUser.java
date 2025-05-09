@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * The UserProfile class that stores information about Users.
@@ -30,7 +31,10 @@ public class TempUser {
     private String password;
 
     @Column
-    private LocalDate createdTimestamp;
+    private LocalDate createdDate;
+
+    @Column
+    private LocalDateTime creationTimeStamp;
 
     /**
      * No cascade as to prevent the location from being deleted when temp user is removed.
@@ -81,12 +85,20 @@ public class TempUser {
         return location;
     }
 
-    public LocalDate getCreatedTimestamp() {
-        return createdTimestamp;
+    public LocalDate getCreatedDate() {
+        return createdDate;
     }
 
-    public void setCreatedTimestamp(LocalDate createdTimestamp) {
-        this.createdTimestamp = createdTimestamp;
+    public LocalDateTime getCreationTimeStamp() {
+        return creationTimeStamp;
+    }
+
+    public void setCreationTimeStamp(LocalDateTime creationTimeStamp) {
+        this.creationTimeStamp = creationTimeStamp;
+    }
+
+    public void setCreatedDate(LocalDate createdDate) {
+        this.createdDate = createdDate;
     }
 
     /**
