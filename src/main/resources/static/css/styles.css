@@ -327,6 +327,7 @@ a.btn.index-btn {
     cursor: pointer;
 }
 
+button.magnify-btn:hover,
 .custom-navbar a:hover,
 .custom-navbar button:hover,
 .custom-navbar .dropdown-submenu:hover,
@@ -334,7 +335,38 @@ a.btn.index-btn {
 .custom-navbar .nav-link:hover,
 .custom-navbar .nav-link:hover span {
     color: #FD3735 !important;
+    transform: scale(1.5);
+}
+
+.horizontal-collapse {
+    width: 0;
+    overflow: hidden;
+    transition: width 0.3s ease-out;
+}
+
+.horizontal-collapse.show {
+    width: 300px; /* or whatever width you want */
+}
+.search-btn{
+    font-size: 20px !important;
+    white-space: nowrap;
+    padding: 0.8rem;
+    font-weight: 100;
+    min-width: fit-content;
+    background-color: #001A59;
+    color: #FFFFFF !important;
+    border:none;
+}
+
+button.btn.search-btn:hover {
+    background-color: #FF6963 !important;
+    color: #FFFFFF !important;
     transform: scale(1.01);
+}
+
+.magnify-btn{
+    background-color: #001A59;
+    border:none;
 }
 
 /* Home Helper brand link */

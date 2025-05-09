@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
@@ -46,15 +48,17 @@ public class ProfileController {
     private final FileUploadValidator fileUploadValidation;
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
+        this.locationService = locationService;
     }
 
     /**
@@ -101,7 +105,7 @@ public class ProfileController {
             Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
             if (userToDisplay.isPresent()) {
                 UserProfile user = userToDisplay.get();
-                addProfileFields(model, user , request);
+                addProfileFields(model, user, request);
                 return "userProfile";
             }
         }
@@ -175,6 +179,10 @@ public class ProfileController {
         if (userToDisplay.isPresent()) {
             UserProfile user = userToDisplay.get();
             addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
+            if (user.getLocation() != null) {
+                Location location = user.getLocation();
+                addLocationAttributes(location.getStreetAddress(), location.getSuburb(), location.getCity(), location.getPostcode(), location.getCountry(), model);
+            }
             return "editProfile.html";
         }
 
@@ -189,14 +197,20 @@ public class ProfileController {
      * <br><br>
      * If the user IDs do not match, the request is forwarded to the login page.
      * <br><br>
-     * On success, the model is populated with the user's first name, last name,
-     * and email. Any altered values are updated in the user repo.
+     * On success, the model is populated with the user's first name, last name, location,
+     * and email. Any altered values are updated in the user repo/ location repo.
      *
-     * @param file      profile pic user wants to change to
-     * @param firstName first name of user
-     * @param lastName  last name of user
-     * @param email     email of user
-     * @param model     The model containing user details for record updating.
+     * @param file          profile pic user wants to change to
+     * @param firstName     first name of user
+     * @param lastName      last name of user
+     * @param email         email of user
+     * @param model         The model containing user details for record updating.
+     * @param city          users updated city
+     * @param country       users updated country
+     * @param postcode      users updated postcode
+     * @param suburb        users updated suburb
+     * @param streetAddress users updated street address
+     * @param userId        users ID
      * @return "userProfile.html" if successful; otherwise, forwards to "/login".
      */
     @PostMapping("/profile/{id}/edit-profile")
@@ -205,6 +219,11 @@ public class ProfileController {
                              @RequestParam(name = "firstName", required = false) String firstName,
                              @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name = "email", required = false) String email,
+                             @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                             @RequestParam(name = "suburb", required = false) String suburb,
+                             @RequestParam(name = "city", required = false) String city,
+                             @RequestParam(name = "postcode", required = false) String postcode,
+                             @RequestParam(name = "country", required = false) String country,
                              Model model, HttpServletRequest request) {
         logger.info("POST /edit-profile");
         try {
@@ -216,28 +235,44 @@ public class ProfileController {
             userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
             userValidator.validateFirstName(firstName, errors);
             userValidator.validateLastName(lastName, errors);
-            if (file != null && !file.isEmpty()) {
-                try {
-                    errors.putAll(fileUploadValidation.validateFile(file));
-                    if (errors.isEmpty()) {
-                        handleFileUpload(userId, file);
-                    }
-                } catch (FileUploadException e) {
-                    errors.put(FILE_ERROR_ATTRIBUTE, e.getMessage());
-                }
-            }
+            validateFileInput(userId, file, errors);
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
+                UserProfile user = userService.getUserById(userId).get();
+                if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
+                    if (user.getLocation() == null) {
+                        Location location = new Location(streetAddress, suburb, city, postcode, country);
+                        locationService.addLocation(location);
+                        user.setLocation(location);
+                        this.userService.updateUser(user);
+                    } else {
+                        locationService.updateLocationById(streetAddress, suburb, city, postcode, country, user.getLocation().getId());
+                    }
+                }
                 updateHttpSecurityContext(email, request);
                 return "redirect:/redirect-user-profile";
             } else {
                 addUserFields(model, firstName, lastName, email);
+                addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
                 addErrorFields(model, errors);
             }
         } catch (MaxUploadSizeExceededException e) {
             model.addAttribute(FILE_ERROR_ATTRIBUTE, "Max upload size exceeded: " + e.getMessage());
         }
         return "editProfile.html";
+    }
+
+    private void validateFileInput(Long userId, MultipartFile file, HashMap<String, String> errors) {
+        if (file != null && !file.isEmpty()) {
+            try {
+                errors.putAll(fileUploadValidation.validateFile(file));
+                if (errors.isEmpty()) {
+                    handleFileUpload(userId, file);
+                }
+            } catch (FileUploadException e) {
+                errors.put(FILE_ERROR_ATTRIBUTE, e.getMessage());
+            }
+        }
     }
 
     /**
@@ -327,7 +362,6 @@ public class ProfileController {
             HashMap<String, String> errors = this.userValidator.validateNewPassword(user, newPassword, retypeNewPassword, oldPassword);
             if (errors.isEmpty()) {
                 this.userService.updateUserPasswordAndSendEmail(newPassword, userId);
-                addUserFields(model, user.getFirstName(), user.getLastName(), user.getEmail());
                 return "redirect:/profile/redirect-edit-profile";
             } else {
                 addErrorFields(model, errors);
@@ -397,9 +431,9 @@ public class ProfileController {
      * @param model        the model of the page
      * @param loggedInUser the logged-in UserProfile
      */
-    private void addProfileFields(Model model, UserProfile loggedInUser ,
+    private void addProfileFields(Model model, UserProfile loggedInUser,
                                   HttpServletRequest request
-                                  ) {
+    ) {
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());
