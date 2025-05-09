@@ -3,10 +3,10 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>View Record</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <style>
     </style>
 </head>
@@ -21,20 +21,20 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <a th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
-                   class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
-                         class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
+                <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
+                   th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
+                         width="20" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                        <path fill-rule="evenodd"
-                              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
+                              fill-rule="evenodd"/>
                     </svg>
                     Edit
                 </a>
-                <a th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}"
-                   class="cancel-btn rounded-4 p-2 pe-4 text-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor"
-                         class="bi bi-plus" viewBox="0 0 16 16">
+                <a class="cancel-btn rounded-4 p-2 pe-4 text-center"
+                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
+                         width="25" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
                     </svg>
                     Add new task
@@ -43,23 +43,23 @@
 
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="overview-tab"
-                            data-bs-toggle="tab" data-bs-target="#overview"
-                            type="button" role="tab" aria-controls="overview" aria-selected="true">
+                    <button aria-controls="overview" aria-selected="true"
+                            class="nav-link active" data-bs-target="#overview"
+                            data-bs-toggle="tab" id="overview-tab" role="tab" type="button">
                         Description
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tasks-tab"
-                            data-bs-toggle="tab" data-bs-target="#tasks"
-                            type="button" role="tab" aria-controls="tasks" aria-selected="false">
+                    <button aria-controls="tasks" aria-selected="false"
+                            class="nav-link" data-bs-target="#tasks"
+                            data-bs-toggle="tab" id="tasks-tab" role="tab" type="button">
                         Tasks
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="rooms-tab"
-                            data-bs-toggle="tab" data-bs-target="#rooms"
-                            type="button" role="tab" aria-controls="rooms" aria-selected="false">
+                    <button aria-controls="rooms" aria-selected="false"
+                            class="nav-link" data-bs-target="#rooms"
+                            data-bs-toggle="tab" id="rooms-tab" role="tab" type="button">
                         Rooms
                     </button>
                 </li>
@@ -67,13 +67,13 @@
 
         </div>
         <div class="tab-content mt-3" id="recordTabsContent">
-            <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
-                <p class="span-text" th:text="${description}" style="white-space: pre-wrap;"></p>
+            <div aria-labelledby="overview-tab" class="tab-pane fade show active" id="overview" role="tabpanel">
+                <p class="span-text" style="white-space: pre-wrap;" th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
             </div>
-            <div class="tab-pane fade" id="tasks" role="tabpanel" aria-labelledby="tasks-tab">
+            <div aria-labelledby="tasks-tab" class="tab-pane fade" id="tasks" role="tabpanel">
                 <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
                     This renovation record does not have any tasks.
                 </div>
@@ -82,12 +82,13 @@
                     <div class="col" th:each="task : ${renovationTasks}">
                         <div class="card h-100" style="min-height: 150px; max-height: 350px;">
                             <div class="card-body d-flex flex-column">
+                                <!--                                generated by Chatgpt-->
                                 <!-- Task title with icon, fixed emoji on the right -->
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h4 class="card-title mb-0 text-wrap"
                                         style="word-break: break-word;"
                                         th:text="${task.getName()}"></h4>
-                                    <span role="img" aria-label="task-icon" style="font-size: 1.5rem; flex-shrink: 0;">🛠️</span>
+                                    <span aria-label="task-icon" role="img" style="font-size: 1.5rem; flex-shrink: 0;">🛠️</span>
                                 </div>
 
                                 <!-- Description -->
@@ -96,8 +97,9 @@
                                    th:text="${#strings.abbreviate(task.getDescription(), 300)}"></p>
 
                                 <!-- Due date -->
-                                <p class="card-text mt-auto text-start text-muted mt-2 p-3"
-                                   th:utext="'<strong>Due Date:</strong> ' + ${#temporals.format(task.getDueDate(), 'dd MMM yyyy')}"></p>
+                                <p class="card-text mt-auto text-start text-muted"
+                                   th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
+                                </p>
                             </div>
 
                         </div>
@@ -105,7 +107,7 @@
                 </div>
 
 
-                <div class="tab-pane fade" id="rooms" role="tabpanel" aria-labelledby="rooms-tab">
+                <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                     <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                         <div class="d-flex flex-wrap gap-2">
         <span class="badge rounded-pill fs-5 px-3 py-2"
