@@ -14,16 +14,12 @@ public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_id", nullable = false)
-    private Long renovationId;  // Used to uniquely identify a renovation record\
-
+    private Long renovationId;  // Used to uniquely identify a renovation record
     @Column(nullable = false)
     private String name;
 
     @Column(length = 1024)
     private String description;
-
-    @ElementCollection(fetch = FetchType.EAGER)
-    private List<String> rooms;
 
     private LocalDate createdTimestamp;
 
@@ -31,8 +27,16 @@ public class RenovationRecord {
     @JoinColumn(name = "user_id")
     private UserProfile userProfile;
 
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Task> tasks;
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER,
+            cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Room> rooms;
+
+
     /**
      * Creates a new RenovationRecord with specified detail
+     *
      * @param name        the name of the renovation project
      * @param description a details of the renovation project
      * @param userProfile unique user to keep RenovationRecord belonging to it
@@ -42,6 +46,7 @@ public class RenovationRecord {
         this.description = description;
         this.userProfile = userProfile;
         this.rooms = new ArrayList<>();
+        this.tasks = new ArrayList<>();
     }
 
     /**
@@ -57,11 +62,19 @@ public class RenovationRecord {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getDescription() {
         return description;
     }
 
-    public List<String> getRooms() {
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<Room> getRooms() {
         return rooms;
     }
 
@@ -73,19 +86,36 @@ public class RenovationRecord {
         return userProfile;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void addTask(Task task) {
+        this.tasks.add(task);
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public List<Task> getTasks() {
+        return tasks;
     }
 
-    public void setRoomsList(List<String> rooms) {
-        this.rooms = rooms;
+
+    public void addRoom(Room room) {
+        this.rooms.add(room);
     }
 
     public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
+    }
+
+    /**
+     * Sets the list of rooms for this entity by replacing any existing entries.
+     * This method clears the current list of rooms and adds all rooms from the provided list.
+     * If the provided list is {@code null}, no action is taken after clearing.
+     *
+     * @param rooms the new list of {@link Room} objects to associate with this entity;
+     * if null, the current list will be cleared with no additions
+     */
+
+    public void setRoomsList(List<Room> rooms) {
+        this.rooms.clear();
+        if (rooms != null) {
+            this.rooms.addAll(rooms);
+        }
     }
 }
