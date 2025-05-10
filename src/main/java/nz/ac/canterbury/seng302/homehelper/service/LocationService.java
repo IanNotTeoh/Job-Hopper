@@ -42,11 +42,10 @@ public class LocationService {
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
+                .queryParam("format", "json")
                 .build()
-                .encode()
                 .toUriString();
         logger.info("URL GET REQ: {}", url);
-        logger.info("raw response: {}", restTemplate.getForEntity(url, String.class).getBody());
         ResponseEntity<GeoapifyResponse> response = restTemplate.exchange(url, HttpMethod.GET, null, GeoapifyResponse.class);
         return response.getBody();
     }
