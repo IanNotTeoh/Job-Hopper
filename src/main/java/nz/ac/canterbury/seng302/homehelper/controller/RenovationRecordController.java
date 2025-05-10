@@ -345,8 +345,9 @@ public class RenovationRecordController {
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
                                           @RequestParam(defaultValue = "0") int pageNo,
-                                          @RequestParam(defaultValue = "6") int pageSize) {
-        Page<RenovationRecord> renovations = renovationService.paginateAll(pageNo, pageSize);
+                                          @RequestParam(defaultValue = "6") int pageSize,
+                                          @RequestParam(defaultValue = "") String searchString) {
+        Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString ,pageNo, pageSize);
         model.addAttribute("renovationRecords", renovations);
         model.addAttribute("userId", userId);
         model.addAttribute("hasRenovations", !renovations.isEmpty());

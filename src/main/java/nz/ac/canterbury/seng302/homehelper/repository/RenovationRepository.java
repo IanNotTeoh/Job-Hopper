@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -66,6 +67,6 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      * @return all RenovationRecords that are like the search term
      */
     @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ORDER BY f.createdTimeStamp ASC")
-    List<RenovationRecord> searchRenovationsBySimilarName(@Param("searchTerm") String searchTerm,
+    Page<RenovationRecord> searchRenovationsBySimilarName(@Param("searchTerm") String searchTerm,
                                                           Pageable pageable);
 }
