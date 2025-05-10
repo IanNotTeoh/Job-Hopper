@@ -1,10 +1,18 @@
-package nz.ac.canterbury.seng302.homehelper.api;
+package nz.ac.canterbury.seng302.homehelper.record;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
+/**
+ * This is the record class meant for the GeoAPify autocomplete response JSON object.
+ * <p>
+ * This was generated with the help of our glorious king, Chatgpt
+ *
+ * @param results list of location results
+ * @param query   the query sent by the get request
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GeoapifyResponse(
         List<Result> results,

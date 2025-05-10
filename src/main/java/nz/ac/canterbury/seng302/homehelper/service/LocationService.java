@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.api.GeoapifyResponse;
+import io.github.bucket4j.Bucket;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
+import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,21 +15,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-
 @Service
 public class LocationService {
     private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
     private final LocationRepository locationRepository;
     private final RestTemplate restTemplate;
+    private final Bucket rateLimiter;
     Logger logger = LoggerFactory.getLogger(LocationService.class);
 
     @Value("${GEOAPIFY_KEY}")
     private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter) {
         this.locationRepository = locationRepository;
         this.restTemplate = restTemplate;
+        this.rateLimiter = rateLimiter;
     }
 
     /**
@@ -38,6 +41,9 @@ public class LocationService {
      */
     public GeoapifyResponse getAutocompleteLocation(String text) {
         logger.info("Getting autocomplete location for text {}", text);
+        if (!rateLimiter.tryConsume(1)) {
+            throw new RateLimitExceededException("Geoapify rate limit exceeded");
+        }
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
