@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <style>
+       /*TODO: color refactoring.*/
 
         #taskEdit
         {
@@ -74,7 +75,6 @@
                     Add new task
                 </a>
             </div>
-
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button aria-controls="description" aria-selected="true"
@@ -98,7 +98,6 @@
                     </button>
                 </li>
             </ul>
-
         </div>
         <div class="tab-content mt-3" id="recordTabsContent">
             <div aria-labelledby="description-tab"
@@ -112,7 +111,6 @@
                 <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
                     This renovation record does not have any tasks.
                 </div>
-
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" th:if="${renovationTasks != null}">
                     <div class="col"  id
                             ="taskRenovation"
@@ -137,8 +135,7 @@
                                 <p class="card-text mt-auto text-start text-muted"
                                    th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
                                 </p>
-                               <a class="cancel-btn btn rounded-3" id="taskEdit"
-                                >
+                               <a class="cancel-btn btn rounded-3" id="taskEdit">
                                    <svg class="bi bi-pencil-square me-2"
                                         fill="currentColor" height="15"
                                         viewBox="0 0 16 16"
@@ -150,34 +147,26 @@
                                    </svg>
                                    Edit task
                                 </a>
-
                             </div>
-
                         </div>
                     </div>
                 </div>
             </div>
-
-
                 <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                     <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                         <div class="d-flex flex-wrap gap-2">
-        <span class="badge rounded-pill room-badge"
-              style="background-color: #8a8aa5;"
-              th:each="room : ${rooms}"
-              th:text="${room.name}"></span>
+                            <span class="badge rounded-pill room-badge"
+                                  style="background-color: #8a8aa5;"
+                                  th:each="room : ${rooms}"
+                                  th:text="${room.name}"></span>
                         </div>
                     </div>
-
                     <div class="mb-3 alert alert-dark" th:if="${#lists.isEmpty(rooms)}">
                         This renovation record does not have any rooms
                     </div>
-
                 </div>
             </div>
         </div>
-
-
 </div>
 
 </body>
