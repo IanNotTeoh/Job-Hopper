@@ -11,8 +11,13 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -29,7 +34,10 @@ public class RenovationService {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
+    }
 
+    public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
+        return renovationRepository.save(recordToBeSaved);
     }
 
     /**
@@ -133,7 +141,6 @@ public class RenovationService {
             }
         }
         return roomList;
-
     }
 
     /**
@@ -157,16 +164,27 @@ public class RenovationService {
      * @param record          The {@link RenovationRecord} that this task is linked to.
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
      */
-
     public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
         Date date = null;
+        LocalDate dateWithoutTime = null;
         if (!(dueDate).isBlank()) {
             SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
             date = formatter.parse(dueDate);
+            dateWithoutTime = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         }
-        Task task = new Task(taskName, taskDescription, date, record);
+        Task task = new Task(taskName, taskDescription, dateWithoutTime, record);
         task.setRoomsList(taskRooms);
         taskRepository.save(task);
+    }
+
+    /**
+     * Finds all the task belonging to the renovation id.
+     *
+     * @param renovationId the renovation id to search for
+     * @return List of Tasks, empty list if none found.
+     */
+    public List<Task> getRenovationTask(Long renovationId) {
+        return taskRepository.findAllTasksByRecord(renovationId).orElse(new ArrayList<>());
     }
 
     /**
@@ -175,7 +193,7 @@ public class RenovationService {
      * @param renovationId the ID of the renovation
      * @return an Optional containing the list of rooms, or empty if none found
      */
-    public Optional<List<Room>> getRoomsByRenovationId(Long renovationId){
+    public Optional<List<Room>> getRoomsByRenovationId(Long renovationId) {
         return roomRepository.findAllRoomsByRenovationId(renovationId);
     }
 
@@ -183,7 +201,7 @@ public class RenovationService {
      * Filters the rooms for a renovation by a list of room IDs.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRoomIds the list of room IDs to include
+     * @param taskRoomIds  the list of room IDs to include
      * @return a list of rooms whose IDs match the given taskRoomIds
      */
     public List<Room> getSelectedRooms(Long renovationId, List<Long> taskRoomIds) {
