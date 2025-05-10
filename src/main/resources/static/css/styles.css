@@ -814,8 +814,12 @@ input.form-control:focus {
     display: none !important;
 }
 
-a.disabled {
+a.btn.disabled {
+    background-color: #c0c0c0 !important;
+    border-color: #a0a0a0 !important;
+    color: #6c757d !important;
     pointer-events: none;
     color: #eca4ac;
     cursor: default;
+    text-decoration: none;
 }

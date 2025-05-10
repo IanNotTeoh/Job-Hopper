@@ -56,6 +56,27 @@
                 Prev Page
             </a>
         </div>
+
+        <div class="d-flex justify-content-middle">
+            <label th:if="${renovationRecords.getTotalPages() > 1}">
+                <input id="searchInput" min="0" th:attr="max=${maxPage}" th:data-user-id="${userId}"
+                       th:field="*{renovationRecords.number}" th:placeholder="*{renovationRecords.number}" type="number">
+            </label>
+        </div>
+
+        <!-- Chatgpt written -->
+        <script>
+            const input = document.getElementById('pageInput');
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    const page = input.value.trim();
+                    const userId = input.dataset.userId;
+                    if (page !== '') {
+                        window.location.href = `/renovation/search/${userId}?pageNo=${encodeURIComponent(page)}`;
+                    }
+                }
+            });
+        </script>
     </nav>
     <h2 class="card-title m-0" th:text="'Search Results'">Search Results</h2>
     <!-- if Renovations exist -->

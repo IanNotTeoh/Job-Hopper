@@ -352,6 +352,7 @@ public class RenovationRecordController {
         model.addAttribute("hasRenovations", !renovations.isEmpty());
         model.addAttribute("pageNo", pageNo);
         model.addAttribute("pageSize", pageSize);
+        model.addAttribute("maxPage", (int) Math.ceil((double) renovations.getTotalElements() / pageSize) - 1);
         return "searchResults";
     }
 }
