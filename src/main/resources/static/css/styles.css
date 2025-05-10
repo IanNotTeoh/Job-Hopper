@@ -27,6 +27,10 @@ h2.card-title {
 h3.card-title {
     font-size: 2rem;
 }
+span.room-badge {
+    font-size: 1.25rem;
+    padding: 0.8rem 1.7rem;
+}
 
 span.span-text {
     color: #000000;
@@ -208,11 +212,13 @@ div.d-grid {
     margin: 0 auto;
 }
 
-div.card {
+div.card,
+#renovationDetailsSection {
     margin: 2rem 0 3rem;
 }
 
-div.container-fluid {
+
+div.container-fluid,#renovationDetailsSection {
     width: 50%;
     font-size: 1rem;
     padding: 2rem 5rem 3rem !important;
@@ -436,6 +442,12 @@ input.form-control:focus {
         font-size: clamp(1.2rem, 1.7rem, 2rem);
         margin-bottom: 1rem;
     }
+   #renovationDetailsSection {
+        width: 80% !important;
+        font-size: 1.4rem;
+        padding: 2rem 1rem!important;
+    }
+
 
     .location-toggle i {
         font-size: 1rem;
@@ -550,7 +562,7 @@ input.form-control:focus {
         padding-top: 100px;
     }
 
-    #recordAllRecords {
+    #recordAllRecords,#taskRenovation {
         flex: 0 0 50%;
         max-width: 50%;
     }
@@ -562,6 +574,10 @@ input.form-control:focus {
         padding: 1rem 0.8rem;
         width: 100% !important;
         box-sizing: border-box;
+    }
+    span.room-badge {
+        font-size: 0.8rem !important;
+        padding: 0.75rem 1.25rem !important;
     }
 
     /* Ensure all inputs shrink properly */
@@ -582,9 +598,9 @@ input.form-control:focus {
         font-size: 1rem;
     }
 
-    div.card {
+    div.card, #renovationDetailsSection{
         width: 80% !important;
-        min-width: 20rem !important;
+        min-width: 18rem !important;
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
         padding: 2rem 1.2rem 2rem !important;
     }
@@ -733,7 +749,7 @@ input.form-control:focus {
         font-size: 0.5rem !important;
     }
 
-    #recordAllRecords {
+    #recordAllRecords,#taskRenovation {
         display: flex !important;
         flex: 0 0 100%;
         max-width: 100% !important;
