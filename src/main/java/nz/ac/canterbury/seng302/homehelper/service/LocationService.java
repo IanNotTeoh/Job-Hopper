@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.api.GeoapifyLocation;
+import nz.ac.canterbury.seng302.homehelper.api.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -12,14 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.List;
-
 
 @Service
 public class LocationService {
+    private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
     private final LocationRepository locationRepository;
     private final RestTemplate restTemplate;
-    private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
+    Logger logger = LoggerFactory.getLogger(LocationService.class);
 
     @Value("${GEOAPIFY_KEY}")
     private String apiKey;
@@ -36,13 +37,15 @@ public class LocationService {
      * @param text The partial address or location to search for.
      * @return A list of location suggestions as GeoapifyLocation objects.
      */
-    public List<GeoapifyLocation> getAutocompleteLocation(String text) {
+    public GeoapifyResponse getAutocompleteLocation(String text) {
+        logger.info("Getting autocomplete location for text {}", text);
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
                 .toUriString();
-        ResponseEntity<List<GeoapifyLocation>> response = restTemplate.exchange(url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GeoapifyLocation>>() {});
+        ResponseEntity<GeoapifyResponse> response = restTemplate.exchange(url, HttpMethod.GET, null, new ParameterizedTypeReference<GeoapifyResponse>() {
+        });
         return response.getBody();
     }
 
@@ -77,12 +80,13 @@ public class LocationService {
 
     /**
      * Updates users location in the location repository
+     *
      * @param streetAddress users updated street address
-     * @param suburb users updated suburb
-     * @param city users updated city
-     * @param postcode users updated postcode
-     * @param country users updated country
-     * @param id users id
+     * @param suburb        users updated suburb
+     * @param city          users updated city
+     * @param postcode      users updated postcode
+     * @param country       users updated country
+     * @param id            users id
      */
     public void updateLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
         Location location = getLocationById(id);
