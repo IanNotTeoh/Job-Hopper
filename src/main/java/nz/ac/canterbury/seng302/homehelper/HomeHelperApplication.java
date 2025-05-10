@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * Home Helper web app entry-point
@@ -23,4 +25,8 @@ public class HomeHelperApplication {
         SpringApplication.run(HomeHelperApplication.class, args);
     }
 
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
 }

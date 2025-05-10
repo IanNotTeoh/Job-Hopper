@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record GeoapifyLocationAPI(Country country, Postcode postcode, Suburb suburb, Address address, City city, Rank rank) {
+public record GeoapifyLocation(Country country, Postcode postcode, Suburb suburb, Address address, City city, Rank rank) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Country(String country,

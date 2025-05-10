@@ -1,17 +1,49 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.api.GeoapifyLocation;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.util.List;
+
 
 @Service
 public class LocationService {
     private final LocationRepository locationRepository;
+    private final RestTemplate restTemplate;
+    private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
+
+    @Value("${GEOAPIFY_KEY}")
+    private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate) {
         this.locationRepository = locationRepository;
+        this.restTemplate = restTemplate;
+    }
+
+    /**
+     * Retrieves location suggestions from the Geoapify Autocomplete API based on the input text.
+     *
+     * @param text The partial address or location to search for.
+     * @return A list of location suggestions as GeoapifyLocation objects.
+     */
+    public List<GeoapifyLocation> getAutocompleteLocation(String text) {
+        String url = UriComponentsBuilder
+                .fromHttpUrl(apiUrl)
+                .queryParam("text", text)
+                .queryParam("apiKey", apiKey)
+                .toUriString();
+        ResponseEntity<List<GeoapifyLocation>> response = restTemplate.exchange(url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GeoapifyLocation>>() {});
+        return response.getBody();
     }
 
     /**
@@ -62,4 +94,6 @@ public class LocationService {
 
         locationRepository.save(location);
     }
+
+
 }
