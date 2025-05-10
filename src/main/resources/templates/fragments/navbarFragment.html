@@ -1,16 +1,16 @@
 <div th:fragment="navbar" xmlns:th="http://www.w3.org/1999/xhtml">
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
+    <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
             <!-- collapse into hamburger menu on smaller screens -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            <button aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"
+                    class="navbar-toggler"
                     data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+                    data-bs-toggle="collapse" type="button">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -18,12 +18,16 @@
                 <ul class="navbar-nav ms-auto">
 
                     <!-- collapsible search bar -->
-                    <li class="nav-item" >
+                    <li class="nav-item">
                         <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
                             <nav class="navbar justify-content-between">
                                 <form class="d-flex align-items-center">
-                                    <input class="form-control py-2r" type="search" placeholder="Search" aria-label="Search">
-                                    <button class="btn search-btn py-1 mx-3" type="submit">Search</button>
+                                    <input aria-label="Search" class="form-control py-2r" id="searchBox"
+                                           placeholder="Search"
+                                           type="search"/>
+                                    <button class="btn search-btn py-1 mx-3" onclick="submitSearch()" type="button">
+                                        Search
+                                    </button>
                                 </form>
                             </nav>
                         </div>
@@ -31,9 +35,11 @@
 
                     <!-- search toggle, disappears on click -->
                     <li class="nav-item" onclick="this.style.display='none';">
-                        <button class="magnify-btn" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#navbarSearchCollapse" aria-expanded="false" aria-controls="navbarSearchCollapse">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="white" class="bi bi-search" viewBox="0 0 16 16">
+                        <button aria-controls="navbarSearchCollapse" aria-expanded="false" class="magnify-btn"
+                                data-bs-target="#navbarSearchCollapse" data-bs-toggle="collapse"
+                                type="button">
+                            <svg class="bi bi-search" fill="white" height="25" viewBox="0 0 16 16"
+                                 width="25" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                             </svg>
                         </button>
@@ -46,33 +52,33 @@
 
                     <!-- my renovations dropdown -->
                     <li class="nav-item dropdown custom-nav-dropdown">
-                        <button class="dropdown-toggle" type="button" id="renoListDropdown"
+                        <button aria-expanded="false" aria-haspopup="true" class="dropdown-toggle"
                                 data-bs-toggle="dropdown"
-                                aria-haspopup="true" aria-expanded="false">
+                                id="renoListDropdown" type="button">
                             My Renovations
                         </button>
-                        <div class="dropdown-menu"
-                             aria-labelledby="renoListDropdown">
+                        <div aria-labelledby="renoListDropdown"
+                             class="dropdown-menu">
                             <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
                             <a class="dropdown-item" th:href="@{/redirect-all-renovations}">View all records</a>
                             <div class="dropdown-divider d-none d-xl-block" style=
                                     "background-color: #e8e7e7"></div>
-                            <div th:each="renovation, iterStat : ${navRenovationRecords}"
-                                 th:if="${iterStat.index < 4}"
-                                 class="dropdown-submenu renovation-entry d-none d-xl-block"
-                                 style="background: #001A59; ">
-                                <a class="dropdown-item" th:text="${renovation.name}"
-                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
-                                   style="text-overflow: ellipsis;
+                            <div class="dropdown-submenu renovation-entry d-none d-xl-block"
+                                 style="background: #001A59; "
+                                 th:each="renovation, iterStat : ${navRenovationRecords}"
+                                 th:if="${iterStat.index < 4}">
+                                <a class="dropdown-item" style="text-overflow: ellipsis;
                                                  white-space: nowrap;
                                                  overflow: hidden;
                                                  display: inline-block;
                                                  max-width: 200px;
-                                                 vertical-align: middle;"></a>
+                                                 vertical-align: middle;"
+                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
+                                   th:text="${renovation.name}"></a>
                             </div>
                             <a class="dropdown-item d-none d-xl-block ms-3 w-50"
-                               th:if="${navRenovationRecords != null and navRenovationRecords.size() > 4}"
-                               th:href="@{/redirect-all-renovations}">
+                               th:href="@{/redirect-all-renovations}"
+                               th:if="${navRenovationRecords != null and navRenovationRecords.size() > 4}">
                                 See more.....
                             </a>
                         </div>
@@ -85,18 +91,18 @@
                             <span class="profile-name" th:text="'My Profile | ' + ${navFirstName}"></span>
                             <div class="profile-image-container ml-1">
                                 <img
-                                        th:src="@{${navProfileImage}}"
                                         alt="Profile Image"
-                                        class="rounded-circle image-fluid"/>
+                                        class="rounded-circle image-fluid"
+                                        th:src="@{${navProfileImage}}"/>
                             </div>
                         </a>
                     </li>
 
 
-                    <form th:if="${currentUri != null and currentUri.contains('/profile/')}"
+                    <form method="post"
                           th:action="@{/logout}"
-                          method="post">
-                        <button type="submit" class="signout-btn" aria-label="Sign out of your account">
+                          th:if="${currentUri != null and currentUri.contains('/profile/')}">
+                        <button aria-label="Sign out of your account" class="signout-btn" type="submit">
                             Sign Out
                         </button>
 
@@ -106,5 +112,35 @@
             </div>
         </div>
     </nav>
-</div>
+    <!-- ChatGPT written -->
+    <script>
+        // Function to handle search submission
+        function submitSearch() {
+            // Get the userId dynamically from your server-side context or JS
+            const userId = 2/* get the userId value from your server-side context or JS */;
 
+            // Get the search term from the input field
+            const searchTerm = document.getElementById('searchBox').value;
+
+            // Decide the page number (hardcoded to 1)
+            const pageNo = 1;
+
+            // Construct the URL with the parameters
+            const url = `/renovation/search/${userId}?pageNo=${pageNo}`;
+
+            // Redirect to the URL (like a form submission)
+            window.location.href = url;
+        }
+
+        // Listen for the Enter key press in the search input field
+        document.getElementById('searchBox').addEventListener('keydown', function (e) {
+            // Check if the Enter key (key code 13) was pressed
+            if (e.key === 'Enter') {
+                // Prevent the default form submission behavior (if any)
+                e.preventDefault();
+                // Trigger the search submission
+                submitSearch();
+            }
+        });
+    </script>
+</div>

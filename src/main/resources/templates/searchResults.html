@@ -41,28 +41,39 @@
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-5 mb-5">
-    <nav th:if="${renovationRecords.getTotalPages() > 1}">
-        <div class="d-flex justify-content-start">
-            <a class="btn btn-primary"
-               th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${renovationRecords.number + 1})}">
-                Next Page
-            </a>
-        </div>
-        <div class="d-flex justify-content-end">
+    <div class="d-flex justify-content-center align-items-center my-3 gap-2 flex-wrap">
+        <nav class="d-flex align-items-center gap-2" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
                th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${renovationRecords.number - 1})}">
-                Prev Page
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${1})}">
+                First
             </a>
-        </div>
 
-        <div class="d-flex justify-content-middle">
+            <a class="btn btn-primary"
+               th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number - 1)})}">
+                <
+            </a>
+
             <label th:if="${renovationRecords.getTotalPages() > 1}">
                 <input id="searchInput" min="0" th:attr="max=${maxPage}" th:data-user-id="${userId}"
-                       th:field="*{renovationRecords.number}" th:placeholder="*{renovationRecords.number}" type="number">
+                       th:field="*{renovationRecords.number}" th:placeholder="*{renovationRecords.number}"
+                       type="number">
             </label>
-        </div>
+
+            <a class="btn btn-primary"
+               th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)})}">
+                >
+            </a>
+
+            <a class="btn btn-primary"
+               th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage})}">
+                Last
+            </a>
+        </nav>
+    </div>
 
         <!-- Chatgpt written -->
         <script>
