@@ -48,7 +48,7 @@
             <!--Edit task form-->
             <hr style="height: 2px; background-color: black; border: none;">
             <h3 class="card-title m-0 text-center">Edit Task:</h3>
-            <form id="taskForm" th:action="@{/renovation/{id}/task/edit/{recordId} (id=${userId}, recordId=${recordId})}"
+            <form id="taskForm" th:action="@{/renovation/{id}/task/edit/{recordId}/{taskId} (id=${userId}, recordId=${recordId}, taskId=${taskId})}"
                   method="post">
                 <!--Task name input-->
                 <div class="mb-3">

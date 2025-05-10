@@ -156,6 +156,26 @@ public class RenovationService {
     }
 
     /**
+     * Parses a String with the format of a date, and returns the LocalDate object corresponding to that String.
+     *
+     * @param date The String in date format
+     *
+     * @return LocalDate object representing the content of the date string
+     *
+     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date
+     */
+    public LocalDate formatDate(String date) throws ParseException {
+        Date timeDate = null;
+        LocalDate dateWithoutTime = null;
+        if (!(date).isBlank()) {
+            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+            timeDate = formatter.parse(date);
+            dateWithoutTime = timeDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        return dateWithoutTime;
+    }
+
+    /**
      * Creates a Task  with the provided details and associated rooms.
      *
      * <p>If a non-empty due date string is provided, it is parsed into a {@link Date} object using the format "dd/MM/yyyy".</p>
@@ -169,13 +189,7 @@ public class RenovationService {
      */
 
     public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
-        Date date = null;
-        LocalDate dateWithoutTime = null;
-        if (!(dueDate).isBlank()) {
-            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-            date = formatter.parse(dueDate);
-            dateWithoutTime = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        }
+        LocalDate dateWithoutTime = formatDate(dueDate);
         Task task = new Task(taskName, taskDescription, dateWithoutTime, record);
         task.setRoomsList(taskRooms);
         taskRepository.save(task);
@@ -199,6 +213,15 @@ public class RenovationService {
      */
     public Optional<Task> getOneTask(Long taskId) {
         return taskRepository.findById(taskId);
+    }
+
+    /**
+     * Updates the information of the task in the repository
+     *
+     * @param task the task being updated
+     */
+    public void updateTask(Task task) throws IllegalArgumentException {
+        taskRepository.save(task);
     }
 
     /**
