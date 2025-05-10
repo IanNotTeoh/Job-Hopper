@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -43,9 +42,12 @@ public class LocationService {
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
+                .build()
+                .encode()
                 .toUriString();
-        ResponseEntity<GeoapifyResponse> response = restTemplate.exchange(url, HttpMethod.GET, null, new ParameterizedTypeReference<GeoapifyResponse>() {
-        });
+        logger.info("URL GET REQ: {}", url);
+        logger.info("raw response: {}", restTemplate.getForEntity(url, String.class).getBody());
+        ResponseEntity<GeoapifyResponse> response = restTemplate.exchange(url, HttpMethod.GET, null, GeoapifyResponse.class);
         return response.getBody();
     }
 
@@ -98,6 +100,4 @@ public class LocationService {
 
         locationRepository.save(location);
     }
-
-
 }
