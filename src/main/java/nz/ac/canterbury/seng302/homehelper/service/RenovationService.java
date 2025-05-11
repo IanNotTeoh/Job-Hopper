@@ -230,7 +230,7 @@ public class RenovationService {
      * @return a list of similarly named records
      */
     public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNo-1, pageSize);
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 }
