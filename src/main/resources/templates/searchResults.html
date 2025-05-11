@@ -45,18 +45,18 @@
     <div class="d-flex justify-content-center align-items-center my-3 gap-2 flex-wrap">
         <nav class="d-flex align-items-center gap-2" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
-               th:classappend="${pageNo <= 1} ? ' disabled'"
+               th:classappend="${pageNo <= 0} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0}, searchString=${param.searchString})}">
                 First
             </a>
 
             <a class="btn btn-primary"
-               th:classappend="${pageNo <= 1} ? ' disabled'"
+               th:classappend="${pageNo <= 0} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number - 1)}, searchString=${param.searchString})}">
                 <
             </a>
 
-            <label th:if="${renovationRecords.getTotalPages() > 1}">
+            <label th:if="${renovationRecords.getTotalPages() > 10}">
                 <input id="pageInput" min="0"
                        th:attr="
                           max=${maxPage},
@@ -64,6 +64,49 @@
                           data-user-id=${userId}"
                        th:data-search-string="${searchString}">
             </label>
+
+            <ul class="pagination" th:if="${renovationRecords.getTotalPages() <= 10}">
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 1}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 0} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0}, searchString=${param.searchString})}">1</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 1}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 1} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${1}, searchString=${param.searchString})}">2</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 2}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 2} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${2}, searchString=${param.searchString})}">3</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 3}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 3} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${3}, searchString=${param.searchString})}">4</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 4}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 4} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${4}, searchString=${param.searchString})}">5</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 5}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 5} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${5}, searchString=${param.searchString})}">6</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 6}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 6} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${6}, searchString=${param.searchString})}">7</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 7}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 7} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${7}, searchString=${param.searchString})}">8</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 8}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 8} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${8}, searchString=${param.searchString})}">9</a>
+                </li>
+                <li class="page-item" th:if="${renovationRecords.getTotalPages() > 9}"><a class="page-link"
+                                                                                          th:classappend="${pageNo == 9} ? 'current-page-active'"
+                                                                                          th:href="@{/renovation/search/{id}(id=${userId},pageNo=${9}, searchString=${param.searchString})}">10</a>
+                </li>
+            </ul>
 
             <a class="btn btn-primary"
                th:classappend="${pageNo >= maxPage} ? ' disabled'"

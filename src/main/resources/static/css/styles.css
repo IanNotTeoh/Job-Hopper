@@ -825,3 +825,26 @@ a.btn.disabled {
     cursor: default;
     text-decoration: none;
 }
+
+.page-link {
+    background: #FD3735;
+    color: #FFFFFF;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1rem;
+}
+
+.page-link:hover {
+    background-color: #001A59;
+    color: #FFFFFF !important;
+    transform: scale(1.05);
+    border: none;
+}
+
+.page-item .page-link.current-page-active {
+    background-color: #001A59;
+    color: #FFFFFF !important;
+    border: none;
+    pointer-events: none;
+    cursor: default;
+}
+

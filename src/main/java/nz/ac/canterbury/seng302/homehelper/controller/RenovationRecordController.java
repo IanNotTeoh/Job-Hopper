@@ -344,11 +344,10 @@ public class RenovationRecordController {
     @GetMapping("/renovation/search/{id}")
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
-                                          @RequestParam(defaultValue = "1") String pageNo,
+                                          @RequestParam(defaultValue = "1") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
-        int pageNoAsInt = Integer.parseInt(pageNo);
-        Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNoAsInt + 1, pageSize);
+        Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo + 1, pageSize);
         System.out.println(renovations.getContent());
         System.out.println(renovations.getTotalPages());
         System.out.println(renovations.getNumber());
