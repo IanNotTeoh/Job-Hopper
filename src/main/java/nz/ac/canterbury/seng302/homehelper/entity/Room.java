@@ -13,7 +13,7 @@ public class Room {
     @Column(nullable = false)
     private String name;
 
-    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id", nullable = false)
     private RenovationRecord renovationRecord;
 
