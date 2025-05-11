@@ -81,12 +81,12 @@ public class RenovationRecordControllerSearchPaginateTest {
         mockMvc.perform(get("/renovation/search/"+validUser.getUid())
                         .param("pageNo", "4")
                         .param("pageSize", "6")
-                .param("searchString", "room"))
+                        .param("searchString", "Record"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResults"))
                 .andExpect(model().attributeExists("renovationRecords"))
                 .andExpect(model().attribute("pageNo", 4))
-                .andExpect(model().attribute("searchString", "room"))
+                .andExpect(model().attribute("searchString", "Record"))
                 .andExpect(model().attribute("hasRenovations",true));
     }
 
