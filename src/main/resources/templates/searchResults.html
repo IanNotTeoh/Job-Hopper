@@ -45,13 +45,13 @@
         <nav class="d-flex align-items-center gap-2" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
                th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${1})}">
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${1}, searchString=${param.searchString})}">
                 First
             </a>
 
             <a class="btn btn-primary"
                th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number - 1)})}">
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number - 1)}, searchString=${param.searchString})}">
                 <
             </a>
 
@@ -63,13 +63,13 @@
 
             <a class="btn btn-primary"
                th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)})}">
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, searchString=${param.searchString})}">
                 >
             </a>
 
             <a class="btn btn-primary"
                th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage})}">
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage}, searchString=${param.searchString})}">
                 Last
             </a>
         </nav>
@@ -83,7 +83,7 @@
                     const page = input.value.trim();
                     const userId = input.dataset.userId;
                     if (page !== '') {
-                        window.location.href = `/renovation/search/${userId}?pageNo=${encodeURIComponent(page)}`;
+                        window.location.href = `/renovation/search/${userId}?pageNo=${encodeURIComponent(page)}&searchString=${encodeURIComponent(searchTerm)}`;
                     }
                 }
             });

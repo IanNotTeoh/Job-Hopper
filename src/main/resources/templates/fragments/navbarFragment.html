@@ -126,21 +126,22 @@
             const pageNo = 1;
 
             // Construct the URL with the parameters
-            const url = `/renovation/search/${userId}?pageNo=${pageNo}`;
+            const url = `/renovation/search/${userId}?pageNo=${pageNo}&searchString=${searchTerm}`;
 
             // Redirect to the URL (like a form submission)
             window.location.href = url;
         }
-
-        // Listen for the Enter key press in the search input field
-        document.getElementById('searchBox').addEventListener('keydown', function (e) {
-            // Check if the Enter key (key code 13) was pressed
-            if (e.key === 'Enter') {
-                // Prevent the default form submission behavior (if any)
-                e.preventDefault();
-                // Trigger the search submission
-                submitSearch();
-            }
+        document.addEventListener('DOMContentLoaded', function () { // ensures script runs after DOM loads
+            // Listen for the Enter key press in the search input field
+            document.getElementById('searchBox').addEventListener('keydown', function (e) {
+                // Check if the Enter key (key code 13) was pressed
+                if (e.key === 'Enter') {
+                    // Prevent the default form submission behavior (if any)
+                    e.preventDefault();
+                    // Trigger the search submission
+                    submitSearch();
+                }
+            });
         });
     </script>
 </div>
