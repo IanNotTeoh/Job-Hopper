@@ -341,6 +341,17 @@ public class RenovationRecordController {
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
 
+    /**
+     * Displays and populates data for the search results page
+     *
+     * @param userId       the id if the signed-in user
+     * @param model        (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param pageNo       current page in the search page the user is on
+     * @param pageSize     amount of renovation records to be stored on each page
+     * @param searchString the string that the user inputted to reach the search page
+     * @return the next html page to load
+     */
+
     @GetMapping("/renovation/search/{id}")
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
