@@ -367,7 +367,7 @@ public class RenovationRecordController {
             model.addAttribute("userId", userId);
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("pageNo", renovations.getNumber());
-            model.addAttribute("pageSize", pageSize);
+            model.addAttribute("totalNumPages", renovations.getTotalPages());
             model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             model.addAttribute("searchString", searchString);
             return "searchResults";
