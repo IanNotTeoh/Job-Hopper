@@ -45,13 +45,13 @@
     <div class="d-flex justify-content-center align-items-center my-3 gap-2 flex-wrap">
         <nav class="d-flex align-items-center gap-2" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
-               th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${1}, searchString=${param.searchString})}">
+               th:classappend="${pageNo <= 1} ? ' disabled'"
+               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0}, searchString=${param.searchString})}">
                 First
             </a>
 
             <a class="btn btn-primary"
-               th:classappend="${!renovationRecords.hasPrevious()} ? ' disabled'"
+               th:classappend="${pageNo <= 1} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number - 1)}, searchString=${param.searchString})}">
                 <
             </a>
@@ -63,13 +63,13 @@
             </label>
 
             <a class="btn btn-primary"
-               th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
+               th:classappend="${pageNo >= maxPage} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, searchString=${param.searchString})}">
                 >
             </a>
 
             <a class="btn btn-primary"
-               th:classappend="${!renovationRecords.hasNext()} ? ' disabled'"
+               th:classappend="${pageNo >= maxPage} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage}, searchString=${param.searchString})}">
                 Last
             </a>

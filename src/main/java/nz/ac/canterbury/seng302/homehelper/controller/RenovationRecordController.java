@@ -347,13 +347,17 @@ public class RenovationRecordController {
                                           @RequestParam(defaultValue = "1") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
-        Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
+        Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo + 1, pageSize);
+        System.out.println(renovations.getContent());
+        System.out.println(renovations.getTotalPages());
+        System.out.println(renovations.getNumber());
+        
         model.addAttribute("renovationRecords", renovations);
         model.addAttribute("userId", userId);
         model.addAttribute("hasRenovations", !renovations.isEmpty());
-        model.addAttribute("pageNo", pageNo);
+        model.addAttribute("pageNo", renovations.getNumber());
         model.addAttribute("pageSize", pageSize);
-        model.addAttribute("maxPage", (int) Math.ceil((double) renovations.getTotalElements() / pageSize));
+        model.addAttribute("maxPage", renovations.getTotalPages() - 1);
         return "searchResults";
     }
 }

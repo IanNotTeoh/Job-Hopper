@@ -6,8 +6,8 @@
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
 
-<!--            get user id-->
-            <span id="currentUserId" th:data-user-id="${userId}" style="display:none;"></span>
+            <!--            get user id-->
+            <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
             <!-- collapse into hamburger menu on smaller screens -->
@@ -127,7 +127,7 @@
             const searchTerm = document.getElementById('searchBox').value;
 
             // Decide the page number (hardcoded to 1)
-            const pageNo = 1;
+            const pageNo = 0;
 
             // Construct the URL with the parameters
             const url = `/renovation/search/${userId}?pageNo=${pageNo}&searchString=${searchTerm}`;
@@ -135,6 +135,7 @@
             // Redirect to the URL (like a form submission)
             window.location.href = url;
         }
+
         document.addEventListener('DOMContentLoaded', function () { // ensures script runs after DOM loads
             // Listen for the Enter key press in the search input field
             document.getElementById('searchBox').addEventListener('keydown', function (e) {
