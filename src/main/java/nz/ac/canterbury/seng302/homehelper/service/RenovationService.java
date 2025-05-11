@@ -87,10 +87,12 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
+     *
+     * @return
      */
-    public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
+    public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        renovationRepository.save(renovationRecord);
+        return renovationRepository.save(renovationRecord);
     }
 
     /**
@@ -159,9 +161,7 @@ public class RenovationService {
      * Parses a String with the format of a date, and returns the LocalDate object corresponding to that String.
      *
      * @param date The String in date format
-     *
      * @return LocalDate object representing the content of the date string
-     *
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date
      */
     public LocalDate formatDate(String date) throws ParseException {
@@ -188,11 +188,11 @@ public class RenovationService {
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
      */
 
-    public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
+    public Task createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
         LocalDate dateWithoutTime = formatDate(dueDate);
         Task task = new Task(taskName, taskDescription, dateWithoutTime, record);
         task.setRoomsList(taskRooms);
-        taskRepository.save(task);
+        return taskRepository.save(task);
     }
 
     /**
@@ -260,7 +260,7 @@ public class RenovationService {
      * being able to display the rooms in the way mandated by the add/edit task forms.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRooms the list of rooms associated with the task
+     * @param taskRooms    the list of rooms associated with the task
      * @return a list of Long IDs of the rooms
      */
     public List<Long> getRoomIds(Long renovationId, List<Room> taskRooms) {
@@ -280,12 +280,12 @@ public class RenovationService {
      * Gets a list of records named similarly to search string
      *
      * @param searchString the string used to find records with similar names
-     * @param pageNo page number
-     * @param pageSize the amount of records on each page
+     * @param pageNo       page number
+     * @param pageSize     the amount of records on each page
      * @return a list of similarly named records
      */
     public List<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNo-1, pageSize);
+        Pageable pageable = PageRequest.of(pageNo - 1, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 }

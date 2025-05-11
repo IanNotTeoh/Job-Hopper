@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -21,7 +22,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.hamcrest.Matchers.is;
@@ -33,6 +36,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class RenovationTaskControllerEditIntegrationTest {
 
+    public static final String ROOM_1 = "room1";
+    public static final String ROOM_2 = "room2";
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
@@ -47,11 +52,12 @@ public class RenovationTaskControllerEditIntegrationTest {
     @Autowired
     private RenovationService renovationService;
     @Autowired
+    private RoomRepository roomRepository;
+    @Autowired
     private UserService userService;
 
     @BeforeEach
     void resetRepository() {
-        userRepository.deleteAll();
         SecurityContextHolder.clearContext();
     }
 
@@ -66,104 +72,101 @@ public class RenovationTaskControllerEditIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));
     }
 
-    //GET PAGE WHEN LOGGED IN
+    private RenovationRecord saveRecordForUserWithRooms() {
+        RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
+
+        Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
+        Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
+
+        savedRenovation.setRoomsList(List.of(room1, room2));
+        renovationService.updateRenovationRecord(savedRenovation);
+        return savedRenovation;
+    }
+
     @Test
+    @Transactional
     public void testEditTask_UserOwnsRecord_ReturnEditPage() throws Exception {
         saveUser();
-
-        renovationService.newRenovationRecord(renovationRecord);
-
-        Room room1 = new Room("room1", renovationRecord);
-        Room room2 = new Room("room2", renovationRecord);
-
-        renovationRecord.setRoomsList(List.of(room1, room2));
-        renovationService.updateRenovationRecord(renovationRecord);
+        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
 
         String dueDate = "10/11/2101";
+        Task createdTask = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), renovationService.getRoomsByRenovationId(savedRenovation.getRenovationId()).get(), dueDate, savedRenovation);
 
-        renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(room1, room2), dueDate, renovationRecord);
-
-        mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), renovationRecord.getRenovationId(), renovationTask.getTaskId()))
+        mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), renovationRecord.getRenovationId(), createdTask.getTaskId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editTask.html"))
-                .andExpect(model().attribute("name", renovationTask.getName()))
-                .andExpect(model().attribute("description", renovationTask.getDescription()))
+                .andExpect(model().attribute("taskName", renovationTask.getName()))
+                .andExpect(model().attribute("taskDescription", renovationTask.getDescription()))
                 .andExpect(model().attribute("rooms", Matchers.contains(
                         Matchers.hasProperty("name", is("room1")),
                         Matchers.hasProperty("name", is("room2"))
                 )))
-                .andExpect(model().attribute("dueDate", dueDate))
-                .andExpect(model().attribute("taskId", renovationTask.getTaskId()));
+                .andExpect(model().attribute("taskDate", dueDate));
     }
 
-    //GET PAGE WHEN USER DOESN'T OWN RECORD
     @Test
+    @Transactional
     public void testEditTask_RecordNotOwnedByUser_RedirectsToAllRenovations() throws Exception {
         saveUser();
-        UserProfile otherUser = new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!");
-        userRepository.save(otherUser);
-        renovationService.newRenovationRecord(new RenovationRecord("Other Renovation", "Description", otherUser));
-        RenovationRecord otherRecord = renovationService.getRenovationRecord("Other Renovation", validUser.getUid().intValue());
-
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!"));
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user2.getEmail(), "1234Test!"));
         String dueDate = "10/11/2101";
 
-        renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, renovationRecord);
+        Task user1Task = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), new ArrayList<Room>(), dueDate, user1Record);
 
-        mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), otherRecord.getRenovationId(), renovationTask.getTaskId()))
+        mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", user2.getUid(), user1Record.getRenovationId(), user1Task.getTaskId()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/redirect-all-renovations"));
     }
 
-    //GET PAGE WHEN NO USER LOGGED IN
     @Test
     public void testEditTask_UserNotLoggedIn_RedirectsToLogin() throws Exception {
-        renovationService.newRenovationRecord(new RenovationRecord("Other Renovation", "Description", validUser));
-        RenovationRecord otherRecord = renovationService.getRenovationRecord("Other Renovation", validUser.getUid().intValue());
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        SecurityContextHolder.clearContext();
 
+        int someoneElseRecordId = 5;
         String dueDate = "10/11/2101";
 
-        renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, renovationRecord);
+        Task createdTask = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), new ArrayList<>(), dueDate, renovationRecord);
 
-        mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), otherRecord.getRenovationId(), renovationTask.getTaskId()))
+        mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), someoneElseRecordId, createdTask.getTaskId()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
 
     //POST TASK WHEN INPUT VALID
     @Test
+    @Transactional
     public void testEditTask_WithValidInput_RedirectsToViewPage() throws Exception {
         saveUser();
-        renovationService.newRenovationRecord(renovationRecord);
-        Room room = new Room("Kitchen", renovationRecord);
-        renovationRecord.setRoomsList(List.of(room));
-        renovationService.updateRenovationRecord(renovationRecord);
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
 
         String dueDate = "10/11/2101";
 
-        renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, renovationRecord);
+        Task user1Task = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, user1Record);
 
-        mockMvc.perform(post("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), renovationRecord.getRenovationId(), renovationTask.getTaskId())
+        mockMvc.perform(post("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), user1Record.getRenovationId(), user1Task.getTaskId())
                         .param("taskName", "Kitchen Overhaul")
                         .param("taskDescription", "Overhauling the Kitchen")
                         .param("date", "03/09/2125"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + user1Record.getRenovationId()));
     }
 
     //POST TASK WHEN INPUT INVALID
     @Test
+    @Transactional
     public void testEditTask_WithInvalidInput_ReturnsFormWithErrors() throws Exception {
         saveUser();
-        renovationService.newRenovationRecord(renovationRecord);
-        Room room = new Room("Kitchen", renovationRecord);
-        renovationRecord.setRoomsList(List.of(room));
-        renovationService.updateRenovationRecord(renovationRecord);
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
 
         String dueDate = "10/11/2101";
 
-        renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, renovationRecord);
+        Task user1Task = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, user1Record);
 
-        mockMvc.perform(post("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), renovationRecord.getRenovationId(), renovationTask.getTaskId())
+        mockMvc.perform(post("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), user1Record.getRenovationId(), user1Task.getTaskId())
                         .param("taskName", "")
                         .param("taskDescription", "Overhauling the Kitchen")
                         .param("date", "03/09/2125"))
