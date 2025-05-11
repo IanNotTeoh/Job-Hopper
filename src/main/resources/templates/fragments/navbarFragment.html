@@ -5,6 +5,10 @@
 
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
+
+<!--            get user id-->
+            <span id="currentUserId" th:data-user-id="${userId}" style="display:none;"></span>
+
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
             <!-- collapse into hamburger menu on smaller screens -->
             <button aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"
@@ -117,7 +121,7 @@
         // Function to handle search submission
         function submitSearch() {
             // Get the userId dynamically from your server-side context or JS
-            const userId = 2/* get the userId value from your server-side context or JS */;
+            const userId = document.getElementById('currentUserId').dataset.userId;
 
             // Get the search term from the input field
             const searchTerm = document.getElementById('searchBox').value;

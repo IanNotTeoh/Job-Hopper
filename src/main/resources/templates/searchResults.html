@@ -41,6 +41,7 @@
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-5 mb-5">
+        <!--    Pagination logic and buttons -->
     <div class="d-flex justify-content-center align-items-center my-3 gap-2 flex-wrap">
         <nav class="d-flex align-items-center gap-2" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
@@ -89,8 +90,9 @@
             });
         </script>
     </nav>
-    <h2 class="card-title m-0" th:text="'Search Results'">Search Results</h2>
-    <!-- if Renovations exist -->
+
+    <h2 class="card-title m-0" th:text="'Search results for ' + ${param.searchString}"></h2>
+    <!-- Display renovations if Renovations exist -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" th:if="${hasRenovations}">
         <div class="col d-flex justify-content-center" id="recordAllRecords"
              th:each="renovation : ${renovationRecords}">
@@ -102,6 +104,12 @@
                         <p class="card-text description"
                            style="white-space: pre-wrap;"
                            th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
+
+                        <ul class="card-text rooms ps-3">
+                            <li th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
+                                th:text="${room.name}"></li>
+                            <li th:if="${renovation.getRooms().size() > 3}">...</li>
+                        </ul>
                     </div>
                     <div class="d-flex justify-content-center mt-4 w-100" style="gap:1.5rem; height: 16%;">
                         <a class="cancel-btn btn rounded-3"
