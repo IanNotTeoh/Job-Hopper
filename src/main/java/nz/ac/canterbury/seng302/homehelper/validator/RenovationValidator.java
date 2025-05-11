@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,15 +27,15 @@ public class RenovationValidator {
     /**
      * Regex for making sure the date string has the right amount of digits for DD-MM-YYYY
      */
-    public static final Pattern dateRegexWithDot = Pattern.compile("^(\\d{1,2}).(\\d{1,2}).(\\d{2,4})$");
+    public static final Pattern dateRegexWithDot = Pattern.compile("^(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})$");
     /**
      * Regex for task name, reno name and room name
      */
-    private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
+    private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
     private final RenovationService recordService;
 
     @Autowired
-    public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
+    public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
     }
 
@@ -128,7 +127,7 @@ public class RenovationValidator {
      * the list may contain a mix of Room objects and Strings (e.g., new room names entered by the user).
      * Only the String entries are validated by this method.
      *
-     * @param rooms  A list containing a mix of {@link Room} entities and String values representing room names.
+     * @param rooms  A list containing a mix of Room entities and String values representing room names.
      * @param errors A map to which any validation errors will be added, where the key is the error attribute and the value is the message.
      */
 
@@ -141,7 +140,6 @@ public class RenovationValidator {
             }
         }
     }
-
 
     /**
      * Checks that the input date is valid, in the correct format, and in the future

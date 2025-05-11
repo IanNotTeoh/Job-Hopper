@@ -178,8 +178,10 @@ public class RenovationService {
                         int day = Integer.parseInt(matcher.group(1));
                         int month = Integer.parseInt(matcher.group(2));
                         int year = Integer.parseInt(matcher.group(3));
-
-                        if (year < 100) {
+                        if (year <= 0 || year >= 100 && year < 1000) {
+                            return null;
+                        }
+                        if (year < 100 && year > 0) {
                             year += 2000;
                         }
                         return LocalDate.of(year, month, day);
