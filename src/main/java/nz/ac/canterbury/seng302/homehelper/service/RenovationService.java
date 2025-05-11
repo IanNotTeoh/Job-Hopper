@@ -12,14 +12,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -27,9 +30,11 @@ import java.util.Optional;
  */
 @Service
 public class RenovationService {
+    private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
+
 
     @Autowired
     public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
@@ -50,7 +55,7 @@ public class RenovationService {
      */
     public List<RenovationRecord> getAllRenovationRecords(int uid) {
         Optional<List<RenovationRecord>> renovationRecords = this.renovationRepository.findAllRecordByUser((long) uid);
-        return renovationRecords.orElse(new ArrayList<RenovationRecord>());
+        return renovationRecords.orElse(new ArrayList<>());
     }
 
     /**
@@ -156,23 +161,35 @@ public class RenovationService {
     }
 
     /**
-     * Parses a String with the format of a date, and returns the LocalDate object corresponding to that String.
+     * Attempts to match various little endian date formats such as DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY
+     * as well as converting double-digit years and treating them as four digits. Eg 2/2/25 == 2/2/2025
+     * the leap year edge case is checked for by LocalDate.of(year, month, day)
+     * Any errors in the format will result in a null being returned to be handled by the validate function
      *
-     * @param date The String in date format
-     *
-     * @return LocalDate object representing the content of the date string
-     *
-     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date
+     * @param dateInput raw string input of date string
+     * @return valid LocalDate or null if not.
      */
-    public LocalDate formatDate(String date) throws ParseException {
-        Date timeDate = null;
-        LocalDate dateWithoutTime = null;
-        if (!(date).isBlank()) {
-            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-            timeDate = formatter.parse(date);
-            dateWithoutTime = timeDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    public LocalDate returnFormattedLocalDate(String dateInput) {
+        for (Pattern datePattern : DATE_PATTERNS) {
+            if (datePattern.matcher(dateInput).matches()) {
+                Matcher matcher = datePattern.matcher(dateInput);
+                if (matcher.matches()) {
+                    try {
+                        int day = Integer.parseInt(matcher.group(1));
+                        int month = Integer.parseInt(matcher.group(2));
+                        int year = Integer.parseInt(matcher.group(3));
+
+                        if (year < 100) {
+                            year += 2000;
+                        }
+                        return LocalDate.of(year, month, day);
+                    } catch (DateTimeException | IllegalArgumentException exception) {
+                        return null;
+                    }
+                }
+            }
         }
-        return dateWithoutTime;
+        return null;
     }
 
     /**
@@ -180,17 +197,17 @@ public class RenovationService {
      *
      * <p>If a non-empty due date string is provided, it is parsed into a {@link Date} object using the format "dd/MM/yyyy".</p>
      *
-     * @param taskName        The name of the task to be created.
-     * @param taskDescription A short description of the task.
-     * @param taskRooms       A list of {@link Room} entities that this task is associated with.
-     * @param dueDate         A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
-     * @param record          The {@link RenovationRecord} that this task is linked to.
+     * @param taskName         The name of the task to be created.
+     * @param taskDescription  A short description of the task.
+     * @param taskRooms        A list of {@link Room} entities that this task is associated with.
+     * @param dueDate          A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
+     * @param renovationRecord The {@link RenovationRecord} that this task is linked to.
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
      */
 
-    public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
-        LocalDate dateWithoutTime = formatDate(dueDate);
-        Task task = new Task(taskName, taskDescription, dateWithoutTime, record);
+    public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
+        LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
+        Task task = new Task(taskName, taskDescription, dateWithoutTime, renovationRecord);
         task.setRoomsList(taskRooms);
         taskRepository.save(task);
     }
@@ -260,7 +277,7 @@ public class RenovationService {
      * being able to display the rooms in the way mandated by the add/edit task forms.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRooms the list of rooms associated with the task
+     * @param taskRooms    the list of rooms associated with the task
      * @return a list of Long IDs of the rooms
      */
     public List<Long> getRoomIds(Long renovationId, List<Room> taskRooms) {
@@ -280,12 +297,12 @@ public class RenovationService {
      * Gets a list of records named similarly to search string
      *
      * @param searchString the string used to find records with similar names
-     * @param pageNo page number
-     * @param pageSize the amount of records on each page
+     * @param pageNo       page number
+     * @param pageSize     the amount of records on each page
      * @return a list of similarly named records
      */
     public List<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNo-1, pageSize);
+        Pageable pageable = PageRequest.of(pageNo - 1, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 }
