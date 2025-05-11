@@ -358,14 +358,21 @@ public class RenovationRecordController {
                                           @RequestParam(defaultValue = "1") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
-        Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
-        model.addAttribute("renovationRecords", renovations);
-        model.addAttribute("userId", userId);
-        model.addAttribute("hasRenovations", !renovations.isEmpty());
-        model.addAttribute("pageNo", renovations.getNumber());
-        model.addAttribute("pageSize", pageSize);
-        model.addAttribute("maxPage", renovations.getTotalPages() - 1);
-        model.addAttribute("searchString", searchString);
-        return "searchResults";
+        try {
+            Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
+            if (pageNo > renovations.getTotalPages()) {
+                return "notFound";
+            }
+            model.addAttribute("renovationRecords", renovations);
+            model.addAttribute("userId", userId);
+            model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("pageNo", renovations.getNumber());
+            model.addAttribute("pageSize", pageSize);
+            model.addAttribute("maxPage", renovations.getTotalPages() - 1);
+            model.addAttribute("searchString", searchString);
+            return "searchResults";
+        } catch (Exception e) {
+            return "notFound";
+        }
     }
 }
