@@ -129,11 +129,8 @@
             // Decide the page number (hardcoded to 1)
             const pageNo = 0;
 
-            // Construct the URL with the parameters
-            const url = `/renovation/search/${userId}?pageNo=${pageNo}&searchString=${searchTerm}`;
-
             // Redirect to the URL (like a form submission)
-            window.location.href = url;
+            window.location.href = `/renovation/search/${userId}?pageNo=${pageNo}&searchString=${searchTerm}`;
         }
 
         document.addEventListener('DOMContentLoaded', function () { // ensures script runs after DOM loads

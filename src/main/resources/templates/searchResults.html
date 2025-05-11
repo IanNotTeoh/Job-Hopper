@@ -41,7 +41,7 @@
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-5 mb-5">
-        <!--    Pagination logic and buttons -->
+    <!--    Pagination logic and buttons -->
     <div class="d-flex justify-content-center align-items-center my-3 gap-2 flex-wrap">
         <nav class="d-flex align-items-center gap-2" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
@@ -57,9 +57,12 @@
             </a>
 
             <label th:if="${renovationRecords.getTotalPages() > 1}">
-                <input id="searchInput" min="0" th:attr="max=${maxPage}" th:data-user-id="${userId}"
-                       th:field="*{renovationRecords.number}" th:placeholder="*{renovationRecords.number}"
-                       type="number">
+                <input id="pageInput" min="0"
+                       th:attr="
+                          max=${maxPage},
+                          value=${pageNo},
+                          data-user-id=${userId}"
+                       th:data-search-string="${searchString}">
             </label>
 
             <a class="btn btn-primary"
@@ -76,20 +79,20 @@
         </nav>
     </div>
 
-        <!-- Chatgpt written -->
-        <script>
-            const input = document.getElementById('pageInput');
-            input.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                    const page = input.value.trim();
-                    const userId = input.dataset.userId;
-                    if (page !== '') {
-                        window.location.href = `/renovation/search/${userId}?pageNo=${encodeURIComponent(page)}&searchString=${encodeURIComponent(searchTerm)}`;
-                    }
+    <!-- Chatgpt written -->
+    <script>
+        const input = document.getElementById('pageInput');
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                const page = input.value.trim();
+                const userId = input.dataset.userId;
+                const searchString = (e.target.dataset.searchString === undefined || e.target.dataset.searchString === null) ? "" : e.target.dataset.searchString;
+                if (page !== '') {
+                    window.location.href = `/renovation/search/${userId}?pageNo=${encodeURIComponent(page)}&searchString=${encodeURIComponent(searchString)}`;
                 }
-            });
-        </script>
-    </nav>
+            }
+        });
+    </script>
 
     <h2 class="card-title m-0" th:text="'Search results for ' + ${param.searchString}"></h2>
     <!-- Display renovations if Renovations exist -->
