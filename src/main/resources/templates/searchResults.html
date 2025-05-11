@@ -15,8 +15,9 @@
             font-size: 1.2rem !important;
             width: 35% !important;
             color: white !important;
-            padding: 0 !important;
-            margin-left: 0 !important;
+            padding: 4px !important;
+            margin-left: 4px !important;
+            margin-right: 4px !important;
         }
 
         @media (max-width: 576px) {
@@ -34,16 +35,20 @@
                 gap: 0.5rem !important;
             }
         }
+
+        header.custom-nav-bar {
+            margin: 0 !important;
+        }
     </style>
 </head>
 
 <body id="pageWithNavbar">
-<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
 
-<div class="container mt-5 mb-5">
-    <h2 class="card-title m-0" th:text="'Search results for ' + ${param.searchString}"></h2>
+<div class="container mt-0 mb-0">
+    <h3 class="card-title m-0 pt-0" th:text="'Search results for ' + ${param.searchString}"></h3>
     <!--    Pagination logic and buttons -->
-    <div class="d-flex justify-content-center align-items-center my-3 flex-wrap">
+    <div class="d-flex justify-content-center align-items-center flex-wrap mt-0 mb-1">
         <nav class="d-flex align-items-center" th:if="${renovationRecords.getTotalPages() > 1}">
             <a class="btn btn-primary"
                th:classappend="${pageNo <= 0} ? ' disabled'"
@@ -54,17 +59,8 @@
             <a class="btn btn-primary"
                th:classappend="${pageNo <= 0} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number - 1)}, searchString=${param.searchString})}">
-                <
+                <<
             </a>
-
-            <label th:if="${renovationRecords.getTotalPages() > 10}">
-                <input id="pageInput" min="0"
-                       th:attr="
-                          max=${maxPage},
-                          value=${pageNo},
-                          data-user-id=${userId}"
-                       th:data-search-string="${searchString}">
-            </label>
 
             <ul class="pagination mb-0" th:if="${renovationRecords.getTotalPages() <= 10}">
                 <li class="page-item" th:if="${renovationRecords.getTotalPages() > 1}"><a class="page-link"
@@ -112,17 +108,26 @@
             <a class="btn btn-primary"
                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, searchString=${param.searchString})}">
-                >
+                >>
             </a>
 
-            <a class="btn btn-primary me-2"
+            <a class="btn btn-primary"
                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage}, searchString=${param.searchString})}">
                 Last
             </a>
         </nav>
     </div>
-
+    <div class="d-flex justify-content-center align-items-center mt-1 mb-0 flex-wrap">
+        <label th:if="${renovationRecords.getTotalPages() > 1}">
+            <input id="pageInput" min="0"
+                   th:attr="
+                          max=${maxPage},
+                          value=${pageNo},
+                          data-user-id=${userId}"
+                   th:data-search-string="${searchString}">
+        </label>
+    </div>
     <!-- Chatgpt written -->
     <script>
         const input = document.getElementById('pageInput');
