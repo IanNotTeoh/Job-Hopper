@@ -259,7 +259,7 @@ public class UserValidator {
      * @return true if name matches the regex
      */
     private boolean isValidCharacterName(String name) {
-        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་]+$";
+        String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་་།]+$";
         return Pattern.compile(regexPattern).matcher(name).matches();
     }
 

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -19,32 +20,39 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.text.ParseException;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
 @Controller
 public class RenovationTaskController {
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final RenovationService renovationService;
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(RenovationTaskController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
                              RenovationValidator renovationValidator,
-                             RenovationService renovationService) {
+                             RenovationService renovationService,
+                             TaskService taskService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
+        this.taskService = taskService;
     }
 
     /**
      * Displays and populates data for adding renovation task page
      *
-     * @param userId the id of the logged-in user
+     * @param userId   the id of the logged-in user
      * @param recordId the record id of the renovation record
-     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @GetMapping("/renovation/{id}/task/new/{recordId}")
@@ -59,14 +67,14 @@ public class RenovationTaskController {
         if (redirect != null) return redirect;
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
-            RenovationRecord record = displayRecord.get();
-            rePopulateExistingRenovationFormFields(model, record, userId.intValue());
+            RenovationRecord renovationRecord = displayRecord.get();
+            rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
             if (selectedRoomIds != null) {
                 model.addAttribute("taskRooms", selectedRoomIds);
             }
             return "addTask.html";
         }
-        return "redirect:/redirect-all-renovations";
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
 
     /**
@@ -89,26 +97,26 @@ public class RenovationTaskController {
                                 @RequestParam String taskDescription,
                                 @RequestParam(name = "taskRooms", required = false) List<Long> taskRooms,
                                 @RequestParam(value = "date", required = false)
-                                    @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                 Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
-            RenovationRecord record = recordToUpdate.get();
-            List<Room> allRooms = renovationService.getRoomsByRenovationId(record.getRenovationId()).get();
+            RenovationRecord renovationRecord = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, taskRooms);
             taskName = taskName.trim();
             taskDescription = taskDescription.trim();
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
                 try {
-                    renovationService.createTask(taskName, taskDescription, selectedRooms, date, record);
+                    renovationService.createTask(taskName, taskDescription, selectedRooms, date, renovationRecord);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
                 // Re populate model attributes
                 addErrorFields(model, errors);
@@ -133,12 +141,8 @@ public class RenovationTaskController {
                                     @PathVariable("id") Long userId,
                                     @PathVariable int taskId,
                                     Model model) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            return "redirect:/login";
-        }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
-            return "redirect:/redirect-all-renovations";
-        }
+        String redirect = checkAuthenticatedUser(userId, (long) recordId);
+        if (redirect != null) return redirect;
         Optional<Task> displayTask = renovationService.getOneTask((long) taskId);
         Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
         if (displayTask.isPresent() && owningRecord.isPresent()) {
@@ -147,13 +151,15 @@ public class RenovationTaskController {
             List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
             List<Long> taskRooms = renovationService.getRoomIds((long) recordId, editTask.getRooms());
             String localDate = null;
-            if (editTask.getDueDate() != null) {localDate = editTask.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));}
+            if (editTask.getDueDate() != null) {
+                localDate = editTask.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            }
             addTaskModelAttributes(model, editTask.getName(), editTask.getDescription(), allRooms, taskRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
             return "editTask.html";
         }
         model.addAttribute("loggedIn", false);
-        return "redirect:/redirect-all-renovations";
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
 
     /**
@@ -173,14 +179,14 @@ public class RenovationTaskController {
      */
     @PostMapping("/renovation/{id}/task/edit/{recordId}/{taskId}")
     public String editTask(@PathVariable("id") Long userId,
-                                @PathVariable("recordId") Long recordId,
-                                @PathVariable Long taskId,
-                                @RequestParam String taskName,
-                                @RequestParam String taskDescription,
-                                @RequestParam(name = "taskRooms", required = false) List<Long> taskRooms,
-                                @RequestParam(value = "date", required = false)
-                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
-                                Model model) {
+                           @PathVariable("recordId") Long recordId,
+                           @PathVariable Long taskId,
+                           @RequestParam String taskName,
+                           @RequestParam String taskDescription,
+                           @RequestParam(name = "taskRooms", required = false) List<Long> taskRooms,
+                           @RequestParam(value = "date", required = false)
+                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                           Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
@@ -188,8 +194,8 @@ public class RenovationTaskController {
         Optional<Task> displayTask = renovationService.getOneTask(taskId);
         if (displayTask.isPresent() && recordToUpdate.isPresent()) {
             Task editTask = displayTask.get();
-            RenovationRecord record = recordToUpdate.get();
-            List<Room> allRooms = renovationService.getRoomsByRenovationId(record.getRenovationId()).get();
+            RenovationRecord renovationRecord = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, taskRooms);
             taskName = taskName.trim();
             taskDescription = taskDescription.trim();
@@ -200,9 +206,8 @@ public class RenovationTaskController {
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
-                // Re populate model attributes
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addTaskModelAttributes(model, taskName, taskDescription, allRooms, taskRooms, date);
@@ -221,14 +226,34 @@ public class RenovationTaskController {
     private String checkAuthenticatedUser(Long userId, Long recordId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             logger.info("GET /login");
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
             logger.info("GET /redirect-all-renovations");
-            return "redirect:/redirect-all-renovations";
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
     }
+
+    /**
+     * Updates the icon of a renovation's task.
+     *
+     * @param taskId    the ID of the task
+     * @param iconClass the CSS class representing the new icon for the task
+     * @param userId    the ID of the logged-in user
+     * @param recordId  the ID of the renovation record
+     * @return a redirect URL to the renovation record view page
+     */
+    @PostMapping("/renovation/{id}/task/icon/update/{recordId}")
+    public String updateTaskIcon(@RequestParam Long taskId,
+                                 @RequestParam String iconClass,
+                                 @PathVariable("id") Long userId,
+                                 @PathVariable("recordId") Long recordId) {
+        taskService.updateIcon(taskId, recordId, iconClass);
+        logger.info("POST /renovation/{id}/task/icon/update/{recordId}");
+        return "redirect:/renovation/" + userId + "/view/" + recordId;
+    }
+
 
     /**
      * Updates a Task entity in the database with the supplied information. Helper function.
@@ -245,7 +270,7 @@ public class RenovationTaskController {
         task.setName(name);
         task.setDescription(description);
         task.setRoomsList(rooms);
-        task.setDate(renovationService.formatDate(date));
+        task.setDate(renovationService.returnFormattedLocalDate(date));
         renovationService.updateTask(task);
     }
 }

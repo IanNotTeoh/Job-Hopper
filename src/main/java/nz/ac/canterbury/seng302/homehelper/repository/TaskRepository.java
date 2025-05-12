@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,10 +20,11 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
     /**
      * Gets one specific Task from persistence
      *
-     * @param id long to uniquely identify a Task
+     * @param taskId Long task_id to uniquely identify a task
      * @return the requested Task currently saved in persistence
      */
-    Optional<Task> findById(long id);
+    @Query("SELECT f FROM Task f WHERE f.taskId = :taskId")
+    Optional<Task> findById(long taskId);
 
     /**
      * Gets all Tasks from persistence
@@ -30,16 +33,22 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
      */
     List<Task> findAll();
 
+    /**
+     * Gets all tasks by their associated renovation
+     *
+     * @param renovationId Long renovation_id to uniquely identify a renovation
+     * @return all Tasks currently saved in persistence
+     */
     @Query("SELECT f FROM Task f WHERE f.renovationRecord.renovationId = :renovationId")
     Optional<List<Task>> findAllTasksByRecord(@Param("renovationId") Long renovationId);
 
     /**
      * Gets a task for a renovation record
      *
-     * @param name         string to search on name
-     * @param renovationId Long renovation_id
+     * @param taskId       Long task_id to uniquely identify a task
+     * @param renovationId Long renovation_id to uniquely identify a renovation
      * @return all Tasks currently saved in persistence
      */
-    @Query("SELECT f FROM Task f WHERE f.name = :name AND f.renovationRecord.renovationId = :renovationId")
-    Optional<Task> findTaskByNameAndUid(@Param("name") String name, @Param("renovationId") Long renovationId);
+    @Query("SELECT f FROM Task f WHERE f.taskId = :task_id AND f.renovationRecord.renovationId = :renovationId")
+    Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId, @Param("renovationId") Long renovationId);
 }
