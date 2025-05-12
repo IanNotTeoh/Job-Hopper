@@ -25,6 +25,8 @@ public class Task {
     @Column(length = 1024)
     private String description;
     @Column
+    private String iconClass;
+    @Column
     private LocalDate dueDate;
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(
@@ -87,6 +89,14 @@ public class Task {
 
     public void setRoomsList(List<Room> rooms) {
         this.rooms = rooms;
+    }
+
+    public void setIcon(String iconClass) {this.iconClass = iconClass;}
+
+    public String getIconClass() {return this.iconClass;}
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
     }
 
     public void setDate(LocalDate dueDate) { this.dueDate = dueDate; }

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -32,15 +33,18 @@ public class RenovationTaskController {
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final RenovationService renovationService;
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(RenovationTaskController.class);
 
     @Autowired
     RenovationTaskController(SessionValidator sessionValidator,
                              RenovationValidator renovationValidator,
-                             RenovationService renovationService) {
+                             RenovationService renovationService,
+                             TaskService taskService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
+        this.taskService = taskService;
     }
 
     /**
@@ -230,6 +234,26 @@ public class RenovationTaskController {
         }
         return null;
     }
+
+    /**
+     * Updates the icon of a renovation's task.
+     *
+     * @param taskId    the ID of the task
+     * @param iconClass the CSS class representing the new icon for the task
+     * @param userId    the ID of the logged-in user
+     * @param recordId  the ID of the renovation record
+     * @return a redirect URL to the renovation record view page
+     */
+    @PostMapping("/renovation/{id}/task/icon/update/{recordId}")
+    public String updateTaskIcon(@RequestParam Long taskId,
+                                 @RequestParam String iconClass,
+                                 @PathVariable("id") Long userId,
+                                 @PathVariable("recordId") Long recordId) {
+        taskService.updateIcon(taskId, recordId, iconClass);
+        logger.info("POST /renovation/{id}/task/icon/update/{recordId}");
+        return "redirect:/renovation/" + userId + "/view/" + recordId;
+    }
+
 
     /**
      * Updates a Task entity in the database with the supplied information. Helper function.
