@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.apache.tomcat.util.http.fileupload.FileUploadException;
@@ -49,16 +50,18 @@ public class ProfileController {
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
     private final LocationService locationService;
+    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
         this.locationService = locationService;
+        this.locationValidator = locationValidator;
     }
 
     /**
@@ -239,14 +242,11 @@ public class ProfileController {
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
-                if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
-                    if (user.getLocation() == null) {
-                        Location location = new Location(streetAddress, suburb, city, postcode, country);
-                        locationService.addLocation(location);
+                if (locationValidator.userLocationNotNull(streetAddress, suburb, city, postcode, country, errors)) {
+                    if (locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors)) {
+                        Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
                         user.setLocation(location);
                         this.userService.updateUser(user);
-                    } else {
-                        locationService.updateLocationById(streetAddress, suburb, city, postcode, country, user.getLocation().getId());
                     }
                 }
                 updateHttpSecurityContext(email, request);

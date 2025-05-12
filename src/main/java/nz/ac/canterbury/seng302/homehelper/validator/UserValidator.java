@@ -32,6 +32,24 @@ public class UserValidator {
     }
 
     /**
+     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * if an entry for an errorAttribute already exist, add the new error message as a newline
+     * to the entry
+     *
+     * @param errors         Hashmap of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+
+    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+        if (errors.containsKey(errorAttribute)) {
+            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
+        } else {
+            errors.put(errorAttribute, errorMessage);
+        }
+    }
+
+    /**
      * checks the fields of the user according to U1 AC3, AC4, AC5, AC6, AC8
      *
      * @param user              object to persist
@@ -71,7 +89,6 @@ public class UserValidator {
         }
         return errors;
     }
-
 
     /**
      * checks to see if email fits U1 AC6 and AC5. If so add the error message to the
@@ -255,23 +272,5 @@ public class UserValidator {
     private boolean isValidLength(String string) {
         String regexPattern = "^.{1,64}$";
         return Pattern.compile(regexPattern).matcher(string).matches();
-    }
-
-    /**
-     * adds errorAttribute: errorMessage entries to the hashmap of errors
-     * if an entry for an errorAttribute already exist, add the new error message as a newline
-     * to the entry
-     *
-     * @param errors         Hashmap of errors
-     * @param errorAttribute the errorAttribute
-     * @param errorMessage   the errorMessage to be added
-     */
-
-    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
-        if (errors.containsKey(errorAttribute)) {
-            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
-        } else {
-            errors.put(errorAttribute, errorMessage);
-        }
     }
 }

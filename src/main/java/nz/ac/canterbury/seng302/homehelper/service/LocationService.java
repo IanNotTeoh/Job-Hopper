@@ -44,22 +44,28 @@ public class LocationService {
     }
 
     /**
-     * Updates users location in the location repository
+     * Updates/ creates users location in the location repository
+     *
      * @param streetAddress users updated street address
-     * @param suburb users updated suburb
-     * @param city users updated city
-     * @param postcode users updated postcode
-     * @param country users updated country
-     * @param id users id
+     * @param suburb        users updated suburb
+     * @param city          users updated city
+     * @param postcode      users updated postcode
+     * @param country       users updated country
+     * @param id            users id
      */
-    public void updateLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
-        Location location = getLocationById(id);
-        location.setStreetAddress(streetAddress);
-        if (suburb != null) location.setSuburb(suburb);
-        location.setCity(city);
-        location.setPostcode(postcode);
-        location.setCountry(country);
-
-        locationRepository.save(location);
+    public Location updateOrAddLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
+        if (getLocationById(id) == null) {
+            Location location = new Location(streetAddress, suburb, city, postcode, country);
+            locationRepository.save(location);
+            return location;
+        } else {
+            Location location = getLocationById(id);
+            location.setStreetAddress(streetAddress);
+            if (suburb != null) location.setSuburb(suburb);
+            location.setCity(city);
+            location.setPostcode(postcode);
+            location.setCountry(country);
+            return location;
+        }
     }
 }
