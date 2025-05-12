@@ -13,7 +13,6 @@
             font-size: clamp(5.5rem, 12vw, 12rem);
         }
     </style>
-
 </head>
 <body>
 <div
@@ -36,33 +35,9 @@
     </div>
 
     <h3>Test Geoapify API</h3>
-
-    <div class="form-group">
-        <label for="locationInput">Enter location text:</label>
-        <input class="form-control" id="locationInput" placeholder="Start typing address" type="text">
-    </div>
-
-    <button class="btn btn-primary" id="testButton">Test /get-location</button>
-
-    <pre class="mt-3" id="resultOutput"></pre>
-
-    <script>
-        document.getElementById('testButton').addEventListener('click', function () {
-            const query = document.getElementById('locationInput').value;
-            fetch(`/get-locations?searchString=${encodeURIComponent(query)}`)
-                .then(response => {
-                    if (!response.ok) throw new Error("Network response was not ok");
-                    return response.json();
-                })
-                .then(data => {
-                    document.getElementById('resultOutput').textContent = JSON.stringify(data, null, 2);
-                })
-                .catch(error => {
-                    document.getElementById('resultOutput').textContent = "Error: " + error.message;
-                });
-        });
-    </script>
-
+    <label>Enter location text:</label>
+    <div class="autocomplete-container" id="autocomplete-container"></div>
+    <script th:src="@{/locationAutocomplete.js}"></script>
 </div>
 </body>
 </html>

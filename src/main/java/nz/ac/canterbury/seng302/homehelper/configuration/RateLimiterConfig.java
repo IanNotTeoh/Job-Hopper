@@ -19,7 +19,7 @@ public class RateLimiterConfig {
      */
     @Bean
     public Bucket geoapifyRateLimiter() {
-        Bandwidth limit = Bandwidth.classic(2, Refill.greedy(2, Duration.ofMinutes(1L)));
+        Bandwidth limit = Bandwidth.classic(500, Refill.greedy(2, Duration.ofMinutes(1L)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();
