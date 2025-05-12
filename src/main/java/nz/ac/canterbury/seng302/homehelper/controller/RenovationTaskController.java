@@ -230,6 +230,17 @@ public class RenovationTaskController {
         return null;
     }
 
+    /**
+     * Updates a Task entity in the database with the supplied information. Helper function.
+     *
+     * @param task          Task, The task to be updated.
+     * @param name          String, The new name of the task.
+     * @param description   String, The new description of the task.
+     * @param rooms         List<Room>, The tasks's new list of rooms.
+     * @param date          String, The new date for the task.
+     * @throws ParseException   Thrown when the date parameter cannot be parsed properly to be turned into a LocalDate.
+     *                          This is passed up to the method's invoker, to be handled there.
+     */
     private void updateTaskEntity(Task task, String name, String description, List<Room> rooms, String date) throws ParseException {
         task.setName(name);
         task.setDescription(description);
