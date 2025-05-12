@@ -7,6 +7,9 @@
     <title>View Record</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script th:src="@{/taskIconUpdate.js}"></script>
+
     <style>
        /*TODO: color refactoring.*/
 
@@ -123,7 +126,7 @@
                                     <h4 class="card-title mb-0 text-wrap"
                                         style="word-break: break-word;"
                                         th:text="${task.getName()}"></h4>
-                                    <span aria-label="task-icon" role="img" style="font-size: 1.5rem; flex-shrink: 0;">🛠️</span>
+                                    <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass : 'bi-hammer'}" id="currentIcon"></i>
                                 </div>
 
                                 <!-- Description -->
@@ -135,7 +138,7 @@
                                 <p class="card-text mt-auto text-start text-muted"
                                    th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
                                 </p>
-                               <a class="cancel-btn btn rounded-3" id="taskEdit">
+                               <a th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}" class="cancel-btn btn rounded-3" id="taskEdit">
                                    <svg class="bi bi-pencil-square me-2"
                                         fill="currentColor" height="15"
                                         viewBox="0 0 16 16"
@@ -147,6 +150,17 @@
                                    </svg>
                                    Edit task
                                 </a>
+                                <form th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}" method="post">
+                                    <input type="hidden" name="taskId" th:value="${task.taskId}" />
+                                    <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                                    <input type="hidden" name="iconClass" id="iconClass" value="">
+                                    <div id="iconPicker">
+                                        <i class="bi bi-hammer icon-option" data-icon="bi-hammer"></i>
+                                        <i class="bi bi-paint-bucket icon-option" data-icon="bi-paint-bucket"></i>
+                                        <i class="bi bi-circle icon-option" data-icon="bi-circle"></i>
+                                    </div>
+                                </form>
+
                             </div>
                         </div>
                     </div>
