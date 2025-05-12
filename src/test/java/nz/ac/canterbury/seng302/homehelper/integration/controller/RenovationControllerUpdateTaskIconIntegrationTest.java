@@ -14,20 +14,26 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationControllerUpdateTaskIconIntegrationTest {
 
+    @Autowired
     private MockMvc mockMvc;
 
     @Autowired
@@ -38,6 +44,9 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
 
     @Autowired
     private SendEmailService sendEmailService;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
 
     @Autowired
     private RenovationRecordController renovationRecordController;
@@ -60,8 +69,6 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
 
     @BeforeEach
     void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
-
         validUser = userRepository.save(new UserProfile("Task", "Tester", "tasktester@example.com", "Password123!"));
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Test Reno", "Testing task icons", validUser));
 
@@ -74,6 +81,8 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
         String newIcon = "fa-screwdriver-wrench";
 
         mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
+                        .with(user(validUser.getEmail()))
+                        .with(csrf())
                         .param("taskId", String.valueOf(task.getTaskId()))
                         .param("iconClass", newIcon))
                 .andExpect(status().is3xxRedirection())
@@ -81,7 +90,7 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
 
         Task updatedTask = taskRepository.findById(task.getTaskId()).orElseThrow();
 
-        assertEquals(newIcon, updatedTask.getIconClass(), "Task icon class should be updated in the database");
+        assertEquals(newIcon, updatedTask.getIconClass());
     }
 }
 
