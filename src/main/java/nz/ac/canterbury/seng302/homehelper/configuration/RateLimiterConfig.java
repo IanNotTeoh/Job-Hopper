@@ -13,13 +13,13 @@ public class RateLimiterConfig {
 
     /**
      * Creates a rate limiter bucket for Geoapify API usage.
-     * Allows up to 3000 requests per day in the form of 2 request per minute
+     * Allows up to 3000 requests per day
      *
      * @return a rate-limiting {@link Bucket} with a daily limit.
      */
     @Bean
     public Bucket geoapifyRateLimiter() {
-        Bandwidth limit = Bandwidth.classic(500, Refill.greedy(2, Duration.ofMinutes(1L)));
+        Bandwidth limit = Bandwidth.classic(3000, Refill.greedy(3000, Duration.ofDays(1L)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();

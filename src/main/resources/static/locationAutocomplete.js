@@ -33,6 +33,7 @@ function addressAutocomplete(containerElement, callback) {
 
         // Skip empty or short address strings
         if (!currentValue || currentValue.length < MIN_ADDRESS_LENGTH) {
+            closeDropDownList();
             return false;
         }
         /* Current autocomplete items data */
@@ -63,24 +64,29 @@ function addressAutocomplete(containerElement, callback) {
                 const autocompleteItemsElement = document.createElement("div");
                 autocompleteItemsElement.setAttribute("class", "autocomplete-items");
                 inputContainerElement.appendChild(autocompleteItemsElement);
-
-                /* For each address in the results */
-                data.results.forEach((addressResult, index) => {
-                    /* Create a DIV element for each address: */
+                if (data.results.length === 0) {
                     const itemElement = document.createElement("div");
-                    /* Set formatted address as item value */
-                    itemElement.innerHTML = addressResult.formatted;
-                    itemElement.addEventListener("click", function (e) {
-                        let suggestedAddress = suggestedAddresses[index];
-                        /* Populate input fields with selected choice */
-                        addressInputField.value = suggestedAddress.address_line1;
-                        autofillOtherAddressFields(suggestedAddress)
-                        /* Close the list of autocompleted values: */
-                        callback(suggestedAddress);
-                        closeDropDownList()
-                    });
+                    itemElement.innerHTML = "No location suggestions are available.";
                     autocompleteItemsElement.appendChild(itemElement);
-                });
+                } else {
+                    /* For each address in the results */
+                    data.results.forEach((addressResult, index) => {
+                        /* Create a DIV element for each address: */
+                        const itemElement = document.createElement("div");
+                        /* Set formatted address as item value */
+                        itemElement.innerHTML = addressResult.formatted;
+                        itemElement.addEventListener("click", function (e) {
+                            let suggestedAddress = suggestedAddresses[index];
+                            /* Populate input fields with selected choice */
+                            addressInputField.value = suggestedAddress.address_line1;
+                            autofillOtherAddressFields(suggestedAddress)
+                            /* Close the list of autocompleted values: */
+                            callback(suggestedAddress);
+                            closeDropDownList()
+                        });
+                        autocompleteItemsElement.appendChild(itemElement);
+                    });
+                }
             }, (err) => {
                 if (!err.canceled) {
                     console.log(err);
@@ -119,13 +125,13 @@ function addressAutocomplete(containerElement, callback) {
     }
 
     document.addEventListener("click", function (e) {
-        if (e.target !== inputElement) {
+        if (e.target !== addressInputField) {
             closeDropDownList();
         } else if (!containerElement.querySelector(".autocomplete-items")) {
             // open dropdown list again
             var event = document.createEvent('Event');
             event.initEvent('input', true, true);
-            inputElement.dispatchEvent(event);
+            addressInputField.dispatchEvent(event);
         }
     });
 }

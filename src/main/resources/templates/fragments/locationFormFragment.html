@@ -14,6 +14,10 @@
                        id="streetAddress"
                        placeholder="e.g., 45 Greyrat Street" th:name="streetAddress" th:value="${streetAddress}"
                        type="text">
+                <small class="form-text text-muted">
+                    Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank">provided by
+                    OpenStreetMap</a>
+                </small>
             </div>
         </div>
         <script th:src="@{/locationAutocomplete.js}"></script>
