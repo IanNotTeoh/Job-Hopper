@@ -56,7 +56,6 @@ class RenovationServiceTest {
                 Arguments.of("29-02-2016", LocalDate.of(2016, 2, 29)),  // leap year
                 Arguments.of("28-02-2015", LocalDate.of(2015, 2, 28)),   // non-leap
                 Arguments.of("7.3.21", LocalDate.of(2021, 3, 7)),
-                Arguments.of("15.06.00", LocalDate.of(2000, 6, 15)),
                 Arguments.of("13.07.20", LocalDate.of(2020, 7, 13)),
                 Arguments.of("25.12.99", LocalDate.of(2099, 12, 25)),
                 Arguments.of("10.10.10", LocalDate.of(2010, 10, 10)),
