@@ -1,23 +1,22 @@
-function addressAutocomplete(containerElement, callback, options) {
-    // create container for input element
+function addressAutocomplete(containerElement, callback) {
+    // create container for the input field and the address suggestions
     const inputContainerElement = document.createElement("div");
     inputContainerElement.setAttribute("class", "input-container");
     containerElement.appendChild(inputContainerElement);
 
     // create input element
-    const inputElement = document.createElement("input");
-    inputElement.setAttribute("type", "text");
-    inputElement.setAttribute("placeholder", options.placeholder);
-    inputContainerElement.appendChild(inputElement);
+    const addressInputField = document.getElementById("streetAddress");
+    inputContainerElement.appendChild(addressInputField);
 
     const MIN_ADDRESS_LENGTH = 3;
+    // this here is the delay before sending another API request
     const DEBOUNCE_DELAY = 500;
 
     let currentTimeout;
     let currentPromiseReject;
 
     /* Process a user input: */
-    inputElement.addEventListener("input", function (e) {
+    addressInputField.addEventListener("input", function (e) {
         const currentValue = this.value;
 
         // Cancel previous timeout
@@ -37,7 +36,7 @@ function addressAutocomplete(containerElement, callback, options) {
             return false;
         }
         /* Current autocomplete items data */
-        let currentItems;
+        let suggestedAddresses;
         /* Call the Address Autocomplete API with a delay */
         currentTimeout = setTimeout(() => {
             currentTimeout = null;
@@ -45,11 +44,10 @@ function addressAutocomplete(containerElement, callback, options) {
             /* Create a new promise and send geocoding request */
             const promise = new Promise((resolve, reject) => {
                 currentPromiseReject = reject;
-
-                fetch(`/get-locations?searchString=${encodeURIComponent(currentValue)}`)
+                const url = `/get-locations?searchString=${encodeURIComponent(currentValue)}`
+                fetch(url)
                     .then(response => {
                         currentPromiseReject = null;
-
                         // check if the call was successful
                         if (response.ok) {
                             response.json().then(data => resolve(data));
@@ -60,23 +58,26 @@ function addressAutocomplete(containerElement, callback, options) {
             });
 
             promise.then((data) => {
-                currentItems = data.results;
-                /*create a DIV element that will contain the items (values):*/
+                suggestedAddresses = data.results;
+                /*create a DIV element that will contain the address (values):*/
                 const autocompleteItemsElement = document.createElement("div");
                 autocompleteItemsElement.setAttribute("class", "autocomplete-items");
                 inputContainerElement.appendChild(autocompleteItemsElement);
 
-                /* For each item in the results */
-                data.results.forEach((result, index) => {
-                    /* Create a DIV element for each element: */
+                /* For each address in the results */
+                data.results.forEach((addressResult, index) => {
+                    /* Create a DIV element for each address: */
                     const itemElement = document.createElement("div");
                     /* Set formatted address as item value */
-                    itemElement.innerHTML = result.formatted;
+                    itemElement.innerHTML = addressResult.formatted;
                     itemElement.addEventListener("click", function (e) {
-                        inputElement.value = currentItems[index].formatted;
-                        callback(currentItems[index]);
+                        let suggestedAddress = suggestedAddresses[index];
+                        /* Populate input fields with selected choice */
+                        addressInputField.value = suggestedAddress.address_line1;
+                        autofillOtherAddressFields(suggestedAddress)
                         /* Close the list of autocompleted values: */
-                        closeDropDownList();
+                        callback(suggestedAddress);
+                        closeDropDownList()
                     });
                     autocompleteItemsElement.appendChild(itemElement);
                 });
@@ -94,11 +95,42 @@ function addressAutocomplete(containerElement, callback, options) {
             inputContainerElement.removeChild(autocompleteItemsElement);
         }
     }
+
+    /*
+    Fills up the other address input fields other than streetAddress
+     */
+    function autofillOtherAddressFields(address) {
+        const suburbInputField = document.getElementById("suburb");
+        const cityInputField = document.getElementById("city");
+        const postcodeInputField = document.getElementById("postcode");
+        const countryInputField = document.getElementById("country");
+        if (address.country != null) {
+            countryInputField.value = address.country;
+        }
+        if (address.postcode != null) {
+            postcodeInputField.value = address.postcode;
+        }
+        if (address.city != null) {
+            cityInputField.value = address.city;
+        }
+        if (address.suburb != null) {
+            suburbInputField.value = address.suburb;
+        }
+    }
+
+    document.addEventListener("click", function (e) {
+        if (e.target !== inputElement) {
+            closeDropDownList();
+        } else if (!containerElement.querySelector(".autocomplete-items")) {
+            // open dropdown list again
+            var event = document.createEvent('Event');
+            event.initEvent('input', true, true);
+            inputElement.dispatchEvent(event);
+        }
+    });
 }
 
-addressAutocomplete(document.getElementById("streetAddress"), (data) => {
+addressAutocomplete(document.getElementById("autocomplete-container"), (data) => {
     console.log("Selected option: ");
     console.log(data);
-}, {
-    placeholder: "Enter an address here"
 });

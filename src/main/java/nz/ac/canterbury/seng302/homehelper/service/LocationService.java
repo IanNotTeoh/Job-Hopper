@@ -51,7 +51,6 @@ public class LocationService {
                 .queryParam("format", "json")
                 .build()
                 .toUriString();
-        logger.info("URL GET REQ: {}", url);
         ResponseEntity<GeoapifyResponse> response = restTemplate.exchange(url, HttpMethod.GET, null, GeoapifyResponse.class);
         return response.getBody();
     }

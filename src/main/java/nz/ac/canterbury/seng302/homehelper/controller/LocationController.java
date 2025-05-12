@@ -29,7 +29,7 @@ public class LocationController {
     @GetMapping("/get-locations")
     public GeoapifyResponse getLocations(@RequestParam("searchString") String searchString) {
         GeoapifyResponse locationData = locationService.getAutocompleteLocation(searchString);
-        logger.info("GET/ Received location data: " + locationData);
+        logger.info("GET/ Received location data: " + locationData.results().getFirst().addressLine1());
         return locationData;
     }
 }
