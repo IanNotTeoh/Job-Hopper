@@ -89,5 +89,5 @@ public class Task {
         this.rooms = rooms;
     }
 
-
+    public void setDate(LocalDate dueDate) { this.dueDate = dueDate; }
 }

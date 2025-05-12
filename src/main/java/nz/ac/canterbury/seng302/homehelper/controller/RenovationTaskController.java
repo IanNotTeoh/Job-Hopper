@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -17,8 +17,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.text.ParseException;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
@@ -119,6 +120,98 @@ public class RenovationTaskController {
     }
 
     /**
+     * Displays and populates data for the edit task page.
+     *
+     * @param recordId the id of the renovation record
+     * @param userId   the id of the logged-in user
+     * @param taskId   the id of the task for this renovation record
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next html page to load
+     */
+    @GetMapping("/renovation/{id}/task/edit/{recordId}/{taskId}")
+    public String displayEditRecord(@PathVariable int recordId,
+                                    @PathVariable("id") Long userId,
+                                    @PathVariable int taskId,
+                                    Model model) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
+            return "redirect:/redirect-all-renovations";
+        }
+        Optional<Task> displayTask = renovationService.getOneTask((long) taskId);
+        Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
+        if (displayTask.isPresent() && owningRecord.isPresent()) {
+            Task editTask = displayTask.get();
+            RenovationRecord thisRecord = owningRecord.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
+            List<Long> taskRooms = renovationService.getRoomIds((long) recordId, editTask.getRooms());
+            String localDate = null;
+            if (editTask.getDueDate() != null) {localDate = editTask.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));}
+            addTaskModelAttributes(model, editTask.getName(), editTask.getDescription(), allRooms, taskRooms, localDate);
+            model.addAttribute("name", thisRecord.getName());
+            return "editTask.html";
+        }
+        model.addAttribute("loggedIn", false);
+        return "redirect:/redirect-all-renovations";
+    }
+
+    /**
+     * Handles the submission of the "Edit Renovation Task" form, processing and displaying
+     * relevant data for editing an existing task specified by an ID.
+     *
+     * @param userId          The ID of the logged-in user
+     * @param recordId        The ID of the renovation record to which the task belongs
+     * @param taskId          The ID of the task that is being edited
+     * @param taskName        The updated name of the task
+     * @param taskDescription The updated textual description of the task
+     * @param taskRooms       The updated list of selected room names for this task (optional)
+     * @param date            The updated date of the task, formatted as "dd/MM/yyyy" (optional)
+     * @param model           The model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next, either editTask.html if the submitted information was
+     *         invalid, or the view page for the task's associated renovation record.
+     */
+    @PostMapping("/renovation/{id}/task/edit/{recordId}/{taskId}")
+    public String editTask(@PathVariable("id") Long userId,
+                                @PathVariable("recordId") Long recordId,
+                                @PathVariable Long taskId,
+                                @RequestParam String taskName,
+                                @RequestParam String taskDescription,
+                                @RequestParam(name = "taskRooms", required = false) List<Long> taskRooms,
+                                @RequestParam(value = "date", required = false)
+                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                                Model model) {
+
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+        Optional<Task> displayTask = renovationService.getOneTask(taskId);
+        if (displayTask.isPresent() && recordToUpdate.isPresent()) {
+            Task editTask = displayTask.get();
+            RenovationRecord record = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(record.getRenovationId()).get();
+            List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, taskRooms);
+            taskName = taskName.trim();
+            taskDescription = taskDescription.trim();
+            HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
+            if (errors.isEmpty()) {
+                try {
+                    updateTaskEntity(editTask, taskName, taskDescription, selectedRooms, date);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
+                return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+            } else {
+                // Re populate model attributes
+                addErrorFields(model, errors);
+                rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
+                addTaskModelAttributes(model, taskName, taskDescription, allRooms, taskRooms, date);
+            }
+        }
+        return "editTask.html";
+    }
+
+    /**
      * Redirect the user if they are not logged in or are not allowed to view this renovation
      *
      * @param userId   user id of the logged-in user
@@ -135,5 +228,24 @@ public class RenovationTaskController {
             return "redirect:/redirect-all-renovations";
         }
         return null;
+    }
+
+    /**
+     * Updates a Task entity in the database with the supplied information. Helper function.
+     *
+     * @param task          Task, The task to be updated.
+     * @param name          String, The new name of the task.
+     * @param description   String, The new description of the task.
+     * @param rooms         List<Room>, The tasks's new list of rooms.
+     * @param date          String, The new date for the task.
+     * @throws ParseException   Thrown when the date parameter cannot be parsed properly to be turned into a LocalDate.
+     *                          This is passed up to the method's invoker, to be handled there.
+     */
+    private void updateTaskEntity(Task task, String name, String description, List<Room> rooms, String date) throws ParseException {
+        task.setName(name);
+        task.setDescription(description);
+        task.setRoomsList(rooms);
+        task.setDate(renovationService.formatDate(date));
+        renovationService.updateTask(task);
     }
 }
