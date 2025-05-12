@@ -123,10 +123,13 @@
                                         style="word-break: break-word;"
                                         th:text="${task.getName()}"></h4>
                                     <div class="icon-button position-relative">
-                                        <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass : 'bi-hammer' + ' ms-3'}"
+                                        <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass : 'bi-hammer' + ' ms-2'}"
                                            id="currentIcon-[[${task.taskId}]]"
                                            class="taskIcon"></i>
-                                        <button type="button">
+                                        <button type="button"
+                                                class="border-0 bg-transparent"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#iconModal">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                  opacity="0.93"
                                                  width="20" height="20"
@@ -191,6 +194,26 @@
                 </div>
             </div>
         </div>
+</div>
+
+<!--Task icon modal-->
+<div class="modal fade" id="iconModal" tabindex="-1"
+     aria-labelledby="iconModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered custom-modal-width">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="iconModalLabel">Add Icon</h5>
+            </div>
+            <div class="modal-body">
+                Choose a new icon for this task… here add options!
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn btn rounded-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-4">Save</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 </body>
