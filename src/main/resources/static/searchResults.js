@@ -1,6 +1,6 @@
-function handlePageJump() {
+function handlePageJumpValidation() {
     const input = document.getElementById('pageInput');
-    // Chatgpt with use of raw value checking for e.g '8h' on input
+    // Chatgpt for use of raw value checking for e.g '8h' on input
     const rawValue = input.value.trim();
     const page = parseInt(input.value.trim());
     const maxPage = parseInt(input.getAttribute('max'));
@@ -8,15 +8,13 @@ function handlePageJump() {
     const searchString = input.dataset.searchString || '';
 
     if (!/^\d+$/.test(rawValue)|| isNaN(page) || page <= 0 || page > maxPage) {
-        const errorText = "The page number is outside the range (1 to " + (maxPage+1) + ").";
+        const errorText = "(1 to " + (maxPage+1) + ").";
         document.getElementById("modalBodyText").innerText = errorText;
-        document.getElementById("confirmJumpBtn").style.display = "none";
     } else {
         window.location.href = `/renovation/search/${userId}?pageNo=${(page-1)}&searchString=${encodeURIComponent(searchString)}`;
-
     }
-    const confirmModal = new bootstrap.Modal(document.getElementById('confirmPageModal'));
-    confirmModal.show();
+    const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
+    errorPageJumpModal.show();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -25,12 +23,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
-            handlePageJump();
+            handlePageJumpValidation();
         }
     });
 
     button.addEventListener('click', function () {
-        handlePageJump();
+        handlePageJumpValidation();
     });
 });
 
