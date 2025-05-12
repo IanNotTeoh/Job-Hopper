@@ -1,21 +1,48 @@
 // This was created with the help of ChatGPT
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.icon-option').forEach(function (icon) {
-        icon.addEventListener('click', function () {
-            const selectedIcon = this.getAttribute('data-icon');
-            const form = this.closest('form');
-            const hiddenInput = form.querySelector('input[name="iconClass"]');
+        icon.addEventListener('click', function (element) { // when icon is clicked, this function is run
+            element.preventDefault(); // Prevent form submission / page reload
 
-            hiddenInput.value = selectedIcon;
+            const selectedIcon = this.getAttribute('data-icon'); // Get the selected icon class
+            const form = this.closest('form'); // Get the closest <form> around the icon
+            const taskId = form.querySelector('input[name="taskId"]').value; // Get task ID
+            const csrfToken = form.querySelector('input[name="_csrf"]').value; // Get CSRF token
+            const actionUrl = form.getAttribute('action'); // Get form action URL
 
-            const activeTab = document.querySelector('.nav-link.active').getAttribute('id');
-            localStorage.setItem('activeTab', activeTab);
 
-            form.submit();
+
+            // AJAX Request
+            fetch(actionUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: new URLSearchParams({
+                    taskId: taskId,
+                    iconClass: selectedIcon
+                })
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error("Failed to update icon");
+                    if (response.status === 200) {
+                        document.getElementById("currentIcon").className = "bi " + selectedIcon; // replace icon
+                    }
+                    return response.text();
+                })
+                .then(message => { // Shows the user which icon is currently active/selected.
+                    document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
+                    this.classList.add('selected');
+                    console.log("Icon updated:", message);
+                })
+                .catch(error => {
+                    console.error("Update failed:", error);
+                });
         });
     });
 
-    // Makes sure to keep the Tasks tab open upon icon selection
+    // To keep the same tab open after the page reloads
     const activeTab = localStorage.getItem('activeTab');
     if (activeTab) {
         const tab = document.getElementById(activeTab);
