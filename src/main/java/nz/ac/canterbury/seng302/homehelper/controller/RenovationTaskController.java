@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.text.ParseException;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -155,6 +156,21 @@ public class RenovationTaskController {
         return "redirect:/redirect-all-renovations";
     }
 
+    /**
+     * Handles the submission of the "Edit Renovation Task" form, processing and displaying
+     * relevant data for editing an existing task specified by an ID.
+     *
+     * @param userId          The ID of the logged-in user
+     * @param recordId        The ID of the renovation record to which the task belongs
+     * @param taskId          The ID of the task that is being edited
+     * @param taskName        The updated name of the task
+     * @param taskDescription The updated textual description of the task
+     * @param taskRooms       The updated list of selected room names for this task (optional)
+     * @param date            The updated date of the task, formatted as "dd/MM/yyyy" (optional)
+     * @param model           The model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next, either editTask.html if the submitted information was
+     *         invalid, or the view page for the task's associated renovation record.
+     */
     @PostMapping("/renovation/{id}/task/edit/{recordId}/{taskId}")
     public String editTask(@PathVariable("id") Long userId,
                                 @PathVariable("recordId") Long recordId,
@@ -168,7 +184,6 @@ public class RenovationTaskController {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
-        logger.info("post picked up00");
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Task> displayTask = renovationService.getOneTask(taskId);
         if (displayTask.isPresent() && recordToUpdate.isPresent()) {
@@ -181,11 +196,7 @@ public class RenovationTaskController {
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
                 try {
-                    editTask.setName(taskName);
-                    editTask.setDescription(taskDescription);
-                    editTask.setRoomsList(selectedRooms);
-                    editTask.setDate(renovationService.formatDate(date));
-                    renovationService.updateTask(editTask);
+                    updateTaskEntity(editTask, taskName, taskDescription, selectedRooms, date);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -217,5 +228,13 @@ public class RenovationTaskController {
             return "redirect:/redirect-all-renovations";
         }
         return null;
+    }
+
+    private void updateTaskEntity(Task task, String name, String description, List<Room> rooms, String date) throws ParseException {
+        task.setName(name);
+        task.setDescription(description);
+        task.setRoomsList(rooms);
+        task.setDate(renovationService.formatDate(date));
+        renovationService.updateTask(task);
     }
 }

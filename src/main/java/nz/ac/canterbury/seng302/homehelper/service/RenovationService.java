@@ -87,8 +87,9 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
      *
-     * @return
+     * @return the RenovationRecord object that has been saved.
      */
     public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
@@ -165,7 +166,7 @@ public class RenovationService {
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date
      */
     public LocalDate formatDate(String date) throws ParseException {
-        Date timeDate = null;
+        Date timeDate;
         LocalDate dateWithoutTime = null;
         if (!(date).isBlank()) {
             SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
