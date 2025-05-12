@@ -87,10 +87,13 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
+     *
+     * @return the RenovationRecord object that has been saved.
      */
-    public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
+    public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        renovationRepository.save(renovationRecord);
+        return renovationRepository.save(renovationRecord);
     }
 
     /**
@@ -143,6 +146,7 @@ public class RenovationService {
             }
         }
         return roomList;
+
     }
 
     /**
@@ -152,6 +156,24 @@ public class RenovationService {
         for (Room room : rooms) {
             roomRepository.save(room);
         }
+    }
+
+    /**
+     * Parses a String with the format of a date, and returns the LocalDate object corresponding to that String.
+     *
+     * @param date The String in date format
+     * @return LocalDate object representing the content of the date string
+     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date
+     */
+    public LocalDate formatDate(String date) throws ParseException {
+        Date timeDate;
+        LocalDate dateWithoutTime = null;
+        if (!(date).isBlank()) {
+            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+            timeDate = formatter.parse(date);
+            dateWithoutTime = timeDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        return dateWithoutTime;
     }
 
     /**
@@ -166,17 +188,12 @@ public class RenovationService {
      * @param record          The {@link RenovationRecord} that this task is linked to.
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
      */
-    public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
-        Date date = null;
-        LocalDate dateWithoutTime = null;
-        if (!(dueDate).isBlank()) {
-            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-            date = formatter.parse(dueDate);
-            dateWithoutTime = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        }
+
+    public Task createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord record) throws ParseException {
+        LocalDate dateWithoutTime = formatDate(dueDate);
         Task task = new Task(taskName, taskDescription, dateWithoutTime, record);
         task.setRoomsList(taskRooms);
-        taskRepository.save(task);
+        return taskRepository.save(task);
     }
 
     /**
@@ -187,6 +204,25 @@ public class RenovationService {
      */
     public List<Task> getRenovationTask(Long renovationId) {
         return taskRepository.findAllTasksByRecord(renovationId).orElse(new ArrayList<>());
+    }
+
+    /**
+     * Finds the task that has the specified task ID.
+     *
+     * @param taskId the ID of the task that is to be searched.
+     * @return the corresponding task, or null if it does not exist.
+     */
+    public Optional<Task> getOneTask(Long taskId) {
+        return taskRepository.findById(taskId);
+    }
+
+    /**
+     * Updates the information of the task in the repository
+     *
+     * @param task the task being updated
+     */
+    public void updateTask(Task task) throws IllegalArgumentException {
+        taskRepository.save(task);
     }
 
     /**
@@ -221,15 +257,36 @@ public class RenovationService {
     }
 
     /**
+     * Finds the IDs for each room associated to a task in a list, and returns them. This is used for the purpose of
+     * being able to display the rooms in the way mandated by the add/edit task forms.
+     *
+     * @param renovationId the ID of the renovation
+     * @param taskRooms    the list of rooms associated with the task
+     * @return a list of Long IDs of the rooms
+     */
+    public List<Long> getRoomIds(Long renovationId, List<Room> taskRooms) {
+        List<Long> roomIds = new ArrayList<>();
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
+        if (taskRooms != null) {
+            for (Room room : allRooms) {
+                if (taskRooms.contains(room)) {
+                    roomIds.add(room.getId());
+                }
+            }
+        }
+        return roomIds;
+    }
+
+    /**
      * Gets a list of records named similarly to search string
      *
      * @param searchString the string used to find records with similar names
-     * @param pageNo page number
-     * @param pageSize the amount of records on each page
+     * @param pageNo       page number
+     * @param pageSize     the amount of records on each page
      * @return a list of similarly named records
      */
     public List<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNo-1, pageSize);
+        Pageable pageable = PageRequest.of(pageNo - 1, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 }

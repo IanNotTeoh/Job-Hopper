@@ -138,7 +138,7 @@
                                 <p class="card-text mt-auto text-start text-muted"
                                    th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
                                 </p>
-                               <a class="cancel-btn btn rounded-3" id="taskEdit">
+                               <a th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}" class="cancel-btn btn rounded-3" id="taskEdit">
                                    <svg class="bi bi-pencil-square me-2"
                                         fill="currentColor" height="15"
                                         viewBox="0 0 16 16"

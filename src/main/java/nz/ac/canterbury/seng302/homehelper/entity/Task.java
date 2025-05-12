@@ -99,4 +99,5 @@ public class Task {
         return renovationRecord;
     }
 
+    public void setDate(LocalDate dueDate) { this.dueDate = dueDate; }
 }
