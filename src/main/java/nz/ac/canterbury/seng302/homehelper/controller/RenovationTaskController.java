@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.text.ParseException;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
@@ -157,6 +158,21 @@ public class RenovationTaskController {
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
 
+    /**
+     * Handles the submission of the "Edit Renovation Task" form, processing and displaying
+     * relevant data for editing an existing task specified by an ID.
+     *
+     * @param userId          The ID of the logged-in user
+     * @param recordId        The ID of the renovation record to which the task belongs
+     * @param taskId          The ID of the task that is being edited
+     * @param taskName        The updated name of the task
+     * @param taskDescription The updated textual description of the task
+     * @param taskRooms       The updated list of selected room names for this task (optional)
+     * @param date            The updated date of the task, formatted as "dd/MM/yyyy" (optional)
+     * @param model           The model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next, either editTask.html if the submitted information was
+     *         invalid, or the view page for the task's associated renovation record.
+     */
     @PostMapping("/renovation/{id}/task/edit/{recordId}/{taskId}")
     public String editTask(@PathVariable("id") Long userId,
                            @PathVariable("recordId") Long recordId,
@@ -182,12 +198,7 @@ public class RenovationTaskController {
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
                 try {
-                    editTask.setName(taskName);
-                    editTask.setDescription(taskDescription);
-                    editTask.setRoomsList(selectedRooms);
-                    editTask.setDate(renovationService.returnFormattedLocalDate(date));
-                    renovationService.updateTask(editTask);
-                    logger.info("Edited task {}", editTask.getTaskId());
+                    updateTaskEntity(editTask, taskName, taskDescription, selectedRooms, date);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -218,5 +229,24 @@ public class RenovationTaskController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
+    }
+
+    /**
+     * Updates a Task entity in the database with the supplied information. Helper function.
+     *
+     * @param task          Task, The task to be updated.
+     * @param name          String, The new name of the task.
+     * @param description   String, The new description of the task.
+     * @param rooms         List<Room>, The tasks's new list of rooms.
+     * @param date          String, The new date for the task.
+     * @throws ParseException   Thrown when the date parameter cannot be parsed properly to be turned into a LocalDate.
+     *                          This is passed up to the method's invoker, to be handled there.
+     */
+    private void updateTaskEntity(Task task, String name, String description, List<Room> rooms, String date) throws ParseException {
+        task.setName(name);
+        task.setDescription(description);
+        task.setRoomsList(rooms);
+        task.setDate(renovationService.returnFormattedLocalDate(date));
+        renovationService.updateTask(task);
     }
 }

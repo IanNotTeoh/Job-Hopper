@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +36,11 @@ public class SessionValidator {
      * @return true if it matches, false otherwise
      */
     public boolean isUserLoggedIn(Long uid) {
-        String loggedInUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return false;
+        }
+        String loggedInUserEmail = authentication.getName();
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(loggedInUserEmail);
         return loggedInUser.isPresent() && Objects.equals(loggedInUser.get().getUid(), uid);
     }

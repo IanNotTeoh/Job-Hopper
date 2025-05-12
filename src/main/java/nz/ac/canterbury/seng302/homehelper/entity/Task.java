@@ -90,6 +90,4 @@ public class Task {
     }
 
     public void setDate(LocalDate dueDate) { this.dueDate = dueDate; }
-
-
 }

@@ -35,7 +35,6 @@ public class RenovationService {
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
 
-
     @Autowired
     public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
         this.renovationRepository = renovationRepository;
@@ -92,10 +91,13 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
+     *
+     * @return the RenovationRecord object that has been saved.
      */
-    public void newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
+    public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        renovationRepository.save(renovationRecord);
+        return renovationRepository.save(renovationRecord);
     }
 
     /**
@@ -207,11 +209,11 @@ public class RenovationService {
      * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
      */
 
-    public void createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
+    public Task createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
         LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
         Task task = new Task(taskName, taskDescription, dateWithoutTime, renovationRecord);
         task.setRoomsList(taskRooms);
-        taskRepository.save(task);
+        return taskRepository.save(task);
     }
 
     /**
