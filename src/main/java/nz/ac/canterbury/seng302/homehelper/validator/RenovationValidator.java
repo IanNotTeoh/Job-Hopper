@@ -1,16 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.text.BreakIterator;
 import java.text.Normalizer;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.Year;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -19,19 +16,26 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @Service
 public class RenovationValidator {
 
-    private final RenovationService recordService;
-    /**
-     * Regex for task name, reno name and room name
-     */
-    private static String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'\\-་,.]+$";
-
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
      */
-    private static String dateRegex = "^\\d{2}/\\d{1,2}/\\d{4}$";
+    public static final Pattern dateRegexWithSlash = Pattern.compile("^(\\d{1,2})/(\\d{1,2})/(\\d{2,4})$");
+    /**
+     * Regex for making sure the date string has the right amount of digits for DD-MM-YYYY
+     */
+    public static final Pattern dateRegexWithDash = Pattern.compile("^(\\d{1,2})-(\\d{1,2})-(\\d{2,4})$");
+    /**
+     * Regex for making sure the date string has the right amount of digits for DD-MM-YYYY
+     */
+    public static final Pattern dateRegexWithDot = Pattern.compile("^(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})$");
+    /**
+     * Regex for task name, reno name and room name
+     */
+    private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
+    private final RenovationService recordService;
 
     @Autowired
-    public RenovationValidator(RenovationService recordService, RenovationRepository renovationRepository) {
+    public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
     }
 
@@ -111,7 +115,7 @@ public class RenovationValidator {
         if (renovationName.trim().isEmpty()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
         }
-        if (!Pattern.compile(regexPattern).matcher(renovationName).matches()) {
+        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
         }
     }
@@ -123,13 +127,13 @@ public class RenovationValidator {
      * the list may contain a mix of Room objects and Strings (e.g., new room names entered by the user).
      * Only the String entries are validated by this method.
      *
-     * @param rooms  A list containing a mix of {@link Room} entities and String values representing room names.
+     * @param rooms  A list containing a mix of Room entities and String values representing room names.
      * @param errors A map to which any validation errors will be added, where the key is the error attribute and the value is the message.
      */
 
     public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
         for (Object room : rooms) {
-            if (room instanceof String name && !Pattern.compile(regexPattern).matcher(name).matches()) {
+            if (room instanceof String name && !Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(name).matches()) {
                 addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                 break;
 
@@ -137,37 +141,21 @@ public class RenovationValidator {
         }
     }
 
-
     /**
      * Checks that the input date is valid, in the correct format, and in the future
-     * Note: given how our UI is set up the user will only be able to enter the date with the / characters already there
      *
      * @param dateInput the date input from the user on the task add or edit form
      * @param errors    Map<String, String> of errors
      */
     public void validateDate(String dateInput, Map<String, String> errors) {
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-        formatter.setLenient(false);
-        try {
-            Date date = formatter.parse(dateInput);
-            Date today = new Date();
-
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(date);
-
-            if (cal.get(Calendar.MONTH) == Calendar.FEBRUARY && cal.get(Calendar.DAY_OF_MONTH) > 28 && !Year.isLeap(cal.get(Calendar.YEAR))) {
-                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-            } else if (date.before(today)) {
-                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
-            } else if (cal.get(Calendar.YEAR) > 9999) {
-                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-            } else if (!Pattern.compile(dateRegex).matcher(dateInput).matches()) {
-                addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-            }
-        } catch (ParseException e) {
+        LocalDate validatedLocalDate = recordService.returnFormattedLocalDate(dateInput);
+        if (validatedLocalDate == null) {
             addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+        } else if (validatedLocalDate.isBefore(LocalDate.now())) {
+            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
         }
     }
+
 
     /**
      * checks the user inputted record name to renovation records to see if there is already a record with that name
@@ -177,8 +165,8 @@ public class RenovationValidator {
      * @param errors               Map<String, String> of errors
      */
     public void duplicateRenovationName(String renovationRecordName, int uid, Map<String, String> errors) {
-        RenovationRecord record = recordService.getRenovationRecord(renovationRecordName, uid);
-        if (record != null) {
+        RenovationRecord renovationRecord = recordService.getRenovationRecord(renovationRecordName, uid);
+        if (renovationRecord != null) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
         }
     }
@@ -231,7 +219,7 @@ public class RenovationValidator {
      * @param errors   Map<String, String> of errors
      */
     public void validateTaskName(String taskName, Map<String, String> errors) {
-        if (!Pattern.compile(regexPattern).matcher(taskName).matches() || taskName.trim().isEmpty()) {
+        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(taskName).matches() || taskName.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
         }
     }
