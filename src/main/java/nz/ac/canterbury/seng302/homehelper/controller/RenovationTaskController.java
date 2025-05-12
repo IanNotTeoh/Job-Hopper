@@ -2,11 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -19,10 +16,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
