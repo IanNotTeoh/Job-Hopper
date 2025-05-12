@@ -1,3 +1,4 @@
+// This was created with the help of ChatGPT
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.icon-option').forEach(function (icon) {
         icon.addEventListener('click', function () {
