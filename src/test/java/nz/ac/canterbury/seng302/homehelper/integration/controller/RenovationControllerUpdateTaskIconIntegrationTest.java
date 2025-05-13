@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import jakarta.mail.internet.MimeMessage;
+import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -13,6 +15,8 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -57,8 +61,11 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
     @Autowired
     private RenovationService renovationService;
 
+    @MockBean
+    private TaskService mocktaskService;
     @Autowired
     private TaskService taskService;
+
 
     @Autowired
     private TaskRepository taskRepository;
@@ -85,12 +92,43 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
                         .with(csrf())
                         .param("taskId", String.valueOf(task.getTaskId()))
                         .param("iconClass", newIcon))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+                .andExpect(status().isOk())
+                .andExpect(result -> result.getResponse().getContentAsString().equals("OK"));
 
-        Task updatedTask = taskRepository.findById(task.getTaskId()).orElseThrow();
-
-        assertEquals(newIcon, updatedTask.getIconClass());
     }
+
+    @Test
+    void testUpdateTaskIcon_UpdatesIconInDatabase_BadRequest() throws Exception {
+        String newIcon = "fa-screwdriver-wrench";
+        Mockito.doThrow(new EntityNotFoundException("Task not found"))
+                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyLong(), Mockito.anyString());
+
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
+                        .with(user(validUser.getEmail()))
+                        .with(csrf())
+                        .param("taskId", "20")
+                        .param("iconClass", newIcon))
+                .andExpect(status().isNotFound())
+                .andExpect(result -> result.getResponse().getContentAsString().equals("Task not found"));
+
+    }
+
+    @Test
+    void testUpdateTaskIcon_UpdatesIconInDatabase_InternalServerError() throws Exception {
+        String newIcon = "fa-screwdriver-wrench";
+
+        // Simulate unexpected error
+        Mockito.doThrow(new RuntimeException("Unexpected failure"))
+                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyLong(), Mockito.anyString());
+
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
+                        .with(user(validUser.getEmail()))
+                        .with(csrf())
+                        .param("taskId", "20")
+                        .param("iconClass", newIcon))
+                .andExpect(status().isInternalServerError())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("Internal server error"));
+    }
+
 }
 

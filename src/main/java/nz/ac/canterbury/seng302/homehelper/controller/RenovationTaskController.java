@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -11,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -248,9 +250,15 @@ public class RenovationTaskController {
                                                  @RequestParam String iconClass,
                                                  @PathVariable("id") Long userId,
                                                  @PathVariable("recordId") Long recordId) {
-        taskService.updateIcon(taskId, recordId, iconClass);
-        logger.info("POST /renovation/{id}/task/icon/update/{recordId}");
-        return ResponseEntity.ok().body("OK"); //HTTP 200 OK
+       try {
+            taskService.updateIcon(taskId, recordId, iconClass);
+            logger.info("POST /renovation/{id}/task/icon/update/{recordId}");
+            return ResponseEntity.ok().body("OK"); //HTTP 200 OK
+       } catch (EntityNotFoundException e) {
+           return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Task not found"); //404
+       } catch (Exception e) {
+           return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error"); //500
+       }
     }
 
 
