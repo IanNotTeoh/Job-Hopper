@@ -23,7 +23,9 @@
 
         div.card {
             margin: 0 !important;
+            min-width: 280px;
         }
+
 
         .card-body {
             flex: 1;
@@ -63,8 +65,8 @@
         th:text="|Search results for “${param.searchString}”|">
     </h4>
     <!-- Display renovations if Renovations exist -->
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" th:if="${hasRenovations}">
-        <div class="col d-flex justify-content-center" id="recordAllRecords"
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mx-auto" th:if="${hasRenovations}">
+        <div class="col justify-content-center" id="recordAllRecords"
              th:each="renovation : ${renovationRecords}">
             <div class="card shadow-lg">
                 <div class="card-body mx-4 mb-3">

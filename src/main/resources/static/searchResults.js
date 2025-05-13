@@ -7,11 +7,13 @@ function handlePageJumpValidation() {
     const userId = input.dataset.userId;
     const searchString = input.dataset.searchString || '';
 
+    const params = new URLSearchParams(window.location.search);
+    const pageSize = parseInt(params.get('pageSize')) || 6;
     if (!/^\d+$/.test(rawValue)|| isNaN(page) || page <= 0 || page > maxPage) {
         const errorText = "(1 to " + (maxPage+1) + ").";
         document.getElementById("modalBodyText").innerText = errorText;
     } else {
-        window.location.href = `/renovation/search/${userId}?pageNo=${(page-1)}&searchString=${encodeURIComponent(searchString)}`;
+        window.location.href = `/renovation/search/${userId}?pageNo=${(page-1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
     }
     const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
     errorPageJumpModal.show();
@@ -66,7 +68,7 @@ function recalcPageSize() {
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above
-    const fixedH = getTotalHeight(fixedSelectors) ;
+    const fixedH = getTotalHeight(fixedSelectors) +100;
 
     const viewportH = window.innerHeight;
     const availableH = viewportH - fixedH;
