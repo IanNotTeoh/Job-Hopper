@@ -19,10 +19,10 @@
 
                     <!-- collapsible search bar -->
                     <li class="nav-item" >
-                        <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
+                        <div class="collapse horizontal-collapse " id="navbarSearchCollapse">
                             <nav class="navbar justify-content-between">
                                 <form class="d-flex align-items-center">
-                                    <input class="form-control py-2r" type="search" placeholder="Search" aria-label="Search">
+                                    <input class="form-control py-2r " type="search" placeholder="Search" aria-label="Search">
                                     <button class="btn search-btn py-1 mx-3" type="submit">Search</button>
                                 </form>
                             </nav>
@@ -39,9 +39,8 @@
                         </button>
                     </li>
 
-                    <!-- home redirect -->
-                    <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link" th:href="@{/main}">Home</a>
+                    <li class="nav-item">
+                        <button class="btn search-btn py-1 mx-3" type="submit">Browse renovations</button>
                     </li>
 
                     <!-- my renovations dropdown -->
@@ -82,7 +81,7 @@
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
                            th:href="@{/redirect-user-profile}">
-                            <span class="profile-name" th:text="'My Profile | ' + ${navFirstName}"></span>
+                            <span class="profile-name">My Profile</span>
                             <div class="profile-image-container ml-1">
                                 <img
                                         th:src="@{${navProfileImage}}"

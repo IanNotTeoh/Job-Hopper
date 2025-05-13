@@ -1,4 +1,5 @@
 /* Titles, Text */
+
 h1,
 h3.card-title,
 h2.card-title,
@@ -101,6 +102,10 @@ body {
 /* Navbar */
 .navbar-nav {
     gap: 10px;
+}
+
+#navbarSearchCollapse {
+    margin-left: 2rem !important;
 }
 
 .custom-navbar {
