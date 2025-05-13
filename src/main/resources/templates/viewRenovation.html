@@ -13,6 +13,12 @@
     <style>
        /*TODO: color refactoring.*/
 
+
+       .icon-option.selected {
+           background-color: #d0e1ff;
+           border-radius: 5px;
+       }
+
         #taskEdit
         {
             font-size: 1.3rem !important;
@@ -25,13 +31,29 @@
             font-size: 1.3rem;
             height:15%!important;
         }
-        #icon-dropdown{
+        .icon-dropdown{
             /*color: white !important;*/
             background-color: white !important;
-            height: 291px;
-            overflow-y: scroll;
-            width:174px;
+            height: 291px!important;
+            width:174px!important;
         }
+        .dropdown-menu{
+            overflow-y: scroll;
+        }
+
+       .submitIconBtn {
+           margin: 0 !important;
+           padding: 0.3rem !important;
+           font-size: 1rem !important;
+           background: #6699CC !important;
+       }
+       .defaultIconBtn{
+           margin: 0 !important;
+           padding: 0.3rem !important;
+           font-size: 1rem !important;
+       }
+
+
 
         @media (max-width: 576px) {
 
@@ -148,7 +170,10 @@
                                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
                                             </svg>
                                         </button>
-                                            <div class="dropdown-menu p-3" id="icon-dropdown">
+                                            <div
+                                                    class="dropdown-menu p-3 icon-dropdown"th:id="'iconSelector-' + ${task.taskId}"
+                                                 th:attr="data-task-id=${task.taskId}" onclick="event.stopPropagation()">
+
                                                 <form th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}" method="post">
                                                     <input type="hidden" name="taskId" th:value="${task.taskId}" />
                                                     <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
@@ -211,10 +236,24 @@
                                                         <i class="bi bi-box-arrow-right icon-option" data-icon="bi-box-arrow-right"></i>
                                                         <i class="bi bi-arrow-repeat icon-option" data-icon="bi-arrow-repeat"></i>
                                                         <i class="bi bi-arrow-up-right-circle icon-option" data-icon="bi-arrow-up-right-circle"></i>
-
-
                                                     </div>
                                                 </form>
+                                                <div
+                                                        class="icon-submit-actions d-grid gap-2 sticky-bottom bg-white justify-content-center align-content-center d-flex"
+                                                     style="padding-bottom:
+                                                     1rem; bottom: -16px;
+                                                     padding-top: 1rem;">
+                                                    <button type="button"
+                                                            class="btn btn-secondary defaultIconBtn"
+                                                            th:id="'reset-' + ${task.taskId}"
+                                                            th:attr="data-task-id=${task.taskId}">
+                                                        Reset
+                                                    </button>
+
+
+                                                    <button type="button"
+                                                            class="btn btn-primary submitIconBtn submitIconBtn" th:id="'submit-' + ${task.taskId}" style="visibility: hidden;">Submit</button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -266,25 +305,6 @@
         </div>
 </div>
 
-<!--&lt;!&ndash;Task icon modal&ndash;&gt;-->
-<!--<div class="modal fade" id="iconModal" tabindex="-1"-->
-<!--     aria-labelledby="iconModalLabel" aria-hidden="true">-->
-<!--    <div class="modal-dialog modal-dialog-centered custom-modal-width">-->
-<!--        <div class="modal-content">-->
-<!--            <div class="modal-header">-->
-<!--                <h5 class="modal-title" id="iconModalLabel">Add Icon</h5>-->
-<!--            </div>-->
-<!--            <div class="modal-body">-->
-<!--                Choose a new icon for this task… here add options!-->
-<!--            </div>-->
-<!--            <div class="modal-footer">-->
-<!--                <button type="button" class="cancel-btn btn rounded-4"-->
-<!--                        data-bs-dismiss="modal">Cancel</button>-->
-<!--                <button type="button" class="btn btn-danger rounded-4">Save</button>-->
-<!--            </div>-->
-<!--        </div>-->
-<!--    </div>-->
-<!--</div>-->
 
 </body>
 </html>
