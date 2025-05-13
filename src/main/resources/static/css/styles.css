@@ -580,7 +580,6 @@ input.form-control:focus {
     align-items: center;
     color: #001A59;
     background: #ffffff;
-    transition: color 0.3s ease;
 }
 .plus-icon {
     background: white;

@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const taskId = form.querySelector('input[name="taskId"]').value; // Get task ID
             const csrfToken = form.querySelector('input[name="_csrf"]').value; // Get CSRF token
             const actionUrl = form.getAttribute('action'); // Get form action URL
+            console.log("Updating ID:", "currentIcon-" + taskId);
+            console.log("New class:", "bi " + selectedIcon);
 
 
 
@@ -24,10 +26,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     iconClass: selectedIcon
                 })
             })
+
                 .then(response => {
                     if (!response.ok) throw new Error("Failed to update icon");
                     if (response.status === 200) {
-                        document.getElementById("currentIcon").className = "bi " + selectedIcon; // replace icon
+                        document.getElementById("currentIcon-" + taskId).className = "bi " + selectedIcon + ' ms-2';// replace icon
                     }
                     return response.text();
                 })

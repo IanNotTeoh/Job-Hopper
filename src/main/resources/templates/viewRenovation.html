@@ -124,12 +124,11 @@
                                         th:text="${task.getName()}"></h4>
                                     <div class="icon-button position-relative">
                                         <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass : 'bi-hammer' + ' ms-2'}"
-                                           id="currentIcon-[[${task.taskId}]]"
-                                           class="taskIcon"></i>
+                                        th:id="'currentIcon-' + ${task.taskId}"></i>
+                                        <div class="dropdown">
                                         <button type="button"
                                                 class="border-0 bg-transparent"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#iconModal">
+                                                data-bs-toggle="dropdown" aria-expanded="false">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                  opacity="0.93"
                                                  width="20" height="20"
@@ -139,8 +138,23 @@
                                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
                                             </svg>
                                         </button>
+                                            <div class="dropdown-menu p-3">
+                                                <form th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}" method="post">
+                                                    <input type="hidden" name="taskId" th:value="${task.taskId}" />
+                                                    <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                                                    <input type="hidden" name="iconClass" id="iconClass-[[${task.taskId}]]" value="">
+
+                                                    <div class="d-flex flex-wrap gap-2" id="iconPicker">
+                                                        <i class="bi bi-hammer icon-option" data-icon="bi-hammer"></i>
+                                                        <i class="bi bi-paint-bucket icon-option" data-icon="bi-paint-bucket"></i>
+                                                        <i class="bi bi-circle icon-option" data-icon="bi-circle"></i>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+
 
                                 <!-- Description -->
                                 <p class="card-text description ps-1"
@@ -163,16 +177,7 @@
                                    </svg>
                                    Edit task
                                 </a>
-                                <form th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}" method="post">
-                                    <input type="hidden" name="taskId" th:value="${task.taskId}" />
-                                    <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
-                                    <input type="hidden" name="iconClass" id="iconClass" value="">
-                                    <div id="iconPicker">
-                                        <i class="bi bi-hammer icon-option" data-icon="bi-hammer"></i>
-                                        <i class="bi bi-paint-bucket icon-option" data-icon="bi-paint-bucket"></i>
-                                        <i class="bi bi-circle icon-option" data-icon="bi-circle"></i>
-                                    </div>
-                                </form>
+
 
                             </div>
                         </div>
@@ -196,25 +201,25 @@
         </div>
 </div>
 
-<!--Task icon modal-->
-<div class="modal fade" id="iconModal" tabindex="-1"
-     aria-labelledby="iconModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered custom-modal-width">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="iconModalLabel">Add Icon</h5>
-            </div>
-            <div class="modal-body">
-                Choose a new icon for this task… here add options!
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="cancel-btn btn rounded-4"
-                        data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-danger rounded-4">Save</button>
-            </div>
-        </div>
-    </div>
-</div>
+<!--&lt;!&ndash;Task icon modal&ndash;&gt;-->
+<!--<div class="modal fade" id="iconModal" tabindex="-1"-->
+<!--     aria-labelledby="iconModalLabel" aria-hidden="true">-->
+<!--    <div class="modal-dialog modal-dialog-centered custom-modal-width">-->
+<!--        <div class="modal-content">-->
+<!--            <div class="modal-header">-->
+<!--                <h5 class="modal-title" id="iconModalLabel">Add Icon</h5>-->
+<!--            </div>-->
+<!--            <div class="modal-body">-->
+<!--                Choose a new icon for this task… here add options!-->
+<!--            </div>-->
+<!--            <div class="modal-footer">-->
+<!--                <button type="button" class="cancel-btn btn rounded-4"-->
+<!--                        data-bs-dismiss="modal">Cancel</button>-->
+<!--                <button type="button" class="btn btn-danger rounded-4">Save</button>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
 
 </body>
 </html>
