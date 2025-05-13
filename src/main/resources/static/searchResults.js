@@ -32,3 +32,80 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+// Function to get the total height of the given elements
+// param: components we want to know the height of
+// returns/calculate: integer of the sum of heights
+function getTotalHeight(selectors) {
+    return selectors.reduce((sum, sel) => {
+        const el = document.querySelector(sel);
+        return el
+            ? sum + el.getBoundingClientRect().height
+            : sum;
+    }, 0);
+}
+
+// waits for ms time, before resizing, and clearing/starting timeout again
+function debounce(fn, ms) {
+    let t;
+    return () => {
+        clearTimeout(t);
+        t = setTimeout(fn, ms);
+    };
+}
+
+// Recalculates the page size
+function recalcPageSize() {
+    // This refers to the grid the renovation cards are displayed in
+    const grid = document.querySelector('.row.row-cols-1');
+    if (!grid) return;
+
+    const fixedSelectors = [
+        'header.custom-nav-bar',                // navbar
+        '#searchHeader',                        // header with text "search results for..."
+        '.d-flex.justify-content-center.mt-3'   // pagination container buttons and search number input
+    ];
+
+    // Gets the total height of the fixed elements on the screen - elements above
+    const fixedH = getTotalHeight(fixedSelectors) ;
+
+    const viewportH = window.innerHeight;
+    const availableH = viewportH - fixedH;
+
+    // Gets the card height accounting for margins
+    const card = grid.querySelector('.card');
+    if (!card) return;
+    const cs = getComputedStyle(card);
+    const cardFullH = card.offsetHeight
+        + parseFloat(cs.marginTop)
+        + parseFloat(cs.marginBottom);
+
+    // Calculates the number of rows that fit the screen vertically
+    const rowsThatFit = Math.max(1, Math.floor(availableH / cardFullH));
+
+    // Gets the windows width, calculates how many columns would fit
+    const w = window.innerWidth;
+    let cols;
+    if (w >= 1200)          cols = 3;
+    else if (w >= 768)      cols = 2;
+    else                    cols = 1;
+
+    // Calculates the number of desired pagesize ( number of reno cards on screen )
+    const desired = parseInt(rowsThatFit * cols,10);
+
+    // Adds the pageSize to the url, to be caught from the controller method
+    //      that retrieves x number of renovations to display
+    const params  = new URLSearchParams(window.location.search);
+    const current = parseInt(params.get('pageSize')||'0',10);
+
+    // if the current pageSize != the desired number, set the new page size
+    if (current !== desired) {
+        params.set('pageSize', desired);
+        params.set('pageNo', '0');
+        window.location.search = params.toString();
+    }
+}
+
+// Wait till all DOM content has loaded before calculating the page size
+window.addEventListener('DOMContentLoaded', recalcPageSize);
+// Waits for 300ms before recalculating the pageSize, given a window resize event has occurred
+window.addEventListener('resize', debounce(recalcPageSize, 300));

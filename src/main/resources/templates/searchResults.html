@@ -59,7 +59,7 @@
 <header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-0">
-    <h4 class="card-title mb-4 pt-0 text-center"
+    <h4 id="searchHeader" class="card-title mb-4 pt-0 text-center"
         th:text="|Search results for “${param.searchString}”|">
     </h4>
     <!-- Display renovations if Renovations exist -->
@@ -101,13 +101,13 @@
     <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
         <a class="btn btn-primary"
            th:classappend="${pageNo <= 0} ? ' disabled'"
-           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0}, searchString=${param.searchString})}">
+           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0},  pageSize=${pageSize},searchString=${param.searchString})}">
             First
         </a>
 
         <a class="btn btn-primary"
            th:classappend="${pageNo <= 0} ? ' disabled'"
-           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(pageNo - 1)}, searchString=${param.searchString})}">
+           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(pageNo - 1)},  pageSize=${pageSize},searchString=${param.searchString})}">
             <
         </a>
         <!--            Button for more than 10 pages +=2 pages-->
@@ -118,7 +118,7 @@
                                          (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
                     <a class="page-link"
                        th:classappend="${pageNo == i} ? ' current-page-active'"
-                       th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i}, searchString=${param.searchString})}"
+                       th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
                        th:text="${i + 1}">
                     </a>
                 </li>
@@ -131,7 +131,7 @@
                 th:if="${totalNumPages <= 10}">
                 <a class="page-link"
                    th:classappend="${pageNo == i} ? ' current-page-active'"
-                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i}, searchString=${param.searchString})}"
+                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
                    th:text="${i + 1}">
                 </a>
             </li>
@@ -139,13 +139,13 @@
 
         <a class="btn btn-primary"
            th:classappend="${pageNo >= maxPage} ? ' disabled'"
-           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, searchString=${param.searchString})}">
+           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
             >
         </a>
 
         <a class="btn btn-primary"
            th:classappend="${pageNo >= maxPage} ? ' disabled'"
-           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage}, searchString=${param.searchString})}">
+           th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage},  pageSize=${pageSize},searchString=${param.searchString})}">
             Last
         </a>
     </nav>
