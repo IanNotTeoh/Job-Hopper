@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(response => {
                     if (!response.ok) throw new Error("Failed to update icon");
                     if (response.status === 200) {
-                        document.getElementById("currentIcon-" + taskId).className = "bi " + selectedIcon + ' ms-2';// replace icon
+                        document.getElementById("currentIcon-" + taskId).className = "bi " + selectedIcon + ' ps-2';// replace icon
                     }
                     return response.text();
                 })

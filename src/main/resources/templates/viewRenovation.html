@@ -25,6 +25,13 @@
             font-size: 1.3rem;
             height:15%!important;
         }
+        #icon-dropdown{
+            /*color: white !important;*/
+            background-color: white !important;
+            height: 291px;
+            overflow-y: scroll;
+            width:174px;
+        }
 
         @media (max-width: 576px) {
 
@@ -35,10 +42,13 @@
                 width: 40% !important;
                 color: white !important;
                 padding: 0 1rem !important;
+
             }
             .cancel-btn.rounded-4{
                 font-size: 1rem;
                 height:15% !important;
+
+
             }
 
         }
@@ -123,7 +133,7 @@
                                         style="word-break: break-word;"
                                         th:text="${task.getName()}"></h4>
                                     <div class="icon-button position-relative">
-                                        <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass : 'bi-hammer' + ' ms-2'}"
+                                        <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass + ' ps-2' : 'bi-hammer' + ' ps-2'}"
                                         th:id="'currentIcon-' + ${task.taskId}"></i>
                                         <div class="dropdown">
                                         <button type="button"
@@ -133,21 +143,76 @@
                                                  opacity="0.93"
                                                  width="20" height="20"
                                                  fill="#FF6963"
-                                                 class="plus-icon bi bi-plus-circle-fill"
+                                                 class="plus-icon bi bi-plus-circle-fill ms-2"
                                                  viewBox="0 0 16 16">
                                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
                                             </svg>
                                         </button>
-                                            <div class="dropdown-menu p-3">
+                                            <div class="dropdown-menu p-3" id="icon-dropdown">
                                                 <form th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}" method="post">
                                                     <input type="hidden" name="taskId" th:value="${task.taskId}" />
                                                     <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
                                                     <input type="hidden" name="iconClass" id="iconClass-[[${task.taskId}]]" value="">
 
                                                     <div class="d-flex flex-wrap gap-2" id="iconPicker">
+                                                        <i class="bi bi-house-door icon-option" data-icon="bi-house-door"></i>
                                                         <i class="bi bi-hammer icon-option" data-icon="bi-hammer"></i>
                                                         <i class="bi bi-paint-bucket icon-option" data-icon="bi-paint-bucket"></i>
-                                                        <i class="bi bi-circle icon-option" data-icon="bi-circle"></i>
+                                                        <i class="bi bi-tools icon-option" data-icon="bi-tools"></i>
+                                                        <i class="bi bi-wrench icon-option" data-icon="bi-wrench"></i>
+                                                        <i class="bi bi-lightbulb icon-option" data-icon="bi-lightbulb"></i>
+                                                        <i class="bi bi-door-closed icon-option" data-icon="bi-door-closed"></i>
+                                                        <i class="bi bi-window icon-option" data-icon="bi-window"></i>
+                                                        <i class="bi bi-building icon-option" data-icon="bi-building"></i>
+                                                        <i class="bi bi-bricks icon-option" data-icon="bi-bricks"></i>
+
+                                                        <i class="bi bi-box icon-option" data-icon="bi-box"></i>
+                                                        <i class="bi bi-bucket icon-option" data-icon="bi-bucket"></i>
+                                                        <i class="bi bi-plug icon-option" data-icon="bi-plug"></i>
+                                                        <i class="bi bi-battery-half icon-option" data-icon="bi-battery-half"></i>
+                                                        <i class="bi bi-check-circle icon-option" data-icon="bi-check-circle"></i>
+                                                        <i class="bi bi-exclamation-triangle icon-option" data-icon="bi-exclamation-triangle"></i>
+                                                        <i class="bi bi-trash icon-option" data-icon="bi-trash"></i>
+                                                        <i class="bi bi-pencil-square icon-option" data-icon="bi-pencil-square"></i>
+                                                        <i class="bi bi-calendar-event icon-option" data-icon="bi-calendar-event"></i>
+                                                        <i class="bi bi-clock icon-option" data-icon="bi-clock"></i>
+
+                                                        <i class="bi bi-shield-lock icon-option" data-icon="bi-shield-lock"></i>
+                                                        <i class="bi bi-gear icon-option" data-icon="bi-gear"></i>
+                                                        <i class="bi bi-puzzle icon-option" data-icon="bi-puzzle"></i>
+                                                        <i class="bi bi-clipboard-check icon-option" data-icon="bi-clipboard-check"></i>
+                                                        <i class="bi bi-list-task icon-option" data-icon="bi-list-task"></i>
+                                                        <i class="bi bi-grid icon-option" data-icon="bi-grid"></i>
+                                                        <i class="bi bi-layout-text-sidebar icon-option" data-icon="bi-layout-text-sidebar"></i>
+                                                        <i class="bi bi-folder icon-option" data-icon="bi-folder"></i>
+                                                        <i class="bi bi-file-earmark-text icon-option" data-icon="bi-file-earmark-text"></i>
+                                                        <i class="bi bi-archive icon-option" data-icon="bi-archive"></i>
+
+                                                        <i class="bi bi-eye icon-option" data-icon="bi-eye"></i>
+                                                        <i class="bi bi-eye-slash icon-option" data-icon="bi-eye-slash"></i>
+                                                        <i class="bi bi-lock icon-option" data-icon="bi-lock"></i>
+                                                        <i class="bi bi-unlock icon-option" data-icon="bi-unlock"></i>
+                                                        <i class="bi bi-tag icon-option" data-icon="bi-tag"></i>
+                                                        <i class="bi bi-tags icon-option" data-icon="bi-tags"></i>
+                                                        <i class="bi bi-bell icon-option" data-icon="bi-bell"></i>
+                                                        <i class="bi bi-alarm icon-option" data-icon="bi-alarm"></i>
+                                                        <i class="bi bi-magic icon-option" data-icon="bi-magic"></i>
+                                                        <i class="bi bi-heart icon-option" data-icon="bi-heart"></i>
+
+                                                        <i class="bi bi-star icon-option" data-icon="bi-star"></i>
+                                                        <i class="bi bi-trophy icon-option" data-icon="bi-trophy"></i>
+                                                        <i class="bi bi-award icon-option" data-icon="bi-award"></i>
+                                                        <i class="bi bi-person icon-option" data-icon="bi-person"></i>
+                                                        <i class="bi bi-people icon-option" data-icon="bi-people"></i>
+                                                        <i class="bi bi-chat-dots icon-option" data-icon="bi-chat-dots"></i>
+                                                        <i class="bi bi-globe icon-option" data-icon="bi-globe"></i>
+                                                        <i class="bi bi-pin-map icon-option" data-icon="bi-pin-map"></i>
+                                                        <i class="bi bi-box-arrow-in-right icon-option" data-icon="bi-box-arrow-in-right"></i>
+                                                        <i class="bi bi-box-arrow-right icon-option" data-icon="bi-box-arrow-right"></i>
+                                                        <i class="bi bi-arrow-repeat icon-option" data-icon="bi-arrow-repeat"></i>
+                                                        <i class="bi bi-arrow-up-right-circle icon-option" data-icon="bi-arrow-up-right-circle"></i>
+
+
                                                     </div>
                                                 </form>
                                             </div>

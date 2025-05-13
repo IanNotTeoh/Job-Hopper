@@ -571,15 +571,15 @@ input.form-control:focus {
 
 .icon-button{
     font-size: clamp(1.2rem, 1.7rem, 2rem);
-    width:3rem;
-    height:3rem;
+    width:3.5rem;
+    height:3.5rem;
     border-radius: 50%;
-    border: 3px solid #092361;
     display: inline-flex;
     justify-content: center;
     align-items: center;
     color: #001A59;
-    background: #ffffff;
+    background: #f6f6f6;
+    box-shadow: 0 2px 4px rgba(138, 138, 165, 0.4);
 }
 .plus-icon {
     background: white;
@@ -594,6 +594,10 @@ input.form-control:focus {
     transform: scale(1.5);
     transition: color 0.3s ease;
     color: #FD3735;
+}
+.icon-option{
+    font-size: 1.3rem !important;
+    color: #001A59;
 }
 
 /*Phone*/
