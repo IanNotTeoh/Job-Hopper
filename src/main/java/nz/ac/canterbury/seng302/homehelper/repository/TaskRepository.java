@@ -46,9 +46,8 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
      * Gets a task for a renovation record
      *
      * @param taskId       Long task_id to uniquely identify a task
-     * @param renovationId Long renovation_id to uniquely identify a renovation
      * @return all Tasks currently saved in persistence
      */
-    @Query("SELECT f FROM Task f WHERE f.taskId = :task_id AND f.renovationRecord.renovationId = :renovationId")
-    Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId, @Param("renovationId") Long renovationId);
+    @Query("SELECT f FROM Task f WHERE f.taskId = :task_id")
+    Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId);
 }

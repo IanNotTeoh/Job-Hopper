@@ -9,13 +9,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -25,11 +21,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -40,20 +34,9 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private SessionValidator sessionValidator;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private SendEmailService sendEmailService;
-
     @MockBean
     private JavaMailSender javaMailSender;
 
-    @Autowired
-    private RenovationRecordController renovationRecordController;
 
     @Autowired
     private UserRepository userRepository;
@@ -63,8 +46,6 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
 
     @MockBean
     private TaskService mocktaskService;
-    @Autowired
-    private TaskService taskService;
 
 
     @Autowired
@@ -101,7 +82,7 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
     void testUpdateTaskIcon_UpdatesIconInDatabase_BadRequest() throws Exception {
         String newIcon = "fa-screwdriver-wrench";
         Mockito.doThrow(new EntityNotFoundException("Task not found"))
-                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyLong(), Mockito.anyString());
+                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyString());
 
         mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
                         .with(user(validUser.getEmail()))
@@ -119,7 +100,7 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
 
         // Simulate unexpected error
         Mockito.doThrow(new RuntimeException("Unexpected failure"))
-                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyLong(), Mockito.anyString());
+                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyString());
 
         mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
                         .with(user(validUser.getEmail()))

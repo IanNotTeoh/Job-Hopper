@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,6 +56,8 @@ public class RenovationTaskControllerEditIntegrationTest {
     private RoomRepository roomRepository;
     @Autowired
     private UserService userService;
+    @Autowired
+    private TaskService taskService;
 
     @BeforeEach
     void resetRepository() {
@@ -90,7 +93,8 @@ public class RenovationTaskControllerEditIntegrationTest {
         RenovationRecord savedRenovation = saveRecordForUserWithRooms();
 
         String dueDate = "10/11/2101";
-        Task createdTask = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), renovationService.getRoomsByRenovationId(savedRenovation.getRenovationId()).get(), dueDate, savedRenovation);
+        Task createdTask = taskService.createTask(renovationTask.getName(),
+                renovationTask.getDescription(), renovationService.getRoomsByRenovationId(savedRenovation.getRenovationId()).get(), dueDate, savedRenovation);
 
         mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), renovationRecord.getRenovationId(), createdTask.getTaskId()))
                 .andExpect(status().isOk())
@@ -113,7 +117,8 @@ public class RenovationTaskControllerEditIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user2.getEmail(), "1234Test!"));
         String dueDate = "10/11/2101";
 
-        Task user1Task = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), new ArrayList<Room>(), dueDate, user1Record);
+        Task user1Task = taskService.createTask(renovationTask.getName(),
+                renovationTask.getDescription(), new ArrayList<Room>(), dueDate, user1Record);
 
         mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", user2.getUid(), user1Record.getRenovationId(), user1Task.getTaskId()))
                 .andExpect(status().is3xxRedirection())
@@ -129,7 +134,8 @@ public class RenovationTaskControllerEditIntegrationTest {
         int someoneElseRecordId = 5;
         String dueDate = "10/11/2101";
 
-        Task createdTask = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), new ArrayList<>(), dueDate, renovationRecord);
+        Task createdTask = taskService.createTask(renovationTask.getName(),
+                renovationTask.getDescription(), new ArrayList<>(), dueDate, renovationRecord);
 
         mockMvc.perform(get("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), someoneElseRecordId, createdTask.getTaskId()))
                 .andExpect(status().is3xxRedirection())
@@ -145,7 +151,8 @@ public class RenovationTaskControllerEditIntegrationTest {
 
         String dueDate = "10/11/2101";
 
-        Task user1Task = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, user1Record);
+        Task user1Task = taskService.createTask(renovationTask.getName(),
+                renovationTask.getDescription(), List.of(), dueDate, user1Record);
 
         mockMvc.perform(post("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), user1Record.getRenovationId(), user1Task.getTaskId())
                         .param("taskName", "Kitchen Overhaul")
@@ -164,7 +171,8 @@ public class RenovationTaskControllerEditIntegrationTest {
 
         String dueDate = "10/11/2101";
 
-        Task user1Task = renovationService.createTask(renovationTask.getName(), renovationTask.getDescription(), List.of(), dueDate, user1Record);
+        Task user1Task = taskService.createTask(renovationTask.getName(),
+                renovationTask.getDescription(), List.of(), dueDate, user1Record);
 
         mockMvc.perform(post("/renovation/{id}/task/edit/{recordId}/{taskId}", validUser.getUid(), user1Record.getRenovationId(), user1Task.getTaskId())
                         .param("taskName", "")

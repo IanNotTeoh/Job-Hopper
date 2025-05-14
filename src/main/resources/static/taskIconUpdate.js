@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }).then(response => {
                 if (response.ok) {
                     document.getElementById("currentIcon-" + taskId).className = "bi " + resetIcon + " ps-2"; // dynamically reset icon
+                    document.getElementById("iconContainer-" + taskId).style.borderStyle= "dotted";
 
                     const toggleBtn = dropdownMenu.previousElementSibling; // DOM element that appers just before the drop down menu, + button
                     const bsDropdown = bootstrap.Dropdown.getInstance(toggleBtn);// this gets the drop-down related to the button we click
@@ -83,6 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }).then(response => {
                 if (response.ok) {
                     document.getElementById("currentIcon-" + taskId).className = "bi " + selectedIcon + " ps-2";
+                    document.getElementById("iconContainer-" + taskId).style.borderStyle= "solid";
 
                     const toggleBtn = dropdownMenu.previousElementSibling;
                     const bsDropdown = bootstrap.Dropdown.getInstance(toggleBtn);
@@ -120,4 +122,3 @@ document.addEventListener('click', function (event) {
         }
     });
 });
-

@@ -154,17 +154,18 @@
                                     <h4 class="card-title mb-0 text-wrap"
                                         style="word-break: break-word;"
                                         th:text="${task.getName()}"></h4>
-                                    <div class="icon-button position-relative">
+                                    <div
+                                            class="icon-button position-relative" th:id="'iconContainer-' + ${task.taskId}" >
                                         <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass + ' ps-2' : 'bi-hammer' + ' ps-2'}"
                                         th:id="'currentIcon-' + ${task.taskId}"></i>
                                         <div class="dropdown">
                                         <button type="button"
-                                                class="border-0 bg-transparent"
+                                                class="border-0 bg-transparent "
                                                 data-bs-toggle="dropdown" aria-expanded="false">
                                             <svg xmlns="http://www.w3.org/2000/svg"
-                                                 opacity="0.93"
-                                                 width="20" height="20"
-                                                 fill="rgba(255, 105, 99, 0.5)"
+                                                 opacity="0.8"
+                                                 width="22" height="22"
+                                                 fill="rgba(255, 105, 99)"
                                                  class="plus-icon bi bi-plus-circle-fill ms-2"
                                                  viewBox="0 0 16 16">
                                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>

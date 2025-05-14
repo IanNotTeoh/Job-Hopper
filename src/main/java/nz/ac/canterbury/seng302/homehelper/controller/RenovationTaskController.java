@@ -112,7 +112,8 @@ public class RenovationTaskController {
             HashMap<String, String> errors = renovationValidator.validateTask(taskName, taskDescription, date);
             if (errors.isEmpty()) {
                 try {
-                    renovationService.createTask(taskName, taskDescription, selectedRooms, date, renovationRecord);
+                    taskService.createTask(taskName, taskDescription, selectedRooms,
+                            date, renovationRecord);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -143,7 +144,7 @@ public class RenovationTaskController {
                                     Model model) {
         String redirect = checkAuthenticatedUser(userId, (long) recordId);
         if (redirect != null) return redirect;
-        Optional<Task> displayTask = renovationService.getOneTask((long) taskId);
+        Optional<Task> displayTask = taskService.getOneTask((long) taskId);
         Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
         if (displayTask.isPresent() && owningRecord.isPresent()) {
             Task editTask = displayTask.get();
@@ -191,7 +192,7 @@ public class RenovationTaskController {
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
-        Optional<Task> displayTask = renovationService.getOneTask(taskId);
+        Optional<Task> displayTask = taskService.getOneTask(taskId);
         if (displayTask.isPresent() && recordToUpdate.isPresent()) {
             Task editTask = displayTask.get();
             RenovationRecord renovationRecord = recordToUpdate.get();
@@ -240,18 +241,19 @@ public class RenovationTaskController {
      *
      * @param taskId    the ID of the task
      * @param iconClass the CSS class representing the new icon for the task
-     * @param userId    the ID of the logged-in user
      * @param recordId  the ID of the renovation record
-     * @return a redirect URL to the renovation record view page
+     * @return ResponseEntity containing a status code and message:
+     *      200 OK if the update is successful
+     *      404 Not Found if the task is not found
+     *      500 Internal Server Error for other unexpected errors
      */
     @PostMapping("/renovation/{id}/task/icon/update/{recordId}")
     @ResponseBody // this is used to return a plain text not a view
     public ResponseEntity<String> updateTaskIcon(@RequestParam Long taskId,
                                                  @RequestParam String iconClass,
-                                                 @PathVariable("id") Long userId,
                                                  @PathVariable("recordId") Long recordId) {
        try {
-            taskService.updateIcon(taskId, recordId, iconClass);
+            taskService.updateIcon(taskId, iconClass);
             logger.info("POST /renovation/{id}/task/icon/update/{recordId}");
             return ResponseEntity.ok().body("OK"); //HTTP 200 OK
        } catch (EntityNotFoundException e) {
@@ -260,7 +262,6 @@ public class RenovationTaskController {
            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error"); //500
        }
     }
-
 
     /**
      * Updates a Task entity in the database with the supplied information. Helper function.
@@ -278,6 +279,6 @@ public class RenovationTaskController {
         task.setDescription(description);
         task.setRoomsList(rooms);
         task.setDate(renovationService.returnFormattedLocalDate(date));
-        renovationService.updateTask(task);
+        taskService.updateTask(task);
     }
 }

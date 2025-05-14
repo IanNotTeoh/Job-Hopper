@@ -581,6 +581,7 @@ input.form-control:focus {
     justify-content: center;
     align-items: center;
     color: #001A59;
+    border-style: dotted;
     background: #f6f6f6;
     box-shadow: 0 2px 4px rgba(138, 138, 165, 0.4);
 }
