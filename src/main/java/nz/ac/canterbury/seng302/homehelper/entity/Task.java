@@ -16,18 +16,24 @@ public class Task {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id")
     private RenovationRecord renovationRecord;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "task_id", nullable = false)
     private Long taskId;  // Used to uniquely identify a task
+
     @Column(nullable = false)
     private String name;
+
     @Column(length = 1024)
     private String description;
+
     @Column
     private String iconClass;
+
     @Column
     private LocalDate dueDate;
+
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(
             name = "task_room",
