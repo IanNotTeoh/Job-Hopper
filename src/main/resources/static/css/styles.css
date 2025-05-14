@@ -27,6 +27,7 @@ h2.card-title {
 h3.card-title {
     font-size: 2rem;
 }
+
 span.room-badge {
     font-size: 1.25rem;
     padding: 0.8rem 1.7rem;
@@ -218,7 +219,7 @@ div.card,
 }
 
 
-div.container-fluid,#renovationDetailsSection {
+div.container-fluid, #renovationDetailsSection {
     width: 50%;
     font-size: 1rem;
     padding: 2rem 5rem 3rem !important;
@@ -382,7 +383,7 @@ button.btn.search-btn:hover {
     border: none;
 }
 
-button.magnify-btn:hover{
+button.magnify-btn:hover {
     transform: scale(1.5);
 }
 
@@ -442,10 +443,11 @@ input.form-control:focus {
         font-size: clamp(1.2rem, 1.7rem, 2rem);
         margin-bottom: 1rem;
     }
-   #renovationDetailsSection {
+
+    #renovationDetailsSection {
         width: 80% !important;
         font-size: 1.4rem;
-        padding: 2rem 1rem!important;
+        padding: 2rem 1rem !important;
     }
 
 
@@ -562,7 +564,7 @@ input.form-control:focus {
         padding-top: 100px;
     }
 
-    #recordAllRecords,#taskRenovation {
+    #recordAllRecords, #taskRenovation {
         flex: 0 0 50%;
         max-width: 50%;
     }
@@ -575,6 +577,7 @@ input.form-control:focus {
         width: 100% !important;
         box-sizing: border-box;
     }
+
     span.room-badge {
         font-size: 0.8rem !important;
         padding: 0.75rem 1.25rem !important;
@@ -598,7 +601,7 @@ input.form-control:focus {
         font-size: 1rem;
     }
 
-    div.card, #renovationDetailsSection{
+    div.card, #renovationDetailsSection {
         width: 80% !important;
         min-width: 18rem !important;
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
@@ -608,6 +611,8 @@ input.form-control:focus {
     h2.card-title,
     h3.card-title {
         font-size: clamp(1.7rem, 1.5vw, 1.8rem);
+        margin-bottom: 200px;
+    !important
     }
 
     label.form-label {
@@ -749,7 +754,7 @@ input.form-control:focus {
         font-size: 0.5rem !important;
     }
 
-    #recordAllRecords,#taskRenovation {
+    #recordAllRecords, #taskRenovation {
         display: flex !important;
         flex: 0 0 100%;
         max-width: 100% !important;
@@ -812,4 +817,35 @@ input.form-control:focus {
 
 .flatpickr-input {
     display: none !important;
+}
+
+a.btn.disabled {
+    background-color: #c0c0c0 !important;
+    border-color: #a0a0a0 !important;
+    color: #6c757d !important;
+    pointer-events: none;
+    cursor: default;
+    text-decoration: none;
+}
+
+.page-link {
+    color: #6699CC !important;
+    background-color: white;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1.2rem;
+    padding: 4px 10px;
+}
+
+.page-link:hover {
+    color: #000000 !important;
+    transform: scale(1.05);
+    border: none;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+}
+
+.page-item .page-link.current-page-active {
+    color: #000000 !important;
+    border: none;
+    pointer-events: none;
+    cursor: default;
 }
