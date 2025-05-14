@@ -11,13 +11,11 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -338,6 +336,25 @@ public class RenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
+    }
+
+    /**
+     *
+     */
+    @PostMapping("/renovation/{id}/view/{recordId}/publicity")
+    public String changePublicity(@PathVariable("id") int userId,
+                                  @PathVariable("recordId") int recordId,
+                                  Model model){
+        Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
+        if (optionalRecord.isPresent()) {
+            RenovationRecord modifiedRecord = optionalRecord.get();
+            logger.info(modifiedRecord.getPublicity().toString());
+            modifiedRecord.setPublicity(!modifiedRecord.getPublicity());
+            logger.info(modifiedRecord.getPublicity().toString());
+            renovationService.updateRenovationRecord(modifiedRecord);
+        }
+        logger.info("It ran");
+        return "newRenovation";
     }
 
 }
