@@ -217,8 +217,16 @@ div.card,
     margin: 2rem 0 3rem;
 }
 
-#recordPublicCheckbox {
+#recordPublicCheckboxWrapper {
+    display: flex;
     justify-content: flex-end;
+    width: 100%;
+}
+
+#recordPublicCheckboxWrapper label {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
 }
 
 
