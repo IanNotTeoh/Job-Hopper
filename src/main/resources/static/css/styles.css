@@ -217,6 +217,10 @@ div.card,
     margin: 2rem 0 3rem;
 }
 
+#recordPublicCheckbox {
+    justify-content: flex-end;
+}
+
 
 div.container-fluid,#renovationDetailsSection {
     width: 50%;
