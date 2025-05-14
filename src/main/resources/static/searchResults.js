@@ -9,7 +9,8 @@ function handlePageJumpValidation() {
 
     const params = new URLSearchParams(window.location.search);
     const pageSize = parseInt(params.get('pageSize')) || 6;
-    if (!/^\d+$/.test(rawValue)|| isNaN(page) || page <= 0 || page > maxPage) {
+
+    if (!/^\d+$/.test(rawValue)|| isNaN(page) || page <= 0 || page > maxPage+1) {
         const errorText = "(1 to " + (maxPage+1) + ").";
         document.getElementById("modalBodyText").innerText = errorText;
     } else {
