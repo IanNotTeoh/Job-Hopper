@@ -121,6 +121,8 @@ function addressAutocomplete(containerElement, callback) {
         }
         if (address.suburb != null) {
             suburbInputField.value = address.suburb;
+        } else {
+            suburbInputField.value = null;
         }
     }
 
