@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -24,7 +22,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -58,9 +55,6 @@ public class RenovationControllerAllIntegrationTest {
     @Autowired
     private RenovationService renovationService;
 
-    @Autowired
-    private RenovationRepository renovationRepository;
-
     @MockBean
     private JavaMailSender javaMailSender;
     private Long userId;
@@ -73,22 +67,9 @@ public class RenovationControllerAllIntegrationTest {
     @BeforeEach
     void resetRepository() {
         userRepository.deleteAll();
-        renovationRepository.deleteAll();
         SecurityContextHolder.clearContext();
     }
 
-    @PostConstruct
-    public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
-    }
-
-    private void populateRecords() {
-        for (int i = 1; i <= 25; i++) {
-            RenovationRecord record = new RenovationRecord();
-            record.setName("Test Record " + i);
-            renovationRepository.save(record);
-        }
-    }
 
     private void saveUser1() {
         UserProfile savedUser = userService.addUser(validUser_1);
