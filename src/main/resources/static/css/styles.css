@@ -527,6 +527,96 @@ input.form-control:focus {
     box-shadow: 0 0 0.42vw rgba(0, 123, 255, 0.25);
 }
 
+/*Renovation record tabs*/
+.tab-content {
+    background: #f8f8f8;
+    border-radius: 0 0 0.5rem 0.5rem;
+    padding: 2rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    min-height: 350px;
+}
+.tab-pane.fade {
+    transition: opacity 0.3s ease-in-out;
+}
+
+.tab-pane {
+    height: 100%;
+    padding: 0.5rem 0;
+}
+
+
+#description-tab, #tasks-tab, #rooms-tab {
+    color: #001A59;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+#description-tab:hover,
+#tasks-tab:hover,
+#rooms-tab:hover {
+    color: #FD3735;
+}
+
+#description-tab.active,
+#tasks-tab.active,
+#rooms-tab.active {
+    background: #e8e6e6;
+    color: #FD3735;
+    font-weight: bold;
+}
+
+
+#taskEdit
+{
+    font-size: 1.3rem !important;
+    width: 40% !important;
+    color: white !important;
+    padding: 0 !important;
+    margin-left: 0 !important;
+    height:15%!important;
+}
+/*pagination css*/
+
+
+a.btn.btn-primary.paginationEnd,
+a.page-link {
+    color: #004080 !important;              /* Deep professional blue */
+    background-color: transparent;
+    border: none;
+    padding: 0.4rem 0.75rem;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    border-radius: 0.375rem;
+}
+
+a.page-link:hover,
+a.page-link:focus,
+a.btn.btn-primary.paginationEnd:hover,
+a.btn.btn-primary.paginationEnd:focus {
+    background-color: #bcbcbc !important;
+    color: #003366 !important;
+    text-decoration: none;
+    box-shadow: 0 0 0 0.2rem #FD3735;
+}
+
+a.page-link.paginationEnd.current-page-active,
+a.btn.btn-primary.paginationEnd.current-page-active{
+    background-color: transparent;
+    color:  #FD3735 !important;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    border: none !important;
+    border-radius: 0.375rem;
+}
+a.btn.btn-primary.paginationEnd.disabled{
+    background-color: #dddddd;
+    color: #a5a2a2 !important;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    border: none !important;
+    border-radius: 0.375rem;
+}
+
 
 /* iPad / Tablet */
 @media screen and (max-width: 1200px) and (max-height: 1368px) {
@@ -667,7 +757,23 @@ input.form-control:focus {
 
 /*Phone*/
 @media screen and (max-width: 700px) and (max-height: 932px) {
-
+    #taskEdit
+    {  font-size: 1rem !important;
+        white-space: nowrap;
+        font-weight: 300;
+        width: 40% !important;
+        color: white !important;
+        height: 20% !important;
+        padding-left: 10% !important;
+        padding-right: 10% !important;
+    }
+    .custom-modal-width {
+        max-width: 85vw;
+        margin: 0 auto;
+    }
+    header.custom-nav-bar {
+        margin: 0 !important;
+    }
 
 
     .location-section-body {

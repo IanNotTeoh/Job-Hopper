@@ -57,12 +57,6 @@
                             </svg>
                         </button>
                     </li>
-
-                    <!-- home redirect -->
-                    <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link" th:href="@{/main}">Home</a>
-                    </li>
-
                     <!-- my renovations dropdown -->
                     <li class="nav-item dropdown custom-nav-dropdown">
                         <button aria-expanded="false" aria-haspopup="true" class="dropdown-toggle"
@@ -101,7 +95,6 @@
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
                            th:href="@{/redirect-user-profile}">
-                            <span class="profile-name" th:text="'My Profile | ' + ${navFirstName}"></span>
                             <div class="profile-image-container ml-1">
                                 <img
                                         alt="Profile Image"
