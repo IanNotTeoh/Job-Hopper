@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import io.github.bucket4j.Bucket;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
+import nz.ac.canterbury.seng302.homehelper.record.GeoapifyBiasResponse;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import nz.ac.canterbury.seng302.homehelper.utility.LatLonDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +17,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.Map;
+
 @Service
 public class LocationService {
     private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
+    private static final String apiLocalisationUrl = "https://api.geoapify.com/v1/ipinfo";
+
     private final LocationRepository locationRepository;
     private final RestTemplate restTemplate;
     private final Bucket rateLimiter;
@@ -44,10 +50,14 @@ public class LocationService {
         if (!rateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
         }
+        GeoapifyBiasResponse.Localisation userLocation = getUserLocationByIpAddress();
+        String biasParam = String.format("proximity:%f,%f", userLocation.longitude(), userLocation.latitude());
+
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
+                .queryParam("bias",biasParam)
                 .queryParam("format", "json")
                 .build()
                 .toUriString();
@@ -103,5 +113,23 @@ public class LocationService {
         location.setCountry(country);
 
         locationRepository.save(location);
+    }
+
+//    getUserIpAddress
+
+    public GeoapifyBiasResponse.Localisation getUserLocationByIpAddress() {
+        logger.info("Getting localisation location");
+        if (!rateLimiter.tryConsume(1)) {
+            throw new RateLimitExceededException("Geoapify rate limit exceeded");
+        }
+        String url = UriComponentsBuilder
+                .fromHttpUrl(apiLocalisationUrl)
+                .queryParam("apiKey", apiKey)
+                .build()
+                .toUriString();
+        logger.info("Getting localisation location using url {}", url);
+        ResponseEntity<GeoapifyBiasResponse> ipResponse = restTemplate.getForEntity(url, GeoapifyBiasResponse.class);
+        GeoapifyBiasResponse responseBody = ipResponse.getBody();
+        return responseBody.localisation();
     }
 }
