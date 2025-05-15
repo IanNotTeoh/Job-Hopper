@@ -18,7 +18,44 @@
     <style>
        /*TODO: color refactoring.*/
 
-        #taskEdit
+       .tab-content {
+           background: #f8f8f8;
+           border-radius: 0 0 0.5rem 0.5rem;
+           padding: 2rem;
+           box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+           min-height: 350px;
+       }
+       .tab-pane.fade {
+           transition: opacity 0.3s ease-in-out;
+       }
+
+       .tab-pane {
+           height: 100%;
+           padding: 0.5rem 0;
+       }
+
+
+       #description-tab, #tasks-tab, #rooms-tab {
+           color: #001A59;
+           border: none;
+           transition: background-color 0.3s, color 0.3s;
+       }
+       #description-tab:hover,
+       #tasks-tab:hover,
+       #rooms-tab:hover {
+           color: #FD3735;
+       }
+
+       #description-tab.active,
+       #tasks-tab.active,
+       #rooms-tab.active {
+           background: #e8e6e6;
+           color: #FD3735;
+           font-weight: bold;
+       }
+
+
+       #taskEdit
         {
             font-size: 1.3rem !important;
             width: 40% !important;
@@ -60,20 +97,21 @@
         <div>
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <div
-                        class="d-flex justify-content-between align-items-center gap-1">
+                        class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
                     <h2 class="card-title mb-0 ms-0 text-wrap align-bottom "
                         style="word-break: break-word; min-width: fit-content"
                         th:text="${name}"></h2>
                     <!-- created with the help of AI -->
-                    <div id="recordPublicCheckboxWrapper">
+                    <div id="recordPublicCheckboxWrapper" class="mt-2">
                         <label class="toggle-switch">
                             <input type="checkbox" id="recordPublicCheckbox"
                                    th:checked="${publicity}"
                                    th:attr="data-user-id=${userId}, data-record-id=${recordId}">
                             <span class="slider"></span>
-                            <span class="switch-label" id="switchLabel">Private</span>
                         </label>
+                        <span class="switch-label" id="switchLabel">Private</span>
                     </div>
+
                 </div>
             </div>
             <div class="d-flex align-items-center gap-3">
@@ -123,10 +161,13 @@
                 </li>
             </ul>
         </div>
-        <div class="tab-content mt-3" id="recordTabsContent">
+        <div class="tab-content mt-3" id="recordTabsContent" >
             <div aria-labelledby="description-tab"
-                 class="tab-pane fade show active" id="description" role="tabpanel">
-                <p class="span-text" style="white-space: pre-wrap;" th:text="${description}"></p>
+                 class="tab-pane fade show active " id="description"
+                 role="tabpanel">
+                <p class="span-text text-wrap d-inline-flex flex-wrap"
+                   style="white-space: pre-wrap;"
+                   th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
@@ -189,8 +230,8 @@
             </div>
                 <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                     <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
-                        <div class="d-flex flex-wrap gap-2">
-                            <span class="badge rounded-pill room-badge"
+                        <div class="d-flex text-wrap d-inline-flex flex-wrap gap-2">
+                            <span class="badge room-badge"
                                   style="background-color: #8a8aa5;"
                                   th:each="room : ${rooms}"
                                   th:text="${room.name}"></span>

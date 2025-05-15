@@ -29,8 +29,17 @@ h3.card-title {
 }
 
 span.room-badge {
-    font-size: 1.25rem;
-    padding: 0.8rem 1.7rem;
+    border-radius: 0.7rem;
+    font-size: 1rem;
+    padding:0.8rem 1.7rem;
+    white-space: normal;
+    word-break: break-word;       /* force break only when needed */
+    overflow-wrap: anywhere;      /* break anywhere if no better option */
+    min-width: 3rem;
+    max-width: fit-content;
+    max-height: fit-content;
+    text-align: center;           /* optional: center text inside circle */
+    display: inline-block;        /* ensure block behavior without flex issues */
 }
 
 span.span-text {
@@ -447,7 +456,7 @@ a.view-card {
 .toggle-switch {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 1rem;
     cursor: pointer;
 }
 
@@ -467,26 +476,32 @@ a.view-card {
 .slider::before {
     content: "";
     position: absolute;
-    width: 21px;
-    height: 21px;
-    left: 2px;
-    top: 2px;
+    width: 1.3125rem;
+    height: 1.3125rem;
+    left: 0.125rem;
+    top: 0.125rem;
     background-color: white;
     border-radius: 50%;
     transition: 0.4s;
 }
 
 input:checked + .slider {
-    background-color:  #001A59;
+    background-color: #001A59;
 }
 
 input:checked + .slider::before {
-    transform: translateX(25px);
+    transform: translateX(1.5625rem); /* 25px */
 }
 
 .switch-label {
     font-weight: bold;
-    min-width: 60px;
+    min-width: 3.75rem; /* 60px */
+}
+#recordPublicCheckboxWrapper{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
 }
 
 /* Form focus style */
@@ -499,6 +514,10 @@ input.form-control:focus {
 
 /* iPad / Tablet */
 @media screen and (max-width: 1200px) and (max-height: 1368px) {
+    #recordPublicCheckboxWrapper{
+        flex-direction: column;
+        align-items: flex-start;
+    }
     .location-toggle {
         font-size: clamp(1.2rem, 1.7rem, 2rem);
         margin-bottom: 1rem;
@@ -632,6 +651,9 @@ input.form-control:focus {
 
 /*Phone*/
 @media screen and (max-width: 700px) and (max-height: 932px) {
+
+
+
     .location-section-body {
         padding: 1rem 0.8rem;
         width: 100% !important;
