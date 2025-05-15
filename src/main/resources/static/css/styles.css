@@ -257,16 +257,21 @@ button.submit-btn {
     font-weight: 300;
 }
 
-button.submit-btn:hover,
-button.btn:hover,
-a.btn:hover,
-a.task-btn:hover,
-a.cancel-btn:hover {
+button.submit-btn:hover:not(.no-hover),
+button.btn:hover:not(.no-hover),
+a.btn:hover:not(.no-hover),
+a.task-btn:hover:not(.no-hover),
+a.cancel-btn:hover:not(.no-hover) {
     background-color: #001A59 !important;
     color: #F2F3F5 !important;
     transform: scale(1.05);
 }
 
+.manual-hover:hover {
+    background-color: #001A59 !important;
+    color: #F2F3F5 !important;
+    transform: scale(1.05);
+}
 a.btn,
 button.btn {
     font-size: 1.5rem;
@@ -581,10 +586,19 @@ input.form-control:focus {
     justify-content: center;
     align-items: center;
     color: #001A59;
-    border-style: dotted;
     background: #f6f6f6;
     box-shadow: 0 2px 4px rgba(138, 138, 165, 0.4);
 }
+
+.bg-transparent.border-0{
+    width:3.5rem;
+    height:3.5rem;border-radius: 50%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+}
+
 .plus-icon {
     background: white;
     position: absolute;

@@ -155,11 +155,19 @@
                                         style="word-break: break-word;"
                                         th:text="${task.getName()}"></h4>
                                     <div
-                                            class="icon-button position-relative" th:id="'iconContainer-' + ${task.taskId}" >
-                                        <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass + ' ps-2' : 'bi-hammer' + ' ps-2'}"
-                                        th:id="'currentIcon-' + ${task.taskId}"></i>
-                                        <div class="dropdown">
+                                            class="icon-button position-relative" >
                                         <button type="button"
+                                                class="btn bg-transparent border-0 p-0 position-absolute top-0 start-0 w-100 h-100"
+                                                th:classappend="${task.iconClass == null or task.iconClass == 'bi-hammer'} ? ' no-hover' : ' manual-hover'"
+                                                th:id="'iconContainer-' + ${task.taskId}"
+                                                th:data-bs-toggle="${task.iconClass != null and task.iconClass != 'bi-hammer'} ? 'dropdown' : null"
+                                                aria-expanded="false">
+
+                                        <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass  : 'bi-hammer' + ' ps-2'}"
+                                           th:id="'currentIcon-' + ${task.taskId}"></i> </button>
+                                        <button th:attr="style=${task.iconClass == null or task.iconClass == 'bi-hammer'} ? 'visibility: visible' : 'visibility: hidden' "
+                                                th:id="'plusBtn-' + ${task.taskId}"
+                                                type="button"
                                                 class="border-0 bg-transparent "
                                                 data-bs-toggle="dropdown" aria-expanded="false">
                                             <svg xmlns="http://www.w3.org/2000/svg"
@@ -171,6 +179,8 @@
                                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
                                             </svg>
                                         </button>
+                                        <div class="dropdown">
+
                                             <div
                                                     class="dropdown-menu p-3 icon-dropdown"th:id="'iconSelector-' + ${task.taskId}"
                                                  th:attr="data-task-id=${task.taskId}" onclick="event.stopPropagation()">
@@ -262,6 +272,7 @@
                                         </div>
                                     </div>
                                 </div>
+
 
 
                                 <!-- Description -->
