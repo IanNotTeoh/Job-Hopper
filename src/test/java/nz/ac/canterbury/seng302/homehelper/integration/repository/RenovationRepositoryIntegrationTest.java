@@ -3,16 +3,14 @@ package nz.ac.canterbury.seng302.homehelper.integration.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,13 +80,15 @@ class RenovationRepositoryIntegrationTest {
 
     @Test
     void CompareString_SimilarString_SimilarRecordNamesOutput() {
-        List<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit", 1, 6);
-        assertEquals(similarRecords.get(0).getName(), renovationRecord1.getName());
+        Page<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit", 0, 6);
+        List<RenovationRecord> content = similarRecords.getContent();
+        assertEquals(content.get(0).getName(), renovationRecord1.getName());
     }
 
     @Test
     void CompareString_SimilarString_SimilarDescriptionNamesOutput() {
-        List<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("ink", 1, 6);
-        assertEquals(similarRecords.get(0).getName(), renovationRecord2.getName());
+        Page<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("ink", 0, 6);
+        List<RenovationRecord> content = similarRecords.getContent();
+        assertEquals(content.get(0).getName(), renovationRecord2.getName());
     }
 }
