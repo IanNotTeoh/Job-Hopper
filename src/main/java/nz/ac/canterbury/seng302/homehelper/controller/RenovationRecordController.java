@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -340,4 +341,39 @@ public class RenovationRecordController {
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
 
+    /**
+     * Displays and populates data for the search results page
+     *
+     * @param userId       the id if the signed-in user
+     * @param model        (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param pageNo       current page in the search page the user is on
+     * @param pageSize     amount of renovation records to be stored on each page
+     * @param searchString the string that the user inputted to reach the search page
+     * @return the next html page to load
+     */
+
+    @GetMapping("/renovation/search/{id}")
+    public String displayRenovationSearch(@PathVariable("id") int userId,
+                                          Model model,
+                                          @RequestParam(defaultValue = "1") int pageNo,
+                                          @RequestParam(defaultValue = "6") int pageSize,
+                                          @RequestParam(defaultValue = "") String searchString) {
+        try {
+            Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
+            if (pageNo > renovations.getTotalPages()) {
+                return "notFound";
+            }
+            model.addAttribute("renovationRecords", renovations);
+            model.addAttribute("userId", userId);
+            model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("pageNo", renovations.getNumber());
+            model.addAttribute("pageSize", renovations.getSize());
+            model.addAttribute("totalNumPages", renovations.getTotalPages());
+            model.addAttribute("maxPage", renovations.getTotalPages() - 1);
+            model.addAttribute("searchString", searchString);
+            return "searchResults";
+        } catch (Exception e) {
+            return "notFound";
+        }
+    }
 }

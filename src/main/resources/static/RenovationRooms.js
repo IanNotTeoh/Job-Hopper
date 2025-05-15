@@ -7,7 +7,7 @@ function addRoom() {
     const errorField = document.getElementById("roomNameError");
     const errorDiv = document.getElementById("room_error");
     let roomName = inputField.value.trim();
-    const regexPattern = /^[\p{L}\p{M}\p{Lo}\p{N}\s'\-་,.]+$/u;
+    const regexPattern = /^[\p{L}\p{M}\p{Lo}\p{N}\s'’་།\-–་,.]+$/u;
     if (!regexPattern.test(roomName)) {
         errorDiv.style.display = "block";
         errorField.innerHTML = "Renovation record room names must only" +
