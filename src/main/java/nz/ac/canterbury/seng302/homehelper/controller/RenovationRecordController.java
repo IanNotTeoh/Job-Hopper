@@ -336,25 +336,28 @@ public class RenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
+        model.addAttribute("publicity", renovationRecord.getPublicity());
     }
 
     /**
+     * Make a record toggle between public and private (updates the renovation repository)
      *
+     * @param userId uniquely identifies the user
+     * @param recordId uniquely identifies the renovation record
+     *
+     * @return the html page the user was just on
      */
-    @PostMapping("/renovation/{id}/view/{recordId}/publicity")
-    public String changePublicity(@PathVariable("id") int userId,
+    @PostMapping("/renovation/{userId}/view/{recordId}/publicity")
+    public String changePublicity(@PathVariable("userId") int userId,
                                   @PathVariable("recordId") int recordId,
                                   Model model){
         Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         if (optionalRecord.isPresent()) {
             RenovationRecord modifiedRecord = optionalRecord.get();
-            logger.info(modifiedRecord.getPublicity().toString());
             modifiedRecord.setPublicity(!modifiedRecord.getPublicity());
-            logger.info(modifiedRecord.getPublicity().toString());
             renovationService.updateRenovationRecord(modifiedRecord);
         }
-        logger.info("It ran");
+        logger.info("POST /changePublicity");
         return "newRenovation";
     }
-
 }
