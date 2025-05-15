@@ -423,7 +423,6 @@ a.view-card {
 
 .card-body {
     min-height: 300px !important;
-
     max-height: 500px !important;
     flex: 1;
     display: flex;

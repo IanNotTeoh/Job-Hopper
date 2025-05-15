@@ -79,13 +79,20 @@ public class RenovationRecordController {
      * @return the html for displaying all renovation records in a grid
      */
     @GetMapping("/renovation/all/{id}")
-    public String viewAllRecords(@PathVariable("id") Long userId, Model model) {
-        List<RenovationRecord> renovations;
+    public String viewAllRecords(@PathVariable("id") Long userId,
+                                 @RequestParam(defaultValue = "0") int pageNo,
+                                 @RequestParam(defaultValue = "6") int pageSize,
+                                 Model model) {
+        Page<RenovationRecord> renovations = renovationService.getAllRenovationRecordsPaged(userId, pageNo, pageSize);
+        logger.info("num renovations got: " + renovations.toString());
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
-            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
             model.addAttribute("hasRenovations", !renovations.isEmpty());
             model.addAttribute("renovationRecords", renovations);
+            model.addAttribute("pageNo", renovations.getNumber());
+            model.addAttribute("pageSize", renovations.getSize());
+            model.addAttribute("totalNumPages", renovations.getTotalPages());
+            model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             return "allRenovations";
         }
         return "redirect:/login";
@@ -355,7 +362,7 @@ public class RenovationRecordController {
     @GetMapping("/renovation/search/{id}")
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
-                                          @RequestParam(defaultValue = "1") int pageNo,
+                                          @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
         try {

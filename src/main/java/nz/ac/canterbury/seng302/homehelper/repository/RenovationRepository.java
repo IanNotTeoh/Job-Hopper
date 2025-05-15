@@ -4,8 +4,8 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -63,10 +63,19 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      * Gets all similar renovation records to input string
      *
      * @param searchTerm string to search on name or description
-     * @param pageable allows records from specific page to be obtained instead of entire matching search
+     * @param pageable   allows records from specific page to be obtained instead of entire matching search
      * @return all RenovationRecords that are like the search term
      */
     @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ORDER BY f.createdTimeStamp ASC")
     Page<RenovationRecord> searchRenovationsBySimilarName(@Param("searchTerm") String searchTerm,
                                                           Pageable pageable);
+
+    /**
+     * Gets all renovation records to paginate
+     *
+     * @param pageable allows records from specific page to be obtained instead of entire matching search
+     * @return all RenovationRecords that are like the search term
+     */
+    @Query("SELECT f FROM RenovationRecord f WHERE f.userProfile.uid = :uid")
+    Page<RenovationRecord> findAllRecordByUserId(@Param("uid") Long uid, Pageable pageable);
 }

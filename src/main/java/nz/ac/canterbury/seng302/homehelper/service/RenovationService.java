@@ -92,8 +92,8 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
-     * @param renovationRecord The RenovationRecord to be saved in persistence.
      *
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
      * @return the RenovationRecord object that has been saved.
      */
     public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
@@ -308,5 +308,18 @@ public class RenovationService {
     public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
+    }
+
+    /**
+     * Gets a list of records to paginate
+     *
+     * @param userId   the user id of the signed-in user
+     * @param pageNo   page number
+     * @param pageSize the amount of records on each page
+     * @return a list of similarly named records
+     */
+    public Page<RenovationRecord> getAllRenovationRecordsPaged(Long userId, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return renovationRepository.findAllRecordByUserId(userId, pageable);
     }
 }

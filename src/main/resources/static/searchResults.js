@@ -10,11 +10,15 @@ function handlePageJumpValidation() {
     const params = new URLSearchParams(window.location.search);
     const pageSize = parseInt(params.get('pageSize')) || 6;
 
-    if (!/^\d+$/.test(rawValue)|| isNaN(page) || page <= 0 || page > maxPage+1) {
-        const errorText = "(1 to " + (maxPage+1) + ").";
+    if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage + 1) {
+        const errorText = "(1 to " + (maxPage + 1) + ").";
         document.getElementById("modalBodyText").innerText = errorText;
     } else {
-        window.location.href = `/renovation/search/${userId}?pageNo=${(page-1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+        if (document.getElementById("allRenovations")) {
+            window.location.href = `/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+        } else {
+            window.location.href = `/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+        }
     }
     const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
     errorPageJumpModal.show();
@@ -69,7 +73,7 @@ function recalcPageSize() {
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above
-    const fixedH = getTotalHeight(fixedSelectors) +100;
+    const fixedH = getTotalHeight(fixedSelectors) + 100;
 
     const viewportH = window.innerHeight;
     const availableH = viewportH - fixedH;
@@ -88,17 +92,17 @@ function recalcPageSize() {
     // Gets the windows width, calculates how many columns would fit
     const w = window.innerWidth;
     let cols;
-    if (w >= 1200)          cols = 3;
-    else if (w >= 768)      cols = 2;
-    else                    cols = 1;
+    if (w >= 1200) cols = 3;
+    else if (w >= 768) cols = 2;
+    else cols = 1;
 
     // Calculates the number of desired pagesize ( number of reno cards on screen )
-    const desired = parseInt(rowsThatFit * cols,10);
+    const desired = parseInt(rowsThatFit * cols, 10);
 
     // Adds the pageSize to the url, to be caught from the controller method
     //      that retrieves x number of renovations to display
-    const params  = new URLSearchParams(window.location.search);
-    const current = parseInt(params.get('pageSize')||'0',10);
+    const params = new URLSearchParams(window.location.search);
+    const current = parseInt(params.get('pageSize') || '0', 10);
 
     // if the current pageSize != the desired number, set the new page size
     if (current !== desired) {
