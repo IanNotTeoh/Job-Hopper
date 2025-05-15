@@ -129,11 +129,14 @@ public class RenovationControllerAllIntegrationTest {
         RenovationRecord userRecord = saveRecords(validUser_1);
 
         // The user id 1 is the uid of valid_User1
-        MvcResult result = mockMvc.perform(get("/renovation/all/" + userId))
+        MvcResult result = mockMvc.perform(get("/renovation/all/" + userId)
+                    .param("pageNo", "4")
+                    .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", true))
                 .andExpect(model().attribute("userId", userId))
+                .andExpect(model().attribute("pageNo", 4))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
