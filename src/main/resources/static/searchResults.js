@@ -103,7 +103,7 @@ function recalcPageSize() {
     // if the current pageSize != the desired number, set the new page size
     if (current !== desired) {
         params.set('pageSize', desired);
-        params.set('pageNo', '0');
+        // params.set('pageNo', '0');
         window.location.search = params.toString();
     }
 }
