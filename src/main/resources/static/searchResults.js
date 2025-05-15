@@ -20,7 +20,7 @@ function handlePageJumpValidation() {
         if (document.getElementById("allRenovations")) {
             window.location.href = `${prefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else if (document.getElementById("viewRenovations")) {
-            window.location.href = `${prefix}/renovation/view/${userId}/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+            window.location.href = `${prefix}/renovation/${userId}/view/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else {
             window.location.href = `${prefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }
