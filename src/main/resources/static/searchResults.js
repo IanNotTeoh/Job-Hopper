@@ -15,12 +15,14 @@ function handlePageJumpValidation() {
         const errorText = "(1 to " + (maxPage + 1) + ").";
         document.getElementById("modalBodyText").innerText = errorText;
     } else {
+        const contextPath = window.location.pathname.split('/')[1];
+        const prefix = contextPath === "test" || contextPath === "prod" ? `/${contextPath}` : "";
         if (document.getElementById("allRenovations")) {
-            window.location.href = `/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+            window.location.href = `${prefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else if (document.getElementById("viewRenovations")) {
-            window.location.href = `/renovation/view/${userId}/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+            window.location.href = `${prefix}/renovation/view/${userId}/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else {
-            window.location.href = `/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+            window.location.href = `${prefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }
     }
     const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
