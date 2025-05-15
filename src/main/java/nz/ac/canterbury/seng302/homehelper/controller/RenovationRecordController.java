@@ -337,6 +337,7 @@ public class RenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
+        model.addAttribute("publicity", renovationRecord.getPublicity());
     }
 
     /**
