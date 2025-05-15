@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -150,7 +151,6 @@ public class RenovationService {
             }
         }
         return roomList;
-
     }
 
     /**
@@ -256,8 +256,8 @@ public class RenovationService {
      * @param pageSize     the amount of records on each page
      * @return a list of similarly named records
      */
-    public List<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNo - 1, pageSize);
+    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 }
