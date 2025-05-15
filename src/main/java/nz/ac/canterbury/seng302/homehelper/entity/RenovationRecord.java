@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +15,7 @@ public class RenovationRecord {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_id", nullable = false)
     private Long renovationId;  // Used to uniquely identify a renovation record
+
     @Column(nullable = false)
     private String name;
 
@@ -31,9 +31,13 @@ public class RenovationRecord {
 
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Task> tasks;
+
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER,
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Room> rooms;
+
+    @Column
+    private Boolean isPublic;
 
 
     /**
@@ -49,6 +53,7 @@ public class RenovationRecord {
         this.userProfile = userProfile;
         this.rooms = new ArrayList<>();
         this.tasks = new ArrayList<>();
+        this.isPublic = false;
     }
 
     /**
@@ -96,7 +101,6 @@ public class RenovationRecord {
         return tasks;
     }
 
-
     public void addRoom(Room room) {
         this.rooms.add(room);
     }
@@ -120,4 +124,8 @@ public class RenovationRecord {
             this.rooms.addAll(rooms);
         }
     }
+
+    public Boolean getPublicity() { return this.isPublic; }
+
+    public void setPublicity(Boolean isPublic) { this.isPublic = isPublic; }
 }
