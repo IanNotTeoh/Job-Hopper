@@ -223,7 +223,7 @@ public class ProfileController {
                              @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name = "email", required = false) String email,
                              @RequestParam(name = "streetAddress", required = false) String streetAddress,
-                             @RequestParam(name = "suburb", required = false) String suburb,
+                             @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                              @RequestParam(name = "city", required = false) String city,
                              @RequestParam(name = "postcode", required = false) String postcode,
                              @RequestParam(name = "country", required = false) String country,
@@ -235,20 +235,20 @@ public class ProfileController {
                 return "redirect:/login";
             }
             HashMap<String, String> errors = new HashMap<>();
-            userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
-            userValidator.validateFirstName(firstName, errors);
-            userValidator.validateLastName(lastName, errors);
+            validateUserFields(firstName, lastName, email, errors);
             validateFileInput(userId, file, errors);
+            boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+            if (shouldCheckLocation) {
+                locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+            }
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
-                if (locationValidator.userLocationNotNull(streetAddress, city, postcode, country)) {
-                    if (locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors)) {
-                        Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
-                        user.setLocation(location);
-                        this.userService.updateUser(user);
-                    }
+                if (shouldCheckLocation) {
+                    Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
+                    user.setLocation(location);
                 }
+                this.userService.updateUser(user);
                 updateHttpSecurityContext(email, request);
                 return "redirect:/redirect-user-profile";
             } else {
@@ -260,6 +260,12 @@ public class ProfileController {
             model.addAttribute(FILE_ERROR_ATTRIBUTE, "Max upload size exceeded: " + e.getMessage());
         }
         return "editProfile.html";
+    }
+
+    private void validateUserFields(String firstName, String lastName, String email, HashMap<String, String> errors) {
+        userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
+        userValidator.validateFirstName(firstName, errors);
+        userValidator.validateLastName(lastName, errors);
     }
 
     private void validateFileInput(Long userId, MultipartFile file, HashMap<String, String> errors) {

@@ -1,17 +1,21 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class LocationService {
     private final LocationRepository locationRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository) {
+    public LocationService(LocationRepository locationRepository, UserRepository userRepository) {
         this.locationRepository = locationRepository;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -51,21 +55,24 @@ public class LocationService {
      * @param city          users updated city
      * @param postcode      users updated postcode
      * @param country       users updated country
-     * @param id            users id
+     * @param id            user's id
      */
     public Location updateOrAddLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
-        if (getLocationById(id) == null) {
-            Location location = new Location(streetAddress, suburb, city, postcode, country);
-            locationRepository.save(location);
-            return location;
-        } else {
-            Location location = getLocationById(id);
-            location.setStreetAddress(streetAddress);
-            if (suburb != null) location.setSuburb(suburb);
-            location.setCity(city);
-            location.setPostcode(postcode);
-            location.setCountry(country);
-            return location;
+        UserProfile user = userRepository.findById(id).orElse(null);
+        if (user != null) {
+            Location potentialLocation = user.getLocation();
+            if (potentialLocation == null) {
+                Location location = new Location(streetAddress, suburb, city, postcode, country);
+                return locationRepository.save(location);
+            } else {
+                potentialLocation.setStreetAddress(streetAddress);
+                if (suburb != null) potentialLocation.setSuburb(suburb);
+                potentialLocation.setCity(city);
+                potentialLocation.setPostcode(postcode);
+                potentialLocation.setCountry(country);
+                return locationRepository.save(potentialLocation);
+            }
         }
+        return null;
     }
 }

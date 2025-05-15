@@ -76,4 +76,8 @@ public class ValidationMessages {
     public static final String INVALID_CITY_NAME = "City contains invalid characters.";
     public static final String INVALID_POSTCODE_NUMBER = "Postcode contains invalid characters.";
     public static final String INVALID_COUNTRY_NAME = "Country contains invalid characters.";
+    public static final String STREET_ADDRESS_EMPTY = "Street address cannot be empty.";
+    public static final String CITY_EMPTY = "City cannot be empty";
+    public static final String POSTCODE_EMPTY = "Postcode cannot be empty";
+    public static final String COUNTRY_EMPTY = "Country cannot be empty";
 }

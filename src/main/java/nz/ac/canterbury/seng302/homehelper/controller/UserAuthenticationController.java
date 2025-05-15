@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,14 +34,15 @@ public class UserAuthenticationController {
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
     private final LocationService locationService;
+    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
-    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, LocationService locationService) {
+    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, LocationService locationService, LocationValidator locationValidator) {
         this.tempUserService = tempUserService;
         this.userValidator = userValidator;
         this.locationService = locationService;
-
+        this.locationValidator = locationValidator;
     }
 
     /**
@@ -124,14 +126,13 @@ public class UserAuthenticationController {
         TempUser newUser = new TempUser(firstName, lastName, email,
                 password);
         HashMap<String, String> errors = userValidator.validateUser(newUser, rePassword);
+        boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+        if (shouldCheckLocation) {
+            locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+        }
         if (errors.isEmpty()) {
-            Location location = null;
-            if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
-                location = new Location(streetAddress, suburb, city, postcode, country);
-                locationService.addLocation(location);
-                newUser.setLocation(location);
-            }
-
+            Location location = new Location(streetAddress, suburb, city, postcode, country);
+            newUser.setLocation(locationService.addLocation(location));
             tempUserService.addTempUser(newUser);
 
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
@@ -186,7 +187,7 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-                                         required = false) String signupCode,
+            required = false) String signupCode,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
