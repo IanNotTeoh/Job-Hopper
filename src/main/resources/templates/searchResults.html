@@ -22,20 +22,6 @@
             margin-right: 4px !important;
         }
 
-        div.card {
-            margin: 0 !important;
-            min-width: 280px;
-        }
-
-
-        .card-body {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 1px !important;
-            min-height: 250px;
-        }
         a.btn.btn-primary.paginationEnd,
         a.page-link {
             color: #004080 !important;              /* Deep professional blue */
@@ -114,14 +100,14 @@
                 <div class="card-body mx-4 mb-3">
                     <div>
                         <label class="form-label mt-4 text-center w-100"
-                               th:text="${renovation.getName()}"></label>
+                               th:text="${#strings.abbreviate(renovation.getName(), 25)}"></label>
                         <p class="card-text description"
                            style="white-space: pre-wrap;"
-                           th:text="${#strings.abbreviate(renovation.getDescription(), 100)}"></p>
+                           th:text="${#strings.abbreviate(renovation.getDescription(), 75)}"></p>
 
                         <ul class="card-text rooms ps-3">
                             <li th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
-                                th:text="${room.name}"></li>
+                                th:text="${#strings.abbreviate(room.name,40)}"></li>
                             <li th:if="${renovation.getRooms().size() > 3}">...</li>
                         </ul>
                     </div>
