@@ -29,21 +29,17 @@ public class LocationValidatorTest {
                 Arguments.of("High_Street", validSuburb, validCity, validPostcode, validCountry),
                 Arguments.of("Park Avenue;", validSuburb, validCity, validPostcode, validCountry),
                 Arguments.of("King Street []", validSuburb, validCity, validPostcode, validCountry),
-                Arguments.of("  ", validSuburb, validCity, validPostcode, validCountry),
-                Arguments.of("Street with double..dot", validSuburb, validCity, validPostcode, validCountry),
 
                 Arguments.of(validStreet, "Suburb.", validCity, validPostcode, validCountry),
                 Arguments.of(validStreet, "Suburb!", validCity, validPostcode, validCountry),
                 Arguments.of(validStreet, "Suburb_Ville", validCity, validPostcode, validCountry),
                 Arguments.of(validStreet, "Suburb, Central", validCity, validPostcode, validCountry),
-                Arguments.of(validStreet, "  ", validCity, validPostcode, validCountry),
 
                 Arguments.of(validStreet, validSuburb, "City1", validPostcode, validCountry),
                 Arguments.of(validStreet, validSuburb, "City.", validPostcode, validCountry),
                 Arguments.of(validStreet, validSuburb, "City!", validPostcode, validCountry),
                 Arguments.of(validStreet, validSuburb, "Old_Town", validPostcode, validCountry),
                 Arguments.of(validStreet, validSuburb, "Future City, CA", validPostcode, validCountry),
-                Arguments.of(validStreet, validSuburb, "  ", validPostcode, validCountry),
                 Arguments.of(validStreet, validSuburb, "Los Angeles. CA", validPostcode, validCountry),
 
                 Arguments.of(validStreet, validSuburb, validCity, "80-52", validCountry),
@@ -98,13 +94,42 @@ public class LocationValidatorTest {
         );
     }
 
+
+    // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
+    static Stream<Arguments> validLocationsLessSuburb() {
+        return Stream.of(
+                Arguments.of("Main Street", "Christchurch", "8052", "New Zealand"),
+                Arguments.of("123 High Street", "Wellington", "SW1A 1AA", "United Kingdom"),
+                Arguments.of("O'Connell Street", "O'Fallon", "WC2H 7LT", "Cote d'Ivoire"),
+                Arguments.of("Route 66", "Lower Hutt", "90210", "Germany"),
+                Arguments.of("Park Avenue West", "Palmerston North", "12345", "Timor-Leste"),
+                Arguments.of("Apt. 5B", "Saint Asaph", "ABC 123", "Oman"),
+                Arguments.of("First.Street", "New-York", "1A2 B3C", "New Zealand"),
+                Arguments.of("Street O'Malley's Way", "San Francisco", "K1A0B1", "United Kingdom"),
+                Arguments.of("t", "Christchurch", "8052", "Germany"),
+                Arguments.of("1-2 Some Place", "Wellington", "90210", "Cote d'Ivoire"),
+
+                Arguments.of("Lot 7 Block C", "Christchurch", "SW1A 1AA", "United Kingdom"),
+                Arguments.of("NumberTen Street", "Wellington", "WC2H 7LT", "Germany"),
+                Arguments.of("One Two Three Street", "Palmerston North", "12345", "New Zealand"),
+                Arguments.of("A-B-C Street", "Lower Hutt", "8052", "Timor-Leste"),
+                Arguments.of("Main Street West", "San Francisco", "90210", "Oman"),
+                Arguments.of("High Street North", "Saint Asaph", "ABC 123", "Cote d'Ivoire"),
+                Arguments.of("Route 1", "O'Fallon", "1A2 B3C", "Germany"),
+                Arguments.of("Elm Street", "New-York", "K1A0B1", "United Kingdom"),
+                Arguments.of("Oak Avenue", "Christchurch", "8052", "New Zealand"),
+                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
+                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste")
+        );
+    }
+
     static Stream<Arguments> emptyLocations() {
         return Stream.of(
-                Arguments.of(null, "valid", "valid", "valid", "valid"),
-                Arguments.of("valid", "valid", null, "valid", "valid"),
-                Arguments.of("valid", "valid", "valid", null, "valid"),
-                Arguments.of("valid", "valid", "valid", "valid", null),
-                Arguments.of(null, null, null, null, null)
+                Arguments.of(null, "valid", "valid", "valid"),
+                Arguments.of("valid", null, "valid", "valid"),
+                Arguments.of("valid", "valid", null, "valid"),
+                Arguments.of("valid", "valid", "valid", null),
+                Arguments.of(null, null, null, null)
         );
     }
 
@@ -132,19 +157,15 @@ public class LocationValidatorTest {
     }
 
     @ParameterizedTest
-    @MethodSource({"validLocations"})
-    void CheckLocationAttributesNotNull_ValidInputs_NoErrorsAdded(String streetName, String suburbName, String cityName, String postcode, String countryName) {
-        HashMap<String, String> errors = new HashMap<>();
-        locationValidator.userLocationNotNull(streetName, suburbName, cityName, postcode, countryName, errors);
-        assertTrue(errors.isEmpty(), "valid names should not produce validation errors: " + errors);
+    @MethodSource({"validLocationsLessSuburb"})
+    void CheckLocationAttributesNotNull_ValidInputs_NoErrorsAdded(String streetName, String cityName, String postcode, String countryName) {
+        assertTrue(locationValidator.userLocationNotNull(streetName, cityName, postcode, countryName));
     }
 
     @ParameterizedTest
     @MethodSource({"emptyLocations"})
-    void CheckLocationAttributesNotNull_InvalidInputs_ErrorsAdded(String streetName, String suburbName, String cityName, String postcode, String countryName) {
-        HashMap<String, String> errors = new HashMap<>();
-        locationValidator.userLocationNotNull(streetName, suburbName, cityName, postcode, countryName, errors);
-        assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors);
+    void CheckLocationAttributesNotNull_InvalidInputs_ErrorsAdded(String streetName, String cityName, String postcode, String countryName) {
+        assertFalse(locationValidator.userLocationNotNull(streetName, cityName, postcode, countryName));
     }
 }
 

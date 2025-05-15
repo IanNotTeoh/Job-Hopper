@@ -242,7 +242,7 @@ public class ProfileController {
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
-                if (locationValidator.userLocationNotNull(streetAddress, suburb, city, postcode, country, errors)) {
+                if (locationValidator.userLocationNotNull(streetAddress, city, postcode, country)) {
                     if (locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors)) {
                         Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
                         user.setLocation(location);

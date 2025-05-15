@@ -103,22 +103,11 @@ public class LocationValidator {
         return Pattern.compile(regexPatternStreetAddress).matcher(streetAddress).matches();
     }
 
-    // Shouldnt produce errors as may not be an error
-    public boolean userLocationNotNull(String streetAddress, String suburb, String city, String postcode, String country, Map<String, String> errors) {
-        if (streetAddress == null) {
-            addErrorsToMap(errors, STREET_ADDRESS_ERROR_ATTRIBUTE, INVALID_STREET_ADDRESS_NAME);
-            return false;
-        } else if (city == null) {
-            addErrorsToMap(errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME);
-            return false;
-        } else if (postcode == null) {
-            addErrorsToMap(errors, POSTCODE_ERROR_ATTRIBUTE, INVALID_POSTCODE_NUMBER);
-            return false;
-        } else if (country == null) {
-            addErrorsToMap(errors, COUNTRY_ERROR_ATTRIBUTE, INVALID_COUNTRY_NAME);
-            return false;
-        }
-        return true;
+    public boolean userLocationNotNull(String streetAddress, String city, String postcode, String country) {
+        return streetAddress != null &&
+                city != null &&
+                postcode != null &&
+                country != null;
     }
 
     /**
