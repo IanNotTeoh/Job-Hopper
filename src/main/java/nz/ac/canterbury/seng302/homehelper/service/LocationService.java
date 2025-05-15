@@ -1,17 +1,58 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import io.github.bucket4j.Bucket;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
+import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class LocationService {
+    private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
     private final LocationRepository locationRepository;
+    private final RestTemplate restTemplate;
+    private final Bucket rateLimiter;
+    Logger logger = LoggerFactory.getLogger(LocationService.class);
+
+    @Value("${GEOAPIFY_KEY}")
+    private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter) {
         this.locationRepository = locationRepository;
+        this.restTemplate = restTemplate;
+        this.rateLimiter = rateLimiter;
+    }
+
+    /**
+     * Retrieves location suggestions from the Geoapify Autocomplete API based on the input text.
+     *
+     * @param text The partial address or location to search for.
+     * @return A list of location suggestions as GeoapifyLocation objects.
+     */
+    public GeoapifyResponse getAutocompleteLocation(String text) {
+        logger.info("Getting autocomplete location for text {}", text);
+        if (!rateLimiter.tryConsume(1)) {
+            throw new RateLimitExceededException("Geoapify rate limit exceeded");
+        }
+        String url = UriComponentsBuilder
+                .fromHttpUrl(apiUrl)
+                .queryParam("text", text)
+                .queryParam("apiKey", apiKey)
+                .queryParam("format", "json")
+                .build()
+                .toUriString();
+        ResponseEntity<GeoapifyResponse> response = restTemplate.exchange(url, HttpMethod.GET, null, GeoapifyResponse.class);
+        return response.getBody();
     }
 
     /**
@@ -45,12 +86,13 @@ public class LocationService {
 
     /**
      * Updates users location in the location repository
+     *
      * @param streetAddress users updated street address
-     * @param suburb users updated suburb
-     * @param city users updated city
-     * @param postcode users updated postcode
-     * @param country users updated country
-     * @param id users id
+     * @param suburb        users updated suburb
+     * @param city          users updated city
+     * @param postcode      users updated postcode
+     * @param country       users updated country
+     * @param id            users id
      */
     public void updateLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
         Location location = getLocationById(id);
