@@ -1,12 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -51,4 +51,14 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
      */
     @Query("SELECT f FROM Task f WHERE f.taskId = :task_id AND f.renovationRecord.renovationId = :renovationId")
     Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId, @Param("renovationId") Long renovationId);
+
+    /**
+     * Gets all tasks for a renovation to paginate
+     *
+     * @param pageable allows tasks from specific page to be obtained instead of entire matching search
+     * @return all tasks that are like the renovation
+     */
+    @Query("SELECT f FROM Task f WHERE f.renovationRecord.renovationId = :renovationId")
+    Page<Task> findAllTaskPagesByRecord(@Param("renovationId") Long renovationId,
+                                        Pageable pageable);
 }

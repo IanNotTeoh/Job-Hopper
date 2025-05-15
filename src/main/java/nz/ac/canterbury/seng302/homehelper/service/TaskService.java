@@ -3,6 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -29,5 +32,18 @@ public class TaskService {
             task.get().setIcon(iconClass);
             taskRepository.save(task.get());
         }
+    }
+
+    /**
+     * Gets a list of tasks to paginate
+     *
+     * @param recordId unique identifier of the renovation record
+     * @param pageNo   page number
+     * @param pageSize the amount of records on each page
+     * @return a list of similarly named records
+     */
+    public Page<Task> getAllRenovationRecordsPaged(Long recordId, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return taskRepository.findAllTaskPagesByRecord(recordId, pageable);
     }
 }

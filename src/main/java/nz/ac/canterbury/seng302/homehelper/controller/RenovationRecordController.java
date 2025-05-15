@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -35,17 +36,19 @@ public class RenovationRecordController {
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService) {
+                                      UserService userService, TaskService taskService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
+        this.taskService = taskService;
     }
 
     /**
@@ -84,7 +87,6 @@ public class RenovationRecordController {
                                  @RequestParam(defaultValue = "6") int pageSize,
                                  Model model) {
         Page<RenovationRecord> renovations = renovationService.getAllRenovationRecordsPaged(userId, pageNo, pageSize);
-        logger.info("num renovations got: " + renovations.toString());
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
             model.addAttribute("hasRenovations", !renovations.isEmpty());
@@ -194,6 +196,8 @@ public class RenovationRecordController {
     @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
+                             @RequestParam(defaultValue = "0") int pageNo,
+                             @RequestParam(defaultValue = "6") int pageSize,
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
@@ -205,8 +209,12 @@ public class RenovationRecordController {
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
-                List<Task> renovationTasks = this.renovationService.getRenovationTask(record.getRenovationId());
-                model.addAttribute("renovationTasks", renovationTasks);
+                Page<Task> allTasks = taskService.getAllRenovationRecordsPaged(record.getRenovationId(), pageNo, pageSize);
+                model.addAttribute("renovationTasks", allTasks);
+                model.addAttribute("pageNo", allTasks.getNumber());
+                model.addAttribute("pageSize", allTasks.getSize());
+                model.addAttribute("totalNumPages", allTasks.getTotalPages());
+                model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
                 return "viewRenovation";
             }
         }

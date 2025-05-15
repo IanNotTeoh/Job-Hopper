@@ -5,6 +5,7 @@ function handlePageJumpValidation() {
     const page = parseInt(input.value.trim());
     const maxPage = parseInt(input.getAttribute('max'));
     const userId = input.dataset.userId;
+    const recordId = input.dataset.recordId;
     const searchString = input.dataset.searchString || '';
 
     const params = new URLSearchParams(window.location.search);
@@ -16,6 +17,8 @@ function handlePageJumpValidation() {
     } else {
         if (document.getElementById("allRenovations")) {
             window.location.href = `/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+        } else if (document.getElementById("viewRenovations")) {
+            window.location.href = `/renovation/view/${userId}/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else {
             window.location.href = `/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }
@@ -69,7 +72,18 @@ function recalcPageSize() {
     const fixedSelectors = [
         'header.custom-nav-bar',                // navbar
         '#searchHeader',                        // header with text "search results for..."
-        '.d-flex.justify-content-center.mt-3'   // pagination container buttons and search number input
+        '.d-flex.justify-content-center.mt-3',  // pagination container buttons and search number input
+
+        // view page wrappers
+        '.d-flex.justify-content-center.align-items-start',   // the outer flex wrapper
+        '#renovationDetailsSection',                          // the container-fluid around details
+        '.d-flex.align-items-center.justify-content-between.mb-3', // title + edit/add bar
+        '.d-flex.align-items-center.gap-3',                   // edit/add buttons row
+
+        // the tabs and their content wrapper
+        '.nav.nav-tabs',                                      // the tab buttons
+        '#recordTabsContent',                                 // the tab-content container
+        '#tasks',
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above
