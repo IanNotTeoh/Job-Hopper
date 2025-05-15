@@ -40,7 +40,6 @@ public class UserAuthenticationController {
         this.tempUserService = tempUserService;
         this.userValidator = userValidator;
         this.locationService = locationService;
-
     }
 
     /**
@@ -186,7 +185,7 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-                                         required = false) String signupCode,
+            required = false) String signupCode,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
