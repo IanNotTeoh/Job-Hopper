@@ -443,6 +443,51 @@ a.view-card {
     justify-content: space-between;
     padding: 15px;
 }
+/*toggle Switch*/
+.toggle-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.toggle-switch input[type="checkbox"] {
+    display: none;
+}
+
+.slider {
+    position: relative;
+    width: 50px;
+    height: 25px;
+    background-color: #FD3735;
+    border-radius: 25px;
+    transition: 0.4s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    left: 2px;
+    top: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color:  #001A59;
+}
+
+input:checked + .slider::before {
+    transform: translateX(25px);
+}
+
+.switch-label {
+    font-weight: bold;
+    min-width: 60px;
+}
 
 /* Form focus style */
 input.form-control:focus {
