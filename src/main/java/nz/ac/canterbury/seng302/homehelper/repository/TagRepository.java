@@ -1,0 +1,54 @@
+package nz.ac.canterbury.seng302.homehelper.repository;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * TagRepository accessor using Spring's @link{CrudRepository}.
+ * These (basic) methods are provided for us without the need to write our own implementations
+ */
+@Repository
+public interface TagRepository extends CrudRepository<Tag, Long> {
+    /**
+     * Gets one specific Tag from persistence
+     *
+     * @param tagId Long tag_Id to uniquely identify a tag
+     * @return the requested Tag currently saved in persistence
+     */
+    @Query("SELECT f FROM Tag f WHERE f.tagId = :tagId")
+    Optional<Tag> findById(long tagId);
+
+    /**
+     * Gets all Tags from persistence
+     *
+     * @return all Tags currently saved in persistence
+     */
+    List<Tag> findAll();
+
+    /**
+     * Gets all tags by their associated renovation
+     *
+     * @param renovationId Long renovation_id to uniquely identify a renovation
+     * @return all Tags currently saved in persistence
+     */
+    @Query("SELECT f FROM Tag f WHERE f.renovationRecord.renovationId = :renovationId")
+    Optional<List<Tag>> findAllTagsByRecord(@Param("renovationId") Long renovationId);
+
+    /**
+     * Gets a tag for a renovation record
+     *
+     * @param tagId       Long tag_id to uniquely identify a tag
+     * @param renovationId Long renovation_id to uniquely identify a renovation
+     * @return all Tags currently saved in persistence
+     */
+    @Query("SELECT f FROM Tag f WHERE f.tagId = :tag_id AND f.renovationRecord.renovationId = :renovationId")
+    Optional<Tag> findTagByTagAndRenovationIds(@Param("tag_id") Long tagId, @Param("renovationId") Long renovationId);
+}

@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -35,12 +37,14 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
+    private final TagRepository tagRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, TagRepository tagRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
+        this.tagRepository = tagRepository;
     }
 
     public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
@@ -308,5 +312,17 @@ public class RenovationService {
     public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
+    }
+
+    public Tag getTag(Long tagId) {
+        if (tagRepository.findById(tagId).isPresent()) {
+            return tagRepository.findById(tagId).get();
+        } else {
+            return null;
+        }
+    }
+
+    public void updateTag(Tag tag){
+        tagRepository.save(tag);
     }
 }

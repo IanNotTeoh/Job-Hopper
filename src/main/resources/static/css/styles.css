@@ -83,6 +83,22 @@ span.span-text {
     transform: rotate(180deg);
 }
 
+/* Input boxes */
+#tagInput {
+    height: 2.375rem;
+    padding: 0.625rem;
+    font-size: 1.2rem;
+    font-family: 'Source Sans Pro', sans-serif;
+    color: #001A59;
+    background-color: #FFFFFF;
+    border: 0.0625rem solid #ccc;
+    border-radius: 0.25rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    margin-right: 1rem;
+    flex: 1 1 0;             /* Grow and shrink, basis 0 */
+    min-width: 0;
+}
+
 /* Form Labels */
 label.form-label {
     color: #001A59;
@@ -328,6 +344,7 @@ a.btn.index-btn {
     width: clamp(15rem, 39vw, 39rem);
     padding: 1rem;
 }
+
 
 /* Nav Links Unified Look */
 .custom-navbar .nav-link,
