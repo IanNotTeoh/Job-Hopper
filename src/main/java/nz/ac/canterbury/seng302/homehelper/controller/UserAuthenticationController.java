@@ -117,7 +117,7 @@ public class UserAuthenticationController {
                                      @RequestParam(name = "password", required = false) String password,
                                      @RequestParam(name = "rePassword", required = false) String rePassword,
                                      @RequestParam(name = "streetAddress", required = false) String streetAddress,
-                                     @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                     @RequestParam(name = "suburb", required = false) String suburb,
                                      @RequestParam(name = "city", required = false) String city,
                                      @RequestParam(name = "postcode", required = false) String postcode,
                                      @RequestParam(name = "country", required = false) String country,
@@ -131,8 +131,10 @@ public class UserAuthenticationController {
             locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
         }
         if (errors.isEmpty()) {
-            Location location = new Location(streetAddress, suburb, city, postcode, country);
-            newUser.setLocation(locationService.addLocation(location));
+            if (shouldCheckLocation) {
+                Location location = new Location(streetAddress, suburb, city, postcode, country);
+                newUser.setLocation(locationService.addLocation(location));
+            }
             tempUserService.addTempUser(newUser);
 
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
@@ -143,7 +145,7 @@ public class UserAuthenticationController {
 
             return "redirect:/sign-up-code";
         } else {
-            logger.warn("Registration form submission error");
+            logger.warn("Registration form submission error {}", errors.values());
             addErrorFields(model, errors);
             if (errors.containsValue(INVALID_PASSWORD_FORMAT)) {
                 password = "";
