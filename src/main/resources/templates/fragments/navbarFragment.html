@@ -6,7 +6,7 @@
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
 
-            <!--            get user id-->
+            <!-- get user id -->
             <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
@@ -26,12 +26,21 @@
                         <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
                             <nav class="navbar justify-content-between">
                                 <form class="d-flex align-items-center">
-                                    <input aria-label="Search" class="form-control py-2r" id="searchBox"
-                                           placeholder="Search"
-                                           type="search"/>
-                                    <button class="btn search-btn py-1 mx-3" onclick="submitSearch()" type="button">
-                                        Search
-                                    </button>
+                                    <div class="input-group h-25 mt-1">
+                                        <input type="search" class="form-control rounded-start-pill" id="searchBox"
+                                               placeholder="Search..." aria-label="Search">
+                                        <button
+                                                class="btn btn-primary rounded-end-pill px-3" type="button" onclick="submitSearch()" style="font-size: 1.2rem !important;
+            width: 4rem !important;
+            background: white !important;
+            padding: 0 !important;
+            margin-left: 0 !important;">
+                                            <svg
+                                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#001A59" class="bi bi-search" viewBox="0 0 16 16"  style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);">>
+                                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </form>
                             </nav>
                         </div>

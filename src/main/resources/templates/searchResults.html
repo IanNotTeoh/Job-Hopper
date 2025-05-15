@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/styles.css?v=1.1}" />
     <script th:src="@{/searchResults.js}"></script>
     <style>
         a.btn,
@@ -35,6 +36,46 @@
             padding: 1px !important;
             min-height: 250px;
         }
+        a.btn.btn-primary.paginationEnd,
+        a.page-link {
+            color: #004080 !important;              /* Deep professional blue */
+            background-color: transparent;
+            border: none;
+            padding: 0.4rem 0.75rem;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+            border-radius: 0.375rem;
+        }
+
+        a.page-link:hover,
+        a.btn.btn-primary.paginationEnd:hover,
+        a.btn.btn-primary.paginationEnd:focus,
+        a.page-link:focus {
+            background-color: #bcbcbc;              /* Subtle hover background */
+            color: #003366 !important;              /* Darker hover text */
+            text-decoration: none;
+            box-shadow: 0 0 0 0.2rem #FD3735;
+        }
+
+        a.page-link.paginationEnd.current-page-active,
+        a.btn.btn-primary.paginationEnd.current-page-active{
+            background-color: transparent;
+            color:  #FD3735 !important;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: none !important;
+            border-radius: 0.375rem;
+        }
+        a.btn.btn-primary.paginationEnd.disabled{
+            background-color: #c8c7c7;
+            color: #878484 !important;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: none !important;
+            border-radius: 0.375rem;
+        }
+
 
         @media (max-width: 576px) {
             .custom-modal-width {
@@ -102,13 +143,13 @@
 <!--    Pagination logic and buttons -->
 <div class="d-flex justify-content-center align-items-center flex-wrap mt-3 mb-1">
     <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
-        <a class="btn btn-primary"
+        <a class="btn btn-primary paginationEnd"
            th:classappend="${pageNo <= 0} ? ' disabled'"
            th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0},  pageSize=${pageSize},searchString=${param.searchString})}">
             First
         </a>
 
-        <a class="btn btn-primary"
+        <a class="btn btn-primary paginationEnd"
            th:classappend="${pageNo <= 0} ? ' disabled'"
            th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(pageNo - 1)},  pageSize=${pageSize},searchString=${param.searchString})}">
             <
@@ -119,7 +160,7 @@
                 <li class="page-item"
                     th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
                                          (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
-                    <a class="page-link"
+                    <a class="page-link paginationEnd"
                        th:classappend="${pageNo == i} ? ' current-page-active'"
                        th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
                        th:text="${i + 1}">
@@ -132,7 +173,7 @@
             <li class="page-item"
                 th:each="i : ${#numbers.sequence(0, maxPage)}"
                 th:if="${totalNumPages <= 10}">
-                <a class="page-link"
+                <a class="page-link paginationEnd"
                    th:classappend="${pageNo == i} ? ' current-page-active'"
                    th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
                    th:text="${i + 1}">
@@ -140,13 +181,13 @@
             </li>
         </ul>
 
-        <a class="btn btn-primary"
+        <a class="btn btn-primary paginationEnd"
            th:classappend="${pageNo >= maxPage} ? ' disabled'"
            th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
             >
         </a>
 
-        <a class="btn btn-primary"
+        <a class="btn btn-primary paginationEnd"
            th:classappend="${pageNo >= maxPage} ? ' disabled'"
            th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage},  pageSize=${pageSize},searchString=${param.searchString})}">
             Last
