@@ -165,7 +165,7 @@
             <div aria-labelledby="description-tab"
                  class="tab-pane fade show active " id="description"
                  role="tabpanel">
-                <p class="span-text text-wrap d-inline-flex flex-wrap"
+                <p class="span-text text-wrap d-inline-flex flex-wrap text-break "
                    style="white-space: pre-wrap;"
                    th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
