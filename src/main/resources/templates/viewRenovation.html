@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
-    <meta name="_csrf" th:content="${_csrf.token}" />
-    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>View Record</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
@@ -15,7 +15,6 @@
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <style>
         /*TODO: color refactoring.*/
-
         #taskEdit {
             font-size: 1.3rem !important;
             width: 40% !important;
@@ -40,7 +39,6 @@
         }
 
         @media (max-width: 576px) {
-
             #taskEdit {
                 font-size: 1rem !important;
                 white-space: nowrap;
@@ -111,7 +109,8 @@
                 </a>
                 <div id="recordPublicCheckboxWrapper">
                     <label style="text-align: right">
-                        <input type="checkbox" id="recordPublicCheckbox" th:checked="${publicity}" th:attr="data-user-id=${userId}, data-record-id=${recordId}"/>
+                        <input id="recordPublicCheckbox" th:attr="data-user-id=${userId}, data-record-id=${recordId}" th:checked="${publicity}"
+                               type="checkbox"/>
                         Make my renovation record public
                     </label>
                 </div>
