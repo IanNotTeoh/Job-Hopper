@@ -14,12 +14,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.text.ParseException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -69,8 +67,8 @@ public class RenovationService {
      * @param uid  uid
      * @return the renovation record, if none found, returns null
      */
-    public RenovationRecord getRenovationRecord(String name, int uid) {
-        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, (long) uid);
+    public RenovationRecord getRenovationRecord(String name, long uid) {
+        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, uid);
         return renovationRecord.orElse(null);
     }
 
@@ -96,8 +94,8 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
-     * @param renovationRecord The RenovationRecord to be saved in persistence.
      *
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
      * @return the RenovationRecord object that has been saved.
      */
     public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {

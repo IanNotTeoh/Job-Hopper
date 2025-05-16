@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +42,10 @@ public class RenovationRecord {
     @Column
     private Boolean isPublic;
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "location_id")
+    private Location location;
+
 
     /**
      * Creates a new RenovationRecord with specified detail
@@ -62,7 +67,8 @@ public class RenovationRecord {
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {}
+    public RenovationRecord() {
+    }
 
     public Long getRenovationId() {
         return renovationId;
@@ -117,13 +123,21 @@ public class RenovationRecord {
         this.createdTimeStamp = createdTimestamp;
     }
 
+    public Location getLocation() {
+        return location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
+    }
+
     /**
      * Sets the list of rooms for this entity by replacing any existing entries.
      * This method clears the current list of rooms and adds all rooms from the provided list.
      * If the provided list is {@code null}, no action is taken after clearing.
      *
      * @param rooms the new list of {@link Room} objects to associate with this entity;
-     * if null, the current list will be cleared with no additions
+     *              if null, the current list will be cleared with no additions
      */
 
     public void setRoomsList(List<Room> rooms) {
@@ -133,7 +147,11 @@ public class RenovationRecord {
         }
     }
 
-    public Boolean getPublicity() { return this.isPublic; }
+    public Boolean getPublicity() {
+        return this.isPublic;
+    }
 
-    public void setPublicity(Boolean isPublic) { this.isPublic = isPublic; }
+    public void setPublicity(Boolean isPublic) {
+        this.isPublic = isPublic;
+    }
 }

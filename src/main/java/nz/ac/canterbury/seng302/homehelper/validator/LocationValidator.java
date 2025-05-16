@@ -179,7 +179,7 @@ public class LocationValidator {
      * @param errors        map of errorAttribute : errorMessage. Empty if no errors
      * @return returns true if each location attribute format (besides suburb) is valid false if not
      */
-    public boolean validFormatUserLocation(String streetAddress, String suburb, String city, String postcode, String country, Map<String, String> errors) {
+    public boolean validFormatLocation(String streetAddress, String suburb, String city, String postcode, String country, Map<String, String> errors) {
         boolean isValid = true;
         isValid = checkRequiredFieldsNotNull(streetAddress, city, postcode, country, errors);
         if (streetAddress != null && !streetAddress.trim().isEmpty() && !isValidStreetAddressFormat(streetAddress)) {

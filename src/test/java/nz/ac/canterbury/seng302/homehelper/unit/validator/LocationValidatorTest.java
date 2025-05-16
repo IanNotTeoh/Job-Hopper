@@ -167,7 +167,7 @@ public class LocationValidatorTest {
     @MethodSource({"invalidLocations"})
     void CheckLocationAttributeFormats_InvalidInputs_ErrorsAdded(String streetName, String suburbName, String cityName, String postcode, String countryName) {
         HashMap<String, String> errors = new HashMap<>();
-        locationValidator.validFormatUserLocation(streetName, suburbName, cityName, postcode, countryName, errors);
+        locationValidator.validFormatLocation(streetName, suburbName, cityName, postcode, countryName, errors);
         assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors);
     }
 
@@ -175,7 +175,7 @@ public class LocationValidatorTest {
     @MethodSource({"validLocations"})
     void CheckLocationAttributeFormats_ValidInputs_NoErrorsAdded(String streetName, String suburbName, String cityName, String postcode, String countryName) {
         HashMap<String, String> errors = new HashMap<>();
-        locationValidator.validFormatUserLocation(streetName, suburbName, cityName, postcode, countryName, errors);
+        locationValidator.validFormatLocation(streetName, suburbName, cityName, postcode, countryName, errors);
         assertTrue(errors.isEmpty(), "valid names should not produce validation errors: " + errors);
     }
 
