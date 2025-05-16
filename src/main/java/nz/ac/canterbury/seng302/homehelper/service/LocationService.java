@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyBiasResponse;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
-import nz.ac.canterbury.seng302.homehelper.utility.LatLonDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.util.Map;
 
 @Service
 public class LocationService {
@@ -50,8 +47,8 @@ public class LocationService {
         if (!rateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
         }
-        GeoapifyBiasResponse.Localisation userLocation = getUserLocationByIpAddress();
-        String biasParam = String.format("proximity:%f,%f", userLocation.longitude(), userLocation.latitude());
+        GeoapifyBiasResponse.Location userBias = getUserLocationByIpAddress().location();
+        String biasParam = String.format("proximity:%f,%f", userBias.longitude(), userBias.latitude());
 
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
@@ -115,10 +112,9 @@ public class LocationService {
         locationRepository.save(location);
     }
 
-//    getUserIpAddress
 
-    public GeoapifyBiasResponse.Localisation getUserLocationByIpAddress() {
-        logger.info("Getting localisation location");
+    public GeoapifyBiasResponse getUserLocationByIpAddress() {
+        logger.info("Getting user bias location");
         if (!rateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
         }
@@ -129,7 +125,6 @@ public class LocationService {
                 .toUriString();
         logger.info("Getting localisation location using url {}", url);
         ResponseEntity<GeoapifyBiasResponse> ipResponse = restTemplate.getForEntity(url, GeoapifyBiasResponse.class);
-        GeoapifyBiasResponse responseBody = ipResponse.getBody();
-        return responseBody.localisation();
+        return ipResponse.getBody();
     }
 }
