@@ -85,9 +85,10 @@ public class RenovationRecordController {
                                  @RequestParam(defaultValue = "6") int pageSize,
                                  Model model) {
         Page<RenovationRecord> renovations = renovationService.getAllRenovationRecordsPaged(userId, pageNo, pageSize);
+        List<RenovationRecord> allRenovationRecords = renovationService.getAllRenovationRecords(userId.intValue());
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
-            model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("hasRenovations", !allRenovationRecords.isEmpty());
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("pageNo", renovations.getNumber());
             model.addAttribute("pageSize", renovations.getSize());
@@ -203,12 +204,15 @@ public class RenovationRecordController {
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
             }
+            if (pageNo < 0) {
+                return "notFound";
+            }
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
                 Page<Task> allTasks = taskService.getAllRenovationRecordsPaged(record.getRenovationId(), pageNo, pageSize);
-                if (pageNo > allTasks.getTotalPages() || pageNo < 0) {
+                if (pageNo > allTasks.getTotalPages()) {
                     return "notFound";
                 }
                 model.addAttribute("renovationTasks", allTasks);
