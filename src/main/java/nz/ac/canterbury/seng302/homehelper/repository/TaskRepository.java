@@ -1,12 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,9 +44,8 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
      * Gets a task for a renovation record
      *
      * @param taskId       Long task_id to uniquely identify a task
-     * @param renovationId Long renovation_id to uniquely identify a renovation
      * @return all Tasks currently saved in persistence
      */
-    @Query("SELECT f FROM Task f WHERE f.taskId = :task_id AND f.renovationRecord.renovationId = :renovationId")
-    Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId, @Param("renovationId") Long renovationId);
+    @Query("SELECT f FROM Task f WHERE f.taskId = :task_id")
+    Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId);
 }

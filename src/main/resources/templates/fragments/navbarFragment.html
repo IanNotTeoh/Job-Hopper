@@ -6,7 +6,7 @@
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
 
-            <!-- get user id -->
+            <!--            get user id-->
             <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
             <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
@@ -57,6 +57,11 @@
                             </svg>
                         </button>
                     </li>
+
+                    <li class="nav-item">
+                        <a class="btn search-btn py-1 mx-3" th:href="@{/renovation/search/{id}(id=${userId})}" type="button">Browse renovations</a>
+                    </li>
+
                     <!-- my renovations dropdown -->
                     <li class="nav-item dropdown custom-nav-dropdown">
                         <button aria-expanded="false" aria-haspopup="true" class="dropdown-toggle"
@@ -128,7 +133,7 @@
             // Get the search term from the input field
             const searchTerm = document.getElementById('searchBox').value;
 
-            // Decide the page number (hardcoded to 1)
+            // Decide the page number (hardcoded to 0 because of indexing, but visually represented as 1)
             const pageNo = 0;
 
             // Redirect to the URL (like a form submission)

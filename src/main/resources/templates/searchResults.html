@@ -45,7 +45,8 @@
 <header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="container mt-0">
-    <h4 id="searchHeader" class="card-title mb-4 pt-0 text-center"
+    <h4 class="card-title mb-4 pt-0 text-center" id="searchHeader"
+        th:if="${param.searchString != null and #strings.trim(param.searchString) != ''}"
         th:text="|Search results for “${param.searchString}”|">
     </h4>
     <!-- Display renovations if Renovations exist -->
@@ -157,10 +158,10 @@
                 <h5 class="modal-title" id="confirmPageModalLabel">Confirm Page Jump</h5>
             </div>
             <div class="modal-body">
-                <div > The page number is outside the range of available pages <span id="modalBodyText"> </span></div>
+                <div> The page number is outside the range of available pages <span id="modalBodyText"> </span></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="cancel-btn btn rounded-4" data-bs-dismiss="modal">Cancel</button>
+                <button class="cancel-btn btn rounded-4" data-bs-dismiss="modal" type="button">Cancel</button>
             </div>
         </div>
     </div>

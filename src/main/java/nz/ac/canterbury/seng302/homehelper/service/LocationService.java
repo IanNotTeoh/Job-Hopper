@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import io.github.bucket4j.Bucket;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class LocationService {
     private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
     private final LocationRepository locationRepository;
+    private final UserRepository userRepository;
     private final RestTemplate restTemplate;
     private final Bucket rateLimiter;
     Logger logger = LoggerFactory.getLogger(LocationService.class);
@@ -27,8 +30,9 @@ public class LocationService {
     private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter, UserRepository userRepository) {
         this.locationRepository = locationRepository;
+        this.userRepository = userRepository;
         this.restTemplate = restTemplate;
         this.rateLimiter = rateLimiter;
     }
@@ -85,23 +89,31 @@ public class LocationService {
     }
 
     /**
-     * Updates users location in the location repository
+     * Updates/ creates users location in the location repository
      *
      * @param streetAddress users updated street address
      * @param suburb        users updated suburb
      * @param city          users updated city
      * @param postcode      users updated postcode
      * @param country       users updated country
-     * @param id            users id
+     * @param id            user's id
      */
-    public void updateLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
-        Location location = getLocationById(id);
-        location.setStreetAddress(streetAddress);
-        if (suburb != null) location.setSuburb(suburb);
-        location.setCity(city);
-        location.setPostcode(postcode);
-        location.setCountry(country);
-
-        locationRepository.save(location);
+    public Location updateOrAddLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
+        UserProfile user = userRepository.findById(id).orElse(null);
+        if (user != null) {
+            Location potentialLocation = user.getLocation();
+            if (potentialLocation == null) {
+                Location location = new Location(streetAddress, suburb, city, postcode, country);
+                return locationRepository.save(location);
+            } else {
+                potentialLocation.setStreetAddress(streetAddress);
+                if (suburb != null) potentialLocation.setSuburb(suburb);
+                potentialLocation.setCity(city);
+                potentialLocation.setPostcode(postcode);
+                potentialLocation.setCountry(country);
+                return locationRepository.save(potentialLocation);
+            }
+        }
+        return null;
     }
 }
