@@ -3,16 +3,24 @@
 <body>
 <div th:fragment="locationFields">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/dropdownArrowToggle.js}"></script>
     <div class="location-section-body">
 
         <!-- Street Address -->
         <div class="mb-3">
             <label class="form-label" for="streetAddress">Street Address <span class="requiredText">*</span></label>
-            <input autocomplete="off" autofocus class="form-control" data-cy="streetAddress"
-                   id="streetAddress"
-                   placeholder="e.g., 45 Greyrat Street" th:name="streetAddress" th:value="${streetAddress}"
-                   type="text">
+            <div class="autocomplete-container" id="autocomplete-container">
+                <input autocomplete="off" autofocus class="form-control" data-cy="streetAddress"
+                       id="streetAddress"
+                       placeholder="e.g., 45 Greyrat Street" th:name="streetAddress" th:value="${streetAddress}"
+                       type="text">
+                <small class="form-text text-muted">
+                    Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank">provided by
+                    OpenStreetMap</a>
+                </small>
+            </div>
         </div>
+        <script th:src="@{/locationAutocomplete.js}"></script>
         <div class="alert alert-danger mt-2"
              role="alert"
              th:if="${streetAddressErrorMessage != null and #strings.trim(streetAddressErrorMessage) != ''}">

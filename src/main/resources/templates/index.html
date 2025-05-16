@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Home Helper Main</title>
     <!-- Font Source Sana Pro link from Google fonts, use to add the font -->
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <style>
         h1 {
             font-size: clamp(5.5rem, 12vw, 12rem);
         }
     </style>
-
 </head>
 <body>
 <div
@@ -26,15 +25,14 @@
         <div class="d-flex justify-content-center mx-auto">
             <div
                     class="d-grid  justify-content-center align-content-center gap-5 w-100 mt-5">
-                <a th:href="@{login}" class="btn btn-primary rounded-5 p-3 index-btn">Sign In</a>
+                <a class="btn btn-primary rounded-5 p-3 index-btn" th:href="@{login}">Sign In</a>
 
 
-                <a th:href="@{register}" class="btn btn-primary rounded-5 p-3 index-btn">
+                <a class="btn btn-primary rounded-5 p-3 index-btn" th:href="@{register}">
                     Register</a>
             </div>
         </div>
     </div>
-
 </div>
 </body>
 </html>
