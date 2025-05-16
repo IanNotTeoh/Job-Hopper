@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
@@ -14,12 +13,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.text.ParseException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -36,14 +33,12 @@ public class RenovationService {
     private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
-    private final TaskRepository taskRepository;
     private final TagRepository tagRepository;
 
     @Autowired
     public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, TagRepository tagRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
-        this.taskRepository = taskRepository;
         this.tagRepository = tagRepository;
     }
 
@@ -282,21 +277,20 @@ public class RenovationService {
      * @param name name of the tag
      * @param renovationRecord renovation associated with the tag
      */
-    public void createTag(String name, RenovationRecord renovationRecord){
+    public Tag createTag(String name, RenovationRecord renovationRecord){
         List<RenovationRecord> renovations = new ArrayList<>();
         renovations.add(renovationRecord);
-        Tag tag = new Tag(name, renovations);
+        Tag tag = new Tag(name.toLowerCase(), renovations);
         renovationRecord.getTags().add(tag);
-        tagRepository.save(tag);
-        renovationRepository.save(renovationRecord);
+        return tag;
     }
 
     /**
-     * Updates a tag in the repository
+     * Saves/Updates a tag in the repository
      *
      * @param tag the tag being updated
      */
-    public void updateTag(Tag tag){
+    public void saveTag(Tag tag){
         tagRepository.save(tag);
     }
 }

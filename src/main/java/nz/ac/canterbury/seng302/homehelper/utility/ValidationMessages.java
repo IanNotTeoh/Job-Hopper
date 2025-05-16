@@ -80,4 +80,12 @@ public class ValidationMessages {
     public static final String CITY_EMPTY = "City cannot be empty";
     public static final String POSTCODE_EMPTY = "Postcode cannot be empty";
     public static final String COUNTRY_EMPTY = "Country cannot be empty";
+
+    /**
+     * Tag errors
+     */
+    public static final String NO_CHARACTERS_ERROR = "tags must contain letters";
+    public static final String NO_CHARACTERS_ERROR_ATTRIBUTE = "noCharactersErrorMessage";
+    public static final String MAX_ASSIGNED_RECORDS_EXCEEDED = "cannot add over 5 tags to a record";
+    public static final String MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE = "maxAssignedRecordsExceededMessage";
 }

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -435,14 +436,29 @@ public class RenovationRecordController {
     @PostMapping("/renovation/{id}/tag/{recordId}")
     public String addTag(@PathVariable("id") Long userId,
                          @PathVariable("recordId") Long recordId,
-                         @RequestParam String name) {
+                         @RequestParam String name,
+                         Model model) {
+        Map<String, String> errors = new HashMap<>();
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
+
         Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (renovationRecord.isPresent()) {
-            renovationService.createTag(name, renovationRecord.get());
+            Tag newTag = renovationService.createTag(name, renovationRecord.get());
+            errors = renovationValidator.validateTag(newTag, renovationRecord.get());
+
+            if (errors.isEmpty()) {
+                renovationService.saveTag(newTag);
+                renovationService.updateRenovationRecord(renovationRecord.get());
+            } else {
+                addErrorFields(model, errors);
+                logger.info(errors.toString());
+                model.addAttribute("record", renovationRecord.get());
+                model.addAttribute("userId", userId);
+                model.addAttribute("recordId", recordId);
+                return "viewRenovation";
+            }
         }
-        logger.info("Tag Added");
         return "redirect:/renovation/" + userId + "/view/" + recordId;
     }
 }

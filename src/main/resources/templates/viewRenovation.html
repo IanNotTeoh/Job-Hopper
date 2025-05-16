@@ -137,6 +137,10 @@
                             Add new tag
                         </button>
                     </form>
+                    <div th:if="${errorMessage != null and #strings.trim(errorAttribute) != ''}"
+                         class="alert alert-danger mt-2 custom-error" role="alert">
+                        <span th:utext="${noCharactersErrorMessage}"></span>
+                    </div>
                 </div>
             </div>
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
