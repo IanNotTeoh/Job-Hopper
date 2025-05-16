@@ -38,6 +38,7 @@ public class LocationService {
 
     /**
      * Retrieves location suggestions from the Geoapify Autocomplete API based on the input text.
+     * Applies location proximity bias to api call to ensure localised location suggestions
      *
      * @param text The partial address or location to search for.
      * @return A list of location suggestions as GeoapifyLocation objects.
@@ -112,7 +113,14 @@ public class LocationService {
         locationRepository.save(location);
     }
 
-
+    /**
+     * Retrieves the user's geographical location using their IP address via the Geoapify IP localisation API.
+     * This is typically used to provide a proximity bias when suggesting locations.
+     * This method enforces a rate limiter to prevent overuse of the API.
+     *
+     * @return A {@link GeoapifyBiasResponse} object containing location information based on IP.
+     * @throws RateLimitExceededException if the rate limit is exceeded.
+     */
     public GeoapifyBiasResponse getUserLocationByIpAddress() {
         logger.info("Getting user bias location");
         if (!rateLimiter.tryConsume(1)) {

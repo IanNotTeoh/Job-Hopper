@@ -6,7 +6,18 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * Record class for representing the IP Geolocation response from DB-IP.
+ * This is the record class meant for the GeoAPify Ip-based geolocation response JSON object.
+ * <p>
+ * This was generated with the help of our glorious king, Chatgpt
+ *
+ * @param city         the city information of the IP address
+ * @param continent    the continent information of the IP address
+ * @param country      the country information of the IP address
+ * @param location     the geographical coordinates
+ * @param state        the state or region
+ * @param subdivisions the list of regional subdivisions
+ * @param datasource   the list of data sources used
+ * @param ip           the IP address queried
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GeoapifyBiasResponse(
