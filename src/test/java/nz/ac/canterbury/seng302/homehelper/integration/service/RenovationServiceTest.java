@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,8 @@ class RenovationServiceTest {
     private RenovationService renovationService;
     private UserProfile validUser;
     private RenovationRecord renovationRecord;
+    @Autowired
+    private TaskService taskService;
 
     @BeforeEach
     void setup() {
@@ -38,9 +41,12 @@ class RenovationServiceTest {
 
     @Test
     void testFetchRecordTask_RecordHasTask_TaskIsFetched() throws Exception {
-        renovationService.createTask("Task 1", "This is task 1", new ArrayList<>(), "22/03/2090", renovationRecord);
-        renovationService.createTask("Task 2", "This is task 2", new ArrayList<>(), "22/03/2090", renovationRecord);
-        List<Task> fetchedTask = renovationService.getRenovationTask(renovationRecord.getRenovationId());
+        taskService.createTask("Task 1", "This is task 1", new ArrayList<>(), "22/03" +
+                "/2090", renovationRecord);
+        taskService.createTask("Task 2", "This is task 2", new ArrayList<>(), "22/03" +
+                "/2090", renovationRecord);
+        List<Task> fetchedTask =
+                taskService.getRenovationTask(renovationRecord.getRenovationId());
         Assertions.assertFalse(fetchedTask.isEmpty());
         Assertions.assertEquals("Task 1", fetchedTask.getFirst().getName());
         Assertions.assertEquals("This is task 1", fetchedTask.getFirst().getDescription());
@@ -52,7 +58,8 @@ class RenovationServiceTest {
 
     @Test
     void testFetchRecordTask_RecordHasNoTask_NoTaskIsFetched() {
-        List<Task> fetchedTask = renovationService.getRenovationTask(renovationRecord.getRenovationId());
+        List<Task> fetchedTask =
+                taskService.getRenovationTask(renovationRecord.getRenovationId());
         Assertions.assertTrue(fetchedTask.isEmpty());
     }
 
