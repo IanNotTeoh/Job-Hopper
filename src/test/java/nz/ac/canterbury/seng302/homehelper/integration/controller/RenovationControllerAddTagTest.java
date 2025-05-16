@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,9 +31,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -46,15 +49,6 @@ class RenovationControllerAddTagTest {
 
     @MockBean
     private JavaMailSender javaMailSender;
-
-    @Autowired
-    private LocationService locationService;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RenovationRepository renovationRepository;
 
     @Autowired
     private TagRepository tagRepository;
@@ -102,6 +96,13 @@ class RenovationControllerAddTagTest {
     void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         SecurityContextHolder.clearContext();
+    }
+    @Test
+    void testAutocomplete_withRealData() throws Exception {
+        mockMvc.perform(get("/renovation/1/task/edit/2/tags")
+                        .param("q", "ho"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
     }
 
     @Test
