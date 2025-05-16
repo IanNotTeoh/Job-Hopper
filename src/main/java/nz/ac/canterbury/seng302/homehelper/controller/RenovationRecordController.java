@@ -424,6 +424,14 @@ public class RenovationRecordController {
         return null;
     }
 
+    /**
+     * Adds a tag to a renovation record on add tag button click
+     *
+     * @param userId uniquely identifies the user
+     * @param recordId uniquely identifies a record
+     * @param name the name of the tag
+     * @return the same page
+     */
     @PostMapping("/renovation/{id}/tag/{recordId}")
     public String addTag(@PathVariable("id") Long userId,
                          @PathVariable("recordId") Long recordId,

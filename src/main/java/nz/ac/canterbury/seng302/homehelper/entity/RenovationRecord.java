@@ -29,7 +29,8 @@ public class RenovationRecord {
     @JoinColumn(name = "user_id")
     private UserProfile userProfile;
 
-    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(name = "tags", joinColumns = @JoinColumn(name = "renovation_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private List<Tag> tags;
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Task> tasks;

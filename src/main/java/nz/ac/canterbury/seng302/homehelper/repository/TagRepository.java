@@ -39,7 +39,7 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      * @param renovationId Long renovation_id to uniquely identify a renovation
      * @return all Tags currently saved in persistence
      */
-    @Query("SELECT f FROM Tag f WHERE f.renovationRecord.renovationId = :renovationId")
+    @Query("SELECT f FROM Tag f JOIN f.renovationRecords r WHERE r.renovationId = :renovationId")
     Optional<List<Tag>> findAllTagsByRecord(@Param("renovationId") Long renovationId);
 
     /**
@@ -49,6 +49,6 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      * @param renovationId Long renovation_id to uniquely identify a renovation
      * @return all Tags currently saved in persistence
      */
-    @Query("SELECT f FROM Tag f WHERE f.tagId = :tag_id AND f.renovationRecord.renovationId = :renovationId")
+    @Query("SELECT f FROM Tag f JOIN f.renovationRecords r WHERE f.tagId = :tag_id AND r.renovationId = :renovationId")
     Optional<Tag> findTagByTagAndRenovationIds(@Param("tag_id") Long tagId, @Param("renovationId") Long renovationId);
 }

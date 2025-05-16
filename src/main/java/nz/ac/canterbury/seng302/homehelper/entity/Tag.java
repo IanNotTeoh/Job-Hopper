@@ -2,15 +2,16 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 /**
  * Entity class which is a tag that can be appended to a renovation for search filtering and labeling
  */
 @Entity
 public class Tag {
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "renovation_id")
-    private RenovationRecord renovationRecord;
+    @ManyToMany(mappedBy = "tags", fetch = FetchType.EAGER)
+    private List<RenovationRecord> renovationRecords;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,9 +22,15 @@ public class Tag {
     private String name;
 
 
-    public Tag(String name, RenovationRecord renovationRecord) {
+    /**
+     * Creates a new Tag
+     *
+     * @param name             the name of the tag
+     * @param renovationRecords unique renovation record to keep track of tag belonging to it
+     */
+    public Tag(String name, List<RenovationRecord> renovationRecords) {
         this.name = name;
-        this.renovationRecord = renovationRecord;
+        this.renovationRecords = renovationRecords;
     }
 
     /**

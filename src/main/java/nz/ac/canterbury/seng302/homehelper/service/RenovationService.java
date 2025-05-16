@@ -265,15 +265,36 @@ public class RenovationService {
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 
+    /**
+     * Gets a tag by id
+     *
+     * @param tagId uniquely identifies a tag
+     * @return the tag if id is valid
+     */
     public Tag getTag(int tagId) {
         Optional<Tag> tag = tagRepository.findById(tagId);
         return tag.orElse(null);
     }
 
+    /**
+     * Creates a tag object and saves it to the tag repository
+     *
+     * @param name name of the tag
+     * @param renovationRecord renovation associated with the tag
+     */
     public void createTag(String name, RenovationRecord renovationRecord){
-        tagRepository.save(new Tag(name, renovationRecord));
+        List<RenovationRecord> renovations = new ArrayList<>();
+        renovations.add(renovationRecord);
+        Tag tag = new Tag(name, renovations);
+        renovationRecord.getTags().add(tag);
+        tagRepository.save(tag);
     }
 
+    /**
+     * Updates a tag in the repository
+     *
+     * @param tag the tag being updated
+     */
     public void updateTag(Tag tag){
         tagRepository.save(tag);
     }
