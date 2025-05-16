@@ -45,7 +45,10 @@ function addressAutocomplete(containerElement, callback) {
             /* Create a new promise and send geocoding request */
             const promise = new Promise((resolve, reject) => {
                 currentPromiseReject = reject;
-                const url = `/get-locations?searchString=${encodeURIComponent(currentValue)}`
+                const contextPath = window.location.pathname.split('/')[1]; // returns "test", "prod", or "" if localhost
+                const prefix = contextPath === "test" || contextPath === "prod" ? `/${contextPath}` : "";
+
+                const url = `${prefix}/get-locations?searchString=${encodeURIComponent(currentValue)}`;
                 fetch(url)
                     .then(response => {
                         currentPromiseReject = null;
