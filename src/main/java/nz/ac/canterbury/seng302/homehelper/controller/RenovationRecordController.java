@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -32,17 +33,19 @@ public class RenovationRecordController {
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService) {
+                                      UserService userService, TaskService taskService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
+        this.taskService = taskService;
     }
 
     /**
@@ -195,7 +198,8 @@ public class RenovationRecordController {
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
-                List<Task> renovationTasks = this.renovationService.getRenovationTask(record.getRenovationId());
+                List<Task> renovationTasks =
+                        this.taskService.getRenovationTask(record.getRenovationId());
                 model.addAttribute("renovationTasks", renovationTasks);
                 return "viewRenovation";
             }

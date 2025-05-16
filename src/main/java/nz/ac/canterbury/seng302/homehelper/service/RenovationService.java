@@ -201,55 +201,6 @@ public class RenovationService {
     }
 
     /**
-     * Creates a Task  with the provided details and associated rooms.
-     *
-     * <p>If a non-empty due date string is provided, it is parsed into a {@link Date} object using the format "dd/MM/yyyy".</p>
-     *
-     * @param taskName         The name of the task to be created.
-     * @param taskDescription  A short description of the task.
-     * @param taskRooms        A list of {@link Room} entities that this task is associated with.
-     * @param dueDate          A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
-     * @param renovationRecord The {@link RenovationRecord} that this task is linked to.
-     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
-     */
-
-    public Task createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
-        LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
-        Task task = new Task(taskName, taskDescription, dateWithoutTime, renovationRecord);
-        task.setRoomsList(taskRooms);
-        return taskRepository.save(task);
-    }
-
-    /**
-     * Finds all the task belonging to the renovation id.
-     *
-     * @param renovationId the renovation id to search for
-     * @return List of Tasks, empty list if none found.
-     */
-    public List<Task> getRenovationTask(Long renovationId) {
-        return taskRepository.findAllTasksByRecord(renovationId).orElse(new ArrayList<>());
-    }
-
-    /**
-     * Finds the task that has the specified task ID.
-     *
-     * @param taskId the ID of the task that is to be searched.
-     * @return the corresponding task, or null if it does not exist.
-     */
-    public Optional<Task> getOneTask(Long taskId) {
-        return taskRepository.findById(taskId);
-    }
-
-    /**
-     * Updates the information of the task in the repository
-     *
-     * @param task the task being updated
-     */
-    public void updateTask(Task task) throws IllegalArgumentException {
-        taskRepository.save(task);
-    }
-
-    /**
      * Gets all rooms for a given renovation.
      *
      * @param renovationId the ID of the renovation
