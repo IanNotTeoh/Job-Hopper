@@ -115,6 +115,8 @@
             <div class="collapse" id="locationSection">
                 <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
             </div>
+            <input id="locationHasError" th:if="${hasLocationError}"
+                   type="hidden" value="true"/>
 
             <div class="alert alert-success mt-3" role="alert" th:if="${successMessage}">
                 <span th:text="${successMessage}"></span>

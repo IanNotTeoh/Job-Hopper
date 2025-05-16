@@ -65,6 +65,7 @@ tasks.named('test', Test) {
     }
 // The unitTestReport will be run after the unit test task has completed
     finalizedBy "jacocoTestReport"
+    systemProperty "spring.profiles.active", "test"
 }
 
 tasks.register("integration", Test) {
@@ -78,6 +79,7 @@ tasks.register("integration", Test) {
     }
 // The integrationTestReport will be run after the integration test task has completed
     finalizedBy "integrationTestReport"
+    systemProperty "spring.profiles.active", "test"
 }
 
 //tasks.register("cucumber", Test) {
