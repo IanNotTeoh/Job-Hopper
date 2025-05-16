@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -209,6 +212,7 @@ public class RenovationRecordController {
                         this.taskService.getRenovationTask(record.getRenovationId());
                 model.addAttribute("renovationTasks", renovationTasks);
                 model.addAttribute("isPublic", record.getPublicity());
+                model.addAttribute("ownsRecord", sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId));
                 return "viewRenovation";
             }
         }
@@ -435,9 +439,9 @@ public class RenovationRecordController {
     /**
      * Adds a tag to a renovation record on add tag button click
      *
-     * @param userId uniquely identifies the user
+     * @param userId   uniquely identifies the user
      * @param recordId uniquely identifies a record
-     * @param name the name of the tag
+     * @param name     the name of the tag
      * @return the same page
      */
     @PostMapping("/renovation/{id}/tag/{recordId}")
