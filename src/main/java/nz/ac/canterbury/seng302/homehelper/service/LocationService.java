@@ -58,7 +58,6 @@ public class LocationService {
         }
         GeoapifyBiasResponse.Location userBias = getUserLocationByIpAddress().location();
         String biasParam = String.format("proximity:%f,%f", userBias.longitude(), userBias.latitude());
-
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
@@ -191,7 +190,6 @@ public class LocationService {
                 .queryParam("apiKey", apiKey)
                 .build()
                 .toUriString();
-        logger.info("Getting localisation location using url {}", url);
         ResponseEntity<GeoapifyBiasResponse> ipResponse = restTemplate.getForEntity(url, GeoapifyBiasResponse.class);
         return ipResponse.getBody();
     }
