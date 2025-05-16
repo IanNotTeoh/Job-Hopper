@@ -4,7 +4,6 @@
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Renovation Record Search Results</title>
-
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
@@ -21,7 +20,19 @@
             margin-left: 4px !important;
             margin-right: 4px !important;
         }
+        /*div.card {*/
+        /*    margin: 0 !important;*/
+        /*    min-width: 280px;*/
+        /*}*/
 
+        /*.card-body {*/
+        /*    flex: 1;*/
+        /*    display: flex;*/
+        /*    flex-direction: column;*/
+        /*    justify-content: space-between;*/
+        /*    padding: 1px !important;*/
+        /*    min-height: 250px;*/
+        /*}*/
         @media (max-width: 576px) {
             .custom-modal-width {
                 max-width: 85vw;
@@ -38,12 +49,14 @@
             }
         }
 
+        /*header.custom-nav-bar {*/
+        /*    margin: 0 !important;*/
+        /*}*/
     </style>
 </head>
 
 <body id="pageWithNavbar">
 <header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
-
 <div class="container mt-0">
     <h4 class="card-title mb-4 pt-0 text-center" id="searchHeader"
         th:if="${param.searchString != null and #strings.trim(param.searchString) != ''}"
@@ -166,6 +179,5 @@
         </div>
     </div>
 </div>
-
 </body>
 </html>

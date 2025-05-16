@@ -89,13 +89,20 @@ public class RenovationRecordController {
      * @return the html for displaying all renovation records in a grid
      */
     @GetMapping("/renovation/all/{id}")
-    public String viewAllRecords(@PathVariable("id") Long userId, Model model) {
-        List<RenovationRecord> renovations;
+    public String viewAllRecords(@PathVariable("id") Long userId,
+                                 @RequestParam(defaultValue = "0") int pageNo,
+                                 @RequestParam(defaultValue = "6") int pageSize,
+                                 Model model) {
+        Page<RenovationRecord> renovations = renovationService.getAllRenovationRecordsPaged(userId, pageNo, pageSize);
+        List<RenovationRecord> allRenovationRecords = renovationService.getAllRenovationRecords(userId.intValue());
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
-            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-            model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("hasRenovations", !allRenovationRecords.isEmpty());
             model.addAttribute("renovationRecords", renovations);
+            model.addAttribute("pageNo", renovations.getNumber());
+            model.addAttribute("pageSize", renovations.getSize());
+            model.addAttribute("totalNumPages", renovations.getTotalPages());
+            model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             return "allRenovations";
         }
         return "redirect:/login";
@@ -197,6 +204,8 @@ public class RenovationRecordController {
     @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
+                             @RequestParam(defaultValue = "0") int pageNo,
+                             @RequestParam(defaultValue = "6") int pageSize,
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
@@ -204,13 +213,22 @@ public class RenovationRecordController {
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
             }
+            if (pageNo < 0) {
+                return "notFound";
+            }
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
-                List<Task> renovationTasks =
-                        this.taskService.getRenovationTask(record.getRenovationId());
-                model.addAttribute("renovationTasks", renovationTasks);
+                Page<Task> allTasks = taskService.getAllTasksPaged(record.getRenovationId(), pageNo, pageSize);
+                if (pageNo > allTasks.getTotalPages()) {
+                    return "notFound";
+                }
+                model.addAttribute("renovationTasks", allTasks);
+                model.addAttribute("pageNo", allTasks.getNumber());
+                model.addAttribute("pageSize", allTasks.getSize());
+                model.addAttribute("totalNumPages", allTasks.getTotalPages());
+                model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
                 return "viewRenovation";
             }
         }
@@ -391,8 +409,6 @@ public class RenovationRecordController {
                                           @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
-        logger.info("search function mapped right");
-        logger.info(searchString);
         try {
             Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
             if (pageNo > renovations.getTotalPages()) {
@@ -406,10 +422,8 @@ public class RenovationRecordController {
             model.addAttribute("totalNumPages", renovations.getTotalPages());
             model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             model.addAttribute("searchString", searchString);
-            logger.info("Results");
             return "searchResults";
         } catch (Exception e) {
-            logger.error(e.getMessage());
             return "notFound";
         }
     }
