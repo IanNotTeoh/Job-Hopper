@@ -17,7 +17,7 @@ function addressAutocomplete(containerElement, callback) {
     let currentTimeout;
     let currentPromiseReject;
 
-    const prefix = document.head.getAttribute('data-context-path');
+    const prefix = document.head.getAttribute('data-context-path') || "";
 
     /* Process a user input: */
     addressInputField.addEventListener("input", function (e) {
