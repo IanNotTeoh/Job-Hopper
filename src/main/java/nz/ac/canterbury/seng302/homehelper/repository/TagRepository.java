@@ -51,4 +51,14 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      */
     @Query("SELECT f FROM Tag f JOIN f.renovationRecords r WHERE f.tagId = :tag_id AND r.renovationId = :renovationId")
     Optional<Tag> findTagByTagAndRenovationIds(@Param("tag_id") Long tagId, @Param("renovationId") Long renovationId);
+
+
+    /**
+     * Finds tags whose names contain the specified query string (case-insensitive).
+     *
+     * @param q the partial tag name to search for
+     * @return a list of matching tags
+     */
+    @Query("SELECT f FROM Tag f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    List<Tag> findTagsByQuery(@Param("query") String q);
 }

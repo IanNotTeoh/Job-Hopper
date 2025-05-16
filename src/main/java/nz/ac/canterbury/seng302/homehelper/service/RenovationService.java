@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
@@ -298,5 +299,11 @@ public class RenovationService {
      */
     public void updateTag(Tag tag){
         tagRepository.save(tag);
+    }
+
+    public List<String> getTagFromQuery(String q) {
+        List<Tag> response = tagRepository.findTagsByQuery(q);
+        return response.stream().map(Tag::getName).collect(Collectors.toList());
+
     }
 }

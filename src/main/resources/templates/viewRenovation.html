@@ -13,6 +13,9 @@
     <script th:src="@{/taskIconUpdate.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/toggleSwitch.js}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
 
 
     <style>
@@ -128,17 +131,17 @@
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <form th:action="@{/renovation/{id}/tag/{recordId}(id=${userId}, recordId=${recordId})}" method="post" class="d-flex flex-wrap align-items-center gap-2">
-                        <input autofocus class="form-control" type="text" name="name" placeholder="Enter a tag name..." id="tagInput">
+                        <input autofocus class="form-control" type="text" name="name"
+                               placeholder="Enter a tag name..."
+                               id="tagInput"
+                               th:attr="data-filter=${'/renovation/' + userId + '/task/edit/' + recordId + '/tags?q=#QUERY#'}">
                         <button type="submit" class="cancel-btn rounded-4 p-2 pe-4 text-center" id="addTag">
-                            <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
-                                 width="25" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                            </svg>
                             Add new tag
                         </button>
                     </form>
                 </div>
             </div>
+
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button aria-controls="description" aria-selected="true"
@@ -379,6 +382,59 @@
     </div>
 </div>
 
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tagInput = document.getElementById('tagInput');
+        let currentTimeout;
+        let currentPromiseReject;
+
+        $("#tagInput").autocomplete({
+            source: function(request, response) {
+                if (currentTimeout) {
+                    clearTimeout(currentTimeout);
+                }
+
+                currentTimeout = setTimeout(() => {
+                    if (currentPromiseReject) {
+                        currentPromiseReject({ canceled: true });
+                    }
+
+                    const urlTemplate = tagInput.getAttribute("data-filter");
+                    const url = urlTemplate.replace("#QUERY#", encodeURIComponent(request.term));
+
+                    const fetchPromise = new Promise((resolve, reject) => {
+                        currentPromiseReject = reject;
+                        fetch(url)
+                            .then(res => {
+                                currentPromiseReject = null;
+                                if (res.ok) {
+                                    return res.json().then(resolve);
+                                } else {
+                                    return res.json().then(reject);
+                                }
+                            })
+                            .catch(err => {
+                                currentPromiseReject = null;
+                                console.error("Fetch error:", err);
+                                reject(err);
+                            });
+                    });
+
+                    fetchPromise
+                        .then(data => response(data))
+                        .catch(err => {
+                            if (!err.canceled) {
+                                response([]);
+                            }
+                        });
+                }, 100); // Debounce delay
+            },
+            minLength: 1,
+            delay: 0 // we control delay manually
+        });
+    });
+
+</script>
 
 </body>
 </html>
