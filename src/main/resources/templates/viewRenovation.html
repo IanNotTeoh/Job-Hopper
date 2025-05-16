@@ -61,7 +61,7 @@
                     <h2 class="card-title mb-0 ms-0 text-wrap align-bottom" th:text="${name}"></h2>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
                 <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
                    th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
@@ -81,15 +81,18 @@
                     Add new task
                 </a>
 
-                <input autofocus class="form-control" type="text" name="tag" placeholder="Enter a tag name..." id="tagInput">
-                <a class="cancel-btn rounded-4 p-2 pe-4 text-center"
-                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
-                    <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
-                         width="25" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                    </svg>
-                    Add new tag
-                </a>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form th:action="@{/renovation/{id}/tag/{recordId}(id=${userId}, recordId=${recordId})}" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                        <input autofocus class="form-control" type="text" name="name" placeholder="Enter a tag name..." id="tagInput">
+                        <button type="submit" class="cancel-btn rounded-4 p-2 pe-4 text-center" id="addTag">
+                            <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
+                                 width="25" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                            </svg>
+                            Add new tag
+                        </button>
+                    </form>
+                </div>
 
                 <div id="recordPublicCheckboxWrapper">
                     <label style="text-align: right">

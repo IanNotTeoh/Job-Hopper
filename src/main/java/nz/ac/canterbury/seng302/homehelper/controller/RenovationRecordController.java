@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -22,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.rePopulateRenovationFormFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
@@ -29,6 +27,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.REC
 
 @Controller
 public class RenovationRecordController {
+    private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private final RenovationService renovationService;
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
@@ -395,5 +394,38 @@ public class RenovationRecordController {
         }
         logger.info("POST /changePublicity");
         return "newRenovation";
+    }
+
+    /**
+     * Redirect the user if they are not logged in or are not allowed to view this renovation
+     *
+     * @param userId   user id of the logged-in user
+     * @param recordId renovation record id of the renovation in question
+     * @return string of the redirect path, null if the user is authenticated
+     */
+    private String checkAuthenticatedUser(Long userId, Long recordId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info("GET /login");
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            logger.info("GET /redirect-all-renovations");
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+        }
+        return null;
+    }
+
+    @PostMapping("/renovation/{id}/tag/{recordId}")
+    public String addTag(@PathVariable("id") Long userId,
+                         @PathVariable("recordId") Long recordId,
+                         @RequestParam String name) {
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
+        if (renovationRecord.isPresent()) {
+            renovationService.createTag(name, renovationRecord.get());
+        }
+        logger.info("Tag Added");
+        return "redirect:/renovation/" + userId + "/view/" + recordId;
     }
 }

@@ -95,7 +95,7 @@ span.span-text {
     border-radius: 0.25rem;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
     margin-right: 1rem;
-    flex: 1 1 0;             /* Grow and shrink, basis 0 */
+    flex: 1 1 0;
     min-width: 0;
 }
 
@@ -355,6 +355,27 @@ a.btn.index-btn {
     font-weight: 400;
     width: clamp(15rem, 39vw, 39rem);
     padding: 1rem;
+}
+
+#addTag {
+    font-size: 1.3rem;
+    padding: 0.5rem 1.2rem;
+    font-weight: 400;
+    background: #6699CC;
+    color: #F2F3F5;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    white-space: nowrap;
+    min-width: fit-content;
+}
+
+#addTagButton:hover {
+    background-color: #001A59 !important;
+    color: #F2F3F5 !important;
+    transform: scale(1.05);
 }
 
 

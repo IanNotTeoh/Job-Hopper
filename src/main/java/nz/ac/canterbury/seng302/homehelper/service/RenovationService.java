@@ -314,12 +314,13 @@ public class RenovationService {
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
     }
 
-    public Tag getTag(Long tagId) {
-        if (tagRepository.findById(tagId).isPresent()) {
-            return tagRepository.findById(tagId).get();
-        } else {
-            return null;
-        }
+    public Tag getTag(int tagId) {
+        Optional<Tag> tag = tagRepository.findById(tagId);
+        return tag.orElse(null);
+    }
+
+    public void createTag(String name, RenovationRecord renovationRecord){
+        tagRepository.save(new Tag(name, renovationRecord));
     }
 
     public void updateTag(Tag tag){
