@@ -210,7 +210,7 @@ public class RenovationRecordController {
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
-                Page<Task> allTasks = taskService.getAllRenovationRecordsPaged(record.getRenovationId(), pageNo, pageSize);
+                Page<Task> allTasks = taskService.getAllTasksPaged(record.getRenovationId(), pageNo, pageSize);
                 if (pageNo > allTasks.getTotalPages()) {
                     return "notFound";
                 }

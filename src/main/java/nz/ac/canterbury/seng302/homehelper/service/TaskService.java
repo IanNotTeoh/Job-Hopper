@@ -103,7 +103,7 @@ public class TaskService {
      * @param pageSize the amount of records on each page
      * @return a list of similarly named records
      */
-    public Page<Task> getAllRenovationRecordsPaged(Long recordId, int pageNo, int pageSize) {
+    public Page<Task> getAllTasksPaged(Long recordId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return taskRepository.findAllTaskPagesByRecord(recordId, pageable);
     }
