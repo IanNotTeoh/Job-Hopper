@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
@@ -35,8 +34,6 @@ class TagValidatorTest {
     private TaskRepository taskRepository;
     @Mock
     private TagRepository tagRepository;
-    @Mock
-    private UserProfile userProfile;
 
     @BeforeEach
     public void setUp() {
