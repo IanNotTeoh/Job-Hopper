@@ -245,7 +245,7 @@ public class ProfileController {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
                 if (shouldCheckLocation) {
-                    Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
+                    Location location = locationService.updateOrAddUserLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
                     user.setLocation(location);
                 }
                 this.userService.updateUser(user);

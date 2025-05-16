@@ -2,10 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import io.github.bucket4j.Bucket;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,17 +26,19 @@ public class LocationService {
     private final UserRepository userRepository;
     private final RestTemplate restTemplate;
     private final Bucket rateLimiter;
+    private final RenovationRepository renovationRepository;
     Logger logger = LoggerFactory.getLogger(LocationService.class);
 
     @Value("${GEOAPIFY_KEY}")
     private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter, UserRepository userRepository) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter, UserRepository userRepository, RenovationRepository renovationRepository) {
         this.locationRepository = locationRepository;
         this.userRepository = userRepository;
         this.restTemplate = restTemplate;
         this.rateLimiter = rateLimiter;
+        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -98,10 +102,40 @@ public class LocationService {
      * @param country       users updated country
      * @param id            user's id
      */
-    public Location updateOrAddLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
+    public Location updateOrAddUserLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
         UserProfile user = userRepository.findById(id).orElse(null);
         if (user != null) {
             Location potentialLocation = user.getLocation();
+            if (potentialLocation == null) {
+                Location location = new Location(streetAddress, suburb, city, postcode, country);
+                return locationRepository.save(location);
+            } else {
+                potentialLocation.setStreetAddress(streetAddress);
+                if (suburb != null) potentialLocation.setSuburb(suburb);
+                potentialLocation.setCity(city);
+                potentialLocation.setPostcode(postcode);
+                potentialLocation.setCountry(country);
+                return locationRepository.save(potentialLocation);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Updates/ creates renovation record location in the location repository
+     *
+     * @param streetAddress records updated street address
+     * @param suburb        records updated suburb
+     * @param city          records updated city
+     * @param postcode      records updated postcode
+     * @param country       records updated country
+     * @param id            record's id
+     */
+
+    public Location updateOrAddRecordLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
+        RenovationRecord record = renovationRepository.findById(id).orElse(null);
+        if (record != null) {
+            Location potentialLocation = record.getLocation();
             if (potentialLocation == null) {
                 Location location = new Location(streetAddress, suburb, city, postcode, country);
                 return locationRepository.save(location);

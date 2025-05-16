@@ -2,8 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +18,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +39,8 @@ public class RenovationControllerNewIntegrationTest {
 
     @Autowired
     private RenovationRecordController renovationRecordController;
+    @Autowired
+    private RenovationService renovationService;
 
     public RenovationControllerNewIntegrationTest() {
     }
@@ -86,5 +93,28 @@ public class RenovationControllerNewIntegrationTest {
                         .param("rooms", "kitchen, living room"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/1"));
+    }
+
+    @Test
+    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsAdded() throws Exception {
+        saveUser();
+        mockMvc.perform(post("/renovation/new/" + validUser.getUid())
+                        .param("name", "record 1")
+                        .param("description", "Complete record 1")
+                        .param("rooms", "dining, living room")
+                        .param("streetAddress", "testAddress")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("postcode", "testPostcode")
+                        .param("country", "testCountry"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/renovation/" + validUser.getUid() + "/view/1"));
+        RenovationRecord record = renovationService.getRenovationRecord("record 1", validUser.getUid());
+        Location location = record.getLocation();
+        Assertions.assertEquals("testCity", location.getCity());
+        Assertions.assertEquals("testAddress", location.getStreetAddress());
+        Assertions.assertEquals("testSuburb", location.getSuburb());
+        Assertions.assertEquals("testPostcode", location.getPostcode());
+        Assertions.assertEquals("testCountry", location.getCountry());
     }
 }
