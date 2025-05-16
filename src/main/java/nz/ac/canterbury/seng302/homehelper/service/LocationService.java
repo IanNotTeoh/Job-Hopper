@@ -112,21 +112,7 @@ public class LocationService {
      */
     public Location updateOrAddUserLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
         UserProfile user = userRepository.findById(id).orElse(null);
-        if (user != null) {
-            Location potentialLocation = user.getLocation();
-            if (potentialLocation == null) {
-                Location location = new Location(streetAddress, suburb, city, postcode, country);
-                return locationRepository.save(location);
-            } else {
-                potentialLocation.setStreetAddress(streetAddress);
-                if (suburb != null) potentialLocation.setSuburb(suburb);
-                potentialLocation.setCity(city);
-                potentialLocation.setPostcode(postcode);
-                potentialLocation.setCountry(country);
-                return locationRepository.save(potentialLocation);
-            }
-        }
-        return null;
+        return getLocation(streetAddress, suburb, city, postcode, country, user != null, user.getLocation());
     }
 
     /**
@@ -142,8 +128,12 @@ public class LocationService {
 
     public Location updateOrAddRecordLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
         RenovationRecord record = renovationRepository.findById(id).orElse(null);
-        if (record != null) {
-            Location potentialLocation = record.getLocation();
+        return getLocation(streetAddress, suburb, city, postcode, country, record != null, record.getLocation());
+    }
+
+    private Location getLocation(String streetAddress, String suburb, String city, String postcode, String country, boolean b, Location location2) {
+        if (b) {
+            Location potentialLocation = location2;
             if (potentialLocation == null) {
                 Location location = new Location(streetAddress, suburb, city, postcode, country);
                 return locationRepository.save(location);

@@ -238,7 +238,7 @@ public class ProfileController {
             validateUserFields(firstName, lastName, email, errors);
             boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
             if (shouldCheckLocation) {
-                locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+                locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
             }
             validateFileInput(userId, file, errors);
             if (errors.isEmpty()) {

@@ -96,7 +96,7 @@ public class RenovationControllerNewIntegrationTest {
     }
 
     @Test
-    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsAdded() throws Exception {
+    void SubmitLocation_UserIsLoggedIn_UserLocationIsAdded() throws Exception {
         saveUser();
         mockMvc.perform(post("/renovation/new/" + validUser.getUid())
                         .param("name", "record 1")
@@ -116,5 +116,19 @@ public class RenovationControllerNewIntegrationTest {
         Assertions.assertEquals("testSuburb", location.getSuburb());
         Assertions.assertEquals("testPostcode", location.getPostcode());
         Assertions.assertEquals("testCountry", location.getCountry());
+    }
+
+    @Test
+    void SubmitInvalidLocation_UserIsLoggedIn_UserIsNotRedirected() throws Exception {
+        saveUser();
+        mockMvc.perform(post("/renovation/new/" + validUser.getUid())
+                        .param("name", "record 1")
+                        .param("description", "Complete record 1")
+                        .param("rooms", "dining, living room")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("postcode", "testPostcode")
+                        .param("country", "testCountry"))
+                .andExpect(status().isOk());
     }
 }

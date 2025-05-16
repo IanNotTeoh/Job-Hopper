@@ -330,7 +330,7 @@ public class RenovationRecordController {
 
         boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
         if (shouldCheckLocation) {
-            locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+            locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
         }
 
         if (errors.isEmpty()) {
