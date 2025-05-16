@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,8 +66,7 @@ public class RenovationRecord {
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {
-    }
+    public RenovationRecord() {}
 
     public Long getRenovationId() {
         return renovationId;
@@ -137,7 +135,7 @@ public class RenovationRecord {
      * If the provided list is {@code null}, no action is taken after clearing.
      *
      * @param rooms the new list of {@link Room} objects to associate with this entity;
-     *              if null, the current list will be cleared with no additions
+     * if null, the current list will be cleared with no additions
      */
 
     public void setRoomsList(List<Room> rooms) {

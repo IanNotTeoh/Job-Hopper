@@ -293,4 +293,17 @@ public class RenovationService {
     public void saveTag(Tag tag){
         tagRepository.save(tag);
     }
+
+    /**
+     * Gets a list of records to paginate
+     *
+     * @param userId   the user id of the signed-in user
+     * @param pageNo   page number
+     * @param pageSize the amount of records on each page
+     * @return a list of similarly named records
+     */
+    public Page<RenovationRecord> getAllRenovationRecordsPaged(Long userId, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return renovationRepository.findAllRecordByUserId(userId, pageable);
+    }
 }
