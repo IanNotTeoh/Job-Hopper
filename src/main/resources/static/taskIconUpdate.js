@@ -1,5 +1,6 @@
 // this code was done with teh help of chatGpt
 let wasTransition = false
+const urlPrefix = document.head.getAttribute('data-context-path')
 
 document.addEventListener('DOMContentLoaded', function () {
     let selectedIcon = null;
@@ -30,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!form) return;
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
-            const actionUrl = form.getAttribute('action');
+            const actionUrl = `${urlPrefix}${form.getAttribute('action')}`;
             const resetIcon = "bi-hammer";
 
             const formData = new FormData();
@@ -65,8 +66,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const submitButton = document.getElementById("submit-" + taskId); // hide submite
                     if (submitButton) submitButton.style.visibility = 'hidden';
                     selectedIcon = null;
-                    if(wasTransition) {
-                        wasTransition=false;
+                    if (wasTransition) {
+                        wasTransition = false;
                     }
                 } else {
                     alert("Error resetting icon.");
@@ -84,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!form) return;
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
-            const actionUrl = form.getAttribute('action');
+            const actionUrl = form.getAttribute(`${urlPrefix}${form.getAttribute('action')}`);
 
             const formData = new FormData();
             formData.append('taskId', taskId);
@@ -121,8 +122,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         const oldInstance = bootstrap.Dropdown.getInstance(iconButton);
                         if (oldInstance) oldInstance.dispose();
-                        if(!wasTransition) {iconButton.click();
-                        wasTransition=true;}
+                        if (!wasTransition) {
+                            iconButton.click();
+                            wasTransition = true;
+                        }
                     }
 
 

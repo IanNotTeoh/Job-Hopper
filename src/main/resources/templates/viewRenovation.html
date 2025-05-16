@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:data-context-path="${appContextPath}">
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
@@ -63,7 +63,6 @@
 
 
         @media (max-width: 576px) {
-
 
             #taskEdit {
                 font-size: 1rem !important;

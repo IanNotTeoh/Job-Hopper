@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:data-context-path="${appContextPath}">
     <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Log In</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
@@ -42,26 +42,26 @@
                 <label class="form-label" for="email">Email:<span
                         class="requiredText" id="email-required">*</span></label>
                 <input autofocus class="form-control" data-cy="email" id="email"
-                       placeholder="" th:name="email" th:value="${email}" type="text"
-                       oninput="checkInput(this,'email-required')">
+                       oninput="checkInput(this,'email-required')" placeholder="" th:name="email" th:value="${email}"
+                       type="text">
             </div>
-            <div th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}"
-                 class="alert alert-danger mt-3"
-                 role="alert">
+            <div class="alert alert-danger mt-3"
+                 role="alert"
+                 th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}">
                 <span th:utext="${emailErrorMessage}"></span>
             </div>
             <div class="mb-3">
                 <label class="form-label" for="password">Password:<span
                         class="requiredText" id="password-required">*</span></label>
                 <input autofocus class="form-control" data-cy="password"
-                       id="password" th:name="password" th:value="${password}" type="password"
-                       oninput="checkInput(this,'password-required')">
-                <input class="mt-4" type="checkbox" onclick="togglePasswords()"> Show Password
+                       id="password" oninput="checkInput(this,'password-required')" th:name="password" th:value="${password}"
+                       type="password">
+                <input class="mt-4" onclick="togglePasswords()" type="checkbox"> Show Password
                 <a class="btn-link d-block mt-3" th:href="@{/forgot-password}">Forgot your password?</a>
             </div>
             <!-- Show error message if authentication fails -->
-            <div th:if="${loginErrorMessage}"
-                 class="alert alert-danger mt-2" role="alert">
+            <div class="alert alert-danger mt-2"
+                 role="alert" th:if="${loginErrorMessage}">
                 <span th:text="${loginErrorMessage}"></span>
             </div>
 
