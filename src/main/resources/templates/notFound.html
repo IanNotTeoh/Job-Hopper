@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<head th:data-context-path="${appContextPath}">
+    <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>404 Not Found</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" lang="javascript"></script>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 </head>
 <body>
 <div class="text-center">
