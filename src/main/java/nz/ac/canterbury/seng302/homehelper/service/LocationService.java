@@ -4,6 +4,7 @@ import io.github.bucket4j.Bucket;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
+import nz.ac.canterbury.seng302.homehelper.record.GeoapifyBiasResponse;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -20,6 +21,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Service
 public class LocationService {
     private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
+    private static final String apiLocalisationUrl = "https://api.geoapify.com/v1/ipinfo";
+
     private final LocationRepository locationRepository;
     private final UserRepository userRepository;
     private final RestTemplate restTemplate;
@@ -39,6 +42,7 @@ public class LocationService {
 
     /**
      * Retrieves location suggestions from the Geoapify Autocomplete API based on the input text.
+     * Applies location proximity bias to api call to ensure localised location suggestions
      *
      * @param text The partial address or location to search for.
      * @return A list of location suggestions as GeoapifyLocation objects.
@@ -48,10 +52,14 @@ public class LocationService {
         if (!rateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
         }
+        GeoapifyBiasResponse.Location userBias = getUserLocationByIpAddress().location();
+        String biasParam = String.format("proximity:%f,%f", userBias.longitude(), userBias.latitude());
+
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
+                .queryParam("bias",biasParam)
                 .queryParam("format", "json")
                 .build()
                 .toUriString();
@@ -115,5 +123,28 @@ public class LocationService {
             }
         }
         return null;
+    }
+
+    /**
+     * Retrieves the user's geographical location using their IP address via the Geoapify IP localisation API.
+     * This is typically used to provide a proximity bias when suggesting locations.
+     * This method enforces a rate limiter to prevent overuse of the API.
+     *
+     * @return A {@link GeoapifyBiasResponse} object containing location information based on IP.
+     * @throws RateLimitExceededException if the rate limit is exceeded.
+     */
+    private GeoapifyBiasResponse getUserLocationByIpAddress() {
+        logger.info("Getting user bias location");
+        if (!rateLimiter.tryConsume(1)) {
+            throw new RateLimitExceededException("Geoapify rate limit exceeded");
+        }
+        String url = UriComponentsBuilder
+                .fromHttpUrl(apiLocalisationUrl)
+                .queryParam("apiKey", apiKey)
+                .build()
+                .toUriString();
+        logger.info("Getting localisation location using url {}", url);
+        ResponseEntity<GeoapifyBiasResponse> ipResponse = restTemplate.getForEntity(url, GeoapifyBiasResponse.class);
+        return ipResponse.getBody();
     }
 }
