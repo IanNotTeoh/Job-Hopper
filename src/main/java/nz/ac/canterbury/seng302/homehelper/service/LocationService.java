@@ -54,12 +54,11 @@ public class LocationService {
         }
         GeoapifyBiasResponse.Location userBias = getUserLocationByIpAddress().location();
         String biasParam = String.format("proximity:%f,%f", userBias.longitude(), userBias.latitude());
-
         String url = UriComponentsBuilder
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
-                .queryParam("bias",biasParam)
+                .queryParam("bias", biasParam)
                 .queryParam("format", "json")
                 .build()
                 .toUriString();
@@ -133,7 +132,7 @@ public class LocationService {
      * @return A {@link GeoapifyBiasResponse} object containing location information based on IP.
      * @throws RateLimitExceededException if the rate limit is exceeded.
      */
-    public GeoapifyBiasResponse getUserLocationByIpAddress() {
+    private GeoapifyBiasResponse getUserLocationByIpAddress() {
         logger.info("Getting user bias location");
         if (!rateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
@@ -143,7 +142,6 @@ public class LocationService {
                 .queryParam("apiKey", apiKey)
                 .build()
                 .toUriString();
-        logger.info("Getting localisation location using url {}", url);
         ResponseEntity<GeoapifyBiasResponse> ipResponse = restTemplate.getForEntity(url, GeoapifyBiasResponse.class);
         return ipResponse.getBody();
     }
