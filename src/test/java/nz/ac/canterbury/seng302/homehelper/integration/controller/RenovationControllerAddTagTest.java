@@ -115,7 +115,7 @@ class RenovationControllerAddTagTest {
                 .andExpect(status().isFound());
         mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
         Tag repoTag = tagRepository.findById(mockRecord.getTags().get(0).getTagId()).get();
-        Assertions.assertEquals("exampleTagName", mockRecord.getTags().get(0).getName());
+        Assertions.assertEquals("exampletagname", mockRecord.getTags().get(0).getName());
         Assertions.assertEquals(mockRecord.getTags().get(0).getTagId(), repoTag.getTagId());
     }
 }
