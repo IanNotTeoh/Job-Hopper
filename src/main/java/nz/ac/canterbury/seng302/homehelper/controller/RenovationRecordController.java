@@ -16,10 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
@@ -438,7 +435,7 @@ public class RenovationRecordController {
                          @PathVariable("recordId") Long recordId,
                          @RequestParam String name,
                          Model model) {
-        Map<String, String> errors = new HashMap<>();
+        Map<String, String> errors;
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
 
@@ -452,10 +449,8 @@ public class RenovationRecordController {
                 renovationService.updateRenovationRecord(renovationRecord.get());
             } else {
                 addErrorFields(model, errors);
-                logger.info(errors.toString());
-                model.addAttribute("record", renovationRecord.get());
-                model.addAttribute("userId", userId);
-                model.addAttribute("recordId", recordId);
+                List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
+                rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
                 return "viewRenovation";
             }
         }

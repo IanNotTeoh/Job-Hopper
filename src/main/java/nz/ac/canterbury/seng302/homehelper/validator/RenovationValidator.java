@@ -245,13 +245,13 @@ public class RenovationValidator {
      */
     public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
         Map<String, String> errors = new HashMap<>();
+
         if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, NO_CHARACTERS_ERROR, NO_CHARACTERS_ERROR_ATTRIBUTE);
+            addErrorsToMap(errors, NO_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+        } else if (renovationRecord.getTags().size() > 5) {
+            addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
         }
 
-        if (renovationRecord.getTags().size() > 5) {
-            addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE);
-        }
         return errors;
     }
 }
