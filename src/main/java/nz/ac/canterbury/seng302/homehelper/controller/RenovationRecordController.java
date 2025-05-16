@@ -1,20 +1,25 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 import java.util.Map;
@@ -23,6 +28,7 @@ import java.util.Optional;
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.rePopulateRenovationFormFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
@@ -34,18 +40,22 @@ public class RenovationRecordController {
     private final SessionValidator sessionValidator;
     private final UserService userService;
     private final TaskService taskService;
+    private final LocationValidator locationValidator;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService, TaskService taskService) {
+                                      UserService userService, TaskService taskService, LocationValidator locationValidator, LocationService locationService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
         this.taskService = taskService;
+        this.locationValidator = locationValidator;
+        this.locationService = locationService;
     }
 
     /**
@@ -317,6 +327,11 @@ public class RenovationRecordController {
                                @RequestParam String description,
                                @RequestParam(name = "rooms",
                                        required = false) List<Object> rooms,
+                               @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
+                               @RequestParam(name = "postcode", required = false) String postcode,
+                               @RequestParam(name = "country", required = false) String country,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -330,6 +345,12 @@ public class RenovationRecordController {
         name = name.trim();
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
+
+        boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+        if (shouldCheckLocation) {
+            locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
+        }
+
         if (errors.isEmpty()) {
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
             List<Room> roomList = renovationService.createRooms(rooms, renovationRecord);
@@ -337,8 +358,17 @@ public class RenovationRecordController {
             renovationService.newRenovationRecord(renovationRecord);
             renovationService.newRooms(roomList);
             addRecordModelAttributes(model, renovationRecord, userIdAsInt);
+            if (shouldCheckLocation) {
+                Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, renovationRecord.getRenovationId());
+                renovationRecord.setLocation(location);
+                renovationService.updateRenovationRecord(renovationRecord);
+            }
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } else {
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute("hasLocationError", true);
+            }
+            addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
             addErrorFields(model, errors);
             rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
         }
@@ -397,10 +427,11 @@ public class RenovationRecordController {
             return "notFound";
         }
     }
+
     /**
      * Make a record toggle between public and private (updates the renovation repository)
      *
-     * @param userId uniquely identifies the user
+     * @param userId   uniquely identifies the user
      * @param recordId uniquely identifies the renovation record
      *
      * @return the html page the user was just on
@@ -408,7 +439,7 @@ public class RenovationRecordController {
     @PostMapping("/renovation/{userId}/view/{recordId}/publicity")
     public String changePublicity(@PathVariable("userId") int userId,
                                   @PathVariable("recordId") int recordId,
-                                  Model model){
+                                  Model model) {
         Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         if (optionalRecord.isPresent()) {
             RenovationRecord modifiedRecord = optionalRecord.get();
