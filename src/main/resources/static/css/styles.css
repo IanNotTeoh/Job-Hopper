@@ -174,6 +174,7 @@ body {
 
 .custom-nav-dropdown,
 button.dropdown-toggle,
+a.dropdown-item.browseRenovation,
 button.signout-btn {
     background-color: #001A59;
     border: none;
@@ -842,6 +843,7 @@ a.btn.disabled {
     }
 
     .dropdown-toggle,
+    a.dropdown-item.browseRenovation,
     .button.signout-btn,
     a.nav-link, a.btn,
     span.profile-name {
@@ -1047,6 +1049,7 @@ a.btn.disabled {
     }
 
     .dropdown-toggle,
+    a.dropdown-item.browseRenovation,
     button.signout-btn,
     a.nav-link,
     span.profile-name,
