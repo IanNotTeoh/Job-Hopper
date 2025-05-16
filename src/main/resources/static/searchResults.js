@@ -9,6 +9,7 @@ function handlePageJumpValidation() {
 
     const params = new URLSearchParams(window.location.search);
     const pageSize = parseInt(params.get('pageSize'),10) || 6;
+    const urlPrefix = document.head.getAttribute('data-context-path');
 
     if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage+1) {
         const errorText = `(1 to ${maxPage+1}).`;
@@ -18,7 +19,7 @@ function handlePageJumpValidation() {
         errorPageJumpModal.show();
     } else {
         // redirect when input is valid
-        window.location.href = `/renovation/search/${userId}?pageNo=${page - 1}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+        window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
     }
 }
 
@@ -71,7 +72,7 @@ function recalcPageSize() {
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above
-    const fixedH = getTotalHeight(fixedSelectors) +100;
+    const fixedH = getTotalHeight(fixedSelectors) + 100;
 
     const viewportH = window.innerHeight;
     const availableH = viewportH - fixedH;

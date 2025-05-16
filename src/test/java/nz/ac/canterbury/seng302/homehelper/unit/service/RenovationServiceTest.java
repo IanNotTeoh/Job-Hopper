@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -159,7 +160,8 @@ class RenovationServiceTest {
         RoomRepository mockRoomRepo = mock(RoomRepository.class);
         RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
         TaskRepository mockTaskRepo = mock(TaskRepository.class);
-        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo);
+        TagRepository mockTagRepo = mock(TagRepository.class);
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo, mockTagRepo);
         renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
     }
 

@@ -108,6 +108,22 @@ span.span-text {
     transform: rotate(180deg);
 }
 
+/* Input boxes */
+#tagInput {
+    height: 2.375rem;
+    padding: 0.625rem;
+    font-size: 1.2rem;
+    font-family: 'Source Sans Pro', sans-serif;
+    color: #001A59;
+    background-color: #FFFFFF;
+    border: 0.0625rem solid #ccc;
+    border-radius: 0.25rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    margin-right: 1rem;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 /* Form Labels */
 label.form-label {
     color: #001A59;
@@ -376,6 +392,28 @@ a.btn.index-btn {
     width: clamp(15rem, 39vw, 39rem);
     padding: 1rem;
 }
+
+#addTag {
+    font-size: 1.3rem;
+    padding: 0.5rem 1.2rem;
+    font-weight: 400;
+    background: #6699CC;
+    color: #F2F3F5;
+    font-family: 'Source Sans Pro', sans-serif;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background-color 0.4s ease, transform 0.3s ease;
+    white-space: nowrap;
+    min-width: fit-content;
+}
+
+#addTagButton:hover {
+    background-color: #001A59 !important;
+    color: #F2F3F5 !important;
+    transform: scale(1.05);
+}
+
 
 /* Nav Links Unified Look */
 .custom-navbar .nav-link,
