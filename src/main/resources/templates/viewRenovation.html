@@ -386,13 +386,13 @@
                 <div class="d-flex justify-content-center align-items-center flex-wrap mt-3 mb-1 mt-5"
                      id="viewRenovations">
                     <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
-                        <a class="btn btn-primary"
+                        <a class="btn btn-primary paginationEnd"
                            th:classappend="${pageNo <= 0} ? ' disabled'"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
                             First
                         </a>
 
-                        <a class="btn btn-primary"
+                        <a class="btn btn-primary paginationEnd"
                            th:classappend="${pageNo <= 0} ? ' disabled'"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
                             <
@@ -424,13 +424,13 @@
                             </li>
                         </ul>
 
-                        <a class="btn btn-primary"
+                        <a class="btn btn-primary paginationEnd"
                            th:classappend="${pageNo >= maxPage} ? ' disabled'"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
                             >
                         </a>
 
-                        <a class="btn btn-primary"
+                        <a class="btn btn-primary paginationEnd"
                            th:classappend="${pageNo >= maxPage} ? ' disabled'"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
                             Last
