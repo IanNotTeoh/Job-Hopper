@@ -65,6 +65,21 @@ public class UserAuthenticationController {
         return false;
     }
 
+    /**
+     * Method extracted to call various model population methods
+     *
+     * @param firstName     string first name
+     * @param lastName      string last name
+     * @param email         string email
+     * @param password      string password
+     * @param rePassword    string re-entered password
+     * @param streetAddress string street address
+     * @param suburb        string suburb
+     * @param city          string city
+     * @param postcode      string postcode
+     * @param country       string country
+     * @param model         model of the page
+     */
     private static void repopulateInputFields(String firstName, String lastName, String email, String password, String rePassword, String streetAddress, String suburb, String city, String postcode, String country, Model model) {
         addUserFields(model, firstName, lastName, email);
         addPasswordAndRePasswordAttribute(password, rePassword, model);

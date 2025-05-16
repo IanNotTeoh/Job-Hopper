@@ -236,11 +236,11 @@ public class ProfileController {
             }
             HashMap<String, String> errors = new HashMap<>();
             validateUserFields(firstName, lastName, email, errors);
-            validateFileInput(userId, file, errors);
             boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
             if (shouldCheckLocation) {
                 locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
             }
+            validateFileInput(userId, file, errors);
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
@@ -262,12 +262,27 @@ public class ProfileController {
         return "editProfile.html";
     }
 
+    /**
+     * Helper method extracted to call the validation methods for email, first and last names
+     *
+     * @param firstName string first name
+     * @param lastName  string last name
+     * @param email     string email
+     * @param errors    error messages Map
+     */
     private void validateUserFields(String firstName, String lastName, String email, HashMap<String, String> errors) {
         userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
         userValidator.validateFirstName(firstName, errors);
         userValidator.validateLastName(lastName, errors);
     }
 
+    /**
+     * Helper method extracted to validate files and uploading files
+     *
+     * @param userId user id to upload the profile picture for
+     * @param file   profile picture
+     * @param errors error message Map
+     */
     private void validateFileInput(Long userId, MultipartFile file, HashMap<String, String> errors) {
         if (file != null && !file.isEmpty()) {
             try {
