@@ -30,9 +30,11 @@ public class RenovationRecord {
     @JoinColumn(name = "user_id")
     private UserProfile userProfile;
 
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(name = "tags", joinColumns = @JoinColumn(name = "renovation_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private List<Tag> tags;
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Task> tasks;
-
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER,
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Room> rooms;
@@ -59,6 +61,7 @@ public class RenovationRecord {
         this.rooms = new ArrayList<>();
         this.tasks = new ArrayList<>();
         this.isPublic = false;
+        this.tags = new ArrayList<>();
     }
 
     /**
@@ -106,6 +109,11 @@ public class RenovationRecord {
     public List<Task> getTasks() {
         return tasks;
     }
+
+    public List<Tag> getTags() {return tags;}
+
+    public void addTag(Tag tag) {this.tags.add(tag);}
+
 
     public void addRoom(Room room) {
         this.rooms.add(room);

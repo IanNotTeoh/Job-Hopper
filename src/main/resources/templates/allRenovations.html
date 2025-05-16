@@ -1,6 +1,6 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>All Renovation Records</title>
@@ -49,15 +49,15 @@
                 <div class="card-body mx-4 mb-3">
                     <div>
                         <label class="form-label mt-4 text-center w-100"
-                               th:text="${renovation.getName()}"></label>
+                               th:text="${#strings.abbreviate(renovation.getName(), 25)}"></label>
                         <p class="card-text description"
                            style="white-space: pre-wrap;"
-                           th:text="${#strings.abbreviate(renovation.getDescription(), 300)}"></p>
+                           th:text="${#strings.abbreviate(renovation.getDescription(), 75)}"></p>
 
                         <!-- Rooms list -->
                         <ul class="card-text rooms ps-3">
                             <li th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
-                                th:text="${room.name}"></li>
+                                th:text="${#strings.abbreviate(room.name,40)}"></li>
                             <li th:if="${renovation.getRooms().size() > 3}">...</li>
                         </ul>
                     </div>

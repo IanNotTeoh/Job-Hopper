@@ -2,8 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -32,12 +35,14 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
+    private final TagRepository tagRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, TagRepository tagRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
+        this.tagRepository = tagRepository;
     }
 
     public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
@@ -256,5 +261,40 @@ public class RenovationService {
     public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
+    }
+
+    /**
+     * Gets a tag by id
+     *
+     * @param tagId uniquely identifies a tag
+     * @return the tag if id is valid
+     */
+    public Tag getTag(int tagId) {
+        Optional<Tag> tag = tagRepository.findById(tagId);
+        return tag.orElse(null);
+    }
+
+    /**
+     * Creates a tag object and saves it to the tag repository
+     *
+     * @param name name of the tag
+     * @param renovationRecord renovation associated with the tag
+     */
+    public void createTag(String name, RenovationRecord renovationRecord){
+        List<RenovationRecord> renovations = new ArrayList<>();
+        renovations.add(renovationRecord);
+        Tag tag = new Tag(name, renovations);
+        renovationRecord.getTags().add(tag);
+        tagRepository.save(tag);
+        renovationRepository.save(renovationRecord);
+    }
+
+    /**
+     * Updates a tag in the repository
+     *
+     * @param tag the tag being updated
+     */
+    public void updateTag(Tag tag){
+        tagRepository.save(tag);
     }
 }
