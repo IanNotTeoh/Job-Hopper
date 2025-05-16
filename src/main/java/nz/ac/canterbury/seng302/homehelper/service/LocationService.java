@@ -133,7 +133,7 @@ public class LocationService {
      * @return A {@link GeoapifyBiasResponse} object containing location information based on IP.
      * @throws RateLimitExceededException if the rate limit is exceeded.
      */
-    public GeoapifyBiasResponse getUserLocationByIpAddress() {
+    private GeoapifyBiasResponse getUserLocationByIpAddress() {
         logger.info("Getting user bias location");
         if (!rateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
