@@ -90,7 +90,7 @@ deploy-staging:
     paths:
       - build/libs
   only:
-    - VM-Hotfix
+    - main-dev
 
 deploy-production:
   stage: deploy
