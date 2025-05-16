@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -23,7 +22,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -73,7 +71,6 @@ public class RenovationControllerAllIntegrationTest {
     }
 
 
-
     private void saveUser1() {
         UserProfile savedUser = userService.addUser(validUser_1);
         this.userId = savedUser.getUid();
@@ -85,8 +82,8 @@ public class RenovationControllerAllIntegrationTest {
     public RenovationRecord saveRecords(UserProfile userProfile) {
 
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
-        List<Room> rooms = List.of(new Room("room1",record1), new Room("room2",record1),
-                new Room("room3",record1));
+        List<Room> rooms = List.of(new Room("room1", record1), new Room("room2", record1),
+                new Room("room3", record1));
 
         record1.setRoomsList(rooms);
 
@@ -107,13 +104,13 @@ public class RenovationControllerAllIntegrationTest {
         saveUser1();
         mockMvc.perform(get("/redirect-all-renovations"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("renovation/all/"+userId));
+                .andExpect(redirectedUrl("renovation/all/" + userId));
     }
 
     @Test
     void ViewAllRenovations_UserIsValid_AllRenovationPageShown() throws Exception {
         saveUser1();
-        mockMvc.perform(get("/renovation/all/"+userId))
+        mockMvc.perform(get("/renovation/all/" + userId))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"));
     }
@@ -132,11 +129,14 @@ public class RenovationControllerAllIntegrationTest {
         RenovationRecord userRecord = saveRecords(validUser_1);
 
         // The user id 1 is the uid of valid_User1
-        MvcResult result = mockMvc.perform(get("/renovation/all/"+userId))
+        MvcResult result = mockMvc.perform(get("/renovation/all/" + userId)
+                    .param("pageNo", "4")
+                    .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", true))
                 .andExpect(model().attribute("userId", userId))
+                .andExpect(model().attribute("pageNo", 4))
                 .andReturn();
         ModelAndView modelAndView = result.getModelAndView();
         Assertions.assertNotNull(modelAndView);
@@ -152,7 +152,7 @@ public class RenovationControllerAllIntegrationTest {
         saveUser1();
 
         // The user id 1 is the uid of valid_User1
-        MvcResult result = mockMvc.perform(get("/renovation/all/"+userId))
+        MvcResult result = mockMvc.perform(get("/renovation/all/" + userId))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", false))

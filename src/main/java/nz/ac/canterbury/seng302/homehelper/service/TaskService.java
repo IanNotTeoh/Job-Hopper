@@ -6,6 +6,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.time.LocalDate;
@@ -90,5 +93,18 @@ public class TaskService {
         } else {
             throw new EntityNotFoundException ("Task not found");
         }
+    }
+
+    /**
+     * Gets a list of tasks to paginate
+     *
+     * @param recordId unique identifier of the renovation record
+     * @param pageNo   page number
+     * @param pageSize the amount of records on each page
+     * @return a list of similarly named records
+     */
+    public Page<Task> getAllTasksPaged(Long recordId, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return taskRepository.findAllTaskPagesByRecord(recordId, pageable);
     }
 }

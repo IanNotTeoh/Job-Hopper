@@ -49,7 +49,10 @@ public class GlobalModelAttributes {
      */
     @ModelAttribute("appContextPath")
     public String getContextPath() {
-        return contextPath;
+        if (contextPath != null) {
+            return contextPath;
+        }
+        return "";
     }
 
     /**

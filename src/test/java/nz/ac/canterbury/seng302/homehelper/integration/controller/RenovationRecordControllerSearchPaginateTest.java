@@ -73,6 +73,7 @@ public class RenovationRecordControllerSearchPaginateTest {
                 .andExpect(model().attribute("searchString", ""))
                 .andExpect(model().attribute("hasRenovations",true));
     }
+
     @Test
     public void displaySearchWithPagination_EnterSearch_ShowResultsPaginated() throws Exception {
         userRepository.save(validUser);

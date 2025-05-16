@@ -41,6 +41,10 @@ public class RenovationRecord {
     @Column
     private Boolean isPublic;
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "location_id")
+    private Location location;
+
 
     /**
      * Creates a new RenovationRecord with specified detail
@@ -117,6 +121,14 @@ public class RenovationRecord {
         this.createdTimeStamp = createdTimestamp;
     }
 
+    public Location getLocation() {
+        return location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
+    }
+
     /**
      * Sets the list of rooms for this entity by replacing any existing entries.
      * This method clears the current list of rooms and adds all rooms from the provided list.
@@ -133,7 +145,11 @@ public class RenovationRecord {
         }
     }
 
-    public Boolean getPublicity() { return this.isPublic; }
+    public Boolean getPublicity() {
+        return this.isPublic;
+    }
 
-    public void setPublicity(Boolean isPublic) { this.isPublic = isPublic; }
+    public void setPublicity(Boolean isPublic) {
+        this.isPublic = isPublic;
+    }
 }
