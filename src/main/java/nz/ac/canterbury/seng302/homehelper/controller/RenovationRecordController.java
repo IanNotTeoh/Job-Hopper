@@ -5,20 +5,19 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -35,17 +34,19 @@ public class RenovationRecordController {
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService) {
+                                      UserService userService, TaskService taskService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
+        this.taskService = taskService;
     }
 
     /**
@@ -198,7 +199,8 @@ public class RenovationRecordController {
             if (recordToDisplay.isPresent()) {
                 RenovationRecord record = recordToDisplay.get();
                 addRecordModelAttributes(model, record, userId);
-                List<Task> renovationTasks = this.renovationService.getRenovationTask(record.getRenovationId());
+                List<Task> renovationTasks =
+                        this.taskService.getRenovationTask(record.getRenovationId());
                 model.addAttribute("renovationTasks", renovationTasks);
                 return "viewRenovation";
             }
@@ -339,6 +341,7 @@ public class RenovationRecordController {
         model.addAttribute("rooms", renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
+        model.addAttribute("publicity", renovationRecord.getPublicity());
     }
 
     /**
@@ -346,7 +349,8 @@ public class RenovationRecordController {
      *
      * @param userId       the id if the signed-in user
      * @param model        (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @param pageNo       current page in the search page the user is on
+     * @param pageNo       current page in the search page the user is on, default is 0 for indexing purposes.
+     *                     Displayed as 1
      * @param pageSize     amount of renovation records to be stored on each page
      * @param searchString the string that the user inputted to reach the search page
      * @return the next html page to load
@@ -355,9 +359,11 @@ public class RenovationRecordController {
     @GetMapping("/renovation/search/{id}")
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
-                                          @RequestParam(defaultValue = "1") int pageNo,
+                                          @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
+        logger.info("search function mapped right");
+        logger.info(searchString);
         try {
             Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
             if (pageNo > renovations.getTotalPages()) {
@@ -371,9 +377,32 @@ public class RenovationRecordController {
             model.addAttribute("totalNumPages", renovations.getTotalPages());
             model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             model.addAttribute("searchString", searchString);
+            logger.info("Results");
             return "searchResults";
         } catch (Exception e) {
+            logger.error(e.getMessage());
             return "notFound";
         }
+    }
+    /**
+     * Make a record toggle between public and private (updates the renovation repository)
+     *
+     * @param userId uniquely identifies the user
+     * @param recordId uniquely identifies the renovation record
+     *
+     * @return the html page the user was just on
+     */
+    @PostMapping("/renovation/{userId}/view/{recordId}/publicity")
+    public String changePublicity(@PathVariable("userId") int userId,
+                                  @PathVariable("recordId") int recordId,
+                                  Model model){
+        Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
+        if (optionalRecord.isPresent()) {
+            RenovationRecord modifiedRecord = optionalRecord.get();
+            modifiedRecord.setPublicity(!modifiedRecord.getPublicity());
+            renovationService.updateRenovationRecord(modifiedRecord);
+        }
+        logger.info("POST /changePublicity");
+        return "newRenovation";
     }
 }

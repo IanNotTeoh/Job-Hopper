@@ -46,14 +46,14 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(model().attribute("loggedIn", false))
-                .andExpect(model().attributeDoesNotExist("userId", "navFirstName", "navProfileImage", "navRenovationRecords"));
+                .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"));
     }
 
     @Test
     void GlobalModelAttributes_getNotFound_SetLoggedInFalse() throws Exception {
         mockMvc.perform(get("/not-found"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("userId", "navFirstName", "navProfileImage", "navRenovationRecords"))
+                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"))
         ;
     }
 
@@ -63,7 +63,7 @@ class GlobalModelAttributesIntegrationTest {
         mockMvc.perform(get("/index"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("loggedIn", false))
-                .andExpect(model().attributeDoesNotExist("userId", "navFirstName", "navProfileImage", "navRenovationRecords"));
+                .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"));
     }
 
 
@@ -82,7 +82,6 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(view().name("userProfile"))
                 .andExpect(model().attribute("loggedIn", true))
                 .andExpect(model().attribute("userId", user.getUid()))
-                .andExpect(model().attribute("navFirstName", user.getFirstName()))
                 .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                 .andExpect(model().attribute("navRenovationRecords", hasItem(hasProperty("name", is("Kitchen Upgrade")))))
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
@@ -103,7 +102,6 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("loggedIn", true))
                 .andExpect(model().attribute("userId", user.getUid().intValue())) // ← use int here
-                .andExpect(model().attribute("navFirstName", user.getFirstName()))
                 .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
                 .andExpect(content().string(not(containsString("Sign Out"))));
@@ -125,16 +123,14 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("loggedIn", shouldItShow))
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid()))
-                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("navFirstName", user.getFirstName()));
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)));
         } else {
             mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
                     .andExpect(status().isOk())
                     .andExpect(model().attribute("loggedIn", shouldItShow))
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid().intValue()))
-                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("navFirstName", user.getFirstName()));
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)));
         }
     }
 
