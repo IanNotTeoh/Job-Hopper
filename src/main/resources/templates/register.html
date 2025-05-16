@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:data-context-path="${appContextPath}">
     <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Registration Page</title>
@@ -94,14 +94,17 @@
             </div>
 
             <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
-               data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
+               data-bs-target="#locationSection"
+               data-bs-toggle="collapse" id="locationToggle">
                 <span id="locationToggleText">Add Location (Optional)</span>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
             </p>
             <div class="collapse" id="locationSection">
                 <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
             </div>
-
+            <!--used to automatically open the dropdown if there is an error refresh-->
+            <input id="locationHasError" th:if="${hasLocationError}"
+                   type="hidden" value="true"/>
             <div class="text-center m-6 register-buttons mt-4">
                 <button class="submit-btn btn-primary rounded-4 pt-2 pb-2"
                         type="submit">

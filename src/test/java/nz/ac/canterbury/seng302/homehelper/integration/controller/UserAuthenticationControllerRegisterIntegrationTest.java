@@ -262,7 +262,7 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
                         .param("suburb", "Asura")
                         .param("city", "Ranoa City")
                         .param("postcode", "1011")
-                        .param("country", "Six Faced World"))
+                        .param("country", "Six FacedWorld"))
                 .andExpect(status().is(302))
                 .andExpect(view().name("redirect:/sign-up-code"));
         TempUser tempUser = tempUserService.getTempUserWithLocation(tempUserService.getTempUserByEmail("janice@gmail.com").getUniqueCode());
@@ -271,6 +271,6 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
         Assertions.assertEquals("5 Greyrat Street", location.getStreetAddress());
         Assertions.assertEquals("Asura", location.getSuburb());
         Assertions.assertEquals("1011", location.getPostcode());
-        Assertions.assertEquals("Six Faced World", location.getCountry());
+        Assertions.assertEquals("Six FacedWorld", location.getCountry());
     }
 }

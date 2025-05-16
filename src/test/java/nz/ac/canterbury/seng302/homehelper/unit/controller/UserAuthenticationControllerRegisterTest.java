@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationControll
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,13 +18,15 @@ public class UserAuthenticationControllerRegisterTest {
     private UserValidator userValidator;
     private Model model;
     private LocationService locationService;
+    private LocationValidator locationValidator;
 
     @BeforeEach
     public void setUp() {
+        locationValidator = Mockito.mock(LocationValidator.class);
         tempUserService = Mockito.mock(TempUserService.class);
         userValidator = Mockito.mock(UserValidator.class);
         locationService = Mockito.mock(LocationService.class);
-        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, locationService);
+        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, locationService, locationValidator);
         model = Mockito.mock(Model.class);
     }
 

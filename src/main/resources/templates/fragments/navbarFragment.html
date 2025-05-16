@@ -26,12 +26,21 @@
                         <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
                             <nav class="navbar justify-content-between">
                                 <form class="d-flex align-items-center">
-                                    <input aria-label="Search" class="form-control py-2r" id="searchBox"
-                                           placeholder="Search"
-                                           type="search"/>
-                                    <button class="btn search-btn py-1 mx-3" onclick="submitSearch()" type="button">
-                                        Search
-                                    </button>
+                                    <div class="input-group h-25 mt-1">
+                                        <input type="search" class="form-control rounded-start-pill" id="searchBox"
+                                               placeholder="Search..." aria-label="Search">
+                                        <button
+                                                class="btn btn-primary rounded-end-pill px-3" type="button" onclick="submitSearch()" style="font-size: 1.2rem !important;
+            width: 4rem !important;
+            background: white !important;
+            padding: 0 !important;
+            margin-left: 0 !important;">
+                                            <svg
+                                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#001A59" class="bi bi-search" viewBox="0 0 16 16"  style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);">>
+                                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </form>
                             </nav>
                         </div>
@@ -49,9 +58,8 @@
                         </button>
                     </li>
 
-                    <!-- home redirect -->
-                    <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link" th:href="@{/main}">Home</a>
+                    <li class="nav-item">
+                        <a class="dropdown-item browseRenovation" th:href="@{/renovation/search/{id}(id=${userId})}" type="button" style="color:white">Browse renovations</a>
                     </li>
 
                     <!-- my renovations dropdown -->
@@ -92,7 +100,6 @@
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
                            th:href="@{/redirect-user-profile}">
-                            <span class="profile-name" th:text="'My Profile | ' + ${navFirstName}"></span>
                             <div class="profile-image-container ml-1">
                                 <img
                                         alt="Profile Image"
@@ -126,7 +133,7 @@
             // Get the search term from the input field
             const searchTerm = document.getElementById('searchBox').value;
 
-            // Decide the page number (hardcoded to 1)
+            // Decide the page number (hardcoded to 0 because of indexing, but visually represented as 1)
             const pageNo = 0;
 
             // Redirect to the URL (like a form submission)

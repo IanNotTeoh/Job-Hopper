@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.apache.tomcat.util.http.fileupload.FileUploadException;
@@ -49,16 +50,18 @@ public class ProfileController {
     private final SessionValidator sessionValidator;
     private final UserValidator userValidator;
     private final LocationService locationService;
+    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidation = fileUploadValidation;
         this.locationService = locationService;
+        this.locationValidator = locationValidator;
     }
 
     /**
@@ -220,7 +223,7 @@ public class ProfileController {
                              @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
                              @RequestParam(name = "email", required = false) String email,
                              @RequestParam(name = "streetAddress", required = false) String streetAddress,
-                             @RequestParam(name = "suburb", required = false) String suburb,
+                             @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                              @RequestParam(name = "city", required = false) String city,
                              @RequestParam(name = "postcode", required = false) String postcode,
                              @RequestParam(name = "country", required = false) String country,
@@ -232,26 +235,26 @@ public class ProfileController {
                 return "redirect:/login";
             }
             HashMap<String, String> errors = new HashMap<>();
-            userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
-            userValidator.validateFirstName(firstName, errors);
-            userValidator.validateLastName(lastName, errors);
+            validateUserFields(firstName, lastName, email, errors);
+            boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+            if (shouldCheckLocation) {
+                locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+            }
             validateFileInput(userId, file, errors);
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
-                if (streetAddress != null && suburb != null && city != null && postcode != null && country != null) {
-                    if (user.getLocation() == null) {
-                        Location location = new Location(streetAddress, suburb, city, postcode, country);
-                        locationService.addLocation(location);
-                        user.setLocation(location);
-                        this.userService.updateUser(user);
-                    } else {
-                        locationService.updateLocationById(streetAddress, suburb, city, postcode, country, user.getLocation().getId());
-                    }
+                if (shouldCheckLocation) {
+                    Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
+                    user.setLocation(location);
                 }
+                this.userService.updateUser(user);
                 updateHttpSecurityContext(email, request);
                 return "redirect:/redirect-user-profile";
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
                 addUserFields(model, firstName, lastName, email);
                 addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
                 addErrorFields(model, errors);
@@ -262,6 +265,27 @@ public class ProfileController {
         return "editProfile.html";
     }
 
+    /**
+     * Helper method extracted to call the validation methods for email, first and last names
+     *
+     * @param firstName string first name
+     * @param lastName  string last name
+     * @param email     string email
+     * @param errors    error messages Map
+     */
+    private void validateUserFields(String firstName, String lastName, String email, HashMap<String, String> errors) {
+        userValidator.validateEmail(email, errors, SecurityContextHolder.getContext().getAuthentication().getName());
+        userValidator.validateFirstName(firstName, errors);
+        userValidator.validateLastName(lastName, errors);
+    }
+
+    /**
+     * Helper method extracted to validate files and uploading files
+     *
+     * @param userId user id to upload the profile picture for
+     * @param file   profile picture
+     * @param errors error message Map
+     */
     private void validateFileInput(Long userId, MultipartFile file, HashMap<String, String> errors) {
         if (file != null && !file.isEmpty()) {
             try {

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.UserAuthenticationControll
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ public class UserAuthenticationControllerSignUpCodeControllerTest {
         tempUserService = Mockito.mock(TempUserService.class);
         userValidator = Mockito.mock(UserValidator.class);
         locationService = Mockito.mock(LocationService.class);
-        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, locationService);
+        userAuthenticationController = new UserAuthenticationController(tempUserService, userValidator, locationService, Mockito.mock(LocationValidator.class));
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
     }
 

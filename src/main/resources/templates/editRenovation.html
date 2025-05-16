@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<head th:data-context-path="${appContextPath}">
+    <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Edit Record</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <script th:href="@{/webjars/bootstrap/js/bootstrap.js}" lang="javascript"></script>
+    <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/RenovationRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <style>
@@ -26,64 +26,64 @@
 <div class="d-flex justify-content-center align-items-start ">
     <div class="card container-fluid p-5 shadow-lg w-50 mx-auto ">
         <h2 class="card-title mb-5 text-center">Edit renovation record</h2>
-        <form th:action="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}" method="post">
+        <form method="post" th:action="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
             <div class="mb-3">
-                <label for="name" class="form-label"> Name <span class="requiredText"
+                <label class="form-label" for="name"> Name <span class="requiredText"
                                                                  id="name-required">*</span></label>
-                <input type="text" class="form-control" id="name" placeholder="Add Name..."
-                       th:name="name" th:value="*{name}" data-cy="name"
-                       oninput="checkInput(this,'name-required')"
-                       autofocus>
+                <input autofocus class="form-control" data-cy="name" id="name"
+                       oninput="checkInput(this,'name-required')" placeholder="Add Name..." th:name="name"
+                       th:value="*{name}"
+                       type="text">
             </div>
-            <div th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}"
-                 class="alert alert-danger mt-3" role="alert">
+            <div class="alert alert-danger mt-3"
+                 role="alert" th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
 
             <div class="mb-3">
-                <label for="description" class="form-label">Description</label>
-                <textarea type="text" class="form-control" id="description"
-                          placeholder="Add description..."
-                          th:name="description" th:text="${description}"
-                          oninput="descriptionCount()"
-                          data-cy="description"
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-control" data-cy="description" id="description"
                           maxlength="5000"
-                          style="height: 200px; font-size: 16px; resize: vertical;"></textarea>
+                          oninput="descriptionCount()" placeholder="Add description..."
+                          style="height: 200px; font-size: 16px; resize: vertical;"
+                          th:name="description"
+                          th:text="${description}"
+                          type="text"></textarea>
                 <small id="maxValue"><span id="counter">0</span> / 512
                     characters</small>
             </div>
-            <div th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}"
-                 class="alert alert-danger mt-3" role="alert">
+            <div class="alert alert-danger mt-3"
+                 role="alert" th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
                 <span th:utext="${renovationDescErrorMessage}"></span>
             </div>
 
             <div>
                 <div class="mb-3">
-                    <label for="name_room"
-                           class="form-label">Add Room
+                    <label class="form-label"
+                           for="name_room">Add Room
                         Name</label>
                     <div class="input-group">
-                        <input type="text" class="form-control rounded-start-3"
-                               id="name_room" placeholder="Add a name for your room...">
-                        <button onclick="addRoom()" id="add_room"
-                                type="button"
-                                class="submit-btn btn-primary rounded-end-4 p-2"
-                                style="max-width: 20px; max-height: 70px">
+                        <input class="form-control rounded-start-3" id="name_room"
+                               placeholder="Add a name for your room..." type="text">
+                        <button class="submit-btn btn-primary rounded-end-4 p-2" id="add_room"
+                                onclick="addRoom()"
+                                style="max-width: 20px; max-height: 70px"
+                                type="button">
                             Add Room
                         </button>
                     </div>
-                    <div id="room_error" class="alert alert-danger mt-3"
+                    <div class="alert alert-danger mt-3" id="room_error"
                          role="alert" style="display: none;">
                         <span id="roomNameError"></span>
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label id="roomTitle" class="form-label" style="display:
+                    <label class="form-label" id="roomTitle" style="display:
                     none">Room
                         List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
-                        <li th:each="room : ${rooms}" th:text="${room.name}"
-                            th:id="'room-' + ${room}"></li>
+                        <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
+                            th:text="${room.name}"></li>
                     </ul>
                 </div>
             </div>
@@ -95,11 +95,11 @@
                 });
             </script>
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
-                <button type="submit"
-                        class="submit-btn btn-primary rounded-4 p-2 text-center">Submit
+                <button class="submit-btn btn-primary rounded-4 p-2 text-center"
+                        type="submit">Submit
                 </button>
-                <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
-                   class="cancel-btn btn-primary rounded-4 p-2 text-center">Cancel</a>
+                <a class="cancel-btn btn-primary rounded-4 p-2 text-center"
+                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
             </div>
         </form>
     </div>

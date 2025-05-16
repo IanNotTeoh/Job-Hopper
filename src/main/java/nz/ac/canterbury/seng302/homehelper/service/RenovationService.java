@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -35,12 +37,14 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
+    private final TagRepository tagRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, TagRepository tagRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
+        this.tagRepository = tagRepository;
     }
 
     public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
@@ -92,8 +96,8 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
-     *
      * @param renovationRecord The RenovationRecord to be saved in persistence.
+     *
      * @return the RenovationRecord object that has been saved.
      */
     public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
@@ -197,55 +201,6 @@ public class RenovationService {
     }
 
     /**
-     * Creates a Task  with the provided details and associated rooms.
-     *
-     * <p>If a non-empty due date string is provided, it is parsed into a {@link Date} object using the format "dd/MM/yyyy".</p>
-     *
-     * @param taskName         The name of the task to be created.
-     * @param taskDescription  A short description of the task.
-     * @param taskRooms        A list of {@link Room} entities that this task is associated with.
-     * @param dueDate          A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
-     * @param renovationRecord The {@link RenovationRecord} that this task is linked to.
-     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
-     */
-
-    public Task createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
-        LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
-        Task task = new Task(taskName, taskDescription, dateWithoutTime, renovationRecord);
-        task.setRoomsList(taskRooms);
-        return taskRepository.save(task);
-    }
-
-    /**
-     * Finds all the task belonging to the renovation id.
-     *
-     * @param renovationId the renovation id to search for
-     * @return List of Tasks, empty list if none found.
-     */
-    public List<Task> getRenovationTask(Long renovationId) {
-        return taskRepository.findAllTasksByRecord(renovationId).orElse(new ArrayList<>());
-    }
-
-    /**
-     * Finds the task that has the specified task ID.
-     *
-     * @param taskId the ID of the task that is to be searched.
-     * @return the corresponding task, or null if it does not exist.
-     */
-    public Optional<Task> getOneTask(Long taskId) {
-        return taskRepository.findById(taskId);
-    }
-
-    /**
-     * Updates the information of the task in the repository
-     *
-     * @param task the task being updated
-     */
-    public void updateTask(Task task) throws IllegalArgumentException {
-        taskRepository.save(task);
-    }
-
-    /**
      * Gets all rooms for a given renovation.
      *
      * @param renovationId the ID of the renovation
@@ -308,6 +263,41 @@ public class RenovationService {
     public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
+    }
+
+    /**
+     * Gets a tag by id
+     *
+     * @param tagId uniquely identifies a tag
+     * @return the tag if id is valid
+     */
+    public Tag getTag(int tagId) {
+        Optional<Tag> tag = tagRepository.findById(tagId);
+        return tag.orElse(null);
+    }
+
+    /**
+     * Creates a tag object and saves it to the tag repository
+     *
+     * @param name name of the tag
+     * @param renovationRecord renovation associated with the tag
+     */
+    public void createTag(String name, RenovationRecord renovationRecord){
+        List<RenovationRecord> renovations = new ArrayList<>();
+        renovations.add(renovationRecord);
+        Tag tag = new Tag(name, renovations);
+        renovationRecord.getTags().add(tag);
+        tagRepository.save(tag);
+        renovationRepository.save(renovationRecord);
+    }
+
+    /**
+     * Updates a tag in the repository
+     *
+     * @param tag the tag being updated
+     */
+    public void updateTag(Tag tag){
+        tagRepository.save(tag);
     }
 
     /**

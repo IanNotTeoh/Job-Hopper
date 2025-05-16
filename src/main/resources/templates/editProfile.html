@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:data-context-path="${appContextPath}">
     <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Edit User Profile</title>
@@ -115,6 +115,8 @@
             <div class="collapse" id="locationSection">
                 <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
             </div>
+            <input id="locationHasError" th:if="${hasLocationError}"
+                   type="hidden" value="true"/>
 
             <div class="alert alert-success mt-3" role="alert" th:if="${successMessage}">
                 <span th:text="${successMessage}"></span>
