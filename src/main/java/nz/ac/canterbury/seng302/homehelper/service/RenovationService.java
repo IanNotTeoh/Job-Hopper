@@ -288,6 +288,7 @@ public class RenovationService {
         Tag tag = new Tag(name, renovations);
         renovationRecord.getTags().add(tag);
         tagRepository.save(tag);
+        renovationRepository.save(renovationRecord);
     }
 
     /**
