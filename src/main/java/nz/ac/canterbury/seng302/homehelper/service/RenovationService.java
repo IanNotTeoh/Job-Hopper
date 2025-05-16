@@ -301,9 +301,15 @@ public class RenovationService {
         tagRepository.save(tag);
     }
 
+    /**
+     * gets all the tags that contain string q
+     * returns a list of strings with the name of tags
+     *
+     * @param q the string we want to match to tag name
+     * **/
     public List<String> getTagFromQuery(String q) {
         List<Tag> response = tagRepository.findTagsByQuery(q);
-        return response.stream().map(Tag::getName).collect(Collectors.toList());
+        return response.stream().map(Tag::getName).distinct().collect(Collectors.toList());
 
     }
 }

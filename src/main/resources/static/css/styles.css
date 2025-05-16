@@ -783,6 +783,21 @@ a.btn.disabled {
 .autocomplete-items div:hover {
     background-color: #f0f0f0;
 }
+.ui-autocomplete .ui-menu-item-wrapper.ui-state-active {
+    background-color: #FD3735 ;
+    color: white;
+    border-color:#ccc;
+    font-size: 1rem;
+}
+.ui-autocomplete-nomatch,
+.ui-autocomplete-nomatch:hover{
+    pointer-events: none;
+    background-color: transparent !important;
+    color: #aaa !important;
+    border-color: #ccc;
+    font-style: italic;
+    cursor: not-allowed !important;
+}
 
 /* iPad / Tablet */
 @media screen and (max-width: 1200px) and (max-height: 1368px) {

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -422,6 +423,28 @@ public class RenovationRecordController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
+    }
+
+    /**
+     * Handles AJAX autocomplete requests for tag names associated with a renovation task.
+     * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
+     * that partially match the query string provided by the user.
+     *
+     * @param userId   the ID of the authenticated user
+     * @param recordId the ID of the renovation record being edited
+     * @param query    the partial input from the user used to filter tag names
+     * @return a list of matching tag names, or an empty list if the user is not authorized
+     */
+    @GetMapping("/renovation/{id}/task/edit/{recordId}/tags")
+    @ResponseBody
+    public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
+                                            @PathVariable("recordId") Long recordId,
+                                            @RequestParam("q") String query) {
+        logger.info("GET /renovation/{id}/task/edit/{recordId}/tags");
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return Collections.emptyList(); // Don't return a String!
+
+        return renovationService.getTagFromQuery(query); // should return List<String>
     }
 
     /**

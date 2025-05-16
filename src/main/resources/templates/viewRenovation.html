@@ -13,6 +13,7 @@
     <script th:src="@{/taskIconUpdate.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/toggleSwitch.js}"></script>
+    <script th:src="@{/searchAutocomplete.js}"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
@@ -21,8 +22,7 @@
     <style>
        /*TODO: color refactoring.*/
 
-
-        .icon-option.selected {
+       .icon-option.selected {
             background-color: #d0e1ff;
             border-radius: 5px;
         }
@@ -130,7 +130,8 @@
                 </a>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <form th:action="@{/renovation/{id}/tag/{recordId}(id=${userId}, recordId=${recordId})}" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                    <form
+                            th:action="@{/renovation/{id}/tag/{recordId}(id=${userId}, recordId=${recordId})}" method="post" class="d-flex flex-wrap align-items-center gap-2" id = "submitTag">
                         <input autofocus class="form-control" type="text" name="name"
                                placeholder="Enter a tag name..."
                                id="tagInput"
@@ -381,60 +382,5 @@
         </div>
     </div>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const tagInput = document.getElementById('tagInput');
-        let currentTimeout;
-        let currentPromiseReject;
-
-        $("#tagInput").autocomplete({
-            source: function(request, response) {
-                if (currentTimeout) {
-                    clearTimeout(currentTimeout);
-                }
-
-                currentTimeout = setTimeout(() => {
-                    if (currentPromiseReject) {
-                        currentPromiseReject({ canceled: true });
-                    }
-
-                    const urlTemplate = tagInput.getAttribute("data-filter");
-                    const url = urlTemplate.replace("#QUERY#", encodeURIComponent(request.term));
-
-                    const fetchPromise = new Promise((resolve, reject) => {
-                        currentPromiseReject = reject;
-                        fetch(url)
-                            .then(res => {
-                                currentPromiseReject = null;
-                                if (res.ok) {
-                                    return res.json().then(resolve);
-                                } else {
-                                    return res.json().then(reject);
-                                }
-                            })
-                            .catch(err => {
-                                currentPromiseReject = null;
-                                console.error("Fetch error:", err);
-                                reject(err);
-                            });
-                    });
-
-                    fetchPromise
-                        .then(data => response(data))
-                        .catch(err => {
-                            if (!err.canceled) {
-                                response([]);
-                            }
-                        });
-                }, 100); // Debounce delay
-            },
-            minLength: 1,
-            delay: 0 // we control delay manually
-        });
-    });
-
-</script>
-
 </body>
 </html>
