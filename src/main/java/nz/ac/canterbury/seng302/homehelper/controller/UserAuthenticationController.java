@@ -143,7 +143,7 @@ public class UserAuthenticationController {
         HashMap<String, String> errors = userValidator.validateUser(newUser, rePassword);
         boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
         if (shouldCheckLocation) {
-            locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+            locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
         }
         if (errors.isEmpty()) {
             if (shouldCheckLocation) {
@@ -207,7 +207,7 @@ public class UserAuthenticationController {
      */
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
-            required = false) String signupCode,
+                                         required = false) String signupCode,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {

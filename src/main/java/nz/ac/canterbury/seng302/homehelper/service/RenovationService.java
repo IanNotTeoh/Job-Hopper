@@ -64,8 +64,8 @@ public class RenovationService {
      * @param uid  uid
      * @return the renovation record, if none found, returns null
      */
-    public RenovationRecord getRenovationRecord(String name, int uid) {
-        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, (long) uid);
+    public RenovationRecord getRenovationRecord(String name, long uid) {
+        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, uid);
         return renovationRecord.orElse(null);
     }
 
@@ -91,8 +91,8 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
-     * @param renovationRecord The RenovationRecord to be saved in persistence.
      *
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
      * @return the RenovationRecord object that has been saved.
      */
     public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
