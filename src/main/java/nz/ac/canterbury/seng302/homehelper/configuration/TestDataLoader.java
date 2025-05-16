@@ -87,15 +87,19 @@ public class TestDataLoader {
             renovations.add(new RenovationRecord("Garden Improvements", "Plant flowers, dig out a pool", recordsUser));
             renovations.add(new RenovationRecord("Lounge Makeover", "Get rid of ugly wall, get new furniture", recordsUser));
             for (RenovationRecord record : renovations) {
-                List<Object> roomName = new ArrayList<>();
-                roomName.add("room 1");
-                roomName.add("room 2");
-                roomName.add("room 3");
-                List<Room> roomList = renovationService.createRooms(roomName, record);
-                record.setRoomsList(roomList);
-                renovationService.newRenovationRecord(record);
-                renovationService.newRooms(roomList);
-                logger.info("Added test renovation: " + record.getName() + " for " + record.getUserProfile().getEmail());
+                if (renovationService.getRenovationRecord(record.getName(), testRecordsUser.get().getUid().intValue()) != null) {
+                    List<Object> roomName = new ArrayList<>();
+                    roomName.add("room 1");
+                    roomName.add("room 2");
+                    roomName.add("room 3");
+                    List<Room> roomList = renovationService.createRooms(roomName, record);
+                    record.setRoomsList(roomList);
+                    renovationService.newRenovationRecord(record);
+                    renovationService.newRooms(roomList);
+                    logger.info("Added test renovation: " + record.getName() + " for " + record.getUserProfile().getEmail());
+                } else {
+                    logger.info("Renovation {} already exist for user", record.getName(), testRecordsUser.get().getEmail());
+                }
             }
         }
     }
