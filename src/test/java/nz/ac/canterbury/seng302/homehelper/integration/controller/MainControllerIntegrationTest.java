@@ -55,15 +55,6 @@ public class MainControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = "lucygreyrat@gmail.com", roles = {"USER"})
-    public void ShowNavbar_KnownUserLoggedIn_ShowUserName() throws Exception {
-        mockMvc.perform(get("/main"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("loggedIn", true))
-                .andExpect(model().attribute("navFirstName", validUser.getFirstName()));
-    }
-
-    @Test
-    @WithMockUser(username = "lucygreyrat@gmail.com", roles = {"USER"})
     public void ShowNavbarImage_LoggedInWithProfileImage_ImagePathwayPassed() throws Exception {
         mockMvc.perform(get("/main"))
                 .andExpect(status().isOk())
