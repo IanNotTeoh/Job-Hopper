@@ -113,13 +113,10 @@ span.span-text {
     height: 2.375rem;
     padding: 0.625rem;
     font-size: 1.2rem;
-    font-family: 'Source Sans Pro', sans-serif;
-    color: #001A59;
     background-color: #FFFFFF;
     border: 0.0625rem solid #ccc;
     border-radius: 0.25rem;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    margin-right: 1rem;
+    transition: box-shadow 0.3s ease;
     flex: 1 1 0;
     min-width: 0;
 }
@@ -616,7 +613,7 @@ input.form-control:focus {
 #taskEdit
 {
     font-size: 1.3rem !important;
-    width: 40% !important;
+    width: 53% !important;
     color: white !important;
     padding: 0 !important;
     margin-left: 0 !important;
@@ -785,6 +782,16 @@ a.btn.disabled {
 
 /* iPad / Tablet */
 @media screen and (max-width: 1200px) and (max-height: 1368px) {
+    h4{
+        font-size: 1.3rem;
+    }
+    .tab-content {
+        background: #f8f8f8;
+        border-radius: 0 0 0.5rem 0.5rem;
+        padding: 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        min-height: 350px;
+    }
     #recordPublicCheckboxWrapper{
         flex-direction: column;
         align-items: flex-start;
@@ -967,15 +974,15 @@ a.btn.disabled {
 
 /*Phone*/
 @media screen and (max-width: 700px) and (max-height: 932px) {
-    #taskEdit
-    {  font-size: 1rem !important;
+    #taskEdit {
+        font-size: 1rem !important;
         white-space: nowrap;
         font-weight: 300;
-        width: 40% !important;
+        width: 19% !important;
         color: white !important;
-        height: 20% !important;
-        padding-left: 10% !important;
-        padding-right: 10% !important;
+        height: 14% !important;
+        padding-left: 7% !important;
+        padding-right: 9% !important;
     }
     .custom-modal-width {
         max-width: 85vw;
