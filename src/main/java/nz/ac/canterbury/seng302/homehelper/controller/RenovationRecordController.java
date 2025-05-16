@@ -9,12 +9,14 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 import java.util.Map;
@@ -189,18 +191,24 @@ public class RenovationRecordController {
                              @PathVariable("recordId") int recordId,
                              Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
-            if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
+            Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
+            RenovationRecord record = recordToDisplay.get();
+            if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId) && !record.getPublicity()) {
                 model.addAttribute("errorMessage", RECORD_NOT_FOUND);
                 model.addAttribute("errorTitle", "Not Found 404");
                 return "loggedInError";
-            }
-            Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
-            if (recordToDisplay.isPresent()) {
-                RenovationRecord record = recordToDisplay.get();
+            } else if (sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
                 addRecordModelAttributes(model, record, userId);
                 List<Task> renovationTasks =
                         this.taskService.getRenovationTask(record.getRenovationId());
                 model.addAttribute("renovationTasks", renovationTasks);
+                return "viewRenovation";
+            } else if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId) && record.getPublicity()) {
+                addRecordModelAttributes(model, record, userId);
+                List<Task> renovationTasks =
+                        this.taskService.getRenovationTask(record.getRenovationId());
+                model.addAttribute("renovationTasks", renovationTasks);
+                model.addAttribute("isPublic", record.getPublicity());
                 return "viewRenovation";
             }
         }
@@ -364,7 +372,7 @@ public class RenovationRecordController {
         logger.info("search function mapped right");
         logger.info(searchString);
         try {
-            Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
+            Page<RenovationRecord> renovations = renovationService.getMySimilarRecordNames(searchString, pageNo, pageSize, userId);
             if (pageNo > renovations.getTotalPages()) {
                 return "notFound";
             }
@@ -383,18 +391,18 @@ public class RenovationRecordController {
             return "notFound";
         }
     }
+
     /**
      * Make a record toggle between public and private (updates the renovation repository)
      *
-     * @param userId uniquely identifies the user
+     * @param userId   uniquely identifies the user
      * @param recordId uniquely identifies the renovation record
-     *
      * @return the html page the user was just on
      */
     @PostMapping("/renovation/{userId}/view/{recordId}/publicity")
     public String changePublicity(@PathVariable("userId") int userId,
                                   @PathVariable("recordId") int recordId,
-                                  Model model){
+                                  Model model) {
         Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         if (optionalRecord.isPresent()) {
             RenovationRecord modifiedRecord = optionalRecord.get();

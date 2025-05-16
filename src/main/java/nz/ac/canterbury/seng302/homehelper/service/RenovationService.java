@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
@@ -14,12 +13,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.text.ParseException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -96,8 +93,8 @@ public class RenovationService {
 
     /**
      * Adds a given RenovationRecord to persistence
-     * @param renovationRecord The RenovationRecord to be saved in persistence.
      *
+     * @param renovationRecord The RenovationRecord to be saved in persistence.
      * @return the RenovationRecord object that has been saved.
      */
     public RenovationRecord newRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
@@ -253,16 +250,32 @@ public class RenovationService {
     }
 
     /**
-     * Gets a list of records named similarly to search string
+     * Gets a list of users records named similarly to search string
      *
      * @param searchString the string used to find records with similar names
      * @param pageNo       page number
      * @param pageSize     the amount of records on each page
+     * @param userId       id of the user we are display the records of
      * @return a list of similarly named records
      */
-    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
+    public Page<RenovationRecord> getMySimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
+        return renovationRepository.searchRenovationsBySimilarName(searchString, userId, pageable);
+    }
+
+    /**
+     * Gets a list of users & public records named similarly to search string
+     *
+     * @param searchString the string used to find records with similar names
+     * @param pageNo       page number
+     * @param pageSize     the amount of records on each page
+     * @param userId       id of the user
+     * @return a list of similarly named records
+     */
+
+    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return renovationRepository.browseRenovationsBySimilarName(searchString, userId, pageable);
     }
 
     /**
@@ -279,10 +292,10 @@ public class RenovationService {
     /**
      * Creates a tag object and saves it to the tag repository
      *
-     * @param name name of the tag
+     * @param name             name of the tag
      * @param renovationRecord renovation associated with the tag
      */
-    public void createTag(String name, RenovationRecord renovationRecord){
+    public void createTag(String name, RenovationRecord renovationRecord) {
         List<RenovationRecord> renovations = new ArrayList<>();
         renovations.add(renovationRecord);
         Tag tag = new Tag(name, renovations);
@@ -296,7 +309,7 @@ public class RenovationService {
      *
      * @param tag the tag being updated
      */
-    public void updateTag(Tag tag){
+    public void updateTag(Tag tag) {
         tagRepository.save(tag);
     }
 }
