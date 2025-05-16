@@ -63,7 +63,7 @@ public class LocationService {
                 .fromHttpUrl(apiUrl)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
-                .queryParam("bias",biasParam)
+                .queryParam("bias", biasParam)
                 .queryParam("format", "json")
                 .build()
                 .toUriString();
@@ -112,7 +112,13 @@ public class LocationService {
      */
     public Location updateOrAddUserLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
         UserProfile user = userRepository.findById(id).orElse(null);
-        return getLocation(streetAddress, suburb, city, postcode, country, user != null, user.getLocation());
+        Location userLocation;
+        if (user != null) {
+            userLocation = user.getLocation();
+        } else {
+            userLocation = null;
+        }
+        return updateOrSaveLocation(streetAddress, suburb, city, postcode, country, user != null, userLocation);
     }
 
     /**
@@ -125,25 +131,43 @@ public class LocationService {
      * @param country       records updated country
      * @param id            record's id
      */
-
     public Location updateOrAddRecordLocationById(String streetAddress, String suburb, String city, String postcode, String country, Long id) {
-        RenovationRecord record = renovationRepository.findById(id).orElse(null);
-        return getLocation(streetAddress, suburb, city, postcode, country, record != null, record.getLocation());
+        RenovationRecord renovationRecord = renovationRepository.findById(id).orElse(null);
+        Location recordLocation;
+        if (renovationRecord != null) {
+            recordLocation = renovationRecord.getLocation();
+        } else {
+            recordLocation = null;
+        }
+        return updateOrSaveLocation(streetAddress, suburb, city, postcode, country, renovationRecord != null, recordLocation);
     }
 
-    private Location getLocation(String streetAddress, String suburb, String city, String postcode, String country, boolean b, Location location2) {
-        if (b) {
-            Location potentialLocation = location2;
-            if (potentialLocation == null) {
+    /**
+     * It takes in the location fields, a boolean to see if the user/record exists or not. If so, proceed with the update
+     * or creation of the location. "Location2" is the potential location from the user/record. If it nulls, it means that
+     * the user/record has no location and thus this function creates a new location. If it exists and isn't null, its updated.
+     *
+     * @param streetAddress     string street address field
+     * @param suburb            string suburb street address field
+     * @param city              string suburb city address field
+     * @param postcode          string post code address field
+     * @param country           string country address field
+     * @param recordOrUserExist boolean if the user/record exists
+     * @param location2         a potentially null location of the user/record
+     * @return the newly saved/updated location, null if recordOrUserExist is false.
+     */
+    private Location updateOrSaveLocation(String streetAddress, String suburb, String city, String postcode, String country, boolean recordOrUserExist, Location location2) {
+        if (recordOrUserExist) {
+            if (location2 == null) {
                 Location location = new Location(streetAddress, suburb, city, postcode, country);
                 return locationRepository.save(location);
             } else {
-                potentialLocation.setStreetAddress(streetAddress);
-                if (suburb != null) potentialLocation.setSuburb(suburb);
-                potentialLocation.setCity(city);
-                potentialLocation.setPostcode(postcode);
-                potentialLocation.setCountry(country);
-                return locationRepository.save(potentialLocation);
+                location2.setStreetAddress(streetAddress);
+                if (suburb != null) location2.setSuburb(suburb);
+                location2.setCity(city);
+                location2.setPostcode(postcode);
+                location2.setCountry(country);
+                return locationRepository.save(location2);
             }
         }
         return null;
