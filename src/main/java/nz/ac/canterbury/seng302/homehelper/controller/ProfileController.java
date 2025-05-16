@@ -252,6 +252,9 @@ public class ProfileController {
                 updateHttpSecurityContext(email, request);
                 return "redirect:/redirect-user-profile";
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
                 addUserFields(model, firstName, lastName, email);
                 addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
                 addErrorFields(model, errors);

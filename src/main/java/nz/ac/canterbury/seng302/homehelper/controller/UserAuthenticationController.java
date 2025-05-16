@@ -161,6 +161,9 @@ public class UserAuthenticationController {
             return "redirect:/sign-up-code";
         } else {
             logger.warn("Registration form submission error {}", errors.values());
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute("hasLocationError", true);
+            }
             addErrorFields(model, errors);
             if (errors.containsValue(INVALID_PASSWORD_FORMAT)) {
                 password = "";

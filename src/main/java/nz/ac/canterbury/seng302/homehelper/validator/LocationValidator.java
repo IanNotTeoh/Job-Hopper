@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -146,6 +147,28 @@ public class LocationValidator {
     }
 
     /**
+     * Checks to see if there are any errors relating to location
+     *
+     * @param errorAttributes error attribute key set
+     * @return true if there are location errors
+     */
+    public boolean hasLocationErrors(Set<String> errorAttributes) {
+        if (errorAttributes.contains(STREET_ADDRESS_ERROR_ATTRIBUTE)) {
+            return true;
+        }
+        if (errorAttributes.contains(SUBURB_ERROR_ATTRIBUTE)) {
+            return true;
+        }
+        if (errorAttributes.contains(CITY_ERROR_ATTRIBUTE)) {
+            return true;
+        }
+        if (errorAttributes.contains(COUNTRY_ERROR_ATTRIBUTE)) {
+            return true;
+        }
+        return errorAttributes.contains(POSTCODE_ERROR_ATTRIBUTE);
+    }
+
+    /**
      * Checks the location inputs to make sure all of their formatting is correct
      *
      * @param streetAddress user entered street address
@@ -159,19 +182,23 @@ public class LocationValidator {
     public boolean validFormatUserLocation(String streetAddress, String suburb, String city, String postcode, String country, Map<String, String> errors) {
         boolean isValid = true;
         isValid = checkRequiredFieldsNotNull(streetAddress, city, postcode, country, errors);
-        if (!isValidStreetAddressFormat(streetAddress)) {
+        if (streetAddress != null && !streetAddress.trim().isEmpty() && !isValidStreetAddressFormat(streetAddress)) {
             addErrorsToMap(errors, STREET_ADDRESS_ERROR_ATTRIBUTE, INVALID_STREET_ADDRESS_NAME);
             isValid = false;
-        } else if (!isValidCityFormat(city)) {
+        }
+        if (city != null && !city.trim().isEmpty() && !isValidCityFormat(city)) {
             addErrorsToMap(errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME);
             isValid = false;
-        } else if (!isValidPostcodeFormat(postcode)) {
+        }
+        if (postcode != null && !postcode.trim().isEmpty() && !isValidPostcodeFormat(postcode)) {
             addErrorsToMap(errors, POSTCODE_ERROR_ATTRIBUTE, INVALID_POSTCODE_NUMBER);
             isValid = false;
-        } else if (!isValidCountryFormat(country)) {
+        }
+        if (country != null && !country.trim().isEmpty() && !isValidCountryFormat(country)) {
             addErrorsToMap(errors, COUNTRY_ERROR_ATTRIBUTE, INVALID_COUNTRY_NAME);
             isValid = false;
-        } else if (suburb != null && !isValidSuburbFormat(suburb)) {
+        }
+        if (suburb != null && !suburb.trim().isEmpty() && !isValidSuburbFormat(suburb)) {
             addErrorsToMap(errors, SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME);
             isValid = false;
         }
