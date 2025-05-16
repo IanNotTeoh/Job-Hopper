@@ -348,7 +348,8 @@ public class RenovationRecordController {
      *
      * @param userId       the id if the signed-in user
      * @param model        (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @param pageNo       current page in the search page the user is on
+     * @param pageNo       current page in the search page the user is on, default is 0 for indexing purposes.
+     *                     Displayed as 1
      * @param pageSize     amount of renovation records to be stored on each page
      * @param searchString the string that the user inputted to reach the search page
      * @return the next html page to load
@@ -357,9 +358,11 @@ public class RenovationRecordController {
     @GetMapping("/renovation/search/{id}")
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
-                                          @RequestParam(defaultValue = "1") int pageNo,
+                                          @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
+        logger.info("search function mapped right");
+        logger.info(searchString);
         try {
             Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize);
             if (pageNo > renovations.getTotalPages()) {
@@ -373,8 +376,10 @@ public class RenovationRecordController {
             model.addAttribute("totalNumPages", renovations.getTotalPages());
             model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             model.addAttribute("searchString", searchString);
+            logger.info("Results");
             return "searchResults";
         } catch (Exception e) {
+            logger.error(e.getMessage());
             return "notFound";
         }
     }

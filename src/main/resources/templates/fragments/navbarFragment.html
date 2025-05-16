@@ -49,9 +49,8 @@
                         </button>
                     </li>
 
-                    <!-- home redirect -->
-                    <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link" th:href="@{/main}">Home</a>
+                    <li class="nav-item">
+                        <a class="btn search-btn py-1 mx-3" th:href="@{/renovation/search/{id}(id=${userId})}" type="button">Browse renovations</a>
                     </li>
 
                     <!-- my renovations dropdown -->
@@ -92,7 +91,7 @@
                     <li class="nav-item" th:if="${loggedIn}">
                         <a class="nav-link d-flex align-items-center justify-content-around"
                            th:href="@{/redirect-user-profile}">
-                            <span class="profile-name" th:text="'My Profile | ' + ${navFirstName}"></span>
+                            <span class="profile-name">My Profile</span>
                             <div class="profile-image-container ml-1">
                                 <img
                                         alt="Profile Image"
@@ -126,7 +125,7 @@
             // Get the search term from the input field
             const searchTerm = document.getElementById('searchBox').value;
 
-            // Decide the page number (hardcoded to 1)
+            // Decide the page number (hardcoded to 0 because of indexing, but visually represented as 1)
             const pageNo = 0;
 
             // Redirect to the URL (like a form submission)
