@@ -2,24 +2,25 @@ function handlePageJumpValidation() {
     const input = document.getElementById('pageInput');
     // Chatgpt for use of raw value checking for e.g '8h' on input
     const rawValue = input.value.trim();
-    const page = parseInt(input.value.trim());
-    const maxPage = parseInt(input.getAttribute('max'));
+    const page = parseInt(rawValue,10);
+    const maxPage = parseInt(input.getAttribute('max'),10);
     const userId = input.dataset.userId;
     const searchString = input.dataset.searchString || '';
 
     const params = new URLSearchParams(window.location.search);
-    const pageSize = parseInt(params.get('pageSize')) || 6;
-
+    const pageSize = parseInt(params.get('pageSize'),10) || 6;
     const urlPrefix = document.head.getAttribute('data-context-path');
 
-    if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage + 1) {
-        const errorText = "(1 to " + (maxPage + 1) + ").";
+    if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage+1) {
+        const errorText = `(1 to ${maxPage+1}).`;
         document.getElementById("modalBodyText").innerText = errorText;
+        // redirection to valid input
+        const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
+        errorPageJumpModal.show();
     } else {
+        // redirect when input is valid
         window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
     }
-    const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
-    errorPageJumpModal.show();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -88,24 +89,24 @@ function recalcPageSize() {
     const rowsThatFit = Math.max(1, Math.floor(availableH / cardFullH));
 
     // Gets the windows width, calculates how many columns would fit
-    const w = window.innerWidth;
     let cols;
+    const w = window.innerWidth;
     if (w >= 1200) cols = 3;
     else if (w >= 768) cols = 2;
     else cols = 1;
 
     // Calculates the number of desired pagesize ( number of reno cards on screen )
-    const desired = parseInt(rowsThatFit * cols, 10);
+    const desired = parseInt((rowsThatFit * cols).toString(), 10);
 
     // Adds the pageSize to the url, to be caught from the controller method
     //      that retrieves x number of renovations to display
     const params = new URLSearchParams(window.location.search);
     const current = parseInt(params.get('pageSize') || '0', 10);
+    const initial = parseInt(grid.dataset.initPagesize || '0', 10);
 
     // if the current pageSize != the desired number, set the new page size
-    if (current !== desired) {
-        params.set('pageSize', desired);
-        // params.set('pageNo', '0');
+    if (desired !== initial && current !== desired) {
+        params.set('pageSize', desired.toString());
         window.location.search = params.toString();
     }
 }

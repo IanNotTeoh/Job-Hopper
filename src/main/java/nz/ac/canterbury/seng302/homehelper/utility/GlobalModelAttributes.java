@@ -76,7 +76,6 @@ public class GlobalModelAttributes {
                 Long userId = user.getUid();
 
                 model.addAttribute("userId", userId);
-                model.addAttribute("navFirstName", user.getFirstName());
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
 

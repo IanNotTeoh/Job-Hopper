@@ -3,11 +3,11 @@
       xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
     <meta charset="UTF-8">
-    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Add Task</title>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script th:src="@{/taskRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
@@ -42,92 +42,95 @@
                 <h2 class="card-title m-0" th:text="'My ' + ${name} + ' Renovation'"></h2>
             </div>
             <div class="mb-3">
-                <span class="span-text d-block" style="white-space: pre-wrap;" th:text="${description}"></span>
+                <span class="span-text d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
             </div>
 
             <!--Add task form-->
             <hr style="height: 2px; background-color: black; border: none;">
             <h3 class="card-title m-0 text-center">Add Tasks:</h3>
-            <form id="taskForm" method="post"
-                  th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}">
+            <form id="taskForm" th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}"
+                  method="post">
                 <!--Task name input-->
                 <div class="mb-3">
-                    <label class="form-label" for="taskName"> Task Name <span class="requiredText"
+                    <label for="taskName" class="form-label"> Task Name <span class="requiredText"
                                                                               id="name-required">*</span></label>
-                    <input autofocus class="form-control" data-cy="taskName" id="taskName"
-                           oninput="checkInput(this,'name-required')" placeholder="Add task name..." th:name="taskName"
-                           th:value="${taskName}"
-                           type="text">
+                    <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
+                           th:name="taskName" th:value="${taskName}" data-cy="taskName"
+                           oninput="checkInput(this,'name-required')"
+                           autofocus>
                 </div>
-                <div class="alert alert-danger mt-2 custom-error"
-                     role="alert" th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}">
+                <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
+                     class="alert alert-danger mt-2 custom-error" role="alert">
                     <span th:utext="${taskNameErrorMessage}"></span>
                 </div>
 
                 <!--Task description input-->
                 <div class="mb-3">
-                    <label class="form-label" for="description">Task Description
+                    <label for="description" class="form-label">Task Description
                         <span class="requiredText" id="description-required">*</span></label>
-                    <textarea class="form-control" data-cy="description" id="description"
+                    <textarea type="text" class="form-control" id="description"
+                              placeholder="Add task description..."
+                              th:name="taskDescription" th:text="${taskDescription}"
+                              oninput="descriptionCount(); checkInput(this, 'description-required')"
+                              data-cy="description"
                               maxlength="5000"
-                              oninput="descriptionCount(); checkInput(this, 'description-required')" placeholder="Add task description..."
-                              style="height: 200px; font-size: 16px; resize: vertical;"
-                              th:name="taskDescription"
-                              th:text="${taskDescription}"
-                              type="text"></textarea>
+                              style="height: 200px; font-size: 16px; resize: vertical;"></textarea>
                     <small id="maxValue"><span id="counter">0</span> / 512
                         characters</small>
                 </div>
-                <div class="alert alert-danger mt-2 custom-error"
-                     role="alert" th:if="${taskDescriptionErrorMessage != null and #strings.trim(taskDescriptionErrorMessage) != ''}">
+                <div th:if="${taskDescriptionErrorMessage != null and #strings.trim(taskDescriptionErrorMessage) != ''}"
+                     class="alert alert-danger mt-2 custom-error" role="alert">
                     <span th:utext="${taskDescriptionErrorMessage}"></span>
                 </div>
 
                 <!--Task room selection-->
                 <div id="taskRoomsData"></div>
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
-                    <label class="form-label" id="roomTitle">Add task rooms</label>
-                    <ul data-room-type="task" id="list-container" style="list-style-type: none; padding: 0;">
-                        <li th:each="room : ${rooms}" th:id="'room-' + ${room.id}"
-                            th:text="${room.name}"></li>
+                    <label id="roomTitle" class="form-label">Add task rooms</label>
+                    <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
+                        <li th:each="room : ${rooms}" th:text="${room.name}"
+                            th:id="'room-' + ${room.id}"></li>
                         <li th:each="taskRoomsId : ${taskRoomsIds}"
                             th:id="'taskRoomsId-' + ${taskRoomsId}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
-                        <input name="rooms" th:value="${room.id}"
-                               type="hidden"/>
+                        <input type="hidden" name="rooms"
+                               th:value="${room.id}"/>
                     </div>
                 </div>
 
                 <!--Task date input-->
                 <div class="mb-3 position-relative">
-                    <label class="form-label" for="taskDate">Task Date</label>
+                    <label for="taskDate" class="form-label">Task Date</label>
                     <div class="input-group">
-                        <input class="form-control" id="taskDate" name="date" placeholder="dd/mm/yyyy" th:value="${taskDate}"
-                               type="text">
-                        <button class="submit-btn rounded-end-4 p-2" id="openDatePicker" style="width:60px"
-                                type="button">📅
+                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control"
+                               placeholder="dd/mm/yyyy">
+                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
+                                style="width:60px">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar" viewBox="0 0 16 16">
+                                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+                            </svg>
                         </button>
                     </div>
                 </div>
-                <div class="alert alert-danger mt-2 custom-error"
-                     role="alert" th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}">
+                <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
+                     class="alert alert-danger mt-2 custom-error" role="alert">
                     <span th:utext="${renovationTaskDateErrorMessage}"></span>
                 </div>
 
                 <!-- Other Error Messages -->
-                <div class="alert alert-danger mt-2 custom-error"
-                     role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
+                <div th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}"
+                     class="alert alert-danger mt-2 custom-error" role="alert">
                     <span th:utext="${roomErrorMessage}"></span>
                 </div>
 
                 <!-- Form buttons -->
                 <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
-                    <button class="submit-btn btn-primary rounded-4 p-2 text-center"
-                            type="submit">Create
+                    <button type="submit"
+                            class="submit-btn btn-primary rounded-4 p-2 text-center">Create
                     </button>
-                    <a class="cancel-btn btn-primary rounded-4 p-2 text-center"
-                       th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
+                    <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
+                       class="cancel-btn btn-primary rounded-4 p-2 text-center">Cancel</a>
                 </div>
             </form>
         </div>

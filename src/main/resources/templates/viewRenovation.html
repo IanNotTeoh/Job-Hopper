@@ -12,9 +12,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <script th:src="@{/taskIconUpdate.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
+    <script th:src="@{/toggleSwitch.js}"></script>
+
 
     <style>
-        /*TODO: color refactoring.*/
+       /*TODO: color refactoring.*/
 
 
         .icon-option.selected {
@@ -75,10 +77,7 @@
             .cancel-btn.rounded-4 {
                 font-size: 1rem;
                 height: 15% !important;
-
-
             }
-
         }
 
     </style>
@@ -89,8 +88,22 @@
     <div class="container-fluid p-5 w-75 m-auto" id="renovationDetailsSection">
         <div>
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <div class="d-flex align-items-center gap-1">
-                    <h2 class="card-title mb-0 ms-0 text-wrap align-bottom" th:text="${name}"></h2>
+                <div
+                        class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
+                    <h2 class="card-title mb-0 ms-0 text-wrap align-bottom "
+                        style="word-break: break-word; min-width: fit-content"
+                        th:text="${name}"></h2>
+                    <!-- created with the help of AI -->
+                    <div id="recordPublicCheckboxWrapper" class="mt-2">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="recordPublicCheckbox"
+                                   th:checked="${publicity}"
+                                   th:attr="data-user-id=${userId}, data-record-id=${recordId}">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="switch-label" id="switchLabel">Private</span>
+                    </div>
+
                 </div>
             </div>
             <div class="d-flex align-items-center gap-3">
@@ -112,14 +125,8 @@
                     </svg>
                     Add new task
                 </a>
-                <div id="recordPublicCheckboxWrapper">
-                    <label style="text-align: right">
-                        <input id="recordPublicCheckbox" th:attr="data-user-id=${userId}, data-record-id=${recordId}"
-                               th:checked="${publicity}"
-                               type="checkbox"/>
-                        Make my renovation record public
-                    </label>
-                </div>
+
+
 
             </div>
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
@@ -146,10 +153,13 @@
                 </li>
             </ul>
         </div>
-        <div class="tab-content mt-3" id="recordTabsContent">
+        <div class="tab-content mt-3" id="recordTabsContent" >
             <div aria-labelledby="description-tab"
-                 class="tab-pane fade show active" id="description" role="tabpanel">
-                <p class="span-text" style="white-space: pre-wrap;" th:text="${description}"></p>
+                 class="tab-pane fade show active " id="description"
+                 role="tabpanel">
+                <p class="span-text text-wrap d-inline-flex flex-wrap text-break "
+                   style="white-space: pre-wrap;"
+                   th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
