@@ -33,7 +33,7 @@ public class GlobalModelAttributes {
      * Defaults to an empty string if not set.
      * Will be set as test for staging and prod for production
      */
-    @Value("${server.servlet.contextPath}")
+    @Value("${server.servlet.contextPath:}")
     private String contextPath;
 
     @Autowired
