@@ -832,9 +832,9 @@ a.btn.disabled {
     }
 
     #renovationDetailsSection {
-           min-width: 89% !important;
-           font-size: 1.4rem;
-           padding: 2rem 1rem !important;
+        min-width: 89% !important;
+        font-size: 1.4rem;
+        padding: 2rem 1rem !important;
     }
 
 
@@ -861,7 +861,7 @@ a.btn.disabled {
     }
 
     label.form-label {
-        font-size: clamp(1.2rem, 1.7rem, 2rem) !important;
+        font-size: clamp(1.2rem, 1.7rem, 2rem);
     }
 
     input.form-control, textarea.form-control {
@@ -1242,5 +1242,4 @@ a.btn.disabled {
     }
 
 }
-
 

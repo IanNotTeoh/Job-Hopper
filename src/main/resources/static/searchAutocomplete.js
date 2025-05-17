@@ -101,7 +101,7 @@ function submitTagForm(event) {
             messageArea.innerHTML = "";
 
             if (ok) {
-                messageArea.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                messageArea.innerHTML = `<div class="alert alert-success w-50">${data.message}</div>`;
                 input.value = "";
 
                 const tagList = document.getElementById("tagList");
@@ -114,14 +114,14 @@ function submitTagForm(event) {
             } else {
                 for (const key in data) {
                     const message = data[key];
-                    messageArea.innerHTML += `<div class="alert alert-danger">${message}</div>`;
+                    messageArea.innerHTML += `<div class="alert alert-danger w-50 ">${message}</div>`;
                 }
             }
         })
         .catch(err => {
             console.error(err);
             document.getElementById("tagMessageArea").innerHTML =
-                `<div class="alert alert-danger">An unexpected error occurred.</div>`;
+                `<div class="alert alert-danger w-50">An unexpected error occurred.</div>`;
         });
 
     const messageArea = document.getElementById("tagMessageArea");
