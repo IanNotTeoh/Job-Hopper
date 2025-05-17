@@ -356,7 +356,7 @@
 
                         <!--            Buttons for 1-10 pages-->
                         <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
-                            <a class="btn btn-primary"
+                            <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo <= 0} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
                                 <
@@ -370,7 +370,7 @@
                                    th:text="${i + 1}">
                                 </a>
                             </li>
-                            <a class="btn btn-primary"
+                            <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
                                 >
@@ -378,7 +378,7 @@
                         </ul>
                         <!--            Button for more than 10 pages +=2 pages-->
                         <div th:if="${totalNumPages > 10}">
-                            <a class="btn btn-primary"
+                            <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo <= 0} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
                                 First
@@ -394,7 +394,7 @@
                                     </a>
                                 </li>
                             </ul>
-                            <a class="btn btn-primary"
+                            <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
                                 Last

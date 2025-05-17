@@ -846,7 +846,7 @@ a.btn.disabled {
     }
 
     label.form-label {
-        font-size: clamp(1.2rem, 1.7rem, 2rem);
+        font-size: clamp(1.2rem, 1.7rem, 2rem) !important;
     }
 
     input.form-control, textarea.form-control {
