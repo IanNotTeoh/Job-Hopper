@@ -60,17 +60,74 @@
 }
 });
 },
-    select: function(event, ui) {
-    if (!ui.item.value || ui.item.label === "No matching tags") {
+        select: function(event, ui) {
+            if (!ui.item.value || ui.item.label === "No matching tags") {
+                event.preventDefault();
+                return;
+            }
+            const selectedValue = ui.item.value;
+            const input = document.getElementById('tagInput');
+            const form = document.getElementById('submitTag');
+            if (!form) return;
 
+            input.value = selectedValue;
+            // Trigger AJAX submission instead of full form post
+            submitTagForm({ preventDefault: () => {} });
+        }
+});
+    });
+
+function submitTagForm(event) {
     event.preventDefault();
-    return;
+
+    const input = document.getElementById("tagInput");
+    const name = input.value.trim();
+    const userId = input.getAttribute("data-user-id");
+    const recordId = input.getAttribute("data-record-id");
+    const url = `/renovation/${userId}/tag/${recordId}`;
+    const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+
+    fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" ,
+            [csrfHeader]: csrfToken},
+        body: `name=${encodeURIComponent(name)}`
+    })
+        .then(res => res.json().then(data => ({ ok: res.ok, data })))
+        .then(({ ok, data }) => {
+            const messageArea = document.getElementById("tagMessageArea");
+            messageArea.innerHTML = "";
+
+            if (ok) {
+                messageArea.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                input.value = "";
+
+                const tagList = document.getElementById("tagList");
+                if (tagList) {
+                    const tagBadge = document.createElement("span");
+                    tagBadge.className = "badge bg-primary me-2";
+                    tagBadge.textContent = name;
+                    tagList.appendChild(tagBadge);
+                }
+            } else {
+                for (const key in data) {
+                    const message = data[key];
+                    messageArea.innerHTML += `<div class="alert alert-danger">${message}</div>`;
+                }
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById("tagMessageArea").innerHTML =
+                `<div class="alert alert-danger">An unexpected error occurred.</div>`;
+        });
+
+    const messageArea = document.getElementById("tagMessageArea");
+
+    setTimeout(() => {
+        messageArea.innerHTML = "";
+    }, 0.1 * 60 * 1000);
 }
-    const selectedValue = ui.item.value;
-    const form = document.getElementById('submitTag');
-    if (!form) return;
-    document.getElementById('tagInput').value = selectedValue;
-    form.submit();
-}
-});
-});
+

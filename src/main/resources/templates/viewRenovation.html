@@ -119,26 +119,27 @@
                 </a>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <form
-                            th:action="@{/renovation/{id}/tag/{recordId}(id=${userId}, recordId=${recordId})}" method="post" class="d-flex flex-wrap align-items-center gap-2" id = "submitTag">
+                    <form method="post" class="d-flex flex-wrap align-items-center gap-2" id="submitTag" onsubmit="submitTagForm(event)">
                         <input autofocus class="form-control" type="text" name="name"
                                placeholder="Enter a tag name..."
                                id="tagInput"
-                               th:attr="data-filter=${'/renovation/' + userId + '/task/edit/' + recordId + '/tags?q=#QUERY#'}">
-                        <button type="submit" class="cancel-btn rounded-4 p-2 pe-4 text-center" id="addTag">
-                            Add new tag
-                        </button>
+                               th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
+                               th:data-user-id="${userId}"
+                               th:data-record-id="${recordId}">
+                        <button type="submit" class="cancel-btn rounded-4 p-2 pe-4 text-center" id="addTag">Add new tag</button>
                     </form>
+
+                    <div id="tagMessageArea" class="mt-2 w-100"></div>
                 </div>
             </div>
-            <div th:if="${noCharactersErrorMessage}"
-                 class="alert alert-danger mt-2 custom-error" role="alert">
-                <span th:utext="${noCharactersErrorMessage}"></span>
-            </div>
-            <div th:if="${noCharactersErrorMessage == null and maxAssignedRecordsExceededMessage != null}"
-                 class="alert alert-danger mt-2 custom-error" role="alert">
-                <span th:utext="${maxAssignedRecordsExceededMessage}"></span>
-            </div>
+<!--            <div th:if="${noCharactersErrorMessage}"-->
+<!--                 class="alert alert-danger mt-2 custom-error" role="alert">-->
+<!--                <span th:utext="${noCharactersErrorMessage}"></span>-->
+<!--            </div>-->
+<!--            <div th:if="${noCharactersErrorMessage == null and maxAssignedRecordsExceededMessage != null}"-->
+<!--                 class="alert alert-danger mt-2 custom-error" role="alert">-->
+<!--                <span th:utext="${maxAssignedRecordsExceededMessage}"></span>-->
+<!--            </div>-->
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button aria-controls="description" aria-selected="false"
@@ -170,6 +171,7 @@
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
+
             </div>
             <div aria-labelledby="tasks-tab" class="tab-pane fade show active" id="tasks" role="tabpanel">
                 <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
