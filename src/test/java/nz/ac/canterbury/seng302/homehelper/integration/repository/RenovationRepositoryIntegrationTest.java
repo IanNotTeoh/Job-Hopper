@@ -81,14 +81,14 @@ class RenovationRepositoryIntegrationTest {
 
     @Test
     void CompareString_SimilarString_SimilarRecordNamesOutput() {
-        Page<RenovationRecord> similarRecords = renovationService.getMySimilarRecordNames("Kit", 0, 6, 2);
+        Page<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit", 0, 6, 2);
         List<RenovationRecord> content = similarRecords.getContent();
         assertEquals(content.get(0).getName(), renovationRecord1.getName());
     }
 
     @Test
     void CompareString_SimilarString_SimilarDescriptionNamesOutput() {
-        Page<RenovationRecord> similarRecords = renovationService.getMySimilarRecordNames("ink", 0, 6, 2);
+        Page<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("ink", 0, 6, 2);
         List<RenovationRecord> content = similarRecords.getContent();
         assertEquals(content.get(0).getName(), renovationRecord2.getName());
     }

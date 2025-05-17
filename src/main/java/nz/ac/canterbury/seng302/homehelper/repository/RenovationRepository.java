@@ -67,7 +67,7 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      * @param userId     users id
      * @return all RenovationRecords that are the users and are like the search term
      */
-    @Query("SELECT f FROM RenovationRecord f WHERE (LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) AND f.userProfile.uid = :userId ORDER BY f.createdTimeStamp DESC")
+    @Query("SELECT f FROM RenovationRecord f WHERE (LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) AND (f.userProfile.uid = :userId OR f.isPublic = true) ORDER BY f.createdTimeStamp DESC")
     Page<RenovationRecord> searchUserRenovationsBySimilarName(@Param("searchTerm") String searchTerm, @Param("userId") Long userId, Pageable pageable);
 
     /**

@@ -255,7 +255,7 @@ public class RenovationService {
      * @param userId       id of the user we are display the records of
      * @return a list of similarly named records
      */
-    public Page<RenovationRecord> getMySimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
+    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.searchUserRenovationsBySimilarName(searchString, userId, pageable);
     }

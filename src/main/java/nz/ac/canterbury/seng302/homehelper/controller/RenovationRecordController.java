@@ -397,7 +397,7 @@ public class RenovationRecordController {
     }
 
     /**
-     * Displays and populates data for the search results page
+     * Displays and populates data for the search results page, contains only the user's own records.
      *
      * @param userId       the id if the signed-in user
      * @param model        (map-like) representation of name, language and isJava boolean for use in thymeleaf
@@ -407,7 +407,6 @@ public class RenovationRecordController {
      * @param searchString the string that the user inputted to reach the search page
      * @return the next html page to load
      */
-
     @GetMapping("/renovation/search/{id}")
     public String displayRenovationSearch(@PathVariable("id") int userId,
                                           Model model,
@@ -419,7 +418,7 @@ public class RenovationRecordController {
             return "redirect:/login";
         }
         try {
-            Page<RenovationRecord> renovations = renovationService.getMySimilarRecordNames(searchString, pageNo, pageSize, userId);
+            Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize, userId);
             if (pageNo > renovations.getTotalPages()) {
                 return "notFound";
             }
