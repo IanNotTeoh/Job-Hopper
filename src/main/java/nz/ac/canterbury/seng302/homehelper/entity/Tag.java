@@ -44,5 +44,4 @@ public class Tag {
     public void setName(String name) {this.name = name;}
 
     public Long getTagId() {return this.tagId;}
-
 }

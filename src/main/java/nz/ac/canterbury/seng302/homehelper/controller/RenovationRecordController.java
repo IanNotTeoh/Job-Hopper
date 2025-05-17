@@ -20,9 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
@@ -506,14 +504,27 @@ public class RenovationRecordController {
     @PostMapping("/renovation/{id}/tag/{recordId}")
     public String addTag(@PathVariable("id") Long userId,
                          @PathVariable("recordId") Long recordId,
-                         @RequestParam String name) {
+                         @RequestParam String name,
+                         Model model) {
+        Map<String, String> errors;
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
+
         Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (renovationRecord.isPresent()) {
-            renovationService.createTag(name, renovationRecord.get());
+            Tag newTag = renovationService.createTag(name, renovationRecord.get());
+            errors = renovationValidator.validateTag(newTag, renovationRecord.get());
+
+            if (errors.isEmpty()) {
+                renovationService.saveTag(newTag);
+                renovationService.updateRenovationRecord(renovationRecord.get());
+            } else {
+                addErrorFields(model, errors);
+                List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
+                rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
+                return "viewRenovation";
+            }
         }
-        logger.info("Tag Added");
         return "redirect:/renovation/" + userId + "/view/" + recordId;
     }
 }

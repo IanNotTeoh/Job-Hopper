@@ -29,8 +29,6 @@ function handlePageJumpValidation() {
             window.location.href = `${prefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }
     }
-    const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
-    errorPageJumpModal.show();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
