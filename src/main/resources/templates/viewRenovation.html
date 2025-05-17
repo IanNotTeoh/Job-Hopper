@@ -361,19 +361,36 @@
                 <div class="d-flex justify-content-center align-items-center flex-wrap mt-3 mb-1 mt-5"
                      id="viewRenovations">
                     <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
-                        <a class="btn btn-primary"
-                           th:classappend="${pageNo <= 0} ? ' disabled'"
-                           th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
-                            First
-                        </a>
 
-                        <a class="btn btn-primary"
-                           th:classappend="${pageNo <= 0} ? ' disabled'"
-                           th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
-                            <
-                        </a>
+                        <!--            Buttons for 1-10 pages-->
+                        <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
+                            <a class="btn btn-primary"
+                               th:classappend="${pageNo <= 0} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
+                                <
+                            </a>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence(0, maxPage)}"
+                                th:if="${totalNumPages <= 10}">
+                                <a class="page-link"
+                                   th:classappend="${pageNo == i} ? ' current-page-active'"
+                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
+                                   th:text="${i + 1}">
+                                </a>
+                            </li>
+                            <a class="btn btn-primary"
+                               th:classappend="${pageNo >= maxPage} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
+                                >
+                            </a>
+                        </ul>
                         <!--            Button for more than 10 pages +=2 pages-->
                         <div th:if="${totalNumPages > 10}">
+                            <a class="btn btn-primary"
+                               th:classappend="${pageNo <= 0} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
+                                First
+                            </a>
                             <ul class="pagination mb-0">
                                 <li class="page-item"
                                     th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
@@ -385,35 +402,17 @@
                                     </a>
                                 </li>
                             </ul>
+                            <a class="btn btn-primary"
+                               th:classappend="${pageNo >= maxPage} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
+                                Last
+                            </a>
                         </div>
-                        <!--            Buttons for 1-10 pages-->
-                        <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
-                            <li class="page-item"
-                                th:each="i : ${#numbers.sequence(0, maxPage)}"
-                                th:if="${totalNumPages <= 10}">
-                                <a class="page-link"
-                                   th:classappend="${pageNo == i} ? ' current-page-active'"
-                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
-                                   th:text="${i + 1}">
-                                </a>
-                            </li>
-                        </ul>
-
-                        <a class="btn btn-primary"
-                           th:classappend="${pageNo >= maxPage} ? ' disabled'"
-                           th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
-                            >
-                        </a>
-
-                        <a class="btn btn-primary"
-                           th:classappend="${pageNo >= maxPage} ? ' disabled'"
-                           th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
-                            Last
-                        </a>
                     </nav>
                 </div>
 
                 <div class="input-group mb-0 mx-auto gap-2" style="width: 130px;" th:if="${totalNumPages > 10}">
+
                     <input class="form-control p-2 rounded-3" id="pageInput"
                            min="0"
                            placeholder="Go to..."
