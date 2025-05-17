@@ -110,7 +110,6 @@ public class RenovationRecord {
 
     public List<Tag> getTags() {return tags;}
 
-    public void addTag(Tag tag) {this.tags.add(tag);}
 
 
     public void addRoom(Room room) {
@@ -142,6 +141,17 @@ public class RenovationRecord {
         this.rooms.clear();
         if (rooms != null) {
             this.rooms.addAll(rooms);
+        }
+    }
+    /**
+     * Adds the specified tag to this renovation record if it is not already associated.
+     *
+     * @param tag the tag entity to add
+     */
+    public void addTag(Tag tag) {
+        if (tag != null && !this.tags.contains(tag)) {
+            this.tags.add(tag);
+            tag.getRenovationRecords().add(this); // maintain bidirectional consistency
         }
     }
 

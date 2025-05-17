@@ -16,10 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
@@ -502,25 +499,38 @@ public class RenovationRecordController {
                          @PathVariable("recordId") Long recordId,
                          @RequestParam String name,
                          Model model) {
-        Map<String, String> errors;
-        String redirect = checkAuthenticatedUser(userId, recordId);
-        if (redirect != null) return redirect;
 
-        Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
-        if (renovationRecord.isPresent()) {
-            Tag newTag = renovationService.createTag(name, renovationRecord.get());
-            errors = renovationValidator.validateTag(newTag, renovationRecord.get());
+            String redirect = checkAuthenticatedUser(userId, recordId);
+            if (redirect != null) return redirect;
 
-            if (errors.isEmpty()) {
-                renovationService.saveTag(newTag);
-                renovationService.updateRenovationRecord(renovationRecord.get());
-            } else {
-                addErrorFields(model, errors);
-                List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
-                rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
-                return "viewRenovation";
+            Optional<RenovationRecord> renovationRecordOpt = renovationService.getOneRenovationRecord(Math.toIntExact(recordId));
+            if (renovationRecordOpt.isEmpty()) {
+                return "redirect:/renovation/" + userId + "/view/" + recordId;
             }
+
+            RenovationRecord renovationRecord = renovationRecordOpt.get();
+            Tag tag = renovationService.getTagByName(name.toLowerCase());
+
+            if (tag != null) {
+                if (!tag.isAlreadyAssignedTo(renovationRecord)) {
+                    tag.addRenovationRecord(renovationRecord);
+                    renovationService.saveTag(tag);
+                }
+            } else {
+                tag = renovationService.createTag(name, renovationRecord);
+                Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+
+                if (errors.isEmpty()) {
+                    renovationService.saveTag(tag);
+                } else {
+                    addErrorFields(model, errors);
+                    List<Object> roomObjects = new ArrayList<>(renovationRecord.getRooms());
+                    rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.getName(), renovationRecord.getDescription(), roomObjects);
+                    return "viewRenovation";
+                }
+            }
+
+            return "redirect:/renovation/" + userId + "/view/" + recordId;
         }
-        return "redirect:/renovation/" + userId + "/view/" + recordId;
+
     }
-}

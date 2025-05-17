@@ -27,6 +27,15 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
     Optional<Tag> findById(long tagId);
 
     /**
+     * Gets one specific Tag from persistence
+     *
+     * @param tagName A string that uniquely identifies the tag
+     * @return the requested Tag currently saved in persistence
+     */
+    @Query("SELECT f FROM Tag f WHERE f.name = :tagName")
+    Optional<Tag> findByName(String tagName);
+
+    /**
      * Gets all Tags from persistence
      *
      * @return all Tags currently saved in persistence

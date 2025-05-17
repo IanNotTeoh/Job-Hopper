@@ -271,6 +271,17 @@ public class RenovationService {
         Optional<Tag> tag = tagRepository.findById(tagId);
         return tag.orElse(null);
     }
+    /**
+     * Gets a tag by it name
+     *
+     * @param tagName uniquely identifies a tag name
+     * @return the tag it exists
+     */
+    public Tag getTagByName(String tagName) {
+        Optional<Tag> tag = tagRepository.findByName(tagName);
+        return tag.orElse(null);
+    }
+
 
     /**
      * Creates a tag object and saves it to the tag repository
