@@ -109,7 +109,10 @@ public class RenovationControllerNewIntegrationTest {
                         .param("country", "testCountry"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(MockMvcResultMatchers.redirectedUrl("/renovation/" + validUser.getUid() + "/view/1"));
-        RenovationRecord record = renovationService.getRenovationRecord("record 1", validUser.getUid());
+        long uid = validUser.getUid();
+        int userId = (int) uid;
+        RenovationRecord record = renovationService.getRenovationRecord(
+                "record 1", (userId));
         Location location = record.getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testAddress", location.getStreetAddress());

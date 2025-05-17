@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
@@ -64,8 +65,8 @@ public class RenovationService {
      * @param uid  uid
      * @return the renovation record, if none found, returns null
      */
-    public RenovationRecord getRenovationRecord(String name, long uid) {
-        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, uid);
+    public RenovationRecord getRenovationRecord(String name, int uid) {
+        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, (long) uid);
         return renovationRecord.orElse(null);
     }
 
@@ -270,20 +271,27 @@ public class RenovationService {
         Optional<Tag> tag = tagRepository.findById(tagId);
         return tag.orElse(null);
     }
+    /**
+     * Gets a tag by it name
+     *
+     * @param tagName uniquely identifies a tag name
+     * @return the tag it exists
+     */
+    public Tag getTagByName(String tagName) {
+        Optional<Tag> tag = tagRepository.findByName(tagName);
+        return tag.orElse(null);
+    }
+
 
     /**
      * Creates a tag object and saves it to the tag repository
      *
      * @param name name of the tag
-     * @param renovationRecord renovation associated with the tag
      */
-    public Tag createTag(String name, RenovationRecord renovationRecord){
-        List<RenovationRecord> renovations = new ArrayList<>();
-        renovations.add(renovationRecord);
-        Tag tag = new Tag(name.toLowerCase(), renovations);
-        renovationRecord.getTags().add(tag);
-        return tag;
+    public Tag createTag(String name) {
+        return new Tag(name.toLowerCase(), new ArrayList<>());
     }
+
 
     /**
      * Saves/Updates a tag in the repository
@@ -292,6 +300,18 @@ public class RenovationService {
      */
     public void saveTag(Tag tag){
         tagRepository.save(tag);
+    }
+
+    /**
+     * gets all the tags that contain string q
+     * returns a list of strings with the name of tags
+     *
+     * @param q the string we want to match to tag name
+     * **/
+    public List<String> getTagFromQuery(String q) {
+        List<Tag> response = tagRepository.findTagsByQuery(q);
+        return response.stream().map(Tag::getName).distinct().collect(Collectors.toList());
+
     }
 
     /**
