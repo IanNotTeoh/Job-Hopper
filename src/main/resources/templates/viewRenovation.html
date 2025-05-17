@@ -135,6 +135,14 @@
                     </form>
                 </div>
             </div>
+            <div th:if="${noCharactersErrorMessage}"
+                 class="alert alert-danger mt-2 custom-error" role="alert">
+                <span th:utext="${noCharactersErrorMessage}"></span>
+            </div>
+            <div th:if="${noCharactersErrorMessage == null and maxAssignedRecordsExceededMessage != null}"
+                 class="alert alert-danger mt-2 custom-error" role="alert">
+                <span th:utext="${maxAssignedRecordsExceededMessage}"></span>
+            </div>
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button aria-controls="description" aria-selected="false"
