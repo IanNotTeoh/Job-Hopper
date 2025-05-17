@@ -516,11 +516,21 @@ public class RenovationRecordController {
 
             if (tag != null) {
                 if (!tag.isAlreadyAssignedTo(renovationRecord)) {
-                    tag.addRenovationRecord(renovationRecord);
-                    renovationService.saveTag(tag);
-                    return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
+                    Map<String, String> errors =
+                            renovationValidator.validateTag(tag, renovationRecord);
+
+                    if (errors.isEmpty()) {
+                        tag.addRenovationRecord(renovationRecord);
+                        renovationService.saveTag(tag);
+                        return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
+                    } else {
+                        return ResponseEntity.badRequest().body(errors);
+                    }
+                } else {
+                    return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
                 }
             } else {
+                logger.info(String.valueOf(renovationRecord.getTags().size()));
                 tag = renovationService.createTag(name);
                 Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
 
@@ -532,5 +542,5 @@ public class RenovationRecordController {
                     return ResponseEntity.badRequest().body(errors);
                 }
             }
-        return ResponseEntity.ok(Map.of("message", "Tag added successfully."));}
+    }
 }
