@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
@@ -124,21 +123,21 @@ public class RenovationRecordController {
             return "redirect:/login";
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
-            return "redirect:/redirect-all-renovations";
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
-        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
+        Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         int userIdAsInt = userId.intValue();
-        if (displayRecord.isPresent()) {
-            RenovationRecord record = displayRecord.get();
-            Location recordLocation = record.getLocation();
+        if (optionalRecord.isPresent()) {
+            RenovationRecord displayRecord = optionalRecord.get();
+            Location recordLocation = displayRecord.getLocation();
             if (recordLocation != null) {
                 addLocationAttributes(recordLocation.getStreetAddress(), recordLocation.getSuburb(), recordLocation.getCity(), recordLocation.getPostcode(), recordLocation.getCountry(), model);
             }
-            addRecordModelAttributes(model, record, userIdAsInt);
+            addRecordModelAttributes(model, displayRecord, userIdAsInt);
             return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
-        return "redirect:/redirect-all-renovations";
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
 
     /**
@@ -182,30 +181,33 @@ public class RenovationRecordController {
         // Create and save updating renovation record
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
         if (recordToUpdate.isPresent()) {
-            RenovationRecord record = recordToUpdate.get();
-            Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
+            RenovationRecord displayRecord = recordToUpdate.get();
+            Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !displayRecord.getName().equals(name));
 
             boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
             if (shouldCheckLocation) {
                 locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
             }
             if (errors.isEmpty()) {
-                record.setName(name);
-                record.setDescription(description);
+                displayRecord.setName(name);
+                displayRecord.setDescription(description);
                 List<Room> roomList = renovationService.createRooms(rooms,
-                        record);
-                record.setRoomsList(roomList);
-                renovationService.updateRenovationRecord(record);
+                        displayRecord);
+                displayRecord.setRoomsList(roomList);
+                renovationService.updateRenovationRecord(displayRecord);
 
-                addRecordModelAttributes(model, record, userIdAsInt);
+                addRecordModelAttributes(model, displayRecord, userIdAsInt);
                 if (shouldCheckLocation) {
-                    Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, record.getRenovationId());
-                    record.setLocation(location);
-                    renovationService.updateRenovationRecord(record);
+                    Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, displayRecord.getRenovationId());
+                    displayRecord.setLocation(location);
+                    renovationService.updateRenovationRecord(displayRecord);
+                } else if (displayRecord.getLocation() != null) {
+                    locationService.deleteLocationByLocationId(displayRecord.getLocation().getId());
+                    displayRecord.setLocation(null);
+                    renovationService.updateRenovationRecord(displayRecord);
                 }
-                return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+                return "redirect:/renovation/" + userId + "/view/" + displayRecord.getRenovationId();
             } else {
-                logger.info(errors.toString());
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
                     model.addAttribute("hasLocationError", true);
                 }
