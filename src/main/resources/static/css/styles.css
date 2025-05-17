@@ -632,7 +632,7 @@ input.form-control:focus {
 
 
 a.btn.btn-primary.paginationEnd,
-a.page-link {
+a.page-link,#goButton {
     color: #004080 !important;              /* Deep professional blue */
     background-color: transparent;
     border: none;
@@ -643,7 +643,7 @@ a.page-link {
     border-radius: 0.375rem;
 }
 
-a.page-link:hover,
+a.page-link:hover,#goButton:hover,#gotButton:focus,
 a.page-link:focus,
 a.btn.btn-primary.paginationEnd:hover,
 a.btn.btn-primary.paginationEnd:focus {
