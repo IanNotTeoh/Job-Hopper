@@ -391,29 +391,27 @@
                             </a>
                         </ul>
                         <!--            Button for more than 10 pages +=2 pages-->
-                        <div th:if="${totalNumPages > 10}">
+                        <ul class="pagination mb-0 " th:if="${totalNumPages > 10}">
                             <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo <= 0} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
                                 First
                             </a>
-                            <ul class="pagination mb-0">
-                                <li class="page-item"
-                                    th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
-                                         (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
-                                    <a class="page-link"
-                                       th:classappend="${pageNo == i} ? ' current-page-active'"
-                                       th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
-                                       th:text="${i + 1}">
-                                    </a>
-                                </li>
-                            </ul>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
+                                     (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
+                                <a class="page-link"
+                                   th:classappend="${pageNo == i} ? ' current-page-active'"
+                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
+                                   th:text="${i + 1}">
+                                </a>
+                            </li>
                             <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
                                 Last
                             </a>
-                        </div>
+                        </ul>
                     </nav>
                 </div>
 
