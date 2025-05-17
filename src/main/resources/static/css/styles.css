@@ -410,6 +410,14 @@ a.btn.index-btn {
     color: #F2F3F5 !important;
     transform: scale(1.05);
 }
+/*task card*/
+div.card.task-card{
+    margin-top: 2rem !important;
+    width: 83% !important;
+    min-width: 17.5rem !important;
+    font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+    padding: 2rem 2rem 2rem !important;
+}
 
 
 /* Nav Links Unified Look */
@@ -494,6 +502,7 @@ button.magnify-btn:hover {
     -webkit-box-orient: vertical;
     text-overflow: ellipsis;
     margin-bottom: 1rem;
+    font-size: 1.2rem;
 }
 
 a.view-card {
@@ -578,7 +587,7 @@ input.form-control:focus {
     border-radius: 0 0 0.5rem 0.5rem;
     padding: 2rem;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    min-height: 350px;
+    min-height: fit-content;
 }
 .tab-pane.fade {
     transition: opacity 0.3s ease-in-out;
@@ -615,7 +624,7 @@ input.form-control:focus {
     font-size: 1.3rem !important;
     width: 53% !important;
     color: white !important;
-    padding: 0 !important;
+    padding: 1rem !important;
     margin-left: 0 !important;
     height:15%!important;
 }
@@ -786,11 +795,14 @@ a.btn.disabled {
         font-size: 1.3rem;
     }
     .tab-content {
-        background: #f8f8f8;
-        border-radius: 0 0 0.5rem 0.5rem;
-        padding: 0;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        min-height: 350px;
+        margin-top: 1rem !important;
+        width: 100% !important;
+        /*min-width: fit-content !important;*/
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 2rem 2rem 2rem !important;
+        /*margin-left: auto !important;*/
+        margin-right: auto !important;
+        float: none;
     }
     #recordPublicCheckboxWrapper{
         flex-direction: column;
@@ -803,11 +815,13 @@ a.btn.disabled {
     .text-muted {
         font-size: 1.2rem !important;
     }
-   #renovationDetailsSection {
-        width: 80% !important;
-        font-size: 1.4rem;
-        padding: 2rem 1rem!important;
+
+    #renovationDetailsSection {
+           min-width: 89% !important;
+           font-size: 1.4rem;
+           padding: 2rem 1rem !important;
     }
+
 
 
     .location-toggle i {
@@ -816,6 +830,7 @@ a.btn.disabled {
 
     div.container-fluid {
         width: 70%;
+        margin-top: 3rem !important;
         min-width: 40rem !important;
         font-size: clamp(1rem, 1rem, 1.3rem);
     }
@@ -1024,11 +1039,29 @@ a.btn.disabled {
         font-size: 1rem;
     }
 
-    div.card, #renovationDetailsSection {
-        width: 80% !important;
-        min-width: 18rem !important;
+    div.card{
+        margin-top: 2rem !important;
+        /*width: 83% !important;*/
+        min-width: 19rem !important;
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
-        padding: 2rem 1.2rem 2rem !important;
+        padding: 2rem 2rem 2rem !important;
+    }
+    div.card.task-card{
+        margin-top: 1rem !important;
+        width: 60% !important;
+        min-width: fit-content !important;
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 2rem 2rem 2rem !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        float: none;
+    }
+    #renovationDetailsSection {
+        width: 83% !important;
+        min-width: 16.5rem !important;
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 0 1rem 0 !important;
+
     }
 
     h2.card-title,
