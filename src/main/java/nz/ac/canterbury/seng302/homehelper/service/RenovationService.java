@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -33,14 +32,12 @@ public class RenovationService {
     private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
-    private final TaskRepository taskRepository;
     private final TagRepository tagRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, TagRepository tagRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
-        this.taskRepository = taskRepository;
         this.tagRepository = tagRepository;
     }
 
@@ -66,8 +63,8 @@ public class RenovationService {
      * @param uid  uid
      * @return the renovation record, if none found, returns null
      */
-    public RenovationRecord getRenovationRecord(String name, int uid) {
-        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, (long) uid);
+    public RenovationRecord getRenovationRecord(String name, long uid) {
+        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, uid);
         return renovationRecord.orElse(null);
     }
 
@@ -295,21 +292,33 @@ public class RenovationService {
      * @param name             name of the tag
      * @param renovationRecord renovation associated with the tag
      */
-    public void createTag(String name, RenovationRecord renovationRecord) {
+    public Tag createTag(String name, RenovationRecord renovationRecord) {
         List<RenovationRecord> renovations = new ArrayList<>();
         renovations.add(renovationRecord);
-        Tag tag = new Tag(name, renovations);
+        Tag tag = new Tag(name.toLowerCase(), renovations);
         renovationRecord.getTags().add(tag);
-        tagRepository.save(tag);
-        renovationRepository.save(renovationRecord);
+        return tag;
     }
 
     /**
-     * Updates a tag in the repository
+     * Saves/Updates a tag in the repository
      *
      * @param tag the tag being updated
      */
     public void updateTag(Tag tag) {
         tagRepository.save(tag);
+    }
+
+    /**
+     * Gets a list of records to paginate
+     *
+     * @param userId   the user id of the signed-in user
+     * @param pageNo   page number
+     * @param pageSize the amount of records on each page
+     * @return a list of similarly named records
+     */
+    public Page<RenovationRecord> getAllRenovationRecordsPaged(Long userId, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return renovationRepository.findAllRecordByUserId(userId, pageable);
     }
 }

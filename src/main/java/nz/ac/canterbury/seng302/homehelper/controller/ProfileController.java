@@ -238,14 +238,14 @@ public class ProfileController {
             validateUserFields(firstName, lastName, email, errors);
             boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
             if (shouldCheckLocation) {
-                locationValidator.validFormatUserLocation(streetAddress, suburb, city, postcode, country, errors);
+                locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
             }
             validateFileInput(userId, file, errors);
             if (errors.isEmpty()) {
                 this.userService.updateUserById(firstName, lastName, email, userId);
                 UserProfile user = userService.getUserById(userId).get();
                 if (shouldCheckLocation) {
-                    Location location = locationService.updateOrAddLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
+                    Location location = locationService.updateOrAddUserLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
                     user.setLocation(location);
                 }
                 this.userService.updateUser(user);

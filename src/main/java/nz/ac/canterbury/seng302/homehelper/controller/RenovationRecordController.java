@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -7,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -21,13 +24,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.rePopulateRenovationFormFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
@@ -39,18 +39,22 @@ public class RenovationRecordController {
     private final SessionValidator sessionValidator;
     private final UserService userService;
     private final TaskService taskService;
+    private final LocationValidator locationValidator;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
 
     @Autowired
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService, TaskService taskService) {
+                                      UserService userService, TaskService taskService, LocationValidator locationValidator, LocationService locationService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
         this.taskService = taskService;
+        this.locationValidator = locationValidator;
+        this.locationService = locationService;
     }
 
     /**
@@ -84,13 +88,20 @@ public class RenovationRecordController {
      * @return the html for displaying all renovation records in a grid
      */
     @GetMapping("/renovation/all/{id}")
-    public String viewAllRecords(@PathVariable("id") Long userId, Model model) {
-        List<RenovationRecord> renovations;
+    public String viewAllRecords(@PathVariable("id") Long userId,
+                                 @RequestParam(defaultValue = "0") int pageNo,
+                                 @RequestParam(defaultValue = "6") int pageSize,
+                                 Model model) {
+        Page<RenovationRecord> renovations = renovationService.getAllRenovationRecordsPaged(userId, pageNo, pageSize);
+        List<RenovationRecord> allRenovationRecords = renovationService.getAllRenovationRecords(userId.intValue());
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
-            renovations = renovationService.getAllRenovationRecords(Math.toIntExact(userId));
-            model.addAttribute("hasRenovations", !renovations.isEmpty());
+            model.addAttribute("hasRenovations", !allRenovationRecords.isEmpty());
             model.addAttribute("renovationRecords", renovations);
+            model.addAttribute("pageNo", renovations.getNumber());
+            model.addAttribute("pageSize", renovations.getSize());
+            model.addAttribute("totalNumPages", renovations.getTotalPages());
+            model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             return "allRenovations";
         }
         return "redirect:/login";
@@ -192,7 +203,12 @@ public class RenovationRecordController {
     @GetMapping("/renovation/{id}/view/{recordId}")
     public String viewRecord(@PathVariable("id") int userId,
                              @PathVariable("recordId") int recordId,
+                             @RequestParam(defaultValue = "0") int pageNo,
+                             @RequestParam(defaultValue = "6") int pageSize,
                              Model model) {
+        if (pageNo < 0) {
+            return "notFound";
+        }
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
             RenovationRecord record = recordToDisplay.get();
@@ -202,9 +218,15 @@ public class RenovationRecordController {
                 return "loggedInError";
             } else if (sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
                 addRecordModelAttributes(model, record, userId);
-                List<Task> renovationTasks =
-                        this.taskService.getRenovationTask(record.getRenovationId());
-                model.addAttribute("renovationTasks", renovationTasks);
+                Page<Task> allTasks = taskService.getAllTasksPaged(record.getRenovationId(), pageNo, pageSize);
+                if (pageNo > allTasks.getTotalPages()) {
+                    return "notFound";
+                }
+                model.addAttribute("renovationTasks", allTasks);
+                model.addAttribute("pageNo", allTasks.getNumber());
+                model.addAttribute("pageSize", allTasks.getSize());
+                model.addAttribute("totalNumPages", allTasks.getTotalPages());
+                model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
                 return "viewRenovation";
             } else if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId) && record.getPublicity()) {
                 addRecordModelAttributes(model, record, userId);
@@ -311,6 +333,11 @@ public class RenovationRecordController {
                                @RequestParam String description,
                                @RequestParam(name = "rooms",
                                        required = false) List<Object> rooms,
+                               @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
+                               @RequestParam(name = "postcode", required = false) String postcode,
+                               @RequestParam(name = "country", required = false) String country,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -324,6 +351,12 @@ public class RenovationRecordController {
         name = name.trim();
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
+
+        boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+        if (shouldCheckLocation) {
+            locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
+        }
+
         if (errors.isEmpty()) {
             RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
             List<Room> roomList = renovationService.createRooms(rooms, renovationRecord);
@@ -331,8 +364,17 @@ public class RenovationRecordController {
             renovationService.newRenovationRecord(renovationRecord);
             renovationService.newRooms(roomList);
             addRecordModelAttributes(model, renovationRecord, userIdAsInt);
+            if (shouldCheckLocation) {
+                Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, renovationRecord.getRenovationId());
+                renovationRecord.setLocation(location);
+                renovationService.updateRenovationRecord(renovationRecord);
+            }
             return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
         } else {
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute("hasLocationError", true);
+            }
+            addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
             addErrorFields(model, errors);
             rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
         }
@@ -373,8 +415,6 @@ public class RenovationRecordController {
                                           @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
-        logger.info("search function mapped right");
-        logger.info(searchString);
         try {
             Page<RenovationRecord> renovations = renovationService.getMySimilarRecordNames(searchString, pageNo, pageSize, userId);
             if (pageNo > renovations.getTotalPages()) {
@@ -388,7 +428,6 @@ public class RenovationRecordController {
             model.addAttribute("totalNumPages", renovations.getTotalPages());
             model.addAttribute("maxPage", renovations.getTotalPages() - 1);
             model.addAttribute("searchString", searchString);
-            logger.info("Results");
             return "searchResults";
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -447,12 +486,26 @@ public class RenovationRecordController {
     @PostMapping("/renovation/{id}/tag/{recordId}")
     public String addTag(@PathVariable("id") Long userId,
                          @PathVariable("recordId") Long recordId,
-                         @RequestParam String name) {
+                         @RequestParam String name,
+                         Model model) {
+        Map<String, String> errors;
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
+
         Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (renovationRecord.isPresent()) {
-            renovationService.createTag(name, renovationRecord.get());
+            Tag newTag = renovationService.createTag(name, renovationRecord.get());
+            errors = renovationValidator.validateTag(newTag, renovationRecord.get());
+
+            if (errors.isEmpty()) {
+                renovationService.saveTag(newTag);
+                renovationService.updateRenovationRecord(renovationRecord.get());
+            } else {
+                addErrorFields(model, errors);
+                List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
+                rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
+                return "viewRenovation";
+            }
         }
         logger.info("Tag Added");
         return "redirect:/renovation/" + userId + "/view/" + recordId;

@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +40,11 @@ public class RenovationRecord {
 
     @Column
     private Boolean isPublic;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "location_id")
+    private Location location;
+
 
     /**
      * Creates a new RenovationRecord with specified detail
@@ -116,6 +120,14 @@ public class RenovationRecord {
 
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimeStamp = createdTimestamp;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 
     /**

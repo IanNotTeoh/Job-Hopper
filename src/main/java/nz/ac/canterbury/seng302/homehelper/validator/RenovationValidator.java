@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -234,5 +235,23 @@ public class RenovationValidator {
         if (taskDescription.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
         }
+    }
+
+    /**
+     * Validates tag name by making sure it contains a letter
+     * and validates if exceeding 5 tags per record
+     *
+     * @param tag the tag being validated
+     */
+    public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
+        Map<String, String> errors = new HashMap<>();
+
+        if (!tag.getName().matches(".*\\p{L}.*")) {
+            addErrorsToMap(errors, NO_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+        } else if (renovationRecord.getTags().size() > 5) {
+            addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
+        }
+
+        return errors;
     }
 }

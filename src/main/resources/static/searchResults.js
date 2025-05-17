@@ -5,21 +5,29 @@ function handlePageJumpValidation() {
     const page = parseInt(rawValue,10);
     const maxPage = parseInt(input.getAttribute('max'),10);
     const userId = input.dataset.userId;
+    const recordId = input.dataset.recordId;
     const searchString = input.dataset.searchString || '';
 
     const params = new URLSearchParams(window.location.search);
     const pageSize = parseInt(params.get('pageSize'),10) || 6;
     const urlPrefix = document.head.getAttribute('data-context-path');
 
-    if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage+1) {
+    if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage + 1) {
         const errorText = `(1 to ${maxPage+1}).`;
         document.getElementById("modalBodyText").innerText = errorText;
         // redirection to valid input
         const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
         errorPageJumpModal.show();
     } else {
-        // redirect when input is valid
-        window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+        const contextPath = window.location.pathname.split('/')[1];
+        const prefix = contextPath === "test" || contextPath === "prod" ? `/${contextPath}` : "";
+        if (document.getElementById("allRenovations")) {
+            window.location.href = `${prefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+        } else if (document.getElementById("viewRenovations")) {
+            window.location.href = `${prefix}/renovation/${userId}/view/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+        } else {
+            window.location.href = `${prefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+        }
     }
 }
 
@@ -68,7 +76,18 @@ function recalcPageSize() {
     const fixedSelectors = [
         'header.custom-nav-bar',                // navbar
         '#searchHeader',                        // header with text "search results for..."
-        '.d-flex.justify-content-center.mt-3'   // pagination container buttons and search number input
+        '.d-flex.justify-content-center.mt-3',  // pagination container buttons and search number input
+
+        // view page wrappers
+        '.d-flex.justify-content-center.align-items-start',   // the outer flex wrapper
+        '#renovationDetailsSection',                          // the container-fluid around details
+        '.d-flex.align-items-center.justify-content-between.mb-3', // title + edit/add bar
+        '.d-flex.align-items-center.gap-3',                   // edit/add buttons row
+
+        // the tabs and their content wrapper
+        '.nav.nav-tabs',                                      // the tab buttons
+        '#recordTabsContent',                                 // the tab-content container
+        '#tasks',
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above
@@ -89,11 +108,11 @@ function recalcPageSize() {
     const rowsThatFit = Math.max(1, Math.floor(availableH / cardFullH));
 
     // Gets the windows width, calculates how many columns would fit
-    let cols;
     const w = window.innerWidth;
-    if (w >= 1200) cols = 3;
-    else if (w >= 768) cols = 2;
-    else cols = 1;
+    let cols;
+    if (w >= 1200)          cols = 3;
+    else if (w >= 768)      cols = 2;
+    else                    cols = 1;
 
     // Calculates the number of desired pagesize ( number of reno cards on screen )
     const desired = parseInt((rowsThatFit * cols).toString(), 10);
