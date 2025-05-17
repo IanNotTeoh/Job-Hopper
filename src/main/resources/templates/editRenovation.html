@@ -38,7 +38,8 @@
                        type="text">
             </div>
             <div class="alert alert-danger mt-3"
-                 role="alert" th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
+                 role="alert"
+                 th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
 
@@ -55,7 +56,8 @@
                     characters</small>
             </div>
             <div class="alert alert-danger mt-3"
-                 role="alert" th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
+                 role="alert"
+                 th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
                 <span th:utext="${renovationDescErrorMessage}"></span>
             </div>
 
@@ -85,7 +87,7 @@
                         List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
-                            th:text="${room.name}"></li>
+                            th:text="${room != null and room.getClass().simpleName == 'Room'} ? ${room.name} : ${room}"></li>
                     </ul>
                 </div>
             </div>
