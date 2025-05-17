@@ -105,7 +105,6 @@ class RenovationRecordControllerEditIntegrationTest {
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
     }
 
-    //get request, form prefilled with location
     @Test
     void testDisplayValidRecordWithLocation_ValidUser_ReturnsEditPageWithLocation() throws Exception {
         saveUser();
@@ -122,7 +121,6 @@ class RenovationRecordControllerEditIntegrationTest {
                 .andExpect(model().attribute("country", validLocation.getCountry()));
     }
 
-    //post request, submit adding location when there wasn't previous
     @Test
     void addLocationOnEditForm_UserIsLoggedIn_UserLocationIsAdded() throws Exception {
         saveUser();
@@ -139,7 +137,7 @@ class RenovationRecordControllerEditIntegrationTest {
                         .param("country", "testCountry"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(MockMvcResultMatchers.redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
-        RenovationRecord testRecord = renovationService.getRenovationRecord("record 1", validUser.getUid());
+        RenovationRecord testRecord = renovationService.getRenovationRecord("record 1", validUser.getUid().intValue());
         Location location = testRecord.getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testAddress", location.getStreetAddress());
@@ -148,7 +146,6 @@ class RenovationRecordControllerEditIntegrationTest {
         Assertions.assertEquals("testCountry", location.getCountry());
     }
 
-    //post request, submit invalid location, not submitted, same as add
     @Test
     void SubmitInvalidLocation_UserIsLoggedIn_FormReloads() throws Exception {
         saveUser();
