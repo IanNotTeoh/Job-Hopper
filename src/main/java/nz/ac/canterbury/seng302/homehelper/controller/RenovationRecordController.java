@@ -494,7 +494,7 @@ public class RenovationRecordController {
      * @param userId uniquely identifies the user
      * @param recordId uniquely identifies a record
      * @param name the name of the tag
-     * @return the same page
+     * @return a message regarding if the action was completed
      */
     @PostMapping("/renovation/{id}/tag/{recordId}")
     @ResponseBody

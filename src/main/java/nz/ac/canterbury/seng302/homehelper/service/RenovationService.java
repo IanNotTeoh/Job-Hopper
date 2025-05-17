@@ -292,14 +292,6 @@ public class RenovationService {
         return new Tag(name.toLowerCase(), new ArrayList<>());
     }
 
-//    public Tag createTag(String name, RenovationRecord renovationRecord){
-//        name = name.trim().toLowerCase();
-//
-//        Tag tag = new Tag(name);
-//        tag.addRenovationRecord(renovationRecord); // ensures bidirectional relationship
-//
-//        return tagRepository.save(tag); // persist and return
-//    }
 
     /**
      * Saves/Updates a tag in the repository
