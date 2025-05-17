@@ -130,6 +130,10 @@ public class RenovationRecordController {
         int userIdAsInt = userId.intValue();
         if (displayRecord.isPresent()) {
             RenovationRecord record = displayRecord.get();
+            Location recordLocation = record.getLocation();
+            if (recordLocation != null) {
+                addLocationAttributes(recordLocation.getStreetAddress(), recordLocation.getSuburb(), recordLocation.getCity(), recordLocation.getPostcode(), recordLocation.getCountry(), model);
+            }
             addRecordModelAttributes(model, record, userIdAsInt);
             return "editRenovation.html";
         }
@@ -157,6 +161,11 @@ public class RenovationRecordController {
                                @RequestParam String description,
                                @RequestParam(name = "rooms",
                                        required = false) List<Object> rooms,
+                               @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
+                               @RequestParam(name = "postcode", required = false) String postcode,
+                               @RequestParam(name = "country", required = false) String country,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -175,6 +184,11 @@ public class RenovationRecordController {
         if (recordToUpdate.isPresent()) {
             RenovationRecord record = recordToUpdate.get();
             Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
+
+            boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+            if (shouldCheckLocation) {
+                locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
+            }
             if (errors.isEmpty()) {
                 record.setName(name);
                 record.setDescription(description);
@@ -184,8 +198,18 @@ public class RenovationRecordController {
                 renovationService.updateRenovationRecord(record);
 
                 addRecordModelAttributes(model, record, userIdAsInt);
+                if (shouldCheckLocation) {
+                    Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, record.getRenovationId());
+                    record.setLocation(location);
+                    renovationService.updateRenovationRecord(record);
+                }
                 return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
             } else {
+                logger.info(errors.toString());
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
+                addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
                 addErrorFields(model, errors);
                 rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
             }
