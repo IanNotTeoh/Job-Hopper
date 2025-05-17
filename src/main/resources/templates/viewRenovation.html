@@ -149,9 +149,23 @@
                         </button>
                         </div>
                     </form>
-
                     <div id="tagMessageArea" class="mt-2 w-100"></div>
                 </div>
+            </div>
+            <div id="tagList" class="mt-2 w-100">
+                <th:block th:each="tag : ${tags}">
+        <span class="badge me-2 d-inline-flex align-items-center"
+              style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem;">
+            <span th:text="${tag.name}"></span>
+            <button type="button"
+                    th:attr="data-tag-name=${tag.name}"
+                    class="btn-close ms-2"
+                    onclick="removeTag(this)"
+                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;">
+                &times;
+            </button>
+        </span>
+                </th:block>
             </div>
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">

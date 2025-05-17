@@ -226,6 +226,8 @@ public class RenovationRecordController {
                 model.addAttribute("pageSize", allTasks.getSize());
                 model.addAttribute("totalNumPages", allTasks.getTotalPages());
                 model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
+                model.addAttribute("tags",record.getTags());
+                logger.info(String.valueOf(record.getTags().size()));
                 return "viewRenovation";
             }
         }

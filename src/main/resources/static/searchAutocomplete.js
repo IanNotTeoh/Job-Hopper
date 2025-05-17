@@ -107,8 +107,24 @@ function submitTagForm(event) {
                 const tagList = document.getElementById("tagList");
                 if (tagList) {
                     const tagBadge = document.createElement("span");
-                    tagBadge.className = "badge bg-primary me-2";
+                    tagBadge.className = "badge me-2 d-inline-flex align-items-center";
+                    tagBadge.style.fontSize = "medium";
+                    tagBadge.style.backgroundColor = "#001A59";
+                    tagBadge.style.color = "white";
+                    tagBadge.style.paddingRight = "0.5rem";
                     tagBadge.textContent = name;
+                    const closeBtn = document.createElement("button");
+                    closeBtn.type = "button";
+                    closeBtn.innerHTML = "&times;";
+                    closeBtn.style.marginLeft = "0.5rem";
+                    closeBtn.style.border = "none";
+                    closeBtn.style.background = "transparent";
+                    closeBtn.style.color = "white";
+                    closeBtn.style.fontSize = "1rem";
+                    closeBtn.style.cursor = "pointer";
+                    //TODO: IMPLEMENT THE ONclICK
+                    closeBtn.onclick = () => tagBadge.remove();
+                    tagBadge.appendChild(closeBtn);
                     tagList.appendChild(tagBadge);
                 }
             } else {
