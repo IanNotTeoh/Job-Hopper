@@ -14,6 +14,8 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -105,19 +107,64 @@ class RenovationControllerAddTagTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"exampleTagName", "AnotherTag$%&*&*4654784", "lowercase", "123Tag", "TAG-UPPER", "爱猫"})
     @WithMockUser
-    void TagNameSubmitted_TagCreated_PersistedToDatabase() throws Exception {
+    void TagNameSubmitted_ValidInput_PersistedToDatabase(String tagName) throws Exception {
         saveRecords(saveUser());
         RenovationRecord mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
+
         mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, mockRecord.getRenovationId())
-                        .param("name", "exampleTagName")
+                        .param("name", tagName)
                         .with(csrf()))
                 .andExpect(status().isFound());
+
         mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
         Tag repoTag = tagRepository.findById(mockRecord.getTags().get(0).getTagId()).get();
-        Assertions.assertEquals("exampleTagName", mockRecord.getTags().get(0).getName());
+        Assertions.assertEquals(tagName.toLowerCase(), mockRecord.getTags().get(0).getName());
         Assertions.assertEquals(mockRecord.getTags().get(0).getTagId(), repoTag.getTagId());
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"12345", "!!!@@@", "     ", "000", "-_-", "\uD83D\uDE00"})
+    @WithMockUser
+    void TagNameSubmitted_InvalidInput_NotPersistedToDatabase(String invalidTag) throws Exception {
+        saveRecords(saveUser());
+        RenovationRecord record = userService.getUserById(userId).get().getRenovationRecords().get(0);
+
+        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, record.getRenovationId())
+                        .param("name", invalidTag)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        record = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        Assertions.assertTrue(record.getTags().isEmpty());
+    }
+
+    @Test
+    @WithMockUser
+    void TagNameSubmitted_MaxTagsExceeded_NotPersistedToDatabase() throws Exception {
+        saveRecords(saveUser());
+        RenovationRecord record = userService.getUserById(userId).get().getRenovationRecords().get(0);
+
+        for (int i = 1; i <= 5; i++) {
+            mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, record.getRenovationId())
+                            .param("name", "tag" + i)
+                            .with(csrf()))
+                    .andExpect(status().isFound());
+        }
+
+        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, record.getRenovationId())
+                        .param("name", "sixthTag")
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        record = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        Assertions.assertEquals(5, record.getTags().size());
+    }
+
+
+
+
 }
 
