@@ -257,22 +257,7 @@ public class RenovationService {
      */
     public Page<RenovationRecord> getMySimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return renovationRepository.searchRenovationsBySimilarName(searchString, userId, pageable);
-    }
-
-    /**
-     * Gets a list of users & public records named similarly to search string
-     *
-     * @param searchString the string used to find records with similar names
-     * @param pageNo       page number
-     * @param pageSize     the amount of records on each page
-     * @param userId       id of the user
-     * @return a list of similarly named records
-     */
-
-    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
-        Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return renovationRepository.browseRenovationsBySimilarName(searchString, userId, pageable);
+        return renovationRepository.searchUserRenovationsBySimilarName(searchString, userId, pageable);
     }
 
     /**
@@ -305,7 +290,7 @@ public class RenovationService {
      *
      * @param tag the tag being updated
      */
-    public void updateTag(Tag tag) {
+    public void saveTag(Tag tag) {
         tagRepository.save(tag);
     }
 

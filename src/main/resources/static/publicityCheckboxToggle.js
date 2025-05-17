@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Grab CSRF stuff to get past security and allow POST request:
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute("content");
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute("content");
-    const prefix = document.getElementById('data-context-path');
+    const prefix = document.getElementById('data-context-path') || "";
     checkbox.addEventListener("change", function () {
         const url = `${prefix}/renovation/${userId}/view/${recordId}/publicity`;
         fetch(url, {

@@ -2,10 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -24,7 +20,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
@@ -123,7 +122,7 @@ public class RenovationRecordController {
             return "redirect:/login";
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
-            return "redirect:/redirect-all-renovations";
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
         int userIdAsInt = userId.intValue();
@@ -133,7 +132,7 @@ public class RenovationRecordController {
             return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
-        return "redirect:/redirect-all-renovations";
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
 
     /**
@@ -161,7 +160,7 @@ public class RenovationRecordController {
             return "redirect:/login";
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
-            return "redirect:/redirect-all-renovations";
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         int userIdAsInt = userId.intValue();
         int recordIdAsInt = recordId.intValue();
@@ -267,7 +266,7 @@ public class RenovationRecordController {
             Optional<RenovationRecord> recordToDelete = this.renovationService.getOneRenovationRecord(recordId);
             if (recordToDelete.isPresent()) {
                 this.renovationService.deleteRenovationRecord(recordId);
-                return "redirect:/redirect-all-renovations";
+                return REDIRECT_REDIRECT_ALL_RENOVATIONS;
             }
         }
         model.addAttribute("errorTitle", "Not Found 404");
@@ -415,6 +414,10 @@ public class RenovationRecordController {
                                           @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
+        if (!sessionValidator.isUserLoggedIn((long) userId)) {
+            logger.info("GET /login");
+            return "redirect:/login";
+        }
         try {
             Page<RenovationRecord> renovations = renovationService.getMySimilarRecordNames(searchString, pageNo, pageSize, userId);
             if (pageNo > renovations.getTotalPages()) {

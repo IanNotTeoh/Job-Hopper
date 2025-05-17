@@ -82,11 +82,11 @@
                         style="word-break: break-word; min-width: fit-content"
                         th:text="${name}"></h2>
                     <!-- created with the help of AI -->
-                    <div id="recordPublicCheckboxWrapper" class="mt-2">
+                    <div class="mt-2" id="recordPublicCheckboxWrapper">
                         <label class="toggle-switch">
-                            <input type="checkbox" id="recordPublicCheckbox"
+                            <input id="recordPublicCheckbox" th:attr="data-user-id=${userId}, data-record-id=${recordId}"
                                    th:checked="${publicity}"
-                                   th:attr="data-user-id=${userId}, data-record-id=${recordId}">
+                                   type="checkbox">
                             <span class="slider"></span>
                         </label>
                         <span class="switch-label" id="switchLabel">Private</span>
@@ -96,8 +96,7 @@
             </div>
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
-                   th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
-                   th:if="${isPublic}">
+                   th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
                          width="20" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
@@ -132,12 +131,12 @@
                     </form>
                 </div>
             </div>
-            <div th:if="${noCharactersErrorMessage}"
-                 class="alert alert-danger mt-2 custom-error" role="alert">
+            <div class="alert alert-danger mt-2 custom-error"
+                 role="alert" th:if="${noCharactersErrorMessage}">
                 <span th:utext="${noCharactersErrorMessage}"></span>
             </div>
-            <div th:if="${noCharactersErrorMessage == null and maxAssignedRecordsExceededMessage != null}"
-                 class="alert alert-danger mt-2 custom-error" role="alert">
+            <div class="alert alert-danger mt-2 custom-error"
+                 role="alert" th:if="${noCharactersErrorMessage == null and maxAssignedRecordsExceededMessage != null}">
                 <span th:utext="${maxAssignedRecordsExceededMessage}"></span>
             </div>
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
@@ -177,7 +176,7 @@
                     This renovation record does not have any tasks.
                 </div>
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" th:if="${renovationTasks != null}">
-                    <div class="col"  id
+                    <div class="col" id
                             ="taskRenovation"
                          th:each="task : ${renovationTasks}">
                         <div class="card h-100 mb-5 p-2">
@@ -461,8 +460,8 @@
                     This renovation record does not have any rooms
                 </div>
             </div>
-            </div>
         </div>
     </div>
+</div>
 </body>
 </html>
