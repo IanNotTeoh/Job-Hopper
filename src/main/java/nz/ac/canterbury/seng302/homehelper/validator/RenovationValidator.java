@@ -248,7 +248,7 @@ public class RenovationValidator {
 
         if (!tag.getName().matches(".*\\p{L}.*")) {
             addErrorsToMap(errors, NO_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
-        } else if (renovationRecord.getTags().size() > 5) {
+        } else if (renovationRecord.getTags().size() >= 5) {
             addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
         }
 

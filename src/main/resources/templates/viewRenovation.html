@@ -14,6 +14,10 @@
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/toggleSwitch.js}"></script>
+    <script th:src="@{/searchAutocomplete.js}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
 
     <style>
         /*TODO: color refactoring.*/
@@ -115,25 +119,39 @@
                 </a>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <form th:action="@{/renovation/{id}/tag/{recordId}(id=${userId}, recordId=${recordId})}" method="post" class="d-flex flex-wrap align-items-center gap-2">
-                        <input autofocus class="form-control" type="text" name="name" placeholder="Enter a tag name..." id="tagInput">
-                        <button type="submit" class="cancel-btn rounded-4 p-2 pe-4 text-center" id="addTag">
-                            <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
-                                 width="25" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                            </svg>
-                            Add new tag
+                    <form method="post" class="d-flex flex-wrap align-items-center gap-2" id="submitTag" onsubmit="submitTagForm(event)">
+                        <div class="input-group h-25 mt-1">
+
+                        <input autofocus class="form-control " type="text"
+                               name="name"
+                               placeholder="Enter a tag name..."
+                               id="tagInput"
+                               th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
+                               th:data-user-id="${userId}"
+                               th:data-record-id="${recordId}">
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-end-pill ps-2"
+                                id="addTag" style="font-size: 1.2rem !important;color: #001A59!important;
+                       width: 4rem !important;
+                       background: white !important;
+                       padding: 0 !important;
+                       margin-left: 0 !important;padding-right: 1rem
+                       !important;"><svg xmlns="http://www.w3.org/2000/svg"
+                                         width="16"
+                                         height="16"
+                                         fill="#001A59"
+                                         class="bi bi-plus"
+                                         viewBox="0 0 16 16"
+                                         style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);">
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                        </svg>Add Tag
                         </button>
+                        </div>
                     </form>
+
+                    <div id="tagMessageArea" class="mt-2 w-100"></div>
                 </div>
-            </div>
-            <div th:if="${noCharactersErrorMessage}"
-                 class="alert alert-danger mt-2 custom-error" role="alert">
-                <span th:utext="${noCharactersErrorMessage}"></span>
-            </div>
-            <div th:if="${noCharactersErrorMessage == null and maxAssignedRecordsExceededMessage != null}"
-                 class="alert alert-danger mt-2 custom-error" role="alert">
-                <span th:utext="${maxAssignedRecordsExceededMessage}"></span>
             </div>
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
@@ -166,6 +184,7 @@
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
+
             </div>
             <div aria-labelledby="tasks-tab" class="tab-pane fade show active" id="tasks" role="tabpanel">
                 <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
@@ -175,7 +194,7 @@
                     <div class="col"  id
                             ="taskRenovation"
                          th:each="task : ${renovationTasks}">
-                        <div class="card h-100 mb-5 p-2">
+                        <div class="card h-100 mb-5 p-2 task-card">
                             <div class="card-body d-flex flex-column m-2">
                                 <!-- generated by Chatgpt-->
                                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -385,29 +404,27 @@
                             </a>
                         </ul>
                         <!--            Button for more than 10 pages +=2 pages-->
-                        <div th:if="${totalNumPages > 10}">
+                        <ul class="pagination mb-0 " th:if="${totalNumPages > 10}">
                             <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo <= 0} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
                                 First
                             </a>
-                            <ul class="pagination mb-0">
-                                <li class="page-item"
-                                    th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
-                                         (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
-                                    <a class="page-link"
-                                       th:classappend="${pageNo == i} ? ' current-page-active'"
-                                       th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
-                                       th:text="${i + 1}">
-                                    </a>
-                                </li>
-                            </ul>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
+                                     (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
+                                <a class="page-link"
+                                   th:classappend="${pageNo == i} ? ' current-page-active'"
+                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
+                                   th:text="${i + 1}">
+                                </a>
+                            </li>
                             <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
                                 Last
                             </a>
-                        </div>
+                        </ul>
                     </nav>
                 </div>
 

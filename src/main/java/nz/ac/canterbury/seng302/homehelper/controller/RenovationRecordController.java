@@ -12,13 +12,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
@@ -494,37 +493,79 @@ public class RenovationRecordController {
     }
 
     /**
+     * Handles AJAX autocomplete requests for tag names associated with a renovation task.
+     * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
+     * that partially match the query string provided by the user.
+     *
+     * @param userId   the ID of the authenticated user
+     * @param recordId the ID of the renovation record being edited
+     * @param query    the partial input from the user used to filter tag names
+     * @return a list of matching tag names, or an empty list if the user is not authorized
+     */
+    @GetMapping("/renovation/{id}/task/edit/{recordId}/tags")
+    @ResponseBody
+    public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
+                                            @PathVariable("recordId") Long recordId,
+                                            @RequestParam("q") String query) {
+        logger.info("GET /renovation/{id}/task/edit/{recordId}/tags");
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return Collections.emptyList(); // Don't return a String!
+
+        return renovationService.getTagFromQuery(query); // should return List<String>
+    }
+
+    /**
      * Adds a tag to a renovation record on add tag button click
      *
      * @param userId uniquely identifies the user
      * @param recordId uniquely identifies a record
      * @param name the name of the tag
-     * @return the same page
+     * @return a message regarding if the action was completed
      */
     @PostMapping("/renovation/{id}/tag/{recordId}")
-    public String addTag(@PathVariable("id") Long userId,
+    @ResponseBody
+    public ResponseEntity<?>  addTag(@PathVariable("id") Long userId,
                          @PathVariable("recordId") Long recordId,
                          @RequestParam String name,
                          Model model) {
-        Map<String, String> errors;
-        String redirect = checkAuthenticatedUser(userId, recordId);
-        if (redirect != null) return redirect;
 
-        Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
-        if (renovationRecord.isPresent()) {
-            Tag newTag = renovationService.createTag(name, renovationRecord.get());
-            errors = renovationValidator.validateTag(newTag, renovationRecord.get());
+            String redirect = checkAuthenticatedUser(userId, recordId);
+            if (redirect != null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));;
 
-            if (errors.isEmpty()) {
-                renovationService.saveTag(newTag);
-                renovationService.updateRenovationRecord(renovationRecord.get());
-            } else {
-                addErrorFields(model, errors);
-                List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
-                rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
-                return "viewRenovation";
+            Optional<RenovationRecord> renovationRecordOpt = renovationService.getOneRenovationRecord(Math.toIntExact(recordId));
+            if (renovationRecordOpt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
             }
-        }
-        return "redirect:/renovation/" + userId + "/view/" + recordId;
+
+            RenovationRecord renovationRecord = renovationRecordOpt.get();
+            Tag tag = renovationService.getTagByName(name.toLowerCase());
+
+            if (tag != null) {
+                if (!tag.isAlreadyAssignedTo(renovationRecord)) {
+                    Map<String, String> errors =
+                            renovationValidator.validateTag(tag, renovationRecord);
+
+                    if (errors.isEmpty()) {
+                        tag.addRenovationRecord(renovationRecord);
+                        renovationService.saveTag(tag);
+                        return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
+                    } else {
+                        return ResponseEntity.badRequest().body(errors);
+                    }
+                } else {
+                    return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
+                }
+            } else {
+                tag = renovationService.createTag(name);
+                Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+
+                if (errors.isEmpty()) {
+                    tag.addRenovationRecord(renovationRecord);
+                    renovationService.saveTag(tag);
+                    return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
+                } else {
+                    return ResponseEntity.badRequest().body(errors);
+                }
+            }
     }
 }
