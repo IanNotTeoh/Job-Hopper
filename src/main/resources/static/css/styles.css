@@ -113,13 +113,10 @@ span.span-text {
     height: 2.375rem;
     padding: 0.625rem;
     font-size: 1.2rem;
-    font-family: 'Source Sans Pro', sans-serif;
-    color: #001A59;
     background-color: #FFFFFF;
     border: 0.0625rem solid #ccc;
     border-radius: 0.25rem;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    margin-right: 1rem;
+    transition: box-shadow 0.3s ease;
     flex: 1 1 0;
     min-width: 0;
 }
@@ -413,6 +410,14 @@ a.btn.index-btn {
     color: #F2F3F5 !important;
     transform: scale(1.05);
 }
+/*task card*/
+div.card.task-card{
+    margin-top: 2rem !important;
+    width: 83% !important;
+    min-width: 17.5rem !important;
+    font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+    padding: 2rem 2rem 2rem !important;
+}
 
 
 /* Nav Links Unified Look */
@@ -497,6 +502,7 @@ button.magnify-btn:hover {
     -webkit-box-orient: vertical;
     text-overflow: ellipsis;
     margin-bottom: 1rem;
+    font-size: 1.2rem;
 }
 
 a.view-card {
@@ -581,7 +587,7 @@ input.form-control:focus {
     border-radius: 0 0 0.5rem 0.5rem;
     padding: 2rem;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    min-height: 350px;
+    min-height: fit-content;
 }
 .tab-pane.fade {
     transition: opacity 0.3s ease-in-out;
@@ -616,9 +622,9 @@ input.form-control:focus {
 #taskEdit
 {
     font-size: 1.3rem !important;
-    width: 40% !important;
+    width: 53% !important;
     color: white !important;
-    padding: 0 !important;
+    padding: 1rem !important;
     margin-left: 0 !important;
     height:15%!important;
 }
@@ -626,7 +632,7 @@ input.form-control:focus {
 
 
 a.btn.btn-primary.paginationEnd,
-a.page-link {
+a.page-link,#goButton {
     color: #004080 !important;              /* Deep professional blue */
     background-color: transparent;
     border: none;
@@ -637,7 +643,7 @@ a.page-link {
     border-radius: 0.375rem;
 }
 
-a.page-link:hover,
+a.page-link:hover,#goButton:hover,#gotButton:focus,
 a.page-link:focus,
 a.btn.btn-primary.paginationEnd:hover,
 a.btn.btn-primary.paginationEnd:focus {
@@ -800,6 +806,19 @@ a.btn.disabled {
 
 /* iPad / Tablet */
 @media screen and (max-width: 1200px) and (max-height: 1368px) {
+    h4{
+        font-size: 1.3rem;
+    }
+    .tab-content {
+        margin-top: 1rem !important;
+        width: 100% !important;
+        /*min-width: fit-content !important;*/
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 2rem 2rem 2rem !important;
+        /*margin-left: auto !important;*/
+        margin-right: auto !important;
+        float: none;
+    }
     #recordPublicCheckboxWrapper{
         flex-direction: column;
         align-items: flex-start;
@@ -811,11 +830,13 @@ a.btn.disabled {
     .text-muted {
         font-size: 1.2rem !important;
     }
-   #renovationDetailsSection {
-        width: 80% !important;
-        font-size: 1.4rem;
-        padding: 2rem 1rem!important;
+
+    #renovationDetailsSection {
+           min-width: 89% !important;
+           font-size: 1.4rem;
+           padding: 2rem 1rem !important;
     }
+
 
 
     .location-toggle i {
@@ -824,6 +845,7 @@ a.btn.disabled {
 
     div.container-fluid {
         width: 70%;
+        margin-top: 3rem !important;
         min-width: 40rem !important;
         font-size: clamp(1rem, 1rem, 1.3rem);
     }
@@ -839,7 +861,7 @@ a.btn.disabled {
     }
 
     label.form-label {
-        font-size: clamp(1.2rem, 1.7rem, 2rem);
+        font-size: clamp(1.2rem, 1.7rem, 2rem) !important;
     }
 
     input.form-control, textarea.form-control {
@@ -982,15 +1004,15 @@ a.btn.disabled {
 
 /*Phone*/
 @media screen and (max-width: 700px) and (max-height: 932px) {
-    #taskEdit
-    {  font-size: 1rem !important;
+    #taskEdit {
+        font-size: 1rem !important;
         white-space: nowrap;
         font-weight: 300;
-        width: 40% !important;
+        width: 19% !important;
         color: white !important;
-        height: 20% !important;
-        padding-left: 10% !important;
-        padding-right: 10% !important;
+        height: 14% !important;
+        padding-left: 7% !important;
+        padding-right: 9% !important;
     }
     .custom-modal-width {
         max-width: 85vw;
@@ -1032,11 +1054,29 @@ a.btn.disabled {
         font-size: 1rem;
     }
 
-    div.card, #renovationDetailsSection {
-        width: 80% !important;
-        min-width: 18rem !important;
+    div.card{
+        margin-top: 2rem !important;
+        /*width: 83% !important;*/
+        min-width: 19rem !important;
         font-size: clamp(0.8rem, 0.5vw, 0.7rem);
-        padding: 2rem 1.2rem 2rem !important;
+        padding: 2rem 2rem 2rem !important;
+    }
+    div.card.task-card{
+        margin-top: 1rem !important;
+        width: 60% !important;
+        min-width: fit-content !important;
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 2rem 2rem 2rem !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        float: none;
+    }
+    #renovationDetailsSection {
+        width: 83% !important;
+        min-width: 16.5rem !important;
+        font-size: clamp(0.8rem, 0.5vw, 0.7rem);
+        padding: 0 1rem 0 !important;
+
     }
 
     h2.card-title,
