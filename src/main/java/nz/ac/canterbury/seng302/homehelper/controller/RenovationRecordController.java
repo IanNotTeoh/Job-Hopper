@@ -530,7 +530,6 @@ public class RenovationRecordController {
                     return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
                 }
             } else {
-                logger.info(String.valueOf(renovationRecord.getTags().size()));
                 tag = renovationService.createTag(name);
                 Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
 
