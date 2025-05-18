@@ -585,12 +585,21 @@ public class RenovationRecordController {
     }
 
 
-    @PostMapping("/renovation/tag/delete/{recordId}")
+    @PostMapping("/renovation/{id}/tag/delete/{recordId}")
     @ResponseBody
-    public ResponseEntity<?> deleteTagRenovationAssociation(@PathVariable("recordId") Long recordId,
-                                     @RequestParam Long tagId,
-                                     Model model) {
-        renovationService.deleteTagRecordAssociation(recordId, tagId);
-        return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
+    public ResponseEntity<?> deleteTagRenovationAssociation(@PathVariable("id") Long userId,
+                                                            @PathVariable("recordId") Long recordId,
+                                                            @RequestParam Long tagId,
+                                                            Model model) {
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));
+
+        try {
+            renovationService.deleteTagRecordAssociation(recordId, tagId);
+            return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Tag association could not be deleted."));
+        }
     }
 }
