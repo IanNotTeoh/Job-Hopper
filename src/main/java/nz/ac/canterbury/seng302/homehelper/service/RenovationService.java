@@ -326,4 +326,13 @@ public class RenovationService {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.findAllRecordByUserId(userId, pageable);
     }
+
+    /**
+     * Deletes a renovation record's tag association
+     *
+     * @param renovationId uniquely identifies a renovation
+     */
+    public void deleteTagRecordAssociation(Long renovationId, Long tagId) {
+        tagRepository.deleteTagAssociationsByRenovationId(renovationId, tagId);
+    }
 }

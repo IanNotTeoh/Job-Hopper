@@ -101,18 +101,19 @@ function submitTagForm(event) {
             messageArea.innerHTML = "";
 
             if (ok) {
-                messageArea.innerHTML = `<div class="alert alert-success w-50">${data.message}</div>`;
                 input.value = "";
 
                 const tagList = document.getElementById("tagList");
                 if (tagList) {
+                    const tag = data.tag;
                     const tagBadge = document.createElement("span");
                     tagBadge.className = "badge me-2 d-inline-flex align-items-center";
                     tagBadge.style.fontSize = "medium";
                     tagBadge.style.backgroundColor = "#001A59";
                     tagBadge.style.color = "white";
                     tagBadge.style.paddingRight = "0.5rem";
-                    tagBadge.textContent = name;
+                    tagBadge.textContent = tag.name;
+
                     const closeBtn = document.createElement("button");
                     closeBtn.type = "button";
                     closeBtn.innerHTML = "&times;";
@@ -122,8 +123,9 @@ function submitTagForm(event) {
                     closeBtn.style.color = "white";
                     closeBtn.style.fontSize = "1rem";
                     closeBtn.style.cursor = "pointer";
-                    //TODO: IMPLEMENT THE ONclICK
-                    closeBtn.onclick = () => tagBadge.remove();
+                    closeBtn.setAttribute("data-tag-id", tag.id);
+                    closeBtn.onclick = () => removeTag(closeBtn);
+
                     tagBadge.appendChild(closeBtn);
                     tagList.appendChild(tagBadge);
                 }
@@ -142,8 +144,29 @@ function submitTagForm(event) {
 
     const messageArea = document.getElementById("tagMessageArea");
 
-    setTimeout(() => {
-        messageArea.innerHTML = "";
-    }, 0.1 * 60 * 1000);
+    // setTimeout(() => {
+    //     messageArea.innerHTML = "";
+    // }, 0.1 * 60 * 1000);
+}
+
+function removeTag(button) {
+    const tagId = button.getAttribute("data-tag-id");
+    const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
+
+    const url = `/renovation/tag/delete/${recordId}`;
+
+    const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+    fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            [csrfHeader]: csrfToken
+        },
+        body: `tagId=${encodeURIComponent(tagId)}`
+    })
+        .then(res => res.json().then(data => ({ ok: res.ok, data })));
+        button.parentElement.remove();
 }
 

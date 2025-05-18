@@ -505,43 +505,59 @@ public class RenovationRecordController {
                          @RequestParam String name,
                          Model model) {
 
-            String redirect = checkAuthenticatedUser(userId, recordId);
-            if (redirect != null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));;
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));;
 
-            Optional<RenovationRecord> renovationRecordOpt = renovationService.getOneRenovationRecord(Math.toIntExact(recordId));
-            if (renovationRecordOpt.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
-            }
+        Optional<RenovationRecord> renovationRecordOpt = renovationService.getOneRenovationRecord(Math.toIntExact(recordId));
+        if (renovationRecordOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
+        }
 
-            RenovationRecord renovationRecord = renovationRecordOpt.get();
-            Tag tag = renovationService.getTagByName(name.toLowerCase());
+        RenovationRecord renovationRecord = renovationRecordOpt.get();
+        Tag tag = renovationService.getTagByName(name.toLowerCase());
 
-            if (tag != null) {
-                if (!tag.isAlreadyAssignedTo(renovationRecord)) {
-                    Map<String, String> errors =
-                            renovationValidator.validateTag(tag, renovationRecord);
-
-                    if (errors.isEmpty()) {
-                        tag.addRenovationRecord(renovationRecord);
-                        renovationService.saveTag(tag);
-                        return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
-                    } else {
-                        return ResponseEntity.badRequest().body(errors);
-                    }
-                } else {
-                    return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
-                }
-            } else {
-                tag = renovationService.createTag(name);
+        if (tag != null) {
+            if (!tag.isAlreadyAssignedTo(renovationRecord)) {
                 Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
 
                 if (errors.isEmpty()) {
                     tag.addRenovationRecord(renovationRecord);
                     renovationService.saveTag(tag);
-                    return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
+                    return ResponseEntity.ok(Map.of(
+                            "message", "Tag added successfully.",
+                            "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
+                    ));
                 } else {
                     return ResponseEntity.badRequest().body(errors);
                 }
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
             }
+        } else {
+            tag = renovationService.createTag(name);
+            Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+
+            if (errors.isEmpty()) {
+                tag.addRenovationRecord(renovationRecord);
+                renovationService.saveTag(tag);
+                return ResponseEntity.ok(Map.of(
+                        "message", "Tag added successfully.",
+                        "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
+                ));
+
+            } else {
+                return ResponseEntity.badRequest().body(errors);
+            }
+        }
+    }
+
+
+    @PostMapping("/renovation/tag/delete/{recordId}")
+    @ResponseBody
+    public ResponseEntity<?> deleteTagRenovationAssociation(@PathVariable("recordId") Long recordId,
+                                     @RequestParam Long tagId,
+                                     Model model) {
+        renovationService.deleteTagRecordAssociation(recordId, tagId);
+        return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
     }
 }

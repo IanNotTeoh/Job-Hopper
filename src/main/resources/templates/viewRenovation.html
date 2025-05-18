@@ -14,7 +14,7 @@
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/toggleSwitch.js}"></script>
-    <script th:src="@{/searchAutocomplete.js}"></script>
+    <script th:src="@{/tagCRUD.js}"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
@@ -159,6 +159,7 @@
             <span th:text="${tag.name}"></span>
             <button type="button"
                     th:attr="data-tag-name=${tag.name}"
+                    th:data-tag-id="${tag.tagId}"
                     class="btn-close ms-2"
                     onclick="removeTag(this)"
                     style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;">
