@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,30 +36,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationControllerViewIntegrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockBean
-    private JavaMailSender javaMailSender;
-
-    @MockBean
-    private SessionValidator sessionValidator;
-
-    @Autowired
-    private RenovationRecordController renovationRecordController;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private TaskRepository taskRepository;
-
-    @Autowired
-    private RenovationService renovationService;
     private final String validUserPassword = "Password123!";
     UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
-    private RenovationRecord renovationRecord;
     UserProfile savedUser;
+    @Autowired
+    private MockMvc mockMvc;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    @MockBean
+    private SessionValidator sessionValidator;
+    @Autowired
+    private RenovationRecordController renovationRecordController;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private TaskRepository taskRepository;
+    @Autowired
+    private RenovationService renovationService;
+    private RenovationRecord renovationRecord;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
 
     @BeforeEach
     void setup() {
@@ -77,6 +79,7 @@ class RenovationControllerViewIntegrationTest {
     private RenovationRecord saveRecordForUserWithTasks() {
         saveUser();
         renovationRecord = new RenovationRecord("Name", "Description", savedUser);
+        renovationRecord.setPublicity(true);
         RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
         for (int i = 1; i <= 25; i++) {
             Task task = new Task("Test Task " + i, "description", null, savedRenovation);
@@ -85,6 +88,14 @@ class RenovationControllerViewIntegrationTest {
         }
         renovationService.updateRenovationRecord(savedRenovation);
         return savedRenovation;
+    }
+
+    private UserProfile saveValidUser(UserProfile userToSave) {
+        UserProfile savedUser = userService.addUser(userToSave);
+        Authentication key = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(savedUser.getEmail(), validUserPassword));
+        SecurityContextHolder.getContext().setAuthentication(key);
+        return savedUser;
     }
 
     @Test
@@ -115,7 +126,7 @@ class RenovationControllerViewIntegrationTest {
 
     @Test
     @Transactional
-    public void testPagination_PageOutOfRange_NotFoundPage() throws Exception {
+    void testPagination_PageOutOfRange_NotFoundPage() throws Exception {
         saveUser();
         when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
@@ -130,7 +141,7 @@ class RenovationControllerViewIntegrationTest {
 
     @Test
     @Transactional
-    public void testPagination_InvalidNegativePage_NotFoundPage() throws Exception {
+    void testPagination_InvalidNegativePage_NotFoundPage() throws Exception {
         saveUser();
         when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
@@ -141,5 +152,48 @@ class RenovationControllerViewIntegrationTest {
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("notFound"));
+    }
+
+    @Test
+    void testIsFromSearch_ViewRecordFromSearchResult_FromSearchIsTrue() throws Exception {
+        saveUser();
+        RenovationRecord publicRecord1 = new RenovationRecord("user 1 public record", "its public", savedUser);
+        publicRecord1.setPublicity(true);
+        RenovationRecord savedRenovation = renovationService.addRenovationRecord(publicRecord1);
+        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+                        .param("pageNo", "1")
+                        .param("pageSize", "6")
+                        .param("browsePageNo", "5")
+                        .param("browsePageSize", "5"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("viewRenovation"))
+                .andExpect(model().attribute("name", savedRenovation.getName()))
+                .andExpect(model().attribute("description", savedRenovation.getDescription()))
+                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("pageNo", 1))
+                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("fromSearch", true));
+    }
+
+    @Test
+    void testUserOwnRecords_ViewUser2PublicRecordThatUser1DoesNotOwn_UserOwnsRecordIsFalse() throws Exception {
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithTasks();
+        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!"));
+        when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
+
+        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+                        .param("pageNo", "1")
+                        .param("pageSize", "6")
+                        .param("browsePageNo", "5")
+                        .param("browsePageSize", "5"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("viewRenovation"))
+                .andExpect(model().attribute("name", savedRenovation.getName()))
+                .andExpect(model().attribute("description", savedRenovation.getDescription()))
+                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("pageNo", 1))
+                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("userOwnsRecord", false));
     }
 }

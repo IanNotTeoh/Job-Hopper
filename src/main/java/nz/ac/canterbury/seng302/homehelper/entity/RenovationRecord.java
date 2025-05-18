@@ -114,11 +114,6 @@ public class RenovationRecord {
         return tags;
     }
 
-    public void addTag(Tag tag) {
-        this.tags.add(tag);
-    }
-
-
     public void addRoom(Room room) {
         this.rooms.add(room);
     }
@@ -150,6 +145,7 @@ public class RenovationRecord {
             this.rooms.addAll(rooms);
         }
     }
+
     /**
      * Adds the specified tag to this renovation record if it is not already associated.
      *
