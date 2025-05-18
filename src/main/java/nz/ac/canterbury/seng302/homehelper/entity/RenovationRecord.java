@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +40,7 @@ public class RenovationRecord {
     private List<Room> rooms;
 
     @Column
-    private Boolean isPublic;
+    private boolean isPublic;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "location_id")
@@ -109,9 +110,13 @@ public class RenovationRecord {
         return tasks;
     }
 
-    public List<Tag> getTags() {return tags;}
+    public List<Tag> getTags() {
+        return tags;
+    }
 
-    public void addTag(Tag tag) {this.tags.add(tag);}
+    public void addTag(Tag tag) {
+        this.tags.add(tag);
+    }
 
 
     public void addRoom(Room room) {
@@ -146,11 +151,11 @@ public class RenovationRecord {
         }
     }
 
-    public Boolean getPublicity() {
+    public boolean getPublicity() {
         return this.isPublic;
     }
 
-    public void setPublicity(Boolean isPublic) {
+    public void setPublicity(boolean isPublic) {
         this.isPublic = isPublic;
     }
 }

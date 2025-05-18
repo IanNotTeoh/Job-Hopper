@@ -32,7 +32,13 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.REC
 
 @Controller
 public class RenovationRecordController {
+    public static final String ERROR_PAGE_ERROR_MESSAGE = "errorMessage";
+    public static final String NOT_FOUND = "notFound";
+    public static final String ERROR_TITLE = "errorTitle";
+    public static final String NOT_FOUND_404 = "Not Found 404";
+    public static final String LOGGED_IN_ERROR = "loggedInError";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
+    private static final String VIEW_RENOVATION = "viewRenovation";
     private final RenovationService renovationService;
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
@@ -54,6 +60,20 @@ public class RenovationRecordController {
         this.taskService = taskService;
         this.locationValidator = locationValidator;
         this.locationService = locationService;
+    }
+
+    private static void addRenovationTaskAttributes(Model model, Page<Task> allTasks) {
+        model.addAttribute("renovationTasks", allTasks);
+        model.addAttribute("pageNo", allTasks.getNumber());
+        model.addAttribute("pageSize", allTasks.getSize());
+        model.addAttribute("totalNumPages", allTasks.getTotalPages());
+        model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
+    }
+
+    private static void addFromSearchPageAttributes(Integer browsePageNo, Integer browsePageSize, Model model, boolean fromSearchPage) {
+        model.addAttribute("fromSearch", fromSearchPage);
+        model.addAttribute("browsePageNo", browsePageNo);
+        model.addAttribute("browsePageSize", browsePageSize);
     }
 
     /**
@@ -118,12 +138,8 @@ public class RenovationRecordController {
     public String displayEditRecord(@PathVariable int recordId,
                                     @PathVariable("id") Long userId,
                                     Model model) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            return "redirect:/login";
-        }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, (long) recordId)) {
-            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
-        }
+        String redirect = checkAuthenticatedUser(userId, (long) recordId);
+        if (redirect != null) return redirect;
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
         int userIdAsInt = userId.intValue();
         if (displayRecord.isPresent()) {
@@ -204,42 +220,53 @@ public class RenovationRecordController {
                              @PathVariable("recordId") int recordId,
                              @RequestParam(defaultValue = "0") int pageNo,
                              @RequestParam(defaultValue = "6") int pageSize,
+                             @RequestParam(required = false) Integer browsePageNo,
+                             @RequestParam(required = false) Integer browsePageSize,
                              Model model) {
         if (pageNo < 0) {
-            return "notFound";
+            return NOT_FOUND;
         }
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
-            RenovationRecord record = recordToDisplay.get();
-            if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId) && !record.getPublicity()) {
-                model.addAttribute("errorMessage", RECORD_NOT_FOUND);
-                model.addAttribute("errorTitle", "Not Found 404");
-                return "loggedInError";
-            } else if (sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
-                addRecordModelAttributes(model, record, userId);
-                Page<Task> allTasks = taskService.getAllTasksPaged(record.getRenovationId(), pageNo, pageSize);
-                if (pageNo > allTasks.getTotalPages()) {
-                    return "notFound";
-                }
-                model.addAttribute("renovationTasks", allTasks);
-                model.addAttribute("pageNo", allTasks.getNumber());
-                model.addAttribute("pageSize", allTasks.getSize());
-                model.addAttribute("totalNumPages", allTasks.getTotalPages());
-                model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
-                return "viewRenovation";
-            } else if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId) && record.getPublicity()) {
-                addRecordModelAttributes(model, record, userId);
-                List<Task> renovationTasks =
-                        this.taskService.getRenovationTask(record.getRenovationId());
-                model.addAttribute("renovationTasks", renovationTasks);
-                model.addAttribute("isPublic", record.getPublicity());
-                model.addAttribute("ownsRecord", sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId));
-                return "viewRenovation";
+            RenovationRecord renovationRecord = recordToDisplay.orElse(null);
+            if (renovationRecord == null) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return NOT_FOUND;
             }
+            boolean fromSearchPage = browsePageNo != null && browsePageSize != null;
+            boolean userOwnsThisRecord = sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId);
+            boolean isPublicRecord = renovationRecord.getPublicity();
+            if (!userOwnsThisRecord && !isPublicRecord) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
+            } else if (userOwnsThisRecord) {
+                addRecordModelAttributes(model, renovationRecord, userId);
+                Page<Task> allTasks = taskService.getAllTasksPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+                if (pageNo > allTasks.getTotalPages()) {
+                    return NOT_FOUND;
+                }
+                addRenovationTaskAttributes(model, allTasks);
+                model.addAttribute("userOwnsRecord", true);
+                addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage);
+                return VIEW_RENOVATION;
+            }
+            // userOwnsThisRecord is always false here, but isPublicRecord is always true
+            addRecordModelAttributes(model, renovationRecord, userId);
+            Page<Task> allTasks = taskService.getAllTasksPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+            if (pageNo > allTasks.getTotalPages()) {
+                return NOT_FOUND;
+            }
+            model.addAttribute("userOwnsRecord", false);
+            addRenovationTaskAttributes(model, allTasks);
+            addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage);
+            return VIEW_RENOVATION;
+
         }
-        model.addAttribute("errorTitle", "Not Found 404");
-        model.addAttribute("errorMessage", ERROR_DIRECTION_MESSAGE);
-        return "loggedInError";
+        model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+        model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+        return LOGGED_IN_ERROR;
     }
 
     /**
@@ -259,9 +286,9 @@ public class RenovationRecordController {
                                Model model) {
         if (sessionValidator.isUserLoggedIn((long) userId)) {
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
-                model.addAttribute("errorMessage", RECORD_NOT_FOUND);
-                model.addAttribute("errorTitle", "Not Found 404");
-                return "loggedInError";
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
             }
             Optional<RenovationRecord> recordToDelete = this.renovationService.getOneRenovationRecord(recordId);
             if (recordToDelete.isPresent()) {
@@ -269,9 +296,9 @@ public class RenovationRecordController {
                 return REDIRECT_REDIRECT_ALL_RENOVATIONS;
             }
         }
-        model.addAttribute("errorTitle", "Not Found 404");
-        model.addAttribute("errorMessage", ERROR_DIRECTION_MESSAGE);
-        return "loggedInError";
+        model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+        model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+        return LOGGED_IN_ERROR;
     }
 
     /**
@@ -420,7 +447,7 @@ public class RenovationRecordController {
         try {
             Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize, userId);
             if (pageNo > renovations.getTotalPages()) {
-                return "notFound";
+                return NOT_FOUND;
             }
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("userId", userId);
@@ -433,7 +460,7 @@ public class RenovationRecordController {
             return "searchResults";
         } catch (Exception e) {
             logger.error(e.getMessage());
-            return "notFound";
+            return NOT_FOUND;
         }
     }
 
@@ -448,6 +475,9 @@ public class RenovationRecordController {
     public String changePublicity(@PathVariable("userId") int userId,
                                   @PathVariable("recordId") int recordId,
                                   Model model) {
+        String redirect = checkAuthenticatedUser((long) userId, (long) recordId);
+        if (redirect != null) return redirect;
+
         Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         if (optionalRecord.isPresent()) {
             RenovationRecord modifiedRecord = optionalRecord.get();
@@ -506,7 +536,7 @@ public class RenovationRecordController {
                 addErrorFields(model, errors);
                 List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
                 rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
-                return "viewRenovation";
+                return VIEW_RENOVATION;
             }
         }
         logger.info("Tag Added");
