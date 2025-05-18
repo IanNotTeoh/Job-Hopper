@@ -59,10 +59,21 @@
             font-size: 1rem !important;
         }
 
+        .back-link {
+            text-decoration: none;
+            color: #001A59;
+            font-weight: 500;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
+        }
+
+        .back-link:hover {
+            color: #0a58ca;
+            text-decoration: underline;
+        }
 
         @media (max-width: 576px) {
-
-
             .cancel-btn.rounded-4 {
                 font-size: 1rem;
                 height: 15% !important;
@@ -75,6 +86,12 @@
 <div class="d-flex justify-content-center align-items-start ">
     <div class="container-fluid p-5 w-75 m-auto" id="renovationDetailsSection">
         <div>
+            <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
+                <a class="back-link"
+                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                    &lt; Back to Search Results
+                </a>
+            </div>
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
                     <h2 class="card-title mb-0 ms-0 text-wrap align-bottom "
@@ -91,18 +108,6 @@
                         </label>
                         <span class="switch-label" id="switchLabel">Private</span>
                     </div>
-                    <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
-                       th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
-                       th:if="${fromSearch != null and fromSearch}">
-                        <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
-                             width="20" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                            <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
-                                  fill-rule="evenodd"/>
-                        </svg>
-                        Back to Search Results
-                    </a>
-
                 </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-3" th:if="${userOwnsRecord}">

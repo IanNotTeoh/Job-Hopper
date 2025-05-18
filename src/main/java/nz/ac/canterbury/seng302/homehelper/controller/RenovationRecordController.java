@@ -70,10 +70,11 @@ public class RenovationRecordController {
         model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
     }
 
-    private static void addFromSearchPageAttributes(Integer browsePageNo, Integer browsePageSize, Model model, boolean fromSearchPage) {
+    private static void addFromSearchPageAttributes(Integer browsePageNo, Integer browsePageSize, Model model, boolean fromSearchPage, String searchString) {
         model.addAttribute("fromSearch", fromSearchPage);
         model.addAttribute("browsePageNo", browsePageNo);
         model.addAttribute("browsePageSize", browsePageSize);
+        model.addAttribute("searchString", searchString);
     }
 
     /**
@@ -222,6 +223,7 @@ public class RenovationRecordController {
                              @RequestParam(defaultValue = "6") int pageSize,
                              @RequestParam(required = false) Integer browsePageNo,
                              @RequestParam(required = false) Integer browsePageSize,
+                             @RequestParam(required = false, defaultValue = "") String searchString,
                              Model model) {
         if (pageNo < 0) {
             return NOT_FOUND;
@@ -249,7 +251,7 @@ public class RenovationRecordController {
                 }
                 addRenovationTaskAttributes(model, allTasks);
                 model.addAttribute("userOwnsRecord", true);
-                addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage);
+                addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
                 return VIEW_RENOVATION;
             }
             // userOwnsThisRecord is always false here, but isPublicRecord is always true
@@ -260,7 +262,7 @@ public class RenovationRecordController {
             }
             model.addAttribute("userOwnsRecord", false);
             addRenovationTaskAttributes(model, allTasks);
-            addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage);
+            addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             return VIEW_RENOVATION;
 
         }
