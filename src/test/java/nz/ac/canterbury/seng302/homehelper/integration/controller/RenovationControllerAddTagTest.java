@@ -115,8 +115,6 @@ class RenovationControllerAddTagTest {
                         .param("name", tagName)
                         .with(csrf()))
                 .andExpect(status().isOk());
-
-
     }
 
     @ParameterizedTest
@@ -124,15 +122,15 @@ class RenovationControllerAddTagTest {
     @WithMockUser
     void TagNameSubmitted_InvalidInput_NotPersistedToDatabase(String invalidTag) throws Exception {
         saveRecords(saveUser());
-        RenovationRecord record = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        RenovationRecord renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
 
-        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, record.getRenovationId())
+        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, renovationRecord.getRenovationId())
                         .param("name", invalidTag)
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
 
-        record = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        Assertions.assertTrue(record.getTags().isEmpty());
+        renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        Assertions.assertTrue(renovationRecord.getTags().isEmpty());
     }
 
 }
