@@ -111,8 +111,9 @@ function submitTagForm(event) {
                     tagBadge.style.fontSize = "medium";
                     tagBadge.style.backgroundColor = "#001A59";
                     tagBadge.style.color = "white";
-                    tagBadge.style.paddingRight = "0.5rem";
                     tagBadge.textContent = tag.name;
+                    tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
+                    tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
 
                     const closeBtn = document.createElement("button");
                     closeBtn.type = "button";
