@@ -44,6 +44,8 @@ class RenovationRepositoryIntegrationTest {
         validUser = userRepository.save(validUser);
         renovationRecord1 = new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser);
         renovationRecord2 = new RenovationRecord("Bathroom Renovation", "Replaced sink", validUser);
+        renovationRecord1.setPublicity(true);
+        renovationRecord2.setPublicity(true);
         renovationRepository.save(renovationRecord1);
         renovationRepository.save(renovationRecord2);
     }

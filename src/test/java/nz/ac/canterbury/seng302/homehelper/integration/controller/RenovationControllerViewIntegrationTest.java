@@ -159,9 +159,10 @@ class RenovationControllerViewIntegrationTest {
         saveUser();
         RenovationRecord publicRecord1 = new RenovationRecord("user 1 public record", "its public", savedUser);
         publicRecord1.setPublicity(true);
+        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
         RenovationRecord savedRenovation = renovationService.addRenovationRecord(publicRecord1);
         mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
-                        .param("pageNo", "1")
+                        .param("pageNo", "0")
                         .param("pageSize", "6")
                         .param("browsePageNo", "5")
                         .param("browsePageSize", "5"))
@@ -170,7 +171,7 @@ class RenovationControllerViewIntegrationTest {
                 .andExpect(model().attribute("name", savedRenovation.getName()))
                 .andExpect(model().attribute("description", savedRenovation.getDescription()))
                 .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
-                .andExpect(model().attribute("pageNo", 1))
+                .andExpect(model().attribute("pageNo", 0))
                 .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
                 .andExpect(model().attribute("fromSearch", true));
     }
@@ -182,18 +183,15 @@ class RenovationControllerViewIntegrationTest {
         UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!"));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
 
-        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+        mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "1")
-                        .param("pageSize", "6")
-                        .param("browsePageNo", "5")
-                        .param("browsePageSize", "5"))
+                        .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viewRenovation"))
                 .andExpect(model().attribute("name", savedRenovation.getName()))
                 .andExpect(model().attribute("description", savedRenovation.getDescription()))
-                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("userId", user2.getUid().intValue()))
                 .andExpect(model().attribute("pageNo", 1))
-                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
                 .andExpect(model().attribute("userOwnsRecord", false));
     }
 }
