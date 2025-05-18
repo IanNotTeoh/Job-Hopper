@@ -101,14 +101,33 @@ function submitTagForm(event) {
             messageArea.innerHTML = "";
 
             if (ok) {
-                messageArea.innerHTML = `<div class="alert alert-success w-50">${data.message}</div>`;
                 input.value = "";
 
                 const tagList = document.getElementById("tagList");
                 if (tagList) {
+                    const tag = data.tag;
                     const tagBadge = document.createElement("span");
-                    tagBadge.className = "badge bg-primary me-2";
-                    tagBadge.textContent = name;
+                    tagBadge.className = "badge me-2 d-inline-flex align-items-center";
+                    tagBadge.style.fontSize = "medium";
+                    tagBadge.style.backgroundColor = "#001A59";
+                    tagBadge.style.color = "white";
+                    tagBadge.textContent = tag.name;
+                    tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
+                    tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
+
+                    const closeBtn = document.createElement("button");
+                    closeBtn.type = "button";
+                    closeBtn.innerHTML = "&times;";
+                    closeBtn.style.marginLeft = "0.5rem";
+                    closeBtn.style.border = "none";
+                    closeBtn.style.background = "transparent";
+                    closeBtn.style.color = "white";
+                    closeBtn.style.fontSize = "1rem";
+                    closeBtn.style.cursor = "pointer";
+                    closeBtn.setAttribute("data-tag-id", tag.id);
+                    closeBtn.onclick = () => removeTag(closeBtn);
+
+                    tagBadge.appendChild(closeBtn);
                     tagList.appendChild(tagBadge);
                 }
             } else {
@@ -126,8 +145,38 @@ function submitTagForm(event) {
 
     const messageArea = document.getElementById("tagMessageArea");
 
-    setTimeout(() => {
-        messageArea.innerHTML = "";
-    }, 0.1 * 60 * 1000);
+    // setTimeout(() => {
+    //     messageArea.innerHTML = "";
+    // }, 0.1 * 60 * 1000);
+}
+
+function removeTag(button) {
+    const tagId = button.getAttribute("data-tag-id");
+    const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
+
+    const url = `/renovation/tag/delete/${recordId}`;
+
+    const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+    fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            [csrfHeader]: csrfToken
+        },
+        body: `tagId=${encodeURIComponent(tagId)}`
+    })
+        .then(res => res.json().then(data => {
+            if(res.ok){
+                button.parentElement.remove();
+            } else {
+                alert((data.error || '') + " Fail to delete Tag.");
+
+            }
+        })).catch(error=>{
+            alert("An error occurred while trying to delete the tag. Please" +
+                " try Later");
+    })
 }
 
