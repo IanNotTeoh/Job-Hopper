@@ -9,6 +9,8 @@
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/RenovationRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
+    <script th:src="@{/dropdownArrowToggle.js}"></script>
+
     <style>
         button.submit-btn,
         button.btn-primary,
@@ -36,7 +38,8 @@
                        type="text">
             </div>
             <div class="alert alert-danger mt-3"
-                 role="alert" th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
+                 role="alert"
+                 th:if="${renovationNameErrorMessage != null and #strings.trim(renovationNameErrorMessage) != ''}">
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
 
@@ -53,7 +56,8 @@
                     characters</small>
             </div>
             <div class="alert alert-danger mt-3"
-                 role="alert" th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
+                 role="alert"
+                 th:if="${renovationDescErrorMessage != null and #strings.trim(renovationDescErrorMessage) != ''}">
                 <span th:utext="${renovationDescErrorMessage}"></span>
             </div>
 
@@ -83,7 +87,7 @@
                         List</label>
                     <ul id="list-container" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
-                            th:text="${room.name}"></li>
+                            th:text="${room != null and room.getClass().simpleName == 'Room'} ? ${room.name} : ${room}"></li>
                     </ul>
                 </div>
             </div>
@@ -94,6 +98,18 @@
                     descriptionCount();
                 });
             </script>
+
+            <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
+               data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
+                <span id="locationToggleText">Edit Location</span>
+                <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
+            </p>
+            <div class="collapse" id="locationSection">
+                <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
+            </div>
+            <input id="locationHasError" th:if="${hasLocationError}"
+                   type="hidden" value="true"/>
+
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
                 <button class="submit-btn btn-primary rounded-4 p-2 text-center"
                         type="submit">Submit

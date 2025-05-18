@@ -150,6 +150,17 @@ public class RenovationRecord {
             this.rooms.addAll(rooms);
         }
     }
+    /**
+     * Adds the specified tag to this renovation record if it is not already associated.
+     *
+     * @param tag the tag entity to add
+     */
+    public void addTag(Tag tag) {
+        if (tag != null && !this.tags.contains(tag)) {
+            this.tags.add(tag);
+            tag.getRenovationRecords().add(this); // maintain bidirectional consistency
+        }
+    }
 
     public boolean getPublicity() {
         return this.isPublic;

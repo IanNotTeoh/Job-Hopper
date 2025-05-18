@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,7 +12,7 @@ import java.util.List;
 public class Tag {
 
     @ManyToMany(mappedBy = "tags", fetch = FetchType.EAGER)
-    private List<RenovationRecord> renovationRecords;
+    private List<RenovationRecord> renovationRecords = new ArrayList<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,4 +45,30 @@ public class Tag {
     public void setName(String name) {this.name = name;}
 
     public Long getTagId() {return this.tagId;}
+
+    /**
+     * Adds the given renovation record to this tag if not already present,
+     * and ensures the bidirectional link is maintained.
+     *
+     * @param renovationRecord the renovation record to associate with this tag
+     */
+    public void addRenovationRecord(RenovationRecord renovationRecord) {
+        if (renovationRecord != null && !renovationRecords.contains(renovationRecord)) {
+            renovationRecords.add(renovationRecord);
+            renovationRecord.getTags().add(this);
+        }
+    }
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
+    /**
+     * Checks if this tag is already assigned to the given renovation record.
+     *
+     * @param renovationRecord the renovation record to check
+     * @return true if the tag is already assigned to the renovation record, false otherwise
+     */
+    public boolean isAlreadyAssignedTo(RenovationRecord renovationRecord) {
+        return this.renovationRecords.contains(renovationRecord);
+    }
+
 }

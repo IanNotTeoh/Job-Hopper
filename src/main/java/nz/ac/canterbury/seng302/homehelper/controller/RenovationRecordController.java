@@ -12,15 +12,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -141,11 +140,15 @@ public class RenovationRecordController {
                                     Model model) {
         String redirect = checkAuthenticatedUser(userId, (long) recordId);
         if (redirect != null) return redirect;
-        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId);
+        Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         int userIdAsInt = userId.intValue();
-        if (displayRecord.isPresent()) {
-            RenovationRecord record = displayRecord.get();
-            addRecordModelAttributes(model, record, userIdAsInt);
+        if (optionalRecord.isPresent()) {
+            RenovationRecord displayRecord = optionalRecord.get();
+            Location recordLocation = displayRecord.getLocation();
+            if (recordLocation != null) {
+                addLocationAttributes(recordLocation.getStreetAddress(), recordLocation.getSuburb(), recordLocation.getCity(), recordLocation.getPostcode(), recordLocation.getCountry(), model);
+            }
+            addRecordModelAttributes(model, displayRecord, userIdAsInt);
             return "editRenovation.html";
         }
         model.addAttribute("loggedIn", false);
@@ -155,14 +158,20 @@ public class RenovationRecordController {
     /**
      * Gets the renovation details from url parameters, runs validates and updates the record
      *
-     * @param name        of renovation record
-     * @param description of renovation record
-     * @param userId      of user editing its renovation
-     * @param recordId    of record edited
-     * @param rooms       list containing rooms and strings, string of new
-     *                    room added and room object of  rooms that the
-     *                    record had
-     * @param model       (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param name          of renovation record
+     * @param description   of renovation record
+     * @param userId        of user editing its renovation
+     * @param recordId      of record edited
+     * @param rooms         list containing rooms and strings, string of new
+     *                      room added and room object of  rooms that the
+     *                      record had
+     * @param streetAddress street address from the location data, may be empty
+     * @param suburb        suburb from the location data, may be empty, but as this is optional
+     *                      the form can still be valid without it
+     * @param city          city from the location data, may be empty
+     * @param postcode      postcode from the location data, may be empty
+     * @param country       country from the location data, may be empty
+     * @param model         (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return the next html page to load
      */
     @PostMapping("/renovation/{id}/edit/{recordId}")
@@ -172,6 +181,11 @@ public class RenovationRecordController {
                                @RequestParam String description,
                                @RequestParam(name = "rooms",
                                        required = false) List<Object> rooms,
+                               @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
+                               @RequestParam(name = "postcode", required = false) String postcode,
+                               @RequestParam(name = "country", required = false) String country,
                                Model model) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
@@ -188,19 +202,37 @@ public class RenovationRecordController {
         // Create and save updating renovation record
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordIdAsInt);
         if (recordToUpdate.isPresent()) {
-            RenovationRecord record = recordToUpdate.get();
-            Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !record.getName().equals(name));
-            if (errors.isEmpty()) {
-                record.setName(name);
-                record.setDescription(description);
-                List<Room> roomList = renovationService.createRooms(rooms,
-                        record);
-                record.setRoomsList(roomList);
-                renovationService.updateRenovationRecord(record);
+            RenovationRecord displayRecord = recordToUpdate.get();
+            Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, !displayRecord.getName().equals(name));
 
-                addRecordModelAttributes(model, record, userIdAsInt);
-                return "redirect:/renovation/" + userId + "/view/" + record.getRenovationId();
+            boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+            if (shouldCheckLocation) {
+                locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
+            }
+            if (errors.isEmpty()) {
+                displayRecord.setName(name);
+                displayRecord.setDescription(description);
+                List<Room> roomList = renovationService.createRooms(rooms,
+                        displayRecord);
+                displayRecord.setRoomsList(roomList);
+                renovationService.updateRenovationRecord(displayRecord);
+
+                addRecordModelAttributes(model, displayRecord, userIdAsInt);
+                if (shouldCheckLocation) {
+                    Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, displayRecord.getRenovationId());
+                    displayRecord.setLocation(location);
+                    renovationService.updateRenovationRecord(displayRecord);
+                } else if (displayRecord.getLocation() != null) {
+                    locationService.deleteLocationByLocationId(displayRecord.getLocation().getId());
+                    displayRecord.setLocation(null);
+                    renovationService.updateRenovationRecord(displayRecord);
+                }
+                return "redirect:/renovation/" + userId + "/view/" + displayRecord.getRenovationId();
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
+                addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
                 addErrorFields(model, errors);
                 rePopulateRenovationFormFields(model, userIdAsInt, name, description, rooms);
             }
@@ -510,38 +542,80 @@ public class RenovationRecordController {
     }
 
     /**
+     * Handles AJAX autocomplete requests for tag names associated with a renovation task.
+     * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
+     * that partially match the query string provided by the user.
+     *
+     * @param userId   the ID of the authenticated user
+     * @param recordId the ID of the renovation record being edited
+     * @param query    the partial input from the user used to filter tag names
+     * @return a list of matching tag names, or an empty list if the user is not authorized
+     */
+    @GetMapping("/renovation/{id}/task/edit/{recordId}/tags")
+    @ResponseBody
+    public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
+                                            @PathVariable("recordId") Long recordId,
+                                            @RequestParam("q") String query) {
+        logger.info("GET /renovation/{id}/task/edit/{recordId}/tags");
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return Collections.emptyList(); // Don't return a String!
+
+        return renovationService.getTagFromQuery(query); // should return List<String>
+    }
+
+    /**
      * Adds a tag to a renovation record on add tag button click
      *
      * @param userId   uniquely identifies the user
      * @param recordId uniquely identifies a record
      * @param name     the name of the tag
-     * @return the same page
+     * @return a message regarding if the action was completed
      */
     @PostMapping("/renovation/{id}/tag/{recordId}")
-    public String addTag(@PathVariable("id") Long userId,
-                         @PathVariable("recordId") Long recordId,
-                         @RequestParam String name,
-                         Model model) {
-        Map<String, String> errors;
-        String redirect = checkAuthenticatedUser(userId, recordId);
-        if (redirect != null) return redirect;
+    @ResponseBody
+    public ResponseEntity<?> addTag(@PathVariable("id") Long userId,
+                                    @PathVariable("recordId") Long recordId,
+                                    @RequestParam String name,
+                                    Model model) {
 
-        Optional<RenovationRecord> renovationRecord = renovationService.getOneRenovationRecord(recordId.intValue());
-        if (renovationRecord.isPresent()) {
-            Tag newTag = renovationService.createTag(name, renovationRecord.get());
-            errors = renovationValidator.validateTag(newTag, renovationRecord.get());
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));
+
+        Optional<RenovationRecord> renovationRecordOpt = renovationService.getOneRenovationRecord(Math.toIntExact(recordId));
+        if (renovationRecordOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
+        }
+
+        RenovationRecord renovationRecord = renovationRecordOpt.get();
+        Tag tag = renovationService.getTagByName(name.toLowerCase());
+
+        if (tag != null) {
+            if (!tag.isAlreadyAssignedTo(renovationRecord)) {
+                Map<String, String> errors =
+                        renovationValidator.validateTag(tag, renovationRecord);
+
+                if (errors.isEmpty()) {
+                    tag.addRenovationRecord(renovationRecord);
+                    renovationService.saveTag(tag);
+                    return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
+                } else {
+                    return ResponseEntity.badRequest().body(errors);
+                }
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
+            }
+        } else {
+            tag = renovationService.createTag(name);
+            Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
 
             if (errors.isEmpty()) {
-                renovationService.saveTag(newTag);
-                renovationService.updateRenovationRecord(renovationRecord.get());
+                tag.addRenovationRecord(renovationRecord);
+                renovationService.saveTag(tag);
+                return ResponseEntity.ok(Map.of("message", "Tag added successfully."));
             } else {
-                addErrorFields(model, errors);
-                List<Object> roomObjects = new ArrayList<>(renovationRecord.get().getRooms());
-                rePopulateRenovationFormFields(model, userId.intValue(), renovationRecord.get().getName(), renovationRecord.get().getDescription(), roomObjects);
-                return VIEW_RENOVATION;
+                return ResponseEntity.badRequest().body(errors);
             }
         }
-        logger.info("Tag Added");
-        return "redirect:/renovation/" + userId + "/view/" + recordId;
     }
 }
