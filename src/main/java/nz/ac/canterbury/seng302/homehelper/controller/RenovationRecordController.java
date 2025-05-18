@@ -584,13 +584,30 @@ public class RenovationRecordController {
         }
     }
 
-
+    /**
+     * Handles the deletion of a tag association from a renovation record.
+     *
+     * @param recordId The ID of the renovation record.
+     * @param tagId The ID of the tag to be disassociated.
+     * @param model Spring's Model object (not used in this method but injected by framework).
+     * @return A ResponseEntity containing a success message if the operation was successful,
+     *         a 404 NOT FOUND if no association was deleted,
+     *         or a 500 INTERNAL SERVER ERROR for unexpected issues.
+     */
     @PostMapping("/renovation/tag/delete/{recordId}")
     @ResponseBody
     public ResponseEntity<?> deleteTagRenovationAssociation(@PathVariable("recordId") Long recordId,
                                      @RequestParam Long tagId,
                                      Model model) {
-        renovationService.deleteTagRecordAssociation(recordId, tagId);
-        return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
+        try {
+            renovationService.deleteTagRecordAssociation(recordId, tagId);
+            return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to delete tag association. Please try again later."));
+        }
     }
 }

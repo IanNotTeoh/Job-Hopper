@@ -167,7 +167,16 @@ function removeTag(button) {
         },
         body: `tagId=${encodeURIComponent(tagId)}`
     })
-        .then(res => res.json().then(data => ({ ok: res.ok, data })));
-        button.parentElement.remove();
+        .then(res => res.json().then(data => {
+            if(res.ok){
+                button.parentElement.remove();
+            } else {
+                alert((data.error || '') + " Fail to delete Tag.");
+
+            }
+        })).catch(error=>{
+            alert("An error occurred while trying to delete the tag. Please" +
+                " try Later");
+    })
 }
 

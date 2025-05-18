@@ -81,6 +81,6 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM tags WHERE renovation_id = :renovationId AND tag_id = :tagId", nativeQuery = true)
-    void deleteTagAssociationsByRenovationId(@Param("renovationId") Long renovationId, @Param("tagId") Long tagId);
+    int deleteTagAssociationsByRenovationId(@Param("renovationId") Long renovationId, @Param("tagId") Long tagId);
 
 }

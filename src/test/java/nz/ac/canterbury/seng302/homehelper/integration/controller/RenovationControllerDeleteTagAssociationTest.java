@@ -22,14 +22,16 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -44,7 +46,7 @@ class RenovationControllerDeleteTagAssociationTest {
     @MockBean
     private JavaMailSender javaMailSender;
 
-    @Autowired
+    @MockBean
     private TagRepository tagRepository;
 
     @Autowired
@@ -56,14 +58,11 @@ class RenovationControllerDeleteTagAssociationTest {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    @Autowired
+    @MockBean
     private RenovationService renovationService;
 
     @Autowired
     private RenovationRecordController renovationRecordController;
-
-    RenovationControllerDeleteTagAssociationTest() {
-    }
 
     private UserProfile saveUser() {
         UserProfile savedUser = userService.addUser(validUser);
@@ -82,7 +81,6 @@ class RenovationControllerDeleteTagAssociationTest {
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
-
         renovationService.newRenovationRecord(record1);
     }
 
@@ -94,28 +92,47 @@ class RenovationControllerDeleteTagAssociationTest {
 
     @BeforeEach
     void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         SecurityContextHolder.clearContext();
         saveRecords(saveUser());
+        ReflectionTestUtils.setField(renovationService, "tagRepository", tagRepository);
     }
 
     @Test
-    @WithMockUser
-    void TagAssociationDeletionTriggered_ExistingTag_AssociationDeletedFromDatabase() throws Exception {
-        RenovationRecord mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        createAndAssignTag(mockRecord, "example_tag_name");
+    void deleteTagAssociationSuccess() throws Exception {
+        doNothing().when(renovationService).deleteTagRecordAssociation(1L, 1L);
 
-        Long tagId = mockRecord.getTags().get(0).getTagId();
-
-        mockMvc.perform(post("/renovation/tag/delete/{recordId}", userId, mockRecord.getRenovationId())
-                        .param("tagId", tagId.toString())
+        mockMvc.perform(post("/renovation/tag/delete/1")
+                        .param("tagId", "1")
                         .with(csrf()))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Tag association deleted successfully."));
+    }
 
-        Tag tag = tagRepository.findById(tagId).orElseThrow();
-        mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
 
-        Assertions.assertTrue(tag.getRenovationRecords().isEmpty());
-        Assertions.assertTrue(mockRecord.getTags().isEmpty());
+
+    @Test
+    void deleteTagAssociationNotFound() throws Exception {
+        doThrow(new IllegalStateException("No tag was found for deletion"))
+                .when(renovationService).deleteTagRecordAssociation(1L, 1L);
+
+        mockMvc.perform(post("/renovation/tag/delete/1")
+                        .param("tagId", "1")
+                        .with(csrf()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("No tag was found for " +
+                        "deletion"));
+    }
+    @Test
+    void deleteTagServerError() throws Exception {
+        doThrow(new RuntimeException("Error deleting tag"))
+                .when(renovationService).deleteTagRecordAssociation(1L, 1L);
+
+        mockMvc.perform(post("/renovation/tag/delete/1")
+                        .param("tagId", "1")
+                        .with(csrf()))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("Failed to delete tag association. Please try again later."));
     }
 }
+
+

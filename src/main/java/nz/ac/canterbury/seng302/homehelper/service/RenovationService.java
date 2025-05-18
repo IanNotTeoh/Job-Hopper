@@ -331,8 +331,20 @@ public class RenovationService {
      * Deletes a renovation record's tag association
      *
      * @param renovationId uniquely identifies a renovation
+     * @param tagId uniquely identifies a tag
+     * @throws IllegalStateException if no tag association was deleted or
+     * @throws RuntimeException if an unexpected error occurs during deletion.
      */
     public void deleteTagRecordAssociation(Long renovationId, Long tagId) {
-        tagRepository.deleteTagAssociationsByRenovationId(renovationId, tagId);
+        try{
+            int wasDeleted = tagRepository.deleteTagAssociationsByRenovationId(renovationId, tagId);
+            if (wasDeleted==0){
+                throw new IllegalStateException("No tag was found for " +
+                        "deletion");
+            }
+        }
+        catch (Exception e){
+            throw new RuntimeException("Error deleting tag",e);
+        }
     }
 }
