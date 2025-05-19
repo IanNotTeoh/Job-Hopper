@@ -217,8 +217,8 @@
             const userId = trigger.getAttribute('data-userid');
             const recordId = trigger.getAttribute('data-id');
             const deleteForm = document.getElementById('deleteForm');
-
-            const actionUrl = `/renovation/${userId}/delete/${recordId}`;
+            const prefix = document.head.getAttribute('data-context-path') || "";
+            const actionUrl = `${prefix}/renovation/${userId}/delete/${recordId}`;
             deleteForm.setAttribute('action', actionUrl);
         });
     });

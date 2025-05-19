@@ -2,31 +2,29 @@ function handlePageJumpValidation() {
     const input = document.getElementById('pageInput');
     // Chatgpt for use of raw value checking for e.g '8h' on input
     const rawValue = input.value.trim();
-    const page = parseInt(rawValue,10);
-    const maxPage = parseInt(input.getAttribute('max'),10);
+    const page = parseInt(rawValue, 10);
+    const maxPage = parseInt(input.getAttribute('max'), 10);
     const userId = input.dataset.userId;
     const recordId = input.dataset.recordId;
     const searchString = input.dataset.searchString || '';
 
     const params = new URLSearchParams(window.location.search);
-    const pageSize = parseInt(params.get('pageSize'),10) || 6;
-    const urlPrefix = document.head.getAttribute('data-context-path');
+    const pageSize = parseInt(params.get('pageSize'), 10) || 6;
+    const urlPrefix = document.head.getAttribute('data-context-path') || "";
 
     if (!/^\d+$/.test(rawValue) || isNaN(page) || page <= 0 || page > maxPage + 1) {
-        const errorText = `(1 to ${maxPage+1}).`;
+        const errorText = `(1 to ${maxPage + 1}).`;
         document.getElementById("modalBodyText").innerText = errorText;
         // redirection to valid input
         const errorPageJumpModal = new bootstrap.Modal(document.getElementById('errorPageJumpModal'));
         errorPageJumpModal.show();
     } else {
-        const contextPath = window.location.pathname.split('/')[1];
-        const prefix = contextPath === "test" || contextPath === "prod" ? `/${contextPath}` : "";
         if (document.getElementById("allRenovations")) {
-            window.location.href = `${prefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+            window.location.href = `${urlPrefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else if (document.getElementById("viewRenovations")) {
-            window.location.href = `${prefix}/renovation/${userId}/view/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+            window.location.href = `${urlPrefix}/renovation/${userId}/view/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else {
-            window.location.href = `${prefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
+            window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }
     }
 }
@@ -110,9 +108,9 @@ function recalcPageSize() {
     // Gets the windows width, calculates how many columns would fit
     const w = window.innerWidth;
     let cols;
-    if (w >= 1200)          cols = 3;
-    else if (w >= 768)      cols = 2;
-    else                    cols = 1;
+    if (w >= 1200) cols = 3;
+    else if (w >= 768) cols = 2;
+    else cols = 1;
 
     // Calculates the number of desired pagesize ( number of reno cards on screen )
     const desired = parseInt((rowsThatFit * cols).toString(), 10);
