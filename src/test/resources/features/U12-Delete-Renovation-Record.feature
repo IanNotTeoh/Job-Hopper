@@ -1,7 +1,7 @@
 Feature:  Deleting my own renovation records
 
   Background:
-    Given I am logged in with email "testrecords@gmail.com" and password "1234Test!"
+    Given I am logged in with email "cucumbertestemail@gmail.com" and password "1234Test!"
     And My account has at least one renovation record
 
   @AC3

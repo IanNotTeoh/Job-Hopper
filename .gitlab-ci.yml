@@ -35,14 +35,13 @@ integration-tests:
     paths:
       - build/jacoco/integration.exec
 
-# TODO: ADD THIS BACK
-#cucumber-acceptance-tests:
-#  stage: test
-#  script:
-#    - ./gradlew cucumber
-#  artifacts:
-#    paths:
-#      - build/jacoco/cucumber.exec
+cucumber-acceptance-tests:
+  stage: test
+  script:
+    - ./gradlew cucumber
+  artifacts:
+    paths:
+      - build/jacoco/cucumber.exec
 
 sonarqube-report:
   stage: sonarqube
