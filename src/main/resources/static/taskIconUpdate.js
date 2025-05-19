@@ -1,4 +1,4 @@
-// this code was done with teh help of chatGpt
+// this code was done with the help of chatGpt
 let wasTransition = false
 const urlPrefix = document.head.getAttribute('data-context-path') || ""
 
