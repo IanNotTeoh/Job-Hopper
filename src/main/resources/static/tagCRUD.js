@@ -1,90 +1,127 @@
-// this code was written with the help of chatgpt
-const urlPrefix = document.head.getAttribute('data-context-path') || "";
-document.addEventListener('DOMContentLoaded', () => {
-    const tagInput = document.getElementById('tagInput');
+function closeDropDownList(inputContainerElement) {
+    console.log("closing dropdown list");
+    var autocompleteTagsElement = inputContainerElement.querySelector(".autocomplete-items");
+    if (autocompleteTagsElement) {
+        inputContainerElement.removeChild(autocompleteTagsElement);
+    }
+}
+
+function tagAutoComplete(containerElement, callback) {
+    const tagInputField = document.getElementById("tagInput");
+    console.log("tagInputField:", tagInputField);
+
+    const inputContainerElement = containerElement;
+
+    const MIN_TAG_LENGTH = 1
+    const DEBOUNCE_DELAY = 500;
+
     let currentTimeout;
     let currentPromiseReject;
 
-    $("#tagInput").autocomplete({
-        source: function (request, response) {
-            if (currentTimeout) {
-                clearTimeout(currentTimeout);
-            }
+    const urlPrefix = document.head.getAttribute('data-context-path') || "";
 
-            currentTimeout = setTimeout(() => {
-                if (currentPromiseReject) {
-                    currentPromiseReject({canceled: true});
-                }
+    tagInputField.addEventListener("input", function () {
+        console.log("Input event triggered:", this.value);
+        const currentEnteredTagString = this.value;
+        const userId = tagInputField.dataset.userId;
+        const recordId = tagInputField.dataset.recordId;
 
-                const urlTemplate = urlPrefix + tagInput.getAttribute("data-filter");
-                const url = urlTemplate.replace("#QUERY#", encodeURIComponent(request.term));
-                console.log("fetching tag autocomplete url" + url);
-                const fetchPromise = new Promise((resolve, reject) => {
-                    currentPromiseReject = reject;
-                    fetch(url)
-                        .then(res => {
-                            currentPromiseReject = null;
-                            if (res.ok) {
-                                return res.json().then(resolve);
-                            } else {
-                                return res.json().then(reject);
-                            }
-                        })
-                        .catch(err => {
-                            currentPromiseReject = null;
-                            console.error("Fetch error:", err);
-                            reject(err);
-                        });
-                });
+        if (currentTimeout) {
+            clearTimeout(currentTimeout);
+        }
 
-                fetchPromise
-                    .then(data => {
-                        if (data.length === 0) {
-                            response([{
-                                label: "No matching tags", value: "",
-                                display: true
-                            }]);
-                        } else {
-                            response(data.slice(0, 5));
-                        }
-                    }).catch(err => {
-                    if (!err.canceled) {
-                        response([]);
-                    }
-                });
-            }, 100);
-
-        },
-        minLength: 1,
-        delay: 0, open: function () {
-            $(".ui-menu-item-wrapper").each(function () {
-                if ($(this).text() === "No matching tags") {
-                    $(this).addClass("ui-autocomplete-nomatch");
-                }
-            });
-        },
-        select: function (event, ui) {
-            if (!ui.item.value || ui.item.label === "No matching tags") {
-                event.preventDefault();
-                return;
-            }
-            const selectedValue = ui.item.value;
-            const input = document.getElementById('tagInput');
-            const form = document.getElementById('submitTag');
-            if (!form) return;
-
-            input.value = selectedValue;
-            // Trigger AJAX submission instead of full form post
-            submitTagForm({
-                preventDefault: () => {
-                }
+        if (currentPromiseReject) {
+            currentPromiseReject({
+                canceled: true
             });
         }
+
+        if (!currentEnteredTagString || currentEnteredTagString.length < MIN_TAG_LENGTH) {
+            closeTagDropDownList()
+            return false;
+        }
+
+        let suggestedTags;
+        currentTimeout = setTimeout(() => {
+            closeTagDropDownList();
+            currentTimeout = null;
+            const url = `${urlPrefix}/renovation/${userId}/task/edit/${recordId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
+
+            /* Create a new promise and send geocoding request */
+            const promise = new Promise((resolve, reject) => {
+                currentPromiseReject = reject;
+                fetch(url)
+                    .then(response => {
+                        currentPromiseReject = null;
+                        // check if the call was successful
+                        if (response.ok) {
+                            response.json().then(data => resolve(data));
+                        } else {
+                            response.json().then(data => reject(data));
+                        }
+                    });
+            });
+
+            promise.then((data) => {
+                console.log(data);
+                suggestedTags = data;
+                const autocompleteTagElement = document.createElement("div");
+                autocompleteTagElement.setAttribute("class", "autocomplete-items");
+                inputContainerElement.appendChild(autocompleteTagElement);
+                if (data.length === 0) {
+                    const itemElement = document.createElement("div");
+                    itemElement.innerHTML = "No matching tags";
+                    autocompleteTagElement.appendChild(itemElement);
+                } else {
+                    /* For each tag in the results */
+                    data.forEach(tagResult => {
+                        console.log("tag result" + tagResult)
+                        /* Create a DIV element for each address: */
+                        const itemElement = document.createElement("div");
+                        /* Set formatted address as item value */
+                        itemElement.innerHTML = tagResult;
+                        itemElement.addEventListener("click", function (e) {
+                            /* Populate input fields with selected choice */
+                            submitTagForm()
+                            /* Close the list of autocompleted values: */
+                            callback(tagResult);
+                            closeTagDropDownList();
+                        });
+                        autocompleteTagElement.appendChild(itemElement);
+                    });
+                }
+            }, (err) => {
+                if (!err.canceled) {
+                    console.log(err);
+                }
+            });
+
+        }, DEBOUNCE_DELAY)
+    })
+
+    function closeTagDropDownList() {
+        closeDropDownList(inputContainerElement);
+    }
+
+    document.addEventListener("click", function (e) {
+        console.log("clicked off screen");
+        if (e.target !== tagInputField) {
+            closeTagDropDownList();
+        } else if (!containerElement.querySelector(".autocomplete-items")) {
+            // open dropdown list again
+            var event = document.createEvent('Event');
+            event.initEvent('input', true, true);
+            tagInputField.dispatchEvent(event);
+        }
     });
-});
+}
 
 function submitTagForm(event) {
-    event.preventDefault();
+    if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+    }
+    const urlPrefix = document.head.getAttribute('data-context-path') || "";
+
 
     const input = document.getElementById("tagInput");
     const name = input.value.trim();
@@ -94,7 +131,8 @@ function submitTagForm(event) {
     console.log("submitting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
-
+    const inputElement = document.getElementById("tag-autocomplete-container");
+    closeDropDownList(inputElement);
 
     fetch(url, {
         method: "POST",
@@ -154,15 +192,10 @@ function submitTagForm(event) {
             document.getElementById("tagMessageArea").innerHTML =
                 `<div class="alert alert-danger w-100">An unexpected error occurred.</div>`;
         });
-
-    const messageArea = document.getElementById("tagMessageArea");
-
-    // setTimeout(() => {
-    //     messageArea.innerHTML = "";
-    // }, 0.1 * 60 * 1000);
 }
 
 function removeTag(button) {
+    const urlPrefix = document.head.getAttribute('data-context-path') || "";
     const tagId = button.getAttribute("data-tag-id");
     const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
 
@@ -191,4 +224,12 @@ function removeTag(button) {
             " try Later");
     })
 }
+
+console.log("tagAutoComplete initialized");
+document.addEventListener("DOMContentLoaded", function () {
+    tagAutoComplete(document.getElementById("tag-autocomplete-container"), (data) => {
+        console.log("Selected tag:", data);
+    });
+});
+
 

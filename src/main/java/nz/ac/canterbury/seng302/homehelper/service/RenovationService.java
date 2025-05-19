@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
@@ -338,9 +337,9 @@ public class RenovationService {
      * @param q the string we want to match to tag name
      **/
     public List<String> getTagFromQuery(String q) {
-        List<Tag> response = tagRepository.findTagsByQuery(q);
-        return response.stream().map(Tag::getName).distinct().collect(Collectors.toList());
-
+        Pageable limitFive = PageRequest.of(0, 5);
+        List<Tag> response = tagRepository.findTagsByQuery(q, limitFive);
+        return response.stream().map(Tag::getName).distinct().toList();
     }
 
     /**
