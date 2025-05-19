@@ -76,7 +76,16 @@ public class SecurityConfiguration {
                         .requestMatchers("/profile/**", "redirect-user-profile", "/renovation/**", "/redirect-all-renovations").authenticated()
                         .anyRequest().permitAll()
                 )
-                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp
+                                .policyDirectives(
+                                        "default-src 'self'; " +
+                                                "script-src 'self' https://code.jquery.com; " +
+                                                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://code.jquery.com; " +
+                                                "font-src 'self' https://fonts.gstatic.com;"
+                                )
+                        )
+                )
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
