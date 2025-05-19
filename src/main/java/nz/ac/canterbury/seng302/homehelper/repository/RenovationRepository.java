@@ -60,15 +60,15 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     void deleteRecordByUid(@Param("id") Long id);
 
     /**
-     * Gets all similar renovation records to input string
+     * Gets all similar current user renovation records to input string
      *
      * @param searchTerm string to search on name or description
      * @param pageable   allows records from specific page to be obtained instead of entire matching search
-     * @return all RenovationRecords that are like the search term
+     * @param userId     users id
+     * @return all RenovationRecords that are the users and are like the search term
      */
-    @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ORDER BY f.createdTimeStamp DESC")
-    Page<RenovationRecord> searchRenovationsBySimilarName(@Param("searchTerm") String searchTerm,
-                                                          Pageable pageable);
+    @Query("SELECT f FROM RenovationRecord f WHERE (LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) AND (f.userProfile.uid = :userId OR f.isPublic = true) ORDER BY f.createdTimeStamp DESC")
+    Page<RenovationRecord> searchUserRenovationsBySimilarName(@Param("searchTerm") String searchTerm, @Param("userId") Long userId, Pageable pageable);
 
     /**
      * Gets all renovation records to paginate
@@ -78,4 +78,7 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
      */
     @Query("SELECT f FROM RenovationRecord f WHERE f.userProfile.uid = :uid")
     Page<RenovationRecord> findAllRecordByUserId(@Param("uid") Long uid, Pageable pageable);
+
+    @Query("SELECT f FROM RenovationRecord f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) AND f.userProfile.uid = :userId AND f.renovationId = :recordId OR f.isPublic = true ORDER BY f.createdTimeStamp DESC")
+    Page<RenovationRecord> browseRenovationsBySimilarName(@Param("searchTerm") String searchTerm, @Param("userId") Long userId, Pageable pageable);
 }
