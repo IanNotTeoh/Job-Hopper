@@ -30,6 +30,7 @@ dependencies {
     // email implementation
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     implementation 'io.github.cdimascio:dotenv-java:3.0.0'
+    implementation 'org.webjars.npm:bootstrap-icons:1.11.3'
 
     testImplementation 'org.springframework.security:spring-security-test'
 

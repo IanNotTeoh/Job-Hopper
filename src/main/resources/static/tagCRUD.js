@@ -1,66 +1,69 @@
 // this code was written with the help of chatgpt
-    document.addEventListener('DOMContentLoaded', () => {
+const urlPrefix = document.head.getAttribute('data-context-path') || "";
+document.addEventListener('DOMContentLoaded', () => {
     const tagInput = document.getElementById('tagInput');
     let currentTimeout;
     let currentPromiseReject;
 
     $("#tagInput").autocomplete({
-    source: function(request, response) {
-    if (currentTimeout) {
-    clearTimeout(currentTimeout);
-}
+        source: function (request, response) {
+            if (currentTimeout) {
+                clearTimeout(currentTimeout);
+            }
 
-    currentTimeout = setTimeout(() => {
-    if (currentPromiseReject) {
-    currentPromiseReject({ canceled: true });
-}
+            currentTimeout = setTimeout(() => {
+                if (currentPromiseReject) {
+                    currentPromiseReject({canceled: true});
+                }
 
-    const urlTemplate = tagInput.getAttribute("data-filter");
-    const url = urlTemplate.replace("#QUERY#", encodeURIComponent(request.term));
+                const urlTemplate = urlPrefix + tagInput.getAttribute("data-filter");
+                const url = urlTemplate.replace("#QUERY#", encodeURIComponent(request.term));
 
-    const fetchPromise = new Promise((resolve, reject) => {
-    currentPromiseReject = reject;
-    fetch(url)
-    .then(res => {
-    currentPromiseReject = null;
-    if (res.ok) {
-    return res.json().then(resolve);
-} else {
-    return res.json().then(reject);
-}
-})
-    .catch(err => {
-    currentPromiseReject = null;
-    console.error("Fetch error:", err);
-    reject(err);
-});
-});
+                const fetchPromise = new Promise((resolve, reject) => {
+                    currentPromiseReject = reject;
+                    fetch(url)
+                        .then(res => {
+                            currentPromiseReject = null;
+                            if (res.ok) {
+                                return res.json().then(resolve);
+                            } else {
+                                return res.json().then(reject);
+                            }
+                        })
+                        .catch(err => {
+                            currentPromiseReject = null;
+                            console.error("Fetch error:", err);
+                            reject(err);
+                        });
+                });
 
-    fetchPromise
-    .then(data => {
-    if (data.length === 0) {
-    response([{ label: "No matching tags", value: "",
-    display:true }]);
-} else {
-    response(data.slice(0, 5));
-}
-}).catch(err => {
-    if (!err.canceled) {
-    response([]);
-}
-});
-}, 100);
+                fetchPromise
+                    .then(data => {
+                        if (data.length === 0) {
+                            response([{
+                                label: "No matching tags", value: "",
+                                display: true
+                            }]);
+                        } else {
+                            response(data.slice(0, 5));
+                        }
+                    }).catch(err => {
+                    if (!err.canceled) {
+                        response([]);
+                    }
+                });
+            }, 100);
 
-},
-    minLength: 1,
-    delay: 0,open: function () {
-    $(".ui-menu-item-wrapper").each(function () {
-    if ($(this).text() === "No matching tags") {
-    $(this).addClass("ui-autocomplete-nomatch");
-}
-});
-},
-        select: function(event, ui) {
+        },
+        minLength: 1,
+        delay: 0, open: function () {
+            $(".ui-menu-item-wrapper").each(function () {
+                if ($(this).text() === "No matching tags") {
+                    $(this).addClass("ui-autocomplete-nomatch");
+                }
+            });
+        },
+        select: function (event, ui) {
             if (!ui.item.value || ui.item.label === "No matching tags") {
                 event.preventDefault();
                 return;
@@ -72,10 +75,13 @@
 
             input.value = selectedValue;
             // Trigger AJAX submission instead of full form post
-            submitTagForm({ preventDefault: () => {} });
+            submitTagForm({
+                preventDefault: () => {
+                }
+            });
         }
-});
     });
+});
 
 function submitTagForm(event) {
     event.preventDefault();
@@ -84,19 +90,21 @@ function submitTagForm(event) {
     const name = input.value.trim();
     const userId = input.getAttribute("data-user-id");
     const recordId = input.getAttribute("data-record-id");
-    const url = `/renovation/${userId}/tag/${recordId}`;
+    const url = `${urlPrefix}/renovation/${userId}/tag/${recordId}`;
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
 
 
     fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" ,
-            [csrfHeader]: csrfToken},
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            [csrfHeader]: csrfToken
+        },
         body: `name=${encodeURIComponent(name)}`
     })
-        .then(res => res.json().then(data => ({ ok: res.ok, data })))
-        .then(({ ok, data }) => {
+        .then(res => res.json().then(data => ({ok: res.ok, data})))
+        .then(({ok, data}) => {
             const messageArea = document.getElementById("tagMessageArea");
             messageArea.innerHTML = "";
 
@@ -107,10 +115,13 @@ function submitTagForm(event) {
                 if (tagList) {
                     const tag = data.tag;
                     const tagBadge = document.createElement("span");
-                    tagBadge.className = "badge me-2 d-inline-flex align-items-center";
+                    tagBadge.className = "badge me-2 d-inline-flex align-items-center mt-1 mb-1";
                     tagBadge.style.fontSize = "medium";
                     tagBadge.style.backgroundColor = "#001A59";
                     tagBadge.style.color = "white";
+                    tagBadge.style.wordBreak="break-word";
+                    tagBadge.style.overflowWrap="break-word";
+                    tagBadge.style.whiteSpace="normal";
                     tagBadge.textContent = tag.name;
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
                     tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
@@ -133,14 +144,14 @@ function submitTagForm(event) {
             } else {
                 for (const key in data) {
                     const message = data[key];
-                    messageArea.innerHTML += `<div class="alert alert-danger w-50 ">${message}</div>`;
+                    messageArea.innerHTML += `<div class="alert alert-danger w-100 ">${message}</div>`;
                 }
             }
         })
         .catch(err => {
             console.error(err);
             document.getElementById("tagMessageArea").innerHTML =
-                `<div class="alert alert-danger w-50">An unexpected error occurred.</div>`;
+                `<div class="alert alert-danger w-100">An unexpected error occurred.</div>`;
         });
 
     const messageArea = document.getElementById("tagMessageArea");
@@ -154,7 +165,7 @@ function removeTag(button) {
     const tagId = button.getAttribute("data-tag-id");
     const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
 
-    const url = `/renovation/tag/delete/${recordId}`;
+    const url = `${urlPrefix}/renovation/tag/delete/${recordId}`;
 
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
@@ -168,15 +179,15 @@ function removeTag(button) {
         body: `tagId=${encodeURIComponent(tagId)}`
     })
         .then(res => res.json().then(data => {
-            if(res.ok){
+            if (res.ok) {
                 button.parentElement.remove();
             } else {
                 alert((data.error || '') + " Fail to delete Tag.");
 
             }
-        })).catch(error=>{
-            alert("An error occurred while trying to delete the tag. Please" +
-                " try Later");
+        })).catch(error => {
+        alert("An error occurred while trying to delete the tag. Please" +
+            " try Later");
     })
 }
 

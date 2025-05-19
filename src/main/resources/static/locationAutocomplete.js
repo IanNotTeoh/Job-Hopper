@@ -1,4 +1,4 @@
-// you may this file is ChatGPT due to the number of comments, but it was actually made following
+// you may think this file is ChatGPT due to the number of comments, but it was actually made following
 // GeoApify's tutorial, the comments were left in so other team members can walk through the code easily.
 function addressAutocomplete(containerElement, callback) {
     // create container for the input field and the address suggestions
