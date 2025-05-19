@@ -3,8 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.validator;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +34,7 @@ public class RenovationValidator {
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
     private final RenovationService recordService;
-    Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
+
     @Autowired
     public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
