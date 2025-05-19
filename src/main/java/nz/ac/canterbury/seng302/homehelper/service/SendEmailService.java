@@ -26,6 +26,9 @@ public class SendEmailService {
     @Value("$(spring.mail.username)")
     private String fromEmailId;
 
+    @Value("$(spring.mail.password)")
+    private String emailPassword;
+
     /**
      * Responsible for a plaintext email to the user.
      *
@@ -46,7 +49,7 @@ public class SendEmailService {
             return CompletableFuture.completedFuture(null);
         } catch (Exception e) {
             logger.info("Email username is {}", fromEmailId);
-            logger.info("Email")
+            logger.info("Email password is {}", emailPassword);
             logger.error("Failed to send email to {}", to, e);
             return CompletableFuture.failedFuture(e);
         }
