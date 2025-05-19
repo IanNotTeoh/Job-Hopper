@@ -32,7 +32,8 @@ import java.util.List;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -65,7 +66,7 @@ class RenovationControllerAddTagTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
 
-    RenovationControllerAddTagTest () {
+    RenovationControllerAddTagTest() {
     }
 
     private UserProfile saveUser() {
@@ -79,9 +80,9 @@ class RenovationControllerAddTagTest {
 
     public void saveRecords(UserProfile userProfile) {
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
-        Room room1    = new Room("room1",record1);
-        Room room2 = new Room("room2",record1);
-        Room room3 = new Room("room3",record1);
+        Room room1 = new Room("room1", record1);
+        Room room2 = new Room("room2", record1);
+        Room room3 = new Room("room3", record1);
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
