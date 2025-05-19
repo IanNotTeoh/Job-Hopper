@@ -71,7 +71,6 @@ public interface RenovationRepository extends JpaRepository<RenovationRecord, Lo
     Page<RenovationRecord> searchUserRenovationsBySimilarName(@Param("searchTerm") String searchTerm, @Param("userId") Long userId, Pageable pageable);
 
     /**
-     * /**
      * Gets all renovation records to paginate
      *
      * @param pageable allows records from specific page to be obtained instead of entire matching search

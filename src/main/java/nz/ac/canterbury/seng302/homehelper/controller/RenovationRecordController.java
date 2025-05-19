@@ -61,6 +61,12 @@ public class RenovationRecordController {
         this.locationService = locationService;
     }
 
+    /**
+     * Adds the model attributes needed for task pagination
+     *
+     * @param model    the model of the page
+     * @param allTasks Page of tasks to display
+     */
     private static void addRenovationTaskAttributes(Model model, Page<Task> allTasks) {
         model.addAttribute("renovationTasks", allTasks);
         model.addAttribute("pageNo", allTasks.getNumber());
@@ -69,6 +75,15 @@ public class RenovationRecordController {
         model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
     }
 
+    /**
+     * Adds the model attributes needed for "back to search result" logic
+     *
+     * @param browsePageNo   page number of the search result to return to
+     * @param browsePageSize page size of the search result size
+     * @param model          model
+     * @param fromSearchPage boolean to determine if the record is from the search result page
+     * @param searchString   the search string to re-enter to the search result page
+     */
     private static void addFromSearchPageAttributes(Integer browsePageNo, Integer browsePageSize, Model model, boolean fromSearchPage, String searchString) {
         model.addAttribute("fromSearch", fromSearchPage);
         model.addAttribute("browsePageNo", browsePageNo);
@@ -243,9 +258,15 @@ public class RenovationRecordController {
     /**
      * Gets the information of the user's record to display
      *
-     * @param userId   the user id
-     * @param recordId the record id
-     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param userId         the user id
+     * @param recordId       the record id
+     * @param model          (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param browsePageNo   the page number of the search result, only present if the view record is called from the
+     *                       search result page. Allows the record to know which page to return to when clicking "back to search results"
+     * @param browsePageSize the page size of the search result page
+     * @param pageNo         the page number for the task pagination
+     * @param pageSize       the page size for the tasks
+     * @param searchString   the search string for the search result, same logic as browsePageNo
      * @return the viewRenovation.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
      */
     @GetMapping("/renovation/{id}/view/{recordId}")
@@ -455,7 +476,7 @@ public class RenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
         model.addAttribute("publicity", renovationRecord.getPublicity());
-        model.addAttribute("tags",renovationRecord.getTags());
+        model.addAttribute("tags", renovationRecord.getTags());
     }
 
     /**
@@ -630,17 +651,17 @@ public class RenovationRecordController {
      * Handles the deletion of a tag association from a renovation record.
      *
      * @param recordId The ID of the renovation record.
-     * @param tagId The ID of the tag to be disassociated.
-     * @param model Spring's Model object (not used in this method but injected by framework).
+     * @param tagId    The ID of the tag to be disassociated.
+     * @param model    Spring's Model object (not used in this method but injected by framework).
      * @return A ResponseEntity containing a success message if the operation was successful,
-     *         a 404 NOT FOUND if no association was deleted,
-     *         or a 500 INTERNAL SERVER ERROR for unexpected issues.
+     * a 404 NOT FOUND if no association was deleted,
+     * or a 500 INTERNAL SERVER ERROR for unexpected issues.
      */
     @PostMapping("/renovation/tag/delete/{recordId}")
     @ResponseBody
     public ResponseEntity<?> deleteTagRenovationAssociation(@PathVariable("recordId") Long recordId,
-                                     @RequestParam Long tagId,
-                                     Model model) {
+                                                            @RequestParam Long tagId,
+                                                            Model model) {
         try {
             renovationService.deleteTagRecordAssociation(recordId, tagId);
             return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));

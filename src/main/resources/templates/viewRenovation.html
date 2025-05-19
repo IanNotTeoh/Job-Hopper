@@ -140,48 +140,50 @@
                           onsubmit="submitTagForm(event)">
                         <div class="input-group h-25 mt-1">
 
-                        <input autofocus class="form-control " type="text"
-                               name="name"
-                               placeholder="Enter a tag name..."
-                               id="tagInput"
-                               th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
-                               th:data-user-id="${userId}"
-                               th:data-record-id="${recordId}">
+                            <input autofocus class="form-control " id="tagInput"
+                                   name="name"
+                                   placeholder="Enter a tag name..."
+                                   th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
+                                   th:data-record-id="${recordId}"
+                                   th:data-user-id="${userId}"
+                                   type="text">
 
-                        <button type="submit"
-                                class="btn btn-primary rounded-end-pill ps-2"
-                                id="addTag" style="font-size: 1.2rem !important;color: #001A59!important;
+                            <button class="btn btn-primary rounded-end-pill ps-2"
+                                    id="addTag"
+                                    style="font-size: 1.2rem !important;color: #001A59!important;
                        width: 4rem !important;
                        background: white !important;
                        padding: 0 !important;
                        margin-left: 0 !important;padding-right: 1rem
-                       !important;"><svg xmlns="http://www.w3.org/2000/svg"
-                                         width="16"
-                                         height="16"
-                                         fill="#001A59"
-                                         class="bi bi-plus"
-                                         viewBox="0 0 16 16"
-                                         style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);">
-                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                        </svg>Add Tag
-                        </button>
+                       !important;" type="submit">
+                                <svg class="bi bi-plus"
+                                     fill="#001A59"
+                                     height="16"
+                                     style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
+                                     viewBox="0 0 16 16"
+                                     width="16"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                                </svg>
+                                Add Tag
+                            </button>
                         </div>
                     </form>
 
-                    <div id="tagMessageArea" class="mt-2 w-100"></div>
+                    <div class="mt-2 w-100" id="tagMessageArea"></div>
                 </div>
             </div>
-            <div id="tagList" class="mt-2 w-100">
+            <div class="mt-2 w-100" id="tagList">
                 <th:block th:each="tag : ${tags}">
         <span class="badge me-2 d-inline-flex align-items-center"
               style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem;">
             <span th:text="${tag.name}"></span>
-            <button type="button"
+            <button class="btn-close ms-2" onclick="removeTag(this)"
+                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;"
                     th:attr="data-tag-name=${tag.name}"
                     th:data-tag-id="${tag.tagId}"
-                    class="btn-close ms-2"
-                    onclick="removeTag(this)"
-                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;">
+                    th:if="${userOwnsRecord}"
+                    type="button">
                 &times;
             </button>
         </span>
