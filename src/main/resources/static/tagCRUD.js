@@ -115,10 +115,13 @@ function submitTagForm(event) {
                 if (tagList) {
                     const tag = data.tag;
                     const tagBadge = document.createElement("span");
-                    tagBadge.className = "badge me-2 d-inline-flex align-items-center";
+                    tagBadge.className = "badge me-2 d-inline-flex align-items-center mt-1 mb-1";
                     tagBadge.style.fontSize = "medium";
                     tagBadge.style.backgroundColor = "#001A59";
                     tagBadge.style.color = "white";
+                    tagBadge.style.wordBreak="break-word";
+                    tagBadge.style.overflowWrap="break-word";
+                    tagBadge.style.whiteSpace="normal";
                     tagBadge.textContent = tag.name;
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
                     tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
@@ -141,14 +144,14 @@ function submitTagForm(event) {
             } else {
                 for (const key in data) {
                     const message = data[key];
-                    messageArea.innerHTML += `<div class="alert alert-danger w-50 ">${message}</div>`;
+                    messageArea.innerHTML += `<div class="alert alert-danger w-100 ">${message}</div>`;
                 }
             }
         })
         .catch(err => {
             console.error(err);
             document.getElementById("tagMessageArea").innerHTML =
-                `<div class="alert alert-danger w-50">An unexpected error occurred.</div>`;
+                `<div class="alert alert-danger w-100">An unexpected error occurred.</div>`;
         });
 
     const messageArea = document.getElementById("tagMessageArea");
