@@ -94,7 +94,7 @@ public class SecurityConfiguration {
                             String email = request.getParameter("email");
                             request.getSession().setAttribute("email", email);  // Store the email in the session
                             request.getSession().setAttribute("SPRING_SECURITY_LAST_EXCEPTION", exception);  // Store the exception
-                            response.sendRedirect("/login?error=true");  // Redirect to login page with error
+                            response.sendRedirect(request.getContextPath() + "/login?error=true");  // Redirect to login page with error
                         })
                 )
                 // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/index", invalidate
