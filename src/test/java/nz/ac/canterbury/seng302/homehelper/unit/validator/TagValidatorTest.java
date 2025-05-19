@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -162,4 +163,45 @@ class TagValidatorTest {
         Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
         assertTrue(errors.isEmpty());
     }
+
+    @Test
+    @WithMockUser
+    void CheckTagNameLength_InvalidInput_ErrorsAdded() {
+        Tag tag = new Tag();
+        String tagMoreThanLimit = "a".repeat(36);
+        tag.setName(tagMoreThanLimit);
+        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        assertTrue(!errors.isEmpty());
+    }
+
+    @Test
+    @WithMockUser
+    void CheckTagNameLength_ValidInput_ErrorsAdded() {
+        Tag tag = new Tag();
+        String tagMoreThanLimit = "a".repeat(35);
+        tag.setName(tagMoreThanLimit);
+        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    @WithMockUser
+    void CheckTagNameLength_LargeInput_ErrorsAdded() {
+        Tag tag = new Tag();
+        String tagMoreThanLimit = "a".repeat(23435);
+        tag.setName(tagMoreThanLimit);
+        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        assertTrue(!errors.isEmpty());
+    }
+
+    @Test
+    @WithMockUser
+    void CheckTagNameLength_NormalValidInput_ErrorsAdded() {
+        Tag tag = new Tag();
+        String tagMoreThanLimit = "Glowup";
+        tag.setName(tagMoreThanLimit);
+        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        assertTrue(errors.isEmpty());
+    }
+
 }
