@@ -43,8 +43,7 @@ public class TaskService {
      */
 
     public Task createTask(String taskName, String taskDescription, List<Room> taskRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
-        LocalDate dateWithoutTime =
-                renovationService.returnFormattedLocalDate(dueDate);
+        LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
         Task task = new Task(taskName, taskDescription, dateWithoutTime, renovationRecord);
         task.setRoomsList(taskRooms);
         return taskRepository.save(task);
