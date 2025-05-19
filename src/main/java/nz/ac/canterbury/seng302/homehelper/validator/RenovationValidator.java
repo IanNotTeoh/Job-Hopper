@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -34,7 +37,7 @@ public class RenovationValidator {
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
     private final RenovationService recordService;
-
+    Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
     @Autowired
     public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
@@ -245,13 +248,13 @@ public class RenovationValidator {
      */
     public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
         Map<String, String> errors = new HashMap<>();
-
         if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, NO_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+            addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
         } else if (renovationRecord.getTags().size() >= 5) {
             addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
+        } else if (tag.getName().length() > 35) {
+            addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH);
         }
-
         return errors;
     }
 }
