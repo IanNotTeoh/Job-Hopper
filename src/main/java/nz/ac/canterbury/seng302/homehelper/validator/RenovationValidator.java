@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -112,7 +111,6 @@ public class RenovationValidator {
      * validates a given string for empty white space, and non--alphanumeric characters
      *
      * @param renovationName the given string to run validation on
-     * @param errors         HashMap<String, String> of errors
      * @param errors         Map<String, String> of errors
      */
     public void validateRenovationName(String renovationName, Map<String, String> errors) {
@@ -187,6 +185,8 @@ public class RenovationValidator {
      *
      * @param renovationRecordDescription the text description to validate
      * @param errors                      the map to which a validation message will be added if the limit is exceeded
+     * @param errorAttribute              the attribute field where error is to be displayed on frontend
+     * @param errorMessage                the error message that will be displayed on frontend
      */
     public void checkTextLengthLimit(String renovationRecordDescription, Map<String, String> errors, String errorAttribute, String errorMessage) {
         String normalized = Normalizer.normalize(renovationRecordDescription,
@@ -246,6 +246,7 @@ public class RenovationValidator {
      * and validates length of tag name <= 35 characters
      *
      * @param tag the tag being validated
+     * @param renovationRecord the renovation record of the tag to validate
      */
     public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
         Map<String, String> errors = new HashMap<>();
