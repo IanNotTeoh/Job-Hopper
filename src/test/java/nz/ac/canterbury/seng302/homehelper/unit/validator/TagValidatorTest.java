@@ -8,7 +8,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -91,7 +90,11 @@ class TagValidatorTest {
 
                 // Optional: Emoji-based but has letters
                 Arguments.of("🚀launch计划"),                    // Emoji + Latin + Chinese
-                Arguments.of("🔥🔥test🔥🔥")                     // Emojis + Latin
+                Arguments.of("🔥🔥test🔥🔥")   ,                  // Emojis + Latin
+
+                // Character 25 or under
+                Arguments.of("helllothisis35characterssssssssssss")   //35 characters
+
         );
     }
 
@@ -128,10 +131,14 @@ class TagValidatorTest {
                 Arguments.of("\u200B"),                  // Zero-width space
                 Arguments.of("\u3000"),                  // Ideographic space (Japanese full-width space)
                 Arguments.of("\t\n"),                    // Tab/newline characters only
-                Arguments.of("👨‍👩‍👧‍👦")                  // ZWJ emoji sequence (family emoji)
+                Arguments.of("👨‍👩‍👧‍👦"),                      // ZWJ emoji sequence (family emoji)
+
+                // Character over max 25
+                Arguments.of("helllothisis36charactersssssssssssss"), // 36 characters
+                Arguments.of("helllothisis100charactersssssssssssssssssssssssssssssssssssssssssssssssssssss" +
+                        "sssssssssssssssssssssss")  // 100 characters
         );
     }
-
 
     @BeforeEach
     public void setUp() {
@@ -160,45 +167,4 @@ class TagValidatorTest {
         Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
         assertTrue(errors.isEmpty());
     }
-
-    @Test
-    @WithMockUser
-    void CheckTagNameLength_InvalidInput_ErrorsAdded() {
-        Tag tag = new Tag();
-        String tagMoreThanLimit = "a".repeat(36);
-        tag.setName(tagMoreThanLimit);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
-        assertTrue(!errors.isEmpty());
-    }
-
-    @Test
-    @WithMockUser
-    void CheckTagNameLength_ValidInput_ErrorsAdded() {
-        Tag tag = new Tag();
-        String tagMoreThanLimit = "a".repeat(35);
-        tag.setName(tagMoreThanLimit);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
-        assertTrue(errors.isEmpty());
-    }
-
-    @Test
-    @WithMockUser
-    void CheckTagNameLength_LargeInput_ErrorsAdded() {
-        Tag tag = new Tag();
-        String tagMoreThanLimit = "a".repeat(23435);
-        tag.setName(tagMoreThanLimit);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
-        assertTrue(!errors.isEmpty());
-    }
-
-    @Test
-    @WithMockUser
-    void CheckTagNameLength_NormalValidInput_ErrorsAdded() {
-        Tag tag = new Tag();
-        String tagMoreThanLimit = "Glowup";
-        tag.setName(tagMoreThanLimit);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
-        assertTrue(errors.isEmpty());
-    }
-
 }
