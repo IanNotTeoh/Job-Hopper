@@ -81,11 +81,17 @@ public class SecurityConfiguration {
                                 .policyDirectives(
                                         "default-src 'self'; " +
                                                 "script-src 'self' https://code.jquery.com; " +
-                                                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://code.jquery.com; " +
-                                                "font-src 'self' https://fonts.gstatic.com;"
+                                                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://code.jquery.com; " +
+                                                "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; " +
+                                                "img-src 'self' data:; " +
+                                                "connect-src 'self'; " +
+                                                "object-src 'none'; " +
+                                                "base-uri 'self'; " +
+                                                "form-action 'self';"
                                 )
                         )
                 )
+
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile"))
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to user page
                 .formLogin(form -> form
