@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.validator;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
 public class RenovationValidator {
+    private InputNormalisation inputNormalisation;
 
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
@@ -81,7 +83,7 @@ public class RenovationValidator {
         if (rooms != null && !rooms.isEmpty()) {
             validateRoomName(rooms, errors);
         }
-        checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
+        inputNormalisation.checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
         return errors;
     }
 
@@ -117,9 +119,8 @@ public class RenovationValidator {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
         } else if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
-        } else if (renovationName.length() > 55) {
-            addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_LENGTH);
         }
+        inputNormalisation.checkTextLengthLimit(renovationName, errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_LENGTH, 55);
     }
 
     /**
@@ -137,9 +138,9 @@ public class RenovationValidator {
             if (room instanceof String name) {
                 if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(name).matches()) {
                     addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
-                    break;
-                } else if (name.length() > 55) {
-                    addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_LENGTH);
+                }
+                inputNormalisation.checkTextLengthLimit(name, errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_LENGTH, 55);
+                if (!errors.isEmpty()) {
                     break;
                 }
             }
@@ -177,33 +178,6 @@ public class RenovationValidator {
         }
     }
 
-    /**
-     * Validates that the provided description does not exceed
-     * 512 user-visible characters (grapheme clusters).
-     * <p>
-     * This method normalizes the input to Unicode NFC form to ensure that composed
-     * characters (e.g., 'é') and emojis are counted correctly as a single character.
-     * It uses a {@link BreakIterator} with the default locale to accurately count
-     * grapheme clusters according to language-specific text boundaries.
-     * </p>
-     *
-     * @param renovationRecordDescription the text description to validate
-     * @param errors                      the map to which a validation message will be added if the limit is exceeded
-     */
-    public void checkTextLengthLimit(String renovationRecordDescription, Map<String, String> errors, String errorAttribute, String errorMessage) {
-        String normalized = Normalizer.normalize(renovationRecordDescription,
-                Normalizer.Form.NFC);
-        BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());
-        charIterator.setText(normalized);
-        int count = 0;
-        for (int pos = charIterator.first(); pos != BreakIterator.DONE; pos = charIterator.next()) {
-            count++;
-        }
-        count--; // remove one as it's counting the end position as well.
-        if (count > 512) {
-            addErrorsToMap(errors, errorAttribute, errorMessage);
-        }
-    }
 
     /**
      * Validates that the provided renovation task description does not exceed the length limit of 512 characters.
@@ -215,7 +189,7 @@ public class RenovationValidator {
      */
     public void checkTaskDescription(String renovationTaskDescription, Map<String, String> errors) {
         validateTaskDescription(renovationTaskDescription, errors);
-        checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH);
+        inputNormalisation.checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH, 512);
     }
 
     /**
