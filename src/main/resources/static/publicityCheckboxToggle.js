@@ -9,8 +9,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // Grab CSRF stuff to get past security and allow POST request:
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute("content");
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute("content");
+    const prefix = document.getElementById('data-context-path') || "";
     checkbox.addEventListener("change", function () {
-        const url = urlPrefix +`/renovation/${userId}/view/${recordId}/publicity`;
+        const url = `${prefix}/renovation/${userId}/view/${recordId}/publicity`;
         console.log("toggle publicity url: " + url);
         fetch(url, {
             method: 'POST',
@@ -23,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 console.log("something went wrong toggle publicity: ", data)
             }
         })).catch(error => {
-            alert("An error occurred while trying to delete the tag. Please" +
+            alert("An error occurred while trying to change state of you record. Please" +
                 " try Later");
         });
     })
