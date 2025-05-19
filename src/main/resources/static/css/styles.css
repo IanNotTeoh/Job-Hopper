@@ -61,7 +61,7 @@ span.room-badge {
 span.span-text {
     color: #000000;
     font-weight: normal !important;
-    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+    font-size: clamp(0.8rem, 1.3vw, 1.3rem)!important;
     font-family: Arial, sans-serif !important;
 }
 
@@ -637,7 +637,7 @@ a.page-link,#goButton {
     background-color: transparent;
     border: none;
     padding: 0.4rem 0.75rem;
-    font-size: 1rem;
+    font-size: 1rem!important;
     text-decoration: none;
     transition: all 0.2s ease-in-out;
     border-radius: 0.375rem;
@@ -809,6 +809,12 @@ a.btn.disabled {
     h4{
         font-size: 1.3rem;
     }
+    .pagination .page-item .page-link,
+    .paginationEnd {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.9rem;
+    }
+
     .tab-content {
         margin-top: 1rem !important;
         width: 100% !important;
@@ -1014,6 +1020,13 @@ a.btn.disabled {
         padding-left: 7% !important;
         padding-right: 9% !important;
     }
+
+    #recordTabsContent {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+    }
     .custom-modal-width {
         max-width: 85vw;
         margin: 0 auto;
@@ -1103,7 +1116,6 @@ a.btn.disabled {
     a.btn {
         font-size: clamp(1rem, 1.6vw, 1.6rem);
         white-space: nowrap;
-        width: 6rem;
         margin: 0 !important;
         padding: 0.8rem;
     }
@@ -1127,7 +1139,10 @@ a.btn.disabled {
     }
 
     p {
-        font-size: 0.9rem;
+        font-size: 0.9rem!important;
+    }
+    h4.card-title {
+        font-size: 1.2rem!important;
     }
 
     .icon-img {
@@ -1239,6 +1254,12 @@ a.btn.disabled {
 
     #indexContentFluid {
         min-width: 1rem !important;
+    }
+    .pagination .page-item .page-link,
+    .pagination .page-item .page-link,
+    .paginationEnd {
+        padding: 0 0.4rem !important;
+        font-size: 1rem;
     }
 
 }

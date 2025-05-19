@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -37,7 +36,7 @@ public class RenovationService {
     private final TagRepository tagRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, TagRepository tagRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.tagRepository = tagRepository;
@@ -249,16 +248,17 @@ public class RenovationService {
     }
 
     /**
-     * Gets a list of records named similarly to search string
+     * Gets a list of users records named similarly to search string
      *
      * @param searchString the string used to find records with similar names
      * @param pageNo       page number
      * @param pageSize     the amount of records on each page
+     * @param userId       id of the user we are display the records of
      * @return a list of similarly named records
      */
-    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize) {
+    public Page<RenovationRecord> getSimilarRecordNames(String searchString, int pageNo, int pageSize, long userId) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return renovationRepository.searchRenovationsBySimilarName(searchString, pageable);
+        return renovationRepository.searchUserRenovationsBySimilarName(searchString, userId, pageable);
     }
 
     /**
@@ -292,13 +292,12 @@ public class RenovationService {
         return new Tag(name.toLowerCase(), new ArrayList<>());
     }
 
-
     /**
      * Saves/Updates a tag in the repository
      *
      * @param tag the tag being updated
      */
-    public void saveTag(Tag tag){
+    public void saveTag(Tag tag) {
         tagRepository.save(tag);
     }
 
