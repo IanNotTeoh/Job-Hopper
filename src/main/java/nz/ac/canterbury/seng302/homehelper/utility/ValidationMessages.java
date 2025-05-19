@@ -73,6 +73,7 @@ public class ValidationMessages {
     public static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty.";
     public static final String TASK_NAME_ERROR_ATTRIBUTE = "taskNameErrorMessage";
     public static final String TASK_DESCRIPTION_ERROR_ATTRIBUTE = "taskDescriptionErrorMessage";
+    public static final String INVALID_TASK_NAME_LENGTH = "Task name cannot be longer than 55 characters";
     public static final String INVALID_STREET_ADDRESS_NAME = "Street address contains invalid characters.";
     public static final String INVALID_SUBURB_NAME = "Suburb contains invalid characters.";
     public static final String INVALID_CITY_NAME = "City contains invalid characters.";

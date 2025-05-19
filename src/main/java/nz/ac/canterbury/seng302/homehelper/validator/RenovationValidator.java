@@ -201,6 +201,8 @@ public class RenovationValidator {
     public void validateTaskName(String taskName, Map<String, String> errors) {
         if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(taskName).matches() || taskName.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
+        } else if (taskName.length() > 55) {
+            addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_LENGTH);
         }
     }
 
