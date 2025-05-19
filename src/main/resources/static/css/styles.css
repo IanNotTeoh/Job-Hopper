@@ -61,7 +61,7 @@ span.room-badge {
 span.span-text {
     color: #000000;
     font-weight: normal !important;
-    font-size: clamp(1.3rem, 1.3vw, 1.3rem);
+    font-size: clamp(0.8rem, 1.3vw, 1.3rem)!important;
     font-family: Arial, sans-serif !important;
 }
 
@@ -1014,6 +1014,12 @@ a.btn.disabled {
         padding-left: 7% !important;
         padding-right: 9% !important;
     }
+    #recordTabsContent {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+    }
     .custom-modal-width {
         max-width: 85vw;
         margin: 0 auto;
@@ -1127,7 +1133,10 @@ a.btn.disabled {
     }
 
     p {
-        font-size: 0.9rem;
+        font-size: 0.9rem!important;
+    }
+    h4.card-title {
+        font-size: 1.2rem!important;
     }
 
     .icon-img {
