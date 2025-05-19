@@ -175,8 +175,11 @@
             </div>
             <div class="mt-2 w-100" id="tagList">
                 <th:block th:each="tag : ${tags}">
-        <span class="badge me-2 d-inline-flex align-items-center"
-              style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem;">
+        <span class="badge me-2 d-inline-flex align-items-center mt-1 ,mb-1"
+              style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem; word-break: break-word;
+overflow-wrap: break-word;
+white-space: normal;
+">
             <span th:text="${tag.name}"></span>
             <button class="btn-close ms-2" onclick="removeTag(this)"
                     style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;"
@@ -213,10 +216,10 @@
                 </li>
             </ul>
         </div>
-        <div class="tab-content mt-3" id="recordTabsContent">
+        <div class="tab-content mt-3 mb-2" id="recordTabsContent">
             <div aria-labelledby="description-tab"
                  class="tab-pane fade" id="description" role="tabpanel">
-                <p class="span-text" style="white-space: pre-wrap;" th:text="${description}"></p>
+                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;" th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
@@ -386,7 +389,9 @@
                                 </div>
                                 <!-- Description -->
                                 <p class="card-text description ps-1"
-                                   style="white-space: pre-wrap;"
+                                   style="word-break: break-word;
+                                        overflow-wrap: break-word;
+                                        white-space: normal;"
                                    th:text="${#strings.abbreviate(task.getDescription(), 300)}"></p>
 
                                 <!-- Due date -->
