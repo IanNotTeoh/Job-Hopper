@@ -14,6 +14,7 @@
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/toggleSwitch.js}"></script>
     <script th:src="@{/tagCRUD.js}"></script>
+    <script th:src="@{/navBarSearch.js}"></script>
 
     <style>
         /*TODO: color refactoring.*/
@@ -136,6 +137,7 @@
                         <div class="input-group h-25 mt-1">
                             <div class="autocomplete-container" id="tag-autocomplete-container">
                                 <input autofocus class="form-control " id="tagInput"
+                                       maxlength="254"
                                        name="name"
                                        placeholder="Enter a tag name..."
                                        th:data-record-id="${recordId}"

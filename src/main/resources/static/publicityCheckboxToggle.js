@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 console.log("something went wrong toggle publicity: ", data)
             }
         })).catch(error => {
-            alert("An error occurred while trying to delete the tag. Please" +
+            alert("An error occurred while trying to change state of you record. Please" +
                 " try Later");
         });
     })

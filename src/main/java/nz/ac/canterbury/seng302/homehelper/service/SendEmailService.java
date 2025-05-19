@@ -23,6 +23,12 @@ public class SendEmailService {
     @Autowired
     private JavaMailSender javaMailSender;
 
+    @Value("${server.servlet.contextPath}")
+    private String contextPath;
+
+    @Value("${app.base-url}")
+    private String baseUrl;
+
     @Value("$(spring.mail.username)")
     private String fromEmailId;
 
@@ -86,14 +92,13 @@ public class SendEmailService {
      * @param resetCode the email address to send the link to
      */
     public String createResetPasswordMessage(UUID resetCode) {
-        String resetLink = "http://localhost:8080/reset-password/" + resetCode;
-        String messageContent = "<html><body>"
+        String resetLink = baseUrl + contextPath + "/reset-password/" + resetCode;
+        return "<html><body>"
                 + "<h2>Reset Password</h2>"
                 + "<p>Click the link below to reset your password:</p>"
                 + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
                 + "<p>If you did not request this, please ignore this email.</p>"
                 + "</body></html>";
-        return messageContent;
     }
 
     /**
