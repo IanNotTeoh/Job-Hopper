@@ -33,6 +33,15 @@ public class RenovationValidator {
      * Regex for task name, reno name and room name
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
+    /**
+     * Defines the max number of tags a renovation can have
+     */
+    private static final int MAX_TAG_PER_RENOVATION_RECORD = 5;
+    /**
+     * Defines the max length of tag name character limit
+     */
+    private static final int MAX_TAG_NAME_LENGTH = 35;
+
     private final RenovationService recordService;
 
     @Autowired
@@ -250,9 +259,9 @@ public class RenovationValidator {
         Map<String, String> errors = new HashMap<>();
         if (!tag.getName().matches(".*\\p{L}.*")) {
             addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
-        } else if (renovationRecord.getTags().size() >= 5) {
+        } else if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
             addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
-        } else if (tag.getName().length() > 35) {
+        } else if (tag.getName().length() > MAX_TAG_NAME_LENGTH) {
             addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH);
         }
         return errors;
