@@ -45,6 +45,7 @@ public class SendEmailService {
             javaMailSender.send(simpleMailMessage);
             return CompletableFuture.completedFuture(null);
         } catch (Exception e) {
+            logger.error("Failed to send email to {}", to, e);
             return CompletableFuture.failedFuture(e);
         }
     }

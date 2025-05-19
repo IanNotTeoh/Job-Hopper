@@ -12,7 +12,6 @@ import java.util.List;
  */
 @Entity
 public class Task {
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id")
     private RenovationRecord renovationRecord;
@@ -34,7 +33,7 @@ public class Task {
     @Column
     private LocalDate dueDate;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "task_room",
             joinColumns = @JoinColumn(name = "task_id"),
@@ -97,13 +96,19 @@ public class Task {
         this.rooms = rooms;
     }
 
-    public void setIcon(String iconClass) {this.iconClass = iconClass;}
+    public void setIcon(String iconClass) {
+        this.iconClass = iconClass;
+    }
 
-    public String getIconClass() {return this.iconClass;}
+    public String getIconClass() {
+        return this.iconClass;
+    }
 
     public RenovationRecord getRenovationRecord() {
         return renovationRecord;
     }
 
-    public void setDate(LocalDate dueDate) { this.dueDate = dueDate; }
+    public void setDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
 }

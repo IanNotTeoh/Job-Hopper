@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -144,7 +146,7 @@ class TagValidatorTest {
     public void setUp() {
         renovationRecord = mock(RenovationRecord.class);
 
-        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, tagRepository);
+        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(TaskRepository.class), mock(EntityManager.class));
         renovationValidator = new RenovationValidator(recordService);
     }
 
