@@ -420,7 +420,7 @@
                             <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo <= 0} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
-                                <
+                                Prev
                             </a>
                             <li class="page-item"
                                 th:each="i : ${#numbers.sequence(0, maxPage)}"
@@ -434,7 +434,7 @@
                             <a class="btn btn-primary paginationEnd"
                                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
-                                >
+                                Next
                             </a>
                         </ul>
                         <!--            Button for more than 10 pages +=2 pages-->
