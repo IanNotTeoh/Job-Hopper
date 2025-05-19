@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,8 +44,6 @@ class RenovationTaskControllerNewIntegrationTest {
     private RenovationTaskController renovationTaskController;
     @Autowired
     private RenovationService renovationService;
-    @Autowired
-    private UserService userService;
 
     @BeforeEach
     void resetRepository() {
@@ -143,7 +140,7 @@ class RenovationTaskControllerNewIntegrationTest {
         renovationRecord.setRoomsList(List.of(room));
         renovationService.updateRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/task/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
-                        .param("taskName", "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH")
+                        .param("taskName", "H".repeat(56))
                         .param("taskDescription", "Limpiar cocina")
                         .param("date", today.plusDays(1).toString()))
                 .andExpect(view().name("addTask.html"))

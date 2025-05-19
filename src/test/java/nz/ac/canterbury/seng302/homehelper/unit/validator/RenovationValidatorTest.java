@@ -72,7 +72,7 @@ class RenovationValidatorTest {
                 Arguments.of("Dollar$ign"),
                 Arguments.of("Percent%Value"),
                 Arguments.of("Ampersand&Test"),
-                Arguments.of("greaterthanfiftyfivecharactersssssssssssssssssssssssssss")
+                Arguments.of("h".repeat(56))
         );
     }
 
@@ -360,7 +360,7 @@ class RenovationValidatorTest {
     @Test
     void CheckRoomNames_InvalidLongRoomNames_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
-        List<Object> roomNames = Arrays.asList("greaterthanfiftyfivecharactersssssssssssssssssssssssssss", "greaterthanfiftyfivecharactersssssssssssssssssssssssssss");
+        List<Object> roomNames = Arrays.asList("h".repeat(56), "h".repeat(56));
         renovationValidator.validateRoomName(roomNames, errors);
         assertFalse(errors.isEmpty(), "Expected invalid room name, but got: " + errors);
     }
