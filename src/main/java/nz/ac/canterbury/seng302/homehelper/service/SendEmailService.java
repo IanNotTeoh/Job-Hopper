@@ -23,7 +23,7 @@ public class SendEmailService {
     @Autowired
     private JavaMailSender javaMailSender;
 
-    @Value("${server.servlet.contextPath}")
+    @Value("${server.servlet.contextPath:}")
     private String contextPath;
 
     @Value("${app.base-url}")
