@@ -4,16 +4,35 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.ui.Model;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class u12_delete_record_step_defs {
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private UserService userService;
+    private Model model;
+    private UserProfile savedUser;
+    private Long userId;
+
     @Given("I am logged in with email {string} and password {string}")
     public void loggedInWithEmailAndPassword(String email, String password) {
-
+        // pass for now until i can figure out how to setup a user for this mockmvc context
+        UserProfile validUser = new UserProfile("John", "Cucumber", email, password);
+        savedUser = userService.addUser(validUser);
+        userId = savedUser.getUid();
     }
 
     @Given("I am on the \\'My Renovations\\' page")
-    public void onViewAllRenovationsPage() {
-
+    public void onViewAllRenovationsPage() throws Exception {
+        mockMvc.perform(get("/renovation/all/" + savedUser.getUid(), model));
     }
 
     @When("I see a list of my owned renovation records")
