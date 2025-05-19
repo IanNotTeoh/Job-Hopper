@@ -6,12 +6,23 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
 public class LocationValidator {
+
+    /**
+     * Defines the max character limits for the specified fields
+     */
+    private static final int STREET_ADDRESS_MAX_CHAR_LIMIT = 94;
+    private static final int SUBURB_MAX_CHAR_LIMIT = 50;
+    private static final int CITY_MAX_CHAR_LIMIT = 50;
+    private static final int POSTCODE_MAX_CHAR_LIMIT = 16;
+    private static final int COUNTRY_MAX_CHAR_LIMIT = 57;
+
     /**
      * adds errorAttribute: errorMessage entries to the map of errors
      * if an entry for an errorAttribute already exist, add the new error message as a newline
@@ -169,7 +180,50 @@ public class LocationValidator {
     }
 
     /**
-     * Checks the location inputs to make sure all of their formatting is correct
+     * Checks if value is under or equal to the character limit
+     * @param value the value we are checking the length of
+     * @param limit the max number of characters the value can have
+     * @return true if valid length, false if above valid length
+     */
+    private boolean isUnderCharLimit(String value, int limit) {
+        return value.trim().length() <= limit;
+    }
+
+    /**
+     * Helper method to validate a single field for format and length if its not null and empty
+     * If validation fails, errors are added to the map
+     *
+     * @param value                     the fields value
+     * @param errors                    Map to store the errors
+     * @param errorAttribute            attribute key for errors
+     * @param invalidFormateMessage     error message for invalid format
+     * @param maxLengthExceededMessage  error message for exceeding max length for field
+     * @param maxLength                 the maximum allowed length for a field
+     * @param formatValidator           a predicate to validate the fields format
+     * @return True if field is value, false if not
+     */
+    private boolean validateField(String value, Map<String, String> errors, String errorAttribute,
+                                  String invalidFormateMessage, String maxLengthExceededMessage,
+                                  int maxLength, Predicate<String> formatValidator) {
+        boolean isFieldValid = true;
+        if (value != null && !value.trim().isEmpty()) {
+            if(!formatValidator.test(value)) {
+                addErrorsToMap(errors, errorAttribute, invalidFormateMessage);
+                isFieldValid = false;
+            }
+            if (!isUnderCharLimit(value,maxLength)) {
+                addErrorsToMap(errors, errorAttribute, maxLengthExceededMessage);
+                isFieldValid = false;
+            }
+        }
+        return isFieldValid;
+    }
+
+    /**
+     * Checks the location inputs to make sure all of their formatting and length is correct
+     * Before method is called, checks that all fields are not empty
+     * Checks only the required fields are not null
+     * Then checks within each field that they are not null
      *
      * @param streetAddress user entered street address
      * @param suburb        user entered suburb
@@ -177,29 +231,34 @@ public class LocationValidator {
      * @param postcode      user entered postcode
      * @param country       user entered country
      * @param errors        map of errorAttribute : errorMessage. Empty if no errors
-     * @return returns true if each location attribute format (besides suburb) is valid false if not
+     * @return returns true if each location attribute format and length is valid,  false if not
      */
     public boolean validFormatLocation(String streetAddress, String suburb, String city, String postcode, String country, Map<String, String> errors) {
         boolean isValid = true;
         isValid = checkRequiredFieldsNotNull(streetAddress, city, postcode, country, errors);
-        if (streetAddress != null && !streetAddress.trim().isEmpty() && !isValidStreetAddressFormat(streetAddress)) {
-            addErrorsToMap(errors, STREET_ADDRESS_ERROR_ATTRIBUTE, INVALID_STREET_ADDRESS_NAME);
+
+        if (!validateField(streetAddress, errors, STREET_ADDRESS_ERROR_ATTRIBUTE, INVALID_STREET_ADDRESS_NAME,
+                STREET_ADDRESS_MAX_CHAR_EXCEEDED, STREET_ADDRESS_MAX_CHAR_LIMIT, this::isValidStreetAddressFormat)){
             isValid = false;
         }
-        if (city != null && !city.trim().isEmpty() && !isValidCityFormat(city)) {
-            addErrorsToMap(errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME);
+
+        if(!validateField(city, errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME,
+                CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormat)){
             isValid = false;
         }
-        if (postcode != null && !postcode.trim().isEmpty() && !isValidPostcodeFormat(postcode)) {
-            addErrorsToMap(errors, POSTCODE_ERROR_ATTRIBUTE, INVALID_POSTCODE_NUMBER);
+
+        if(!validateField(postcode, errors, POSTCODE_ERROR_ATTRIBUTE, INVALID_POSTCODE_NUMBER,
+                POSTCODE_MAX_CHAR_EXCEEDED, POSTCODE_MAX_CHAR_LIMIT, this::isValidPostcodeFormat)){
             isValid = false;
         }
-        if (country != null && !country.trim().isEmpty() && !isValidCountryFormat(country)) {
-            addErrorsToMap(errors, COUNTRY_ERROR_ATTRIBUTE, INVALID_COUNTRY_NAME);
+
+        if (!validateField(country, errors, COUNTRY_ERROR_ATTRIBUTE, INVALID_COUNTRY_NAME,
+                COUNTRY_MAX_CHAR_EXCEEDED, COUNTRY_MAX_CHAR_LIMIT, this::isValidCountryFormat)) {
             isValid = false;
         }
-        if (suburb != null && !suburb.trim().isEmpty() && !isValidSuburbFormat(suburb)) {
-            addErrorsToMap(errors, SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME);
+
+        if (!validateField(suburb, errors, SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME,
+                SUBURB_MAX_CHAR_EXCEEDED, SUBURB_MAX_CHAR_LIMIT, this::isValidSuburbFormat)) {
             isValid = false;
         }
         return isValid;

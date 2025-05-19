@@ -88,4 +88,13 @@ public class ValidationMessages {
     public static final String NO_CHARACTERS_ERROR_ATTRIBUTE = "noCharactersErrorMessage";
     public static final String MAX_ASSIGNED_RECORDS_EXCEEDED = "Cannot add over 5 tags to a renovation";
     public static final String MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE = "maxAssignedRecordsExceededMessage";
+
+    /**
+     * Location errors
+     */
+    public static final String STREET_ADDRESS_MAX_CHAR_EXCEEDED =  "Street Address cannot be longer than 94 characters";
+    public static final String SUBURB_MAX_CHAR_EXCEEDED = "Suburb cannot be longer than 50 characters";
+    public static final String CITY_MAX_CHAR_EXCEEDED = "City cannot be longer than 50 characters";
+    public static final String POSTCODE_MAX_CHAR_EXCEEDED = "Postcode cannot be longer than 16 characters";
+    public static final String COUNTRY_MAX_CHAR_EXCEEDED = "Country cannot be longer than 57 characters";
 }
