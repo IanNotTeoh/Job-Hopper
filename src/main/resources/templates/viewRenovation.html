@@ -14,10 +14,11 @@
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/toggleSwitch.js}"></script>
+    <script th:src="@{/searchAutocomplete.js}"></script>
     <script th:src="@{/tagCRUD.js}"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet">
 
     <style>
         /*TODO: color refactoring.*/
@@ -63,10 +64,21 @@
             font-size: 1rem !important;
         }
 
+        .back-link {
+            text-decoration: none;
+            color: #001A59;
+            font-weight: 500;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
+        }
+
+        .back-link:hover {
+            color: #0a58ca;
+            text-decoration: underline;
+        }
 
         @media (max-width: 576px) {
-
-
             .cancel-btn.rounded-4 {
                 font-size: 1rem;
                 height: 15% !important;
@@ -79,26 +91,31 @@
 <div class="d-flex justify-content-center align-items-start ">
     <div class="container-fluid p-5 w-75 m-auto" id="renovationDetailsSection">
         <div>
+            <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
+                <a class="back-link"
+                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                    &lt; Back to Search Results
+                </a>
+            </div>
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <div
-                        class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
                     <h2 class="card-title mb-0 ms-0 text-wrap align-bottom "
                         style="word-break: break-word; min-width: fit-content"
                         th:text="${name}"></h2>
                     <!-- created with the help of AI -->
-                    <div id="recordPublicCheckboxWrapper" class="mt-2">
+                    <div class="mt-3" id="recordPublicCheckboxWrapper" th:if="${userOwnsRecord}">
                         <label class="toggle-switch">
-                            <input type="checkbox" id="recordPublicCheckbox"
+                            <input id="recordPublicCheckbox"
+                                   th:attr="data-user-id=${userId}, data-record-id=${recordId}"
                                    th:checked="${publicity}"
-                                   th:attr="data-user-id=${userId}, data-record-id=${recordId}">
+                                   type="checkbox">
                             <span class="slider"></span>
                         </label>
                         <span class="switch-label" id="switchLabel">Private</span>
                     </div>
-
                 </div>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3" th:if="${userOwnsRecord}">
                 <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
                    th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
@@ -118,51 +135,55 @@
                     Add new task
                 </a>
 
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <form method="post" class="d-flex flex-wrap align-items-center gap-2" id="submitTag" onsubmit="submitTagForm(event)">
+                <div class="d-flex flex-wrap align-items-center gap-2" th:if="${userOwnsRecord}">
+                    <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
+                          onsubmit="submitTagForm(event)">
                         <div class="input-group h-25 mt-1">
 
-                        <input autofocus class="form-control " type="text"
-                               name="name"
-                               placeholder="Enter a tag name..."
-                               id="tagInput"
-                               th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
-                               th:data-user-id="${userId}"
-                               th:data-record-id="${recordId}">
+                            <input autofocus class="form-control " id="tagInput"
+                                   name="name"
+                                   placeholder="Enter a tag name..."
+                                   th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
+                                   th:data-record-id="${recordId}"
+                                   th:data-user-id="${userId}"
+                                   type="text">
 
-                        <button type="submit"
-                                class="btn btn-primary rounded-end-pill ps-2"
-                                id="addTag" style="font-size: 1.2rem !important;color: #001A59!important;
+                            <button class="btn btn-primary rounded-end-pill ps-2"
+                                    id="addTag"
+                                    style="font-size: 1.2rem !important;color: #001A59!important;
                        width: 4rem !important;
                        background: white !important;
                        padding: 0 !important;
                        margin-left: 0 !important;padding-right: 1rem
-                       !important;"><svg xmlns="http://www.w3.org/2000/svg"
-                                         width="16"
-                                         height="16"
-                                         fill="#001A59"
-                                         class="bi bi-plus"
-                                         viewBox="0 0 16 16"
-                                         style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);">
-                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                        </svg>Add Tag
-                        </button>
+                       !important;" type="submit">
+                                <svg class="bi bi-plus"
+                                     fill="#001A59"
+                                     height="16"
+                                     style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
+                                     viewBox="0 0 16 16"
+                                     width="16"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                                </svg>
+                                Add Tag
+                            </button>
                         </div>
                     </form>
-                    <div id="tagMessageArea" class="mt-2 w-100"></div>
+
+                    <div class="mt-2 w-100" id="tagMessageArea"></div>
                 </div>
             </div>
-            <div id="tagList" class="mt-2 w-100">
+            <div class="mt-2 w-100" id="tagList">
                 <th:block th:each="tag : ${tags}">
         <span class="badge me-2 d-inline-flex align-items-center"
               style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem;">
             <span th:text="${tag.name}"></span>
-            <button type="button"
+            <button class="btn-close ms-2" onclick="removeTag(this)"
+                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;"
                     th:attr="data-tag-name=${tag.name}"
                     th:data-tag-id="${tag.tagId}"
-                    class="btn-close ms-2"
-                    onclick="removeTag(this)"
-                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;">
+                    th:if="${userOwnsRecord}"
+                    type="button">
                 &times;
             </button>
         </span>
@@ -199,14 +220,13 @@
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
-
             </div>
             <div aria-labelledby="tasks-tab" class="tab-pane fade show active" id="tasks" role="tabpanel">
                 <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
                     This renovation record does not have any tasks.
                 </div>
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" th:if="${renovationTasks != null}">
-                    <div class="col"  id
+                    <div class="col" id
                             ="taskRenovation"
                          th:each="task : ${renovationTasks}">
                         <div class="card h-100 mb-5 p-2 task-card">
@@ -231,7 +251,8 @@
                                                 class="border-0 bg-transparent "
                                                 data-bs-toggle="dropdown"
                                                 th:attr="style=${task.iconClass == null or task.iconClass == 'bi-hammer'} ? 'visibility: visible' : 'visibility: hidden' "
-                                                th:id="'plusBtn-' + ${task.taskId}" type="button">
+                                                th:id="'plusBtn-' + ${task.taskId}"
+                                                th:if="${userOwnsRecord}" type="button">
                                             <svg class="plus-icon bi bi-plus-circle-fill ms-2"
                                                  fill="rgba(255, 105, 99)"
                                                  height="22" opacity="0.8"
@@ -241,8 +262,7 @@
                                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
                                             </svg>
                                         </button>
-                                        <div class="dropdown">
-
+                                        <div class="dropdown" th:if="${userOwnsRecord}">
                                             <div
                                                     class="dropdown-menu p-3 icon-dropdown"
                                                     onclick="event.stopPropagation()"
@@ -375,7 +395,8 @@
                                 </p>
                                 <a class="cancel-btn btn rounded-3"
                                    id="taskEdit"
-                                   th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}">
+                                   th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}"
+                                   th:if="${userOwnsRecord}">
                                     <svg class="bi bi-pencil-square me-2"
                                          fill="currentColor" height="15"
                                          viewBox="0 0 16 16"
@@ -488,8 +509,8 @@
                     This renovation record does not have any rooms
                 </div>
             </div>
-            </div>
         </div>
     </div>
+</div>
 </body>
 </html>
