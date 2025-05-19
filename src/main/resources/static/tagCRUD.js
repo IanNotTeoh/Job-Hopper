@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const urlTemplate = urlPrefix + tagInput.getAttribute("data-filter");
                 const url = urlTemplate.replace("#QUERY#", encodeURIComponent(request.term));
-
+                console.log("fetching tag autocomplete url" + url);
                 const fetchPromise = new Promise((resolve, reject) => {
                     currentPromiseReject = reject;
                     fetch(url)
@@ -91,6 +91,7 @@ function submitTagForm(event) {
     const userId = input.getAttribute("data-user-id");
     const recordId = input.getAttribute("data-record-id");
     const url = `${urlPrefix}/renovation/${userId}/tag/${recordId}`;
+    console.log("submitting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
 
@@ -119,9 +120,9 @@ function submitTagForm(event) {
                     tagBadge.style.fontSize = "medium";
                     tagBadge.style.backgroundColor = "#001A59";
                     tagBadge.style.color = "white";
-                    tagBadge.style.wordBreak="break-word";
-                    tagBadge.style.overflowWrap="break-word";
-                    tagBadge.style.whiteSpace="normal";
+                    tagBadge.style.wordBreak = "break-word";
+                    tagBadge.style.overflowWrap = "break-word";
+                    tagBadge.style.whiteSpace = "normal";
                     tagBadge.textContent = tag.name;
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
                     tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
@@ -166,7 +167,7 @@ function removeTag(button) {
     const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
 
     const url = `${urlPrefix}/renovation/tag/delete/${recordId}`;
-
+    console.log("deleting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
 

@@ -12,11 +12,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const prefix = document.getElementById('data-context-path') || "";
     checkbox.addEventListener("change", function () {
         const url = `${prefix}/renovation/${userId}/view/${recordId}/publicity`;
+        console.log("toggle publicity url: " + url);
         fetch(url, {
             method: 'POST',
             headers: {
                 [csrfHeader]: csrfToken
             }
-        })
-    });
+        }).then(res => res.json().then(data => {
+            if (res.ok) {
+            } else {
+                console.log("something went wrong toggle publicity: ", data)
+            }
+        })).catch(error => {
+            alert("An error occurred while trying to delete the tag. Please" +
+                " try Later");
+        });
+    })
 });

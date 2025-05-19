@@ -32,6 +32,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
             const actionUrl = `${urlPrefix}${form.getAttribute('action')}`;
+            console.log("deleting task icon url" + actionUrl);
+
             const resetIcon = "bi-hammer";
 
             const formData = new FormData();
@@ -86,6 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
             const actionUrl = `${urlPrefix}${form.getAttribute('action')}`;
+            console.log("submitting task icon url" + actionUrl);
 
             const formData = new FormData();
             formData.append('taskId', taskId);
