@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -72,7 +71,8 @@ class RenovationValidatorTest {
                 Arguments.of("Test#String"),
                 Arguments.of("Dollar$ign"),
                 Arguments.of("Percent%Value"),
-                Arguments.of("Ampersand&Test")
+                Arguments.of("Ampersand&Test"),
+                Arguments.of("greaterthanfiftyfivecharactersssssssssssssssssssssssssss")
         );
     }
 
@@ -272,7 +272,7 @@ class RenovationValidatorTest {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         RenovationRepository renovationRepository = mock(RenovationRepository.class);
         renovationRecord = mock(RenovationRecord.class);
         userProfile = mock(UserProfile.class);
@@ -389,7 +389,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_ValidRoomNames_NoErrorsAdded() {
+    void CheckRoomNames_ValidRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> validRoomNames = Arrays.asList("Living Room", "Bedroom", "Office", "Salle à manger", "Espaço Zen", "Büro", "Kinderzimmer");
         renovationValidator.validateRoomName(validRoomNames, errors);
@@ -397,7 +397,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_ValidKanjiRoomNames_NoErrorsAdded() {
+    void CheckRoomNames_ValidKanjiRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> kanjiRoomNames = Arrays.asList("寝室", "書斎", "台所");
 
@@ -406,7 +406,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_InvalidRoomNames_ErrorsAdded() {
+    void CheckRoomNames_InvalidRoomNames_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> roomNames = Arrays.asList("Room%", "B@throom", "Bedroom!");
         renovationValidator.validateRoomName(roomNames, errors);
@@ -414,7 +414,15 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_ValidNumberRoomNames_NoErrorsAdded() {
+    void CheckRoomNames_InvalidLongRoomNames_ErrorsAdded() {
+        HashMap<String, String> errors = new HashMap<>();
+        List<Object> roomNames = Arrays.asList("greaterthanfiftyfivecharactersssssssssssssssssssssssssss", "greaterthanfiftyfivecharactersssssssssssssssssssssssssss");
+        renovationValidator.validateRoomName(roomNames, errors);
+        assertFalse(errors.isEmpty(), "Expected invalid room name, but got: " + errors);
+    }
+
+    @Test
+    void CheckRoomNames_ValidNumberRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> roomNames = Arrays.asList("0123456789", "Room 2");
 
@@ -465,7 +473,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckTaskDescription_NotEmpty_NoErrorsAdded() {
+    void CheckTaskDescription_NotEmpty_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "Hello this is a description";
         renovationValidator.validateTaskDescription(description, errors);
@@ -473,7 +481,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckTaskDescription_Empty_ErrorsAdded() {
+    void CheckTaskDescription_Empty_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "     ";
         renovationValidator.validateTaskDescription(description, errors);
