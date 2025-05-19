@@ -21,7 +21,6 @@ function tagAutoComplete(containerElement, callback) {
     const urlPrefix = document.head.getAttribute('data-context-path') || "";
 
     tagInputField.addEventListener("input", function () {
-        console.log("Input event triggered:", this.value);
         const currentEnteredTagString = this.value;
         const userId = tagInputField.dataset.userId;
         const recordId = tagInputField.dataset.recordId;
@@ -63,7 +62,6 @@ function tagAutoComplete(containerElement, callback) {
             });
 
             promise.then((data) => {
-                console.log(data);
                 suggestedTags = data;
                 const autocompleteTagElement = document.createElement("div");
                 autocompleteTagElement.setAttribute("class", "autocomplete-items");
@@ -75,13 +73,13 @@ function tagAutoComplete(containerElement, callback) {
                 } else {
                     /* For each tag in the results */
                     data.forEach(tagResult => {
-                        console.log("tag result" + tagResult)
                         /* Create a DIV element for each address: */
                         const itemElement = document.createElement("div");
                         /* Set formatted address as item value */
                         itemElement.innerHTML = tagResult;
                         itemElement.addEventListener("click", function (e) {
                             /* Populate input fields with selected choice */
+                            tagInputField.value = tagResult;
                             submitTagForm()
                             /* Close the list of autocompleted values: */
                             callback(tagResult);
@@ -104,7 +102,6 @@ function tagAutoComplete(containerElement, callback) {
     }
 
     document.addEventListener("click", function (e) {
-        console.log("clicked off screen");
         if (e.target !== tagInputField) {
             closeTagDropDownList();
         } else if (!containerElement.querySelector(".autocomplete-items")) {
