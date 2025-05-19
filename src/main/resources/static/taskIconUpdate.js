@@ -109,7 +109,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         button.classList.remove('manual-hover');
                     }
                     const plusBtn = document.getElementById('plusBtn-' + taskId);
-                    console.info(plusBtn)
                     plusBtn.style.visibility = 'hidden';
 
                     form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
@@ -130,8 +129,6 @@ document.addEventListener('DOMContentLoaded', function () {
                             wasTransition = true;
                         }
                     }
-
-
                 } else {
                     alert("Error submitting icon update.");
                 }
