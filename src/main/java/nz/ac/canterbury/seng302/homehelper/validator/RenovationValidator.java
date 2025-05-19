@@ -243,6 +243,7 @@ public class RenovationValidator {
     /**
      * Validates tag name by making sure it contains a letter
      * and validates if exceeding 5 tags per record
+     * and validates length of tag name <= 35 characters
      *
      * @param tag the tag being validated
      */
