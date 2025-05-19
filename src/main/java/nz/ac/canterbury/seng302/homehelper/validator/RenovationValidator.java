@@ -115,9 +115,10 @@ public class RenovationValidator {
     public void validateRenovationName(String renovationName, Map<String, String> errors) {
         if (renovationName.trim().isEmpty()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
-        }
-        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
+        } else if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
+        } else if (renovationName.length() > 55) {
+            addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_LENGTH);
         }
     }
 
@@ -131,16 +132,20 @@ public class RenovationValidator {
      * @param rooms  A list containing a mix of Room entities and String values representing room names.
      * @param errors A map to which any validation errors will be added, where the key is the error attribute and the value is the message.
      */
-
     public void validateRoomName(List<Object> rooms, Map<String, String> errors) {
         for (Object room : rooms) {
-            if (room instanceof String name && !Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(name).matches()) {
-                addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
-                break;
-
+            if (room instanceof String name) {
+                if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(name).matches()) {
+                    addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
+                    break;
+                } else if (name.length() > 55) {
+                    addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_LENGTH);
+                    break;
+                }
             }
         }
     }
+
 
     /**
      * Checks that the input date is valid, in the correct format, and in the future

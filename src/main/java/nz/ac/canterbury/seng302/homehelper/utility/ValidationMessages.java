@@ -32,6 +32,7 @@ public class ValidationMessages {
     public static final String SIGNUP_CODE_ERROR_ATTRIBUTE = "signUpCodeErrorMessage";
     public static final String RESET_PASSWORD_EXPIRED_ATTRIBUTE = "resetPasswordLinkExpired";
     public static final String INVALID_ROOM_NAME_FORMAT = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String INVALID_ROOM_NAME_LENGTH = "Name cannot be over 55 characters long";
     public static final String INVALID_LOGIN_CREDENTIALS = "The email address is unknown, or the password is invalid";
     public static final String PASSWORD_MISMATCH = "Passwords do not match";
     public static final String PREEXISTING_EMAIL = "This email address is already in use.";
@@ -51,6 +52,7 @@ public class ValidationMessages {
     public static final String USER_NOT_FOUND = "User not found";
     public static final String INVALID_RENOVATION_NAME_FORMAT = "Renovation record name must only include letters," +
             "numbers, spaces, dots, hyphens or apostrophes";
+    public static final String INVALID_RENOVATION_NAME_LENGTH = "Name cannot be over 55 characters long";
     public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";

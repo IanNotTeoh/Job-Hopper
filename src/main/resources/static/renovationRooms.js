@@ -14,7 +14,12 @@ function addRoom() {
             " include letters, numbers, spaces, dots, hyphens or" +
             " apostrophes";
         return false;
+    } else if (roomName.length > 55){
+        errorDiv.style.display = "block";
+        errorField.innerHTML = "Name cannot be over 55 characters long"
+        return false;
     }
+
     errorDiv.style.display = "none";
     errorField.innerHTML = "";
     inputField.value = "";
