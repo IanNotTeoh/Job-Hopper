@@ -30,7 +30,7 @@
             <div class="mb-3">
                 <label class="form-label" for="name"> Name <span class="requiredText"
                                                                  id="name-required">*</span></label>
-                <input autofocus class="form-control" data-cy="name" id="name"
+                <input autofocus class="form-control" data-cy="name" id="name" maxlength="110"
                        oninput="checkInput(this,'name-required')" placeholder="Add Name..." th:name="name"
                        th:value="*{name}"
                        type="text">
@@ -64,7 +64,7 @@
                         Name</label>
 
                     <div class="input-group">
-                        <input class="form-control rounded-start-3" id="name_room"
+                        <input class="form-control rounded-start-3" id="name_room" maxlength="110"
                                placeholder="Add a name for your room..." type="text">
                         <button class="submit-btn btn-primary rounded-end-4 p-2" id="add_room"
                                 onclick="addRoom()"

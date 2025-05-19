@@ -41,7 +41,7 @@
             <div class="mb-3">
                 <label class="form-label" for="email">Email:<span
                         class="requiredText" id="email-required">*</span></label>
-                <input autofocus class="form-control" data-cy="email" id="email"
+                <input autofocus class="form-control" data-cy="email" id="email" maxlength="640"
                        oninput="checkInput(this,'email-required')" placeholder="" th:name="email" th:value="${email}"
                        type="text">
             </div>
@@ -53,7 +53,7 @@
             <div class="mb-3">
                 <label class="form-label" for="password">Password:<span
                         class="requiredText" id="password-required">*</span></label>
-                <input autofocus class="form-control" data-cy="password"
+                <input autofocus class="form-control" data-cy="password" maxlength="256"
                        id="password" oninput="checkInput(this,'password-required')" th:name="password" th:value="${password}"
                        type="password">
                 <input class="mt-4" onclick="togglePasswords()" type="checkbox"> Show Password

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -66,7 +67,6 @@ public class UserValidator {
         if (!Objects.equals(reEnteredPassword, user.getPassword())) {
             addErrorsToHashMap(errors, REPASSWORD_ERROR_ATTRIBUTE, PASSWORD_MISMATCH);
         }
-
         return errors;
     }
 
@@ -101,7 +101,8 @@ public class UserValidator {
     public void validateEmailGeneric(String email, HashMap<String, String> errors) {
         if (!isValidEmail(email)) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
-        } else if (email.length() > 320) {
+        }
+        if (email.length() > 320) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_LENGTH);
         }
     }
@@ -116,9 +117,11 @@ public class UserValidator {
     public void validateEmail(String email, HashMap<String, String> errors) {
         if (!isValidEmail(email)) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
-        } else if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
+        }
+        if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
-        } else if (email.length() > 320) {
+        }
+        if (email.length() > 320) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_LENGTH);
         }
     }
@@ -135,10 +138,12 @@ public class UserValidator {
     public void validateEmail(String newEmail, HashMap<String, String> errors, String currentEmail) {
         if (!isValidEmail(newEmail)) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
-        } else if (!Objects.equals(newEmail, currentEmail) && (this.userRepository.findByEmail(newEmail).isPresent() ||
+        }
+        if (!Objects.equals(newEmail, currentEmail) && (this.userRepository.findByEmail(newEmail).isPresent() ||
             this.tempUserRepository.findByEmail(newEmail).isPresent())) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
-        }  else if (newEmail.length() > 320) {
+        }
+        if (newEmail.length() > 320) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_LENGTH);
         }
     }
@@ -156,9 +161,8 @@ public class UserValidator {
         String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
         if (!Pattern.compile(regex).matcher(password).matches()) {
             addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT);
-        } else if (password.length() > 128) {
-            addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_LENGTH);
         }
+        InputNormalisation.checkTextLengthLimit(password, errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_LENGTH, 128);
     }
 
     /**
@@ -213,9 +217,8 @@ public class UserValidator {
         if (!lastName.isEmpty()) {
             if (!isValidCharacterName(lastName)) {
                 addErrorsToHashMap(errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_FORMAT);
-            } else if (lastName.length() > 80) {
-                addErrorsToHashMap(errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_LENGTH);
             }
+            InputNormalisation.checkTextLengthLimit(lastName, errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_LENGTH, 80);
         }
     }
 
@@ -229,11 +232,11 @@ public class UserValidator {
     public void validateFirstName(String firstName, HashMap<String, String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
             addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, FIRSTNAME_EMPTY);
-        } else if (!isValidCharacterName(firstName)) {
-            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT);
-        } else if (firstName.length() > 40) {
-            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_LENGTH);
         }
+        if (!isValidCharacterName(firstName)) {
+            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT);
+        }
+        InputNormalisation.checkTextLengthLimit(firstName, errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_LENGTH, 40);
     }
 
     /**

@@ -15,13 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Import(InputNormalisation.class)
 class InputNormalisationTest {
-    private final InputNormalisation inputNormalisation = new InputNormalisation();
 
     @Test
     void CheckRenovationDesc_ValidDescription_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = "This is a short renovation record description.";
-        inputNormalisation.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
+        InputNormalisation.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -30,7 +29,7 @@ class InputNormalisationTest {
     void CheckRenovationDesc_ValidText_NoErrorsAdded(String text) {
         HashMap<String, String> errors = new HashMap<>();
         String validDescription = text.repeat(512);
-        inputNormalisation.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
+        InputNormalisation.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
         assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
     }
 
@@ -39,7 +38,7 @@ class InputNormalisationTest {
     void CheckRenovationDesc_DescInvalid_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String invalidDescription = "A".repeat(513);  // String with 513 characters
-        inputNormalisation.checkTextLengthLimit(invalidDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
+        InputNormalisation.checkTextLengthLimit(invalidDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
         assertFalse(errors.isEmpty(), errors.toString());
     }
 }

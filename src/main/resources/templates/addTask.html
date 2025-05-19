@@ -57,7 +57,7 @@
                     <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
-                           autofocus>
+                           autofocus maxlength="110">
                 </div>
                 <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">
@@ -103,7 +103,7 @@
                 <div class="mb-3 position-relative">
                     <label for="taskDate" class="form-label">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control"
+                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control" maxlength="10"
                                placeholder="dd/mm/yyyy">
                         <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
                                 style="width:60px">

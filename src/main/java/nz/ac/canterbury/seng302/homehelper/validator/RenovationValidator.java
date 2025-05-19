@@ -7,8 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.BreakIterator;
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -17,7 +15,6 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
 public class RenovationValidator {
-    private InputNormalisation inputNormalisation;
 
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
@@ -83,7 +80,8 @@ public class RenovationValidator {
         if (rooms != null && !rooms.isEmpty()) {
             validateRoomName(rooms, errors);
         }
-        inputNormalisation.checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
+        InputNormalisation.checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
+
         return errors;
     }
 
@@ -117,10 +115,12 @@ public class RenovationValidator {
     public void validateRenovationName(String renovationName, Map<String, String> errors) {
         if (renovationName.trim().isEmpty()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
-        } else if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
+        }
+        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
         }
-        inputNormalisation.checkTextLengthLimit(renovationName, errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_LENGTH, 55);
+
+        InputNormalisation.checkTextLengthLimit(renovationName, errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_LENGTH, 55);
     }
 
     /**
@@ -139,7 +139,7 @@ public class RenovationValidator {
                 if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(name).matches()) {
                     addErrorsToMap(errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_FORMAT);
                 }
-                inputNormalisation.checkTextLengthLimit(name, errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_LENGTH, 55);
+                InputNormalisation.checkTextLengthLimit(name, errors, RENOVATION_ROOM_ERROR_ATTRIBUTE, INVALID_ROOM_NAME_LENGTH, 55);
                 if (!errors.isEmpty()) {
                     break;
                 }
@@ -189,7 +189,7 @@ public class RenovationValidator {
      */
     public void checkTaskDescription(String renovationTaskDescription, Map<String, String> errors) {
         validateTaskDescription(renovationTaskDescription, errors);
-        inputNormalisation.checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH, 512);
+        InputNormalisation.checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH, 512);
     }
 
     /**
@@ -201,9 +201,8 @@ public class RenovationValidator {
     public void validateTaskName(String taskName, Map<String, String> errors) {
         if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(taskName).matches() || taskName.trim().isEmpty()) {
             addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
-        } else if (taskName.length() > 55) {
-            addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_LENGTH);
         }
+        InputNormalisation.checkTextLengthLimit(taskName, errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_LENGTH, 55);
     }
 
     /**
@@ -228,9 +227,10 @@ public class RenovationValidator {
         Map<String, String> errors = new HashMap<>();
 
         if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, NO_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
-        } else if (renovationRecord.getTags().size() >= 5) {
-            addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
+            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+        }
+        if (renovationRecord.getTags().size() >= 5) {
+            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
         }
 
         return errors;

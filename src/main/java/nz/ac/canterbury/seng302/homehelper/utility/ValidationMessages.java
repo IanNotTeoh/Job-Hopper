@@ -90,7 +90,6 @@ public class ValidationMessages {
      * Tag errors
      */
     public static final String NO_CHARACTERS_ERROR = "tags must contain letters";
-    public static final String NO_CHARACTERS_ERROR_ATTRIBUTE = "noCharactersErrorMessage";
+    public static final String TAG_ERROR_ATTRIBUTE = "tagErrorMessage";
     public static final String MAX_ASSIGNED_RECORDS_EXCEEDED = "Cannot add over 5 tags to a renovation";
-    public static final String MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE = "maxAssignedRecordsExceededMessage";
 }

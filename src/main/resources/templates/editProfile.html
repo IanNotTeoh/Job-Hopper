@@ -69,7 +69,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
-                <input autofocus class="form-control" data-cy="firstName"
+                <input autofocus class="form-control" data-cy="firstName" maxlength="80"
                        id="firstName" oninput="checkInput(this,'firstName-required')"
                        th:name="firstName"
                        th:placeholder="${firstName}" th:value="${firstName}" type="text">
@@ -81,7 +81,7 @@
             </div>
             <div class="mb-3">
                 <label class="form-label" for="lastName">Last Name </label>
-                <input autofocus class="form-control" data-cy="lastName"
+                <input autofocus class="form-control" data-cy="lastName" maxlength="160"
                        id="lastName" th:name="lastName" th:placeholder="${lastName ?: 'Enter your last name'}"
                        th:value="${lastName}"
                        type="text">
@@ -94,7 +94,7 @@
             <div class="mb-3">
                 <label class="form-label" for="email">Email <span class="requiredText"
                                                                   id="email-required">*</span></label>
-                <input autofocus class="form-control" data-cy="email" id="email"
+                <input autofocus class="form-control" data-cy="email" id="email" maxlength="640"
                        oninput="checkInput(this,'email-required')" placeholder="" th:name="email"
                        th:placeholder="${email}"
                        th:value="${email}"
