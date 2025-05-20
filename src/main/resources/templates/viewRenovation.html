@@ -8,7 +8,7 @@
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>View Record</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/taskIconUpdate.js}"></script>
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
@@ -135,16 +135,15 @@
                     <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
                           onsubmit="submitTagForm(event)">
                         <div class="input-group h-25 mt-1">
-
-                            <input autofocus class="form-control " id="tagInput"
-                                   maxlength="254"
-                                   name="name"
-                                   placeholder="Enter a tag name..."
-                                   th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
-                                   th:data-record-id="${recordId}"
-                                   th:data-user-id="${userId}"
-                                   type="text">
-
+                            <div class="autocomplete-container" id="tag-autocomplete-container">
+                                <input autofocus class="form-control " id="tagInput"
+                                       maxlength="254"
+                                       name="name"
+                                       placeholder="Enter a tag name..."
+                                       th:data-record-id="${recordId}"
+                                       th:data-user-id="${userId}"
+                                       type="text">
+                            </div>
                             <button class="btn btn-primary rounded-end-pill ps-2"
                                     id="addTag"
                                     style="font-size: 1.2rem !important;color: #001A59!important;
@@ -215,7 +214,8 @@ white-space: normal;
         <div class="tab-content mt-3 mb-2" id="recordTabsContent">
             <div aria-labelledby="description-tab"
                  class="tab-pane fade" id="description" role="tabpanel">
-                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;" th:text="${description}"></p>
+                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;"
+                   th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>
