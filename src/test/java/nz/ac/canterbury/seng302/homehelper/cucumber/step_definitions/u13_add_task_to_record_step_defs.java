@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
-import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
+import io.cucumber.java.en.*;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -14,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -30,12 +29,9 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.mockito.Mockito.anyLong;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 
-@SpringBootTest
-@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class u13_add_task_to_record_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -70,13 +66,13 @@ public class u13_add_task_to_record_step_defs {
 
     private MockMvc mockMvc;
 
-    @MockBean
-    private SessionValidator sessionValidator;
+    @Autowired
+    SessionValidator sessionValidator;
+
 
     @Before
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
