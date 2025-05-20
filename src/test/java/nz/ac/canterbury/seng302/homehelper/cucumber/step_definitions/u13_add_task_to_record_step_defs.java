@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
 import io.cucumber.java.en.*;
-import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -10,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -23,16 +23,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.text.ParseException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
 
 
-@CucumberContextConfiguration
-@SpringBootTest
 public class u13_add_task_to_record_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -67,16 +63,17 @@ public class u13_add_task_to_record_step_defs {
 
     private MockMvc mockMvc;
 
-    @MockBean
-    private SessionValidator sessionValidator;
+    @Autowired
+    SessionValidator sessionValidator;
+
 
     @Before
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
+
 
     @Given("I am logged in with email {string} and password {string}")
     public void i_am_logged_in_with_email_and_password(String email, String password) {
