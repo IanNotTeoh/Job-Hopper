@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * The UserProfile class that stores information about Users.
@@ -33,7 +31,17 @@ public class TempUser {
     private String password;
 
     @Column
-    private LocalDate createdTimestamp;
+    private LocalDate createdDate;
+
+    @Column
+    private LocalDateTime creationTimeStamp;
+
+    /**
+     * No cascade as to prevent the location from being deleted when temp user is removed.
+     */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id")
+    private Location location;
 
     /**
      * Constructor required by JPA for entity instantiation
@@ -55,7 +63,6 @@ public class TempUser {
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-
     }
 
     public String getFirstName() {
@@ -74,12 +81,24 @@ public class TempUser {
         return password;
     }
 
-    public LocalDate getCreatedTimestamp() {
-        return createdTimestamp;
+    public Location getLocation() {
+        return location;
     }
 
-    public void setCreatedTimestamp(LocalDate createdTimestamp) {
-        this.createdTimestamp = createdTimestamp;
+    public LocalDate getCreatedDate() {
+        return createdDate;
+    }
+
+    public LocalDateTime getCreationTimeStamp() {
+        return creationTimeStamp;
+    }
+
+    public void setCreationTimeStamp(LocalDateTime creationTimeStamp) {
+        this.creationTimeStamp = creationTimeStamp;
+    }
+
+    public void setCreatedDate(LocalDate createdDate) {
+        this.createdDate = createdDate;
     }
 
     /**
@@ -90,7 +109,6 @@ public class TempUser {
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }
-
 
     /**
      * This method sets the unique code when a user registers.
@@ -104,5 +122,9 @@ public class TempUser {
 
     public Integer getUniqueCode() {
         return uniqueCode;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 }

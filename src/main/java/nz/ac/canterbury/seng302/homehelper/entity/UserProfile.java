@@ -27,7 +27,7 @@ public class UserProfile {
     @Column()
     private String lastName;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 320)
     private String email;
 
 
@@ -55,6 +55,10 @@ public class UserProfile {
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private List<RenovationRecord> renovationRecords;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "location_id")
+    private Location location;
 
     /**
      * Constructor required by JPA for entity instantiation
@@ -99,7 +103,7 @@ public class UserProfile {
     }
 
     /**
-     * Creates a user object without a profile picture
+     * Creates a user object without a profile picture and timestamp
      *
      * @param firstName the string user first name
      * @param lastName  the string user last name
@@ -182,6 +186,10 @@ public class UserProfile {
         return createdTimestamp;
     }
 
+    public Location getLocation() {
+        return location;
+    }
+
     public void setCreatedTimestamp(LocalDate createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
@@ -205,5 +213,9 @@ public class UserProfile {
 
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 }

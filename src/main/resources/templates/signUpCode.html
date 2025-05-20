@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Verify Your Email</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}"> <!-- Custom Styles -->
     <style>
 
@@ -14,12 +13,11 @@
 
 <body>
 <div class="d-flex justify-content-center align-items-center min-vh-100 ">
-    <div id="specialCard" class="card p-4 shadow-lg ">
+    <div class="card p-4 shadow-lg " id="specialCard">
 
-
-        <img th:src="@{/css/images/email_icon.svg}"
-             alt="Email Icon" width="100" height="100"
-             class="mx-auto d-block mb-3">
+        <img alt="Email Icon"
+             class="mx-auto d-block mb-3" height="100" th:src="@{/css/images/email_icon.svg}"
+             width="100">
 
         <h2 class="card-title text-center">Verify Your Registration</h2>
         <hr class="mx-auto mb-3" style="width: 100px; border: 2px solid #FD3735;">
@@ -29,26 +27,25 @@
             we just sent to your email to confirm your registration.
         </p>
 
-        <form th:action="@{sign-up-code}" method="post">
+        <form method="post" th:action="@{sign-up-code}">
             <div class="mb-3">
-                <input type="text" class="form-control text-center" id="uniqueCode" name="uniqueCode"
-                       placeholder="Enter the unique code">
+                <input class="form-control text-center" id="uniqueCode" name="uniqueCode" placeholder="Enter the unique code"
+                       type="text">
             </div>
 
-
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
-                 class="alert alert-danger mt-2" role="alert">
-                <span th:utext="${errorMessage}"></span>
+            <div class="alert alert-danger mt-2"
+                 role="alert" th:if="${signUpCodeErrorMessage != null and #strings.trim(signUpCodeErrorMessage) != ''}">
+                <span th:utext="${signUpCodeErrorMessage}"></span>
             </div>
 
-
-        <div class="text-center">
-            <button type="submit"
-                    class="submit-btn btn-primary rounded-4 pt-2 pb-2">
-                Confirm
-            </button>
-        </div>
-     </div>
+            <div class="text-center">
+                <button class="submit-btn btn-primary rounded-4 pt-2 pb-2"
+                        type="submit">
+                    Confirm
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 

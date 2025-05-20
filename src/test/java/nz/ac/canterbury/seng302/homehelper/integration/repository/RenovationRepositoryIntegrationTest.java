@@ -4,11 +4,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class RenovationRepositoryIntegrationTest {
+class RenovationRepositoryIntegrationTest {
 
     @Autowired
     private RenovationRepository renovationRepository;
+    @Autowired
+    private RenovationService renovationService;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -40,6 +44,8 @@ public class RenovationRepositoryIntegrationTest {
         validUser = userRepository.save(validUser);
         renovationRecord1 = new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser);
         renovationRecord2 = new RenovationRecord("Bathroom Renovation", "Replaced sink", validUser);
+        renovationRecord1.setPublicity(true);
+        renovationRecord2.setPublicity(true);
         renovationRepository.save(renovationRecord1);
         renovationRepository.save(renovationRecord2);
     }
@@ -73,5 +79,19 @@ public class RenovationRepositoryIntegrationTest {
         Optional<RenovationRecord> foundRecord = renovationRepository.findRecordByNameAndUid("Kitchen Upgrade", validUser.getUid());
         assertTrue(foundRecord.isPresent(), "Record should be found by name and user ID");
         assertEquals(renovationRecord1.getName(), foundRecord.get().getName(), "Record name should match");
+    }
+
+    @Test
+    void CompareString_SimilarString_SimilarRecordNamesOutput() {
+        Page<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("Kit", 0, 6, 2);
+        List<RenovationRecord> content = similarRecords.getContent();
+        assertEquals(content.get(0).getName(), renovationRecord1.getName());
+    }
+
+    @Test
+    void CompareString_SimilarString_SimilarDescriptionNamesOutput() {
+        Page<RenovationRecord> similarRecords = renovationService.getSimilarRecordNames("ink", 0, 6, 2);
+        List<RenovationRecord> content = similarRecords.getContent();
+        assertEquals(content.get(0).getName(), renovationRecord2.getName());
     }
 }

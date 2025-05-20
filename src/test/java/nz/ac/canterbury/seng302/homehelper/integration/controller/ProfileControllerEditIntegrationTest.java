@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +25,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.EMAIL_ERROR_ATTRIBUTE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_EMAIL_FORMAT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -47,6 +51,8 @@ public class ProfileControllerEditIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private ProfileController profileController;
+    @Autowired
+    private LocationService locationService;
 
 
     @Autowired
@@ -170,7 +176,7 @@ public class ProfileControllerEditIntegrationTest {
                         .param("email", "I PLAN TO TAKEOVER THE WORLD"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfile.html"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Email address must be in the form `jane@doe.nz`"));
+                .andExpect(model().attribute(EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT));
 
         UserProfile user = userService.getUserById(1L).get();
         Assertions.assertEquals(user.getFirstName(), validUser_1.getFirstName());
@@ -288,4 +294,56 @@ public class ProfileControllerEditIntegrationTest {
         Assertions.assertEquals("ianteo@gmail.com", user.getEmail());
     }
 
+    @Test
+    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsAdded() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        mockMvc.perform(post("/profile/1/edit-profile")
+                        .param("firstName", "IanWasHere")
+                        .param("lastName", "Teo")
+                        .param("email", "ianteo@gmail.com")
+                        .param("streetAddress", "testAddress")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("postcode", "testPostcode")
+                        .param("country", "testCountry"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/redirect-user-profile"));
+        UserProfile user = userService.getUserByEmail("ianteo@gmail.com").orElse(null);
+        Assertions.assertNotNull(user);
+        Location location = user.getLocation();
+        Assertions.assertEquals("testCity", location.getCity());
+        Assertions.assertEquals("testAddress", location.getStreetAddress());
+        Assertions.assertEquals("testSuburb", location.getSuburb());
+        Assertions.assertEquals("testPostcode", location.getPostcode());
+        Assertions.assertEquals("testCountry", location.getCountry());
+    }
+
+    @Test
+    void SubmitEditedLocation_UserIsLoggedIn_UserLocationIsChanged() throws Exception {
+        SecurityContextHolder.clearContext();
+        saveUser1();
+        UserProfile user = userService.getUserByEmail(validUser_1.getEmail()).orElse(null);
+        Location location = new Location("streetAddress", "suburb", "city", "postcode", "country");
+        user.setLocation(location);
+        userService.updateUser(user);
+        mockMvc.perform(post("/profile/1/edit-profile")
+                        .param("firstName", "IanWasHere")
+                        .param("lastName", "Teo")
+                        .param("email", "ianteo@gmail.com")
+                        .param("streetAddress", "testAddress")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("postcode", "testPostcode")
+                        .param("country", "testCountry"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/redirect-user-profile"));
+        UserProfile updatedUser = userService.getUserByEmail("ianteo@gmail.com").orElse(null);
+        Location locationGet = updatedUser.getLocation();
+        Assertions.assertEquals("testCity", locationGet.getCity());
+        Assertions.assertEquals("testAddress", locationGet.getStreetAddress());
+        Assertions.assertEquals("testSuburb", locationGet.getSuburb());
+        Assertions.assertEquals("testPostcode", locationGet.getPostcode());
+        Assertions.assertEquals("testCountry", locationGet.getCountry());
+    }
 }

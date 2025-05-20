@@ -1,63 +1,526 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:data-context-path="${appContextPath}">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>View Record</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script th:src="@{/taskIconUpdate.js}"></script>
+    <script th:src="@{/searchResults.js}"></script>
+    <script th:src="@{/publicityCheckboxToggle.js}"></script>
+    <script th:src="@{/tagCRUD.js}"></script>
+    <script th:src="@{/navBarSearch.js}"></script>
+
+    <style>
+        /*TODO: color refactoring.*/
+        .icon-option.selected {
+            background-color: #d0e1ff;
+            border-radius: 5px;
+        }
+
+        #taskEdit {
+            font-size: 1.3rem !important;
+            width: 8rem !important;
+            color: white !important;
+            margin-left: 0 !important;
+            height: 15% !important;
+        }
+
+        .cancel-btn.rounded-4 {
+            font-size: 1.3rem;
+            height: 15% !important;
+        }
+
+        .icon-dropdown {
+            /*color: white !important;*/
+            background-color: white !important;
+            height: 291px !important;
+            width: 174px !important;
+        }
+
+        .dropdown-menu {
+            overflow-y: scroll;
+        }
+
+        .submitIconBtn {
+            margin: 0 !important;
+            padding: 0.3rem !important;
+            font-size: 1rem !important;
+            background: #6699CC !important;
+        }
+
+        .defaultIconBtn {
+            margin: 0 !important;
+            padding: 0.3rem !important;
+            font-size: 1rem !important;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #001A59;
+            font-weight: 500;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
+        }
+
+        .back-link:hover {
+            color: #0a58ca;
+            text-decoration: underline;
+        }
+        .switch-label.public {
+            color: #001A59;
+        }
+
+        .switch-label.private {
+            color: #FD3735;
+        }
+
+        @media (max-width: 576px) {
+            .cancel-btn.rounded-4 {
+                font-size: 1rem;
+                height: 15% !important;
+            }
+        }
+    </style>
 </head>
-
-
 <body id="pageWithNavbar">
-<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
-<div class="d-flex justify-content-center align-items-start">
-    <div class="card container-fluid p-5 shadow-lg w-50">
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div class="d-flex justify-content-center align-items-start ">
+    <div class="container-fluid p-5 w-75 m-auto" id="renovationDetailsSection">
         <div>
-            <h2 class=" card-title mb-4 text-center mb-4"> View renovation record:</h2>
-
-
-            <div class="mb-3 mt-5">
-                <label class="form-label d-block">RenovationRecord Name</label>
-                <span class="span-text" th:text="${name}"></span>
+            <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
+                <a class="back-link"
+                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                    &lt; Back to Search Results
+                </a>
             </div>
-
-
-            <div class="mb-3">
-                <label class="form-label d-block">Description</label>
-                <span class="span-text" th:text="${description}" style="white-space: pre-wrap;"></span>
-
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
+                    <h2 class="card-title mb-0 ms-0 text-wrap align-bottom "
+                        style="word-break: break-word; min-width: fit-content"
+                        th:text="${name}"></h2>
+                    <!-- created with the help of AI -->
+                    <div class="mt-3" id="recordPublicCheckboxWrapper" th:if="${userOwnsRecord}">
+                        <label class="toggle-switch">
+                            <input id="recordPublicCheckbox"
+                                   th:attr="data-user-id=${userId}, data-record-id=${recordId}"
+                                   th:checked="${publicity}"
+                                   type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="switch-label" id="switchLabel"
+                              th:text="${publicity} ? 'Public' : 'Private'"
+                              th:classappend="${publicity} ? 'public' : 'private'"
+                        ></span>
+                    </div>
+                </div>
             </div>
-
-
-            <div class="mb-3">
-                <label class="form-label d-block">Rooms</label>
-                <ul>
-                    <li class="span-text" th:each="room : ${rooms}"
-                        th:text="${room}"></li>
-                </ul>
-            </div>
-            <div class="d-flex justify-content-center" style="padding-right: 10px;">
-
-
-                <a th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}"
-                   class="btn btn-primary rounded-4 d-flex align-items-center mb-2 ms-5 mt-5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25"
-                         height="25" fill="currentColor"
-                         class="bi bi-pencil-square me-2" viewBox="0 0 16 16">
+            <div class="d-flex flex-wrap align-items-center gap-3" th:if="${userOwnsRecord}">
+                <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
+                   th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
+                         width="20" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                        <path fill-rule="evenodd"
-                              d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
+                              fill-rule="evenodd"/>
                     </svg>
                     Edit
                 </a>
+                <a class="cancel-btn rounded-4 p-2 pe-4 text-center"
+                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
+                         width="25" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                    </svg>
+                    Add new task
+                </a>
+
+                <div class="d-flex flex-wrap align-items-center gap-2" th:if="${userOwnsRecord}">
+                    <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
+                          onsubmit="submitTagForm(event)">
+                        <div class="input-group h-25 mt-1">
+                            <div class="autocomplete-container" id="tag-autocomplete-container">
+                                <input autofocus class="form-control " id="tagInput"
+                                       maxlength="254"
+                                       name="name"
+                                       placeholder="Enter a tag name..."
+                                       th:data-record-id="${recordId}"
+                                       th:data-user-id="${userId}"
+                                       type="text">
+                            </div>
+                            <button class="btn btn-primary rounded-end-pill ps-2"
+                                    id="addTag"
+                                    style="font-size: 1.2rem !important;color: #001A59!important;
+                       width: 4rem !important;
+                       background: white !important;
+                       padding: 0 !important;
+                       margin-left: 0 !important;padding-right: 1rem
+                       !important;" type="submit">
+                                <svg class="bi bi-plus"
+                                     fill="#001A59"
+                                     height="16"
+                                     style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
+                                     viewBox="0 0 16 16"
+                                     width="16"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                                </svg>
+                                Add Tag
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-2 w-100" id="tagMessageArea"></div>
+            <div class="mt-2 w-100" id="tagList">
+                <th:block th:each="tag : ${tags}">
+        <span class="badge me-2 d-inline-flex align-items-center mt-1 ,mb-1"
+              style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem; word-break: break-word;
+overflow-wrap: break-word;
+white-space: normal;
+">
+            <span th:text="${tag.name}"></span>
+            <button class="btn-close ms-2" onclick="removeTag(this)"
+                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;"
+                    th:attr="data-tag-name=${tag.name}"
+                    th:data-tag-id="${tag.tagId}"
+                    th:if="${userOwnsRecord}"
+                    type="button">
+                &times;
+            </button>
+        </span>
+                </th:block>
+            </div>
+            <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="description" aria-selected="false"
+                            class="nav-link" data-bs-target="#description"
+                            data-bs-toggle="tab" id="description-tab" role="tab" type="button">
+                        Description
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="tasks" aria-selected="true"
+                            class="nav-link active" data-bs-target="#tasks"
+                            data-bs-toggle="tab" id="tasks-tab" role="tab" type="button">
+                        Tasks
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="rooms" aria-selected="false"
+                            class="nav-link" data-bs-target="#rooms"
+                            data-bs-toggle="tab" id="rooms-tab" role="tab" type="button">
+                        Rooms
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="tab-content mt-3 mb-2" id="recordTabsContent">
+            <div aria-labelledby="description-tab"
+                 class="tab-pane fade" id="description" role="tabpanel">
+                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;"
+                   th:text="${description}"></p>
+                <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
+                    This renovation record does not have a description.
+                </div>
+            </div>
+            <div aria-labelledby="tasks-tab" class="tab-pane fade show active" id="tasks" role="tabpanel">
+                <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
+                    This renovation record does not have any tasks.
+                </div>
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" th:if="${renovationTasks != null}">
+                    <div class="col" id
+                            ="taskRenovation"
+                         th:each="task : ${renovationTasks}">
+                        <div class="card h-100 mb-5 p-2 task-card">
+                            <div class="card-body d-flex flex-column m-2">
+                                <!-- generated by Chatgpt-->
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h4 class="card-title mb-0 text-wrap"
+                                        style="word-break: break-word;"
+                                        th:text="${task.getName()}"></h4>
+                                    <div
+                                            class="icon-button position-relative">
+                                        <button aria-expanded="false"
+                                                class="btn bg-transparent border-0 p-0 position-absolute top-0 start-0 w-100 h-100"
+                                                th:classappend="${task.iconClass == null or task.iconClass == 'bi-hammer'} ? ' no-hover' : ' manual-hover'"
+                                                th:data-bs-toggle="${task.iconClass != null and task.iconClass != 'bi-hammer'} ? 'dropdown' : null"
+                                                th:id="'iconContainer-' + ${task.taskId}"
+                                                type="button">
+
+                                            <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass  : 'bi-hammer' + ' ps-2'}"
+                                               th:id="'currentIcon-' + ${task.taskId}"></i></button>
+                                        <button aria-expanded="false"
+                                                class="border-0 bg-transparent "
+                                                data-bs-toggle="dropdown"
+                                                th:attr="style=${task.iconClass == null or task.iconClass == 'bi-hammer'} ? 'visibility: visible' : 'visibility: hidden' "
+                                                th:id="'plusBtn-' + ${task.taskId}"
+                                                th:if="${userOwnsRecord}" type="button">
+                                            <svg class="plus-icon bi bi-plus-circle-fill ms-2"
+                                                 fill="rgba(255, 105, 99)"
+                                                 height="22" opacity="0.8"
+                                                 viewBox="0 0 16 16"
+                                                 width="22"
+                                                 xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown" th:if="${userOwnsRecord}">
+                                            <div
+                                                    class="dropdown-menu p-3 icon-dropdown"
+                                                    onclick="event.stopPropagation()"
+                                                    th:attr="data-task-id=${task.taskId}"
+                                                    th:id="'iconSelector-' + ${task.taskId}">
+
+                                                <form method="post"
+                                                      th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}">
+                                                    <input name="taskId" th:value="${task.taskId}" type="hidden"/>
+                                                    <input name="_csrf" th:value="${_csrf.token}" type="hidden"/>
+                                                    <input id="iconClass-[[${task.taskId}]]" name="iconClass"
+                                                           type="hidden" value="">
+
+                                                    <div class="d-flex flex-wrap gap-2" id="iconPicker">
+                                                        <i class="bi bi-house-door icon-option"
+                                                           data-icon="bi-house-door"></i>
+                                                        <i class="bi bi-paint-bucket icon-option"
+                                                           data-icon="bi-paint-bucket"></i>
+                                                        <i class="bi bi-tools icon-option" data-icon="bi-tools"></i>
+                                                        <i class="bi bi-wrench icon-option" data-icon="bi-wrench"></i>
+                                                        <i class="bi bi-lightbulb icon-option"
+                                                           data-icon="bi-lightbulb"></i>
+                                                        <i class="bi bi-door-closed icon-option"
+                                                           data-icon="bi-door-closed"></i>
+                                                        <i class="bi bi-window icon-option" data-icon="bi-window"></i>
+                                                        <i class="bi bi-building icon-option"
+                                                           data-icon="bi-building"></i>
+                                                        <i class="bi bi-bricks icon-option" data-icon="bi-bricks"></i>
+
+                                                        <i class="bi bi-box icon-option" data-icon="bi-box"></i>
+                                                        <i class="bi bi-bucket icon-option" data-icon="bi-bucket"></i>
+                                                        <i class="bi bi-plug icon-option" data-icon="bi-plug"></i>
+                                                        <i class="bi bi-battery-half icon-option"
+                                                           data-icon="bi-battery-half"></i>
+                                                        <i class="bi bi-check-circle icon-option"
+                                                           data-icon="bi-check-circle"></i>
+                                                        <i class="bi bi-exclamation-triangle icon-option"
+                                                           data-icon="bi-exclamation-triangle"></i>
+                                                        <i class="bi bi-trash icon-option" data-icon="bi-trash"></i>
+                                                        <i class="bi bi-pencil-square icon-option"
+                                                           data-icon="bi-pencil-square"></i>
+                                                        <i class="bi bi-calendar-event icon-option"
+                                                           data-icon="bi-calendar-event"></i>
+                                                        <i class="bi bi-clock icon-option" data-icon="bi-clock"></i>
+
+                                                        <i class="bi bi-shield-lock icon-option"
+                                                           data-icon="bi-shield-lock"></i>
+                                                        <i class="bi bi-gear icon-option" data-icon="bi-gear"></i>
+                                                        <i class="bi bi-puzzle icon-option" data-icon="bi-puzzle"></i>
+                                                        <i class="bi bi-clipboard-check icon-option"
+                                                           data-icon="bi-clipboard-check"></i>
+                                                        <i class="bi bi-list-task icon-option"
+                                                           data-icon="bi-list-task"></i>
+                                                        <i class="bi bi-grid icon-option" data-icon="bi-grid"></i>
+                                                        <i class="bi bi-layout-text-sidebar icon-option"
+                                                           data-icon="bi-layout-text-sidebar"></i>
+                                                        <i class="bi bi-folder icon-option" data-icon="bi-folder"></i>
+                                                        <i class="bi bi-file-earmark-text icon-option"
+                                                           data-icon="bi-file-earmark-text"></i>
+                                                        <i class="bi bi-archive icon-option" data-icon="bi-archive"></i>
+
+                                                        <i class="bi bi-eye icon-option" data-icon="bi-eye"></i>
+                                                        <i class="bi bi-eye-slash icon-option"
+                                                           data-icon="bi-eye-slash"></i>
+                                                        <i class="bi bi-lock icon-option" data-icon="bi-lock"></i>
+                                                        <i class="bi bi-unlock icon-option" data-icon="bi-unlock"></i>
+                                                        <i class="bi bi-tag icon-option" data-icon="bi-tag"></i>
+                                                        <i class="bi bi-tags icon-option" data-icon="bi-tags"></i>
+                                                        <i class="bi bi-bell icon-option" data-icon="bi-bell"></i>
+                                                        <i class="bi bi-alarm icon-option" data-icon="bi-alarm"></i>
+                                                        <i class="bi bi-magic icon-option" data-icon="bi-magic"></i>
+                                                        <i class="bi bi-heart icon-option" data-icon="bi-heart"></i>
+
+                                                        <i class="bi bi-star icon-option" data-icon="bi-star"></i>
+                                                        <i class="bi bi-trophy icon-option" data-icon="bi-trophy"></i>
+                                                        <i class="bi bi-award icon-option" data-icon="bi-award"></i>
+                                                        <i class="bi bi-person icon-option" data-icon="bi-person"></i>
+                                                        <i class="bi bi-people icon-option" data-icon="bi-people"></i>
+                                                        <i class="bi bi-chat-dots icon-option"
+                                                           data-icon="bi-chat-dots"></i>
+                                                        <i class="bi bi-globe icon-option" data-icon="bi-globe"></i>
+                                                        <i class="bi bi-pin-map icon-option" data-icon="bi-pin-map"></i>
+                                                        <i class="bi bi-box-arrow-in-right icon-option"
+                                                           data-icon="bi-box-arrow-in-right"></i>
+                                                        <i class="bi bi-box-arrow-right icon-option"
+                                                           data-icon="bi-box-arrow-right"></i>
+                                                        <i class="bi bi-arrow-repeat icon-option"
+                                                           data-icon="bi-arrow-repeat"></i>
+                                                        <i class="bi bi-ladder icon-option" data-icon="bi-ladder"></i>
+                                                        <i class="bi bi-paint-roller icon-option"
+                                                           data-icon="bi-paint-roller"></i>
+                                                        <i class="bi bi-cone-striped icon-option"
+                                                           data-icon="bi-cone-striped"></i>
+                                                        <i class="bi bi-router icon-option" data-icon="bi-router"></i>
+                                                        <i class="bi bi-screwdriver icon-option"
+                                                           data-icon="bi-screwdriver"></i>
+                                                    </div>
+                                                </form>
+                                                <div
+                                                        class="icon-submit-actions d-grid gap-2 sticky-bottom bg-white justify-content-center align-content-center d-flex"
+                                                        style="padding-bottom:
+                                                     1rem; bottom: -16px;
+                                                     padding-top: 1rem;">
+                                                    <button class="btn btn-secondary defaultIconBtn"
+                                                            th:attr="data-task-id=${task.taskId}"
+                                                            th:id="'reset-' + ${task.taskId}"
+                                                            type="button">
+                                                        Remove
+                                                    </button>
+
+
+                                                    <button class="btn btn-primary submitIconBtn submitIconBtn"
+                                                            style="visibility: hidden;"
+                                                            th:id="'submit-' + ${task.taskId}"
+                                                            type="button">Change
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Description -->
+                                <p class="card-text description ps-1"
+                                   style="word-break: break-word;
+                                        overflow-wrap: break-word;
+                                        white-space: normal;"
+                                   th:text="${#strings.abbreviate(task.getDescription(), 300)}"></p>
+
+                                <!-- Due date -->
+                                <p class="card-text mt-auto text-start text-muted"
+                                   th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
+                                </p>
+                                <a class="cancel-btn btn rounded-3"
+                                   id="taskEdit"
+                                   th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}"
+                                   th:if="${userOwnsRecord}">
+                                    <svg class="bi bi-pencil-square me-2"
+                                         fill="currentColor" height="15"
+                                         viewBox="0 0 16 16"
+                                         width="15"
+                                         xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
+                                              fill-rule="evenodd"/>
+                                    </svg>
+                                    Edit task
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--    Pagination logic and buttons -->
+                <div class="d-flex justify-content-center align-items-center flex-wrap mt-3 mb-1 mt-5"
+                     id="viewRenovations">
+                    <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
+
+                        <!--            Buttons for 1-10 pages-->
+                        <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
+                            <a class="btn btn-primary paginationEnd"
+                               th:classappend="${pageNo <= 0} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
+                                Prev
+                            </a>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence(0, maxPage)}"
+                                th:if="${totalNumPages <= 10}">
+                                <a class="page-link"
+                                   th:classappend="${pageNo == i} ? ' current-page-active'"
+                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
+                                   th:text="${i + 1}">
+                                </a>
+                            </li>
+                            <a class="btn btn-primary paginationEnd"
+                               th:classappend="${pageNo >= maxPage} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
+                                Next
+                            </a>
+                        </ul>
+                        <!--            Button for more than 10 pages +=2 pages-->
+                        <ul class="pagination mb-0 " th:if="${totalNumPages > 10}">
+                            <a class="btn btn-primary paginationEnd"
+                               th:classappend="${pageNo <= 0} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
+                                First
+                            </a>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
+                                     (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
+                                <a class="page-link"
+                                   th:classappend="${pageNo == i} ? ' current-page-active'"
+                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
+                                   th:text="${i + 1}">
+                                </a>
+                            </li>
+                            <a class="btn btn-primary paginationEnd"
+                               th:classappend="${pageNo >= maxPage} ? ' disabled'"
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
+                                Last
+                            </a>
+                        </ul>
+                    </nav>
+                </div>
+
+                <div class="input-group mb-0 mx-auto gap-2" style="width: 130px;" th:if="${totalNumPages > 10}">
+
+                    <input class="form-control p-2 rounded-3" id="pageInput"
+                           min="0"
+                           placeholder="Go to..."
+                           th:attr="
+                          max=${maxPage},
+                          data-user-id=${userId},
+                          data-record-id=${recordId}"
+                    >
+                    <button class="btn rounded-3 p-1" id="goButton" type="button">Go</button>
+                </div>
+
+                <div aria-hidden="true" class="modal fade" data-bs-backdrop="static" id="errorPageJumpModal"
+                     tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered custom-modal-width" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="confirmPageModalLabel">Confirm Page Jump</h5>
+                            </div>
+                            <div class="modal-body">
+                                <div> The page number is outside the range of available pages <span
+                                        id="modalBodyText"> </span></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="cancel-btn btn rounded-4" data-bs-dismiss="modal" type="button">Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
+                <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
+                    <div class="d-flex flex-wrap gap-2">
+                            <span class="badge rounded-pill room-badge"
+                                  style="background-color: #8a8aa5;"
+                                  th:each="room : ${rooms}"
+                                  th:text="${room.name}"></span>
+                    </div>
+                </div>
+                <div class="mb-3 alert alert-dark" th:if="${#lists.isEmpty(rooms)}">
+                    This renovation record does not have any rooms
+                </div>
             </div>
         </div>
     </div>
 </div>
-
-
 </body>
 </html>

@@ -21,6 +21,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -147,7 +148,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("errorMessage", expectedErrorMessage));
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO));
     }
 
     @Test
@@ -178,7 +179,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("errorMessage", expectedErrorMessage));
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO));
     }
 
     @Test
@@ -202,14 +203,13 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "Thelucygreyrat1!";
-        String expectedErrorMessage = "Your password cannot contain any information from your name or email.";
         mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword)
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("errorMessage", expectedErrorMessage));
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO));
     }
 
     @Test
@@ -240,7 +240,7 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
                         .param("oldPassword", validUserPassword + "wrong"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("errorMessage", expectedErrorMessage));
+                .andExpect(model().attribute(OLD_PASSWORD_ERROR_ATTRIBUTE, OLD_PASSWORD_INCORRECT));
     }
 
     @Test
@@ -264,13 +264,12 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         String newPassword = "TheNewPassword1!";
-        String expectedErrorMessage = "The new passwords do not match";
         mockMvc.perform(post("/profile/edit-profile/update-password/" + 1)
                         .param("retypeNewPassword", newPassword + "1")
                         .param("newPassword", newPassword)
                         .param("oldPassword", validUserPassword))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePassword.html"))
-                .andExpect(model().attribute("errorMessage", expectedErrorMessage));
+                .andExpect(model().attribute(REPASSWORD_ERROR_ATTRIBUTE, NEW_PASSWORD_MISMATCH));
     }
 }

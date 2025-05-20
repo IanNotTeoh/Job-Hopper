@@ -23,10 +23,10 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 import java.util.UUID;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -116,7 +116,7 @@ public class PasswordControllerResetIntegrationTest {
     @Test
     void PostResetPassword_WeakPassword_PasswordResetFails() throws Exception {
         String newPassword = "weak";
-        List<String> errors = new ArrayList<>();
+        HashMap<String, String> errors = new HashMap<>();
         userValidator.validatePassword(newPassword, errors);
         userValidator.validatePasswordUnique(newPassword, validUser, errors);
 
@@ -126,7 +126,7 @@ public class PasswordControllerResetIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attribute("resetSuccess", false))
-                .andExpect(model().attribute("errorMessage", String.join(", ", errors)));
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT));
     }
 
     @Test
@@ -134,7 +134,7 @@ public class PasswordControllerResetIntegrationTest {
         saveUser1();
         UserProfile user = userService.getUserByResetCode(user1ResetCode).orElse(null);
         String newPassword = user.getFirstName() + "1!aA";
-        List<String> errors = new ArrayList<>();
+        HashMap<String, String> errors = new HashMap<>();
         userValidator.validatePasswordUnique(newPassword, user, errors);
 
         mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
@@ -143,7 +143,7 @@ public class PasswordControllerResetIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attribute("resetSuccess", false))
-                .andExpect(model().attribute("errorMessage", String.join(", ", errors)));
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO));
     }
 
     @Test
@@ -151,7 +151,7 @@ public class PasswordControllerResetIntegrationTest {
         saveUser1();
         UserProfile user = userService.getUserByResetCode(user1ResetCode).orElse(null);
         String newPassword = user.getEmail().split("@")[0] + "1!aA";
-        List<String> errors = new ArrayList<>();
+        HashMap<String, String> errors = new HashMap<>();
         userValidator.validatePasswordUnique(newPassword, user, errors);
 
         mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
@@ -160,6 +160,6 @@ public class PasswordControllerResetIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("resetPassword.html"))
                 .andExpect(model().attribute("resetSuccess", false))
-                .andExpect(model().attribute("errorMessage", String.join("<br>", errors)));
+                .andExpect(model().attribute(PASSWORD_ERROR_ATTRIBUTE, PASSWORD_CONTAINS_PERSONAL_INFO));
     }
 }

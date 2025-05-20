@@ -2,10 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,9 +20,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Objects;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addUserFields;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 /**
@@ -31,20 +33,17 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 public class UserAuthenticationController {
     private final TempUserService tempUserService;
     private final UserValidator userValidator;
-    private final UserService userService;
+    private final LocationService locationService;
+    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(UserAuthenticationController.class);
 
     @Autowired
-    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, UserService userService) {
+    public UserAuthenticationController(TempUserService tempUserService, UserValidator userValidator, LocationService locationService, LocationValidator locationValidator) {
         this.tempUserService = tempUserService;
-        this.userService = userService;
         this.userValidator = userValidator;
-
-        if (!isRunningTest()) {
-            createTestUser();
-        }
+        this.locationService = locationService;
+        this.locationValidator = locationValidator;
     }
-
 
     /**
      * Checks the stack trace to see if its being run in a test environment.
@@ -67,6 +66,27 @@ public class UserAuthenticationController {
     }
 
     /**
+     * Method extracted to call various model population methods
+     *
+     * @param firstName     string first name
+     * @param lastName      string last name
+     * @param email         string email
+     * @param password      string password
+     * @param rePassword    string re-entered password
+     * @param streetAddress string street address
+     * @param suburb        string suburb
+     * @param city          string city
+     * @param postcode      string postcode
+     * @param country       string country
+     * @param model         model of the page
+     */
+    private static void repopulateInputFields(String firstName, String lastName, String email, String password, String rePassword, String streetAddress, String suburb, String city, String postcode, String country, Model model) {
+        addUserFields(model, firstName, lastName, email);
+        addPasswordAndRePasswordAttribute(password, rePassword, model);
+        addLocationAttributes(streetAddress, suburb, city, postcode, country, model);
+    }
+
+    /**
      * Gets the user registration page
      *
      * @param displayFirstName  previous first name entered into form to be displayed
@@ -74,7 +94,6 @@ public class UserAuthenticationController {
      * @param displayEmail      previous email entered into form to be displayed
      * @param displayPassword   previous password entered into form to be displayed
      * @param displayRePassword previous password entered into form to be displayed
-     * @param errorMessage      A error messages containing all the different error causes seperated with a breakline
      * @param model             representation of registration fields to be used in thymeleaf
      * @return thymeleaf register page
      */
@@ -84,7 +103,6 @@ public class UserAuthenticationController {
                               @RequestParam(name = "displayEmail", required = false, defaultValue = "") String displayEmail,
                               @RequestParam(name = "displayPassword", required = false, defaultValue = "") String displayPassword,
                               @RequestParam(name = "displayRePassword", required = false, defaultValue = "") String displayRePassword,
-                              @RequestParam(name = "errorMessage", required = false) String errorMessage,
                               Model model) {
         logger.info("GET /register");
         model.addAttribute("displayFirstName", displayFirstName.trim());
@@ -92,7 +110,6 @@ public class UserAuthenticationController {
         model.addAttribute("displayEmail", displayEmail.trim());
         model.addAttribute("displayPassword", displayPassword.trim());
         model.addAttribute("displayRePassword", displayRePassword.trim());
-        model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
         return "register.html";
     }
 
@@ -114,13 +131,25 @@ public class UserAuthenticationController {
                                      @RequestParam(name = "email", required = false) String email,
                                      @RequestParam(name = "password", required = false) String password,
                                      @RequestParam(name = "rePassword", required = false) String rePassword,
+                                     @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                                     @RequestParam(name = "suburb", required = false) String suburb,
+                                     @RequestParam(name = "city", required = false) String city,
+                                     @RequestParam(name = "postcode", required = false) String postcode,
+                                     @RequestParam(name = "country", required = false) String country,
                                      Model model) {
         logger.info("POST /register");
-        try {
-            TempUser newUser = new TempUser(firstName, lastName, email,
-                    password);
-            userValidator.validateUser(newUser, rePassword);
-
+        TempUser newUser = new TempUser(firstName, lastName, email,
+                password);
+        HashMap<String, String> errors = userValidator.validateUser(newUser, rePassword);
+        boolean shouldCheckLocation = locationValidator.shouldCheckLocation(streetAddress, suburb, city, postcode, country);
+        if (shouldCheckLocation) {
+            locationValidator.validFormatLocation(streetAddress, suburb, city, postcode, country, errors);
+        }
+        if (errors.isEmpty()) {
+            if (shouldCheckLocation) {
+                Location location = new Location(streetAddress, suburb, city, postcode, country);
+                newUser.setLocation(locationService.addLocation(location));
+            }
             tempUserService.addTempUser(newUser);
 
             // 10 minutes is the time till registration code expiry as outlined in U6 AC2
@@ -130,23 +159,20 @@ public class UserAuthenticationController {
             }
 
             return "redirect:/sign-up-code";
-        } catch (IllegalArgumentException e) {
-            logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-
-            Object errorAttr = model.getAttribute("errorMessage");
-            if (errorAttr instanceof String errorMessage) {
-                if (errorMessage.contains(FAILED_PASSWORD_REQUIREMENTS)) {
-                    password = "";
-                    rePassword = "";
-                }
-                if (errorMessage.contains(PASSWORD_MISMATCH)) {
-                    rePassword = "";
-                }
+        } else {
+            logger.warn("Registration form submission error {}", errors.values());
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute("hasLocationError", true);
             }
-            model.addAttribute("password", password);
-            model.addAttribute("rePassword", rePassword);
-            addUserFields(model, firstName, lastName, email, e);
+            addErrorFields(model, errors);
+            if (errors.containsValue(INVALID_PASSWORD_FORMAT)) {
+                password = "";
+                rePassword = "";
+            }
+            if (errors.containsValue(PASSWORD_MISMATCH)) {
+                rePassword = "";
+            }
+            repopulateInputFields(firstName, lastName, email, password, rePassword, streetAddress, suburb, city, postcode, country, model);
             return "register.html";
         }
     }
@@ -171,7 +197,6 @@ public class UserAuthenticationController {
      * user is redirected back to the signup code form.
      *
      * @param signupCode         unique code send to user to its email
-     * @param errorMessage       any relevant error messages
      * @param model              representation of relevant registration values
      *                           set to parameters
      * @param redirectAttributes special interface provided by Spring MVC
@@ -183,26 +208,25 @@ public class UserAuthenticationController {
     @PostMapping("/sign-up-code")
     public String submitCodeForm(@RequestParam(name = "uniqueCode",
                                          required = false) String signupCode,
-                                 @RequestParam(name = "errorMessage", required = false) String errorMessage,
                                  Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /sign-up-code");
         if (signupCode == null || signupCode.trim().isEmpty()) {
-            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
+            model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
-        Integer uniqueCode;
+        int uniqueCode;
         try {
             uniqueCode = Integer.parseInt(signupCode.trim());
         } catch (IllegalArgumentException e) {
-            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
+            model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
         TempUser tempUser = tempUserService.getTempUserByUniqueCode(uniqueCode);
         if (tempUser == null) {
-            model.addAttribute("errorMessage", INVALID_SIGNUP_CODE);
+            model.addAttribute(SIGNUP_CODE_ERROR_ATTRIBUTE, INVALID_SIGNUP_CODE);
             return "signUpCode";
         }
-        tempUserService.deleteTempUserByUniqueCode(tempUser.getUniqueCode());
+        tempUserService.authenticateTestUserByUniqueCode(tempUser.getUniqueCode());
 
         redirectAttributes.addAttribute("userJustRegister", "true");
         return "redirect:/login";
@@ -244,11 +268,11 @@ public class UserAuthenticationController {
                                        HttpServletRequest request) {
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
-            model.addAttribute("signUpCodeSuccess", SIGNUP_CODE_SUCCESS);
+            model.addAttribute(SIGNUP_CODE_SUCCESS_ATTRIBUTE, SIGNUP_CODE_SUCCESS);
         }
 
         if (Objects.equals(resetPasswordLinkExpired, "true")) {
-            model.addAttribute("resetPasswordLinkExpired", EXPIRED_PASSWORD_RESET_LINK);
+            model.addAttribute(RESET_PASSWORD_EXPIRED_ATTRIBUTE, EXPIRED_PASSWORD_RESET_LINK);
         }
 
         if (error != null) {
@@ -263,36 +287,21 @@ public class UserAuthenticationController {
                     if (errorSecurity.equals(USER_NOT_REGISTERED)) {
                         return "redirect:/sign-up-code";
                     }
-                    model.addAttribute("loginError", errorSecurity);
+                    if (errorSecurity.equals(INVALID_EMAIL_FORMAT)) {
+                        model.addAttribute(EMAIL_ERROR_ATTRIBUTE, errorSecurity);
+                    }
+                    if (errorSecurity.equals(INVALID_LOGIN_CREDENTIALS)) {
+                        model.addAttribute(LOGIN_ERROR_ATTRIBUTE, errorSecurity);
+                    }
                     logger.warn("Login failed: " + errorSecurity);
                 } else {
                     logger.warn("Login failed: Unknown authentication error");
-                    model.addAttribute("loginError", INVALID_CREDENTIALS);
+                    model.addAttribute(LOGIN_ERROR_ATTRIBUTE, INVALID_CREDENTIALS);
                 }
                 String email = (String) session.getAttribute("email");
                 model.addAttribute("email", email);
             }
         }
         return "login.html";
-    }
-
-    /**
-     * Method registers the following default users, for testing purposes
-     */
-    private void createTestUser() {
-        UserProfile newUser = new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!");
-        UserProfile homeHelperUser = new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!");
-        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word");
-        UserProfile jane = new UserProfile("Jane", "", "jane@example.com", "P4$$word");
-
-        homeHelperUser.grantAuthority("ROLE_USER");
-        newUser.grantAuthority("ROLE_USER");
-        john.grantAuthority("ROLE_USER");
-        jane.grantAuthority("ROLE_USER");
-
-        this.userService.addUser(homeHelperUser);
-        this.userService.addUser(john);
-        this.userService.addUser(jane);
-        this.userService.addUser(newUser);
     }
 }
