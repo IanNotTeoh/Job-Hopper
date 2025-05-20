@@ -1,21 +1,29 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber;
 
 import io.cucumber.junit.platform.engine.Constants;
-import org.junit.platform.suite.api.ConfigurationParameter;
-import org.junit.platform.suite.api.IncludeEngines;
-import org.junit.platform.suite.api.SelectClasspathResource;
-import org.junit.platform.suite.api.Suite;
+import io.cucumber.spring.CucumberContextConfiguration;
+import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.junit.platform.suite.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 
 @Suite
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
-@ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME,
-        value = "nz.ac.canterbury.seng302.homehelper.cucumber")
-@ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME,
-        value = "pretty, html:target/cucumber-report/cucumber.html")
-@SpringBootTest
+@ConfigurationParameters({
+        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.cucumber"),
+        @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME, value = "pretty, html:target/cucumber-report/cucumber.html"),
+        @ConfigurationParameter(key = Constants.PLUGIN_PUBLISH_QUIET_PROPERTY_NAME, value = "true")
+})
+@CucumberContextConfiguration
+@SpringBootTest(classes = HomeHelperApplication.class)
 @AutoConfigureMockMvc
 public class RunCucumberTest {
+    @MockBean
+    private SessionValidator sessionValidator;
+    @MockBean
+    private JavaMailSender javaMailSender;
 }
