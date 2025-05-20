@@ -32,25 +32,29 @@ public class ValidationMessages {
     public static final String SIGNUP_CODE_ERROR_ATTRIBUTE = "signUpCodeErrorMessage";
     public static final String RESET_PASSWORD_EXPIRED_ATTRIBUTE = "resetPasswordLinkExpired";
     public static final String INVALID_ROOM_NAME_FORMAT = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String INVALID_ROOM_NAME_LENGTH = "Name cannot be over 55 characters long";
     public static final String INVALID_LOGIN_CREDENTIALS = "The email address is unknown, or the password is invalid";
     public static final String PASSWORD_MISMATCH = "Passwords do not match";
     public static final String PREEXISTING_EMAIL = "This email address is already in use.";
+    public static final String INVALID_EMAIL_LENGTH = "Email cannot be longer than 320 characters";
     public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
     public static final String NEW_PASSWORD_MISMATCH = "The new passwords do not match";
     public static final String INVALID_EMAIL_FORMAT = "Email address must be in the form `jane@doe.nz`";
     public static final String INVALID_PASSWORD_FORMAT = "Your password must be at least 8 characters long and include at least one " +
             "uppercase letter, one lowercase letter, one number, and one special character.";
+    public static final String INVALID_PASSWORD_LENGTH = "Password cannot be longer than 128 characters";
     public static final String PASSWORD_CONTAINS_PERSONAL_INFO = "Your password cannot contain any information from your name or email.";
     public static final String FIRSTNAME_EMPTY = "First name cannot be empty";
     public static final String INVALID_FIRSTNAME_FORMAT = "First name must only include letters, spaces, hyphens or apostrophes";
-    public static final String INVALID_FIRSTNAME_LENGTH = "First name must be 64 characters long or less";
+    public static final String INVALID_FIRSTNAME_LENGTH = "First name cannot be longer than 40 characters";
     public static final String INVALID_LASTNAME_FORMAT = "Last name must only include letters, spaces, hyphens or apostrophes";
-    public static final String INVALID_LASTNAME_LENGTH = "Last name must be 64 characters long or less";
+    public static final String INVALID_LASTNAME_LENGTH = "Last name cannot be longer than 80 characters";
     public static final String NOT_LOGGED_IN = "User not logged in";
     public static final String INVALID_ACCESS = "Oops, you're not allowed to access this!";
     public static final String USER_NOT_FOUND = "User not found";
     public static final String INVALID_RENOVATION_NAME_FORMAT = "Renovation record name must only include letters," +
             "numbers, spaces, dots, hyphens or apostrophes";
+    public static final String INVALID_RENOVATION_NAME_LENGTH = "Name cannot be over 55 characters long";
     public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
@@ -71,6 +75,7 @@ public class ValidationMessages {
     public static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty.";
     public static final String TASK_NAME_ERROR_ATTRIBUTE = "taskNameErrorMessage";
     public static final String TASK_DESCRIPTION_ERROR_ATTRIBUTE = "taskDescriptionErrorMessage";
+    public static final String INVALID_TASK_NAME_LENGTH = "Task name cannot be longer than 55 characters";
     public static final String INVALID_STREET_ADDRESS_NAME = "Street address contains invalid characters.";
     public static final String INVALID_SUBURB_NAME = "Suburb contains invalid characters.";
     public static final String INVALID_CITY_NAME = "City contains invalid characters.";
@@ -85,8 +90,7 @@ public class ValidationMessages {
      * Tag errors
      */
     public static final String NO_CHARACTERS_ERROR = "tags must contain letters";
-    public static final String TAG_CHARACTERS_ERROR_ATTRIBUTE = "noCharactersErrorMessage";
+    public static final String TAG_ERROR_ATTRIBUTE = "tagErrorMessage";
     public static final String MAX_ASSIGNED_RECORDS_EXCEEDED = "Cannot add over 5 tags to a renovation";
-    public static final String MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE = "maxAssignedRecordsExceededMessage";
     public static final String INVALID_TAG_NAME_LENGTH = "Tag name cannot be longer than 35 characters";
 }

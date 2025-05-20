@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -66,7 +67,6 @@ public class UserValidator {
         if (!Objects.equals(reEnteredPassword, user.getPassword())) {
             addErrorsToHashMap(errors, REPASSWORD_ERROR_ATTRIBUTE, PASSWORD_MISMATCH);
         }
-
         return errors;
     }
 
@@ -102,6 +102,9 @@ public class UserValidator {
         if (!isValidEmail(email)) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
         }
+        if (email.length() > 320) {
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_LENGTH);
+        }
     }
 
     /**
@@ -118,6 +121,9 @@ public class UserValidator {
         if (this.userRepository.findByEmail(email).isPresent() || this.tempUserRepository.findByEmail(email).isPresent()) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
         }
+        if (email.length() > 320) {
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_LENGTH);
+        }
     }
 
     /**
@@ -133,10 +139,12 @@ public class UserValidator {
         if (!isValidEmail(newEmail)) {
             addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_FORMAT);
         }
-        if (!Objects.equals(newEmail, currentEmail)) {
-            if (this.userRepository.findByEmail(newEmail).isPresent() || this.tempUserRepository.findByEmail(newEmail).isPresent()) {
-                addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
-            }
+        if (!Objects.equals(newEmail, currentEmail) && (this.userRepository.findByEmail(newEmail).isPresent() ||
+            this.tempUserRepository.findByEmail(newEmail).isPresent())) {
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, PREEXISTING_EMAIL);
+        }
+        if (newEmail.length() > 320) {
+            addErrorsToHashMap(errors, EMAIL_ERROR_ATTRIBUTE, INVALID_EMAIL_LENGTH);
         }
     }
 
@@ -150,13 +158,11 @@ public class UserValidator {
      * @param errors   hashmap of error messages
      */
     public void validatePassword(String password, HashMap<String, String> errors) {
-        if (password != null) {
-            String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
-            if (Pattern.compile(regex).matcher(password).matches()) {
-                return;
-            }
+        String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+={}\\[\\]|\\\\:;'\"<>,.?/-]).{8,}$";
+        if (!Pattern.compile(regex).matcher(password).matches()) {
+            addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT);
         }
-        addErrorsToHashMap(errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_FORMAT);
+        InputNormalisation.checkTextLengthLimit(password, errors, PASSWORD_ERROR_ATTRIBUTE, INVALID_PASSWORD_LENGTH, 128);
     }
 
     /**
@@ -211,9 +217,8 @@ public class UserValidator {
         if (!lastName.isEmpty()) {
             if (!isValidCharacterName(lastName)) {
                 addErrorsToHashMap(errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_FORMAT);
-            } else if (!isValidLength(lastName)) {
-                addErrorsToHashMap(errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_LENGTH);
             }
+            InputNormalisation.checkTextLengthLimit(lastName, errors, LASTNAME_ERROR_ATTRIBUTE, INVALID_LASTNAME_LENGTH, 80);
         }
     }
 
@@ -227,11 +232,11 @@ public class UserValidator {
     public void validateFirstName(String firstName, HashMap<String, String> errors) {
         if (firstName == null || firstName.trim().isEmpty()) {
             addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, FIRSTNAME_EMPTY);
-        } else if (!isValidCharacterName(firstName)) {
-            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT);
-        } else if (!isValidLength(firstName)) {
-            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_LENGTH);
         }
+        if (!isValidCharacterName(firstName)) {
+            addErrorsToHashMap(errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_FORMAT);
+        }
+        InputNormalisation.checkTextLengthLimit(firstName, errors, FIRSTNAME_ERROR_ATTRIBUTE, INVALID_FIRSTNAME_LENGTH, 40);
     }
 
     /**
@@ -246,7 +251,7 @@ public class UserValidator {
             return false;
         }
         String regexPattern = "^(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])$";
-        return Pattern.compile(regexPattern).matcher(email).matches();
+        return Pattern.compile(regexPattern).matcher(email).matches() && email.length() <= 320;
     }
 
     /**
@@ -261,16 +266,5 @@ public class UserValidator {
     private boolean isValidCharacterName(String name) {
         String regexPattern = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་་།]+$";
         return Pattern.compile(regexPattern).matcher(name).matches();
-    }
-
-    /**
-     * Checks to see if a string is between 1 and 64 characters in length
-     *
-     * @param string the string to be tested
-     * @return true if the string is between 1 and 64 characters in length
-     */
-    private boolean isValidLength(String string) {
-        String regexPattern = "^.{1,64}$";
-        return Pattern.compile(regexPattern).matcher(string).matches();
     }
 }
