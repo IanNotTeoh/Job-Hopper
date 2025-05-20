@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -106,6 +107,38 @@ public class RenovationService {
         renovationRepository.deleteRecordByUid(recordId);
     }
 
+    /**
+     * Made by ChaGPT, safely removes the rooms from tasks if needs to be deleted
+     *
+     * @param renovationRecord the record being edited
+     * @param incomingRooms    the list of string/room object
+     */
+    @Transactional
+    public void updateRoomsSafely(RenovationRecord renovationRecord, List<Object> incomingRooms) {
+        List<Room> newRoomList = createRooms(incomingRooms, renovationRecord);
+
+        List<Room> toRemove = new ArrayList<>();
+        for (Room existing : renovationRecord.getRooms()) {
+            if (newRoomList.stream().noneMatch(r -> Objects.equals(r.getId(), existing.getId()))) {
+                // Room is not in the new list — disconnect it from tasks
+                for (Task task : renovationRecord.getTasks()) {
+                    task.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
+                }
+                toRemove.add(existing);
+            }
+        }
+
+        // Remove deleted rooms from renovation
+        renovationRecord.getRooms().removeAll(toRemove);
+
+        // Add or keep existing
+        for (Room newRoom : newRoomList) {
+            if (!renovationRecord.getRooms().contains(newRoom)) {
+                renovationRecord.getRooms().add(newRoom);
+            }
+        }
+    }
+
 
     /**
      * Gets one specific RenovationRecord from persistence
@@ -163,7 +196,6 @@ public class RenovationService {
      */
     public List<Room> createRooms(List<Object> rooms,
                                   RenovationRecord renovationRecord) throws IllegalArgumentException {
-        renovationRecord.setRoomsList(new ArrayList<>());
         List<Room> roomList = new ArrayList<>();
         if (rooms != null) {
             for (Object room : rooms) {
