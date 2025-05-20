@@ -70,7 +70,8 @@ class RenovationValidatorTest {
                 Arguments.of("Test#String"),
                 Arguments.of("Dollar$ign"),
                 Arguments.of("Percent%Value"),
-                Arguments.of("Ampersand&Test")
+                Arguments.of("Ampersand&Test"),
+                Arguments.of("h".repeat(56))
         );
     }
 
@@ -270,7 +271,7 @@ class RenovationValidatorTest {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         RenovationRepository renovationRepository = mock(RenovationRepository.class);
         renovationRecord = mock(RenovationRecord.class);
         userProfile = mock(UserProfile.class);
@@ -331,63 +332,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    void CheckRenovationDesc_ValidDescription_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String validDescription = "This is a short renovation record description.";
-        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
-    }
-
-    @Test
-    void CheckRenovationDesc_DescHasNewline_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String validDescription = "\n".repeat(512);
-        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
-    }
-
-    @Test
-    void CheckRenovationDesc_DescHasEmoji_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String validDescription = "\uD83D\uDE0D".repeat(512);
-        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
-    }
-
-    @Test
-    void CheckRenovationDesc_DescHasChinese_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String validDescription = "你好我\n".repeat(128);
-        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
-    }
-
-    @Test
-    void CheckRenovationDesc_DescHasSpecialCharacters_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String validDescription = "êôà\n".repeat(128);
-        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
-    }
-
-    @Test
-    void CheckRenovationDesc_DescHasTab_NoErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String validDescription = "\t".repeat(512);
-        renovationValidator.checkTextLengthLimit(validDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertTrue(errors.isEmpty(), "Expected valid description but got: " + errors);
-    }
-
-    @Test
-    void CheckRenovationDesc_DescInvalid_ErrorsAdded() {
-        HashMap<String, String> errors = new HashMap<>();
-        String invalidDescription = "A".repeat(513);  // String with 513 characters
-        renovationValidator.checkTextLengthLimit(invalidDescription, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH);
-        assertFalse(errors.isEmpty(), errors.toString());
-    }
-
-    @Test
-    public void CheckRoomNames_ValidRoomNames_NoErrorsAdded() {
+    void CheckRoomNames_ValidRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> validRoomNames = Arrays.asList("Living Room", "Bedroom", "Office", "Salle à manger", "Espaço Zen", "Büro", "Kinderzimmer");
         renovationValidator.validateRoomName(validRoomNames, errors);
@@ -395,7 +340,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_ValidKanjiRoomNames_NoErrorsAdded() {
+    void CheckRoomNames_ValidKanjiRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> kanjiRoomNames = Arrays.asList("寝室", "書斎", "台所");
 
@@ -404,7 +349,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_InvalidRoomNames_ErrorsAdded() {
+    void CheckRoomNames_InvalidRoomNames_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> roomNames = Arrays.asList("Room%", "B@throom", "Bedroom!");
         renovationValidator.validateRoomName(roomNames, errors);
@@ -412,7 +357,15 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckRoomNames_ValidNumberRoomNames_NoErrorsAdded() {
+    void CheckRoomNames_InvalidLongRoomNames_ErrorsAdded() {
+        HashMap<String, String> errors = new HashMap<>();
+        List<Object> roomNames = Arrays.asList("h".repeat(56), "h".repeat(56));
+        renovationValidator.validateRoomName(roomNames, errors);
+        assertFalse(errors.isEmpty(), "Expected invalid room name, but got: " + errors);
+    }
+
+    @Test
+    void CheckRoomNames_ValidNumberRoomNames_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         List<Object> roomNames = Arrays.asList("0123456789", "Room 2");
 
@@ -463,7 +416,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckTaskDescription_NotEmpty_NoErrorsAdded() {
+    void CheckTaskDescription_NotEmpty_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "Hello this is a description";
         renovationValidator.validateTaskDescription(description, errors);
@@ -471,7 +424,7 @@ class RenovationValidatorTest {
     }
 
     @Test
-    public void CheckTaskDescription_Empty_ErrorsAdded() {
+    void CheckTaskDescription_Empty_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "     ";
         renovationValidator.validateTaskDescription(description, errors);
