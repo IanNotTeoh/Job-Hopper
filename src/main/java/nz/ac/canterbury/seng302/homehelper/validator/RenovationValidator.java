@@ -8,7 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -229,17 +232,19 @@ public class RenovationValidator {
      * and validates if exceeding 5 tags per record
      * and validates length of tag name <= 35 characters
      *
-     * @param tag the tag being validated
+     * @param tag              the tag being validated
      * @param renovationRecord the renovation record of the tag to validate
      */
     public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
         Map<String, String> errors = new HashMap<>();
         if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
-        } else if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
-            addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
-        } else if (tag.getName().length() > MAX_TAG_NAME_LENGTH) {
-            addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH);
+            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+        }
+        if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
+            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
+        }
+        if (tag.getName().length() > MAX_TAG_NAME_LENGTH) {
+            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH);
         }
         return errors;
     }
