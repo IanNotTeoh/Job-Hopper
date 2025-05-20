@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -45,6 +47,8 @@ public class RenovationValidator {
     private static final int MAX_TAG_NAME_LENGTH = 35;
 
     private final RenovationService recordService;
+    Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
+
 
     @Autowired
     public RenovationValidator(RenovationService recordService) {
@@ -117,6 +121,10 @@ public class RenovationValidator {
         return errors;
     }
 
+    private boolean containsEmoji(String input) {
+        return input.codePoints().anyMatch(codePoint -> codePoint > 0xFFFF);
+    }
+
     /**
      * validates a given string for empty white space, and non--alphanumeric characters
      *
@@ -127,7 +135,8 @@ public class RenovationValidator {
         if (renovationName.trim().isEmpty()) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, RENOVATION_NAME_EMPTY);
         }
-        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches()) {
+        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(renovationName).matches() || containsEmoji(renovationName)) {
+            logger.info("ContainsEmoji = {}", containsEmoji(renovationName));
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, INVALID_RENOVATION_NAME_FORMAT);
         }
 
