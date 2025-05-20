@@ -59,7 +59,7 @@ public class u12_delete_record_step_defs {
     @Autowired
     private RenovationService renovationService;
 
-    @MockBean
+    @Autowired
     private SessionValidator sessionValidator;
 
     private Model model;
