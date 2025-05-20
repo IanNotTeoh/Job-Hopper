@@ -7,19 +7,13 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>View Record</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/taskIconUpdate.js}"></script>
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
-    <script th:src="@{/toggleSwitch.js}"></script>
-    <script th:src="@{/searchAutocomplete.js}"></script>
     <script th:src="@{/tagCRUD.js}"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-    <link href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet">
+    <script th:src="@{/navBarSearch.js}"></script>
 
     <style>
         /*TODO: color refactoring.*/
@@ -78,6 +72,13 @@
             color: #0a58ca;
             text-decoration: underline;
         }
+        .switch-label.public {
+            color: #001A59;
+        }
+
+        .switch-label.private {
+            color: #FD3735;
+        }
 
         @media (max-width: 576px) {
             .cancel-btn.rounded-4 {
@@ -112,7 +113,10 @@
                                    type="checkbox">
                             <span class="slider"></span>
                         </label>
-                        <span class="switch-label" id="switchLabel">Private</span>
+                        <span class="switch-label" id="switchLabel"
+                              th:text="${publicity} ? 'Public' : 'Private'"
+                              th:classappend="${publicity} ? 'public' : 'private'"
+                        ></span>
                     </div>
                 </div>
             </div>
@@ -140,15 +144,15 @@
                     <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
                           onsubmit="submitTagForm(event)">
                         <div class="input-group h-25 mt-1">
-
-                            <input autofocus class="form-control " id="tagInput"
-                                   name="name"
-                                   placeholder="Enter a tag name..."
-                                   th:attr="data-filter='/renovation/' + ${userId} + '/task/edit/' + ${recordId} + '/tags?q=#QUERY#'"
-                                   th:data-record-id="${recordId}"
-                                   th:data-user-id="${userId}"
-                                   type="text">
-
+                            <div class="autocomplete-container" id="tag-autocomplete-container">
+                                <input autofocus class="form-control " id="tagInput"
+                                       maxlength="254"
+                                       name="name"
+                                       placeholder="Enter a tag name..."
+                                       th:data-record-id="${recordId}"
+                                       th:data-user-id="${userId}"
+                                       type="text">
+                            </div>
                             <button class="btn btn-primary rounded-end-pill ps-2"
                                     id="addTag"
                                     style="font-size: 1.2rem !important;color: #001A59!important;
@@ -219,7 +223,8 @@ white-space: normal;
         <div class="tab-content mt-3 mb-2" id="recordTabsContent">
             <div aria-labelledby="description-tab"
                  class="tab-pane fade" id="description" role="tabpanel">
-                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;" th:text="${description}"></p>
+                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;"
+                   th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
                 </div>

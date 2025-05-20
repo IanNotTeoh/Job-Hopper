@@ -92,7 +92,11 @@ class TagValidatorTest {
 
                 // Optional: Emoji-based but has letters
                 Arguments.of("🚀launch计划"),                    // Emoji + Latin + Chinese
-                Arguments.of("🔥🔥test🔥🔥")                     // Emojis + Latin
+                Arguments.of("🔥🔥test🔥🔥")   ,                  // Emojis + Latin
+
+                // Character 25 or under
+                Arguments.of("helllothisis35characterssssssssssss")   //35 characters
+
         );
     }
 
@@ -129,10 +133,14 @@ class TagValidatorTest {
                 Arguments.of("\u200B"),                  // Zero-width space
                 Arguments.of("\u3000"),                  // Ideographic space (Japanese full-width space)
                 Arguments.of("\t\n"),                    // Tab/newline characters only
-                Arguments.of("👨‍👩‍👧‍👦")                  // ZWJ emoji sequence (family emoji)
+                Arguments.of("👨‍👩‍👧‍👦"),                      // ZWJ emoji sequence (family emoji)
+
+                // Character over max 25
+                Arguments.of("helllothisis36charactersssssssssssss"), // 36 characters
+                Arguments.of("helllothisis100charactersssssssssssssssssssssssssssssssssssssssssssssssssssss" +
+                        "sssssssssssssssssssssss")  // 100 characters
         );
     }
-
 
     @BeforeEach
     public void setUp() {
