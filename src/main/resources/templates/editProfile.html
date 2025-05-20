@@ -4,7 +4,6 @@
     <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Edit User Profile</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/inputForm.js}"></script>
@@ -69,7 +68,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
-                <input autofocus class="form-control" data-cy="firstName"
+                <input autofocus class="form-control" data-cy="firstName" maxlength="80"
                        id="firstName" oninput="checkInput(this,'firstName-required')"
                        th:name="firstName"
                        th:placeholder="${firstName}" th:value="${firstName}" type="text">
@@ -81,7 +80,7 @@
             </div>
             <div class="mb-3">
                 <label class="form-label" for="lastName">Last Name </label>
-                <input autofocus class="form-control" data-cy="lastName"
+                <input autofocus class="form-control" data-cy="lastName" maxlength="160"
                        id="lastName" th:name="lastName" th:placeholder="${lastName ?: 'Enter your last name'}"
                        th:value="${lastName}"
                        type="text">
@@ -94,7 +93,7 @@
             <div class="mb-3">
                 <label class="form-label" for="email">Email <span class="requiredText"
                                                                   id="email-required">*</span></label>
-                <input autofocus class="form-control" data-cy="email" id="email"
+                <input autofocus class="form-control" data-cy="email" id="email" maxlength="640"
                        oninput="checkInput(this,'email-required')" placeholder="" th:name="email"
                        th:placeholder="${email}"
                        th:value="${email}"

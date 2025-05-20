@@ -45,6 +45,7 @@ function addressAutocomplete(containerElement, callback) {
         /* Call the Address Autocomplete API with a delay */
         currentTimeout = setTimeout(() => {
             currentTimeout = null;
+            closeDropDownList();
 
             /* Create a new promise and send geocoding request */
             const promise = new Promise((resolve, reject) => {

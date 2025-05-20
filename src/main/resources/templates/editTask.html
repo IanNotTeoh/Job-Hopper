@@ -5,12 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Edit Task</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script th:src="@{/taskRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
+    <script th:src="@{/taskDateFormatter.js}"></script>
     <style>
         button.submit-btn,
         button.btn-primary,
@@ -54,7 +52,7 @@
                 <div class="mb-3">
                     <label for="taskName" class="form-label"> Task Name <span class="requiredText"
                                                                               id="name-required">*</span></label>
-                    <input type="text" class="form-control" id="taskName" placeholder="Edit task name..."
+                    <input type="text" class="form-control" id="taskName" placeholder="Edit task name..." maxlength="110"
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
                            autofocus>
@@ -103,14 +101,11 @@
                 <div class="mb-3 position-relative">
                     <label for="taskDate" class="form-label">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate" name="date" th:value="${taskDate}" type="text" class="form-control"
-                               placeholder="dd/mm/yyyy">
-                        <button type="button" id="openDatePicker" class="submit-btn rounded-end-4 p-2"
-                                style="width:60px">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-calendar" viewBox="0 0 16 16">
-                                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
-                            </svg>
-                        </button>
+                        <input id="taskDate"
+                               type="date"
+                               class="form-control"
+                               th:value="${taskDate}" />
+                        <input type="hidden" name="date" id="formattedDate" th:value="${taskDate}" />
                     </div>
                 </div>
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"

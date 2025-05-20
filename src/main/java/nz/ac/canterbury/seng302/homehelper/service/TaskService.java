@@ -59,6 +59,16 @@ public class TaskService {
     }
 
     /**
+     * Gets task by name and renovation id
+     * @param name name of task
+     * @param renovationId uniquely identifies renovation
+     * @return task with associated name and renovation
+     */
+    public Optional<Task> getTaskByTaskNameAndRenovationId(String name, Long renovationId) {
+        return taskRepository.findTaskByTaskNameAndRenovationId(name, renovationId);
+    }
+
+    /**
      * Updates the information of the task in the repository
      *
      * @param task the task being updated

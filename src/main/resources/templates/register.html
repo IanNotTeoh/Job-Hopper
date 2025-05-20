@@ -4,7 +4,6 @@
     <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Registration Page</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet"
           th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
@@ -26,7 +25,7 @@
         <form method="post" th:action="@{register}">
             <div class="mb-3">
                 <label class="form-label" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
-                <input autofocus class="form-control" data-cy="firstName" id="firstName"
+                <input autofocus class="form-control" data-cy="firstName" id="firstName" maxlength="80"
                        oninput="checkInput(this,'firstName-required')" placeholder="Jane" th:name="firstName"
                        th:value="${firstName}" type="text">
             </div>
@@ -37,7 +36,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="lastName">Last Name </label>
-                <input autofocus class="form-control" data-cy="lastName" id="lastName"
+                <input autofocus class="form-control" data-cy="lastName" id="lastName" maxlength="160"
                        placeholder="..." th:name="lastName" th:value="${lastName}" type="text">
             </div>
             <div class="alert alert-danger mt-2"
@@ -48,7 +47,7 @@
             <div class="mb-3">
                 <label class="form-label" for="email">Email <span
                         class="requiredText" id="email-required">*</span></label>
-                <input autofocus class="form-control" data-cy="email"
+                <input autofocus class="form-control" data-cy="email" maxlength="640"
                        id="email" oninput="checkInput(this,'email-required')"
                        placeholder="jane@doe.nz" th:name="email" th:value="${email}"
                        type="text">
@@ -65,7 +64,7 @@
                     Your password must be at least 8 characters long and include at least one uppercase letter, one
                     lowercase letter, one number, and one special character.
                 </div>
-                <input autofocus class="form-control" data-cy="password" id="password"
+                <input autofocus class="form-control" data-cy="password" id="password" maxlength="256"
                        oninput="checkInput(this,'password-required')" placeholder="..." th:name="password"
                        th:value="${password}" type="password">
             </div>
@@ -77,7 +76,7 @@
             <div class="mb-3">
                 <label class="form-label" for="rePassword">Re-enter Password
                     <span class="requiredText" id="rePassword-required">*</span></label>
-                <input autofocus class="form-control" data-cy="rePassword"
+                <input autofocus class="form-control" data-cy="rePassword" maxlength="256"
                        id="rePassword" oninput="checkInput(this,'rePassword-required')"
                        placeholder="..." th:name="rePassword"
                        th:value="${rePassword}"
