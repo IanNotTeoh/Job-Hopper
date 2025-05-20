@@ -12,7 +12,6 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
 public class LocationValidator {
-
     /**
      * adds errorAttribute: errorMessage entries to the map of errors
      * if an entry for an errorAttribute already exist, add the new error message as a newline
@@ -28,15 +27,6 @@ public class LocationValidator {
         } else {
             errors.put(errorAttribute, errorMessage);
         }
-    }
-
-    /**
-     * Validates a string for emojis
-     * @param input string to validate for emojis
-     * @return false if emojis are present
-     */
-    private boolean containsEmoji(String input) {
-        return Pattern.compile("[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]").matcher(input).find();
     }
 
     /**
@@ -80,7 +70,6 @@ public class LocationValidator {
      * @return true if country matches the regex
      */
     private boolean isValidCountryFormat(String country) {
-        if (containsEmoji(country)) return false;
         String regexPatternCountry = "^[\\p{L}\\p{M}\\p{Lo}'\\-་]*(?:\\s[\\p{L}\\p{M}\\p{Lo}'\\-་]*)?$";
         return Pattern.compile(regexPatternCountry).matcher(country).matches();
     }
@@ -109,7 +98,6 @@ public class LocationValidator {
      * @return true if suburb matches the regex
      */
     private boolean isValidSuburbFormat(String suburb) {
-        if (containsEmoji(suburb)) return false;
         String regexPatternSuburb = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་\\p{N}]+$";
         return Pattern.compile(regexPatternSuburb).matcher(suburb).matches();
     }
@@ -124,7 +112,6 @@ public class LocationValidator {
      * @return true if city matches the regex
      */
     private boolean isValidCityFormat(String city) {
-        if (containsEmoji(city)) return false;
         String regexPatternCity = "^[\\p{L}\\s'-]+$";
         return Pattern.compile(regexPatternCity).matcher(city).matches();
     }
@@ -139,7 +126,6 @@ public class LocationValidator {
      * @return true if street address matches the regex
      */
     private boolean isValidStreetAddressFormat(String streetAddress) {
-        if (containsEmoji(streetAddress)) return false;
         String regexPatternStreetAddress = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་\\p{N}.]+$";
         return Pattern.compile(regexPatternStreetAddress).matcher(streetAddress).matches();
     }

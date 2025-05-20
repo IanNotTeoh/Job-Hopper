@@ -19,8 +19,6 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @Service
 public class RenovationValidator {
 
-    private static final String EMOJI_BLOCK = "^(?!.*[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])";
-
     /**
      * Regex for making sure the date string has the right amount of digits for DD/MM/YYYY
      */
@@ -36,8 +34,7 @@ public class RenovationValidator {
     /**
      * Regex for task name, reno name and room name
      */
-    private static final String REGEX_PATTERN_FOR_NAME =
-            EMOJI_BLOCK + "[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
+    private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
     /**
      * Defines the max number of tags a renovation can have
      */

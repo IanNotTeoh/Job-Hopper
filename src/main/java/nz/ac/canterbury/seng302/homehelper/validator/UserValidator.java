@@ -21,7 +21,6 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @Service
 public class UserValidator {
 
-    private static final String EMOJI_BLOCK = "^(?!.*[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])";
     private final UserRepository userRepository;
     private final TempUserRepository tempUserRepository;
     private final PasswordEncoder passwordEncoder;
