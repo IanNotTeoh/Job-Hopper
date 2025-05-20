@@ -27,7 +27,7 @@ public class UserProfile {
     @Column()
     private String lastName;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 320)
     private String email;
 
 

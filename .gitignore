@@ -43,3 +43,6 @@ out/
 ## Database
 *.db
 /resources/static/images/
+
+# Cucumber test report
+cucumber.html

@@ -52,7 +52,7 @@
                 <div class="mb-3">
                     <label for="taskName" class="form-label"> Task Name <span class="requiredText"
                                                                               id="name-required">*</span></label>
-                    <input type="text" class="form-control" id="taskName" placeholder="Edit task name..."
+                    <input type="text" class="form-control" id="taskName" placeholder="Edit task name..." maxlength="110"
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
                            autofocus>

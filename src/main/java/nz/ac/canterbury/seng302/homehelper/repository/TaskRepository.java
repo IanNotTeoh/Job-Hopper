@@ -52,6 +52,16 @@ public interface TaskRepository extends CrudRepository<Task, Long> {
     Optional<Task> findTaskByTaskAndRenovationIds(@Param("task_id") Long taskId);
 
     /**
+     * Gets task by name and renovation id
+     * @param taskName name of task
+     * @param renovationId uniquely identifies renovation
+     * @return task with associated name and renovation
+     */
+    @Query("SELECT f FROM Task f WHERE f.name = :taskName AND f.renovationRecord.id = :renovationId")
+    Optional<Task> findTaskByTaskNameAndRenovationId(@Param("taskName") String taskName,
+                                                     @Param("renovationId") Long renovationId);
+
+    /**
      * Gets all tasks for a renovation to paginate
      *
      * @param pageable allows tasks from specific page to be obtained instead of entire matching search

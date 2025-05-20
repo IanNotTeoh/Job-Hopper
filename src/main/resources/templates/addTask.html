@@ -54,7 +54,7 @@
                     <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
-                           autofocus>
+                           autofocus maxlength="110">
                 </div>
                 <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">
@@ -132,5 +132,4 @@
     </div>
 </div>
 </body>
-
 </html>

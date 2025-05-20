@@ -19,4 +19,3 @@ import org.springframework.boot.test.context.SpringBootTest;
 @AutoConfigureMockMvc
 public class RunCucumberTest {
 }
-
