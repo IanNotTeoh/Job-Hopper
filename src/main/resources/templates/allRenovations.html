@@ -8,6 +8,8 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/searchResults.js}"></script>
+    <script th:src="@{/deleteRenovation.js}"></script>
+
     <style>
         a.btn,
         a.cancel-btn,
@@ -138,7 +140,7 @@
             <a class="btn btn-primary paginationEnd"
                th:classappend="${pageNo <= 0} ? ' disabled'"
                th:href="@{/renovation/all/{id}(id=${userId},pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
-                <
+                Prev
             </a>
             <li class="page-item"
                 th:each="i : ${#numbers.sequence(0, maxPage)}"
@@ -152,7 +154,7 @@
             <a class="btn btn-primary paginationEnd"
                th:classappend="${pageNo >= maxPage} ? ' disabled'"
                th:href="@{/renovation/all/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, pageSize=${pageSize})}">
-                >
+                Next
             </a>
         </ul>
 
@@ -208,20 +210,5 @@
     </div>
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const deleteModal = document.getElementById('deleteModal');
-
-        deleteModal.addEventListener('show.bs.modal', function (event) {
-            const trigger = event.relatedTarget;
-            const userId = trigger.getAttribute('data-userid');
-            const recordId = trigger.getAttribute('data-id');
-            const deleteForm = document.getElementById('deleteForm');
-
-            const actionUrl = `/renovation/${userId}/delete/${recordId}`;
-            deleteForm.setAttribute('action', actionUrl);
-        });
-    });
-</script>
 </body>
 </html>

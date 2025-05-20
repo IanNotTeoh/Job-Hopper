@@ -3,12 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -33,11 +29,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -70,7 +66,7 @@ class RenovationControllerAddTagTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
 
-    RenovationControllerAddTagTest () {
+    RenovationControllerAddTagTest() {
     }
 
     private UserProfile saveUser() {
@@ -84,9 +80,9 @@ class RenovationControllerAddTagTest {
 
     public void saveRecords(UserProfile userProfile) {
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
-        Room room1    = new Room("room1",record1);
-        Room room2 = new Room("room2",record1);
-        Room room3 = new Room("room3",record1);
+        Room room1 = new Room("room1", record1);
+        Room room2 = new Room("room2", record1);
+        Room room3 = new Room("room3", record1);
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
@@ -98,9 +94,8 @@ class RenovationControllerAddTagTest {
     void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         SecurityContextHolder.clearContext();
-
-
     }
+
     @Test
     void testAutocomplete_withRealData() throws Exception {
         mockMvc.perform(get("/renovation/1/task/edit/2/tags")
@@ -120,8 +115,6 @@ class RenovationControllerAddTagTest {
                         .param("name", tagName)
                         .with(csrf()))
                 .andExpect(status().isOk());
-
-
     }
 
     @ParameterizedTest
@@ -129,15 +122,15 @@ class RenovationControllerAddTagTest {
     @WithMockUser
     void TagNameSubmitted_InvalidInput_NotPersistedToDatabase(String invalidTag) throws Exception {
         saveRecords(saveUser());
-        RenovationRecord record = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        RenovationRecord renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
 
-        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, record.getRenovationId())
+        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, renovationRecord.getRenovationId())
                         .param("name", invalidTag)
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
 
-        record = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        Assertions.assertTrue(record.getTags().isEmpty());
+        renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        Assertions.assertTrue(renovationRecord.getTags().isEmpty());
     }
 
 }

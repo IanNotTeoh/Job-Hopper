@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -36,8 +36,6 @@ class RenovationValidatorTest {
     private RenovationRepository renovationRepository;
     @MockBean
     private RoomRepository roomRepository;
-    @MockBean
-    private TaskRepository taskRepository;
     @MockBean
     private TagRepository tagRepository;
     private RenovationService recordService;
@@ -277,7 +275,7 @@ class RenovationValidatorTest {
         renovationRecord = mock(RenovationRecord.class);
         userProfile = mock(UserProfile.class);
 
-        recordService = new RenovationService(renovationRepository, roomRepository, taskRepository, tagRepository);
+        recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(TaskRepository.class), mock(EntityManager.class));
         renovationValidator = new RenovationValidator(recordService);
     }
 

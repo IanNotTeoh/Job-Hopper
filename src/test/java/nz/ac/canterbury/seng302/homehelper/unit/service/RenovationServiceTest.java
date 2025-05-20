@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.annotation.Import;
 
@@ -29,9 +29,6 @@ import static org.mockito.Mockito.mock;
 @Import(RenovationService.class)
 class RenovationServiceTest {
     private static RenovationRecord renovationRecord;
-
-    @Mock
-    private TaskRepository taskRepository;
 
     private RenovationService renovationService;
 
@@ -159,9 +156,8 @@ class RenovationServiceTest {
     void setUp() {
         RoomRepository mockRoomRepo = mock(RoomRepository.class);
         RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
-        TaskRepository mockTaskRepo = mock(TaskRepository.class);
         TagRepository mockTagRepo = mock(TagRepository.class);
-        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTaskRepo, mockTagRepo);
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTagRepo, mock(TaskRepository.class), mock(EntityManager.class));
         renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
     }
 

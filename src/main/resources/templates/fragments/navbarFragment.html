@@ -2,6 +2,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/navBarSearch.js}"></script>
 
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
@@ -27,16 +28,22 @@
                             <nav class="navbar justify-content-between">
                                 <form class="d-flex align-items-center">
                                     <div class="input-group h-25 mt-1">
-                                        <input type="search" class="form-control rounded-start-pill" id="searchBox"
-                                               placeholder="Search..." aria-label="Search">
+                                        <input aria-label="Search" class="form-control rounded-start-pill"
+                                               id="searchBox"
+                                               placeholder="Search..." type="search">
                                         <button
-                                                class="btn btn-primary rounded-end-pill px-3" type="button" onclick="submitSearch()" style="font-size: 1.2rem !important;
+                                                class="btn btn-primary rounded-end-pill px-3" onclick="submitSearch()"
+                                                style="font-size: 1.2rem !important;
             width: 4rem !important;
             background: white !important;
             padding: 0 !important;
-            margin-left: 0 !important;">
+            margin-left: 0 !important;" type="button">
                                             <svg
-                                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#001A59" class="bi bi-search" viewBox="0 0 16 16"  style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);">>
+                                                    class="bi bi-search" fill="#001A59" height="16"
+                                                    style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
+                                                    viewBox="0 0 16 16" width="16"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                >
                                                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                                             </svg>
                                         </button>
@@ -59,7 +66,8 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="dropdown-item browseRenovation" th:href="@{/renovation/search/{id}(id=${userId})}" type="button" style="color:white">Browse renovations</a>
+                        <a class="dropdown-item browseRenovation" style="color:white"
+                           th:href="@{/renovation/search/{id}(id=${userId})}" type="button">Browse renovations</a>
                     </li>
 
                     <!-- my renovations dropdown -->
@@ -123,34 +131,4 @@
             </div>
         </div>
     </nav>
-    <!-- ChatGPT written -->
-    <script>
-        // Function to handle search submission
-        function submitSearch() {
-            // Get the userId dynamically from your server-side context or JS
-            const userId = document.getElementById('currentUserId').dataset.userId;
-
-            // Get the search term from the input field
-            const searchTerm = document.getElementById('searchBox').value;
-
-            // Decide the page number (hardcoded to 0 because of indexing, but visually represented as 1)
-            const pageNo = 0;
-
-            // Redirect to the URL (like a form submission)
-            window.location.href = `/renovation/search/${userId}?pageNo=${pageNo}&searchString=${searchTerm}`;
-        }
-
-        document.addEventListener('DOMContentLoaded', function () { // ensures script runs after DOM loads
-            // Listen for the Enter key press in the search input field
-            document.getElementById('searchBox').addEventListener('keydown', function (e) {
-                // Check if the Enter key (key code 13) was pressed
-                if (e.key === 'Enter') {
-                    // Prevent the default form submission behavior (if any)
-                    e.preventDefault();
-                    // Trigger the search submission
-                    submitSearch();
-                }
-            });
-        });
-    </script>
 </div>
