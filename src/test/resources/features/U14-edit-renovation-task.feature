@@ -7,65 +7,50 @@ Feature: Edit Renovation Task
     When I view the renovation record details page
     Then I see the list of tasks with name, default image, description and due date
 
-  Scenario: AC2 - Click “Edit task” button and see pre-populated form
-    Given I am viewing the renovation record details page
-    When I click the "Edit task" button next to a task named "Sample Task"
-    Then I should see the edit task form with all task details pre-populated
+  Scenario: AC2 - Open the edit form for an existing task
+    When I click the Edit task button for the task
+    Then I see the edit task form pre-filled with current task name and description
 
-  Scenario: AC3 - Submit valid edited task details
-    Given I am on the edit task form for task "Sample Task"
-    When I enter valid values for name "Updated Task", description "Updated description", room "Kitchen", and due date "25/12/2025"
-    And I click the "Submit" button
-    Then the task is updated
-    And I am taken back to the renovation record details page
+  Scenario: AC3 - Successfully edit a task with valid data
+    When I submit the edit task form with valid data name "Updated Task", description "Updated description", and due date "30/12/2025"
+    Then I am redirected back to the renovation record details page
 
-  Scenario: AC4 - Submit invalid task name
-    Given I am on the edit task form for task "Sample Task"
-    When I enter an invalid task name "@InvalidName!"
-    And I click "Submit"
-    Then I see error message "Task name cannot by empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes"
+  Scenario: AC4 - Submit task form with an invalid name
+    When I submit the edit task form with invalid name ""
+    Then I see an error message "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes" for the task name
+
+  Scenario: AC5 - Submit task form with an invalid description
+    When I submit the edit task form with description ""
+    Then I see an error message "Task description cannot be empty." for the task description
+
+  Scenario: AC6 - Error message when description exceeds 512 characters
+    When I click the Edit task button for the task
+    And I submit the edit task form with name "Updated Task", description of 513 characters, and due date "01/01/2030"
+    Then I see an error message "Task description must be 512 characters or less" for the task description
+
+  Scenario: AC7 - Character count shows when typing in description field
+    When I click the Edit task button for the task
+    Then I see a description character counter
+
+  Scenario: AC8 - Only renovation rooms are shown for selection
+    When I click the Edit task button for the task
+    Then I see only the rooms related to the renovation
+
+  Scenario: AC9 - Submit task form with invalid due date format
+    When I submit the edit task form with due date "31/2025/12"
+    Then I see an error message "Date is not in valid format, DD/MM/YYYY" for the due date
+
+  Scenario: AC10 - Submit task form with a past due date
+    When I submit the edit task form with due date "01/01/2020"
+    Then I see an error message "Due date must be in the future" for the due date
+
+  Scenario: AC11 - Cancel edit does not update the task
+    When I click the Edit task button for the task
+    And I click the Cancel button
+    Then I am redirected back to the renovation record details page
     And the task is not updated
 
-  Scenario: AC5 - Submit empty task description
-    Given I am on the edit task form for task "Sample Task"
-    When I enter an empty task description
-    And I click "Submit"
-    Then I see error message "Task description cannot be empty."
-    And the task is not updated
 
-  Scenario: AC6 - Submit description longer than 512 characters
-    Given I am on the edit task form for task "Sample Task"
-    When I enter a description longer than 512 characters
-    And I click "Create"
-    Then I see error message "Task description must be 512 characters or less"
-    And the task is not updated
 
-  Scenario: AC7 - See character count indicator when typing description
-    Given I am on the edit task form for task "Sample Task"
-    When I type "Hello world" into the description textbox
-    Then I see "11/512" characters indicator
 
-  Scenario: AC8 - Select/unselect rooms only from renovation's existing rooms
-    Given I am on the edit task form for task "Sample Task"
-    When I select rooms from the list
-    Then only rooms belonging to my renovation record are selectable
 
-  Scenario: AC9 - Enter due date in invalid format
-    Given I am on the edit task form for task "Sample Task"
-    When I enter a due date "2025-12-25"
-    And I click "Submit"
-    Then I see error message "Date is not in valid format, DD/MM/YYYY"
-    And the task is not updated
-
-  Scenario: AC10 - Enter past due date
-    Given I am on the edit task form for task "Sample Task"
-    When I enter a due date "01/01/2020"
-    And I click "Submit"
-    Then I see error message "Due date must be in the future"
-    And the task is not updated
-
-  Scenario: AC11 - Click cancel button on edit task form
-    Given I am on the edit task form for task "Sample Task"
-    When I click the "Cancel" button
-    Then I am taken back to the renovation record details page
-    And the task is not updated

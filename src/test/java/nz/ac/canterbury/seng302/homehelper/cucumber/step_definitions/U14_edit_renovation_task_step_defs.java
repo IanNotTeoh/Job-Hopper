@@ -9,7 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -77,6 +76,8 @@ public class U14_edit_renovation_task_step_defs {
 
     @Before
     public void setupMockMvc() {
+        userRepository.deleteAll();
+
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
@@ -128,6 +129,14 @@ public class U14_edit_renovation_task_step_defs {
         assertThat(content, containsString(expectedDate));
     }
 
+    @Then("I see the edit task form pre-filled with current task name and description")
+    public void i_see_edit_task_form_prefilled() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(currentTask.getName()));
+        assertThat(content, containsString(currentTask.getDescription()));
+    }
+
+
     @When("I click the Edit task button for the task")
     public void i_click_edit_task_button() throws Exception {
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/task/edit/"
@@ -150,7 +159,8 @@ public class U14_edit_renovation_task_step_defs {
 
     @Then("I am redirected back to the renovation record details page")
     public void i_am_redirected_to_renovation_record_details() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId()))
+        mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
+                .with(csrf()))
                 .andExpect(status().isOk());
     }
 
@@ -170,5 +180,77 @@ public class U14_edit_renovation_task_step_defs {
         assertThat(content, containsString(errorMessage));
     }
 
-    // Additional steps can be added similarly for description validation, due date format, past date checks, etc.
+    @When("I submit the edit task form with description {string}")
+    public void i_submit_edit_task_form_invalid_description(String description) throws Exception {
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + currentUser.getUid() + "/task/edit/"
+                                + currentRenovation.getRenovationId() + "/" + currentTask.getTaskId())
+                        .param("taskName", "Valid Name")
+                        .param("taskDescription", description)
+                        .param("date", LocalDate.now().plusDays(1).toString()))
+                .andReturn();
+    }
+
+    @When("I submit the edit task form with due date {string}")
+    public void i_submit_edit_task_form_invalid_due_date(String date) throws Exception {
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + currentUser.getUid() + "/task/edit/"
+                                + currentRenovation.getRenovationId() + "/" + currentTask.getTaskId())
+                        .param("taskName", "Valid Name")
+                        .param("taskDescription", "Valid Description")
+                        .param("date", date))
+                .andReturn();
+    }
+
+    @Then("I see an error message {string} for the due date")
+    public void i_see_error_message_for_due_date(String errorMessage) throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(errorMessage));
+    }
+
+    @When("I submit the edit task form with name {string}, description of 513 characters, and due date {string}")
+    public void i_submit_edit_form_with_long_description(String name, String dueDate) throws Exception {
+        String longDescription = "a".repeat(513);
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + currentUser.getUid() + "/task/edit/"
+                                + currentRenovation.getRenovationId() + "/" + currentTask.getTaskId())
+                        .param("taskName", name)
+                        .param("taskDescription", longDescription)
+                        .param("date", dueDate))
+                .andReturn();
+    }
+
+    @Then("I see an error message {string} for the task description")
+    public void i_see_error_message_for_task_description(String errorMessage) throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(errorMessage));
+    }
+
+    @Then("I see a description character counter")
+    public void i_see_description_character_counter() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("id=\"counter\""));
+        assertThat(content, containsString("/ 512"));
+    }
+
+    @Then("I see only the rooms related to the renovation")
+    public void i_see_only_renovation_rooms() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        for (Room room : currentRenovation.getRooms()) {
+            assertThat(content, containsString(room.getName()));
+        }
+    }
+
+    @When("I click the Cancel button")
+    public void i_click_cancel_button() throws Exception {
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
+                .with(csrf()))
+                .andReturn();
+    }
+
+    @Then("the task is not updated")
+    public void the_task_is_not_updated() {
+        Task fetchedTask = taskRepository.findById(currentTask.getTaskId()).get();
+        assertThat(fetchedTask.getName(), containsString(currentTask.getName()));
+        assertThat(fetchedTask.getDescription(), containsString(currentTask.getDescription()));
+    }
+
+
 }
