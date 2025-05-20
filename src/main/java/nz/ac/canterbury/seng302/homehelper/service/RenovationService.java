@@ -1,16 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -20,7 +26,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
@@ -34,12 +39,18 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TagRepository tagRepository;
+    private final TaskRepository taskRepository;
+    private final EntityManager entityManager;
+    Logger logger = LoggerFactory.getLogger(RenovationService.class);
+
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, TaskRepository taskRepository, EntityManager entityManager) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.tagRepository = tagRepository;
+        this.taskRepository = taskRepository;
+        this.entityManager = entityManager;
     }
 
     public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
@@ -71,13 +82,30 @@ public class RenovationService {
 
     /**
      * Deletes a specified renovation record by a name for a user.
+     * EntityManager.flush is used to make sure each transaction before it is persisted
+     * then .clear() is the built-in handler for orphan removal
+     * <p>
+     * tbh this is not exactly "transactional" which means there is no recovery if the
+     * query fails halfway....but oh well
      *
      * @param recordId long ID of the renovation record to be deleted.
      */
+    @Transactional
     public void deleteRenovationRecord(long recordId) {
-        roomRepository.deleteRoomsByRenovationId(recordId);
+        RenovationRecord renovationRecord = renovationRepository.findById(recordId).orElse(null);
+        if (renovationRecord == null) return;
+
+        for (Task task : renovationRecord.getTasks()) {
+            task.getRooms().clear();
+            taskRepository.save(task);
+        }
+        entityManager.flush();
+        renovationRecord.getTasks().clear();
+        renovationRecord.getRooms().clear();
+        entityManager.flush();
         renovationRepository.deleteRecordByUid(recordId);
     }
+
 
     /**
      * Gets one specific RenovationRecord from persistence
@@ -271,6 +299,7 @@ public class RenovationService {
         Optional<Tag> tag = tagRepository.findById(tagId);
         return tag.orElse(null);
     }
+
     /**
      * Gets a tag by it name
      *
@@ -306,11 +335,11 @@ public class RenovationService {
      * returns a list of strings with the name of tags
      *
      * @param q the string we want to match to tag name
-     * **/
+     **/
     public List<String> getTagFromQuery(String q) {
-        List<Tag> response = tagRepository.findTagsByQuery(q);
-        return response.stream().map(Tag::getName).distinct().collect(Collectors.toList());
-
+        Pageable limitFive = PageRequest.of(0, 5);
+        List<Tag> response = tagRepository.findTagsByQuery(q, limitFive);
+        return response.stream().map(Tag::getName).distinct().toList();
     }
 
     /**
@@ -330,20 +359,19 @@ public class RenovationService {
      * Deletes a renovation record's tag association
      *
      * @param renovationId uniquely identifies a renovation
-     * @param tagId uniquely identifies a tag
+     * @param tagId        uniquely identifies a tag
      * @throws IllegalStateException if no tag association was deleted or
-     * @throws RuntimeException if an unexpected error occurs during deletion.
+     * @throws RuntimeException      if an unexpected error occurs during deletion.
      */
     public void deleteTagRecordAssociation(Long renovationId, Long tagId) {
-        try{
+        try {
             int wasDeleted = tagRepository.deleteTagAssociationsByRenovationId(renovationId, tagId);
-            if (wasDeleted==0){
+            if (wasDeleted == 0) {
                 throw new IllegalStateException("No tag was found for " +
                         "deletion");
             }
-        }
-        catch (Exception e){
-            throw new RuntimeException("Error deleting tag",e);
+        } catch (Exception e) {
+            throw new RuntimeException("Error deleting tag", e);
         }
     }
 }

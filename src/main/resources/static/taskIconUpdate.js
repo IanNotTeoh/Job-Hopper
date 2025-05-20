@@ -31,7 +31,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!form) return;
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
-            const actionUrl = `${urlPrefix}${form.getAttribute('action')}`;
+            const actionUrl = form.getAttribute('action');
+            console.log("deleting task icon url" + actionUrl);
+
             const resetIcon = "bi-hammer";
 
             const formData = new FormData();
@@ -85,7 +87,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!form) return;
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
-            const actionUrl = `${urlPrefix}${form.getAttribute('action')}`;
+            console.log(urlPrefix.split(","))
+            const actionUrl = form.getAttribute('action');
+            console.log("submitting task icon url" + actionUrl);
 
             const formData = new FormData();
             formData.append('taskId', taskId);
@@ -106,7 +110,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         button.classList.remove('manual-hover');
                     }
                     const plusBtn = document.getElementById('plusBtn-' + taskId);
-                    console.info(plusBtn)
                     plusBtn.style.visibility = 'hidden';
 
                     form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
@@ -127,8 +130,6 @@ document.addEventListener('DOMContentLoaded', function () {
                             wasTransition = true;
                         }
                     }
-
-
                 } else {
                     alert("Error submitting icon update.");
                 }

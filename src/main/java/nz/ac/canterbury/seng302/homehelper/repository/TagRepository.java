@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -55,7 +55,7 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
     /**
      * Gets a tag for a renovation record
      *
-     * @param tagId       Long tag_id to uniquely identify a tag
+     * @param tagId        Long tag_id to uniquely identify a tag
      * @param renovationId Long renovation_id to uniquely identify a renovation
      * @return all Tags currently saved in persistence
      */
@@ -70,7 +70,7 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      * @return a list of matching tags
      */
     @Query("SELECT f FROM Tag f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%'))")
-    List<Tag> findTagsByQuery(@Param("query") String q);
+    List<Tag> findTagsByQuery(@Param("query") String q, Pageable pageable);
 
 
     /**

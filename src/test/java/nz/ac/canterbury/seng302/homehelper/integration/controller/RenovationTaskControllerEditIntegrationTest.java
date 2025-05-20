@@ -105,7 +105,7 @@ public class RenovationTaskControllerEditIntegrationTest {
                         Matchers.hasProperty("name", is("room1")),
                         Matchers.hasProperty("name", is("room2"))
                 )))
-                .andExpect(model().attribute("taskDate", dueDate));
+                .andExpect(model().attribute("taskDate", "2101-11-10"));
     }
 
     @Test

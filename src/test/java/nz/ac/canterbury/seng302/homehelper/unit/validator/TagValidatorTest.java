@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,7 +92,11 @@ class TagValidatorTest {
 
                 // Optional: Emoji-based but has letters
                 Arguments.of("🚀launch计划"),                    // Emoji + Latin + Chinese
-                Arguments.of("🔥🔥test🔥🔥")                     // Emojis + Latin
+                Arguments.of("🔥🔥test🔥🔥")   ,                  // Emojis + Latin
+
+                // Character 25 or under
+                Arguments.of("helllothisis35characterssssssssssss")   //35 characters
+
         );
     }
 
@@ -127,16 +133,20 @@ class TagValidatorTest {
                 Arguments.of("\u200B"),                  // Zero-width space
                 Arguments.of("\u3000"),                  // Ideographic space (Japanese full-width space)
                 Arguments.of("\t\n"),                    // Tab/newline characters only
-                Arguments.of("👨‍👩‍👧‍👦")                  // ZWJ emoji sequence (family emoji)
+                Arguments.of("👨‍👩‍👧‍👦"),                      // ZWJ emoji sequence (family emoji)
+
+                // Character over max 25
+                Arguments.of("helllothisis36charactersssssssssssss"), // 36 characters
+                Arguments.of("helllothisis100charactersssssssssssssssssssssssssssssssssssssssssssssssssssss" +
+                        "sssssssssssssssssssssss")  // 100 characters
         );
     }
-
 
     @BeforeEach
     public void setUp() {
         renovationRecord = mock(RenovationRecord.class);
 
-        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, tagRepository);
+        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(TaskRepository.class), mock(EntityManager.class));
         renovationValidator = new RenovationValidator(recordService);
     }
 

@@ -302,6 +302,8 @@ public class RenovationRecordController {
                 if (pageNo > allTasks.getTotalPages()) {
                     return NOT_FOUND;
                 }
+                model.addAttribute("publicity",renovationRecord.getPublicity());
+                logger.info(String.valueOf(isPublicRecord));
                 addRenovationTaskAttributes(model, allTasks);
                 model.addAttribute("userOwnsRecord", true);
                 addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
@@ -521,27 +523,40 @@ public class RenovationRecordController {
     }
 
     /**
-     * Make a record toggle between public and private (updates the renovation repository)
+     * Toggles the publicity status (public/private) of a renovation record.
      *
-     * @param userId   uniquely identifies the user
-     * @param recordId uniquely identifies the renovation record
-     * @return the html page the user was just on
+     * This endpoint is accessed via an AJAX call and returns a JSON response
+     * indicating success or failure. It performs authentication, attempts to update
+     * the record in the database, and handles errors appropriately.
+     *
+     * @param userId    the ID of the currently logged-in user
+     * @param recordId  the ID of the renovation record to update
+     * @param model     the Spring model (unused but required for Thymeleaf compatibility)
+     * @return a ResponseEntity containing a success message or error details
      */
     @PostMapping("/renovation/{userId}/view/{recordId}/publicity")
-    public String changePublicity(@PathVariable("userId") int userId,
+    @ResponseBody
+    public ResponseEntity<?> changePublicity(@PathVariable("userId") int userId,
                                   @PathVariable("recordId") int recordId,
                                   Model model) {
         String redirect = checkAuthenticatedUser((long) userId, (long) recordId);
-        if (redirect != null) return redirect;
+        if (redirect != null) {return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Unauthorized");};
 
         Optional<RenovationRecord> optionalRecord = renovationService.getOneRenovationRecord(recordId);
         if (optionalRecord.isPresent()) {
             RenovationRecord modifiedRecord = optionalRecord.get();
             modifiedRecord.setPublicity(!modifiedRecord.getPublicity());
+            try{
             renovationService.updateRenovationRecord(modifiedRecord);
+            logger.info("POST /changePublicity");
+            return ResponseEntity.ok(Map.of("success", true));}
+            catch (Exception e) {
+                logger.error(e.getMessage());
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Failed to update record");
+            }
         }
-        logger.info("POST /changePublicity");
-        return "newRenovation";
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Record not found");
     }
 
     /**
