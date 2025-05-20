@@ -252,9 +252,7 @@ public class RenovationValidator {
         if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
             addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
         }
-        if (tag.getName().length() > MAX_TAG_NAME_LENGTH) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH);
-        }
+        InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);
         return errors;
     }
 }
