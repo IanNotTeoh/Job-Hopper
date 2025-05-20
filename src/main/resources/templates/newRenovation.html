@@ -74,11 +74,6 @@
                         </button>
                     </div>
 
-                    <div class="alert alert-danger mt-2 custom-error"
-                         role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
-                        <span th:utext="${roomErrorMessage}"></span>
-                    </div>
-
                     <div class="alert alert-danger mt-3" id="room_error"
                          role="alert" style="display: none;">
                         <span id="roomNameError"></span>
@@ -96,12 +91,10 @@
                     </ul>
                 </div>
             </div>
-
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-                    descriptionCount();
-                });
-            </script>
+            <div class="alert alert-danger mt-2 custom-error"
+                 role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
+                <span th:utext="${roomErrorMessage}"></span>
+            </div>
 
             <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
                data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">

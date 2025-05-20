@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,14 +33,14 @@ public class RenovationRecord {
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(name = "tags", joinColumns = @JoinColumn(name = "renovation_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private List<Tag> tags;
-    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Task> tasks;
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER,
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Room> rooms;
 
     @Column
-    private Boolean isPublic;
+    private boolean isPublic;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "location_id")
@@ -66,7 +67,8 @@ public class RenovationRecord {
     /**
      * JPA required no-args constructor
      */
-    public RenovationRecord() {}
+    public RenovationRecord() {
+    }
 
     public Long getRenovationId() {
         return renovationId;
@@ -108,9 +110,9 @@ public class RenovationRecord {
         return tasks;
     }
 
-    public List<Tag> getTags() {return tags;}
-
-
+    public List<Tag> getTags() {
+        return tags;
+    }
 
     public void addRoom(Room room) {
         this.rooms.add(room);
@@ -134,7 +136,7 @@ public class RenovationRecord {
      * If the provided list is {@code null}, no action is taken after clearing.
      *
      * @param rooms the new list of {@link Room} objects to associate with this entity;
-     * if null, the current list will be cleared with no additions
+     *              if null, the current list will be cleared with no additions
      */
 
     public void setRoomsList(List<Room> rooms) {
@@ -143,6 +145,7 @@ public class RenovationRecord {
             this.rooms.addAll(rooms);
         }
     }
+
     /**
      * Adds the specified tag to this renovation record if it is not already associated.
      *
@@ -155,11 +158,11 @@ public class RenovationRecord {
         }
     }
 
-    public Boolean getPublicity() {
+    public boolean getPublicity() {
         return this.isPublic;
     }
 
-    public void setPublicity(Boolean isPublic) {
+    public void setPublicity(boolean isPublic) {
         this.isPublic = isPublic;
     }
 }

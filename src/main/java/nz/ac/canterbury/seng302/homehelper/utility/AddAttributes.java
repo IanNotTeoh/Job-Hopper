@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import org.springframework.ui.Model;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -118,6 +120,20 @@ public class AddAttributes {
         model.addAttribute("taskDescription", taskDescription);
         model.addAttribute("rooms", allRooms);
         model.addAttribute("taskRoomsIds", selectedTaskRoomsIds);
-        model.addAttribute("taskDate", date);
+        if (date != null && !date.isEmpty()) {
+            try {
+                DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                DateTimeFormatter isoFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+                LocalDate parsedDate = LocalDate.parse(date, inputFormatter);
+                String isoDate = parsedDate.format(isoFormatter);
+                model.addAttribute("taskDate", isoDate);
+            } catch (Exception e) {
+                model.addAttribute("taskDate", null);
+            }
+        } else {
+            model.addAttribute("taskDate", null);
+        }
+
     }
 }

@@ -2,17 +2,17 @@ let rooms = [];
 let selectedTaskRoomIds = [];
 let error = [];
 
-// Event listeners to run on pages
+// Event listeners to run on pages, generated with help of Chatgpt
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
     let selectedRoomIdsElement = document.querySelectorAll("li[id^='taskRoomsId-']");
     roomElements.forEach(roomElement => {
         const roomId = roomElement.id.split("room-")[1];
         const roomName = roomElement.textContent.trim();
-        rooms.push({ id: parseInt(roomId), name: roomName });
+        rooms.push({id: parseInt(roomId), name: roomName});
     });
     selectedRoomIdsElement.forEach(selectedRoomId => {
-        selectedTaskRoomIds.push(parseInt(selectedRoomId.id.split("taskRoomsId-")[1],10));
+        selectedTaskRoomIds.push(parseInt(selectedRoomId.id.split("taskRoomsId-")[1], 10));
     });
     console.log("On LOAD!: " + selectedTaskRoomIds)
     updateTaskRoomList();
@@ -101,22 +101,4 @@ function styleButtonBase(button) {
     });
 }
 
-// Setup task date selector
-document.addEventListener("DOMContentLoaded", () => {
-    const displayInput = document.getElementById("taskDate");
-    const btn          = document.getElementById("openDatePicker");
-    const hook = document.createElement("input");
-    hook.type = "hidden";
-    document.body.appendChild(hook);
 
-    const picker = flatpickr(hook, {
-        appendTo:    document.body,
-        clickOpens:  false,
-        allowInput:  true,
-        disableMobile: true,
-        positionElement: btn,
-        dateFormat:  "d/m/Y",
-        onChange:    (d, str) => str && (displayInput.value = str)
-    });
-    btn.addEventListener("click", () => picker.open());
-});

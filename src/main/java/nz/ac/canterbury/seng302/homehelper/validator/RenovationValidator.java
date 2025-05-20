@@ -32,6 +32,15 @@ public class RenovationValidator {
      * Regex for task name, reno name and room name
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
+    /**
+     * Defines the max number of tags a renovation can have
+     */
+    private static final int MAX_TAG_PER_RENOVATION_RECORD = 5;
+    /**
+     * Defines the max length of tag name character limit
+     */
+    private static final int MAX_TAG_NAME_LENGTH = 35;
+
     private final RenovationService recordService;
 
     @Autowired
@@ -109,7 +118,6 @@ public class RenovationValidator {
      * validates a given string for empty white space, and non--alphanumeric characters
      *
      * @param renovationName the given string to run validation on
-     * @param errors         HashMap<String, String> of errors
      * @param errors         Map<String, String> of errors
      */
     public void validateRenovationName(String renovationName, Map<String, String> errors) {
@@ -146,7 +154,6 @@ public class RenovationValidator {
             }
         }
     }
-
 
     /**
      * Checks that the input date is valid, in the correct format, and in the future
@@ -220,19 +227,20 @@ public class RenovationValidator {
     /**
      * Validates tag name by making sure it contains a letter
      * and validates if exceeding 5 tags per record
+     * and validates length of tag name <= 35 characters
      *
      * @param tag the tag being validated
+     * @param renovationRecord the renovation record of the tag to validate
      */
     public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
         Map<String, String> errors = new HashMap<>();
-
         if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+            addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
+        } else if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
+            addErrorsToMap(errors, MAX_ASSIGNED_RECORDS_EXCEEDED_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
+        } else if (tag.getName().length() > MAX_TAG_NAME_LENGTH) {
+            addErrorsToMap(errors, TAG_CHARACTERS_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH);
         }
-        if (renovationRecord.getTags().size() >= 5) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
-        }
-
         return errors;
     }
 }

@@ -86,8 +86,11 @@ public class TestDataLoader {
             renovations.add(new RenovationRecord("Bathroom removal", "Remove the bathroom, not needed!", recordsUser));
             renovations.add(new RenovationRecord("Garden Improvements", "Plant flowers, dig out a pool", recordsUser));
             renovations.add(new RenovationRecord("Lounge Makeover", "Get rid of ugly wall, get new furniture", recordsUser));
+            for (int i = 0; i<=40; i++){
+                renovations.add(new RenovationRecord("Test Record " + i, "Test Description " + i, recordsUser));
+            }
             for (RenovationRecord record : renovations) {
-                if (renovationService.getRenovationRecord(record.getName(), testRecordsUser.get().getUid().intValue()) != null) {
+                if (renovationService.getRenovationRecord(record.getName(), testRecordsUser.get().getUid().intValue()) == null) {
                     List<Object> roomName = new ArrayList<>();
                     roomName.add("room 1");
                     roomName.add("room 2");
