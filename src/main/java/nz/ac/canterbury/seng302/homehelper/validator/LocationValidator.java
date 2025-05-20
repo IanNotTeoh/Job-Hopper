@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
+import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -179,44 +180,30 @@ public class LocationValidator {
         return errorAttributes.contains(POSTCODE_ERROR_ATTRIBUTE);
     }
 
-    /**
-     * Checks if value is under or equal to the character limit
-     * @param value the value we are checking the length of
-     * @param limit the max number of characters the value can have
-     * @return true if valid length, false if above valid length
-     */
-    private boolean isUnderCharLimit(String value, int limit) {
-        return value.trim().length() <= limit;
-    }
 
     /**
      * Helper method to validate a single field for format and length if its not null and empty
      * If validation fails, errors are added to the map
      *
-     * @param value                     the fields value
-     * @param errors                    Map to store the errors
-     * @param errorAttribute            attribute key for errors
-     * @param invalidFormateMessage     error message for invalid format
-     * @param maxLengthExceededMessage  error message for exceeding max length for field
-     * @param maxLength                 the maximum allowed length for a field
-     * @param formatValidator           a predicate to validate the fields format
+     * @param value                    the fields value
+     * @param errors                   Map to store the errors
+     * @param errorAttribute           attribute key for errors
+     * @param invalidFormateMessage    error message for invalid format
+     * @param maxLengthExceededMessage error message for exceeding max length for field
+     * @param maxLength                the maximum allowed length for a field
+     * @param formatValidator          a predicate to validate the fields format
      * @return True if field is value, false if not
      */
     private boolean validateField(String value, Map<String, String> errors, String errorAttribute,
                                   String invalidFormateMessage, String maxLengthExceededMessage,
                                   int maxLength, Predicate<String> formatValidator) {
-        boolean isFieldValid = true;
         if (value != null && !value.trim().isEmpty()) {
-            if(!formatValidator.test(value)) {
+            if (!formatValidator.test(value)) {
                 addErrorsToMap(errors, errorAttribute, invalidFormateMessage);
-                isFieldValid = false;
             }
-            if (!isUnderCharLimit(value,maxLength)) {
-                addErrorsToMap(errors, errorAttribute, maxLengthExceededMessage);
-                isFieldValid = false;
-            }
+            InputNormalisation.checkTextLengthLimit(value, errors, errorAttribute, maxLengthExceededMessage, maxLength);
         }
-        return isFieldValid;
+        return errors.isEmpty();
     }
 
     /**
@@ -238,17 +225,17 @@ public class LocationValidator {
         isValid = checkRequiredFieldsNotNull(streetAddress, city, postcode, country, errors);
 
         if (!validateField(streetAddress, errors, STREET_ADDRESS_ERROR_ATTRIBUTE, INVALID_STREET_ADDRESS_NAME,
-                STREET_ADDRESS_MAX_CHAR_EXCEEDED, STREET_ADDRESS_MAX_CHAR_LIMIT, this::isValidStreetAddressFormat)){
+                STREET_ADDRESS_MAX_CHAR_EXCEEDED, STREET_ADDRESS_MAX_CHAR_LIMIT, this::isValidStreetAddressFormat)) {
             isValid = false;
         }
 
-        if(!validateField(city, errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME,
-                CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormat)){
+        if (!validateField(city, errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME,
+                CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormat)) {
             isValid = false;
         }
 
-        if(!validateField(postcode, errors, POSTCODE_ERROR_ATTRIBUTE, INVALID_POSTCODE_NUMBER,
-                POSTCODE_MAX_CHAR_EXCEEDED, POSTCODE_MAX_CHAR_LIMIT, this::isValidPostcodeFormat)){
+        if (!validateField(postcode, errors, POSTCODE_ERROR_ATTRIBUTE, INVALID_POSTCODE_NUMBER,
+                POSTCODE_MAX_CHAR_EXCEEDED, POSTCODE_MAX_CHAR_LIMIT, this::isValidPostcodeFormat)) {
             isValid = false;
         }
 
