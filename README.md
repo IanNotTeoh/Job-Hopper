@@ -1,6 +1,8 @@
 # SENG302 Team 600 Project
 
 Home Helper project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
+This application allows a user to create an account for a renovation helper service including the ability to create
+renovation records with rooms & tasks, search your own & public records & personalise your profile.
 
 ## Dependencies
 
@@ -50,13 +52,14 @@ Home page link: http://localhost:8080/index
 
 ## How to run tests
 
-- Right click on the java folder at src/java
-- Press run
-- If a pop up asks for unit or integration pick either
-- If you would like to change the tests you are running (unit/integration):
+- Right-click on the test folder at src/test
+- Hover over More Run/Debug
+- Click run 'Tests' in 'homehelper.test' with Coverage
+- If a pop-up asks for unit, integration or cucumber the type you want to see
+- If you would like to change the tests you are running (unit/integration/cucumber):
     - Click on the elephant next to the green run arrow at the top of Intellij
     - Click edit configurations
-    - Under run enter either ':integration' or ':unit'
+    - Under run enter either ':integration', ':unit' or 'cucumber'
     - Press apply then run
 
 ## Contributors
@@ -77,3 +80,5 @@ Home page link: http://localhost:8080/index
 - [Thymeleaf Docs](https://www.thymeleaf.org/documentation.html)
 - [Learn resources](https://learn.canterbury.ac.nz/course/view.php?id=17797&section=8)
 - [Registration email](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Registration-Email-Spike-1)
+- [Location Autocomplete API](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Location%20Autocomplete%20API)
+- [API Rate Limiter](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/API%20Rate%20Limiter%20Spike)

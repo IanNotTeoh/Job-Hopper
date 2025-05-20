@@ -62,7 +62,13 @@ public class LocationValidatorTest {
                 Arguments.of(validStreet, validSuburb, "City.", "90210!", validCountry),
                 Arguments.of("High_Street", validSuburb, validCity, validPostcode, "Germany!"),
                 Arguments.of("Invalid Street!", "Invalid Suburb@", "Invalid City#", "Invalid Postcode$", "Invalid Country%"),
-                Arguments.of("  Street  ", "  Suburb  ", "  City  ", "  90210  ", "  Country  ")
+                Arguments.of("  Street  ", "  Suburb  ", "  City  ", "  90210  ", "  Country  "),
+
+                // Check valid field length : 94, 50, 50, 16, 57
+                Arguments.of("94 characterssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+                        "50charactersssssssssssssssssssssssssssssssssssssss",
+                        "50charactersssssssssssssssssssssssssssssssssssssss", "16charactersssss",
+                        "57characterssssssssssssssssssssssssssssssssssssssssssssss")
         );
     }
 
@@ -119,7 +125,18 @@ public class LocationValidatorTest {
                 Arguments.of("Elm Street", "New-York", "K1A0B1", "United Kingdom"),
                 Arguments.of("Oak Avenue", "Christchurch", "8052", "New Zealand"),
                 Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
-                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste")
+                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
+
+                // Check invalid field length 1 over limits: 95, 51, 51, 17, 58
+                Arguments.of("94 charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+                        "50characterssssssssssssssssssssssssssssssssssssssss",
+                        "50characterssssssssssssssssssssssssssssssssssssssss", "16charactersssssss",
+                        "57charactersssssssssssssssssssssssssssssssssssssssssssssss"),
+                // Largely over limits
+                Arguments.of("94 charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+                        "50charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+                        "50charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "16charactersssssssssssssssssssssssssssssssssssssssss",
+                        "57charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss")
         );
     }
 
