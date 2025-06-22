@@ -1,0 +1,77 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import nz.ac.canterbury.seng302.homehelper.record.PerspectiveRequest;
+import nz.ac.canterbury.seng302.homehelper.record.PerspectiveResponse;
+import nz.ac.canterbury.seng302.homehelper.record.PerspectiveComment;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Service for analysing profanity in text using the Google Perspective API.
+ *
+ * This class creates and sends requests to the API to obtain a profanity score for a piece of text, which then
+ * determines if it has profanity, depending on the profanity threshold
+ */
+@Service
+public class ProfanityService {
+
+    private static final String API_URL = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze";
+    private static final double PROFANITY_THRESHOlD = 0.7;
+
+    private final RestTemplate restTemplate;
+
+    @Value("${PERSPECTIVE_API_KEY}")
+    private String apiKey;
+
+    public ProfanityService(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
+
+    /**
+     * Analyses text for profanity and returns a score between 0.0 and 1.0,
+     * higher score profanity more likely to be present in text.
+     *
+     * @param text the text to analyze for profanity
+     * @return the profanity score
+     */
+    public double getProfanityScore(String text) {
+        PerspectiveRequest req = new PerspectiveRequest(
+                new PerspectiveComment(text),
+                List.of("en"),
+                Map.of("PROFANITY", Map.of())
+        );
+
+        String url = UriComponentsBuilder
+                .fromHttpUrl(API_URL)
+                .queryParam("key", apiKey)
+                .toUriString();
+
+        ResponseEntity<PerspectiveResponse> respEntity = restTemplate.postForEntity(url, req, PerspectiveResponse.class);
+        PerspectiveResponse body = respEntity.getBody();
+
+        if (body == null || body.attributeScores() == null || !body.attributeScores().containsKey("PROFANITY")) {
+            return 0.0;
+        }
+
+        return body
+                .attributeScores()
+                .get("PROFANITY")
+                .summaryScore()
+                .value();
+    }
+
+    /**
+     * Checks if profanity score of text exceeds threshold.
+     *
+     * @return True if threshold exceeded
+     */
+    public boolean containsProfanity(String text) {
+        return getProfanityScore(text) > PROFANITY_THRESHOlD;
+    }
+}
