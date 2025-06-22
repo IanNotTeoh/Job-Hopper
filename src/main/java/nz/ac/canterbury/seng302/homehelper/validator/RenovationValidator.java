@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.slf4j.Logger;
@@ -47,12 +48,14 @@ public class RenovationValidator {
     private static final int MAX_TAG_NAME_LENGTH = 35;
 
     private final RenovationService recordService;
+    private final ProfanityService profanityService;
     Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
 
 
     @Autowired
-    public RenovationValidator(RenovationService recordService) {
+    public RenovationValidator(RenovationService recordService, ProfanityService profanityService) {
         this.recordService = recordService;
+        this.profanityService = profanityService;
     }
 
     /**
@@ -253,6 +256,11 @@ public class RenovationValidator {
             addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
         }
         InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);
+
+        if (errors.isEmpty() && profanityService.containsProfanity(tag.getName())) {
+            errors.put("name", "Tag name contains profanity.");
+        }
+
         return errors;
     }
 }
