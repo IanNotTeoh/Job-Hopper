@@ -1,0 +1,112 @@
+
+    /* Navbar */
+.navbar-nav {
+    gap: 10px;
+}
+
+#navbarSearchCollapse {
+    margin-left: 2rem !important;
+}
+
+.custom-navbar {
+    position: fixed;
+    top: 0;
+    z-index: 9999;
+    padding: 14px 16px;
+    background-color: #001A59;
+    width: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.custom-navbar li {
+    margin-right: 20px;
+}
+
+.custom-navbar .nav-item {
+    font-size: 20px;
+    color: #000000;
+}
+
+.custom-navbar .navbar-nav {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.custom-navbar .nav-link {
+    font-size: 23px;
+    color: #ffffff;
+    font-weight: normal;
+}
+
+.nav-bar-container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0 5vw;
+}
+
+.custom-nav-dropdown,
+button.dropdown-toggle,
+a.dropdown-item.browseRenovation,
+button.signout-btn {
+    background-color: #001A59;
+    border: none;
+    padding: 8px 15px;
+    font-size: 23px;
+    color: #ffffff;
+}
+
+.nav-link.d-flex.align-items-center.justify-content-around {
+    text-decoration: none;
+    color: inherit;
+}
+
+.nav-link .profile-name {
+    font-size: 23px;
+    color: #F2F3F5;
+}
+
+.profile-image-container {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+}
+
+.profile-image-container img {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    background-color: #001A59;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+    max-height: fit-content;
+}
+
+.dropdown-menu .dropdown-item {
+    color: white;
+    background-color: #001A59;
+    font-size: 18px;
+    padding: 10px 20px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #001A59;
+    color: #FD3735;
+}
+
+.custom-navbar .dropdown-submenu { /* Remove forced white background on nested submenu */
+    background: transparent;
+}
