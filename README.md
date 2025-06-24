@@ -59,7 +59,7 @@ Home page link: http://localhost:8080/index
 - If you would like to change the tests you are running (unit/integration/cucumber):
     - Click on the elephant next to the green run arrow at the top of Intellij
     - Click edit configurations
-    - Under run enter either ':integration', ':unit' or 'cucumber'
+    - Under run enter either ':integration', ':unit' or ':cucumber'
     - Press apply then run
 
 ## Contributors
