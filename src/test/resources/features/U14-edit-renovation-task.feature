@@ -46,7 +46,7 @@ Feature: Edit Renovation Task
 
   Scenario: AC11 - Cancel edit does not update the task
     When I click the Edit task button for the task
-    And I click the Cancel button
+    And I click Cancel button
     Then I am redirected back to the renovation record details page
     And the task is not updated
 

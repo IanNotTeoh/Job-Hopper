@@ -124,7 +124,7 @@ public class U14_edit_renovation_task_step_defs {
         assertThat(content, containsString("css/images/default_profile.png"));
         assertThat(content, containsString(currentTask.getDescription()));
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.ENGLISH);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH);
         String expectedDate = currentTask.getDueDate().format(formatter);
         assertThat(content, containsString(expectedDate));
     }
@@ -238,7 +238,7 @@ public class U14_edit_renovation_task_step_defs {
         }
     }
 
-    @When("I click the Cancel button")
+    @When("I click Cancel button")
     public void i_click_cancel_button() throws Exception {
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
                 .with(csrf()))
