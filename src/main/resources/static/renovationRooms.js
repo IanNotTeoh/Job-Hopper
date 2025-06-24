@@ -42,39 +42,24 @@ function updateRoomList() {
         roomListTitle.style.display = "block";
     }
     rooms.forEach((room, index) => {
-        const li = document.createElement("li");
-        li.classList.add("d-flex", "justify-content-between", "align-items-center", "p-2", "border", "rounded", "mb-2", "text-break");
+        const li = document.createElement("span");
+        li.classList.add("badge", "mx-2","mb-2", "d-inline-flex", "align-items-center", "justify-content-between", "gap-2","text-break");
         li.id = `room-${index}`; // Corrected template string
+        li.style.background ='#5699e3'
+        li.style.fontWeight = "300"
+        li.style.fontSize="13px"
+        li.style.maxWidth = "fit-content";
+        li.style.whiteSpace = "normal";
+
 
         li.innerHTML = `
-           <span>${room}</span>
+           ${room}
            <input type="hidden" name="rooms" value="${room}">
-           <button type="button" class="btn btn-sm elimination " onclick="removeRoom(${index})">X</button>
+           <button type="button" class="btn btn-sm text-white" onclick="removeRoom(${index})">X</button>
        `;
         roomList.appendChild(li);
     });
 
-    // Select all buttons and apply styles
-    document.querySelectorAll(".elimination").forEach(button => {
-        button.style.background = "#6699CC";
-        button.style.color = "#ffffff";
-        button.style.border = "none";
-        button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
-        button.style.width = "40px";
-        button.style.padding = "5px 10px";  // Adjust padding for a smaller
-        // button
-        button.style.fontSize = "0.7rem";
-        button.style.margin = "0 0 0 1rem"
-
-        button.addEventListener("mouseover", function () {
-            this.style.backgroundColor = "#001A59";
-            this.style.transform = "scale(1.05)";
-        });
-        button.addEventListener("mouseout", function () {
-            this.style.backgroundColor = "#6699CC";
-            this.style.transform = "scale(1)";
-        });
-    });
 }
 
 // Function to remove a room
