@@ -14,7 +14,6 @@
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/tagCRUD.js}"></script>
     <script th:src="@{/navBarSearch.js}"></script>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
 
     <style>
         #pageWithNavbar {
@@ -207,66 +206,44 @@
         }
 
 
-        <!--        -->
-/*        .icon-option.selected {*/
-/*            background-color: #d0e1ff;*/
-/*            border-radius: 5px;*/
-/*        }*/
+        .nav-link {
+            color: #001A59;
+            font-weight: 500;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
+        }
 
-/*        #taskEdit {*/
-/*            font-size: 1.3rem !important;*/
-/*            width: 8rem !important;*/
-/*            color: white !important;*/
-/*            margin-left: 0 !important;*/
-/*            height: 15% !important;*/
-/*        }*/
+        /* Hover effect */
+        .nav-link:hover {
+            color: #FD3735;
+            background-color: #f8f9fa; /* Optional subtle background */
+        }
 
-/*        .cancel-btn.rounded-4 {*/
-/*            font-size: 1.3rem;*/
-/*            height: 15% !important;*/
-/*        }*/
-
-/*        .icon-dropdown {*/
-/*            !*color: white !important;*!*/
-/*            background-color: white !important;*/
-/*            height: 291px !important;*/
-/*            width: 174px !important;*/
-/*        }*/
-
-/*        .submitIconBtn {*/
-/*            margin: 0 !important;*/
-/*            padding: 0.3rem !important;*/
-/*            font-size: 1rem !important;*/
-/*            background: #6699CC !important;*/
-/*        }*/
-
-/*        .defaultIconBtn {*/
-/*            margin: 0 !important;*/
-/*            padding: 0.3rem !important;*/
-/*            font-size: 1rem !important;*/
-/*        }*/
-
-/*        .back-link {*/
-/*            text-decoration: none;*/
-/*            color: #001A59;*/
-/*            font-weight: 500;*/
-/*            font-family: inherit;*/
-/*            font-size: 0.9rem;*/
-/*            transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;*/
-/*        }*/
-
-/*        .back-link:hover {*/
-/*            color: #0a58ca;*/
-/*            text-decoration: underline;*/
-/*        }*/
+        /* Active tab style */
+        .nav-link.active {
+            color: #FD3735 !important;
+            font-weight: 700;
+            border-bottom: 3px solid #FD3735; /* Custom underline */
+            background-color: #fff; /* Optional: keep background white */
+        }
+        #descriptionRecord{
+            word-break: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            font-weight: 500;
+          }
+        #roomBadge {
+            background: rgb(86, 153, 227);
+            font-weight: 300;
+            font-size: 13px;
+            max-width: fit-content;
+            white-space: normal;
+        }
 
 
-/*        @media (max-width: 576px) {*/
-/*            .cancel-btn.rounded-4 {*/
-/*                font-size: 1rem;*/
-/*                height: 15% !important;*/
-/*            }*/
-/*        }*/
     </style>
 </head>
 <body id="pageWithNavbar">
@@ -388,10 +365,11 @@
                 </li>
             </ul>
         </div>
-        <div class="tab-content mt-3 mb-2" id="recordTabsContent">
+        <div
+                class="tab-content card  mb-5 w-100 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="recordTabsContent">
             <div aria-labelledby="description-tab"
                  class="tab-pane fade" id="description" role="tabpanel">
-                <p class="span-text" style="word-break: break-word; overflow-wrap: break-word; white-space: normal;"
+                <p class="span-text fs-6 " id=" descriptionRecord"
                    th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.
@@ -676,12 +654,13 @@
             </div>
             <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
-                    <div class="d-flex flex-wrap gap-2">
-                            <span class="badge rounded-pill room-badge"
-                                  style="background-color: #8a8aa5;"
+                    <ul id="list-container">
+                        <li
+                                class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                                  id="roomBadge"
                                   th:each="room : ${rooms}"
-                                  th:text="${room.name}"></span>
-                    </div>
+                                  th:text="${room.name}"></li>
+                    </ul>
                 </div>
                 <div class="mb-3 alert alert-dark" th:if="${#lists.isEmpty(rooms)}">
                     This renovation record does not have any rooms
