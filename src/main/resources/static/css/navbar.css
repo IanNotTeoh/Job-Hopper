@@ -1,5 +1,109 @@
 
-    /* Navbar */
+
+/* Nav Links Unified Look */
+.custom-navbar .nav-link,
+.custom-navbar .dropdown-item,
+.custom-navbar .dropdown-submenu,
+.custom-navbar button,
+.nav-link {
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+}
+
+.custom-navbar a:hover,
+.custom-navbar button:hover,
+.custom-navbar .dropdown-submenu:hover,
+.custom-navbar .dropdown-item:hover,
+.custom-navbar .nav-link:hover,
+.custom-navbar .nav-link:hover span {
+    color: #FD3735 !important;
+    transform: scale(1.01);
+}
+
+.horizontal-collapse {
+    width: 0;
+    overflow: hidden;
+    transition: width 0.3s ease-out;
+}
+
+.horizontal-collapse.show {
+    width: 300px; /* or whatever width you want */
+}
+
+.search-btn {
+    font-size: 20px !important;
+    white-space: nowrap;
+    padding: 0.8rem;
+    font-weight: 100;
+    min-width: fit-content;
+    background-color: #001A59;
+    color: #FFFFFF !important;
+    border: none;
+}
+
+button.btn.search-btn:hover {
+    background-color: #FF6963 !important;
+    color: #FFFFFF !important;
+    transform: scale(1.01);
+}
+
+.magnify-btn {
+    background-color: #001A59;
+    border: none;
+}
+
+button.magnify-btn:hover {
+    transform: scale(1.5);
+}
+
+/* Home Helper brand link */
+.custom-navbar a.navbar-header.navbar-brand {
+    text-decoration: none;
+    font-size: 3rem;
+    color: #e8e7e7;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: bold;
+    display: inline-block;
+    transition: background-color 0.4s ease, transform 0.3s ease, color 0.3s ease;
+}
+
+.custom-navbar a.navbar-header.navbar-brand:hover {
+    color: #FD3735 !important;
+    transform: scale(1.1) !important;
+}
+
+/* View All Records Cards */
+.card-text {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+a.view-card {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    pointer-events: none;
+}
+
+.card-body {
+    min-height: 300px !important;
+    max-height: 500px !important;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px;
+}
+
+/* Navbar */
 .navbar-nav {
     gap: 10px;
 }
@@ -84,7 +188,6 @@ button.signout-btn {
     height: 55px;
     object-fit: cover;
 }
-
 /* Dropdown menu */
 .dropdown-menu {
     background-color: #001A59;
@@ -109,4 +212,173 @@ button.signout-btn {
 
 .custom-navbar .dropdown-submenu { /* Remove forced white background on nested submenu */
     background: transparent;
+}
+
+@media screen and (max-width: 1200px) and (max-height: 1368px) {
+
+
+
+    /*make the hamburger menu display in the button */
+    .custom-navbar {
+        position: fixed;
+        top: 0;
+        z-index: 9999;
+        width: 100%;
+        background-color: #001A59;
+        padding: 14px 16px;
+    }
+
+    #navbarSupportedContent {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        z-index: 9998;
+        background-color: #001A59;
+    }
+
+    .dropdown-toggle,
+    a.dropdown-item.browseRenovation,
+    .button.signout-btn,
+    a.nav-link, a.btn,
+    span.profile-name {
+        font-size: 1.5rem !important;
+    }
+
+    li.nav-item {
+        padding-bottom: 1rem !important;
+    }
+
+    a.dropdown-item {
+        font-size: 1.3rem !important;
+    }
+
+    .navbar-brand {
+        font-size: 2.5rem !important;
+    }
+
+    .profile-flex-container {
+        flex-direction: column;
+        align-items: start;
+    }
+
+    #userDetailsProfile {
+        margin-left: -8rem !important;
+    }
+
+    #profileImage {
+        width: 200px;
+        height: 200px;
+    }
+
+    #pageWithNavbar {
+        padding-top: 100px;
+    }
+
+    #recordAllRecords, #taskRenovation {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .dropdown-menu .dropdown-item {
+        color: white;
+
+        background-color: #001A59;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .navbar-nav .dropdown-menu{
+        background: #001A59;
+    }
+
+    .dropdown-menu .dropdown-item:hover {
+        background-color: #001A59;
+        color: #FD3735;
+    }
+
+}
+@media screen and (max-width: 700px) and (max-height: 932px) {
+
+    .dropdown-toggle,
+    a.dropdown-item.browseRenovation,
+    button.signout-btn,
+    a.nav-link,
+    span.profile-name,
+    a.btn {
+        font-size: 1rem !important;
+    }
+
+    span {
+        font-size: 1rem !important;
+    }
+
+    #counter {
+        font-size: 0.7rem !important;
+    }
+
+    li.nav-item {
+        padding-bottom: 1rem !important;
+    }
+
+    a.dropdown-item {
+        font-size: 0.8rem !important;
+    }
+
+    .navbar-brand {
+        font-size: 1.7rem !important;
+    }
+
+    .profile-image-container {
+        width: 36px;
+        height: 36px;
+    }
+
+    .profile-image-container img {
+        width: 34px;
+        height: 34px;
+    }
+
+    .custom-navbar .navbar-nav {
+        gap: 0 !important;
+    }
+
+    .custom-navbar .navbar-nav .nav-item {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #userDetailsProfile {
+        margin-left: 0 !important;
+    }
+
+    #profileImage {
+        width: 100px;
+        height: 100px;
+    }
+
+    #pageWithNavbar {
+        padding-top: 80px;
+    }
+
+    #profileButtons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 !important;
+        gap: 1rem;
+    }
+    .dropdown-menu .dropdown-item {
+        color: white;
+
+        background-color: #001A59;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .navbar-nav .dropdown-menu{
+        background: #001A59;
+    }
+
+    .dropdown-menu .dropdown-item:hover {
+        background-color: #001A59;
+        color: #FD3735;
+    }
+
+
 }
