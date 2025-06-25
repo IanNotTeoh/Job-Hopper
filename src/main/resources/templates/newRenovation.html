@@ -103,13 +103,11 @@
             <input id="locationHasError" th:if="${hasLocationError}"
                    type="hidden" value="true"/>
 
-            <div
-                    class="mt-4 d-flex justify-content-around gap-1 register-buttons" >
+            <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" >
                 <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
                         id ="primary"
                         type="submit">Create </button>
-                <a
-                        class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
+                <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
                    onclick="history.back()" tabindex="0">Cancel</a>
             </div>
         </form>
