@@ -162,8 +162,8 @@ function submitTagForm(event) {
                     tagBadge.style.overflowWrap = "break-word";
                     tagBadge.style.whiteSpace = "normal";
                     tagBadge.textContent = tag.name;
+                    tagBadge.style.fontWeight="500"
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
-                    tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
 
                     const closeBtn = document.createElement("button");
                     closeBtn.type = "button";

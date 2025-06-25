@@ -183,6 +183,28 @@
         #tag-autocomplete-container {
             position: relative;
         }
+        #tagX{
+            color: #FFFFFF;
+        }
+        #custom-tag-badge {
+            font-size: medium;
+            background-color: #001A59;
+            color: white;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            font-weight: 500;
+        }
+        .custom-tag-close {
+            margin-left: 0.5rem;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 1 !important;
+        }
+
 
         <!--        -->
 /*        .icon-option.selected {*/
@@ -315,16 +337,6 @@
                                     <button class="btn btn-outline-primary fw-semibold"
                                             id="addRooms"
                                             type="submit">
-<!--                                        <svg class="bi bi-plus"-->
-<!--                                             fill="#5699e3"-->
-<!--                                             height="16"-->
-<!--                                             style="transform: scale(1.2); filter:-->
-<!--                                     drop-shadow(0 0 0.5px #5699e3); "-->
-<!--                                             viewBox="0 0 16 16"-->
-<!--                                             width="16"-->
-<!--                                             xmlns="http://www.w3.org/2000/svg">-->
-<!--                                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>-->
-<!--                                        </svg>-->
                                         Add Tag
                                     </button>
                                 </div>
@@ -337,19 +349,17 @@
             <div class="mt-2 w-100" id="tagList">
                 <th:block th:each="tag : ${tags}">
         <span class="badge me-2 d-inline-flex align-items-center mt-1 ,mb-1"
-              style="font-size: medium; background-color: #001A59; color: white; padding-right: 0.5rem; word-break: break-word;
-overflow-wrap: break-word;
-white-space: normal;
-">
+              id="custom-tag-badge">
             <span th:text="${tag.name}"></span>
-            <button class="btn-close ms-2" onclick="removeTag(this)"
-                    style="margin-left: 0.5rem; border: none; background: transparent; color: white; font-size: 1rem;"
+            <button class="btn-close custom-tag-close ms-2"
+                    id="tagX"
+                    onclick="removeTag(this)"
                     th:attr="data-tag-name=${tag.name}"
                     th:data-tag-id="${tag.tagId}"
                     th:if="${userOwnsRecord}"
                     type="button">
-                &times;
-            </button>
+    &times;
+</button>
         </span>
                 </th:block>
             </div>
