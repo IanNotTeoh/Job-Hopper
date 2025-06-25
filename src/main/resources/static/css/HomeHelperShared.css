@@ -24,4 +24,13 @@ label.form-label {
 #locationToggle:hover #locationToggleText {
     color: #FD3735;
 }
+.dropdown-arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    font-size: 1.2rem;
+}
+
+.location-toggle.expanded .dropdown-arrow {
+    transform: rotate(180deg);
+}
 /*Buttons*/
