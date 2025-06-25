@@ -33,4 +33,47 @@ label.form-label {
 .location-toggle.expanded .dropdown-arrow {
     transform: rotate(180deg);
 }
+.input-container {
+    position: relative;
+    width: 100%;
+}
+
+.autocomplete-items {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    border: 1px solid #ccc;
+    border-top: none;
+    background-color: white;
+    max-height: 200px;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.autocomplete-items div {
+    padding: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #eee;
+}
+
+.autocomplete-items div:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-items div:hover {
+    background-color: #f0f0f0;
+}
+
+#autocomplete-nomatch,
+#autocomplete-nomatch:hover{
+    pointer-events: none;
+    background-color: #f0f0f0;
+    color: #aaa !important;
+    border-color: #ccc;
+    font-style: italic;
+    cursor: not-allowed !important;
+}
 /*Buttons*/

@@ -71,6 +71,8 @@ function addressAutocomplete(containerElement, callback) {
                 inputContainerElement.appendChild(autocompleteItemsElement);
                 if (data.results.length === 0) {
                     const itemElement = document.createElement("div");
+                    autocompleteItemsElement.setAttribute("class", "autocomplete-items")
+                    autocompleteItemsElement.setAttribute("id", "autocomplete-nomatch");
                     itemElement.innerHTML = "No location suggestions are available.";
                     autocompleteItemsElement.appendChild(itemElement);
                 } else {
