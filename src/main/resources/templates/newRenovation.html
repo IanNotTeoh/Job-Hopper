@@ -5,30 +5,25 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>New Record</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/renovationRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
+    <link rel="stylesheet" th:href="@{/css/HomeHelperShared.css}">
 
-    <style>
-        button.submit-btn,
-        button.btn-primary,
-        a.cancel-btn {
-            width: clamp(90px, 40%, 300px);
-        }
-
-    </style>
 </head>
-<body id="pageWithNavbar">
+<body >
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-<div class="d-flex justify-content-center align-items-start ">
-    <div class="card container-fluid p-5 shadow-lg w-50 mx-auto ">
-        <h2 class="card-title mb-5 text-center">Create a new renovation
-            record</h2>
-        <form method="post" th:action="@{/renovation/new/{id} (id=${userId})}">
+<div class="d-flex justify-content-center align-items-start w-100">
+    <div class="card container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="form">
+        <h1 class="mb-5 text-center">New renovation
+        record</h1>
+        <form method="post"
+              th:action="@{/renovation/new/{id} (id=${userId})}" >
             <div class="mb-3">
-                <label class="form-label" for="name"> Name <span class="requiredText"
+                <label class="form-label h5 fw-semibold" for="name"> Name <span
+                        class="requiredText"
                                                                  id="name-required">*</span></label>
                 <input autofocus class="form-control" data-cy="name" id="name" maxlength="110"
                        oninput="checkInput(this,'name-required')" placeholder="Add Name..." th:name="name"
@@ -41,7 +36,7 @@
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
             <div class="mb-3">
-                <label class="form-label" for="description">Description</label>
+                <label class="form-label h5 fw-semibold" for="description">Description</label>
                 <textarea class="form-control" data-cy="description" id="description"
                           maxlength="5000"
                           oninput="descriptionCount()" placeholder="Add description..."
@@ -59,17 +54,15 @@
             </div>
             <div>
                 <div class="mb-3">
-                    <label class="form-label"
-                           for="name_room">Add Room
-                        Name</label>
+                    <label class="form-label h5 fw-semibold"
+                           for="name_room">Add Room Name</label>
 
                     <div class="input-group">
                         <input class="form-control rounded-start-3" id="name_room" maxlength="110"
                                placeholder="Add a name for your room..." type="text">
-                        <button class="submit-btn btn-primary rounded-end-4 p-2" id="add_room"
-                                onclick="addRoom()"
-                                style="max-width: 20px; max-height: 70px"
-                                type="button">
+                        <button type="button" id="addRooms"
+                                class="btn btn-outline-primary fw-semibold"
+                                onclick="addRoom()">
                             Add Room
                         </button>
                     </div>
@@ -79,16 +72,17 @@
                         <span id="roomNameError"></span>
                     </div>
 
+
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" id="roomTitle" style="display:
+                        <label class="form-label h5 fw-semibold" id="roomTitle" style="display:
                     none">Room
-                        List</label>
-                    <ul id="list-container" style="list-style-type: none; padding: 0;">
-                        <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
-                            th:text="${room}"></li>
-                    </ul>
+                            List</label>
+                        <ul id="list-container" style="list-style-type: none; padding: 0;">
+                            <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
+                                th:text="${room != null and room.getClass().simpleName == 'Room'} ? ${room.name} : ${room}"></li>
+                        </ul>
                 </div>
             </div>
             <div class="alert alert-danger mt-2 custom-error"
@@ -98,7 +92,9 @@
 
             <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
                data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
-                <span id="locationToggleText">Edit Location</span>
+                <label class="form-label h4 fw-semibold"
+                       id="locationToggleText">Edit
+                    Location</label>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
             </p>
             <div class="collapse" id="locationSection">
@@ -107,12 +103,11 @@
             <input id="locationHasError" th:if="${hasLocationError}"
                    type="hidden" value="true"/>
 
-            <div
-                    class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
-                <button class="submit-btn btn-primary rounded-4 p-2 text-center"
-                        type="submit">Create
-                </button>
-                <a class="cancel-btn rounded-4 p-2 text-center"
+            <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" >
+                <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                        id ="primary"
+                        type="submit">Create </button>
+                <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
                    onclick="history.back()" tabindex="0">Cancel</a>
             </div>
         </form>
