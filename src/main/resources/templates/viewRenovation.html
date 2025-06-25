@@ -16,62 +16,63 @@
     <script th:src="@{/navBarSearch.js}"></script>
 
     <style>
-        /*TODO: color refactoring.*/
-        .icon-option.selected {
-            background-color: #d0e1ff;
-            border-radius: 5px;
+        #pageWithNavbar {
+            padding-top: 150px;
         }
-
-        #taskEdit {
-            font-size: 1.3rem !important;
-            width: 8rem !important;
-            color: white !important;
-            margin-left: 0 !important;
-            height: 15% !important;
+        body {
+            background: #F2F3F5;
         }
-
-        .cancel-btn.rounded-4 {
-            font-size: 1.3rem;
-            height: 15% !important;
-        }
-
-        .icon-dropdown {
-            /*color: white !important;*/
-            background-color: white !important;
-            height: 291px !important;
-            width: 174px !important;
-        }
-
-        .dropdown-menu {
-            overflow-y: scroll;
-        }
-
-        .submitIconBtn {
-            margin: 0 !important;
-            padding: 0.3rem !important;
-            font-size: 1rem !important;
-            background: #6699CC !important;
-        }
-
-        .defaultIconBtn {
-            margin: 0 !important;
-            padding: 0.3rem !important;
-            font-size: 1rem !important;
-        }
-
-        .back-link {
-            text-decoration: none;
+        h1 {
+            font-weight: bold;
+            text-align: center;
             color: #001A59;
-            font-weight: 500;
-            font-family: inherit;
-            font-size: 0.9rem;
-            transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
+        }
+        /*toggle Switch*/
+        .toggle-switch {
+            width: 50px;
+            height: 25px;
+            cursor: pointer;
         }
 
-        .back-link:hover {
-            color: #0a58ca;
-            text-decoration: underline;
+        .toggle-switch input[type="checkbox"] {
+            display: none;
         }
+
+        .slider {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: #FD3735;
+            border-radius: 25px;
+            transition: background-color 0.4s;
+        }
+
+        .slider::before {
+            box-sizing: content-box;
+            content: "";
+            position: absolute;
+            width: 21px;  /* 1.3125rem */
+            height: 21px;
+            top: 2px;
+            left: 2px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.4s;
+        }
+
+        input:checked + .slider {
+            background-color: #001A59;
+        }
+
+        input:checked + .slider::before {
+            transform: translateX(25px);
+        }
+
+        .switch-label {
+            min-width: 60px;
+        }
+
         .switch-label.public {
             color: #001A59;
         }
@@ -79,19 +80,176 @@
         .switch-label.private {
             color: #FD3735;
         }
+        #addRooms {
+            color: #5699e3;
+            border: 2px solid #5699e3;
+            background-color: transparent;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
 
-        @media (max-width: 576px) {
-            .cancel-btn.rounded-4 {
-                font-size: 1rem;
-                height: 15% !important;
-            }
+
         }
+        #addRooms:hover {
+            background-color: #5699e3;
+            color: white;
+            transform: scale(1.1);
+        }
+        #secondary {
+            color: #5699e3;
+            border: 2px solid #5699e3;
+            background-color: transparent;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
+
+
+        }
+        #secondary:hover {
+            background-color: #001A59;
+            border: 2px solid #001A59;
+            color: white;
+            transform: scale(1.1);
+        }
+        #secondaryFull {
+            color: #FFFFFF;
+            border: 2px solid #5699e3;
+            background: #5699e3;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
+
+
+        }
+        #secondaryFull:hover {
+            background-color: #001A59;
+            border: 2px solid #001A59;
+            color: white;
+            transform: scale(1.1);
+        }
+        #addRooms {
+            color: #5699e3;
+            border: 2px solid #5699e3;
+            background-color: transparent;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
+
+
+        }
+        #addRooms:hover {
+            fill: white;
+            background-color: #5699e3;
+            color: white;
+            transform: scale(1.1);
+        }
+        .autocomplete-items {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 99;
+            border: 1px solid #ccc;
+            border-top: none;
+            background-color: white;
+            max-width: 12.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .autocomplete-items div {
+            padding: 0.3rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            border-bottom: 1px solid #eee;
+        }
+
+        .autocomplete-items div:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-items div:hover {
+            background-color: #f0f0f0;
+        }
+        #tag-autocomplete-container {
+            position: relative;
+        }
+
+        <!--        -->
+/*        .icon-option.selected {*/
+/*            background-color: #d0e1ff;*/
+/*            border-radius: 5px;*/
+/*        }*/
+
+/*        #taskEdit {*/
+/*            font-size: 1.3rem !important;*/
+/*            width: 8rem !important;*/
+/*            color: white !important;*/
+/*            margin-left: 0 !important;*/
+/*            height: 15% !important;*/
+/*        }*/
+
+/*        .cancel-btn.rounded-4 {*/
+/*            font-size: 1.3rem;*/
+/*            height: 15% !important;*/
+/*        }*/
+
+/*        .icon-dropdown {*/
+/*            !*color: white !important;*!*/
+/*            background-color: white !important;*/
+/*            height: 291px !important;*/
+/*            width: 174px !important;*/
+/*        }*/
+
+/*        .submitIconBtn {*/
+/*            margin: 0 !important;*/
+/*            padding: 0.3rem !important;*/
+/*            font-size: 1rem !important;*/
+/*            background: #6699CC !important;*/
+/*        }*/
+
+/*        .defaultIconBtn {*/
+/*            margin: 0 !important;*/
+/*            padding: 0.3rem !important;*/
+/*            font-size: 1rem !important;*/
+/*        }*/
+
+/*        .back-link {*/
+/*            text-decoration: none;*/
+/*            color: #001A59;*/
+/*            font-weight: 500;*/
+/*            font-family: inherit;*/
+/*            font-size: 0.9rem;*/
+/*            transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;*/
+/*        }*/
+
+/*        .back-link:hover {*/
+/*            color: #0a58ca;*/
+/*            text-decoration: underline;*/
+/*        }*/
+
+
+/*        @media (max-width: 576px) {*/
+/*            .cancel-btn.rounded-4 {*/
+/*                font-size: 1rem;*/
+/*                height: 15% !important;*/
+/*            }*/
+/*        }*/
     </style>
 </head>
 <body id="pageWithNavbar">
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start ">
-    <div class="container-fluid p-5 w-75 m-auto" id="renovationDetailsSection">
+    <div class="container-fluid w-100 m-2 m-md-4 m-lg-5">
         <div>
             <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
                 <a class="back-link"
@@ -100,28 +258,37 @@
                 </a>
             </div>
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-1">
-                    <h2 class="card-title mb-0 ms-0 text-wrap align-bottom "
-                        style="word-break: break-word; min-width: fit-content"
-                        th:text="${name}"></h2>
-                    <!-- created with the help of AI -->
-                    <div class="mt-3" id="recordPublicCheckboxWrapper" th:if="${userOwnsRecord}">
-                        <label class="toggle-switch">
+                <div
+                        class="d-flex flex-column flex-lg-row justify-content-between align-items-start g-1">
+                    <h1 class="mb-5 text-center text-break"
+                        th:text="${name}"></h1>
+                    <div class="d-flex align-items-center gap-2 mt-3 ms-3"
+                         id="recordPublicCheckboxWrapper" th:if="${userOwnsRecord}">
+                        <label class="toggle-switch position-relative">
                             <input id="recordPublicCheckbox"
+                                   type="checkbox"
                                    th:attr="data-user-id=${userId}, data-record-id=${recordId}"
-                                   th:checked="${publicity}"
-                                   type="checkbox">
+                                   th:checked="${publicity}">
                             <span class="slider"></span>
                         </label>
-                        <span class="switch-label" id="switchLabel"
+                        <span class="switch-label fw-bold"
+                              id="switchLabel"
                               th:text="${publicity} ? 'Public' : 'Private'"
-                              th:classappend="${publicity} ? 'public' : 'private'"
-                        ></span>
+                              th:classappend="${publicity} ? 'public' : 'private'"> </span>
                     </div>
+
                 </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-3" th:if="${userOwnsRecord}">
-                <a class="cancel-btn rounded-4 p-2 ps-4 pe-4 d-flex align-items-center"
+                <a class="btn btn-md btn-primary" id="secondaryFull"
+                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
+                    <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
+                         width="25" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                    </svg>
+                    Add new task
+                </a>
+                <a class="btn btn-md btn-outline-primary" id="secondary"
                    th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
                          width="20" xmlns="http://www.w3.org/2000/svg">
@@ -131,20 +298,13 @@
                     </svg>
                     Edit
                 </a>
-                <a class="cancel-btn rounded-4 p-2 pe-4 text-center"
-                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
-                    <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
-                         width="25" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                    </svg>
-                    Add new task
-                </a>
 
                 <div class="d-flex flex-wrap align-items-center gap-2" th:if="${userOwnsRecord}">
                     <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
                           onsubmit="submitTagForm(event)">
                         <div class="input-group h-25 mt-1">
                             <div class="autocomplete-container" id="tag-autocomplete-container">
+                                <div class="input-group">
                                 <input autofocus class="form-control " id="tagInput"
                                        maxlength="254"
                                        name="name"
@@ -152,26 +312,23 @@
                                        th:data-record-id="${recordId}"
                                        th:data-user-id="${userId}"
                                        type="text">
+                                    <button class="btn btn-outline-primary fw-semibold"
+                                            id="addRooms"
+                                            type="submit">
+<!--                                        <svg class="bi bi-plus"-->
+<!--                                             fill="#5699e3"-->
+<!--                                             height="16"-->
+<!--                                             style="transform: scale(1.2); filter:-->
+<!--                                     drop-shadow(0 0 0.5px #5699e3); "-->
+<!--                                             viewBox="0 0 16 16"-->
+<!--                                             width="16"-->
+<!--                                             xmlns="http://www.w3.org/2000/svg">-->
+<!--                                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>-->
+<!--                                        </svg>-->
+                                        Add Tag
+                                    </button>
+                                </div>
                             </div>
-                            <button class="btn btn-primary rounded-end-pill ps-2"
-                                    id="addTag"
-                                    style="font-size: 1.2rem !important;color: #001A59!important;
-                       width: 4rem !important;
-                       background: white !important;
-                       padding: 0 !important;
-                       margin-left: 0 !important;padding-right: 1rem
-                       !important;" type="submit">
-                                <svg class="bi bi-plus"
-                                     fill="#001A59"
-                                     height="16"
-                                     style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
-                                     viewBox="0 0 16 16"
-                                     width="16"
-                                     xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                                </svg>
-                                Add Tag
-                            </button>
                         </div>
                     </form>
                 </div>

@@ -13,7 +13,7 @@ function tagAutoComplete(containerElement, callback) {
     const inputContainerElement = containerElement;
 
     const MIN_TAG_LENGTH = 1
-    const DEBOUNCE_DELAY = 500;
+    const DEBOUNCE_DELAY = 300;
 
     let currentTimeout;
     let currentPromiseReject;
@@ -69,6 +69,9 @@ function tagAutoComplete(containerElement, callback) {
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
                     itemElement.innerHTML = "No matching tags";
+                    itemElement.style.background='#f0f0f0'
+                    itemElement.style.pointerEvents = 'none';
+                    itemElement.style.cursor = 'default';
                     autocompleteTagElement.appendChild(itemElement);
                 } else {
                     /* For each tag in the results */
