@@ -188,6 +188,31 @@ button.signout-btn {
     height: 55px;
     object-fit: cover;
 }
+/* Dropdown menu */
+.dropdown-menu {
+    background-color: #001A59;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+    max-height: fit-content;
+}
+
+.dropdown-menu .dropdown-item {
+    color: white;
+    background-color: #001A59;
+    font-size: 18px;
+    padding: 10px 20px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #001A59;
+    color: #FD3735;
+}
+
+.custom-navbar .dropdown-submenu { /* Remove forced white background on nested submenu */
+    background: transparent;
+}
 
 @media screen and (max-width: 1200px) and (max-height: 1368px) {
 
@@ -253,6 +278,20 @@ button.signout-btn {
     #recordAllRecords, #taskRenovation {
         flex: 0 0 50%;
         max-width: 50%;
+    }
+    .dropdown-menu .dropdown-item {
+        color: white;
+
+        background-color: #001A59;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .navbar-nav .dropdown-menu{
+        background: #001A59;
+    }
+
+    .dropdown-menu .dropdown-item:hover {
+        background-color: #001A59;
+        color: #FD3735;
     }
 
 }
@@ -326,5 +365,20 @@ button.signout-btn {
         margin: 0 !important;
         gap: 1rem;
     }
+    .dropdown-menu .dropdown-item {
+        color: white;
+
+        background-color: #001A59;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .navbar-nav .dropdown-menu{
+        background: #001A59;
+    }
+
+    .dropdown-menu .dropdown-item:hover {
+        background-color: #001A59;
+        color: #FD3735;
+    }
+
 
 }

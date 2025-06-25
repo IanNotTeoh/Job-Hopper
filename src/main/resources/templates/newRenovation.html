@@ -10,6 +10,7 @@
     <script th:src="@{/inputForm.js}"></script>
     <script th:src="@{/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
+    <link rel="stylesheet" th:href="@{/css/HomeHelperShared.css}">
 
 </head>
 <body >
@@ -21,7 +22,7 @@
         <form method="post"
               th:action="@{/renovation/new/{id} (id=${userId})}" >
             <div class="mb-3">
-                <label class="form-label h4 fw-semibold" for="name"> Name <span
+                <label class="form-label h5 fw-semibold" for="name"> Name <span
                         class="requiredText"
                                                                  id="name-required">*</span></label>
                 <input autofocus class="form-control" data-cy="name" id="name" maxlength="110"
@@ -35,7 +36,7 @@
                 <span th:utext="${renovationNameErrorMessage}"></span>
             </div>
             <div class="mb-3">
-                <label class="form-label h4 fw-semibold" for="description">Description</label>
+                <label class="form-label h5 fw-semibold" for="description">Description</label>
                 <textarea class="form-control" data-cy="description" id="description"
                           maxlength="5000"
                           oninput="descriptionCount()" placeholder="Add description..."
@@ -53,7 +54,7 @@
             </div>
             <div>
                 <div class="mb-3">
-                    <label class="form-label h4 fw-semibold"
+                    <label class="form-label h5 fw-semibold"
                            for="name_room">Add Room Name</label>
 
                     <div class="input-group">
@@ -71,13 +72,17 @@
                         <span id="roomNameError"></span>
                     </div>
 
+
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label h4 fw-semibold" id="roomTitle" style="display:
+                        <label class="form-label h5 fw-semibold" id="roomTitle" style="display:
                     none">Room
-                        List</label>
-                    <div id="list-container" class="d-flex flex-wrap"></div>
+                            List</label>
+                        <ul id="list-container" style="list-style-type: none; padding: 0;">
+                            <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
+                                th:text="${room != null and room.getClass().simpleName == 'Room'} ? ${room.name} : ${room}"></li>
+                        </ul>
                 </div>
             </div>
             <div class="alert alert-danger mt-2 custom-error"
@@ -87,7 +92,9 @@
 
             <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
                data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
-                <span id="locationToggleText">Edit Location</span>
+                <label class="form-label h4 fw-semibold"
+                       id="locationToggleText">Edit
+                    Location</label>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
             </p>
             <div class="collapse" id="locationSection">
