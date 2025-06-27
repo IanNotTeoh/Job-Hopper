@@ -1,0 +1,68 @@
+
+.icon-option.selected {
+    background-color: #d0e1ff;
+    border-radius: 5px;
+}
+
+
+.cancel-btn.rounded-4 {
+    font-size: 1.3rem;
+    height: 15% !important;
+}
+
+.icon-dropdown {
+    background-color: white !important;
+    height: 291px !important;
+    width: 174px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-menu {
+    overflow-y: scroll;
+}
+
+.defaultIconBtn {
+    margin: 0 !important;
+    padding: 0.3rem !important;
+    font-size: 1rem !important;
+}
+.icon-button{
+    font-size: 5rem;
+    width:3.5rem;
+    height:3.5rem;
+    border-radius: 50%;
+    color: #001A59;
+    background: #f6f6f6;
+    box-shadow: 0 2px 4px rgba(138, 138, 165, 0.4);
+}
+.plus-icon {
+    width:1.8rem;
+    height:1.8rem;
+    background: white;
+    top: -2px;
+    right: -7px;
+    border-radius: 50%;
+
+}
+
+.plus-icon:hover{
+    transform: scale(1.3);
+    transition: color 0.3s ease;
+    color: #FD3735;
+}
+.icon-option{
+    font-size: 1.3rem !important;
+    color: #001A59;
+}
+[id^="currentIcon-"] {
+    font-size: 2rem;
+    color: #001A59;
+
+}
+#iconButtonContainer{
+    padding: 1rem 0;
+    bottom: -16px;
+}
+[id^='submit-'] {
+    visibility: hidden;
+}

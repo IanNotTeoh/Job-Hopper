@@ -64,7 +64,7 @@ function tagAutoComplete(containerElement, callback) {
             promise.then((data) => {
                 suggestedTags = data;
                 const autocompleteTagElement = document.createElement("div");
-                autocompleteTagElement.setAttribute("class", "autocomplete-items");
+                autocompleteTagElement.setAttribute("class", "autocomplete-items position-absolute start-0 end-0 bg-white border border-top-0 overflow-auto shadow");
                 inputContainerElement.appendChild(autocompleteTagElement);
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
