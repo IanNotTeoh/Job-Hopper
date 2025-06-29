@@ -240,7 +240,7 @@ button.signout-btn {
     .dropdown-toggle,
     a.dropdown-item.browseRenovation,
     .button.signout-btn,
-    a.nav-link, a.btn,
+    a.nav-link,
     span.profile-name {
         font-size: 1.5rem !important;
     }

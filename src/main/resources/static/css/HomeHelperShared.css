@@ -5,7 +5,7 @@ body {
     padding-top: 150px;
 }
 /*Text*/
-h1,#jobTitle,#confirmPageModalLabel {
+h1,#jobTitle,#confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
     color: #001A59;
@@ -125,7 +125,7 @@ label.form-label {
     transform: scale(1.1);
 }
 
-#primary {
+#primary,#delete_confirm {
     border: 0;
     background-color: #FD3735;
     transition:
@@ -136,7 +136,7 @@ label.form-label {
 
 
 }
-#primary:hover {
+#primary:hover,#delete_confirm:hover {
     background-color: #001A59;
     color: white;
     transform: scale(1.1);
@@ -191,4 +191,14 @@ label.form-label {
 #pageInput{
     max-width: 82px ;
 }
+
+/*renovation record badges rooms*/
+#roomBadge {
+    background: rgb(86, 153, 227);
+    font-weight: 300;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+}
+
 

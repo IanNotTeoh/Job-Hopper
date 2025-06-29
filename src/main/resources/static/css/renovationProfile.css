@@ -133,11 +133,3 @@ input:checked + .slider::before {
     font-weight: 500;
 }
 
-/*renovation record badges rooms*/
-#roomBadge {
-    background: rgb(86, 153, 227);
-    font-weight: 300;
-    font-size: 13px;
-    max-width: fit-content;
-    white-space: normal;
-}
