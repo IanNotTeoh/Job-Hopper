@@ -97,6 +97,9 @@ label.form-label {
     color: white;
     transform: scale(1.1);
 }
+.btn-hover:hover {
+    background-color: #001A59;
+}
 
 #goButton {
     color: #001A59;
