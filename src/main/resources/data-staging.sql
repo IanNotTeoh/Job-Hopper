@@ -1620,7 +1620,7 @@ WHERE task.name = 'Task 2'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 2'
   AND task.renovation_id = 101
@@ -1630,7 +1630,7 @@ WHERE task.name = 'Task 2'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 101'
   AND task.renovation_id = 101
@@ -1820,7 +1820,7 @@ WHERE task.name = 'Task 12'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 12'
   AND task.renovation_id = 101
@@ -1830,7 +1830,7 @@ WHERE task.name = 'Task 12'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 1101'
   AND task.renovation_id = 101
@@ -2020,7 +2020,7 @@ WHERE task.name = 'Task 22'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 22'
   AND task.renovation_id = 101
@@ -2030,7 +2030,7 @@ WHERE task.name = 'Task 22'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 2101'
   AND task.renovation_id = 101
@@ -2220,7 +2220,7 @@ WHERE task.name = 'Task 1012'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 1012'
   AND task.renovation_id = 101
@@ -2230,7 +2230,7 @@ WHERE task.name = 'Task 1012'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 101101'
   AND task.renovation_id = 101
@@ -2420,7 +2420,7 @@ WHERE task.name = 'Task 42'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 42'
   AND task.renovation_id = 101
@@ -2430,7 +2430,7 @@ WHERE task.name = 'Task 42'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 4101'
   AND task.renovation_id = 101
@@ -2620,7 +2620,7 @@ WHERE task.name = 'Task 52'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 52'
   AND task.renovation_id = 101
@@ -2630,7 +2630,7 @@ WHERE task.name = 'Task 52'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 5101'
   AND task.renovation_id = 101
@@ -2820,7 +2820,7 @@ WHERE task.name = 'Task 62'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 62'
   AND task.renovation_id = 101
@@ -2830,7 +2830,7 @@ WHERE task.name = 'Task 62'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 6101'
   AND task.renovation_id = 101
@@ -3020,7 +3020,7 @@ WHERE task.name = 'Task 72'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 72'
   AND task.renovation_id = 101
@@ -3030,7 +3030,7 @@ WHERE task.name = 'Task 72'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 7101'
   AND task.renovation_id = 101
@@ -3220,7 +3220,7 @@ WHERE task.name = 'Task 82'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 82'
   AND task.renovation_id = 101
@@ -3230,7 +3230,7 @@ WHERE task.name = 'Task 82'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 8101'
   AND task.renovation_id = 101
@@ -3420,7 +3420,7 @@ WHERE task.name = 'Task 92'
                     AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 92'
   AND task.renovation_id = 101
@@ -3430,7 +3430,7 @@ WHERE task.name = 'Task 92'
                     AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT task.task_id, 101
+SELECT task.task_id, 3
 FROM task
 WHERE task.name = 'Task 9101'
   AND task.renovation_id = 101
