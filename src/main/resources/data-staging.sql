@@ -1051,7 +1051,7 @@ WHERE NOT EXISTS (SELECT 1
                     AND renovation_id = 101);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 24', 'Description for task 24', 'bi-screwdriver', '2025-07-2101', 101
+SELECT 'Task 24', 'Description for task 24', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM task
                   WHERE name = 'Task 24'
@@ -1261,7 +1261,7 @@ WHERE NOT EXISTS (SELECT 1
                     AND renovation_id = 101);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 54', 'Description for task 54', 'bi-screwdriver', '2025-07-2101', 101
+SELECT 'Task 54', 'Description for task 54', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM task
                   WHERE name = 'Task 54'
@@ -1471,7 +1471,7 @@ WHERE NOT EXISTS (SELECT 1
                     AND renovation_id = 101);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 84', 'Description for task 84', 'bi-screwdriver', '2025-07-2101', 101
+SELECT 'Task 84', 'Description for task 84', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM task
                   WHERE name = 'Task 84'
