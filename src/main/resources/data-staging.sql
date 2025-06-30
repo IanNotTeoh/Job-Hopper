@@ -1627,7 +1627,7 @@ WHERE task.name = 'Task 2'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -1637,7 +1637,7 @@ WHERE task.name = 'Task 101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -1827,7 +1827,7 @@ WHERE task.name = 'Task 12'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -1837,7 +1837,7 @@ WHERE task.name = 'Task 1101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -2027,7 +2027,7 @@ WHERE task.name = 'Task 22'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -2037,7 +2037,7 @@ WHERE task.name = 'Task 2101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -2227,7 +2227,7 @@ WHERE task.name = 'Task 1012'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -2237,7 +2237,7 @@ WHERE task.name = 'Task 101101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -2427,7 +2427,7 @@ WHERE task.name = 'Task 42'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -2437,7 +2437,7 @@ WHERE task.name = 'Task 4101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -2627,7 +2627,7 @@ WHERE task.name = 'Task 52'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -2637,7 +2637,7 @@ WHERE task.name = 'Task 5101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -2827,7 +2827,7 @@ WHERE task.name = 'Task 62'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -2837,7 +2837,7 @@ WHERE task.name = 'Task 6101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -3027,7 +3027,7 @@ WHERE task.name = 'Task 72'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -3037,7 +3037,7 @@ WHERE task.name = 'Task 7101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -3227,7 +3227,7 @@ WHERE task.name = 'Task 82'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -3237,7 +3237,7 @@ WHERE task.name = 'Task 8101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
@@ -3427,7 +3427,7 @@ WHERE task.name = 'Task 92'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 101
@@ -3437,7 +3437,7 @@ WHERE task.name = 'Task 9101'
   AND NOT EXISTS (SELECT 1
                   FROM task_room
                   WHERE task_id = task.task_id
-                    AND room_id = 101);
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
 SELECT task.task_id, 4
