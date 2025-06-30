@@ -1,4 +1,5 @@
 HELP.md
+env.properties
 src/main/resources/env.properties
 .gradle
 build/
