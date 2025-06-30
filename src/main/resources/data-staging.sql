@@ -2,822 +2,831 @@ INSERT INTO renovation_record (name, description, created_time_stamp, user_id, i
 SELECT 'Kitchen Renovation #1',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-06-30 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #1');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #1');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #2',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-06-29 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #2');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #2');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #3',
        'Install new flooring and repaint the living room',
        '2025-06-28 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #3');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #3');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #4',
        'Finish the basement with insulation and new lighting',
        '2025-06-27 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #4');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #4');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #5',
        'Turn attic space into a guest bedroom with skylights',
        '2025-06-26 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #5');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #5');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #6',
        'Create a multi-functional garage space with storage',
        '2025-06-25 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #6');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #6');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #7', 'Expand master bedroom with a walk-in closet', '2025-06-24 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #7');
+SELECT 'Bedroom Expansion #7', 'Expand master bedroom with a walk-in closet', '2025-06-24 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #7');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #8', 'Rebuild the outdoor deck with composite materials', '2025-06-23 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #8');
+SELECT 'Deck Rebuild #8', 'Rebuild the outdoor deck with composite materials', '2025-06-23 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #8');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #9', 'Design a productive and aesthetic home office', '2025-06-22 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #9');
+SELECT 'Home Office Setup #9', 'Design a productive and aesthetic home office', '2025-06-22 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #9');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #10',
        'Upgrade laundry area with better plumbing and counters',
        '2025-06-21 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #10');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #10');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #11',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-06-20 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #11');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #11');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #12',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-06-19 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #12');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #12');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #13',
        'Install new flooring and repaint the living room',
        '2025-06-18 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #13');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #13');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #14',
        'Finish the basement with insulation and new lighting',
        '2025-06-17 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #14');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #14');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #15',
        'Turn attic space into a guest bedroom with skylights',
        '2025-06-16 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #15');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #15');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #16',
        'Create a multi-functional garage space with storage',
        '2025-06-15 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #16');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #16');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #17', 'Expand master bedroom with a walk-in closet', '2025-06-14 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #17');
+SELECT 'Bedroom Expansion #17', 'Expand master bedroom with a walk-in closet', '2025-06-14 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #17');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #18', 'Rebuild the outdoor deck with composite materials', '2025-06-13 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #18');
+SELECT 'Deck Rebuild #18', 'Rebuild the outdoor deck with composite materials', '2025-06-13 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #18');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #19', 'Design a productive and aesthetic home office', '2025-06-12 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #19');
+SELECT 'Home Office Setup #19', 'Design a productive and aesthetic home office', '2025-06-12 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #19');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #20',
        'Upgrade laundry area with better plumbing and counters',
        '2025-06-11 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #20');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #20');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #21',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-06-10 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #21');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #21');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #22',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-06-09 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #22');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #22');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #23',
        'Install new flooring and repaint the living room',
        '2025-06-08 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #23');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #23');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #24',
        'Finish the basement with insulation and new lighting',
        '2025-06-07 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #24');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #24');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #25',
        'Turn attic space into a guest bedroom with skylights',
        '2025-06-06 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #25');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #25');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #26',
        'Create a multi-functional garage space with storage',
        '2025-06-05 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #26');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #26');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #27', 'Expand master bedroom with a walk-in closet', '2025-06-04 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #27');
+SELECT 'Bedroom Expansion #27', 'Expand master bedroom with a walk-in closet', '2025-06-04 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #27');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #28', 'Rebuild the outdoor deck with composite materials', '2025-06-03 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #28');
+SELECT 'Deck Rebuild #28', 'Rebuild the outdoor deck with composite materials', '2025-06-03 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #28');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #29', 'Design a productive and aesthetic home office', '2025-06-02 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #29');
+SELECT 'Home Office Setup #29', 'Design a productive and aesthetic home office', '2025-06-02 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #29');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #30',
        'Upgrade laundry area with better plumbing and counters',
        '2025-06-01 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #30');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #30');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #31',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-05-31 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #31');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #31');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #32',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-05-30 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #32');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #32');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #33',
        'Install new flooring and repaint the living room',
        '2025-05-29 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #33');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #33');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #34',
        'Finish the basement with insulation and new lighting',
        '2025-05-28 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #34');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #34');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #35',
        'Turn attic space into a guest bedroom with skylights',
        '2025-05-27 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #35');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #35');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #36',
        'Create a multi-functional garage space with storage',
        '2025-05-26 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #36');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #36');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #37', 'Expand master bedroom with a walk-in closet', '2025-05-25 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #37');
+SELECT 'Bedroom Expansion #37', 'Expand master bedroom with a walk-in closet', '2025-05-25 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #37');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #38', 'Rebuild the outdoor deck with composite materials', '2025-05-24 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #38');
+SELECT 'Deck Rebuild #38', 'Rebuild the outdoor deck with composite materials', '2025-05-24 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #38');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #39', 'Design a productive and aesthetic home office', '2025-05-23 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #39');
+SELECT 'Home Office Setup #39', 'Design a productive and aesthetic home office', '2025-05-23 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #39');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #40',
        'Upgrade laundry area with better plumbing and counters',
        '2025-05-22 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #40');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #40');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #41',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-05-21 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #41');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #41');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #42',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-05-20 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #42');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #42');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #43',
        'Install new flooring and repaint the living room',
        '2025-05-19 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #43');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #43');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #44',
        'Finish the basement with insulation and new lighting',
        '2025-05-18 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #44');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #44');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #45',
        'Turn attic space into a guest bedroom with skylights',
        '2025-05-17 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #45');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #45');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #46',
        'Create a multi-functional garage space with storage',
        '2025-05-16 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #46');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #46');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #47', 'Expand master bedroom with a walk-in closet', '2025-05-15 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #47');
+SELECT 'Bedroom Expansion #47', 'Expand master bedroom with a walk-in closet', '2025-05-15 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #47');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #48', 'Rebuild the outdoor deck with composite materials', '2025-05-14 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #48');
+SELECT 'Deck Rebuild #48', 'Rebuild the outdoor deck with composite materials', '2025-05-14 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #48');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #49', 'Design a productive and aesthetic home office', '2025-05-13 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #49');
+SELECT 'Home Office Setup #49', 'Design a productive and aesthetic home office', '2025-05-13 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #49');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #50',
        'Upgrade laundry area with better plumbing and counters',
        '2025-05-12 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #50');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #50');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #51',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-05-11 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #51');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #51');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #52',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-05-10 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #52');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #52');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #53',
        'Install new flooring and repaint the living room',
        '2025-05-09 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #53');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #53');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #54',
        'Finish the basement with insulation and new lighting',
        '2025-05-08 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #54');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #54');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #55',
        'Turn attic space into a guest bedroom with skylights',
        '2025-05-07 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #55');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #55');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #56',
        'Create a multi-functional garage space with storage',
        '2025-05-06 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #56');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #56');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #57', 'Expand master bedroom with a walk-in closet', '2025-05-05 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #57');
+SELECT 'Bedroom Expansion #57', 'Expand master bedroom with a walk-in closet', '2025-05-05 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #57');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #58', 'Rebuild the outdoor deck with composite materials', '2025-05-04 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #58');
+SELECT 'Deck Rebuild #58', 'Rebuild the outdoor deck with composite materials', '2025-05-04 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #58');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #59', 'Design a productive and aesthetic home office', '2025-05-03 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #59');
+SELECT 'Home Office Setup #59', 'Design a productive and aesthetic home office', '2025-05-03 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #59');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #60',
        'Upgrade laundry area with better plumbing and counters',
        '2025-05-02 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #60');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #60');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #61',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-05-01 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #61');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #61');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #62',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-04-30 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #62');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #62');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #63',
        'Install new flooring and repaint the living room',
        '2025-04-29 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #63');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #63');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #64',
        'Finish the basement with insulation and new lighting',
        '2025-04-28 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #64');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #64');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #65',
        'Turn attic space into a guest bedroom with skylights',
        '2025-04-27 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #65');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #65');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #66',
        'Create a multi-functional garage space with storage',
        '2025-04-26 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #66');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #66');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #67', 'Expand master bedroom with a walk-in closet', '2025-04-25 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #67');
+SELECT 'Bedroom Expansion #67', 'Expand master bedroom with a walk-in closet', '2025-04-25 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #67');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #68', 'Rebuild the outdoor deck with composite materials', '2025-04-24 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #68');
+SELECT 'Deck Rebuild #68', 'Rebuild the outdoor deck with composite materials', '2025-04-24 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #68');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #69', 'Design a productive and aesthetic home office', '2025-04-23 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #69');
+SELECT 'Home Office Setup #69', 'Design a productive and aesthetic home office', '2025-04-23 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #69');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #70',
        'Upgrade laundry area with better plumbing and counters',
        '2025-04-22 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #70');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #70');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #71',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-04-21 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #71');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #71');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #72',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-04-20 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #72');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #72');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #73',
        'Install new flooring and repaint the living room',
        '2025-04-19 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #73');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #73');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #74',
        'Finish the basement with insulation and new lighting',
        '2025-04-18 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #74');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #74');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #75',
        'Turn attic space into a guest bedroom with skylights',
        '2025-04-17 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #75');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #75');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #76',
        'Create a multi-functional garage space with storage',
        '2025-04-16 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #76');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #76');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #77', 'Expand master bedroom with a walk-in closet', '2025-04-15 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #77');
+SELECT 'Bedroom Expansion #77', 'Expand master bedroom with a walk-in closet', '2025-04-15 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #77');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #78', 'Rebuild the outdoor deck with composite materials', '2025-04-14 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #78');
+SELECT 'Deck Rebuild #78', 'Rebuild the outdoor deck with composite materials', '2025-04-14 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #78');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #79', 'Design a productive and aesthetic home office', '2025-04-13 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #79');
+SELECT 'Home Office Setup #79', 'Design a productive and aesthetic home office', '2025-04-13 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #79');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #80',
        'Upgrade laundry area with better plumbing and counters',
        '2025-04-12 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #80');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #80');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #81',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-04-11 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #81');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #81');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #82',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-04-10 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #82');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #82');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #83',
        'Install new flooring and repaint the living room',
        '2025-04-09 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #83');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #83');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #84',
        'Finish the basement with insulation and new lighting',
        '2025-04-08 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #84');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #84');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #85',
        'Turn attic space into a guest bedroom with skylights',
        '2025-04-07 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #85');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #85');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #86',
        'Create a multi-functional garage space with storage',
        '2025-04-06 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #86');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #86');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #87', 'Expand master bedroom with a walk-in closet', '2025-04-05 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #87');
+SELECT 'Bedroom Expansion #87', 'Expand master bedroom with a walk-in closet', '2025-04-05 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #87');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #88', 'Rebuild the outdoor deck with composite materials', '2025-04-04 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #88');
+SELECT 'Deck Rebuild #88', 'Rebuild the outdoor deck with composite materials', '2025-04-04 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #88');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #89', 'Design a productive and aesthetic home office', '2025-04-03 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #89');
+SELECT 'Home Office Setup #89', 'Design a productive and aesthetic home office', '2025-04-03 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #89');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #90',
        'Upgrade laundry area with better plumbing and counters',
        '2025-04-02 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #90');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #90');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #91',
        'Modernize the kitchen with new cabinets and appliances',
        '2025-04-01 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Kitchen Renovation #91');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Kitchen Renovation #91');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Bathroom Upgrade #92',
        'Upgrade fixtures and add new tiles in the bathroom',
        '2025-03-31 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bathroom Upgrade #92');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bathroom Upgrade #92');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Living Room Makeover #93',
        'Install new flooring and repaint the living room',
        '2025-03-30 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Living Room Makeover #93');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Living Room Makeover #93');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Basement Finishing #94',
        'Finish the basement with insulation and new lighting',
        '2025-03-29 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Basement Finishing #94');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Basement Finishing #94');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Attic Remodel #95',
        'Turn attic space into a guest bedroom with skylights',
        '2025-03-28 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Attic Remodel #95');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Attic Remodel #95');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Garage Transformation #96',
        'Create a multi-functional garage space with storage',
        '2025-03-27 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Garage Transformation #96');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Garage Transformation #96');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Bedroom Expansion #97', 'Expand master bedroom with a walk-in closet', '2025-03-26 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Bedroom Expansion #97');
+SELECT 'Bedroom Expansion #97', 'Expand master bedroom with a walk-in closet', '2025-03-26 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Bedroom Expansion #97');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Deck Rebuild #98', 'Rebuild the outdoor deck with composite materials', '2025-03-25 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Deck Rebuild #98');
+SELECT 'Deck Rebuild #98', 'Rebuild the outdoor deck with composite materials', '2025-03-25 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Deck Rebuild #98');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
-SELECT 'Home Office Setup #99', 'Design a productive and aesthetic home office', '2025-03-24 03:10:24', 2863, true, NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Home Office Setup #99');
+SELECT 'Home Office Setup #99', 'Design a productive and aesthetic home office', '2025-03-24 03:10:24', 3, true, NULL
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Home Office Setup #99');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Laundry Room Renovation #100',
        'Upgrade laundry area with better plumbing and counters',
        '2025-03-23 03:10:24',
-       2863,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2863 AND name = 'Laundry Room Renovation #100');
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Laundry Room Renovation #100');
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Full Renovation Record',
        'This renovation record has 10 pages of tasks, 5 rooms, and 5 tags',
        '2025-03-23 03:10:24',
-       2865,
+       3,
        true,
        NULL
-WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 2865 AND name = 'Full Renovation Record');
-
+WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = 'Full Renovation Record');
 
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Kitchen', 345
+SELECT 'Kitchen', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Kitchen' AND renovation_id = 345);
+                  WHERE name = 'Kitchen'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Bathroom', 345
+SELECT 'Living Room', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Bathroom' AND renovation_id = 345);
+                  WHERE name = 'Living Room'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Living Room', 345
+SELECT 'Bathroom', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Living Room' AND renovation_id = 345);
+                  WHERE name = 'Bathroom'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Bedroom', 345
+SELECT 'Bedroom 1', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Bedroom' AND renovation_id = 345);
+                  WHERE name = 'Bedroom 1'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Garage', 345
+SELECT 'Bedroom 2', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Garage' AND renovation_id = 345);
+                  WHERE name = 'Bedroom 2'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Attic', 345
+SELECT 'Garage', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Attic' AND renovation_id = 345);
+                  WHERE name = 'Garage'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Basement', 345
+SELECT 'Laundry Room', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Basement' AND renovation_id = 345);
+                  WHERE name = 'Laundry Room'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Office', 345
+SELECT 'Dining Room', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Office' AND renovation_id = 345);
+                  WHERE name = 'Dining Room'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Dining Room', 345
+SELECT 'Office', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Dining Room' AND renovation_id = 345);
+                  WHERE name = 'Office'
+                    AND renovation_id = 3);
 
 INSERT INTO room (name, renovation_id)
-SELECT 'Laundry Room', 345
+SELECT 'Hallway', 3
 WHERE NOT EXISTS (SELECT 1
                   FROM room
-                  WHERE name = 'Laundry Room' AND renovation_id = 345);
+                  WHERE name = 'Hallway'
+                    AND renovation_id = 3);
 
 INSERT INTO tag (name)
 SELECT 'Electrical'
@@ -825,11 +834,29 @@ WHERE NOT EXISTS (SELECT 1
                   FROM tag
                   WHERE name = 'Electrical');
 
+INSERT INTO tags (renovation_id, tag_id)
+SELECT 3, tag_id
+FROM tag
+WHERE name = 'Electrical'
+  AND NOT EXISTS (SELECT 1
+                  FROM tags t
+                  WHERE t.renovation_id = 3
+                    AND t.tag_id = tag.tag_id);
+
 INSERT INTO tag (name)
 SELECT 'Plumbing'
 WHERE NOT EXISTS (SELECT 1
                   FROM tag
                   WHERE name = 'Plumbing');
+
+INSERT INTO tags (renovation_id, tag_id)
+SELECT 3, tag_id
+FROM tag
+WHERE name = 'Plumbing'
+  AND NOT EXISTS (SELECT 1
+                  FROM tags t
+                  WHERE t.renovation_id = 3
+                    AND t.tag_id = tag.tag_id);
 
 INSERT INTO tag (name)
 SELECT 'Painting'
@@ -837,11 +864,29 @@ WHERE NOT EXISTS (SELECT 1
                   FROM tag
                   WHERE name = 'Painting');
 
+INSERT INTO tags (renovation_id, tag_id)
+SELECT 3, tag_id
+FROM tag
+WHERE name = 'Painting'
+  AND NOT EXISTS (SELECT 1
+                  FROM tags t
+                  WHERE t.renovation_id = 3
+                    AND t.tag_id = tag.tag_id);
+
 INSERT INTO tag (name)
 SELECT 'Flooring'
 WHERE NOT EXISTS (SELECT 1
                   FROM tag
                   WHERE name = 'Flooring');
+
+INSERT INTO tags (renovation_id, tag_id)
+SELECT 3, tag_id
+FROM tag
+WHERE name = 'Flooring'
+  AND NOT EXISTS (SELECT 1
+                  FROM tags t
+                  WHERE t.renovation_id = 3
+                    AND t.tag_id = tag.tag_id);
 
 INSERT INTO tag (name)
 SELECT 'Demolition'
@@ -850,2207 +895,3110 @@ WHERE NOT EXISTS (SELECT 1
                   WHERE name = 'Demolition');
 
 INSERT INTO tags (renovation_id, tag_id)
-SELECT 345, 23
-WHERE NOT EXISTS (SELECT 1
-                  FROM tags
-                  WHERE renovation_id = 345 AND tag_id = 23);
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 345, 24
-WHERE NOT EXISTS (SELECT 1
-                  FROM tags
-                  WHERE renovation_id = 345 AND tag_id = 24);
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 345, 25
-WHERE NOT EXISTS (SELECT 1
-                  FROM tags
-                  WHERE renovation_id = 345 AND tag_id = 25);
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 345, 26
-WHERE NOT EXISTS (SELECT 1
-                  FROM tags
-                  WHERE renovation_id = 345 AND tag_id = 26);
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 345, 27
-WHERE NOT EXISTS (SELECT 1
-                  FROM tags
-                  WHERE renovation_id = 345 AND tag_id = 27);
+SELECT 3, tag_id
+FROM tag
+WHERE name = 'Demolition'
+  AND NOT EXISTS (SELECT 1
+                  FROM tags t
+                  WHERE t.renovation_id = 3
+                    AND t.tag_id = tag.tag_id);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 1',
-       'Auto-generated task number 1',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-06-30',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 1',
+       'bi-screwdriver',
+       '2025-06-30',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 1');
+                  WHERE name = 'Task 1'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 2',
-       'Auto-generated task number 2',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-01',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 2',
+       'bi-screwdriver',
+       '2025-07-01',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 2');
+                  WHERE name = 'Task 2'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 3',
-       'Auto-generated task number 3',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-02',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 3',
+       'bi-screwdriver',
+       '2025-07-02',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 3');
+                  WHERE name = 'Task 3'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 4',
-       'Auto-generated task number 4',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-03',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 4',
+       'bi-screwdriver',
+       '2025-07-03',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 4');
+                  WHERE name = 'Task 4'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 5',
-       'Auto-generated task number 5',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-04',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 5',
+       'bi-screwdriver',
+       '2025-07-04',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 5');
+                  WHERE name = 'Task 5'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 6',
-       'Auto-generated task number 6',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-05',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 6',
+       'bi-screwdriver',
+       '2025-07-05',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 6');
+                  WHERE name = 'Task 6'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 7',
-       'Auto-generated task number 7',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-06',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 7',
+       'bi-screwdriver',
+       '2025-07-06',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 7');
+                  WHERE name = 'Task 7'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 8',
-       'Auto-generated task number 8',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-07',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 8',
+       'bi-screwdriver',
+       '2025-07-07',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 8');
+                  WHERE name = 'Task 8'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 9',
-       'Auto-generated task number 9',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-08',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 9',
+       'bi-screwdriver',
+       '2025-07-08',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 9');
+                  WHERE name = 'Task 9'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 10',
-       'Auto-generated task number 10',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-09',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 10',
+       'bi-screwdriver',
+       '2025-07-09',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 10');
+                  WHERE name = 'Task 10'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 11',
-       'Auto-generated task number 11',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-10',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 11',
+       'bi-screwdriver',
+       '2025-07-10',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 11');
+                  WHERE name = 'Task 11'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 12',
-       'Auto-generated task number 12',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-11',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 12',
+       'bi-screwdriver',
+       '2025-07-11',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 12');
+                  WHERE name = 'Task 12'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 13',
-       'Auto-generated task number 13',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-12',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 13',
+       'bi-screwdriver',
+       '2025-07-12',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 13');
+                  WHERE name = 'Task 13'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 14',
-       'Auto-generated task number 14',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-13',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 14',
+       'bi-screwdriver',
+       '2025-07-13',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 14');
+                  WHERE name = 'Task 14'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 15',
-       'Auto-generated task number 15',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-14',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 15',
+       'bi-screwdriver',
+       '2025-07-14',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 15');
+                  WHERE name = 'Task 15'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 16',
-       'Auto-generated task number 16',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-15',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 16',
+       'bi-screwdriver',
+       '2025-07-15',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 16');
+                  WHERE name = 'Task 16'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 17',
-       'Auto-generated task number 17',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-16',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 17',
+       'bi-screwdriver',
+       '2025-07-16',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 17');
+                  WHERE name = 'Task 17'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 18',
-       'Auto-generated task number 18',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-17',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 18',
+       'bi-screwdriver',
+       '2025-07-17',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 18');
+                  WHERE name = 'Task 18'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 19',
-       'Auto-generated task number 19',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-18',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 19',
+       'bi-screwdriver',
+       '2025-07-18',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 19');
+                  WHERE name = 'Task 19'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 20',
-       'Auto-generated task number 20',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-19',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 20',
+       'bi-screwdriver',
+       '2025-07-19',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 20');
+                  WHERE name = 'Task 20'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 21',
-       'Auto-generated task number 21',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-20',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 21',
+       'bi-screwdriver',
+       '2025-07-20',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 21');
+                  WHERE name = 'Task 21'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 22',
-       'Auto-generated task number 22',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-21',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 22',
+       'bi-screwdriver',
+       '2025-07-21',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 22');
+                  WHERE name = 'Task 22'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 23',
-       'Auto-generated task number 23',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-22',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 23',
+       'bi-screwdriver',
+       '2025-07-22',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 23');
+                  WHERE name = 'Task 23'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 24',
-       'Auto-generated task number 24',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-23',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 24',
+       'bi-screwdriver',
+       '2025-07-23',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 24');
+                  WHERE name = 'Task 24'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 25',
-       'Auto-generated task number 25',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-24',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 25',
+       'bi-screwdriver',
+       '2025-07-24',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 25');
+                  WHERE name = 'Task 25'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 26',
-       'Auto-generated task number 26',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-25',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 26',
+       'bi-screwdriver',
+       '2025-07-25',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 26');
+                  WHERE name = 'Task 26'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 27',
-       'Auto-generated task number 27',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-26',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 27',
+       'bi-screwdriver',
+       '2025-07-26',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 27');
+                  WHERE name = 'Task 27'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 28',
-       'Auto-generated task number 28',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-27',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 28',
+       'bi-screwdriver',
+       '2025-07-27',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 28');
+                  WHERE name = 'Task 28'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 29',
-       'Auto-generated task number 29',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-28',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 29',
+       'bi-screwdriver',
+       '2025-07-28',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 29');
+                  WHERE name = 'Task 29'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 30',
-       'Auto-generated task number 30',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-29',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 30',
+       'bi-screwdriver',
+       '2025-07-29',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 30');
+                  WHERE name = 'Task 30'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 31',
-       'Auto-generated task number 31',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-30',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 31',
+       'bi-screwdriver',
+       '2025-06-30',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 31');
+                  WHERE name = 'Task 31'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 32',
-       'Auto-generated task number 32',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-07-31',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 32',
+       'bi-screwdriver',
+       '2025-07-01',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 32');
+                  WHERE name = 'Task 32'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 33',
-       'Auto-generated task number 33',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-01',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 33',
+       'bi-screwdriver',
+       '2025-07-02',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 33');
+                  WHERE name = 'Task 33'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 34',
-       'Auto-generated task number 34',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-02',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 34',
+       'bi-screwdriver',
+       '2025-07-03',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 34');
+                  WHERE name = 'Task 34'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 35',
-       'Auto-generated task number 35',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-03',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 35',
+       'bi-screwdriver',
+       '2025-07-04',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 35');
+                  WHERE name = 'Task 35'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 36',
-       'Auto-generated task number 36',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-04',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 36',
+       'bi-screwdriver',
+       '2025-07-05',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 36');
+                  WHERE name = 'Task 36'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 37',
-       'Auto-generated task number 37',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-05',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 37',
+       'bi-screwdriver',
+       '2025-07-06',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 37');
+                  WHERE name = 'Task 37'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 38',
-       'Auto-generated task number 38',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-06',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 38',
+       'bi-screwdriver',
+       '2025-07-07',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 38');
+                  WHERE name = 'Task 38'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 39',
-       'Auto-generated task number 39',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-07',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 39',
+       'bi-screwdriver',
+       '2025-07-08',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 39');
+                  WHERE name = 'Task 39'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 40',
-       'Auto-generated task number 40',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-08',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 40',
+       'bi-screwdriver',
+       '2025-07-09',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 40');
+                  WHERE name = 'Task 40'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 41',
-       'Auto-generated task number 41',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-09',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 41',
+       'bi-screwdriver',
+       '2025-07-10',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 41');
+                  WHERE name = 'Task 41'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 42',
-       'Auto-generated task number 42',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-10',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 42',
+       'bi-screwdriver',
+       '2025-07-11',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 42');
+                  WHERE name = 'Task 42'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 43',
-       'Auto-generated task number 43',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-11',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 43',
+       'bi-screwdriver',
+       '2025-07-12',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 43');
+                  WHERE name = 'Task 43'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 44',
-       'Auto-generated task number 44',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-12',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 44',
+       'bi-screwdriver',
+       '2025-07-13',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 44');
+                  WHERE name = 'Task 44'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 45',
-       'Auto-generated task number 45',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-13',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 45',
+       'bi-screwdriver',
+       '2025-07-14',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 45');
+                  WHERE name = 'Task 45'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 46',
-       'Auto-generated task number 46',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-14',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 46',
+       'bi-screwdriver',
+       '2025-07-15',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 46');
+                  WHERE name = 'Task 46'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 47',
-       'Auto-generated task number 47',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-15',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 47',
+       'bi-screwdriver',
+       '2025-07-16',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 47');
+                  WHERE name = 'Task 47'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 48',
-       'Auto-generated task number 48',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-16',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 48',
+       'bi-screwdriver',
+       '2025-07-17',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 48');
+                  WHERE name = 'Task 48'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 49',
-       'Auto-generated task number 49',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-17',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 49',
+       'bi-screwdriver',
+       '2025-07-18',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 49');
+                  WHERE name = 'Task 49'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 50',
-       'Auto-generated task number 50',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-18',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 50',
+       'bi-screwdriver',
+       '2025-07-19',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 50');
+                  WHERE name = 'Task 50'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 51',
-       'Auto-generated task number 51',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-19',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 51',
+       'bi-screwdriver',
+       '2025-07-20',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 51');
+                  WHERE name = 'Task 51'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 52',
-       'Auto-generated task number 52',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-20',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 52',
+       'bi-screwdriver',
+       '2025-07-21',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 52');
+                  WHERE name = 'Task 52'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 53',
-       'Auto-generated task number 53',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-21',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 53',
+       'bi-screwdriver',
+       '2025-07-22',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 53');
+                  WHERE name = 'Task 53'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 54',
-       'Auto-generated task number 54',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-22',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 54',
+       'bi-screwdriver',
+       '2025-07-23',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 54');
+                  WHERE name = 'Task 54'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 55',
-       'Auto-generated task number 55',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-23',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 55',
+       'bi-screwdriver',
+       '2025-07-24',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 55');
+                  WHERE name = 'Task 55'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 56',
-       'Auto-generated task number 56',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-24',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 56',
+       'bi-screwdriver',
+       '2025-07-25',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 56');
+                  WHERE name = 'Task 56'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 57',
-       'Auto-generated task number 57',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-25',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 57',
+       'bi-screwdriver',
+       '2025-07-26',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 57');
+                  WHERE name = 'Task 57'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 58',
-       'Auto-generated task number 58',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-26',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 58',
+       'bi-screwdriver',
+       '2025-07-27',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 58');
+                  WHERE name = 'Task 58'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 59',
-       'Auto-generated task number 59',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-27',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 59',
+       'bi-screwdriver',
+       '2025-07-28',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 59');
+                  WHERE name = 'Task 59'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 60',
-       'Auto-generated task number 60',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-28',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 60',
+       'bi-screwdriver',
+       '2025-07-29',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 60');
+                  WHERE name = 'Task 60'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 61',
-       'Auto-generated task number 61',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-29',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 61',
+       'bi-screwdriver',
+       '2025-06-30',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 61');
+                  WHERE name = 'Task 61'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 62',
-       'Auto-generated task number 62',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-30',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 62',
+       'bi-screwdriver',
+       '2025-07-01',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 62');
+                  WHERE name = 'Task 62'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 63',
-       'Auto-generated task number 63',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-08-31',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 63',
+       'bi-screwdriver',
+       '2025-07-02',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 63');
+                  WHERE name = 'Task 63'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 64',
-       'Auto-generated task number 64',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-01',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 64',
+       'bi-screwdriver',
+       '2025-07-03',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 64');
+                  WHERE name = 'Task 64'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 65',
-       'Auto-generated task number 65',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-02',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 65',
+       'bi-screwdriver',
+       '2025-07-04',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 65');
+                  WHERE name = 'Task 65'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 66',
-       'Auto-generated task number 66',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-03',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 66',
+       'bi-screwdriver',
+       '2025-07-05',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 66');
+                  WHERE name = 'Task 66'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 67',
-       'Auto-generated task number 67',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-04',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 67',
+       'bi-screwdriver',
+       '2025-07-06',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 67');
+                  WHERE name = 'Task 67'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 68',
-       'Auto-generated task number 68',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-05',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 68',
+       'bi-screwdriver',
+       '2025-07-07',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 68');
+                  WHERE name = 'Task 68'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 69',
-       'Auto-generated task number 69',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-06',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 69',
+       'bi-screwdriver',
+       '2025-07-08',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 69');
+                  WHERE name = 'Task 69'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 70',
-       'Auto-generated task number 70',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-07',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 70',
+       'bi-screwdriver',
+       '2025-07-09',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 70');
+                  WHERE name = 'Task 70'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 71',
-       'Auto-generated task number 71',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-08',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 71',
+       'bi-screwdriver',
+       '2025-07-10',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 71');
+                  WHERE name = 'Task 71'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 72',
-       'Auto-generated task number 72',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-09',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 72',
+       'bi-screwdriver',
+       '2025-07-11',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 72');
+                  WHERE name = 'Task 72'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 73',
-       'Auto-generated task number 73',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-10',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 73',
+       'bi-screwdriver',
+       '2025-07-12',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 73');
+                  WHERE name = 'Task 73'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 74',
-       'Auto-generated task number 74',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-11',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 74',
+       'bi-screwdriver',
+       '2025-07-13',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 74');
+                  WHERE name = 'Task 74'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 75',
-       'Auto-generated task number 75',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-12',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 75',
+       'bi-screwdriver',
+       '2025-07-14',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 75');
+                  WHERE name = 'Task 75'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 76',
-       'Auto-generated task number 76',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-13',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 76',
+       'bi-screwdriver',
+       '2025-07-15',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 76');
+                  WHERE name = 'Task 76'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 77',
-       'Auto-generated task number 77',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-14',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 77',
+       'bi-screwdriver',
+       '2025-07-16',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 77');
+                  WHERE name = 'Task 77'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 78',
-       'Auto-generated task number 78',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-15',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 78',
+       'bi-screwdriver',
+       '2025-07-17',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 78');
+                  WHERE name = 'Task 78'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 79',
-       'Auto-generated task number 79',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-16',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 79',
+       'bi-screwdriver',
+       '2025-07-18',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 79');
+                  WHERE name = 'Task 79'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 80',
-       'Auto-generated task number 80',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-17',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 80',
+       'bi-screwdriver',
+       '2025-07-19',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 80');
+                  WHERE name = 'Task 80'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 81',
-       'Auto-generated task number 81',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-18',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 81',
+       'bi-screwdriver',
+       '2025-07-20',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 81');
+                  WHERE name = 'Task 81'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 82',
-       'Auto-generated task number 82',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-19',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 82',
+       'bi-screwdriver',
+       '2025-07-21',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 82');
+                  WHERE name = 'Task 82'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 83',
-       'Auto-generated task number 83',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-20',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 83',
+       'bi-screwdriver',
+       '2025-07-22',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 83');
+                  WHERE name = 'Task 83'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 84',
-       'Auto-generated task number 84',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-21',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 84',
+       'bi-screwdriver',
+       '2025-07-23',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 84');
+                  WHERE name = 'Task 84'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 85',
-       'Auto-generated task number 85',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-22',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 85',
+       'bi-screwdriver',
+       '2025-07-24',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 85');
+                  WHERE name = 'Task 85'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 86',
-       'Auto-generated task number 86',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-23',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 86',
+       'bi-screwdriver',
+       '2025-07-25',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 86');
+                  WHERE name = 'Task 86'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 87',
-       'Auto-generated task number 87',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-24',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 87',
+       'bi-screwdriver',
+       '2025-07-26',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 87');
+                  WHERE name = 'Task 87'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 88',
-       'Auto-generated task number 88',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-25',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 88',
+       'bi-screwdriver',
+       '2025-07-27',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 88');
+                  WHERE name = 'Task 88'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 89',
-       'Auto-generated task number 89',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-26',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 89',
+       'bi-screwdriver',
+       '2025-07-28',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 89');
+                  WHERE name = 'Task 89'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 90',
-       'Auto-generated task number 90',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-27',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 90',
+       'bi-screwdriver',
+       '2025-07-29',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 90');
+                  WHERE name = 'Task 90'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 91',
-       'Auto-generated task number 91',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-28',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 91',
+       'bi-screwdriver',
+       '2025-06-30',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 91');
+                  WHERE name = 'Task 91'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 92',
-       'Auto-generated task number 92',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-29',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 92',
+       'bi-screwdriver',
+       '2025-07-01',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 92');
+                  WHERE name = 'Task 92'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 93',
-       'Auto-generated task number 93',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-09-30',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 93',
+       'bi-screwdriver',
+       '2025-07-02',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 93');
+                  WHERE name = 'Task 93'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 94',
-       'Auto-generated task number 94',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-01',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 94',
+       'bi-screwdriver',
+       '2025-07-03',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 94');
+                  WHERE name = 'Task 94'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 95',
-       'Auto-generated task number 95',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-02',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 95',
+       'bi-screwdriver',
+       '2025-07-04',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 95');
+                  WHERE name = 'Task 95'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 96',
-       'Auto-generated task number 96',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-03',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 96',
+       'bi-screwdriver',
+       '2025-07-05',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 96');
+                  WHERE name = 'Task 96'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 97',
-       'Auto-generated task number 97',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-04',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 97',
+       'bi-screwdriver',
+       '2025-07-06',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 97');
+                  WHERE name = 'Task 97'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 98',
-       'Auto-generated task number 98',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-05',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 98',
+       'bi-screwdriver',
+       '2025-07-07',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 98');
+                  WHERE name = 'Task 98'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 99',
-       'Auto-generated task number 99',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-06',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 99',
+       'bi-screwdriver',
+       '2025-07-08',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 99');
+                  WHERE name = 'Task 99'
+                    AND renovation_id = 3);
 
 INSERT INTO task (name, description, icon_class, due_date, renovation_id)
 SELECT 'Task 100',
-       'Auto-generated task number 100',
-       'Can you prove the truth of those who have reached paradise? ',
-       '2027-10-07',
-       345
+       'Can you prove the truth of those who have reached paradise? - Writer 100',
+       'bi-screwdriver',
+       '2025-07-09',
+       3
 WHERE NOT EXISTS (SELECT 1
                   FROM task
-                  WHERE renovation_id = 345 AND name = 'Task 100');
+                  WHERE name = 'Task 100'
+                    AND renovation_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 119, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 1'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 119 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 119, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 1'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 119 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 120, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 2'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 120 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 121, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 2'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 121 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 122, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 3'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 122 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 123, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 3'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 123 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 123, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 4'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 123 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 124, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 4'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 124 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 125, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 5'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 125 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 125, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 5'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 125 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 125, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 6'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 125 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 126, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 6'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 126 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 126, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 7'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 126 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 126, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 7'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 126 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 127, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 8'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 127 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 128, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 8'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 128 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 128, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 9'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 128 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 129, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 9'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 129 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 129, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 10'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 129 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 130, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 10'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 130 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 131, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 11'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 131 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 131, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 11'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 131 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 132, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 12'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 132 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 132, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 12'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 132 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 133, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 13'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 133 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 134, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 13'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 134 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 134, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 14'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 134 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 134, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 14'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 134 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 135, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 15'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 135 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 135, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 15'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 135 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 136, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 16'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 136 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 136, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 16'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 136 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 137, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 17'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 137 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 138, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 17'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 138 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 138, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 18'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 138 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 138, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 18'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 138 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 139, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 19'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 139 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 140, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 19'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 140 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 141, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 20'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 141 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 141, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 20'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 141 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 142, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 21'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 142 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 143, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 21'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 143 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 143, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 22'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 143 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 144, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 22'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 144 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 145, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 23'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 145 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 146, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 23'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 146 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 147, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 24'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 147 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 147, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 24'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 147 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 147, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 25'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 147 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 148, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 25'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 148 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 148, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 26'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 148 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 148, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 26'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 148 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 149, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 27'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 149 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 149, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 27'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 149 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 150, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 28'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 150 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 151, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 28'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 151 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 151, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 29'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 151 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 151, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 29'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 151 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 152, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 30'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 152 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 152, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 30'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 152 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 152, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 31'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 152 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 153, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 31'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 153 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 153, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 32'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 153 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 153, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 32'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 153 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 154, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 33'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 154 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 154, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 33'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 154 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 154, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 34'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 154 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 155, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 34'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 155 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 155, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 35'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 155 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 156, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 35'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 156 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 157, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 36'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 157 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 157, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 36'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 157 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 158, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 37'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 158 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 158, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 37'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 158 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 158, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 38'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 158 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 159, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 38'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 159 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 160, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 39'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 160 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 160, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 39'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 160 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 161, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 40'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 161 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 161, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 40'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 161 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 161, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 41'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 161 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 162, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 41'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 162 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 162, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 42'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 162 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 163, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 42'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 163 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 163, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 43'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 163 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 164, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 43'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 164 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 165, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 44'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 165 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 165, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 44'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 165 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 166, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 45'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 166 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 167, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 45'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 167 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 167, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 46'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 167 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 168, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 46'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 168 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 169, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 47'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 169 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 169, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 47'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 169 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 170, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 48'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 170 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 171, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 48'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 171 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 172, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 49'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 172 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 172, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 49'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 172 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 172, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 50'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 172 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 173, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 50'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 173 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 174, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 51'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 174 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 174, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 51'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 174 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 174, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 52'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 174 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 175, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 52'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 175 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 175, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 53'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 175 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 175, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 53'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 175 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 176, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 54'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 176 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 177, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 54'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 177 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 177, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 55'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 177 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 177, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 55'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 177 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 178, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 56'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 178 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 179, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 56'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 179 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 179, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 57'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 179 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 179, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 57'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 179 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 180, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 58'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 180 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 181, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 58'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 181 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 181, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 59'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 181 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 182, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 59'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 182 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 183, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 60'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 183 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 183, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 60'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 183 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 183, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 61'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 183 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 184, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 61'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 184 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 184, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 62'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 184 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 184, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 62'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 184 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 185, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 63'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 185 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 186, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 63'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 186 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 186, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 64'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 186 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 187, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 64'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 187 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 187, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 65'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 187 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 188, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 65'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 188 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 188, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 66'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 188 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 189, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 66'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 189 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 189, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 67'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 189 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 189, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 67'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 189 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 190, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 68'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 190 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 190, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 68'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 190 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 191, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 69'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 191 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 191, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 69'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 191 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 192, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 70'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 192 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 192, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 70'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 192 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 192, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 71'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 192 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 193, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 71'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 193 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 193, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 72'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 193 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 193, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 72'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 193 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 194, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 73'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 194 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 194, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 73'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 194 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 194, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 74'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 194 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 195, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 74'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 195 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 195, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 75'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 195 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 195, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 75'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 195 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 196, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 76'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 196 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 196, 588
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 76'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 196 AND room_id = 588);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 196, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 77'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 196 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 197, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 77'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 197 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 197, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 78'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 197 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 197, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 78'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 197 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 198, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 79'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 198 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 199, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 79'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 199 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 199, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 80'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 199 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 200, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 80'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 200 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 200, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 81'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 200 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 201, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 81'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 201 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 201, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 82'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 201 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 202, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 82'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 202 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 202, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 83'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 202 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 202, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 83'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 202 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 203, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 84'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 203 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 203, 586
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 84'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 203 AND room_id = 586);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 204, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 85'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 204 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 204, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 85'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 204 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 204, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 86'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 204 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 205, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 86'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 205 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 205, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 87'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 205 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 205, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 87'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 205 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 206, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 88'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 206 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 206, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 88'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 206 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 207, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 89'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 207 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 207, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 89'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 207 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 208, 582
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 90'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 208 AND room_id = 582);
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 209, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 90'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 209 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 209, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 91'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 209 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 209, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 91'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 209 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 210, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 2
+FROM task
+WHERE task.name = 'Task 92'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 210 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 2);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 211, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 92'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 211 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 212, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 3
+FROM task
+WHERE task.name = 'Task 93'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 212 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 3);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 213, 584
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 93'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 213 AND room_id = 584);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 214, 581
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 4
+FROM task
+WHERE task.name = 'Task 94'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 214 AND room_id = 581);
+                  WHERE task_id = task.task_id
+                    AND room_id = 4);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 214, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 94'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 214 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 215, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 5
+FROM task
+WHERE task.name = 'Task 95'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 215 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 5);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 215, 585
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 95'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 215 AND room_id = 585);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 216, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 6
+FROM task
+WHERE task.name = 'Task 96'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 216 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 6);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 216, 583
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 96'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 216 AND room_id = 583);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 216, 580
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 7
+FROM task
+WHERE task.name = 'Task 97'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 216 AND room_id = 580);
+                  WHERE task_id = task.task_id
+                    AND room_id = 7);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 217, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 97'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 217 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 218, 579
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 8
+FROM task
+WHERE task.name = 'Task 98'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 218 AND room_id = 579);
+                  WHERE task_id = task.task_id
+                    AND room_id = 8);
 
 INSERT INTO task_room (task_id, room_id)
-SELECT 218, 587
-WHERE NOT EXISTS (SELECT 1
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 98'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
                   FROM task_room
-                  WHERE task_id = 218 AND room_id = 587);
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
+
+INSERT INTO task_room (task_id, room_id)
+SELECT task.task_id, 9
+FROM task
+WHERE task.name = 'Task 99'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
+                  FROM task_room
+                  WHERE task_id = task.task_id
+                    AND room_id = 9);
+
+INSERT INTO task_room (task_id, room_id)
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 99'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
+                  FROM task_room
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
+
+INSERT INTO task_room (task_id, room_id)
+SELECT task.task_id, 10
+FROM task
+WHERE task.name = 'Task 100'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
+                  FROM task_room
+                  WHERE task_id = task.task_id
+                    AND room_id = 10);
+
+INSERT INTO task_room (task_id, room_id)
+SELECT task.task_id, 1
+FROM task
+WHERE task.name = 'Task 100'
+  AND task.renovation_id = 3
+  AND NOT EXISTS (SELECT 1
+                  FROM task_room
+                  WHERE task_id = task.task_id
+                    AND room_id = 1);
