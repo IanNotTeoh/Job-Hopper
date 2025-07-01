@@ -10,6 +10,10 @@ h1,#jobTitle,#confirmPageModalLabel, #h5Title {
     text-align: center;
     color: #001A59;
 }
+h2 {
+    font-weight: bold;
+    text-align: center;
+}
 label.form-label {
     color: #001A59;
 }
@@ -203,5 +207,6 @@ label.form-label {
     max-width: fit-content;
     white-space: normal;
 }
+
 
 
