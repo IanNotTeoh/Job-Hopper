@@ -4,6 +4,19 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/navBarSearch.js}"></script>
 
+
+    <!-- temporary CSS to be moved when re-engineering CSS -->
+    <style>
+        .profile-dropdown::after {
+            display: none !important; /* This removes the dropdown arrows */
+        }
+
+        .profile-dropdown:hover img {
+            transition: transform 0.2s ease-in-out !important;
+            transform: scale(1.4) !important;
+        }
+    </style>
+
     <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
         <div class="nav-bar-container-fluid">
 
@@ -104,29 +117,29 @@
                         </div>
                     </li>
 
-                    <!-- user profile -->
-                    <li class="nav-item" th:if="${loggedIn}">
-                        <a class="nav-link d-flex align-items-center justify-content-around"
-                           th:href="@{/redirect-user-profile}">
+                    <!-- user profile dropdown -->
+                    <li class="nav-item dropdown custom-nav-dropdown" th:if="${loggedIn}">
+                        <button
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                                class="nav-link d-flex align-items-center justify-content-around dropdown-toggle profile-dropdown"
+                                data-bs-toggle="dropdown"
+                                id="profileDropdown"
+                                type="button">
                             <div class="profile-image-container ml-1">
                                 <img
                                         alt="Profile Image"
-                                        class="rounded-circle image-fluid"
+                                        class="rounded-circle img-fluid"
                                         th:src="@{${navProfileImage}}"/>
                             </div>
-                        </a>
-                    </li>
-
-
-                    <form method="post"
-                          th:action="@{/logout}"
-                          th:if="${currentUri != null and currentUri.contains('/profile/')}">
-                        <button aria-label="Sign out of your account" class="signout-btn" type="submit">
-                            Sign Out
                         </button>
-
-                    </form>
-
+                        <div aria-labelledby="profileDropdown" class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" th:href="@{/redirect-user-profile}">View Profile</a>
+                            <form method="post" th:action="@{/logout}">
+                                <button class="dropdown-item" type="submit">Sign Out</button>
+                            </form>
+                        </div>
+                    </li>
                 </ul>
             </div>
         </div>
