@@ -179,7 +179,6 @@ button.navbar-signout-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-left: 10px;
 }
 
 .profile-image-container img {
@@ -328,7 +327,6 @@ button.navbar-signout-btn {
     .profile-image-container {
         width: 25px;
         height: 25px;
-        margin: 0 auto;
     }
 
     .custom-navbar .navbar-nav {
