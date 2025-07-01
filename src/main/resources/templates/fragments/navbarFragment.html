@@ -4,144 +4,127 @@
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <script th:src="@{/navBarSearch.js}"></script>
 
+    <nav class="navbar navbar-expand-md navbar-dark custom-navbar px-4">
+        <!--            get user id-->
+        <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
-    <!-- temporary CSS to be moved when re-engineering CSS -->
-    <style>
-        .profile-dropdown::after {
-            display: none !important; /* This removes the dropdown arrows */
-        }
+        <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
 
-        .profile-dropdown:hover img {
-            transition: transform 0.2s ease-in-out !important;
-            transform: scale(1.4) !important;
-        }
-    </style>
+        <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
+                class="navbar-toggler"
+                data-bs-target="#globalNavBarDropdown" data-bs-toggle="collapse" type="button">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-start justify-content-md-end" id="globalNavBarDropdown">
+            <ul class="navbar-nav d-flex align-items-start align-items-md-center text-start">
 
-    <nav class="navbar navbar-expand-xl navbar-dark custom-navbar px-4">
-        <div class="nav-bar-container-fluid">
-
-            <!--            get user id-->
-            <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
-
-            <a class="navbar-brand navbar-header " th:href="@{/main}">Home Helper</a>
-            <!-- collapse into hamburger menu on smaller screens -->
-            <button aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"
-                    class="navbar-toggler"
-                    data-bs-target="#navbarSupportedContent"
-                    data-bs-toggle="collapse" type="button">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav ms-auto">
-
-                    <!-- collapsible search bar -->
-                    <li class="nav-item">
-                        <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
-                            <nav class="navbar justify-content-between">
-                                <form class="d-flex align-items-center">
-                                    <div class="input-group h-25 mt-1">
-                                        <input aria-label="Search" class="form-control rounded-start-pill"
-                                               id="searchBox"
-                                               placeholder="Search..." type="search">
-                                        <button
-                                                class="btn btn-primary rounded-end-pill px-3" onclick="submitSearch()"
-                                                style="font-size: 1.2rem !important;
+                <!-- collapsible search bar -->
+                <li class="nav-item">
+                    <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
+                        <nav class="navbar justify-content-between">
+                            <form class="d-flex align-items-center">
+                                <div class="input-group h-25 mt-1">
+                                    <input aria-label="Search" class="form-control rounded-start-pill"
+                                           id="searchBox"
+                                           placeholder="Search..." type="search">
+                                    <button
+                                            class="btn btn-primary rounded-end-pill px-3" onclick="submitSearch()"
+                                            style="font-size: 1.2rem !important;
             width: 4rem !important;
             background: white !important;
             padding: 0 !important;
             margin-left: 0 !important;" type="button">
-                                            <svg
-                                                    class="bi bi-search" fill="#001A59" height="16"
-                                                    style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
-                                                    viewBox="0 0 16 16" width="16"
-                                                    xmlns="http://www.w3.org/2000/svg">
-                                                >
-                                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </form>
-                            </nav>
-                        </div>
-                    </li>
+                                        <svg
+                                                class="bi bi-search" fill="#001A59" height="16"
+                                                style="transform: scale(1.2); filter: drop-shadow(0 0 0.5px #001A59);"
+                                                viewBox="0 0 16 16" width="16"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                            >
+                                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </form>
+                        </nav>
+                    </div>
+                </li>
 
-                    <!-- search toggle, disappears on click -->
-                    <li class="nav-item" onclick="this.style.display='none';">
-                        <button aria-controls="navbarSearchCollapse" aria-expanded="false" class="magnify-btn"
-                                data-bs-target="#navbarSearchCollapse" data-bs-toggle="collapse"
-                                type="button">
-                            <svg class="bi bi-search" fill="white" height="25" viewBox="0 0 16 16"
-                                 width="25" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-                            </svg>
-                        </button>
-                    </li>
+                <!-- search toggle, disappears on click -->
+                <li class="nav-item" onclick="this.style.display='none';">
+                    <button aria-controls="navbarSearchCollapse" aria-expanded="false" class="magnify-btn"
+                            data-bs-target="#navbarSearchCollapse" data-bs-toggle="collapse"
+                            type="button">
+                        <svg class="bi bi-search" fill="white" height="25" viewBox="0 0 16 16"
+                             width="25" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                        </svg>
+                    </button>
+                </li>
 
-                    <li class="nav-item">
-                        <a class="dropdown-item browseRenovation" style="color:white"
-                           th:href="@{/renovation/search/{id}(id=${userId})}" type="button">Browse renovations</a>
-                    </li>
+                <li class="nav-item active">
+                    <a class="nav-link text-white" th:href="@{/renovation/search/{id}(id=${userId})}">
+                        Browse renovations
+                    </a>
+                </li>
 
-                    <!-- my renovations dropdown -->
-                    <li class="nav-item dropdown custom-nav-dropdown">
-                        <button aria-expanded="false" aria-haspopup="true" class="dropdown-toggle"
-                                data-bs-toggle="dropdown"
-                                id="renoListDropdown" type="button">
-                            My Renovations
-                        </button>
-                        <div aria-labelledby="renoListDropdown"
-                             class="dropdown-menu">
-                            <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
-                            <a class="dropdown-item" th:href="@{/redirect-all-renovations}">View all records</a>
-                            <div class="dropdown-divider d-none d-xl-block" style=
-                                    "background-color: #e8e7e7"></div>
-                            <div class="dropdown-submenu renovation-entry d-none d-xl-block"
-                                 style="background: #001A59; "
-                                 th:each="renovation, iterStat : ${navRenovationRecords}"
-                                 th:if="${iterStat.index < 4}">
-                                <a class="dropdown-item" style="text-overflow: ellipsis;
+                <!--                My Renovations dropdown-->
+                <li class="nav-item dropdown custom-nav-dropdown">
+                    <a aria-expanded="false"
+                       class="nav-link text-white dropdown-toggle d-flex align-items-center profile-dropdown"
+                       data-bs-toggle="dropdown"
+                       href="#" id="renoListDropdown" type="button">
+                        My Renovations
+                    </a>
+                    <div aria-labelledby="renoListDropdown"
+                         class="dropdown-menu">
+                        <a class="dropdown-item" th:href="@{/renovation/new}">Create new renovation record</a>
+                        <a class="dropdown-item" th:href="@{/redirect-all-renovations}">View all records</a>
+                        <div class="dropdown-divider d-none d-xl-block" style=
+                                "background-color: #e8e7e7"></div>
+                        <div class="dropdown-submenu renovation-entry d-none d-xl-block"
+                             style="background: #001A59; "
+                             th:each="renovation, iterStat : ${navRenovationRecords}"
+                             th:if="${iterStat.index < 4}">
+                            <a class="dropdown-item" style="text-overflow: ellipsis;
                                                  white-space: nowrap;
                                                  overflow: hidden;
                                                  display: inline-block;
                                                  max-width: 200px;
                                                  vertical-align: middle;"
-                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
-                                   th:text="${renovation.name}"></a>
-                            </div>
-                            <a class="dropdown-item d-none d-xl-block ms-3 w-50"
-                               th:href="@{/redirect-all-renovations}"
-                               th:if="${navRenovationRecords != null and navRenovationRecords.size() > 4}">
-                                See more.....
-                            </a>
+                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
+                               th:text="${renovation.name}"></a>
                         </div>
-                    </li>
+                        <a class="dropdown-item d-none d-xl-block ms-3 w-50"
+                           th:href="@{/redirect-all-renovations}"
+                           th:if="${navRenovationRecords != null and navRenovationRecords.size() > 4}">
+                            See more.....
+                        </a>
+                    </div>
+                </li>
 
-                    <!-- user profile dropdown -->
-                    <li class="nav-item dropdown custom-nav-dropdown" th:if="${loggedIn}">
-                        <button
-                                aria-expanded="false"
-                                aria-haspopup="true"
-                                class="nav-link d-flex align-items-center justify-content-around dropdown-toggle profile-dropdown"
-                                data-bs-toggle="dropdown"
-                                id="profileDropdown"
-                                type="button">
-                            <div class="profile-image-container ml-1">
-                                <img
-                                        alt="Profile Image"
-                                        class="rounded-circle img-fluid"
-                                        th:src="@{${navProfileImage}}"/>
-                            </div>
-                        </button>
-                        <div aria-labelledby="profileDropdown" class="dropdown-menu dropdown-menu-end">
-                            <a class="dropdown-item" th:href="@{/redirect-user-profile}">View Profile</a>
-                            <form method="post" th:action="@{/logout}">
-                                <button class="dropdown-item" type="submit">Sign Out</button>
-                            </form>
+                <!--                Profile dropdown and display-->
+                <li class="nav-item dropdown custom-nav-dropdown" th:if="${loggedIn}">
+                    <a aria-expanded="false"
+                       class="nav-link dropdown-toggle d-flex align-items-center profile-dropdown"
+                       data-bs-toggle="dropdown"
+                       href="#" id="profileDropdown">
+                        <div class="profile-image-container justify-content-center">
+                            <img alt="Profile Image"
+                                 class="rounded-circle"
+                                 style="width: 100%; height: 100%; object-fit: cover;"
+                                 th:src="@{${navProfileImage}}"/>
                         </div>
-                    </li>
-                </ul>
-            </div>
+                    </a>
+                    <ul aria-labelledby="profileDropdown" class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/redirect-user-profile}">View Profile</a></li>
+                        <li>
+                            <form method="post" th:action="@{/logout}">
+                                <button class="dropdown-item navbar-signout-btn" type="submit">Sign Out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
         </div>
     </nav>
 </div>
