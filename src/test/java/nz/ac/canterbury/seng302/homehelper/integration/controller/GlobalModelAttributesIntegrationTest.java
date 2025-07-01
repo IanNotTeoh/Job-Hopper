@@ -40,6 +40,17 @@ class GlobalModelAttributesIntegrationTest {
     @MockBean
     private JavaMailSender javaMailSender;
 
+    private static Stream<Arguments> pageAccessScenarios() {
+        return Stream.of(
+                Arguments.of("Main Page", "/main", true),
+                Arguments.of("New Renovation Page", "/renovation/new/%d", true),
+                Arguments.of("View All Renovations", "/renovation/all/%d", true),
+                Arguments.of("Edit Profile Page", "/profile/%d/edit-profile", true),
+                Arguments.of("Update Password Page", "/profile/edit-profile/update-password/%d", true),
+                Arguments.of("View Renovation Record", "/renovation/%d/view/%d", true)
+        );
+    }
+
     @Test
     void GlobalModelAttributes_getIndexPage_SetLoggedInFalse() throws Exception {
         mockMvc.perform(get("/index"))
@@ -66,7 +77,6 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"));
     }
 
-
     @WithMockUser(username = "testemail@example.com", roles = "USER")
     @Test
     void GlobalModelAttributes_getUserProfile_SetLoggedInTrue_AndSignOutButtonPresent() throws Exception {
@@ -86,25 +96,6 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(model().attribute("navRenovationRecords", hasItem(hasProperty("name", is("Kitchen Upgrade")))))
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
                 .andExpect(content().string(containsString("Sign Out")));
-    }
-
-    @WithMockUser(username = "testemail@example.com", roles = "USER")
-    @Test
-    void GlobalModelAttributes_getViewRenovationRecord_SetLoggedInTrue_AndSignOutButtonNotPresent() throws Exception {
-        UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
-                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
-        user = userService.addUser(user);
-
-        RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
-        renovationRepository.save(recordTest);
-
-        mockMvc.perform(get("/renovation/" + user.getUid() + "/view/" + recordTest.getRenovationId()))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("loggedIn", true))
-                .andExpect(model().attribute("userId", user.getUid().intValue())) // ← use int here
-                .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
-                .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                .andExpect(content().string(not(containsString("Sign Out"))));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -132,17 +123,5 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("userId", user.getUid().intValue()))
                     .andExpect(model().attribute("navRenovationRecords", hasSize(1)));
         }
-    }
-
-
-    private static Stream<Arguments> pageAccessScenarios() {
-        return Stream.of(
-                Arguments.of("Main Page", "/main", true),
-                Arguments.of("New Renovation Page", "/renovation/new/%d", true),
-                Arguments.of("View All Renovations", "/renovation/all/%d", true),
-                Arguments.of("Edit Profile Page", "/profile/%d/edit-profile", true),
-                Arguments.of("Update Password Page", "/profile/edit-profile/update-password/%d", true),
-                Arguments.of("View Renovation Record", "/renovation/%d/view/%d", true)
-        );
     }
 }
