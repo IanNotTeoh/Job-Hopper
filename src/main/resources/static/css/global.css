@@ -5,7 +5,7 @@ body {
     padding-top: 150px;
 }
 /*Text*/
-h1,#jobTitle,#confirmPageModalLabel, #h5Title {
+h1,h3,#jobTitle,#confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
     color: #001A59;
