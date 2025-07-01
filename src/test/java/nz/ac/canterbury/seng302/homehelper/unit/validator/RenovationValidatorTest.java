@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.Assertions;
@@ -40,6 +41,7 @@ class RenovationValidatorTest {
     private TagRepository tagRepository;
     private RenovationService recordService;
     private RenovationRecord renovationRecord;
+    private ProfanityService profanityService;
     private UserProfile userProfile;
 
     static Stream<Arguments> validRenovationNameInputs() {
@@ -277,7 +279,8 @@ class RenovationValidatorTest {
         userProfile = mock(UserProfile.class);
 
         recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(TaskRepository.class), mock(EntityManager.class));
-        renovationValidator = new RenovationValidator(recordService);
+        profanityService = mock(ProfanityService.class);
+        renovationValidator = new RenovationValidator(recordService, profanityService);
     }
 
     @ParameterizedTest
@@ -299,7 +302,7 @@ class RenovationValidatorTest {
     @Test
     void CheckRenovationRecord_NoDuplicates_NoErrorsAdded() {
         recordService = mock(RenovationService.class);
-        renovationValidator = new RenovationValidator(recordService);
+        renovationValidator = new RenovationValidator(recordService, profanityService);
 
         HashMap<String, String> errors = new HashMap<>();
         String renovationRecordName = "New Renovation";
@@ -316,7 +319,7 @@ class RenovationValidatorTest {
     @Test
     void CheckRenovationRecord_HaveDuplicates_ErrorsAdded() {
         recordService = mock(RenovationService.class);
-        renovationValidator = new RenovationValidator(recordService);
+        renovationValidator = new RenovationValidator(recordService, profanityService);
 
         HashMap<String, String> errors = new HashMap<>();
         String renovationRecordName = "New Renovation";
