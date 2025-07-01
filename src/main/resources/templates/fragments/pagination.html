@@ -24,12 +24,12 @@
                     </li>
                     <a class="btn btn-primary paginationEnd"
                        th:classappend="${pageNo >= maxPage} ? ' disabled'"
-                       th:href="@{${paginationBaseUrl}(pageNo=${(renovationRecords.number + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                       th:href="@{${paginationBaseUrl}(pageNo=${(paginateCard.number + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
                         Next
                     </a>
                 </ul>
 
-                <!--            Button for more than 10 pages +=2 pages-->
+                <!-- Button for more than 10 pages +=2 pages-->
                 <ul class="pagination mb-0" th:if="${totalNumPages > 10}">
                     <a class="btn btn-primary paginationEnd"
                        th:classappend="${pageNo <= 0} ? ' disabled'"
@@ -60,7 +60,8 @@
                    placeholder="Go to..."
                    th:attr="
                           max=${maxPage},
-                          data-user-id=${userId}"
+                          data-user-id=${userId},
+                          data-record-id=${recordId}"
                    th:data-search-string="${searchString}">
             <button class="btn rounded-3 p-1" id="goButton" type="button">Go</button>
         </div>

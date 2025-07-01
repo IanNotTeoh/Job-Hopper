@@ -12,7 +12,8 @@
 </head>
 
 <body id="pageWithNavbar"
-      th:with="paginationBaseUrl=@{/renovation/search/{id}(id=${userId})}">
+      th:with="paginationBaseUrl=@{/renovation/search/{id}(id=${userId})},
+      paginateCard=${renovationRecords}">
 
 <header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container mt-4">

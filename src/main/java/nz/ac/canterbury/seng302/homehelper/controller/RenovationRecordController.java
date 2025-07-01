@@ -428,7 +428,6 @@ public class RenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-
         name = name.trim();
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);

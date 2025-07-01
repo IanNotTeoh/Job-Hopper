@@ -18,9 +18,12 @@
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
 </head>
-<body id="pageWithNavbar">
+<body id="pageWithNavbar"
+      th:with="paginationBaseUrl=@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})},
+      paginateCard=${renovationTasks}">
+
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-<div class="d-flex justify-content-center align-items-start ">
+<div class="d-flex justify-content-center align-items-start" id="viewRenovations">
     <div class="container-fluid w-100 m-2 m-md-4 m-lg-5">
         <div>
             <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
@@ -199,7 +202,6 @@
                                 </p>
 
                                 <a class="cancel-btn btn rounded-3 mb-2"
-                                   id="secondary"
                                    th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}"
                                    th:if="${userOwnsRecord}">
                                     <svg class="bi bi-pencil-square me-2"
@@ -217,110 +219,7 @@
                             </div>
                     </div>
                 </div>
-
-
-
-                <!--    Pagination logic and buttons -->
-                <div class="d-flex justify-content-center align-items-center flex-wrap mt-3 mb-1 mt-5"
-                     id="viewRenovations">
-                    <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
-
-                        <!--            Buttons for 1-10 pages-->
-                        <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
-                            <li class="page-item">
-                            <a class="page-link"
-                               th:classappend="${pageNo <= 0} ? ' disabled'"
-                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${(pageNo - 1)},  pageSize=${pageSize})}">
-                                Prev
-                            </a>
-                            </li>
-                            <li class="page-item"
-                                th:each="i : ${#numbers.sequence(0, maxPage)}"
-                                th:if="${totalNumPages <= 10}">
-                                <a class="page-link"
-                                   th:classappend="${pageNo == i} ? ' current-page-active'"
-                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
-                                   th:text="${i + 1}">
-                                </a>
-                            </li>
-                            <li class="page-item">
-                            <a class="page-link"
-                               th:classappend="${pageNo >= maxPage} ? ' disabled'"
-                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId} ,pageNo=${(renovationTasks.number + 1)}, pageSize=${pageSize})}">
-                                Next
-                            </a>
-                            </li>
-                        </ul>
-
-                        <!--            Button for more than 10 pages +=2 pages-->
-                        <ul class="pagination mb-0 " th:if="${totalNumPages > 10}">
-                            <li class="page-item">
-                            <a class="page-link"
-                               th:classappend="${pageNo <= 0} ? ' disabled'"
-                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${0},  pageSize=${pageSize})}">
-                                First
-                            </a>
-                            </li>
-                            <li class="page-item"
-                                th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
-                                     (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
-                                <a class="page-link"
-                                   th:classappend="${pageNo == i} ? ' current-page-active'"
-                                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${i},  pageSize=${pageSize})}"
-                                   th:text="${i + 1}">
-                                </a>
-                            </li>
-                            <li class="page-item">
-                            <a class="page-link"
-                               th:classappend="${pageNo >= maxPage} ? ' disabled'"
-                               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId}, pageNo=${maxPage},  pageSize=${pageSize})}">
-                                Last
-                            </a>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
-
-<!--                more than 10 pages with go -->
-                <div class="input-group justify-content-center mt-2"
-                     th:if="${totalNumPages > 10}">
-
-                    <input autofocus class="form-control w-25" id="pageInput"
-                           min="0"
-                           placeholder="Go to..."
-                           th:attr="
-                          max=${maxPage},
-                          data-user-id=${userId},
-                          data-record-id=${recordId}"
-                    >
-                    <button class="btn btn-outline-primary fw-semibold"
-                            id="goButton" type="button">Go</button>
-                </div>
-
-<!--modal error pagination -->
-                <div aria-hidden="true" class="modal fade" data-bs-backdrop="static" id="errorPageJumpModal"
-                     tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered custom-modal-width" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title"
-                                    id="confirmPageModalLabel" >Confirm Page Jump</h5>
-                            </div>
-                            <div class="modal-body">
-                                <div> The page number is outside the range of available pages <span
-                                        id="modalBodyText"> </span></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button class="btn btn-lg btn-primary " id=
-                                        "primary" data-bs-dismiss="modal"
-                                        type="button">Cancel
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-<!--            ROOMS -->
+                <!--            ROOMS -->
             <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <ul id="list-container">
@@ -338,5 +237,7 @@
         </div>
     </div>
 </div>
+</div>
+<div th:insert="fragments/pagination :: pager"></div>
 </body>
 </html>
