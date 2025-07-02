@@ -41,7 +41,7 @@ function updateTaskRoomList() {
         const button = document.createElement("button");
         const isSelected = selectedTaskRoomIds.includes(room.id);
 
-        li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-break";
+        li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-nowrap";
         li.id = `room-${room.id}`;
         span.textContent = room.name;
         span.style.opacity = isSelected ? "1" : "0.3";
