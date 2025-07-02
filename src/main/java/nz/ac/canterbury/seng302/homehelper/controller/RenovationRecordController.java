@@ -428,7 +428,6 @@ public class RenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-        createTestRenovations(user); // todo:remove this line
         name = name.trim();
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
@@ -686,17 +685,6 @@ public class RenovationRecordController {
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Failed to delete tag association. Please try again later."));
-        }
-    }
-
-
-    // todo: remove this method below
-    private void createTestRenovations(Optional<UserProfile> user) {
-        for (int i = 1; i <= 35; i++) {
-            String name = "Renovation " + i;
-            String description = "Auto-generated record for Renovation " + i;
-            RenovationRecord renovationRecord = new RenovationRecord(name, description, user.get());
-            renovationService.newRenovationRecord(renovationRecord);
         }
     }
 }
