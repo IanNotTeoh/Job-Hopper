@@ -219,6 +219,7 @@
                             </div>
                     </div>
                 </div>
+                <div th:insert="fragments/pagination :: pager"></div>
                 <!--            ROOMS -->
             <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
@@ -238,6 +239,5 @@
     </div>
 </div>
 </div>
-<div th:insert="fragments/pagination :: pager"></div>
 </body>
 </html>

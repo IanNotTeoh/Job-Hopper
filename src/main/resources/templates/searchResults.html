@@ -49,7 +49,7 @@
                            th:text="${#strings.abbreviate(renovation.getDescription(), 75)}">
                         </p>
                         <!-- Renovation rooms -->
-                        <ul class="card-text rooms ps-3">
+                        <ul class="card-text ps-3">
                             <li class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
                                 id="roomBadge"
                                 th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
@@ -64,7 +64,7 @@
 
                     <!-- Card Buttons -->
                     <div class="d-flex justify-content-center mt-4 gap-3">
-                        <a class="btn btn-d btn-primary  px-2 px-md-3 px-lg-4" id="secondary"
+                        <a class="btn btn-primary  px-2 px-md-3 px-lg-4" id="secondary"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()}, browsePageNo=${pageNo}, browsePageSize=${pageSize}, searchString=${searchString})}">
                             View
                         </a>
