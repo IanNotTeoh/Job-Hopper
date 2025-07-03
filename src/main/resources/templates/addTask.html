@@ -14,7 +14,7 @@
 
 </head>
 <body id="pageWithNavbar">
-<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start">
     <div class="card container-fluid p-5 shadow-lg w-50">
         <div>
@@ -23,12 +23,13 @@
                 <h1 class="mb-5 text-center" th:text="'My ' + ${name} + ' Renovation'"></h1>
             </div>
             <div class="mb-3">
-                <span class="span-text d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
+                <span class="span-text d-block" th:text="${description}" ></span>
             </div>
 
+            <hr class="horizontal-line-break">
+
             <!--Add task form-->
-            <hr style="height: 2px; background-color: black; border: none;">
-            <h3 class="card-title mt-1" id="h5Title">Add Tasks:</h3>
+            <h3 class="card-title mt-1" id="h5Title">Add Task:</h3>
             <form id="taskForm" th:action="@{/renovation/{id}/task/new/{recordId} (id=${userId}, recordId=${recordId})}"
                   method="post">
                 <!--Task name input-->
@@ -38,7 +39,7 @@
                     <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
-                           autofocus maxlength="110">
+                           maxlength="110">
                 </div>
                 <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
                      class="alert alert-danger mt-2 custom-error" role="alert">
@@ -55,7 +56,7 @@
                               oninput="descriptionCount(); checkInput(this, 'description-required')"
                               data-cy="description"
                               maxlength="1000"
-                              style="height: 200px; font-size: 16px; resize: vertical;"></textarea>
+                              style="height: 200px;"></textarea>
                     <small id="maxValue"><span id="counter">0</span> / 512
                         characters</small>
                 </div>
@@ -84,12 +85,12 @@
                 <div class="mb-3 position-relative">
                     <label class="form-label h5 fw-semibold" for="taskDate">Task Date</label>
                     <div class="input-group">
-
-                    </div> <input id="taskDate"
-                                  type="date"
-                                  class="form-control"
-                                  th:value="${taskDate}" />
-                    <input type="hidden" name="date" id="formattedDate" th:value="${taskDate}" />
+                        <input id="taskDate"
+                               type="date"
+                               class="form-control"
+                               th:value="${taskDate}" />
+                        <input type="hidden" name="date" id="formattedDate" th:value="${taskDate}" />
+                    </div>
                 </div>
 
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
