@@ -4,10 +4,6 @@ body {
 #pageWithNavbar {
     padding-top: 150px;
 }
-#form {
-    margin-top: 135px;
-    max-width: 1000px;
-}
 /*Text*/
 h1,#jobTitle,#confirmPageModalLabel, #h5Title {
     font-weight: bold;
@@ -16,9 +12,6 @@ h1,#jobTitle,#confirmPageModalLabel, #h5Title {
 }
 label.form-label {
     color: #001A59;
-}
-span.requiredText{
-    color: #FD3735
 }
 
 /*Location*/
