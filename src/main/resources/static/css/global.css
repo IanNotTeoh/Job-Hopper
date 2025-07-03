@@ -9,7 +9,7 @@ body {
     max-width: 1000px;
 }
 /*Text*/
-h1,#jobTitle,#confirmPageModalLabel, #h5Title {
+h1,h3,#jobTitle,#confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
     color: #001A59;
@@ -166,7 +166,8 @@ span.requiredText{
     transform: scale(1.1);
 }
 [id^="reset-"],
-#secondary {
+#secondary,
+#secondary2 {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
@@ -181,7 +182,8 @@ span.requiredText{
 
 }
 [id^="reset-"]:hover,
-#secondary:hover {
+#secondary:hover,
+#secondary2:hover {
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
