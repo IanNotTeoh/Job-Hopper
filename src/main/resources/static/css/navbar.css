@@ -4,7 +4,6 @@
 .custom-navbar .dropdown-submenu,
 .custom-navbar button,
 .nav-link {
-    padding: 8px 15px;
     border-radius: 8px;
     transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
     cursor: pointer;
@@ -302,6 +301,11 @@ button.navbar-signout-btn {
     a.nav-link,
     a.btn {
         font-size: 0.8rem !important;
+    }
+
+    .search-toggle-icon {
+        width: 20px !important;
+        height: 20px !important;
     }
 
     span {
