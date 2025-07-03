@@ -9,11 +9,9 @@
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/passwordToggle.js}"></script>
+    <script th:src="@{/inputForm.js}"></script>
 </head>
-<style>
-
-</style>
-
 <body>
 <div class="d-flex justify-content-center align-items-center min-vh-100 pt-5 pb-5">
     <div class="container-fluid">
@@ -113,7 +111,7 @@
                     Register
                 </button>
                 <a
-                        class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secodary"
+                        class="btn btn-lg btn-outline-primary px-4 px-md-5 px-lg-6" id="secondary"
                    th:href="@{index}">Cancel</a>
             </div>
         </form>
@@ -122,6 +120,5 @@
         </div>
     </div>
 </div>
-<script th:src="@{/passwordToggle.js}"></script>
 </body>
 </html>
