@@ -1,7 +1,3 @@
-
-span.requiredText{
-    color: #FD3735
-}
 #addRooms {
     color: #5699e3;
     border: 2px solid #5699e3;
@@ -18,6 +14,7 @@ span.requiredText{
     transform: scale(1.1);
 }
 
+
 #secondary {
     color: #5699e3;
     border: 2px solid #5699e3;
@@ -27,6 +24,8 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
+
+
 
 
 }
@@ -46,16 +45,11 @@ span.requiredText{
             border 0.3s ease-in-out;
 
 
+
+
 }
 #primary:hover {
     background-color: #001A59;
     color: white;
     transform: scale(1.1);
 }
-
-#form {
-    margin-top: 135px;
-    max-width: 800px;
-}
-
-
