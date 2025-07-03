@@ -10,8 +10,18 @@ h1,h3,#jobTitle,#confirmPageModalLabel, #h5Title {
     text-align: center;
     color: #001A59;
 }
+h2 {
+    color: #001A59;
+    font-weight: bold;
+    text-align: center;
+}
 label.form-label {
     color: #001A59;
+}
+#labelProfile,
+#labelProfile2{
+    color: #001A59;
+    font-weight: bold;
 }
 
 /*Location*/
@@ -206,4 +216,25 @@ label.form-label {
     white-space: normal;
 }
 
+/*tabs*/
+.nav-link{
+            color: #001A59;
+            font-weight: 500;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
+            background-color: transparent;
+        }
+.nav-link:hover {
+    color: #FD3735;
+    background-color: #f8f9fa;
+}
+
+.nav-link.active {
+    color: #FD3735 !important;
+    font-weight: 700;
+    background-color: #fff !important;
+}
 
