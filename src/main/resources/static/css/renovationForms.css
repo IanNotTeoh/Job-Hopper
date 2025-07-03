@@ -2,7 +2,7 @@
 span.requiredText{
     color: #FD3735
 }
-#addRooms{
+#addRooms {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
@@ -12,7 +12,7 @@ span.requiredText{
             transform 0.2s ease,
             border 0.3s ease-in-out;
 }
-#addRooms:hover{
+#addRooms:hover {
     background-color: #5699e3;
     color: white;
     transform: scale(1.1);
