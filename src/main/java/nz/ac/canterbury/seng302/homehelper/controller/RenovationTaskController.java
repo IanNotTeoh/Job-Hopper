@@ -4,7 +4,6 @@ import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;

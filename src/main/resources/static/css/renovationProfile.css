@@ -133,3 +133,9 @@ input:checked + .slider::before {
     font-weight: 500;
 }
 
+/*pagination active page */
+.page-link.active {
+    color: #FD3735;
+    background-color: #cacaca;
+    border-color: #b6b6b6;
+}

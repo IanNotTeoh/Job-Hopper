@@ -66,7 +66,7 @@
                     </svg>
                     Add new task
                 </a>
-                <a class="btn btn-md btn-outline-primary" id="secondary"
+                <a class="btn btn-md btn-outline-primary" id="secondary2"
                    th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
                          width="20" xmlns="http://www.w3.org/2000/svg">
@@ -201,7 +201,7 @@
                                    th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
                                 </p>
 
-                                <a class="cancel-btn btn rounded-3 mb-2"
+                                <a class="cancel-btn btn rounded-3 mb-2" id="secondary"
                                    th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}"
                                    th:if="${userOwnsRecord}">
                                     <svg class="bi bi-pencil-square me-2"

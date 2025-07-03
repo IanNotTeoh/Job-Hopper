@@ -3,7 +3,8 @@
 <body>
     <div th:fragment="pager">
         <!-- Pagination logic and buttons -->
-        <div class="d-flex justify-content-center align-items-center flex-wrap mt-5 mb-1">
+        <div class="d-flex justify-content-center align-items-center flex-wrap mt-5"
+             th:classappend="${totalNumPages > 10} ? ' mb-1' : ' mb-5'">
             <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
 
                 <!-- Buttons for 1-10 pages-->
@@ -72,7 +73,7 @@
             </nav>
         </div>
 
-        <div th:if="${totalNumPages > 10}" class="d-flex justify-content-center mb-3">
+        <div th:if="${totalNumPages > 10}" class="d-flex justify-content-center mb-5">
             <div class="input-group w-auto">
                 <input class="form-control" id="pageInput"
                    min="0"
