@@ -36,69 +36,48 @@ function updateTaskRoomList() {
     const roomList = document.getElementById("list-container");
     roomList.innerHTML = "";
     rooms.forEach((room) => {
-        const li = document.createElement("li");
-        const span = document.createElement("span");
-        const button = document.createElement("button");
+        const badge = document.createElement("span");
         const isSelected = selectedTaskRoomIds.includes(room.id);
 
-        li.className = "d-flex justify-content-between align-items-center p-2 border rounded mb-2 text-nowrap";
-        li.id = `room-${room.id}`;
-        span.textContent = room.name;
-        span.style.opacity = isSelected ? "1" : "0.3";
-        button.type = "button";
-        button.className = "btn btn-sm elimination";
-        button.textContent = isSelected ? "x" : "Add";
-        styleToggleButton(button, isSelected);
-        button.onclick = () => {
+        badge.id = `room-${room.id}`;
+        badge.classList.add(
+            "btn",
+            "btn-sm",
+            isSelected ? "btn-primary" : "btn-outline-primary",
+            "mx-2", "mb-2"
+        );
+
+        badge.style.cursor = "pointer";
+        badge.style.border = "2px solid #5699e3";
+        badge.textContent = room.name + (isSelected ? " ×" : " +");
+
+        // Handles toggling of colours and room list if room selected
+        if (isSelected) {
+            const hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "taskRooms";
+            hidden.value = room.id;
+            badge.style.backgroundColor = "#5699e3";
+            badge.style.color = "white";
+            badge.appendChild(hidden);
+        } else {
+            badge.style.backgroundColor = "white";
+            badge.style.color = "#5699e3";
+            badge.style.border = "2px solid #5699e3";
+        }
+
+        // Makes whole badge clickable
+        badge.addEventListener("click", () => {
             if (isSelected) {
-                selectedTaskRoomIds = selectedTaskRoomIds.filter(id => id !== room.id);
+                selectedTaskRoomIds =
+                    selectedTaskRoomIds.filter(id => id !== room.id);
             } else {
                 selectedTaskRoomIds.push(room.id);
             }
             updateTaskRoomList();
-        };
-        li.appendChild(span);
-        li.appendChild(button);
-        roomList.appendChild(li);
+        });
+
+        roomList.appendChild(badge);
         console.log(selectedTaskRoomIds)
     });
 }
-
-function styleToggleButton(button, isSelected) {
-    if (isSelected) {
-        styleRedButton(button);
-    } else {
-        styleBlueButton(button);
-    }
-}
-
-function styleRedButton(button) {
-    styleButtonBase(button);
-    button.style.background = "#FD3735";
-    button.addEventListener("mouseout", () => button.style.backgroundColor = "#FD3735");
-}
-
-function styleBlueButton(button) {
-    styleButtonBase(button);
-    button.style.background = "#6699CC";
-    button.addEventListener("mouseout", () => button.style.backgroundColor = "#6699CC");
-}
-
-function styleButtonBase(button) {
-    button.style.color = "#ffffff";
-    button.style.border = "none";
-    button.style.width = "40px";
-    button.style.padding = "5px 10px";
-    button.style.fontSize = "0.7rem";
-    button.style.marginLeft = "1rem";
-    button.style.transition = "background-color 0.4s ease, transform 0.3s ease";
-    button.addEventListener("mouseover", () => {
-        button.style.backgroundColor = "#001A59";
-        button.style.transform = "scale(1.05)";
-    });
-    button.addEventListener("mouseout", () => {
-        button.style.transform = "scale(1)";
-    });
-}
-
-
