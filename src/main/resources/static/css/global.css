@@ -190,7 +190,8 @@ span.requiredText{
     transform: scale(1.1);
 }
 [id^="submit-"],
-#secondaryFull {
+#secondaryFull,
+#secondaryFull2{
     color: #FFFFFF;
     border: 2px solid #5699e3;
     background: #5699e3;
@@ -201,7 +202,8 @@ span.requiredText{
             border 0.3s ease-in-out;
 }
 [id^="submit-"]:hover,
-#secondaryFull:hover {
+#secondaryFull:hover,
+#secondaryFull2:hover{
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
