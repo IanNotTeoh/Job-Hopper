@@ -51,6 +51,9 @@ function updateTaskRoomList() {
         badge.style.border = "2px solid #5699e3";
         badge.textContent = room.name + (isSelected ? " ×" : " +");
 
+        badge.setAttribute("role", "button"); // autofocusing
+        badge.setAttribute("tabindex", "0");
+
         // Handles toggling of colours and room list if room selected
         if (isSelected) {
             const hidden = document.createElement("input");

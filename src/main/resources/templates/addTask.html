@@ -23,7 +23,7 @@
                 <h1 class="mb-5 text-center" th:text="'My ' + ${name} + ' Renovation'"></h1>
             </div>
             <div class="mb-3">
-                <span class="span-text d-block" th:text="${description}" ></span>
+                <span class="d-block" th:text="${description}" ></span>
             </div>
 
             <hr class="horizontal-line-break">
@@ -42,7 +42,7 @@
                            maxlength="110">
                 </div>
                 <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${taskNameErrorMessage}"></span>
                 </div>
 
@@ -61,7 +61,7 @@
                         characters</small>
                 </div>
                 <div th:if="${taskDescriptionErrorMessage != null and #strings.trim(taskDescriptionErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${taskDescriptionErrorMessage}"></span>
                 </div>
 
@@ -94,18 +94,18 @@
                 </div>
 
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${renovationTaskDateErrorMessage}"></span>
                 </div>
 
                 <!-- Other Error Messages -->
                 <div th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${roomErrorMessage}"></span>
                 </div>
 
                 <!-- Form buttons -->
-                <div class="mt-4 d-flex justify-content-around gap-1 register-buttons">
+                <div class="mt-4 d-flex justify-content-around gap-1">
                     <button type="submit"
                             class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
                             id ="primary">Create
