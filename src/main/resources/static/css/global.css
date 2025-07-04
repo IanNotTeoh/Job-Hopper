@@ -17,6 +17,7 @@ h2 {
 }
 label.form-label {
     color: #001A59;
+    font-family: 'Source Sans Pro', sans-serif;
 }
 #labelProfile,
 #labelProfile2{

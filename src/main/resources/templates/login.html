@@ -1,31 +1,24 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="">
 <head th:data-context-path="${appContextPath}">
-    <meta context="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Log In</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <style>
-
-        button.btn-primary,
-        a.cancel-btn {
-            width: clamp(90px, 40%, 300px);
-        }
-
-    </style>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
     <script th:src="@{/passwordToggle.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
 </head>
 
 <body>
 
-<div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
-    <div class="card p-4 shadow-lg container-fluid">
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-lg rounded-4">
         <img alt="logIn icon"
              class="mx-auto d-block mb-4 mt-3" height="60" th:src="@{/css/images/logIn.svg}"
              width="60">
-        <h2 class="card-title mb-4">Please Log In</h2>
+        <h2 class="card-title text-center fw-bold mb-4">Please Log In</h2>
         <div
                 class="alert alert-success mt-3"
                 role="alert" th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}">
@@ -55,22 +48,24 @@
                 <input autofocus class="form-control" data-cy="password" maxlength="256"
                        id="password" oninput="checkInput(this,'password-required')" th:name="password" th:value="${password}"
                        type="password">
-                <input class="mt-4" onclick="togglePasswords()" type="checkbox"> Show Password
+                <label>
+                    <input class="mt-4" onclick="togglePasswords()" type="checkbox">
+                </label> Show Password
                 <a class="btn-link d-block mt-3" th:href="@{/forgot-password}">Forgot your password?</a>
             </div>
-            <!-- Show error message if authentication fails -->
+            <!-- Show an error message if authentication fails -->
             <div class="alert alert-danger mt-2"
                  role="alert" th:if="${loginErrorMessage}">
                 <span th:text="${loginErrorMessage}"></span>
             </div>
 
-            <div class="text-center m-6 register-buttons mt-4">
+            <div class="d-flex justify-content-center gap-3 mt-4">
                 <button
-                        class="submit-btn btn-primary rounded-4 text-center pt-2 pb-2"
-                        type="submit"> Sign In
+                        class="btn btn-lg sign-in-btn rounded-4 fw-semibold"
+                        type="submit">Sign In
                 </button>
                 <a
-                        class="cancel-btn btn-primary rounded-4 text-center pt-2 pb-2"
+                        class="btn btn-lg cancel-btn rounded-4 fw-semibold"
                         th:href="@{/index}">Cancel</a>
             </div>
         </form>
