@@ -12,7 +12,7 @@ function addressAutocomplete(containerElement, callback) {
 
     const MIN_ADDRESS_LENGTH = 3;
     // this here is the delay before sending another API request
-    const DEBOUNCE_DELAY = 500;
+    const DEBOUNCE_DELAY = 300;
 
     let currentTimeout;
     let currentPromiseReject;

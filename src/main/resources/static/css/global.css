@@ -4,27 +4,27 @@ body {
 #pageWithNavbar {
     padding-top: 150px;
 }
-/*Text*/
-h1,h3,#jobTitle,#confirmPageModalLabel, #h5Title {
-    font-weight: bold;
-    text-align: center;
-    color: #001A59;
+#form {
+    margin-top: 135px;
+    max-width: 1000px;
 }
-h2 {
-    color: #001A59;
+/*Text*/
+h1,h3,h2,#jobTitle,#confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
+    color: #001A59;
 }
 label.form-label {
     color: #001A59;
 }
+span.requiredText{
+    color: #FD3735
+}
+
 #labelProfile,
 #labelProfile2{
     color: #001A59;
     font-weight: bold;
-}
-span.requiredText{
-    color: #FD3735
 }
 
 
@@ -36,7 +36,6 @@ span.requiredText{
 #locationToggleArrow {
     color: #001A59;
 }
-
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
     color: #FD3735;
@@ -103,8 +102,6 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
-
 }
 #addRooms:hover {
     background-color: #5699e3;
@@ -114,7 +111,6 @@ span.requiredText{
 .btn-hover:hover {
     background-color: #001A59;
 }
-
 #goButton {
     color: #001A59;
     transition: color 0.3s ease;
@@ -141,7 +137,6 @@ span.requiredText{
     border: 2px solid #001A59;
     transform: scale(1.1);
 }
-
 #primary,#delete_confirm {
     border: 0;
     background-color: #FD3735;
@@ -150,7 +145,6 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
 
 }
 #primary:hover,#delete_confirm:hover {
@@ -169,8 +163,6 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
-
 }
 [id^="reset-"]:hover,
 #secondary:hover,
@@ -181,7 +173,8 @@ span.requiredText{
     transform: scale(1.1);
 }
 [id^="submit-"],
-#secondaryFull {
+#secondaryFull,
+#secondaryFull2{
     color: #FFFFFF;
     border: 2px solid #5699e3;
     background: #5699e3;
@@ -192,7 +185,8 @@ span.requiredText{
             border 0.3s ease-in-out;
 }
 [id^="submit-"]:hover,
-#secondaryFull:hover {
+#secondaryFull:hover,
+#secondaryFull2:hover{
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
@@ -210,7 +204,6 @@ span.requiredText{
 #pageInput{
     max-width: 82px ;
 }
-
 /*renovation record badges rooms*/
 #roomBadge {
     background: rgb(86, 153, 227);
