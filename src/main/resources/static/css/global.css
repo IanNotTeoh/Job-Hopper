@@ -28,6 +28,12 @@ span.requiredText{
 }
 
 
+.horizontal-line-break{
+    height: 2px;
+    background-color: black;
+    border: none;
+}
+
 /*Location*/
 #locationToggleArrow,
 #locationToggleText {
@@ -164,7 +170,9 @@ span.requiredText{
             transform 0.2s ease,
             border 0.3s ease-in-out;
 }
+
 [id^="reset-"]:hover,
+[id^="room-"]:hover,
 #secondary:hover,
 #secondary2:hover {
     background-color: #001A59;

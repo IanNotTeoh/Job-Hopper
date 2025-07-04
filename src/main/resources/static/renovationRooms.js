@@ -55,7 +55,7 @@ function updateRoomList() {
         li.innerHTML = `
            ${room}
            <input type="hidden" name="rooms" value="${room}">
-           <button type="button" class="btn btn-sm text-white btn-hover" onclick="removeRoom(${index})">X</button>
+           <button type="button" class="btn btn-sm text-white btn-hover" onclick="removeRoom(${index})">×</button>
        `;
         roomList.appendChild(li);
     });
