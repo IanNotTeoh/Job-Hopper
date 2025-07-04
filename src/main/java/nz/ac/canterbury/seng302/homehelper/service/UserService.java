@@ -60,6 +60,7 @@ public class UserService {
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setEmail(email);
+        this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
     public void updateUser(UserProfile userProfile) {
