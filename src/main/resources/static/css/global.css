@@ -9,7 +9,7 @@ body {
     max-width: 1000px;
 }
 /*Text*/
-h1,h3,#jobTitle,#confirmPageModalLabel, #h5Title {
+h1,h3,h2,#jobTitle,#confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
     color: #001A59;
@@ -21,6 +21,12 @@ span.requiredText{
     color: #FD3735
 }
 
+#labelProfile,
+#labelProfile2{
+    color: #001A59;
+    font-weight: bold;
+}
+
 
 /*Location*/
 #locationToggleArrow,
@@ -30,8 +36,6 @@ span.requiredText{
 #locationToggleArrow {
     color: #001A59;
 }
-
-
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
     color: #FD3735;
@@ -42,7 +46,6 @@ span.requiredText{
     font-size: 1.2rem;
 }
 
-
 .location-toggle.expanded .dropdown-arrow {
     transform: rotate(180deg);
 }
@@ -50,7 +53,6 @@ span.requiredText{
     position: relative;
     width: 100%;
 }
-
 
 .autocomplete-items {
     position: absolute;
@@ -66,7 +68,6 @@ span.requiredText{
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-
 .autocomplete-items div {
     padding: 10px;
     cursor: pointer;
@@ -74,16 +75,13 @@ span.requiredText{
     border-bottom: 1px solid #eee;
 }
 
-
 .autocomplete-items div:last-child {
     border-bottom: none;
 }
 
-
 .autocomplete-items div:hover {
     background-color: #f0f0f0;
 }
-
 
 #autocomplete-nomatch,
 #autocomplete-nomatch:hover{
@@ -104,10 +102,6 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
-
-
-
 }
 #addRooms:hover {
     background-color: #5699e3;
@@ -117,8 +111,6 @@ span.requiredText{
 .btn-hover:hover {
     background-color: #001A59;
 }
-
-
 #goButton {
     color: #001A59;
     transition: color 0.3s ease;
@@ -145,8 +137,6 @@ span.requiredText{
     border: 2px solid #001A59;
     transform: scale(1.1);
 }
-
-
 #primary,#delete_confirm {
     border: 0;
     background-color: #FD3735;
@@ -155,9 +145,6 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
-
-
 
 }
 #primary:hover,#delete_confirm:hover {
@@ -176,10 +163,6 @@ span.requiredText{
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
-
-
-
 }
 [id^="reset-"]:hover,
 #secondary:hover,
@@ -221,8 +204,6 @@ span.requiredText{
 #pageInput{
     max-width: 82px ;
 }
-
-
 /*renovation record badges rooms*/
 #roomBadge {
     background: rgb(86, 153, 227);
@@ -231,3 +212,26 @@ span.requiredText{
     max-width: fit-content;
     white-space: normal;
 }
+
+/*tabs*/
+.nav-link{
+            color: #001A59;
+            font-weight: 500;
+            transition:
+                    background-color 0.3s ease-in-out,
+                    color 0.3s ease-in-out,
+                    transform 0.2s ease,
+                    border 0.3s ease-in-out;
+            background-color: transparent;
+        }
+.nav-link:hover {
+    color: #FD3735;
+    background-color: #f8f9fa;
+}
+
+.nav-link.active {
+    color: #FD3735 !important;
+    font-weight: 700;
+    background-color: #fff !important;
+}
+

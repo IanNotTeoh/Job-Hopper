@@ -257,10 +257,7 @@ button.signout-btn {
         font-size: 2.5rem !important;
     }
 
-    .profile-flex-container {
-        flex-direction: column;
-        align-items: start;
-    }
+
 
     #userDetailsProfile {
         margin-left: -8rem !important;

@@ -6,25 +6,22 @@
     <title>Registration Page</title>
     <link rel="stylesheet"
           th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
     <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/passwordToggle.js}"></script>
+    <script th:src="@{/inputForm.js}"></script>
 </head>
-<style>
-    button.submit-btn,
-    button.btn-primary,
-    a.cancel-btn {
-        width: clamp(90px, 40%, 300px);
-    }
-</style>
-
 <body>
-<div class="d-flex justify-content-center align-items-center min-vh-100 h-70">
-    <div class="card p-4 shadow-lg container-fluid">
-        <h2 class="card-title mb-4 text-center">Register</h2>
-        <form method="post" th:action="@{register}">
+<div class="d-flex justify-content-center align-items-center min-vh-100 pt-5 pb-5">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-9 col-lg-6">
+                <div class="card pb-5 pt-5 px-3 px-md-5 px-lg-6" id="form">
+                    <h1 class="mb-5 text-center">Register</h1>
+                    <form method="post" th:action="@{register}">
             <div class="mb-3">
-                <label class="form-label" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
+                <label class="form-label h5 fw-semibold" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
                 <input autofocus class="form-control" data-cy="firstName" id="firstName" maxlength="80"
                        oninput="checkInput(this,'firstName-required')" placeholder="Jane" th:name="firstName"
                        th:value="${firstName}" type="text">
@@ -35,7 +32,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="lastName">Last Name </label>
+                <label class="form-label h5 fw-semibold" for="lastName">Last Name </label>
                 <input autofocus class="form-control" data-cy="lastName" id="lastName" maxlength="160"
                        placeholder="..." th:name="lastName" th:value="${lastName}" type="text">
             </div>
@@ -45,7 +42,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="email">Email <span
+                <label class="form-label h5 fw-semibold" for="email">Email <span
                         class="requiredText" id="email-required">*</span></label>
                 <input autofocus class="form-control" data-cy="email" maxlength="640"
                        id="email" oninput="checkInput(this,'email-required')"
@@ -58,7 +55,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="password">Password <span
+                <label class="form-label h5 fw-semibold" for="password">Password <span
                         class="requiredText" id="password-required">*</span></label>
                 <div class="alert alert-info">
                     Your password must be at least 8 characters long and include at least one uppercase letter, one
@@ -74,7 +71,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="rePassword">Re-enter Password
+                <label class="form-label h5 fw-semibold" for="rePassword">Re-enter Password
                     <span class="requiredText" id="rePassword-required">*</span></label>
                 <input autofocus class="form-control" data-cy="rePassword" maxlength="256"
                        id="rePassword" oninput="checkInput(this,'rePassword-required')"
@@ -95,7 +92,9 @@
             <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
                data-bs-target="#locationSection"
                data-bs-toggle="collapse" id="locationToggle">
-                <span id="locationToggleText">Add Location (Optional)</span>
+                <label class="form-label h4 fw-semibold"
+                      id="locationToggleText">Add Location
+                    (Optional)</label>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
             </p>
             <div class="collapse" id="locationSection">
@@ -104,17 +103,22 @@
             <!--used to automatically open the dropdown if there is an error refresh-->
             <input id="locationHasError" th:if="${hasLocationError}"
                    type="hidden" value="true"/>
-            <div class="text-center m-6 register-buttons mt-4">
-                <button class="submit-btn btn-primary rounded-4 pt-2 pb-2"
+            <div
+                    class="mt-4 d-flex justify-content-center gap-5 register-buttons">
+                <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                        id="primary"
                         type="submit">
                     Register
                 </button>
-                <a class="cancel-btn btn-primary rounded-4  pt-2 pb-2"
+                <a
+                        class="btn btn-lg btn-outline-primary px-4 px-md-5 px-lg-6" id="secondary"
                    th:href="@{index}">Cancel</a>
             </div>
         </form>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-<script th:src="@{/passwordToggle.js}"></script>
 </body>
 </html>
