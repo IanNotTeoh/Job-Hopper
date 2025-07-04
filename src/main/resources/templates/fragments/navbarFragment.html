@@ -12,8 +12,8 @@
 
         <a
                 class="navbar-brand navbar-header fs-1 fw-bold ps-lg-3 ps-md-2 ps-sm-1"
-           th:href="@{/main}"
-        id = "text-0">Home Helper</a>
+                id="text-0"
+                th:href="@{/main}">Home Helper</a>
 
         <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
                 class="navbar-toggler"
@@ -22,53 +22,52 @@
         </button>
         <div class="collapse navbar-collapse justify-content-start justify-content-lg-end" id="globalNavBarDropdown">
 
-        <ul
-                    class="navbar-nav d-flex align-items-start align-items-lg-center align-items-md-start text-start gap-3 pe-5 ps-md-5">
+            <ul class="navbar-nav d-flex align-items-start align-items-lg-center align-items-md-start text-start gap-2 pe-5 ps-md-1">
                 <!-- collapsible search bar -->
                 <li class="nav-item">
                     <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
-                            <form class="d-flex">
-                                <div class="input-group h-15 mt-1">
-                                    <input
-                                            type="search"
-                                            id="searchBox"
-                                            aria-label="Search"
-                                            placeholder="Search..."
-                                            class="form-control rounded-start-pill"
-                                            style="color: #222222 !important;"
-                                    />
-                                    <button
-                                            type="button"
-                                            class="btn btn-light rounded-end-pill d-flex align-items-center justify-content-center"
-                                            style="width: 3rem;"
-                                            id="searchButton"
-                                            onclick="submitSearch()"
-                                    >
-                                        <svg
-                                                class="bi bi-search"
-                                                fill="#001A59"
-                                                height="20"
-                                                width="20"
-                                                viewBox="0 0 16 16"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                style="background-color:
+                        <form class="d-flex">
+                            <div class="input-group h-15 mt-1">
+                                <input
+                                        aria-label="Search"
+                                        class="form-control rounded-start-pill"
+                                        id="searchBox"
+                                        placeholder="Search..."
+                                        style="color: #222222 !important;"
+                                        type="search"
+                                />
+                                <button
+                                        class="btn btn-light rounded-end-pill d-flex align-items-center justify-content-center"
+                                        id="searchButton"
+                                        onclick="submitSearch()"
+                                        style="width: 3rem;"
+                                        type="button"
+                                >
+                                    <svg
+                                            class="bi bi-search"
+                                            fill="#001A59"
+                                            height="20"
+                                            style="background-color:
                                                 #FFFFFF!important;"
-                                        >
-                                            <path
-                                                    d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
-                                            />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </form>
+                                            viewBox="0 0 16 16"
+                                            width="20"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </li>
 
-<!--                 search toggle, disappears on click-->
+                <!--                 search toggle, disappears on click-->
                 <li class="nav-item" onclick="this.style.display='none';">
-                    <button aria-controls="navbarSearchCollapse" aria-expanded="false" class="btn p-0"
-                            data-bs-target="#navbarSearchCollapse"
-                            data-bs-toggle="collapse" aria-label="Toggle search"
+                    <button aria-controls="navbarSearchCollapse" aria-expanded="false" aria-label="Toggle search"
+                            class="btn p-0"
+                            data-bs-target="#navbarSearchCollapse" data-bs-toggle="collapse"
                             type="button">
                         <svg class="bi bi-search search-toggle-icon" fill="white" height="25" viewBox="0 0 16 16"
                              width="25" xmlns="http://www.w3.org/2000/svg">
@@ -93,12 +92,11 @@
                        href="#" id="text-2" type="button">
                         My Renovations
                     </a>
-                    <div aria-labelledby="renoListDropdown"
-                         class="dropdown-menu">
+                    <div aria-labelledby="renoListDropdown" class="dropdown-menu">
                         <a class="dropdown-item fs-lg-5 fs-md-6 fs-sm-8"
                            id="text-3"
                            th:href="@{/renovation/new}">Create new renovation record</a>
-                        <a class="dropdown-item fs-lg-5 fs-md-5 fs-sm-8"
+                        <a class="dropdown-item fs-lg-5 fs-md-6 fs-sm-8"
                            id="text-4"
                            th:href="@{/redirect-all-renovations}">View all records</a>
                         <div class="dropdown-divider d-none d-xl-block"
@@ -107,14 +105,13 @@
                              th:each="renovation, iterStat : ${navRenovationRecords}"
                              th:if="${iterStat.index < 4}">
                             <a class="dropdown-item fs-lg-5 fs-md-6 fs-sm-8 d-inline-block text-truncate align-middle"
-                               style="max-width:200px;"
                                id="text-"
+                               style="max-width:200px;"
                                th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}"
-                               th:text="${renovation.name}" >
+                               th:text="${renovation.name}">
                             </a>
                         </div>
-                        <a
-                                class="dropdown-item d-none d-xl-block w-50 fs-lg-5 fs-md-6 fs-sm-8" id="text-5"
+                        <a class="dropdown-item d-none d-xl-block w-50 fs-lg-5 fs-md-6 fs-sm-8" id="text-5"
                            th:href="@{/redirect-all-renovations}"
                            th:if="${navRenovationRecords != null and navRenovationRecords.size() > 4}">
                             See more.....
@@ -123,23 +120,16 @@
                 </li>
 
                 <!--                Profile dropdown and display-->
-                <li
-                        class="nav-item dropdown custom-nav-dropdown fs-lg-5 fs-md-6 fs-sm-8"
-                    th:if="${loggedIn}">
+                <li class="nav-item dropdown custom-nav-dropdown fs-lg-5 fs-md-6 fs-sm-8" th:if="${loggedIn}">
                     <a aria-expanded="false"
                        class="nav-link dropdown-toggle d-flex align-items-center profile-dropdown"
                        data-bs-toggle="dropdown"
                        href="#" id="profileDropdown">
-                        <div
-                                class="rounded-circle overflow-hidden bg-white d-flex justify-content-center align-items-center"
-                                style="width:60px; height:60px;"
-                        >
-                            <img
-                                    alt="Profile Image"
-                                    class="img-fluid w-100 h-100"
-                                    style="object-fit:cover;"
-                                    th:src="@{${navProfileImage}}"
-                            />
+                        <div class="profile-image-container justify-content-center">
+                            <img alt="Profile Image"
+                                 class="rounded-circle"
+                                 style="width: 100%; height: 100%; object-fit: cover;"
+                                 th:src="@{${navProfileImage}}"/>
                         </div>
                     </a>
                     <ul aria-labelledby="profileDropdown"
@@ -150,7 +140,9 @@
                         <li>
                             <form method="post" th:action="@{/logout}">
                                 <button
-                                        class="dropdown-item navbar-signout-btn fs-lg-5 fs-md-6 fs-sm-8" type="submit" id="text-7">Sign Out</button>
+                                        class="dropdown-item navbar-signout-btn fs-lg-5 fs-md-6 fs-sm-8" id="text-7"
+                                        type="submit">Sign Out
+                                </button>
                             </form>
                         </li>
                     </ul>

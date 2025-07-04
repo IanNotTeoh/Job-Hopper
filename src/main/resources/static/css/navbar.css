@@ -1,51 +1,123 @@
 
 nav * {
-    background-color: #001A59!important;
-    color: #FFF!important;
+    background-color: #001A59 !important;
+    color: #FFF !important;
 }
 
 [id^='text-'] {
-    color: #FFFFFF!important;
-    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;}
+    color: #FFFFFF !important;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
 [id^='text-']:hover {
     color: #FD3735 !important;
     transform: scale(1.01);
 }
-nav{
+
+nav {
     background-color: #001A59;
 }
-#dropdownDivider{
+
+#dropdownDivider {
     border-top: 1px solid white;
 }
+
 #searchBox {
-    background-color: #FFFFFF!important;
+    background-color: #FFFFFF !important;
 }
+
 #searchButton {
     background-color: #ffffff !important;
     transition: color 0.3s ease;
 
 }
-.profile-image-border {
-    border: 3px solid white;
+
+.custom-navbar .profile-image-container {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #ffffff;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
+
+.custom-navbar .dropdown-menu {
+    background-color: #001A59;
+    border: 2px solid #c4d1ef;
+}
+
+.custom-navbar
 #searchButton:hover {
     transform: scale(1.05);
-    color: #FD3735!important;
+    color: #FD3735 !important;
 
 }
-@media (min-width: 768px) {
-    .fs-md-1 { font-size: 2.5rem; }
-    .fs-md-2 { font-size: 2rem; }
-    .fs-md-3 { font-size: 1.75rem; }
-    .fs-md-4 { font-size: 1.5rem; }
-    .fs-md-5 { font-size: 1.25rem; }
-    .fs-md-6 { font-size: 1rem; }
-}
+
 @media (min-width: 992px) {
-    .fs-lg-1 { font-size: 2.5rem; }
-    .fs-lg-2 { font-size: 2rem; }
-    .fs-lg-3 { font-size: 1.75rem; }
-    .fs-lg-4 { font-size: 1.5rem; }
-    .fs-lg-5 { font-size: 1.25rem; }
-    .fs-lg-6 { font-size: 1rem; }
+
+    .custom-navbar .profile-image-container {
+        width: 50px;
+        height: 50px;
+        border: 2px solid #ffffff;
+    }
+
+    .fs-lg-1 {
+        font-size: 2.5rem;
+    }
+
+    .fs-lg-2 {
+        font-size: 2rem;
+    }
+
+    .fs-lg-3 {
+        font-size: 1.75rem;
+    }
+
+    .fs-lg-4 {
+        font-size: 1.5rem;
+    }
+
+    .fs-lg-5 {
+        font-size: 1.25rem;
+    }
+
+    .fs-lg-6 {
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .fs-md-1 {
+        font-size: 2.5rem;
+    }
+
+    .fs-md-2 {
+        font-size: 2rem;
+    }
+
+    .fs-md-3 {
+        font-size: 1.75rem;
+    }
+
+    .fs-md-4 {
+        font-size: 1.5rem;
+    }
+
+    .fs-md-5 {
+        font-size: 1.25rem;
+    }
+
+    .fs-md-6 {
+        font-size: 1rem;
+    }
+}
+
+@media screen and (max-width: 990px) and (max-height: 932px) {
+    .custom-navbar .profile-image-container {
+        width: 25px;
+        height: 25px;
+        border: 1px solid #ffffff;
+    }
 }
