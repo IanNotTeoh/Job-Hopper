@@ -44,7 +44,7 @@ function updateTaskRoomList() {
             "btn",
             "btn-sm",
             isSelected ? "btn-primary" : "btn-outline-primary",
-            "mx-2", "mb-2"
+            "mx-2", "mb-2", "text-break"
         );
 
         badge.style.cursor = "pointer";
@@ -81,6 +81,5 @@ function updateTaskRoomList() {
         });
 
         roomList.appendChild(badge);
-        console.log(selectedTaskRoomIds)
     });
 }
