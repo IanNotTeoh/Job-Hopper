@@ -1,11 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import io.github.bucket4j.Bucket;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
 import nz.ac.canterbury.seng302.homehelper.record.PerspectiveRequest;
 import nz.ac.canterbury.seng302.homehelper.record.PerspectiveResponse;
 import nz.ac.canterbury.seng302.homehelper.record.PerspectiveComment;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -23,14 +28,16 @@ public class ProfanityService {
 
     private static final String API_URL = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze";
     private static final double PROFANITY_THRESHOlD = 0.7;
+    private final Bucket perspectiveRateLimiter;
 
     private final RestTemplate restTemplate;
 
     @Value("${PERSPECTIVE_API_KEY}")
     private String apiKey;
 
-    public ProfanityService(RestTemplate restTemplate) {
+    public ProfanityService(RestTemplate restTemplate, @Qualifier("perspectiveBucket") Bucket perspectiveRateLimiter) {
         this.restTemplate = restTemplate;
+        this.perspectiveRateLimiter = perspectiveRateLimiter;
     }
 
     /**
@@ -41,6 +48,9 @@ public class ProfanityService {
      * @return the profanity score
      */
     public double getProfanityScore(String text) {
+        if (!perspectiveRateLimiter.tryConsume(1)) {
+            throw new RateLimitExceededException("Perspective API rate limit exceeded");
+        }
         PerspectiveRequest req = new PerspectiveRequest(
                 new PerspectiveComment(text),
                 List.of("en"),
@@ -52,18 +62,26 @@ public class ProfanityService {
                 .queryParam("key", apiKey)
                 .toUriString();
 
-        ResponseEntity<PerspectiveResponse> respEntity = restTemplate.postForEntity(url, req, PerspectiveResponse.class);
-        PerspectiveResponse body = respEntity.getBody();
+        // Handle exception for if API detects rate limit exceeded
+        try {
+            ResponseEntity<PerspectiveResponse> respEntity =
+                    restTemplate.postForEntity(url, req, PerspectiveResponse.class);
+            PerspectiveResponse body = respEntity.getBody();
 
-        if (body == null || body.attributeScores() == null || !body.attributeScores().containsKey("PROFANITY")) {
+            if (body == null || body.attributeScores() == null || !body.attributeScores().containsKey("PROFANITY")) {
+                return 0.0;
+            }
+            return body
+                    .attributeScores()
+                    .get("PROFANITY")
+                    .summaryScore()
+                    .value();
+        } catch (HttpClientErrorException e) { 
+            if (e.getStatusCode() == HttpStatus.TOO_MANY_REQUESTS) {
+                throw new RateLimitExceededException("Perspective API rate limit exceeded");
+            }
             return 0.0;
         }
-
-        return body
-                .attributeScores()
-                .get("PROFANITY")
-                .summaryScore()
-                .value();
     }
 
     /**

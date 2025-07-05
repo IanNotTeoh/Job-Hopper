@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
@@ -257,8 +258,17 @@ public class RenovationValidator {
         }
         InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);
 
-        if (errors.isEmpty() && profanityService.containsProfanity(tag.getName())) {
-            errors.put("name", "Tag name contains profanity.");
+        if (errors.isEmpty()) {
+            try {
+                if (profanityService.containsProfanity(tag.getName())) {
+                    addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, "Tag name contains profanity.");
+                }
+            } catch (RateLimitExceededException e) {
+                //TODO: temporary WIP to indicate rate limit exceeded
+                addErrorsToMap(errors,
+                        TAG_ERROR_ATTRIBUTE,
+                        "WIP: Profanity-check rate limit reached; please try again in a moment.");
+            }
         }
 
         return errors;
