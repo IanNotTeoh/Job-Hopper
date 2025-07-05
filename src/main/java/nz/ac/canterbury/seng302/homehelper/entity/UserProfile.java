@@ -158,8 +158,16 @@ public class UserProfile {
         return firstName;
     }
 
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
     public String getLastName() {
         return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public String getEmail() {
@@ -174,24 +182,12 @@ public class UserProfile {
         return profilePicFilePath;
     }
 
+    public void setProfilePicFilePath(String imagePath) {
+        profilePicFilePath = imagePath;
+    }
+
     public String getPassword() {
         return password;
-    }
-
-    public Long getUid() {
-        return uid;
-    }
-
-    public LocalDate getCreatedTimestamp() {
-        return createdTimestamp;
-    }
-
-    public Location getLocation() {
-        return location;
-    }
-
-    public void setCreatedTimestamp(LocalDate createdTimestamp) {
-        this.createdTimestamp = createdTimestamp;
     }
 
     /**
@@ -203,8 +199,24 @@ public class UserProfile {
         password = hashedPassword;
     }
 
-    public void setProfilePicFilePath(String imagePath) {
-        profilePicFilePath = imagePath;
+    public Long getUid() {
+        return uid;
+    }
+
+    public LocalDate getCreatedTimestamp() {
+        return createdTimestamp;
+    }
+
+    public void setCreatedTimestamp(LocalDate createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 
     public UUID getResetPasswordCode() {
@@ -213,9 +225,5 @@ public class UserProfile {
 
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
-    }
-
-    public void setLocation(Location location) {
-        this.location = location;
     }
 }
