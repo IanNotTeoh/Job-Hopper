@@ -2,29 +2,20 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
-    <title>Error 404</title>
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Error 404 Not Found</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <style>
-        body {
-            padding-top: 80px;
-        }
-    </style>
-
+    <link rel="stylesheet" th:href="@{/css/global.css}">
 </head>
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
 <div class="container mt-5">
     <div class="card shadow text-center">
         <div class="card-body">
-            <h2 class="card-title" th:text="${errorTitle}"></h2>
+            <h2 class="mb-5 text-center" th:text="${errorTitle}"></h2>
             <p class="card-text fs-4" th:text="${errorMessage}">.</p>
         </div>
     </div>
 </div>
-
-
 </body>
 </html>
