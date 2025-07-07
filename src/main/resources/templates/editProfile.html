@@ -44,7 +44,8 @@
                              xmlns="http://www.w3.org/2000/svg">
                             <path d="M8 0a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 4.095 0 5.555 0 7.318 0 9.366 1.708 11 3.781 11H7.5V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11h4.188C14.502 11 16 9.57 16 7.773c0-1.636-1.242-2.969-2.834-3.194C12.923 1.999 10.69 0 8 0m-.5 14.5V11h1v3.5a.5.5 0 0 1-1 0"
                                   fill-rule="evenodd"/>
-                        </svg> Edit Profile Picture
+                        </svg>
+                        Edit Profile Picture
 
 
                     </button>
@@ -54,8 +55,6 @@
                          th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}">
                         <span th:utext="${fileErrorMessage}"></span>
                     </div>
-
-
 
 
                     <a class="btn btn-md btn-primary" id="secondaryFull2"
@@ -73,9 +72,10 @@
 
 
             <div class="mb-3">
-                <label class="form-label h5 fw-semibold" for="firstName">First Name <span class="requiredText" id="firstName-required">* required fields</span></label>
-                <input autofocus class="form-control" data-cy="firstName" maxlength="80"
-                       id="firstName" oninput="checkInput(this,'firstName-required')"
+                <label class="form-label h5 fw-semibold" for="firstName">First Name <span class="requiredText"
+                                                                                          id="firstName-required">* required fields</span></label>
+                <input autofocus class="form-control" data-cy="firstName" id="firstName"
+                       maxlength="80" oninput="checkInput(this,'firstName-required')"
                        th:name="firstName"
                        th:placeholder="${firstName}" th:value="${firstName}" type="text">
             </div>
@@ -86,8 +86,8 @@
             </div>
             <div class="mb-3">
                 <label class="form-label h5 fw-semibold" for="lastName">Last Name </label>
-                <input autofocus class="form-control" data-cy="lastName" maxlength="160"
-                       id="lastName" th:name="lastName" th:placeholder="${lastName ?: 'Enter your last name'}"
+                <input autofocus class="form-control" data-cy="lastName" id="lastName"
+                       maxlength="160" th:name="lastName" th:placeholder="${lastName ?: 'Enter your last name'}"
                        th:value="${lastName}"
                        type="text">
             </div>
@@ -123,8 +123,8 @@
             <div class="collapse" id="locationSection">
                 <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
             </div>
-            <input id="locationHasError" th:if="${hasLocationError}"
-                   type="hidden" value="true" maxlength="254"/>
+            <input id="locationHasError" maxlength="254"
+                   th:if="${hasLocationError}" type="hidden" value="true"/>
 
 
             <div class="alert alert-success mt-3" role="alert" th:if="${successMessage}">
@@ -133,14 +133,14 @@
             <p th:text="${message}"></p>
 
 
-            <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" >
+            <div class="mt-4 d-flex justify-content-around gap-1 register-buttons">
                 <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
-                        id ="primary"
+                        id="primary"
                         type="submit">
                     Submit
                 </button>
                 <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
-                   th:href="@{/redirect-user-profile}">Cancel
+                   th:href="@{/redirect-user-profile}"> Cancel
                 </a>
             </div>
         </form>
