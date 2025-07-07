@@ -204,7 +204,8 @@ span.requiredText{
 /*pagination */
 .page-link {
     color: #001A59;
-    transition: color 0.3s ease;
+    transition: color 0.3s ease,
+                transform 0.3s ease;
 }
 .page-link:hover{
     transform: scale(1.05);
