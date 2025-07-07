@@ -13,66 +13,70 @@
 <body>
 
 <div class="d-flex justify-content-center align-items-center min-vh-100">
-    <div class="col-12 col-md-9 col-lg-6">
-        <div class="card pb-5 pt-5 px-3 px-md-5 px-lg-6 shadow-sm">
-            <img alt="logIn icon"
-                 class="mx-auto d-block mb-4 mt-3" height="60" th:src="@{/css/images/logIn.svg}"
-                 width="60">
-            <h2 class="text-center fw-bold mb-4">Please Log In</h2>
-            <div
-                    class="alert alert-success mt-3"
-                    role="alert" th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}">
-                <span th:utext="${signUpCodeSuccess}"></span>
-            </div>
-            <div class="alert alert-danger mt-3" role="alert" th:if="${resetPasswordLinkExpired}">
-                <span th:utext="${resetPasswordLinkExpired}"></span>
-            </div>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-9 col-lg-6">
+                <div class="card pb-5 pt-5 px-3 px-md-5 px-lg-6 shadow-sm">
+                    <img alt="logIn icon"
+                         class="mx-auto d-block mb-4 mt-3" height="60" th:src="@{/css/images/logIn.svg}"
+                         width="60">
+                    <h2 class="text-center fw-bold mb-4">Please Log In</h2>
+                    <div
+                            class="alert alert-success mt-3"
+                            role="alert" th:if="${signUpCodeSuccess != null and #strings.trim(signUpCodeSuccess) != ''}">
+                        <span th:utext="${signUpCodeSuccess}"></span>
+                    </div>
+                    <div class="alert alert-danger mt-3" role="alert" th:if="${resetPasswordLinkExpired}">
+                        <span th:utext="${resetPasswordLinkExpired}"></span>
+                    </div>
 
 
-            <form method="post" th:action="@{/login}">
-                <div class="mb-3">
-                    <label class="form-label h5 fw-semibold" for="email">Email:<span
-                            class="requiredText" id="email-required">*</span></label>
-                    <input autofocus class="form-control" data-cy="email" id="email" maxlength="640"
-                           oninput="checkInput(this,'email-required')" placeholder="" th:name="email" th:value="${email}"
-                           type="text">
-                </div>
-                <div class="alert alert-danger mt-3"
-                     role="alert"
-                     th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}">
-                    <span th:utext="${emailErrorMessage}"></span>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label h5 fw-semibold" for="password">Password:<span
-                            class="requiredText" id="password-required">*</span></label>
-                    <input autofocus class="form-control" data-cy="password" maxlength="256"
-                           id="password" oninput="checkInput(this,'password-required')" th:name="password" th:value="${password}"
-                           type="password">
-                    <label>
-                        <input class="mt-4" onclick="togglePasswords()" type="checkbox">
-                    </label> Show Password
-                    <a class="page-link py-2" th:href="@{/forgot-password}">Forgot your password?</a>
-                </div>
-                <!-- Show an error message if authentication fails -->
-                <div class="alert alert-danger mt-2"
-                     role="alert" th:if="${loginErrorMessage}">
-                    <span th:text="${loginErrorMessage}"></span>
-                </div>
+                    <form method="post" th:action="@{/login}">
+                        <div class="mb-3">
+                            <label class="form-label h5 fw-semibold" for="email">Email:<span
+                                    class="requiredText" id="email-required">*</span></label>
+                            <input autofocus class="form-control" data-cy="email" id="email" maxlength="640"
+                                   oninput="checkInput(this,'email-required')" placeholder="" th:name="email" th:value="${email}"
+                                   type="text">
+                        </div>
+                        <div class="alert alert-danger mt-3"
+                             role="alert"
+                             th:if="${emailErrorMessage != null and #strings.trim(emailErrorMessage) != ''}">
+                            <span th:utext="${emailErrorMessage}"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label h5 fw-semibold" for="password">Password:<span
+                                    class="requiredText" id="password-required">*</span></label>
+                            <input autofocus class="form-control" data-cy="password" maxlength="256"
+                                   id="password" oninput="checkInput(this,'password-required')" th:name="password" th:value="${password}"
+                                   type="password">
+                            <label>
+                                <input class="mt-4" onclick="togglePasswords()" type="checkbox">
+                            </label> Show Password
+                            <a class="btn-link d-block mt-3 mb-3" th:href="@{/forgot-password}">Forgot your password?</a>
+                        </div>
+                        <!-- Show an error message if authentication fails -->
+                        <div class="alert alert-danger mt-2"
+                             role="alert" th:if="${loginErrorMessage}">
+                            <span th:text="${loginErrorMessage}"></span>
+                        </div>
 
-                <div class="d-flex justify-content-center gap-3 mt-4">
-                    <button
-                            class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
-                            id="primary"
-                            type="submit">Sign In
-                    </button>
-                    <a
-                            class="btn btn-lg btn-outline-primary px-4 px-md-5 px-lg-6" id="secondary"
-                            th:href="@{/index}">Cancel</a>
-                </div>
-            </form>
+                        <div class="d-flex justify-content-center gap-3 mt-4">
+                            <button
+                                    class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                                    id="primary"
+                                    type="submit">Sign In
+                            </button>
+                            <a
+                                    class="btn btn-lg btn-outline-primary px-4 px-md-5 px-lg-6" id="secondary"
+                                    th:href="@{/index}">Cancel</a>
+                        </div>
+                    </form>
 
-            <div class="mt-4 text-center flex-content">
-                <a class="page-link" th:href="@{/register}">Not registered? Create an account</a>
+                    <div class="mt-4 text-center flex-content">
+                        <a class="btn-link d-block mt-3 mb-3" th:href="@{/register}">Not registered? Create an account</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -16,7 +16,6 @@ h1,h3,h2,#jobTitle,#confirmPageModalLabel, #h5Title {
 }
 label.form-label {
     color: #001A59;
-    font-family: 'Source Sans Pro', sans-serif;
 }
 span.requiredText{
     color: #FD3735
@@ -204,8 +203,7 @@ span.requiredText{
 /*pagination */
 .page-link {
     color: #001A59;
-    transition: color 0.3s ease,
-                transform 0.3s ease;
+    transition: color 0.3s ease;
 }
 .page-link:hover{
     transform: scale(1.05);
