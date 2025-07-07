@@ -2,53 +2,55 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <title>Error — Something went wrong</title>
 </head>
 <body>
-    <div class="card shadow container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6">
-        <div class="card-body">
-            <h1 class="text-danger h1 fw-semibold">Oops! An Error Occurred</h1>
-            <div class="table-responsive">
-                <table class="table table-bordered table-sm mb-4">
-                    <tbody>
-                    <tr>
-                        <th class="w-25">Date</th>
-                        <td th:text="${#dates.format(timestamp,'yyyy-MM-dd HH:mm:ss')}"></td>
-                    </tr>
-                    <tr>
-                        <th>Path</th>
-                        <td th:text="${path}"></td>
-                    </tr>
-                    <tr>
-                        <th>Error</th>
-                        <td th:text="${error}"></td>
-                    </tr>
-                    <tr>
-                        <th>Status</th>
-                        <td><span class="badge bg-secondary" th:text="${status}"></span></td>
-                    </tr>
-                    <tr>
-                        <th>Message</th>
-                        <td th:text="${message}"></td>
-                    </tr>
-                    <tr th:if="${exception}">
-                        <th>Exception</th>
-                        <td th:text="${exception}"></td>
-                    </tr>
-                    <tr th:if="${trace}">
-                        <th class="align-top">Stack Trace</th>
-                        <td><pre class="small mb-0" th:text="${trace}"></pre></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <a th:href="@{/}" class="btn btn-md btn-outline-primary" id="secondary">
-                ← Back to Home
-            </a>
+<div class="card my-5 shadow container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6">
+    <div class="card-body">
+        <h1 class="text-danger h1 fw-semibold">Oops! An Error Occurred</h1>
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm mb-4">
+                <tbody>
+                <tr>
+                    <th class="w-25">Date</th>
+                    <td th:text="${#dates.format(timestamp,'yyyy-MM-dd HH:mm:ss')}"></td>
+                </tr>
+                <tr>
+                    <th>Path</th>
+                    <td th:text="${path}"></td>
+                </tr>
+                <tr>
+                    <th>Error</th>
+                    <td th:text="${error}"></td>
+                </tr>
+                <tr>
+                    <th>Status</th>
+                    <td><span class="badge bg-secondary" th:text="${status}"></span></td>
+                </tr>
+                <tr>
+                    <th>Message</th>
+                    <td th:text="${message}"></td>
+                </tr>
+                <tr th:if="${exception}">
+                    <th>Exception</th>
+                    <td th:text="${exception}"></td>
+                </tr>
+                <tr th:if="${trace}">
+                    <th class="align-top">Stack Trace</th>
+                    <td>
+                        <pre class="small mb-0" th:text="${trace}"></pre>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
+
+        <a class="btn btn-md btn-outline-primary" id="secondary" th:href="@{/}">
+            ← Back to Home
+        </a>
     </div>
+</div>
 </body>
 </html>
