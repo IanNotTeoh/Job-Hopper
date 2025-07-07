@@ -29,27 +29,23 @@
                     <th>Status</th>
                     <td><span class="badge bg-secondary" th:text="${status}"></span></td>
                 </tr>
-                <tr>
-                    <th>Message</th>
-                    <td th:text="${message}"></td>
-                </tr>
-                <tr th:if="${exception}">
-                    <th>Exception</th>
-                    <td th:text="${exception}"></td>
-                </tr>
-                <tr th:if="${trace}">
-                    <th class="align-top">Stack Trace</th>
-                    <td>
-                        <pre class="small mb-0" th:text="${trace}"></pre>
-                    </td>
-                </tr>
                 </tbody>
             </table>
         </div>
 
-        <a class="btn btn-md btn-outline-primary" id="secondary" th:href="@{/}">
-            ← Back to Home
-        </a>
+        <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
+            <a
+                    class="btn btn-md btn-outline-primary"
+                    id="outlinePrimary"
+                    th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                &lt; Back to Search Results
+            </a>
+        </div>
+        <div class="d-flex justify-content-center mt-3" th:if="${fromSearch == null or !fromSearch}">
+            <a class="btn btn-md btn-outline-primary" id="secondary" th:href="@{/}">
+                ← Back to Home
+            </a>
+        </div>
     </div>
 </div>
 </body>
