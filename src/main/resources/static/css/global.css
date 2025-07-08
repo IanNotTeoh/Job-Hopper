@@ -1,34 +1,39 @@
 body {
     background: #F2F3F5;
 }
+
 #pageWithNavbar {
     padding-top: 150px;
 }
+
 #form {
     margin-top: 135px;
     max-width: 1000px;
 }
+
 /*Text*/
-h1,h3,h2,#jobTitle,#confirmPageModalLabel, #h5Title {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
     color: #001A59;
 }
+
 label.form-label {
     color: #001A59;
 }
-span.requiredText{
+
+span.requiredText {
     color: #FD3735
 }
 
 #labelProfile,
-#labelProfile2{
+#labelProfile2 {
     color: #001A59;
     font-weight: bold;
 }
 
 
-.horizontal-line-break{
+.horizontal-line-break {
     height: 2px;
     background-color: black;
     border: none;
@@ -39,13 +44,16 @@ span.requiredText{
 #locationToggleText {
     transition: color 0.3s ease;
 }
+
 #locationToggleArrow {
     color: #001A59;
 }
+
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
     color: #FD3735;
 }
+
 .dropdown-arrow {
     display: inline-block;
     transition: transform 0.3s ease;
@@ -55,6 +63,7 @@ span.requiredText{
 .location-toggle.expanded .dropdown-arrow {
     transform: rotate(180deg);
 }
+
 .input-container {
     position: relative;
     width: 100%;
@@ -90,7 +99,7 @@ span.requiredText{
 }
 
 #autocomplete-nomatch,
-#autocomplete-nomatch:hover{
+#autocomplete-nomatch:hover {
     pointer-events: none;
     background-color: #f0f0f0;
     color: #aaa !important;
@@ -98,77 +107,82 @@ span.requiredText{
     font-style: italic;
     cursor: not-allowed !important;
 }
+
 /*Buttons*/
 #addInput {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
-    transition:
-            background-color 0.3s ease-in-out,
-            color 0.3s ease-in-out,
-            transform 0.2s ease,
-            border 0.3s ease-in-out;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
 }
 #addInput:hover {
     background-color: #5699e3;
     color: white;
     transform: scale(1.1);
 }
+
 .btn-hover:hover {
     background-color: #001A59;
 }
+
 #goButton {
     color: #001A59;
     transition: color 0.3s ease;
     border: 1px solid #d6d6d6;
 }
+
 #goButton:hover {
     transform: scale(1.05);
     color: #FD3735;
     background: #f6f6f6;
 }
-#outlinePrimary{
+
+#outlinePrimary {
     color: #FD3735;
     border: 2px solid #FD3735;
     background-color: transparent;
-    transition:
-            background-color 0.3s ease-in-out,
-            color 0.3s ease-in-out,
-            transform 0.2s ease,
-            border 0.3s ease-in-out;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
 }
-#outlinePrimary:hover{
+
+#outlinePrimary:hover {
     background-color: #001A59;
     color: white;
     border: 2px solid #001A59;
     transform: scale(1.1);
 }
-#primary,#delete_confirm {
+
+#primary, #delete_confirm {
     border: 0;
     background-color: #FD3735;
-    transition:
-            background-color 0.3s ease-in-out,
-            color 0.3s ease-in-out,
-            transform 0.2s ease,
-            border 0.3s ease-in-out;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
 
 }
-#primary:hover,#delete_confirm:hover {
+
+#primary:hover, #delete_confirm:hover {
     background-color: #001A59;
     color: white;
     transform: scale(1.1);
 }
+
 [id^="reset-"],
 #secondary,
 #secondary2 {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
-    transition:
-            background-color 0.3s ease-in-out,
-            color 0.3s ease-in-out,
-            transform 0.2s ease,
-            border 0.3s ease-in-out;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
 }
 
 [id^="reset-"]:hover,
@@ -180,38 +194,43 @@ span.requiredText{
     color: white;
     transform: scale(1.1);
 }
+
 [id^="submit-"],
 #secondaryFull,
-#secondaryFull2{
+#secondaryFull2 {
     color: #FFFFFF;
     border: 2px solid #5699e3;
     background: #5699e3;
-    transition:
-            background-color 0.3s ease-in-out,
-            color 0.3s ease-in-out,
-            transform 0.2s ease,
-            border 0.3s ease-in-out;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
 }
+
 [id^="submit-"]:hover,
 #secondaryFull:hover,
-#secondaryFull2:hover{
+#secondaryFull2:hover {
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
     transform: scale(1.1);
 }
+
 /*pagination */
 .page-link {
     color: #001A59;
     transition: color 0.3s ease;
 }
-.page-link:hover{
+
+.page-link:hover {
     transform: scale(1.05);
     color: #FD3735;
 }
-#pageInput{
-    max-width: 82px ;
+
+#pageInput {
+    max-width: 82px;
 }
+
 /*renovation record badges rooms*/
 #roomBadge {
     background: rgb(86, 153, 227);
@@ -222,16 +241,16 @@ span.requiredText{
 }
 
 /*tabs*/
-.nav-link{
-            color: #001A59;
-            font-weight: 500;
-            transition:
-                    background-color 0.3s ease-in-out,
-                    color 0.3s ease-in-out,
-                    transform 0.2s ease,
-                    border 0.3s ease-in-out;
-            background-color: transparent;
-        }
+.nav-link {
+    color: #001A59;
+    font-weight: 500;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+    background-color: transparent;
+}
+
 .nav-link:hover {
     color: #FD3735;
     background-color: #f8f9fa;
@@ -242,4 +261,3 @@ span.requiredText{
     font-weight: 700;
     background-color: #fff !important;
 }
-
