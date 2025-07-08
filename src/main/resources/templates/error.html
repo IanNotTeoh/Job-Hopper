@@ -2,47 +2,51 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
-    <style>
-        table td {
-            vertical-align: top;
-            border: solid 1px #888;
-            padding: 10px;
-        }
-
-    </style>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <title>Error — Something went wrong</title>
 </head>
 <body>
-<h1>Basic Thymeleaf Error Page (You may want to make something better)</h1>
-<table>
-    <tr>
-        <td>Date</td>
-        <td th:text="${timestamp}"/>
-    </tr>
-    <tr>
-        <td>Path</td>
-        <td th:text="${path}"/>
-    </tr>
-    <tr>
-        <td>Error</td>
-        <td th:text="${error}"/>
-    </tr>
-    <tr>
-        <td>Status</td>
-        <td th:text="${status}"/>
-    </tr>
-    <tr>
-        <td>Message</td>
-        <td th:text="${message}"/>
-    </tr>
-    <tr>
-        <td>Exception</td>
-        <td th:text="${exception}"/>
-    </tr>
-    <tr>
-        <td>Trace</td>
-        <td>
-            <pre th:text="${trace}"/>
-        </td>
-    </tr>
-</table>
+<div class="card my-5 shadow container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6">
+    <div class="card-body">
+        <h1 class="text-danger h1 fw-semibold">Oops! An Error Occurred</h1>
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm mb-4">
+                <tbody>
+                <tr>
+                    <th class="w-25">Date</th>
+                    <td th:text="${#dates.format(timestamp,'yyyy-MM-dd HH:mm:ss')}"></td>
+                </tr>
+                <tr>
+                    <th>Path</th>
+                    <td th:text="${path}"></td>
+                </tr>
+                <tr>
+                    <th>Error</th>
+                    <td th:text="${error}"></td>
+                </tr>
+                <tr>
+                    <th>Status</th>
+                    <td><span class="badge bg-secondary" th:text="${status}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
+            <a
+                    class="btn btn-md btn-outline-primary"
+                    id="outlinePrimary"
+                    th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                &lt; Back to Search Results
+            </a>
+        </div>
+        <div class="d-flex justify-content-center mt-3" th:if="${fromSearch == null or !fromSearch}">
+            <a class="btn btn-md btn-outline-primary" id="secondary" th:href="@{/}">
+                ← Back to Home
+            </a>
+        </div>
+    </div>
+</div>
 </body>
+</html>
