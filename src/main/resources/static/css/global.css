@@ -99,7 +99,7 @@ span.requiredText{
     cursor: not-allowed !important;
 }
 /*Buttons*/
-#addRooms {
+#addInput {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
@@ -109,7 +109,7 @@ span.requiredText{
             transform 0.2s ease,
             border 0.3s ease-in-out;
 }
-#addRooms:hover {
+#addInput:hover {
     background-color: #5699e3;
     color: white;
     transform: scale(1.1);

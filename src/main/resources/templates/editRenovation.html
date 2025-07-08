@@ -57,9 +57,10 @@
                            for="name_room">Add Room
                         Name</label>
                     <div class="input-group">
-                        <input class="form-control rounded-start-3" id="name_room" maxlength="110"
+                        <input autofocus class="form-control rounded-start-3"
+                               id="name_room" maxlength="110"
                                placeholder="Add a name for your room..." type="text">
-                        <button type="button" id="addRooms"
+                        <button type="button" id="addInput"
                                 class="btn btn-outline-primary fw-semibold"
                                 onclick="addRoom()">
                             Add Room
@@ -93,7 +94,7 @@
                 <div th:replace="fragments/locationFormFragment.html :: locationFields"></div>
             </div>
             <input id="locationHasError" th:if="${hasLocationError}"
-                   type="hidden" value="true"/>
+                   type="hidden" value="true" autofocus/>
 
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons">
                 <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6" id ="primary"

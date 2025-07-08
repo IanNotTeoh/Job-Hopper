@@ -75,7 +75,7 @@
                             th:id="'taskRoomsId-' + ${taskRoomsId}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
-                        <input type="hidden" name="rooms"
+                        <input autofocus type="hidden" name="rooms"
                                th:value="${room.id}" id="task-rooms"/>
                     </div>
                 </div>
@@ -84,11 +84,12 @@
                 <div class="mb-3 position-relative">
                     <label class="form-label h5 fw-semibold" for="taskDate">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate"
+                        <input autofocus id="taskDate"
                                type="date"
                                class="form-control"
                                th:value="${taskDate}" />
-                        <input type="hidden" name="date" id="formattedDate" th:value="${taskDate}" />
+                        <input autofocus type="hidden" name="date"
+                               id="formattedDate" th:value="${taskDate}" />
                     </div>
                 </div>
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
