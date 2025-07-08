@@ -1,0 +1,141 @@
+/*toggle Switch*/
+.toggle-switch {
+    width: 50px;
+    height: 25px;
+    cursor: pointer;
+}
+
+.toggle-switch input[type="checkbox"] {
+    display: none;
+}
+
+.slider {
+    background-color: #FD3735;
+    border-radius: 25px;
+    transition: background-color 0.4s;
+}
+/*Job card*/
+#jobCardContainer{
+    min-width:18rem;
+    max-width: 25rem;
+    max-height: 36rem;
+}
+
+#jobCard{
+    width: 25rem;
+    height: 36rem;
+}
+#jobImageCardContainer{
+    height: 250px;
+}
+
+/*Ball of Switch */
+.slider::before {
+    box-sizing: content-box;
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    top: 2px;
+    left: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.4s;
+}
+
+input:checked + .slider {
+    background-color: #001A59;
+}
+
+input:checked + .slider::before {
+    transform: translateX(25px);
+}
+
+.switch-label {
+    min-width: 60px;
+}
+
+.switch-label.public {
+    color: #001A59;
+}
+
+.switch-label.private {
+    color: #FD3735;
+}
+
+/*Renovation Tags*/
+
+.autocomplete-items {
+    top: 100%;
+    z-index: 99;
+    max-width: 12.5rem;
+    max-height: 200px;
+}
+
+.autocomplete-items div {
+    padding: 0.3rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #eee;
+}
+
+.autocomplete-items div:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-items div:hover {
+    background-color: #f0f0f0;
+}
+
+#custom-tag-badge {
+    font-size: medium;
+    background-color: #001A59;
+    overflow-wrap: break-word;
+    white-space: normal;
+    font-weight: 500;
+}
+.custom-tag-close {
+    margin-left: 0.5rem;
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    opacity: 1 !important;
+}
+
+/* tabs in renovation links*/
+.nav-link {
+    color: #001A59;
+    font-weight: 500;
+    transition:
+            background-color 0.3s ease-in-out,
+            color 0.3s ease-in-out,
+            transform 0.2s ease,
+            border 0.3s ease-in-out;
+}
+.nav-link:hover {
+    color: #FD3735;
+    background-color: #f8f9fa; /* Optional subtle background */
+}
+
+.nav-link.active {
+    color: #FD3735 !important;
+    font-weight: 700;
+    border-bottom: 3px solid #FD3735; /* Custom underline */
+    background-color: #fff; /* Optional: keep background white */
+}
+/*renovation description */
+#descriptionRecord{
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    font-weight: 500;
+}
+
+/*pagination active page */
+.page-link.active {
+    color: #FD3735;
+    background-color: #cacaca;
+    border-color: #b6b6b6;
+}

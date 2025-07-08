@@ -1,0 +1,44 @@
+#titleIndex {
+    font-size: clamp(5.5rem, 12vw, 12rem);
+    font-weight: bold;
+    text-align: center;
+    color: #001A59;
+}
+#indexButton-1 {
+    font-size: clamp(1.7rem, 2vw, 2.3rem);
+    font-weight: 400;
+    width: clamp(15rem, 39vw, 39rem);
+    padding: 1rem;
+    border: 0;
+    background-color: #FD3735;
+    transition:
+            background-color 0.3s ease-in-out,
+            color 0.3s ease-in-out,
+            transform 0.2s ease,
+            border 0.3s ease-in-out;
+
+}
+#indexButton-1:hover{
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.05);
+}
+#indexButton-2 {
+    font-size: clamp(1.7rem, 2vw, 2.3rem);
+    font-weight: 400;
+    width: clamp(15rem, 39vw, 39rem);
+    padding: 1rem;
+    border: 0;
+    background-color: #5699e3;
+    transition:
+            background-color 0.3s ease-in-out,
+            color 0.3s ease-in-out,
+            transform 0.2s ease,
+            border 0.3s ease-in-out;
+
+}
+#indexButton-2:hover{
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.05);
+}
