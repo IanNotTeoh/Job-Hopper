@@ -36,7 +36,9 @@
                 <div class="mb-3">
                     <label class="form-label h5 fw-semibold" for="taskName"> Task Name <span class="requiredText"
                                                                               id="name-required">*</span></label>
-                    <input type="text" class="form-control" id="taskName" placeholder="Add task name..."
+                    <input  autofocus type="text" class="form-control"
+                            id="taskName"
+                            placeholder="Add task name..."
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
                            oninput="checkInput(this,'name-required')"
                            maxlength="110">
@@ -76,7 +78,7 @@
                             th:id="'taskRoomsId-' + ${taskRoomsId}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
-                        <input type="hidden" name="rooms"
+                        <input autofocus type="hidden" name="rooms"
                                th:value="${room.id}" id="task-rooms"/>
                     </div>
                 </div>
@@ -88,8 +90,9 @@
                         <input id="taskDate"
                                type="date"
                                class="form-control"
-                               th:value="${taskDate}" />
-                        <input type="hidden" name="date" id="formattedDate" th:value="${taskDate}" />
+                               th:value="${taskDate}" autofocus />
+                        <input type="hidden" name="date" id="formattedDate"
+                               th:value="${taskDate}" autofocus />
                     </div>
                 </div>
 
