@@ -13,7 +13,7 @@ function tagAutoComplete(containerElement, callback) {
     const inputContainerElement = containerElement;
 
     const MIN_TAG_LENGTH = 1
-    const DEBOUNCE_DELAY = 500;
+    const DEBOUNCE_DELAY = 300;
 
     let currentTimeout;
     let currentPromiseReject;
@@ -64,11 +64,14 @@ function tagAutoComplete(containerElement, callback) {
             promise.then((data) => {
                 suggestedTags = data;
                 const autocompleteTagElement = document.createElement("div");
-                autocompleteTagElement.setAttribute("class", "autocomplete-items");
+                autocompleteTagElement.setAttribute("class", "autocomplete-items position-absolute start-0 end-0 bg-white border border-top-0 overflow-auto shadow");
                 inputContainerElement.appendChild(autocompleteTagElement);
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
                     itemElement.innerHTML = "No matching tags";
+                    itemElement.style.background='#f0f0f0'
+                    itemElement.style.pointerEvents = 'none';
+                    itemElement.style.cursor = 'default';
                     autocompleteTagElement.appendChild(itemElement);
                 } else {
                     /* For each tag in the results */
@@ -159,8 +162,8 @@ function submitTagForm(event) {
                     tagBadge.style.overflowWrap = "break-word";
                     tagBadge.style.whiteSpace = "normal";
                     tagBadge.textContent = tag.name;
+                    tagBadge.style.fontWeight="500"
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
-                    tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
 
                     const closeBtn = document.createElement("button");
                     closeBtn.type = "button";

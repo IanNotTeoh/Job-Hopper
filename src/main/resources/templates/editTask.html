@@ -9,48 +9,31 @@
     <script th:src="@{/taskRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
     <script th:src="@{/taskDateFormatter.js}"></script>
-    <style>
-        button.submit-btn,
-        button.btn-primary,
-        a.cancel-btn {
-            width: clamp(90px, 40%, 300px);
-        }
-
-        /*todo: remove below styles after css colour refactor*/
-        button.submit-btn {
-            background-color: #001A59 !important;
-        }
-
-        button.btn-primary {
-            background-color: #6699CC !important;
-        }
-
-        a.cancel-btn {
-            background-color: #FD3735 !important;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
 </head>
-<body id="pageWithNavbar">
-<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<body>
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start">
-    <div class="card container-fluid p-5 shadow-lg w-50">
+    <div class="card shadow container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="form">
         <div>
             <!-- Renovation title and details -->
             <div class="mb-3">
-                <h2 class="card-title m-0" th:text="'My ' + ${name} + ' Renovation'"></h2>
+                <h1 class="mb-5 text-center" th:text="'My ' + ${name} + ' Renovation'"></h1>
             </div>
             <div class="mb-3">
-                <span class="span-text d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
+                <span class="d-block" th:text="${description}" style="white-space: pre-wrap;"></span>
             </div>
 
+            <hr class="horizontal-line-break">
+
             <!--Edit task form-->
-            <hr style="height: 2px; background-color: black; border: none;">
-            <h3 class="card-title m-0 text-center">Edit Task:</h3>
+            <h3 class="card-title mt-1" id="h5Title">Edit Task:</h3>
             <form id="taskForm" th:action="@{/renovation/{id}/task/edit/{recordId}/{taskId} (id=${userId}, recordId=${recordId}, taskId=${taskId})}"
                   method="post">
                 <!--Task name input-->
                 <div class="mb-3">
-                    <label for="taskName" class="form-label"> Task Name <span class="requiredText"
+                    <label class="form-label h5 fw-semibold" for="taskName"> Task Name <span class="requiredText"
                                                                               id="name-required">*</span></label>
                     <input type="text" class="form-control" id="taskName" placeholder="Edit task name..." maxlength="110"
                            th:name="taskName" th:value="${taskName}" data-cy="taskName"
@@ -58,13 +41,13 @@
                            autofocus>
                 </div>
                 <div th:if="${taskNameErrorMessage != null and #strings.trim(taskNameErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${taskNameErrorMessage}"></span>
                 </div>
 
                 <!--Task description input-->
                 <div class="mb-3">
-                    <label for="description" class="form-label">Task Description
+                    <label class="form-label h5 fw-semibold" for="description">Task Description
                         <span class="requiredText" id="description-required">*</span></label>
                     <textarea type="text" class="form-control" id="description"
                               placeholder="Edit task description..."
@@ -72,19 +55,19 @@
                               oninput="descriptionCount(); checkInput(this, 'description-required')"
                               data-cy="description"
                               maxlength="1000"
-                              style="height: 200px; font-size: 16px; resize: vertical;"></textarea>
+                              style="height: 200px;"></textarea>
                     <small id="maxValue"><span id="counter">0</span> / 512
                         characters</small>
                 </div>
                 <div th:if="${taskDescriptionErrorMessage != null and #strings.trim(taskDescriptionErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${taskDescriptionErrorMessage}"></span>
                 </div>
 
                 <!--Task room selection-->
                 <div id="taskRoomsData"></div>
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
-                    <label id="roomTitle" class="form-label">Edit task rooms</label>
+                    <label class="form-label h5 fw-semibold" for="task-rooms">Edit task rooms</label>
                     <ul id="list-container" data-room-type="task" style="list-style-type: none; padding: 0;">
                         <li th:each="room : ${rooms}" th:text="${room.name}"
                             th:id="'room-' + ${room.id}"></li>
@@ -92,40 +75,41 @@
                             th:id="'taskRoomsId-' + ${taskRoomsId}"></li>
                     </ul>
                     <div th:each="room : ${rooms}">
-                        <input type="hidden" name="rooms"
-                               th:value="${room.id}"/>
+                        <input autofocus type="hidden" name="rooms"
+                               th:value="${room.id}" id="task-rooms"/>
                     </div>
                 </div>
 
                 <!--Task date input-->
                 <div class="mb-3 position-relative">
-                    <label for="taskDate" class="form-label">Task Date</label>
+                    <label class="form-label h5 fw-semibold" for="taskDate">Task Date</label>
                     <div class="input-group">
-                        <input id="taskDate"
+                        <input autofocus id="taskDate"
                                type="date"
                                class="form-control"
                                th:value="${taskDate}" />
-                        <input type="hidden" name="date" id="formattedDate" th:value="${taskDate}" />
+                        <input autofocus type="hidden" name="date"
+                               id="formattedDate" th:value="${taskDate}" />
                     </div>
                 </div>
                 <div th:if="${renovationTaskDateErrorMessage != null and #strings.trim(renovationTaskDateErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2" role="alert">
                     <span th:utext="${renovationTaskDateErrorMessage}"></span>
                 </div>
 
                 <!-- Other Error Messages -->
                 <div th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}"
-                     class="alert alert-danger mt-2 custom-error" role="alert">
+                     class="alert alert-danger mt-2 " role="alert">
                     <span th:utext="${roomErrorMessage}"></span>
                 </div>
 
                 <!-- Form buttons -->
-                <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" id="renovationButtons">
+                <div class="mt-4 d-flex justify-content-around gap-1">
                     <button type="submit"
-                            class="submit-btn btn-primary rounded-4 p-2 text-center">Submit
+                            class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6" id="primary">Submit
                     </button>
                     <a th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
-                       class="cancel-btn btn-primary rounded-4 p-2 text-center">Cancel</a>
+                       class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary">Cancel</a>
                 </div>
             </form>
         </div>
