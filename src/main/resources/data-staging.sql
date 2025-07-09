@@ -750,7 +750,7 @@ WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = '
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Full Renovation Record',
-       'This renovation record has 10 pages of tasks, 5 rooms, and 5 tags',
+       'This renovation record has 10 pages of jobs, 5 rooms, and 5 tags',
        '2025-03-23 03:10:24',
        3,
        true,
@@ -890,2701 +890,2701 @@ WHERE name = 'Demolition'
   AND NOT EXISTS (SELECT 1 FROM tags t WHERE t.renovation_id = 101 AND t.tag_id = tag.tag_id);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1', 'Description for job 1', 'bi-screwdriver', '2025-06-20', 101
+SELECT 'Job 1', 'Description for job 1', 'bi-screwdriver', '2025-06-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1'
+                  WHERE name = 'Job 1'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 2', 'Description for job 2', 'bi-screwdriver', '2025-07-01', 101
+SELECT 'Job 2', 'Description for job 2', 'bi-screwdriver', '2025-07-01', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 2'
+                  WHERE name = 'Job 2'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 101', 'Description for job 101', 'bi-screwdriver', '2025-07-02', 101
+SELECT 'Job 101', 'Description for job 101', 'bi-screwdriver', '2025-07-02', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 101'
+                  WHERE name = 'Job 101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 4', 'Description for job 4', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 4', 'Description for job 4', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 4'
+                  WHERE name = 'Job 4'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 5', 'Description for job 5', 'bi-screwdriver', '2025-07-04', 101
+SELECT 'Job 5', 'Description for job 5', 'bi-screwdriver', '2025-07-04', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 5'
+                  WHERE name = 'Job 5'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 6', 'Description for job 6', 'bi-screwdriver', '2025-07-05', 101
+SELECT 'Job 6', 'Description for job 6', 'bi-screwdriver', '2025-07-05', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 6'
+                  WHERE name = 'Job 6'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 7', 'Description for job 7', 'bi-screwdriver', '2025-07-06', 101
+SELECT 'Job 7', 'Description for job 7', 'bi-screwdriver', '2025-07-06', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 7'
+                  WHERE name = 'Job 7'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 8', 'Description for job 8', 'bi-screwdriver', '2025-07-07', 101
+SELECT 'Job 8', 'Description for job 8', 'bi-screwdriver', '2025-07-07', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 8'
+                  WHERE name = 'Job 8'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 9', 'Description for job 9', 'bi-screwdriver', '2025-07-08', 101
+SELECT 'Job 9', 'Description for job 9', 'bi-screwdriver', '2025-07-08', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 9'
+                  WHERE name = 'Job 9'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 10', 'Description for job 10', 'bi-screwdriver', '2025-07-09', 101
+SELECT 'Job 10', 'Description for job 10', 'bi-screwdriver', '2025-07-09', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 10'
+                  WHERE name = 'Job 10'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 11', 'Description for job 11', 'bi-screwdriver', '2025-07-10', 101
+SELECT 'Job 11', 'Description for job 11', 'bi-screwdriver', '2025-07-10', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 11'
+                  WHERE name = 'Job 11'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 12', 'Description for job 12', 'bi-screwdriver', '2025-07-11', 101
+SELECT 'Job 12', 'Description for job 12', 'bi-screwdriver', '2025-07-11', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 12'
+                  WHERE name = 'Job 12'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1101', 'Description for job 1101', 'bi-screwdriver', '2025-07-12', 101
+SELECT 'Job 1101', 'Description for job 1101', 'bi-screwdriver', '2025-07-12', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1101'
+                  WHERE name = 'Job 1101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 14', 'Description for job 14', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 14', 'Description for job 14', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 14'
+                  WHERE name = 'Job 14'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 15', 'Description for job 15', 'bi-screwdriver', '2025-07-14', 101
+SELECT 'Job 15', 'Description for job 15', 'bi-screwdriver', '2025-07-14', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 15'
+                  WHERE name = 'Job 15'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 16', 'Description for job 16', 'bi-screwdriver', '2025-07-15', 101
+SELECT 'Job 16', 'Description for job 16', 'bi-screwdriver', '2025-07-15', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 16'
+                  WHERE name = 'Job 16'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 17', 'Description for job 17', 'bi-screwdriver', '2025-07-16', 101
+SELECT 'Job 17', 'Description for job 17', 'bi-screwdriver', '2025-07-16', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 17'
+                  WHERE name = 'Job 17'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 18', 'Description for job 18', 'bi-screwdriver', '2025-07-17', 101
+SELECT 'Job 18', 'Description for job 18', 'bi-screwdriver', '2025-07-17', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 18'
+                  WHERE name = 'Job 18'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 19', 'Description for job 19', 'bi-screwdriver', '2025-07-18', 101
+SELECT 'Job 19', 'Description for job 19', 'bi-screwdriver', '2025-07-18', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 19'
+                  WHERE name = 'Job 19'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 20', 'Description for job 20', 'bi-screwdriver', '2025-07-19', 101
+SELECT 'Job 20', 'Description for job 20', 'bi-screwdriver', '2025-07-19', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 20'
+                  WHERE name = 'Job 20'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 21', 'Description for job 21', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 21', 'Description for job 21', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 21'
+                  WHERE name = 'Job 21'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 22', 'Description for job 22', 'bi-screwdriver', '2025-07-21', 101
+SELECT 'Job 22', 'Description for job 22', 'bi-screwdriver', '2025-07-21', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 22'
+                  WHERE name = 'Job 22'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 2101', 'Description for job 2101', 'bi-screwdriver', '2025-07-22', 101
+SELECT 'Job 2101', 'Description for job 2101', 'bi-screwdriver', '2025-07-22', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 2101'
+                  WHERE name = 'Job 2101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 24', 'Description for job 24', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 24', 'Description for job 24', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 24'
+                  WHERE name = 'Job 24'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 25', 'Description for job 25', 'bi-screwdriver', '2025-07-24', 101
+SELECT 'Job 25', 'Description for job 25', 'bi-screwdriver', '2025-07-24', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 25'
+                  WHERE name = 'Job 25'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 26', 'Description for job 26', 'bi-screwdriver', '2025-07-25', 101
+SELECT 'Job 26', 'Description for job 26', 'bi-screwdriver', '2025-07-25', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 26'
+                  WHERE name = 'Job 26'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 27', 'Description for job 27', 'bi-screwdriver', '2025-07-26', 101
+SELECT 'Job 27', 'Description for job 27', 'bi-screwdriver', '2025-07-26', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 27'
+                  WHERE name = 'Job 27'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 28', 'Description for job 28', 'bi-screwdriver', '2025-07-27', 101
+SELECT 'Job 28', 'Description for job 28', 'bi-screwdriver', '2025-07-27', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 28'
+                  WHERE name = 'Job 28'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 29', 'Description for job 29', 'bi-screwdriver', '2025-07-28', 101
+SELECT 'Job 29', 'Description for job 29', 'bi-screwdriver', '2025-07-28', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 29'
+                  WHERE name = 'Job 29'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1010', 'Description for job 1010', 'bi-screwdriver', '2025-07-29', 101
+SELECT 'Job 1010', 'Description for job 1010', 'bi-screwdriver', '2025-07-29', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1010'
+                  WHERE name = 'Job 1010'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1011', 'Description for job 1011', 'bi-screwdriver', '2025-06-20', 101
+SELECT 'Job 1011', 'Description for job 1011', 'bi-screwdriver', '2025-06-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1011'
+                  WHERE name = 'Job 1011'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1012', 'Description for job 1012', 'bi-screwdriver', '2025-07-01', 101
+SELECT 'Job 1012', 'Description for job 1012', 'bi-screwdriver', '2025-07-01', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1012'
+                  WHERE name = 'Job 1012'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 101101', 'Description for job 101101', 'bi-screwdriver', '2025-07-02', 101
+SELECT 'Job 101101', 'Description for job 101101', 'bi-screwdriver', '2025-07-02', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 101101'
+                  WHERE name = 'Job 101101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1014', 'Description for job 1014', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 1014', 'Description for job 1014', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1014'
+                  WHERE name = 'Job 1014'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1015', 'Description for job 1015', 'bi-screwdriver', '2025-07-04', 101
+SELECT 'Job 1015', 'Description for job 1015', 'bi-screwdriver', '2025-07-04', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1015'
+                  WHERE name = 'Job 1015'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1016', 'Description for job 1016', 'bi-screwdriver', '2025-07-05', 101
+SELECT 'Job 1016', 'Description for job 1016', 'bi-screwdriver', '2025-07-05', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1016'
+                  WHERE name = 'Job 1016'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1017', 'Description for job 1017', 'bi-screwdriver', '2025-07-06', 101
+SELECT 'Job 1017', 'Description for job 1017', 'bi-screwdriver', '2025-07-06', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1017'
+                  WHERE name = 'Job 1017'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1018', 'Description for job 1018', 'bi-screwdriver', '2025-07-07', 101
+SELECT 'Job 1018', 'Description for job 1018', 'bi-screwdriver', '2025-07-07', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1018'
+                  WHERE name = 'Job 1018'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 1019', 'Description for job 1019', 'bi-screwdriver', '2025-07-08', 101
+SELECT 'Job 1019', 'Description for job 1019', 'bi-screwdriver', '2025-07-08', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 1019'
+                  WHERE name = 'Job 1019'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 40', 'Description for job 40', 'bi-screwdriver', '2025-07-09', 101
+SELECT 'Job 40', 'Description for job 40', 'bi-screwdriver', '2025-07-09', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 40'
+                  WHERE name = 'Job 40'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 41', 'Description for job 41', 'bi-screwdriver', '2025-07-10', 101
+SELECT 'Job 41', 'Description for job 41', 'bi-screwdriver', '2025-07-10', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 41'
+                  WHERE name = 'Job 41'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 42', 'Description for job 42', 'bi-screwdriver', '2025-07-11', 101
+SELECT 'Job 42', 'Description for job 42', 'bi-screwdriver', '2025-07-11', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 42'
+                  WHERE name = 'Job 42'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 4101', 'Description for job 4101', 'bi-screwdriver', '2025-07-12', 101
+SELECT 'Job 4101', 'Description for job 4101', 'bi-screwdriver', '2025-07-12', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 4101'
+                  WHERE name = 'Job 4101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 44', 'Description for job 44', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 44', 'Description for job 44', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 44'
+                  WHERE name = 'Job 44'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 45', 'Description for job 45', 'bi-screwdriver', '2025-07-14', 101
+SELECT 'Job 45', 'Description for job 45', 'bi-screwdriver', '2025-07-14', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 45'
+                  WHERE name = 'Job 45'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 46', 'Description for job 46', 'bi-screwdriver', '2025-07-15', 101
+SELECT 'Job 46', 'Description for job 46', 'bi-screwdriver', '2025-07-15', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 46'
+                  WHERE name = 'Job 46'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 47', 'Description for job 47', 'bi-screwdriver', '2025-07-16', 101
+SELECT 'Job 47', 'Description for job 47', 'bi-screwdriver', '2025-07-16', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 47'
+                  WHERE name = 'Job 47'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 48', 'Description for job 48', 'bi-screwdriver', '2025-07-17', 101
+SELECT 'Job 48', 'Description for job 48', 'bi-screwdriver', '2025-07-17', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 48'
+                  WHERE name = 'Job 48'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 49', 'Description for job 49', 'bi-screwdriver', '2025-07-18', 101
+SELECT 'Job 49', 'Description for job 49', 'bi-screwdriver', '2025-07-18', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 49'
+                  WHERE name = 'Job 49'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 50', 'Description for job 50', 'bi-screwdriver', '2025-07-19', 101
+SELECT 'Job 50', 'Description for job 50', 'bi-screwdriver', '2025-07-19', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 50'
+                  WHERE name = 'Job 50'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 51', 'Description for job 51', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 51', 'Description for job 51', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 51'
+                  WHERE name = 'Job 51'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 52', 'Description for job 52', 'bi-screwdriver', '2025-07-21', 101
+SELECT 'Job 52', 'Description for job 52', 'bi-screwdriver', '2025-07-21', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 52'
+                  WHERE name = 'Job 52'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 5101', 'Description for job 5101', 'bi-screwdriver', '2025-07-22', 101
+SELECT 'Job 5101', 'Description for job 5101', 'bi-screwdriver', '2025-07-22', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 5101'
+                  WHERE name = 'Job 5101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 54', 'Description for job 54', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 54', 'Description for job 54', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 54'
+                  WHERE name = 'Job 54'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 55', 'Description for job 55', 'bi-screwdriver', '2025-07-24', 101
+SELECT 'Job 55', 'Description for job 55', 'bi-screwdriver', '2025-07-24', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 55'
+                  WHERE name = 'Job 55'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 56', 'Description for job 56', 'bi-screwdriver', '2025-07-25', 101
+SELECT 'Job 56', 'Description for job 56', 'bi-screwdriver', '2025-07-25', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 56'
+                  WHERE name = 'Job 56'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 57', 'Description for job 57', 'bi-screwdriver', '2025-07-26', 101
+SELECT 'Job 57', 'Description for job 57', 'bi-screwdriver', '2025-07-26', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 57'
+                  WHERE name = 'Job 57'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 58', 'Description for job 58', 'bi-screwdriver', '2025-07-27', 101
+SELECT 'Job 58', 'Description for job 58', 'bi-screwdriver', '2025-07-27', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 58'
+                  WHERE name = 'Job 58'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 59', 'Description for job 59', 'bi-screwdriver', '2025-07-28', 101
+SELECT 'Job 59', 'Description for job 59', 'bi-screwdriver', '2025-07-28', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 59'
+                  WHERE name = 'Job 59'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 60', 'Description for job 60', 'bi-screwdriver', '2025-07-29', 101
+SELECT 'Job 60', 'Description for job 60', 'bi-screwdriver', '2025-07-29', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 60'
+                  WHERE name = 'Job 60'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 61', 'Description for job 61', 'bi-screwdriver', '2025-06-20', 101
+SELECT 'Job 61', 'Description for job 61', 'bi-screwdriver', '2025-06-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 61'
+                  WHERE name = 'Job 61'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 62', 'Description for job 62', 'bi-screwdriver', '2025-07-01', 101
+SELECT 'Job 62', 'Description for job 62', 'bi-screwdriver', '2025-07-01', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 62'
+                  WHERE name = 'Job 62'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 6101', 'Description for job 6101', 'bi-screwdriver', '2025-07-02', 101
+SELECT 'Job 6101', 'Description for job 6101', 'bi-screwdriver', '2025-07-02', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 6101'
+                  WHERE name = 'Job 6101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 64', 'Description for job 64', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 64', 'Description for job 64', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 64'
+                  WHERE name = 'Job 64'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 65', 'Description for job 65', 'bi-screwdriver', '2025-07-04', 101
+SELECT 'Job 65', 'Description for job 65', 'bi-screwdriver', '2025-07-04', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 65'
+                  WHERE name = 'Job 65'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 66', 'Description for job 66', 'bi-screwdriver', '2025-07-05', 101
+SELECT 'Job 66', 'Description for job 66', 'bi-screwdriver', '2025-07-05', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 66'
+                  WHERE name = 'Job 66'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 67', 'Description for job 67', 'bi-screwdriver', '2025-07-06', 101
+SELECT 'Job 67', 'Description for job 67', 'bi-screwdriver', '2025-07-06', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 67'
+                  WHERE name = 'Job 67'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 68', 'Description for job 68', 'bi-screwdriver', '2025-07-07', 101
+SELECT 'Job 68', 'Description for job 68', 'bi-screwdriver', '2025-07-07', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 68'
+                  WHERE name = 'Job 68'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 69', 'Description for job 69', 'bi-screwdriver', '2025-07-08', 101
+SELECT 'Job 69', 'Description for job 69', 'bi-screwdriver', '2025-07-08', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 69'
+                  WHERE name = 'Job 69'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 70', 'Description for job 70', 'bi-screwdriver', '2025-07-09', 101
+SELECT 'Job 70', 'Description for job 70', 'bi-screwdriver', '2025-07-09', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 70'
+                  WHERE name = 'Job 70'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 71', 'Description for job 71', 'bi-screwdriver', '2025-07-10', 101
+SELECT 'Job 71', 'Description for job 71', 'bi-screwdriver', '2025-07-10', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 71'
+                  WHERE name = 'Job 71'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 72', 'Description for job 72', 'bi-screwdriver', '2025-07-11', 101
+SELECT 'Job 72', 'Description for job 72', 'bi-screwdriver', '2025-07-11', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 72'
+                  WHERE name = 'Job 72'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 7101', 'Description for job 7101', 'bi-screwdriver', '2025-07-12', 101
+SELECT 'Job 7101', 'Description for job 7101', 'bi-screwdriver', '2025-07-12', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 7101'
+                  WHERE name = 'Job 7101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 74', 'Description for job 74', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 74', 'Description for job 74', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 74'
+                  WHERE name = 'Job 74'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 75', 'Description for job 75', 'bi-screwdriver', '2025-07-14', 101
+SELECT 'Job 75', 'Description for job 75', 'bi-screwdriver', '2025-07-14', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 75'
+                  WHERE name = 'Job 75'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 76', 'Description for job 76', 'bi-screwdriver', '2025-07-15', 101
+SELECT 'Job 76', 'Description for job 76', 'bi-screwdriver', '2025-07-15', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 76'
+                  WHERE name = 'Job 76'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 77', 'Description for job 77', 'bi-screwdriver', '2025-07-16', 101
+SELECT 'Job 77', 'Description for job 77', 'bi-screwdriver', '2025-07-16', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 77'
+                  WHERE name = 'Job 77'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 78', 'Description for job 78', 'bi-screwdriver', '2025-07-17', 101
+SELECT 'Job 78', 'Description for job 78', 'bi-screwdriver', '2025-07-17', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 78'
+                  WHERE name = 'Job 78'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 79', 'Description for job 79', 'bi-screwdriver', '2025-07-18', 101
+SELECT 'Job 79', 'Description for job 79', 'bi-screwdriver', '2025-07-18', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 79'
+                  WHERE name = 'Job 79'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 80', 'Description for job 80', 'bi-screwdriver', '2025-07-19', 101
+SELECT 'Job 80', 'Description for job 80', 'bi-screwdriver', '2025-07-19', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 80'
+                  WHERE name = 'Job 80'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 81', 'Description for job 81', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 81', 'Description for job 81', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 81'
+                  WHERE name = 'Job 81'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 82', 'Description for job 82', 'bi-screwdriver', '2025-07-21', 101
+SELECT 'Job 82', 'Description for job 82', 'bi-screwdriver', '2025-07-21', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 82'
+                  WHERE name = 'Job 82'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 8101', 'Description for job 8101', 'bi-screwdriver', '2025-07-22', 101
+SELECT 'Job 8101', 'Description for job 8101', 'bi-screwdriver', '2025-07-22', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 8101'
+                  WHERE name = 'Job 8101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 84', 'Description for job 84', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 84', 'Description for job 84', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 84'
+                  WHERE name = 'Job 84'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 85', 'Description for job 85', 'bi-screwdriver', '2025-07-24', 101
+SELECT 'Job 85', 'Description for job 85', 'bi-screwdriver', '2025-07-24', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 85'
+                  WHERE name = 'Job 85'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 86', 'Description for job 86', 'bi-screwdriver', '2025-07-25', 101
+SELECT 'Job 86', 'Description for job 86', 'bi-screwdriver', '2025-07-25', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 86'
+                  WHERE name = 'Job 86'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 87', 'Description for job 87', 'bi-screwdriver', '2025-07-26', 101
+SELECT 'Job 87', 'Description for job 87', 'bi-screwdriver', '2025-07-26', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 87'
+                  WHERE name = 'Job 87'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 88', 'Description for job 88', 'bi-screwdriver', '2025-07-27', 101
+SELECT 'Job 88', 'Description for job 88', 'bi-screwdriver', '2025-07-27', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 88'
+                  WHERE name = 'Job 88'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 89', 'Description for job 89', 'bi-screwdriver', '2025-07-28', 101
+SELECT 'Job 89', 'Description for job 89', 'bi-screwdriver', '2025-07-28', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 89'
+                  WHERE name = 'Job 89'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 90', 'Description for job 90', 'bi-screwdriver', '2025-07-29', 101
+SELECT 'Job 90', 'Description for job 90', 'bi-screwdriver', '2025-07-29', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 90'
+                  WHERE name = 'Job 90'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 91', 'Description for job 91', 'bi-screwdriver', '2025-06-20', 101
+SELECT 'Job 91', 'Description for job 91', 'bi-screwdriver', '2025-06-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 91'
+                  WHERE name = 'Job 91'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 92', 'Description for job 92', 'bi-screwdriver', '2025-07-01', 101
+SELECT 'Job 92', 'Description for job 92', 'bi-screwdriver', '2025-07-01', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 92'
+                  WHERE name = 'Job 92'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 9101', 'Description for job 9101', 'bi-screwdriver', '2025-07-02', 101
+SELECT 'Job 9101', 'Description for job 9101', 'bi-screwdriver', '2025-07-02', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 9101'
+                  WHERE name = 'Job 9101'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 94', 'Description for job 94', 'bi-screwdriver', '2025-07-20', 101
+SELECT 'Job 94', 'Description for job 94', 'bi-screwdriver', '2025-07-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 94'
+                  WHERE name = 'Job 94'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 95', 'Description for job 95', 'bi-screwdriver', '2025-07-04', 101
+SELECT 'Job 95', 'Description for job 95', 'bi-screwdriver', '2025-07-04', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 95'
+                  WHERE name = 'Job 95'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 96', 'Description for job 96', 'bi-screwdriver', '2025-07-05', 101
+SELECT 'Job 96', 'Description for job 96', 'bi-screwdriver', '2025-07-05', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 96'
+                  WHERE name = 'Job 96'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 97', 'Description for job 97', 'bi-screwdriver', '2025-07-06', 101
+SELECT 'Job 97', 'Description for job 97', 'bi-screwdriver', '2025-07-06', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 97'
+                  WHERE name = 'Job 97'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 98', 'Description for job 98', 'bi-screwdriver', '2025-07-07', 101
+SELECT 'Job 98', 'Description for job 98', 'bi-screwdriver', '2025-07-07', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 98'
+                  WHERE name = 'Job 98'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 99', 'Description for job 99', 'bi-screwdriver', '2025-07-08', 101
+SELECT 'Job 99', 'Description for job 99', 'bi-screwdriver', '2025-07-08', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 99'
+                  WHERE name = 'Job 99'
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Task 100', 'Description for job 100', 'bi-screwdriver', '2025-07-09', 101
+SELECT 'Job 100', 'Description for job 100', 'bi-screwdriver', '2025-07-09', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Task 100'
+                  WHERE name = 'Job 100'
                     AND renovation_id = 101);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 1'
+WHERE job.name = 'Job 1'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 1'
+WHERE job.name = 'Job 1'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 2'
+WHERE job.name = 'Job 2'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 2'
+WHERE job.name = 'Job 2'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 101'
+WHERE job.name = 'Job 101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 101'
+WHERE job.name = 'Job 101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 4'
+WHERE job.name = 'Job 4'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 4'
+WHERE job.name = 'Job 4'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 5'
+WHERE job.name = 'Job 5'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 5'
+WHERE job.name = 'Job 5'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 6'
+WHERE job.name = 'Job 6'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 6'
+WHERE job.name = 'Job 6'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 7'
+WHERE job.name = 'Job 7'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 7'
+WHERE job.name = 'Job 7'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 8'
+WHERE job.name = 'Job 8'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 8'
+WHERE job.name = 'Job 8'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 9'
+WHERE job.name = 'Job 9'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 9'
+WHERE job.name = 'Job 9'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 10'
+WHERE job.name = 'Job 10'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 10'
+WHERE job.name = 'Job 10'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 11'
+WHERE job.name = 'Job 11'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 11'
+WHERE job.name = 'Job 11'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 12'
+WHERE job.name = 'Job 12'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 12'
+WHERE job.name = 'Job 12'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 1101'
+WHERE job.name = 'Job 1101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 1101'
+WHERE job.name = 'Job 1101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 14'
+WHERE job.name = 'Job 14'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 14'
+WHERE job.name = 'Job 14'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 15'
+WHERE job.name = 'Job 15'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 15'
+WHERE job.name = 'Job 15'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 16'
+WHERE job.name = 'Job 16'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 16'
+WHERE job.name = 'Job 16'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 17'
+WHERE job.name = 'Job 17'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 17'
+WHERE job.name = 'Job 17'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 18'
+WHERE job.name = 'Job 18'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 18'
+WHERE job.name = 'Job 18'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 19'
+WHERE job.name = 'Job 19'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 19'
+WHERE job.name = 'Job 19'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 20'
+WHERE job.name = 'Job 20'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 20'
+WHERE job.name = 'Job 20'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 21'
+WHERE job.name = 'Job 21'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 21'
+WHERE job.name = 'Job 21'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 22'
+WHERE job.name = 'Job 22'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 22'
+WHERE job.name = 'Job 22'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 2101'
+WHERE job.name = 'Job 2101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 2101'
+WHERE job.name = 'Job 2101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 24'
+WHERE job.name = 'Job 24'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 24'
+WHERE job.name = 'Job 24'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 25'
+WHERE job.name = 'Job 25'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 25'
+WHERE job.name = 'Job 25'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 26'
+WHERE job.name = 'Job 26'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 26'
+WHERE job.name = 'Job 26'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 27'
+WHERE job.name = 'Job 27'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 27'
+WHERE job.name = 'Job 27'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 28'
+WHERE job.name = 'Job 28'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 28'
+WHERE job.name = 'Job 28'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 29'
+WHERE job.name = 'Job 29'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 29'
+WHERE job.name = 'Job 29'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 1010'
+WHERE job.name = 'Job 1010'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 1010'
+WHERE job.name = 'Job 1010'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 1011'
+WHERE job.name = 'Job 1011'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 1011'
+WHERE job.name = 'Job 1011'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 1012'
+WHERE job.name = 'Job 1012'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 1012'
+WHERE job.name = 'Job 1012'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 101101'
+WHERE job.name = 'Job 101101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 101101'
+WHERE job.name = 'Job 101101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 1014'
+WHERE job.name = 'Job 1014'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 1014'
+WHERE job.name = 'Job 1014'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 1015'
+WHERE job.name = 'Job 1015'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 1015'
+WHERE job.name = 'Job 1015'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 1016'
+WHERE job.name = 'Job 1016'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 1016'
+WHERE job.name = 'Job 1016'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 1017'
+WHERE job.name = 'Job 1017'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 1017'
+WHERE job.name = 'Job 1017'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 1018'
+WHERE job.name = 'Job 1018'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 1018'
+WHERE job.name = 'Job 1018'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 1019'
+WHERE job.name = 'Job 1019'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 1019'
+WHERE job.name = 'Job 1019'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 40'
+WHERE job.name = 'Job 40'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 40'
+WHERE job.name = 'Job 40'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 41'
+WHERE job.name = 'Job 41'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 41'
+WHERE job.name = 'Job 41'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 42'
+WHERE job.name = 'Job 42'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 42'
+WHERE job.name = 'Job 42'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 4101'
+WHERE job.name = 'Job 4101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 4101'
+WHERE job.name = 'Job 4101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 44'
+WHERE job.name = 'Job 44'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 44'
+WHERE job.name = 'Job 44'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 45'
+WHERE job.name = 'Job 45'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 45'
+WHERE job.name = 'Job 45'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 46'
+WHERE job.name = 'Job 46'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 46'
+WHERE job.name = 'Job 46'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 47'
+WHERE job.name = 'Job 47'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 47'
+WHERE job.name = 'Job 47'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 48'
+WHERE job.name = 'Job 48'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 48'
+WHERE job.name = 'Job 48'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 49'
+WHERE job.name = 'Job 49'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 49'
+WHERE job.name = 'Job 49'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 50'
+WHERE job.name = 'Job 50'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 50'
+WHERE job.name = 'Job 50'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 51'
+WHERE job.name = 'Job 51'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 51'
+WHERE job.name = 'Job 51'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 52'
+WHERE job.name = 'Job 52'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 52'
+WHERE job.name = 'Job 52'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 5101'
+WHERE job.name = 'Job 5101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 5101'
+WHERE job.name = 'Job 5101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 54'
+WHERE job.name = 'Job 54'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 54'
+WHERE job.name = 'Job 54'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 55'
+WHERE job.name = 'Job 55'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 55'
+WHERE job.name = 'Job 55'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 56'
+WHERE job.name = 'Job 56'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 56'
+WHERE job.name = 'Job 56'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 57'
+WHERE job.name = 'Job 57'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 57'
+WHERE job.name = 'Job 57'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 58'
+WHERE job.name = 'Job 58'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 58'
+WHERE job.name = 'Job 58'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 59'
+WHERE job.name = 'Job 59'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 59'
+WHERE job.name = 'Job 59'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 60'
+WHERE job.name = 'Job 60'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 60'
+WHERE job.name = 'Job 60'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 61'
+WHERE job.name = 'Job 61'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 61'
+WHERE job.name = 'Job 61'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 62'
+WHERE job.name = 'Job 62'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 62'
+WHERE job.name = 'Job 62'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 6101'
+WHERE job.name = 'Job 6101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 6101'
+WHERE job.name = 'Job 6101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 64'
+WHERE job.name = 'Job 64'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 64'
+WHERE job.name = 'Job 64'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 65'
+WHERE job.name = 'Job 65'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 65'
+WHERE job.name = 'Job 65'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 66'
+WHERE job.name = 'Job 66'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 66'
+WHERE job.name = 'Job 66'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 67'
+WHERE job.name = 'Job 67'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 67'
+WHERE job.name = 'Job 67'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 68'
+WHERE job.name = 'Job 68'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 68'
+WHERE job.name = 'Job 68'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 69'
+WHERE job.name = 'Job 69'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 69'
+WHERE job.name = 'Job 69'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 70'
+WHERE job.name = 'Job 70'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 70'
+WHERE job.name = 'Job 70'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 71'
+WHERE job.name = 'Job 71'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 71'
+WHERE job.name = 'Job 71'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 72'
+WHERE job.name = 'Job 72'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 72'
+WHERE job.name = 'Job 72'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 7101'
+WHERE job.name = 'Job 7101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 7101'
+WHERE job.name = 'Job 7101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 74'
+WHERE job.name = 'Job 74'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 74'
+WHERE job.name = 'Job 74'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 75'
+WHERE job.name = 'Job 75'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 75'
+WHERE job.name = 'Job 75'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 76'
+WHERE job.name = 'Job 76'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 76'
+WHERE job.name = 'Job 76'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 77'
+WHERE job.name = 'Job 77'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 77'
+WHERE job.name = 'Job 77'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 78'
+WHERE job.name = 'Job 78'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 78'
+WHERE job.name = 'Job 78'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 79'
+WHERE job.name = 'Job 79'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 79'
+WHERE job.name = 'Job 79'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 80'
+WHERE job.name = 'Job 80'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 80'
+WHERE job.name = 'Job 80'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 81'
+WHERE job.name = 'Job 81'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 81'
+WHERE job.name = 'Job 81'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 82'
+WHERE job.name = 'Job 82'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 82'
+WHERE job.name = 'Job 82'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 8101'
+WHERE job.name = 'Job 8101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 8101'
+WHERE job.name = 'Job 8101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 84'
+WHERE job.name = 'Job 84'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 84'
+WHERE job.name = 'Job 84'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 85'
+WHERE job.name = 'Job 85'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 85'
+WHERE job.name = 'Job 85'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 86'
+WHERE job.name = 'Job 86'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 86'
+WHERE job.name = 'Job 86'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 87'
+WHERE job.name = 'Job 87'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 87'
+WHERE job.name = 'Job 87'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 88'
+WHERE job.name = 'Job 88'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 88'
+WHERE job.name = 'Job 88'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 89'
+WHERE job.name = 'Job 89'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 89'
+WHERE job.name = 'Job 89'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 90'
+WHERE job.name = 'Job 90'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 90'
+WHERE job.name = 'Job 90'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 91'
+WHERE job.name = 'Job 91'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 91'
+WHERE job.name = 'Job 91'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 2
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 2
 FROM job
-WHERE job.name = 'Task 92'
+WHERE job.name = 'Job 92'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 2);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 92'
+WHERE job.name = 'Job 92'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 3
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 3
 FROM job
-WHERE job.name = 'Task 9101'
+WHERE job.name = 'Job 9101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 3);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 9101'
+WHERE job.name = 'Job 9101'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 4
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 4
 FROM job
-WHERE job.name = 'Task 94'
+WHERE job.name = 'Job 94'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 4);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 94'
+WHERE job.name = 'Job 94'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 5
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 5
 FROM job
-WHERE job.name = 'Task 95'
+WHERE job.name = 'Job 95'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 5);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 95'
+WHERE job.name = 'Job 95'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 6
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 6
 FROM job
-WHERE job.name = 'Task 96'
+WHERE job.name = 'Job 96'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 6);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 96'
+WHERE job.name = 'Job 96'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 7
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 7
 FROM job
-WHERE job.name = 'Task 97'
+WHERE job.name = 'Job 97'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 7);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 97'
+WHERE job.name = 'Job 97'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 8
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 8
 FROM job
-WHERE job.name = 'Task 98'
+WHERE job.name = 'Job 98'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 8);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 98'
+WHERE job.name = 'Job 98'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 9
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 9
 FROM job
-WHERE job.name = 'Task 99'
+WHERE job.name = 'Job 99'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 9);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 99'
+WHERE job.name = 'Job 99'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 10
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 10
 FROM job
-WHERE job.name = 'Task 100'
+WHERE job.name = 'Job 100'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 10);
 
-INSERT INTO task_room (task_id, room_id)
-SELECT job.task_id, 1
+INSERT INTO job_room (job_id, room_id)
+SELECT job.job_id, 1
 FROM job
-WHERE job.name = 'Task 100'
+WHERE job.name = 'Job 100'
   AND job.renovation_id = 101
   AND NOT EXISTS (SELECT 1
-                  FROM task_room
-                  WHERE task_id = job.task_id
+                  FROM job_room
+                  WHERE job_id = job.job_id
                     AND room_id = 1);
