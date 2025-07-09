@@ -1,32 +1,32 @@
-Feature: Edit Renovation Task
+Feature: Edit Renovation Job
 
   Background:
-    Given I am logged in as a user with renovation tasks
+    Given I am logged in as a user with renovation jobs
 
-  Scenario: AC1 - View all tasks on renovation record details page
+  Scenario: AC1 - View all jobs on renovation record details page
     When I view the renovation record details page
-    Then I see the list of tasks with name, default image, description and due date
+    Then I see the list of jobs with name, default image, description and due date
 
   Scenario: AC2 - Open the edit form for an existing job
     When I click the Edit job button for the job
     Then I see the edit job form pre-filled with current job name and description
 
   Scenario: AC3 - Successfully edit a job with valid data
-    When I submit the edit job form with valid data name "Updated Task", description "Updated description", and due date "30/12/2025"
+    When I submit the edit job form with valid data name "Updated Job", description "Updated description", and due date "30/12/2025"
     Then I am redirected back to the renovation record details page
 
   Scenario: AC4 - Submit job form with an invalid name
     When I submit the edit job form with invalid name ""
-    Then I see an error message "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes" for the job name
+    Then I see an error message "Job name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes" for the job name
 
   Scenario: AC5 - Submit job form with an invalid description
     When I submit the edit job form with description ""
-    Then I see an error message "Task description cannot be empty." for the job description
+    Then I see an error message "Job description cannot be empty." for the job description
 
   Scenario: AC6 - Error message when description exceeds 512 characters
     When I click the Edit job button for the job
-    And I submit the edit job form with name "Updated Task", description of 513 characters, and due date "01/01/2030"
-    Then I see an error message "Task description must be 512 characters or less" for the job description
+    And I submit the edit job form with name "Updated Job", description of 513 characters, and due date "01/01/2030"
+    Then I see an error message "Job description must be 512 characters or less" for the job description
 
   Scenario: AC7 - Character count shows when typing in description field
     When I click the Edit job button for the job

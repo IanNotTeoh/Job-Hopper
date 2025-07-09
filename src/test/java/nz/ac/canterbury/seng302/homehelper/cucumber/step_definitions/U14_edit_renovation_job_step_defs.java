@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
-public class U14_edit_renovation_task_step_defs {
+public class U14_edit_renovation_job_step_defs {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -90,8 +90,8 @@ public class U14_edit_renovation_task_step_defs {
     }
 
 
-    @Given("I am logged in as a user with renovation tasks")
-    public void i_am_logged_in_as_a_user_with_renovation_and_tasks() throws Exception {
+    @Given("I am logged in as a user with renovation jobs")
+    public void i_am_logged_in_as_a_user_with_renovation_and_jobs() throws Exception {
         currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
         userService.addUser(currentUser);
 
@@ -104,16 +104,17 @@ public class U14_edit_renovation_task_step_defs {
 
         List<Room> roomsList = new ArrayList<>();
 
-        String taskName = "Test Job";
-        String taskDescription = "Test task description";
+        String jobName = "Test Job";
+        String jobDescription = "Test job description";
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-        currentJob = jobService.createJob(taskName, taskDescription, roomsList, dueDate, currentRenovation);
+        currentJob = jobService.createJob(jobName, jobDescription, roomsList, dueDate, currentRenovation);
     }
 
 
     @When("I view the renovation record details page")
     public void i_view_the_renovation_record_details_page() throws Exception {
+        System.out.println("Jobs returned: " + jobRepository.findAllJobsByRecord(currentRenovation.getRenovationId()));
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("pageNo", "0")
