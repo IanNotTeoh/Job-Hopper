@@ -9,7 +9,7 @@
     <title>View Record</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
-    <script th:src="@{/taskIconUpdate.js}"></script>
+    <script th:src="@{/jobIconUpdate.js}"></script>
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/tagCRUD.js}"></script>
@@ -20,7 +20,7 @@
 </head>
 <body id="pageWithNavbar"
       th:with="paginationBaseUrl=@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})},
-      paginateCard=${renovationTasks}">
+      paginateCard=${renovationJobs}">
 
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start" id="viewRenovations">
@@ -30,11 +30,11 @@
                 <a
                         class="btn btn-md btn-outline-primary"
                         id="outlinePrimary"
-                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                        th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
                     &lt; Back to Search Results
                 </a>
             </div>
-<!--            slider Public Private -->
+            <!--            slider Public Private -->
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <div
                         class="d-flex flex-column flex-lg-row justify-content-between align-items-start g-1">
@@ -44,27 +44,27 @@
                          id="recordPublicCheckboxWrapper" th:if="${userOwnsRecord}">
                         <label class="toggle-switch position-relative">
                             <input id="recordPublicCheckbox"
-                                   type="checkbox"
                                    th:attr="data-user-id=${userId}, data-record-id=${recordId}"
-                                   th:checked="${publicity}">
+                                   th:checked="${publicity}"
+                                   type="checkbox">
                             <span class="slider position-relative d-block w-100 h-100"></span>
                         </label>
                         <span class="switch-label fw-bold"
                               id="switchLabel"
-                              th:text="${publicity} ? 'Public' : 'Private'"
-                              th:classappend="${publicity} ? 'public' : 'private'"> </span>
+                              th:classappend="${publicity} ? 'public' : 'private'"
+                              th:text="${publicity} ? 'Public' : 'Private'"> </span>
                     </div>
                 </div>
             </div>
-<!--            buttons -->
+            <!--            buttons -->
             <div class="d-flex flex-wrap align-items-center gap-3" th:if="${userOwnsRecord}">
                 <a class="btn btn-md btn-primary" id="secondaryFull"
-                   th:href="@{/renovation/{id}/task/new/{recordId}(id=${userId}, recordId=${recordId})}">
+                   th:href="@{/renovation/{id}/job/new/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
                          width="25" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
                     </svg>
-                    Add new task
+                    Add new job
                 </a>
                 <a class="btn btn-md btn-outline-primary" id="secondary2"
                    th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
@@ -76,7 +76,7 @@
                     </svg>
                     Edit
                 </a>
-<!--tags renovations -->
+                <!--tags renovations -->
                 <div class="d-flex flex-wrap align-items-center gap-2" th:if="${userOwnsRecord}">
                     <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
                           onsubmit="submitTagForm(event)">
@@ -84,13 +84,13 @@
                             <div class="autocomplete-container position-relative"
                                  id="tag-autocomplete-container">
                                 <div class="input-group">
-                                <input autofocus class="form-control" id="tagInput"
-                                       maxlength="254"
-                                       name="name"
-                                       placeholder="Enter a tag name..."
-                                       th:data-record-id="${recordId}"
-                                       th:data-user-id="${userId}"
-                                       type="text">
+                                    <input autofocus class="form-control" id="tagInput"
+                                           maxlength="254"
+                                           name="name"
+                                           placeholder="Enter a tag name..."
+                                           th:data-record-id="${recordId}"
+                                           th:data-user-id="${userId}"
+                                           type="text">
                                     <button class="btn btn-outline-primary fw-semibold"
                                             id="addInput"
                                             type="submit">
@@ -107,7 +107,7 @@
                 <th:block th:each="tag : ${tags}">
         <span
                 class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
-              id="custom-tag-badge">
+                id="custom-tag-badge">
             <span th:text="${tag.name}"></span>
             <button class="btn-close custom-tag-close ms-2 ext-white"
                     id="tagX"
@@ -121,7 +121,7 @@
         </span>
                 </th:block>
             </div>
-<!--            tabs Description , Tasks , Rooms-->
+            <!--            tabs Description , Jobs , Rooms-->
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button aria-controls="description" aria-selected="false"
@@ -131,10 +131,10 @@
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button aria-controls="tasks" aria-selected="true"
-                            class="nav-link active" data-bs-target="#tasks"
-                            data-bs-toggle="tab" id="tasks-tab" role="tab" type="button">
-                        Tasks
+                    <button aria-controls="jobs" aria-selected="true"
+                            class="nav-link active" data-bs-target="#jobs"
+                            data-bs-toggle="tab" id="jobs-tab" role="tab" type="button">
+                        Jobs
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -158,51 +158,51 @@
             </div>
 
 
-
-            <div aria-labelledby="tasks-tab" class="tab-pane fade show active" id="tasks" role="tabpanel">
-                <div class="mb-3 alert alert-dark" th:if="${renovationTasks == null or renovationTasks.isEmpty()}">
-                    This renovation record does not have any tasks.
+            <div aria-labelledby="jobs-tab" class="tab-pane fade show active" id="jobs" role="tabpanel">
+                <div class="mb-3 alert alert-dark" th:if="${renovationJobs == null or renovationJobs.isEmpty()}">
+                    This renovation record does not have any jobs.
                 </div>
-                <div class="row justify-content-around row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" th:if="${renovationTasks != null}">
+                <div class="row justify-content-around row-cols-1 row-cols-sm-2 row-cols-md-3 g-4"
+                     th:if="${renovationJobs != null}">
 
-                <div class="col d-flex justify-content-center" id
-                        ="jobCardContainer"
-                         th:each="task : ${renovationTasks}">
+                    <div class="col d-flex justify-content-center" id
+                            ="jobCardContainer"
+                         th:each="job : ${renovationJobs}">
                         <div
-                                class="card d-flex flex-column w-100 object-fit-contain" id ="jobCard">
+                                class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
                             <div class="position-relative h-100 h-auto ">
                                 <!-- Icon Fragment Positioned on Top -->
                                 <div class="position-absolute top-0 end-0 me-2 mt-2 z-3"
-                                     th:insert="~{fragments/icon-selector :: iconSelector(task=${task}, userId=${userId}, _csrf=${_csrf})}">
+                                     th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
                                 </div>
 
                                 <div class="overflow-hidden"
                                      id="jobImageCardContainer">
-                                    <img src="/css/images/default.png"
-                                         alt="Room Image"
+                                    <img alt="Room Image"
                                          class="img-fluid w-100 h-100 object-fit-cover"
-                                         onerror="this.onerror=null; this.src='/css/images/default.jpg';">
+                                         onerror="this.onerror=null; this.src='/css/images/default.jpg';"
+                                         src="/css/images/default.png">
                                 </div>
                             </div>
 
                             <div class="text-center p-3 flex-grow-1">
 
-                                    <h5 class="card-title mb-1"
-                                        id="jobTitle" th:text="${task.getName()}"></h5>
+                                <h5 class="card-title mb-1"
+                                    id="jobTitle" th:text="${job.getName()}"></h5>
 
                                 <p class="card-text fs-6"
-                                   th:text="${task.getDescription()}"></p>
+                                   th:text="${job.getDescription()}"></p>
                             </div>
 
                             <div class="p-3 pt-0 d-flex flex-column align-items-center text-center">
 
                                 <!-- Due Date -->
                                 <p class="p-2 card-text fs-6 text-muted"
-                                   th:utext="'<strong>Due Date:</strong> ' + (${task.dueDate} != null ? ${#temporals.format(task.dueDate, 'dd MMM yyyy')} : 'No due date')">
+                                   th:utext="'<strong>Due Date:</strong> ' + (${job.dueDate} != null ? ${#temporals.format(job.dueDate, 'dd MMM yyyy')} : 'No due date')">
                                 </p>
 
                                 <a class="cancel-btn btn rounded-3 mb-2" id="secondary"
-                                   th:href="@{/renovation/{id}/task/edit/{recordId}/{taskId}(id=${userId}, recordId=${recordId}, taskId=${task.getTaskId()})}"
+                                   th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${job.getJobId()})}"
                                    th:if="${userOwnsRecord}">
                                     <svg class="bi bi-pencil-square me-2"
                                          fill="currentColor" height="15"
@@ -213,22 +213,23 @@
                                         <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
                                               fill-rule="evenodd"/>
                                     </svg>
-                                    Edit task
+                                    Edit job
                                 </a>
                             </div>
-                            </div>
+                        </div>
                     </div>
                 </div>
-                <div th:insert="fragments/pagination :: pager"></div></div>
-                <!--            ROOMS -->
+                <div th:insert="fragments/pagination :: pager"></div>
+            </div>
+            <!--            ROOMS -->
             <div aria-labelledby="rooms-tab" class="tab-pane fade" id="rooms" role="tabpanel">
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <ul id="list-container">
                         <li
                                 class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
-                                  id="roomBadge"
-                                  th:each="room : ${rooms}"
-                                  th:text="${room.name}"></li>
+                                id="roomBadge"
+                                th:each="room : ${rooms}"
+                                th:text="${room.name}"></li>
                     </ul>
                 </div>
                 <div class="mb-3 alert alert-dark" th:if="${#lists.isEmpty(rooms)}">

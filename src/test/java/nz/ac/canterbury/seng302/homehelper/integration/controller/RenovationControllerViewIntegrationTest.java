@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -50,7 +50,7 @@ class RenovationControllerViewIntegrationTest {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private TaskRepository taskRepository;
+    private JobRepository jobRepository;
     @Autowired
     private RenovationService renovationService;
     private RenovationRecord renovationRecord;
@@ -82,9 +82,9 @@ class RenovationControllerViewIntegrationTest {
         renovationRecord.setPublicity(true);
         RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
         for (int i = 1; i <= 25; i++) {
-            Task task = new Task("Test Task " + i, "description", null, savedRenovation);
-            Task savedTask = taskRepository.save(task);
-            savedRenovation.addTask(savedTask);
+            Job job = new Job("Test Task " + i, "description", null, savedRenovation);
+            Job savedJob = jobRepository.save(job);
+            savedRenovation.addJob(savedJob);
         }
         renovationService.updateRenovationRecord(savedRenovation);
         return savedRenovation;

@@ -1,30 +1,30 @@
 let rooms = [];
-let selectedTaskRoomIds = [];
+let selectedJobRoomIds = [];
 let error = [];
 
 // Event listeners to run on pages, generated with help of Chatgpt
 document.addEventListener("DOMContentLoaded", function () {
     let roomElements = document.querySelectorAll("li[id^='room-']");
-    let selectedRoomIdsElement = document.querySelectorAll("li[id^='taskRoomsId-']");
+    let selectedRoomIdsElement = document.querySelectorAll("li[id^='jobRoomsId-']");
     roomElements.forEach(roomElement => {
         const roomId = roomElement.id.split("room-")[1];
         const roomName = roomElement.textContent.trim();
         rooms.push({id: parseInt(roomId), name: roomName});
     });
     selectedRoomIdsElement.forEach(selectedRoomId => {
-        selectedTaskRoomIds.push(parseInt(selectedRoomId.id.split("taskRoomsId-")[1], 10));
+        selectedJobRoomIds.push(parseInt(selectedRoomId.id.split("jobRoomsId-")[1], 10));
     });
-    console.log("On LOAD!: " + selectedTaskRoomIds)
-    updateTaskRoomList();
+    console.log("On LOAD!: " + selectedJobRoomIds)
+    updateJobRoomList();
 
     // Add hidden attributes on submit form
-    const form = document.getElementById("taskForm");
+    const form = document.getElementById("jobForm");
     if (form) {
         form.addEventListener("submit", function () {
-            selectedTaskRoomIds.forEach(id => {
+            selectedJobRoomIds.forEach(id => {
                 const input = document.createElement("input");
                 input.type = "hidden";
-                input.name = "taskRooms";
+                input.name = "jobRooms";
                 input.value = id;
                 form.appendChild(input);
             });
@@ -32,12 +32,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
-function updateTaskRoomList() {
+function updateJobRoomList() {
     const roomList = document.getElementById("list-container");
     roomList.innerHTML = "";
     rooms.forEach((room) => {
         const badge = document.createElement("span");
-        const isSelected = selectedTaskRoomIds.includes(room.id);
+        const isSelected = selectedJobRoomIds.includes(room.id);
 
         badge.id = `room-${room.id}`;
         badge.classList.add(
@@ -58,7 +58,7 @@ function updateTaskRoomList() {
         if (isSelected) {
             const hidden = document.createElement("input");
             hidden.type = "hidden";
-            hidden.name = "taskRooms";
+            hidden.name = "jobRooms";
             hidden.value = room.id;
             badge.style.backgroundColor = "#5699e3";
             badge.style.color = "white";
@@ -72,12 +72,12 @@ function updateTaskRoomList() {
         // Makes whole badge clickable
         badge.addEventListener("click", () => {
             if (isSelected) {
-                selectedTaskRoomIds =
-                    selectedTaskRoomIds.filter(id => id !== room.id);
+                selectedJobRoomIds =
+                    selectedJobRoomIds.filter(id => id !== room.id);
             } else {
-                selectedTaskRoomIds.push(room.id);
+                selectedJobRoomIds.push(room.id);
             }
-            updateTaskRoomList();
+            updateJobRoomList();
         });
 
         roomList.appendChild(badge);

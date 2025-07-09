@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "locations")
 public class Location {
+    
     /**
      * Used to uniquely identify a location. Locations may have the same value, but a different
      * id means it belongs to different records/users.

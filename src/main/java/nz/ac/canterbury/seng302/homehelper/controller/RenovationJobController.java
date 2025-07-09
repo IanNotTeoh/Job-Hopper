@@ -1,0 +1,285 @@
+package nz.ac.canterbury.seng302.homehelper.controller;
+
+import jakarta.persistence.EntityNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.text.ParseException;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+
+@Controller
+public class RenovationJobController {
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
+    private final SessionValidator sessionValidator;
+    private final RenovationValidator renovationValidator;
+    private final RenovationService renovationService;
+    private final JobService jobService;
+    Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
+
+    @Autowired
+    RenovationJobController(SessionValidator sessionValidator,
+                            RenovationValidator renovationValidator,
+                            RenovationService renovationService,
+                            JobService jobService) {
+        this.sessionValidator = sessionValidator;
+        this.renovationValidator = renovationValidator;
+        this.renovationService = renovationService;
+        this.jobService = jobService;
+    }
+
+    /**
+     * Displays and populates data for adding renovation job page
+     *
+     * @param userId   the id of the logged-in user
+     * @param recordId the record id of the renovation record
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next html page to load
+     */
+    @GetMapping("/renovation/{id}/job/new/{recordId}")
+    public String displayNewJob(@PathVariable("id") Long userId,
+                                @PathVariable("recordId") Long recordId,
+                                @RequestParam(value = "jobRooms", required
+                                        = false) List<Room> selectedRoomIds,
+                                Model model) {
+        logger.info("GET /renovation/{id}/job/new/{recordId}");
+
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
+        if (displayRecord.isPresent()) {
+            RenovationRecord renovationRecord = displayRecord.get();
+            rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
+            if (selectedRoomIds != null) {
+                model.addAttribute("jobRooms", selectedRoomIds);
+            }
+            return "addJob.html";
+        }
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+    }
+
+    /**
+     * Handles the submission of the "Add Renovation Job" form. It processes and displays
+     * relevant data for creating a new job related to a specific renovation record.
+     *
+     * @param userId         the ID of the logged-in user
+     * @param recordId       the ID of the renovation record to which the job is being added
+     * @param jobName        the name of the new job
+     * @param jobDescription a textual description of the job
+     * @param jobRooms       the list of selected room names for this job (optional)
+     * @param date           the date of the job, formatted as "dd/MM/yyyy" (optional)
+     * @param model          the model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next
+     */
+    @PostMapping("/renovation/{id}/job/new/{recordId}")
+    public String createNewJob(@PathVariable("id") Long userId,
+                               @PathVariable("recordId") Long recordId,
+                               @RequestParam String jobName,
+                               @RequestParam String jobDescription,
+                               @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
+                               @RequestParam(value = "date", required = false)
+                               @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                               Model model) {
+
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+        if (recordToUpdate.isPresent()) {
+            RenovationRecord renovationRecord = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
+            List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
+            jobName = jobName.trim();
+            jobDescription = jobDescription.trim();
+            Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+            if (errors.isEmpty()) {
+                try {
+                    jobService.createJob(jobName, jobDescription, selectedRooms,
+                            date, renovationRecord);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
+                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+            } else {
+                // Re populate model attributes
+                addErrorFields(model, errors);
+                rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
+                addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+            }
+        }
+        return "addJob.html";
+    }
+
+    /**
+     * Displays and populates data for the edit job page.
+     *
+     * @param recordId the id of the renovation record
+     * @param userId   the id of the logged-in user
+     * @param jobId    the id of the job for this renovation record
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next html page to load
+     */
+    @GetMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
+    public String displayEditRecord(@PathVariable int recordId,
+                                    @PathVariable("id") Long userId,
+                                    @PathVariable int jobId,
+                                    Model model) {
+        String redirect = checkAuthenticatedUser(userId, (long) recordId);
+        if (redirect != null) return redirect;
+        Optional<Job> displayJob = jobService.getOneJob((long) jobId);
+        Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
+        if (displayJob.isPresent() && owningRecord.isPresent()) {
+            Job editJob = displayJob.get();
+            RenovationRecord thisRecord = owningRecord.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
+            List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
+            String localDate = null;
+            if (editJob.getDueDate() != null) {
+                localDate = editJob.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            }
+            addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
+            model.addAttribute("name", thisRecord.getName());
+            return "editJob.html";
+        }
+        model.addAttribute("loggedIn", false);
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+    }
+
+    /**
+     * Handles the submission of the "Edit Renovation Job" form, processing and displaying
+     * relevant data for editing an existing job specified by an ID.
+     *
+     * @param userId         The ID of the logged-in user
+     * @param recordId       The ID of the renovation record to which the job belongs
+     * @param jobId          The ID of the job that is being edited
+     * @param jobName        The updated name of the job
+     * @param jobDescription The updated textual description of the job
+     * @param jobRooms       The updated list of selected room names for this job (optional)
+     * @param date           The updated date of the job, formatted as "dd/MM/yyyy" (optional)
+     * @param model          The model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next, either editJob.html if the submitted information was
+     * invalid, or the view page for the job's associated renovation record.
+     */
+    @PostMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
+    public String editJob(@PathVariable("id") Long userId,
+                          @PathVariable("recordId") Long recordId,
+                          @PathVariable Long jobId,
+                          @RequestParam String jobName,
+                          @RequestParam String jobDescription,
+                          @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
+                          @RequestParam(value = "date", required = false)
+                          @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                          Model model) {
+
+        String redirect = checkAuthenticatedUser(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isPresent() && recordToUpdate.isPresent()) {
+            Job editJob = displayJob.get();
+            RenovationRecord renovationRecord = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
+            List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
+            jobName = jobName.trim();
+            jobDescription = jobDescription.trim();
+            Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+            if (errors.isEmpty()) {
+                try {
+                    updateJobEntity(editJob, jobName, jobDescription, selectedRooms, date);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
+                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+            } else {
+                addErrorFields(model, errors);
+                rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
+                addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+            }
+        }
+        return "editJob.html";
+    }
+
+    /**
+     * Redirect the user if they are not logged in or are not allowed to view this renovation
+     *
+     * @param userId   user id of the logged-in user
+     * @param recordId renovation record id of the renovation in question
+     * @return string of the redirect path, null if the user is authenticated
+     */
+    private String checkAuthenticatedUser(Long userId, Long recordId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info("GET /login");
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            logger.info("GET /redirect-all-renovations");
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+        }
+        return null;
+    }
+
+    /**
+     * Updates the icon of a renovation's job.
+     *
+     * @param jobId     the ID of the job
+     * @param iconClass the CSS class representing the new icon for the job
+     * @param recordId  the ID of the renovation record
+     * @return ResponseEntity containing a status code and message:
+     * 200 OK if the update is successful
+     * 404 Not Found if the job is not found
+     * 500 Internal Server Error for other unexpected errors
+     */
+    @PostMapping("/renovation/{id}/job/icon/update/{recordId}")
+    @ResponseBody // this is used to return a plain text not a view
+    public ResponseEntity<String> updateJobIcon(@RequestParam Long jobId,
+                                                @RequestParam String iconClass,
+                                                @PathVariable("id") Long id,
+                                                @PathVariable("recordId") Long recordId) {
+        try {
+            jobService.updateIcon(jobId, iconClass);
+            logger.info("POST /renovation/{id}/job/icon/update/{recordId}");
+            return ResponseEntity.ok().body("OK"); //HTTP 200 OK
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Job not found"); //404
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error"); //500
+        }
+    }
+
+    /**
+     * Updates a Job entity in the database with the supplied information. Helper function.
+     *
+     * @param job         Job, The job to be updated.
+     * @param name        String, The new name of the job.
+     * @param description String, The new description of the job.
+     * @param rooms       List<Room>, The jobs's new list of rooms.
+     * @param date        String, The new date for the job.
+     * @throws ParseException Thrown when the date parameter cannot be parsed properly to be turned into a LocalDate.
+     *                        This is passed up to the method's invoker, to be handled there.
+     */
+    private void updateJobEntity(Job job, String name, String description, List<Room> rooms, String date) throws ParseException {
+        job.setName(name);
+        job.setDescription(description);
+        job.setRoomsList(rooms);
+        job.setDate(renovationService.returnFormattedLocalDate(date));
+        jobService.updateJob(job);
+    }
+}

@@ -1,6 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
 import java.io.File;
 import java.io.IOException;
 
@@ -9,6 +13,9 @@ import java.io.IOException;
  */
 @Service
 public class FileUploadService {
+
+    public static final String RESOURCES_STATIC_IMAGES = "/resources/static/images/";
+    private Logger logger = LoggerFactory.getLogger(FileUploadService.class);
 
     /**
      * Uploads files into external directory /tmp/uploads
@@ -22,9 +29,13 @@ public class FileUploadService {
         String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
 
         // Check directory exists, otherwise make one
-        File uploadDir = new File(currentDir,"/resources/static/images/");
+        File uploadDir = new File(currentDir, RESOURCES_STATIC_IMAGES);
         if (!uploadDir.exists()) {
-            uploadDir.mkdirs();
+            if (uploadDir.mkdirs()) {
+                logger.info("Image directory has been created");
+            } else {
+                logger.error("Image directory could not be created");
+            }
         }
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || originalFilename.isEmpty()) {
@@ -40,6 +51,7 @@ public class FileUploadService {
 
     /**
      * Delete existing profile pic off of filesystem
+     *
      * @param filePath of file to delete
      */
     public void deleteExistingProfilePic(String filePath) {

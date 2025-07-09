@@ -22,8 +22,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class LocationService {
-    private static final String apiUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
-    private static final String apiLocalisationUrl = "https://api.geoapify.com/v1/ipinfo";
+    private static final String API_URL = "https://api.geoapify.com/v1/geocode/autocomplete";
+    private static final String API_LOCALISATION_URL = "https://api.geoapify.com/v1/ipinfo";
 
     private final LocationRepository locationRepository;
     private final UserRepository userRepository;
@@ -59,7 +59,7 @@ public class LocationService {
         GeoapifyBiasResponse.Location userBias = getUserLocationByIpAddress().location();
         String biasParam = String.format("proximity:%f,%f", userBias.longitude(), userBias.latitude());
         String url = UriComponentsBuilder
-                .fromHttpUrl(apiUrl)
+                .fromHttpUrl(API_URL)
                 .queryParam("text", text)
                 .queryParam("apiKey", apiKey)
                 .queryParam("bias", biasParam)
@@ -186,7 +186,7 @@ public class LocationService {
             throw new RateLimitExceededException("Geoapify rate limit exceeded");
         }
         String url = UriComponentsBuilder
-                .fromHttpUrl(apiLocalisationUrl)
+                .fromHttpUrl(API_LOCALISATION_URL)
                 .queryParam("apiKey", apiKey)
                 .build()
                 .toUriString();

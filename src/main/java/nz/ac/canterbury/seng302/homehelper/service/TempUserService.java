@@ -91,10 +91,8 @@ public class TempUserService {
      */
     @Async
     public void scheduleDeleteUser(Integer uniqueCode, Duration delay) {
-        logger.info("Scheduling to delete temp user " + uniqueCode + " in" + delay);
-        scheduledExecutorService.schedule(() -> {
-            deleteTempUser(uniqueCode);
-        }, delay.toMillis(), TimeUnit.MILLISECONDS);
+        logger.info("Scheduling to delete temp user {}", uniqueCode);
+        scheduledExecutorService.schedule(() -> deleteTempUser(uniqueCode), delay.toMillis(), TimeUnit.MILLISECONDS);
     }
 
     /**
