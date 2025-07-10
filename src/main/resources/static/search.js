@@ -8,3 +8,13 @@ window.submitSearch = function () {
         window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${pageNo}&searchString=${encodeURIComponent(searchTerm)}`;
     }
 };
+
+document.addEventListener("DOMContentLoaded", function () {
+    const searchBox = document.getElementById("searchBox");
+    searchBox.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            submitSearch();
+        }
+    });
+});
