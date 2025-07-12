@@ -3,10 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.unit.validator;
 import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.Assertions;
@@ -23,7 +23,8 @@ import java.time.Year;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_NAME_ERROR_ATTRIBUTE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RENOVATION_JOB_DATE_ERROR_ATTRIBUTE;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -276,7 +277,7 @@ class RenovationValidatorTest {
         renovationRecord = mock(RenovationRecord.class);
         userProfile = mock(UserProfile.class);
 
-        recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(TaskRepository.class), mock(EntityManager.class));
+        recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(JobRepository.class), mock(EntityManager.class));
         renovationValidator = new RenovationValidator(recordService);
     }
 
@@ -396,38 +397,38 @@ class RenovationValidatorTest {
     void CheckDateFormat_ValidInput_NoErrorsAdded(String date) {
         HashMap<String, String> errors = new HashMap<>();
         renovationValidator.validateDate(date, errors);
-        Assertions.assertTrue(errors.isEmpty(), date + errors.get(RENOVATION_TASK_DATE_ERROR_ATTRIBUTE));
+        Assertions.assertTrue(errors.isEmpty(), date + errors.get(RENOVATION_JOB_DATE_ERROR_ATTRIBUTE));
     }
 
     @ParameterizedTest
     @MethodSource("validTaskNameInputs")
     void CheckTaskName_ValidInputs_NoErrorsAdded(String name) {
         HashMap<String, String> errors = new HashMap<>();
-        renovationValidator.validateTaskName(name, errors);
-        assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors.get(TASK_NAME_ERROR_ATTRIBUTE));
+        renovationValidator.validateJobName(name, errors);
+        assertTrue(errors.isEmpty(), "Valid names should not produce validation errors: " + errors.get(JOB_NAME_ERROR_ATTRIBUTE));
     }
 
     @ParameterizedTest
     @MethodSource("invalidTaskNameInputs")
     void CheckTaskName_InvalidInputs_ErrorsAdded(String name) {
         HashMap<String, String> errors = new HashMap<>();
-        renovationValidator.validateTaskName(name, errors);
+        renovationValidator.validateJobName(name, errors);
         assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors.size());
     }
 
     @Test
-    void CheckTaskDescription_NotEmpty_NoErrorsAdded() {
+    void CheckJobDescription_NotEmpty_NoErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "Hello this is a description";
-        renovationValidator.validateTaskDescription(description, errors);
+        renovationValidator.validateJobDescription(description, errors);
         assertTrue(errors.isEmpty(), "Valid description should not produce validation error: " + errors);
     }
 
     @Test
-    void CheckTaskDescription_Empty_ErrorsAdded() {
+    void CheckJobDescription_Empty_ErrorsAdded() {
         HashMap<String, String> errors = new HashMap<>();
         String description = "     ";
-        renovationValidator.validateTaskDescription(description, errors);
+        renovationValidator.validateJobDescription(description, errors);
         assertFalse(errors.isEmpty(), "Invalid description should produce validation error: " + errors);
     }
 }

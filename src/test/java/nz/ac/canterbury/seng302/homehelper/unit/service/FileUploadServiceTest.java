@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockMultipartFile;
+
 import java.io.File;
 import java.io.IOException;
 
@@ -19,13 +21,20 @@ public class FileUploadServiceTest {
     @Mock
     private MockMultipartFile mockFile;
 
+    private AutoCloseable autoCloseable;
+
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.initMocks(this);
-        this.mockFile= new MockMultipartFile(
+        autoCloseable = MockitoAnnotations.openMocks(this);
+        this.mockFile = new MockMultipartFile(
                 "file", "testProfilePic.png", "image/png", "test content".getBytes());
         fileUploadService = new FileUploadService();
-   }
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        autoCloseable.close();
+    }
 
     @Test
     void UploadFile_ValidFile_SuccessfulUpload() throws IOException {

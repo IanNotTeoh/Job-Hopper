@@ -98,7 +98,7 @@ class RenovationControllerAddTagTest {
 
     @Test
     void testAutocomplete_withRealData() throws Exception {
-        mockMvc.perform(get("/renovation/1/task/edit/2/tags")
+        mockMvc.perform(get("/renovation/1/2/tags")
                         .param("q", "ho"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON));

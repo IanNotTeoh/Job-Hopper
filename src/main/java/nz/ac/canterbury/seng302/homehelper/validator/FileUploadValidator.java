@@ -16,6 +16,24 @@ public class FileUploadValidator {
     private final long MAX_FILE_BYTES = 10 * 1024 * 1024;
 
     /**
+     * adds errorAttribute: errorMessage entries to the hashmap of errors
+     * if an entry for an errorAttribute already exist, add the new error message as a newline
+     * to the entry
+     *
+     * @param errors         Hashmap of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+
+    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
+        if (errors.containsKey(errorAttribute)) {
+            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
+        } else {
+            errors.put(errorAttribute, errorMessage);
+        }
+    }
+
+    /**
      * File uploaded to validate for byte size, emptiness and valid content type
      *
      * @param file to validate
@@ -53,23 +71,5 @@ public class FileUploadValidator {
             return fileName.substring(fileName.lastIndexOf(".") + 1);
         }
         return null;
-    }
-
-    /**
-     * adds errorAttribute: errorMessage entries to the hashmap of errors
-     * if an entry for an errorAttribute already exist, add the new error message as a newline
-     * to the entry
-     *
-     * @param errors         Hashmap of errors
-     * @param errorAttribute the errorAttribute
-     * @param errorMessage   the errorMessage to be added
-     */
-
-    private static void addErrorsToHashMap(HashMap<String, String> errors, String errorAttribute, String errorMessage) {
-        if (errors.containsKey(errorAttribute)) {
-            errors.put(errorAttribute, errors.get(errorAttribute) + "<br>" + errorMessage);
-        } else {
-            errors.put(errorAttribute, errorMessage);
-        }
     }
 }

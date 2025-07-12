@@ -1,14 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityManager;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,17 +40,17 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TagRepository tagRepository;
-    private final TaskRepository taskRepository;
+    private final JobRepository jobRepository;
     private final EntityManager entityManager;
     Logger logger = LoggerFactory.getLogger(RenovationService.class);
 
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, TaskRepository taskRepository, EntityManager entityManager) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, JobRepository jobRepository, EntityManager entityManager) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.tagRepository = tagRepository;
-        this.taskRepository = taskRepository;
+        this.jobRepository = jobRepository;
         this.entityManager = entityManager;
     }
 
@@ -96,9 +96,9 @@ public class RenovationService {
         RenovationRecord renovationRecord = renovationRepository.findById(recordId).orElse(null);
         if (renovationRecord == null) return;
 
-        for (Task task : renovationRecord.getTasks()) {
-            task.getRooms().clear();
-            taskRepository.save(task);
+        for (Job job : renovationRecord.getTasks()) {
+            job.getRooms().clear();
+            jobRepository.save(job);
         }
         entityManager.flush();
         renovationRecord.getTasks().clear();
@@ -121,8 +121,8 @@ public class RenovationService {
         for (Room existing : renovationRecord.getRooms()) {
             if (newRoomList.stream().noneMatch(r -> Objects.equals(r.getId(), existing.getId()))) {
                 // Room is not in the new list — disconnect it from tasks
-                for (Task task : renovationRecord.getTasks()) {
-                    task.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
+                for (Job job : renovationRecord.getTasks()) {
+                    job.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
                 }
                 toRemove.add(existing);
             }
