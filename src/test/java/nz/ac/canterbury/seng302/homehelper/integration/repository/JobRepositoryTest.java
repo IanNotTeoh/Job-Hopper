@@ -54,12 +54,12 @@ public class JobRepositoryTest {
         Job jobTest = new Job("HOla", "hola description", date, renovationRecord1);
         jobRepository.save(jobTest);
 
-        Optional<Job> taskFound = jobRepository.findById(jobTest.getJobId());
+        Optional<Job> jobFound = jobRepository.findById(jobTest.getJobId());
 
-        assertTrue(taskFound.isPresent());
-        assertEquals("HOla", taskFound.get().getName());
-        assertEquals("hola description", taskFound.get().getDescription());
-        assertEquals(date, taskFound.get().getDueDate());
+        assertTrue(jobFound.isPresent());
+        assertEquals("HOla", jobFound.get().getName());
+        assertEquals("hola description", jobFound.get().getDescription());
+        assertEquals(date, jobFound.get().getDueDate());
     }
 
 
