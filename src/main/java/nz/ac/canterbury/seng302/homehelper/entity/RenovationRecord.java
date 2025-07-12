@@ -106,7 +106,7 @@ public class RenovationRecord {
         this.jobs.add(job);
     }
 
-    public List<Job> getTasks() {
+    public List<Job> getJobs() {
         return jobs;
     }
 
