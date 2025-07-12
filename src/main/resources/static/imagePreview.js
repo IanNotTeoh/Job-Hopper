@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function () {
     imageInput.addEventListener('change', function () {
         const newlySelected = Array.from(imageInput.files);
         const totalSelected = selectedImages.length + newlySelected.length;
-        console.log(totalSelected);
         if (totalSelected > 3) {
             clientErrorBox.classList.remove('d-none');
             clientErrorMessage.textContent = 'You can upload a maximum of 3 images.';
@@ -29,7 +28,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         refreshPreview();
 
-        // Create a new FileList with selected images
         createFileListWithSelectedImages();
     });
 
