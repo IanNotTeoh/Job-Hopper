@@ -98,6 +98,19 @@ span.requiredText {
     background-color: #f0f0f0;
 }
 
+.image-preview-box {
+    width: 100px;
+    height: 100px;
+    overflow: hidden;
+    position: relative;
+}
+
+.image-preview-box .btn-close {
+    background-color: rgb(255, 255, 255) !important;
+    border-radius: 50% !important;
+    padding: 0.25rem !important;
+}
+
 #autocomplete-nomatch,
 #autocomplete-nomatch:hover {
     pointer-events: none;
@@ -118,6 +131,7 @@ span.requiredText {
     transform 0.2s ease,
     border 0.3s ease-in-out;
 }
+
 #addInput:hover {
     background-color: #5699e3;
     color: white;
@@ -260,4 +274,18 @@ span.requiredText {
     color: #FD3735 !important;
     font-weight: 700;
     background-color: #fff !important;
+}
+
+@media (max-width: 466px) {
+    .image-preview-box {
+        width: 80px;
+        height: 80px;
+    }
+}
+
+@media (max-width: 387px) {
+    .image-preview-box {
+        width: 70px;
+        height: 70px;
+    }
 }
