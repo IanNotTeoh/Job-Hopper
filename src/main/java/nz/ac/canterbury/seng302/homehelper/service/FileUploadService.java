@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Service class for business logic of uploading files
@@ -27,6 +28,9 @@ public class FileUploadService {
 
     @Value("${app.profile-image-path-directory}")
     private String profileImagePathDirectory;
+
+    @Value("${app.job-image-path-directory}")
+    private String jobImagePathDirectory;
 
     /**
      * Uploads files into external directory /tmp/uploads
@@ -50,6 +54,18 @@ public class FileUploadService {
 
         file.transferTo(destinationFile);
 
+        return destinationFile.getAbsolutePath();
+    }
+
+    public String uploadJobImage(MultipartFile file, Long jobId) throws IOException {
+        String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
+        File uploadDir = new File(currentDir, imagePathDirectory + jobImagePathDirectory);
+        if (!uploadDir.exists() && !uploadDir.mkdirs()) {
+            logger.error("Could not create job image directory");
+        }
+
+        File destinationFile = new File(uploadDir, jobId + "_" + UUID.randomUUID() + contentTypeToExtension.get(file.getContentType()));
+        file.transferTo(destinationFile);
         return destinationFile.getAbsolutePath();
     }
 }

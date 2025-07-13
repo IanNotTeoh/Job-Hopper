@@ -31,6 +31,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.Optional;
@@ -293,7 +295,7 @@ public class ProfileController {
     private void validateFileInput(Long userId, MultipartFile file, HashMap<String, String> errors) {
         if (file != null && !file.isEmpty()) {
             try {
-                errors.putAll(fileUploadValidation.validateFile(file));
+                errors.putAll(fileUploadValidation.validateProfileImageFile(file));
                 if (errors.isEmpty()) {
                     handleFileUpload(userId, file);
                 }
@@ -441,6 +443,12 @@ public class ProfileController {
     private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
         try {
             UserProfile currentUser = userService.getUserById(userId).get();
+            String currentFilePath = currentUser.getProfilePicFilePath();
+
+            if (currentFilePath != null) {
+                Files.deleteIfExists(Paths.get(currentFilePath));
+            }
+
             String newFilePath = fileUploadService.uploadProfileImage(file, userId);
             userService.uploadProfilePicToFileSystem(currentUser, newFilePath);
         } catch (IOException e) {
