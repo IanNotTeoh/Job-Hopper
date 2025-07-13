@@ -106,7 +106,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         Matchers.hasProperty("name", is("room1")),
                         Matchers.hasProperty("name", is("room2"))
                 )))
-                .andExpect(model().attribute("jobDate", "2101-11-10"));
+                .andExpect(model().attribute("jobDate", "10/11/2101"));
     }
 
     @Test
@@ -158,7 +158,7 @@ public class RenovationJobControllerEditIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
                         .param("jobName", "Kitchen Overhaul")
                         .param("jobDescription", "Overhauling the Kitchen")
-                        .param("date", "03/09/2125"))
+                        .param("jobDate", "03/09/2125"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + user1Record.getRenovationId()));
     }
@@ -178,7 +178,7 @@ public class RenovationJobControllerEditIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
                         .param("jobName", "")
                         .param("jobDescription", "Overhauling the Kitchen")
-                        .param("date", "03/09/2125"))
+                        .param("jobDate", "03/09/2125"))
                 .andExpect(view().name("editJob.html"))
                 .andExpect(model().attributeExists("jobNameErrorMessage"));
     }

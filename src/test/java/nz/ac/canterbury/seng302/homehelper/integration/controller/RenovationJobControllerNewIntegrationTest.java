@@ -111,7 +111,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "limpiar")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", "03/09/2025"))
+                        .param("jobDate", "03/09/2025"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
     }
@@ -126,7 +126,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", "03/09/2025"))
+                        .param("jobDate", "03/09/2025"))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attributeExists("jobNameErrorMessage"));
     }
@@ -142,7 +142,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "H".repeat(56))
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", today.plusDays(1).toString()))
+                        .param("jobDate", today.plusDays(1).toString()))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attributeExists("jobNameErrorMessage"));
     }
