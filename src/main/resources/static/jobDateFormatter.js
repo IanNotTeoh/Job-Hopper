@@ -1,18 +1,9 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("jobForm");
+document.addEventListener("DOMContentLoaded", () => {
     const visibleDate = document.getElementById("jobDate");
-    const hiddenDate = document.getElementById("formattedDate");
+    const hiddenDate = document.getElementById("hiddenDate");
 
-    if (form && visibleDate && hiddenDate) {
-        form.addEventListener("submit", function () {
-            if (visibleDate.value && visibleDate.value.includes("-")) {
-                const [year, month, day] = visibleDate.value.split("-");
-                const formatted = `${day}/${month}/${year}`;
-                hiddenDate.value = formatted;
-                console.log(" Submitting formatted date:", formatted);
-            }
-        });
-    } else {
-        console.error("One or more form elements not found");
-    }
-});
+    hiddenDate.addEventListener("change", () => {
+        const [year , month ,day] = hiddenDate.value.split("-");
+        if (year && month && day) {
+            visibleDate.value=`${day}/${month}/${year}`;}
+    })})
