@@ -44,7 +44,7 @@ function tagAutoComplete(containerElement, callback) {
         currentTimeout = setTimeout(() => {
             closeTagDropDownList();
             currentTimeout = null;
-            const url = `${urlPrefix}/renovation/${userId}/task/edit/${recordId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
+            const url = `${urlPrefix}/renovation/${userId}/${recordId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
 
             /* Create a new promise and send geocoding request */
             const promise = new Promise((resolve, reject) => {
@@ -69,7 +69,7 @@ function tagAutoComplete(containerElement, callback) {
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
                     itemElement.innerHTML = "No matching tags";
-                    itemElement.style.background='#f0f0f0'
+                    itemElement.style.background = '#f0f0f0'
                     itemElement.style.pointerEvents = 'none';
                     itemElement.style.cursor = 'default';
                     autocompleteTagElement.appendChild(itemElement);
@@ -162,7 +162,7 @@ function submitTagForm(event) {
                     tagBadge.style.overflowWrap = "break-word";
                     tagBadge.style.whiteSpace = "normal";
                     tagBadge.textContent = tag.name;
-                    tagBadge.style.fontWeight="500"
+                    tagBadge.style.fontWeight = "500"
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
 
                     const closeBtn = document.createElement("button");

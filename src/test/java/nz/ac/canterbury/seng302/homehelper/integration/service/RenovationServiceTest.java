@@ -1,12 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class RenovationServiceTest {
     private UserProfile validUser;
     private RenovationRecord renovationRecord;
     @Autowired
-    private TaskService taskService;
+    private JobService jobService;
 
     @BeforeEach
     void setup() {
@@ -40,27 +40,27 @@ class RenovationServiceTest {
     }
 
     @Test
-    void testFetchRecordTask_RecordHasTask_TaskIsFetched() throws Exception {
-        taskService.createTask("Task 1", "This is task 1", new ArrayList<>(), "22/03" +
+    void testFetchRecordJob_RecordHasJob_JobIsFetched() throws Exception {
+        jobService.createJob("Job 1", "This is Job 1", new ArrayList<>(), "22/03" +
                 "/2090", renovationRecord);
-        taskService.createTask("Task 2", "This is task 2", new ArrayList<>(), "22/03" +
+        jobService.createJob("Job 2", "This is Job 2", new ArrayList<>(), "22/03" +
                 "/2090", renovationRecord);
-        List<Task> fetchedTask =
-                taskService.getRenovationTask(renovationRecord.getRenovationId());
-        Assertions.assertFalse(fetchedTask.isEmpty());
-        Assertions.assertEquals("Task 1", fetchedTask.getFirst().getName());
-        Assertions.assertEquals("This is task 1", fetchedTask.getFirst().getDescription());
-        Assertions.assertEquals("2090-03-22", fetchedTask.getFirst().getDueDate().toString());
-        Assertions.assertEquals("2090-03-22", fetchedTask.getLast().getDueDate().toString());
-        Assertions.assertEquals("Task 2", fetchedTask.getLast().getName());
-        Assertions.assertEquals("This is task 2", fetchedTask.getLast().getDescription());
+        List<Job> fetchedJob =
+                jobService.getRenovationJob(renovationRecord.getRenovationId());
+        Assertions.assertFalse(fetchedJob.isEmpty());
+        Assertions.assertEquals("Job 1", fetchedJob.getFirst().getName());
+        Assertions.assertEquals("This is Job 1", fetchedJob.getFirst().getDescription());
+        Assertions.assertEquals("2090-03-22", fetchedJob.getFirst().getDueDate().toString());
+        Assertions.assertEquals("2090-03-22", fetchedJob.getLast().getDueDate().toString());
+        Assertions.assertEquals("Job 2", fetchedJob.getLast().getName());
+        Assertions.assertEquals("This is Job 2", fetchedJob.getLast().getDescription());
     }
 
     @Test
-    void testFetchRecordTask_RecordHasNoTask_NoTaskIsFetched() {
-        List<Task> fetchedTask =
-                taskService.getRenovationTask(renovationRecord.getRenovationId());
-        Assertions.assertTrue(fetchedTask.isEmpty());
+    void testFetchRecordJob_RecordHasNoJob_NoJobIsFetched() {
+        List<Job> fetchedJob =
+                jobService.getRenovationJob(renovationRecord.getRenovationId());
+        Assertions.assertTrue(fetchedJob.isEmpty());
     }
 
     @Test

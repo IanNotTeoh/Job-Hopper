@@ -1,20 +1,20 @@
-<div th:fragment="iconSelector(task, userId, _csrf)">
+<div th:fragment="iconSelector(job, userId, _csrf)">
     <div class="icon-button position-relative d-inline-flex justify-content-center align-items-center">
         <button aria-expanded="false"
                 class="btn bg-transparent border-0 p-0 position-absolute top-0 start-0 w-100 h-100"
-                th:classappend="${task.iconClass == null or task.iconClass == 'bi-hammer'} ? ' no-hover' : ' manual-hover'"
-                th:data-bs-toggle="${task.iconClass != null and task.iconClass != 'bi-hammer'} ? 'dropdown' : null"
-                th:id="'iconContainer-' + ${task.taskId}"
+                th:classappend="${job.iconClass == null or job.iconClass == 'bi-hammer'} ? ' no-hover' : ' manual-hover'"
+                th:data-bs-toggle="${job.iconClass != null and job.iconClass != 'bi-hammer'} ? 'dropdown' : null"
+                th:id="'iconContainer-' + ${job.jobId}"
                 type="button">
-            <i th:class="${task.iconClass != null ? 'bi ' + task.iconClass  : 'bi-hammer'}"
-               th:id="'currentIcon-' + ${task.taskId}"></i>
+            <i th:class="${job.iconClass != null ? 'bi ' + job.iconClass  : 'bi-hammer'}"
+               th:id="'currentIcon-' + ${job.jobId}"></i>
         </button>
 
         <button aria-expanded="false"
                 class="border-0 bg-transparent"
                 data-bs-toggle="dropdown"
-                th:attr="style=${task.iconClass == null or task.iconClass == 'bi-hammer'} ? 'visibility: visible' : 'visibility: hidden'"
-                th:id="'plusBtn-' + ${task.taskId}"
+                th:attr="style=${job.iconClass == null or job.iconClass == 'bi-hammer'} ? 'visibility: visible' : 'visibility: hidden'"
+                th:id="'plusBtn-' + ${job.jobId}"
                 th:if="${userOwnsRecord}"
                 type="button">
             <svg class="plus-icon bi bi-plus-circle-fill ms-2 position-absolute"
@@ -32,14 +32,14 @@
             <div class="dropdown-menu p-3 icon-dropdown"
                  id="iconScrollView"
                  onclick="event.stopPropagation()"
-                 th:attr="data-task-id=${task.taskId}"
-                 th:id="'iconSelector-' + ${task.taskId}">
+                 th:attr="data-job-id=${job.jobId}"
+                 th:id="'iconSelector-' + ${job.jobId}">
 
                 <form method="post"
-                      th:action="@{/renovation/{userId}/task/icon/update/{recordId}(userId=${userId}, recordId=${task.renovationRecord.renovationId}, taskId=${task.taskId})}">
-                    <input name="taskId" th:value="${task.taskId}" type="hidden"/>
+                      th:action="@{/renovation/{userId}/job/icon/update/{recordId}(userId=${userId}, recordId=${job.renovationRecord.renovationId}, jobId=${job.jobId})}">
+                    <input name="jobId" th:value="${job.jobId}" type="hidden"/>
                     <input name="_csrf" th:value="${_csrf.token}" type="hidden"/>
-                    <input id="iconClass-[[${task.taskId}]]" name="iconClass" type="hidden" value=""/>
+                    <input id="iconClass-[[${job.jobId}]]" name="iconClass" type="hidden" value=""/>
 
                     <div class="d-flex flex-wrap gap-2" id="iconPicker">
                         <i class="bi bi-house-door icon-option"
@@ -79,8 +79,8 @@
                         <i class="bi bi-puzzle icon-option" data-icon="bi-puzzle"></i>
                         <i class="bi bi-clipboard-check icon-option"
                            data-icon="bi-clipboard-check"></i>
-                        <i class="bi bi-list-task icon-option"
-                           data-icon="bi-list-task"></i>
+                        <i class="bi bi-list-job icon-option"
+                           data-icon="bi-list-job"></i>
                         <i class="bi bi-grid icon-option" data-icon="bi-grid"></i>
                         <i class="bi bi-layout-text-sidebar icon-option"
                            data-icon="bi-layout-text-sidebar"></i>
@@ -131,13 +131,13 @@
                         class="icon-submit-actions d-grid gap-2 sticky-bottom bg-white justify-content-center align-content-center d-flex"
                         id="iconButtonContainer">
                     <button class="btn btn-sm btn-outline-primary defaultIconBtn"
-                            th:attr="data-task-id=${task.taskId}"
-                            th:id="'reset-' + ${task.taskId}"
+                            th:attr="data-job-id=${job.jobId}"
+                            th:id="'reset-' + ${job.jobId}"
                             type="button">Remove
                     </button>
 
                     <button class="btn btn-sm btn-primary submitIconBtn"
-                            th:id="'submit-' + ${task.taskId}"
+                            th:id="'submit-' + ${job.jobId}"
                             type="button">Change
                     </button>
                 </div>

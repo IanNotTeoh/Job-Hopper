@@ -8,18 +8,18 @@ import java.util.List;
 
 
 /**
- * Entity class reflecting an entry of a task containing name, description, due date and rooms
+ * Entity class reflecting an entry of a job containing name, description, due date and rooms
  */
 @Entity
-public class Task {
+public class Job {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id")
     private RenovationRecord renovationRecord;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "task_id", nullable = false)
-    private Long taskId;  // Used to uniquely identify a task
+    @Column(name = "job_id", nullable = false)
+    private Long jobId;  // Used to uniquely identify a job
 
     @Column(nullable = false)
     private String name;
@@ -35,22 +35,22 @@ public class Task {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-            name = "task_room",
-            joinColumns = @JoinColumn(name = "task_id"),
+            name = "job_room",
+            joinColumns = @JoinColumn(name = "job_id"),
             inverseJoinColumns = @JoinColumn(name = "room_id")
     )
     private List<Room> rooms = new ArrayList<>();
 
 
     /**
-     * Creates a new Task
+     * Creates a new job
      *
-     * @param name             the name of the task
-     * @param description      a details of the task
-     * @param dueDate          the date the task is due
-     * @param renovationRecord unique renovation record to keep task belonging to it
+     * @param name             the name of the job
+     * @param description      a details of the job
+     * @param dueDate          the date the job is due
+     * @param renovationRecord unique renovation record to keep job belonging to it
      */
-    public Task(String name, String description, LocalDate dueDate, RenovationRecord renovationRecord) {
+    public Job(String name, String description, LocalDate dueDate, RenovationRecord renovationRecord) {
         this.name = name;
         this.description = description;
         this.renovationRecord = renovationRecord;
@@ -61,11 +61,11 @@ public class Task {
     /**
      * JPA required no-args constructor
      */
-    public Task() {
+    public Job() {
     }
 
-    public Long getTaskId() {
-        return taskId;
+    public Long getJobId() {
+        return jobId;
     }
 
     public LocalDate getDueDate() {

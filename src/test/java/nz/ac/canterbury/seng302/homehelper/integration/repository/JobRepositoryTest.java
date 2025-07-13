@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,11 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-public class TaskRepositoryTest {
+public class JobRepositoryTest {
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
-    private TaskRepository taskRepository;
+    private JobRepository jobRepository;
     @Autowired
     private RenovationRepository renovationRepository;
     private RenovationRecord renovationRecord1;
@@ -51,15 +51,15 @@ public class TaskRepositoryTest {
         SimpleDateFormat sdf = new SimpleDateFormat("M/d/yy");
         LocalDate date = sdf.parse(input).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
-        Task taskTest = new Task("HOla", "hola description", date, renovationRecord1);
-        taskRepository.save(taskTest);
+        Job jobTest = new Job("HOla", "hola description", date, renovationRecord1);
+        jobRepository.save(jobTest);
 
-        Optional<Task> taskFound = taskRepository.findById(taskTest.getTaskId());
+        Optional<Job> jobFound = jobRepository.findById(jobTest.getJobId());
 
-        assertTrue(taskFound.isPresent());
-        assertEquals("HOla", taskFound.get().getName());
-        assertEquals("hola description", taskFound.get().getDescription());
-        assertEquals(date, taskFound.get().getDueDate());
+        assertTrue(jobFound.isPresent());
+        assertEquals("HOla", jobFound.get().getName());
+        assertEquals("hola description", jobFound.get().getDescription());
+        assertEquals(date, jobFound.get().getDueDate());
     }
 
 

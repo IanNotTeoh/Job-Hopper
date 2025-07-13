@@ -8,14 +8,14 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.icon-option').forEach(icon => {
         icon.addEventListener('click', function () {
             const form = this.closest('form');
-            const taskId = form.querySelector('input[name="taskId"]').value;
+            const jobId = form.querySelector('input[name="jobId"]').value;
 
             // highlight selected icon
             form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
             this.classList.add('selected');
             selectedIcon = this.getAttribute('data-icon');
             // make submit button visible after user clicks an icon
-            const submitBtn = document.getElementById("submit-" + taskId);
+            const submitBtn = document.getElementById("submit-" + jobId);
             if (submitBtn) {
                 submitBtn.style.visibility = 'visible';
             }
@@ -24,20 +24,20 @@ document.addEventListener('DOMContentLoaded', function () {
 //RESET
     document.querySelectorAll('.defaultIconBtn').forEach(button => { // select all default buttons
         button.addEventListener('click', function () {
-            const taskId = this.getAttribute('data-task-id');
-            const dropdownMenu = document.getElementById('iconSelector-' + taskId);
+            const jobId = this.getAttribute('data-job-id');
+            const dropdownMenu = document.getElementById('iconSelector-' + jobId);
             const form = dropdownMenu?.querySelector('form'); //  here we
             // get the <form > element
             if (!form) return;
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
             const actionUrl = form.getAttribute('action');
-            console.log("deleting task icon url" + actionUrl);
+            console.log("deleting job icon url" + actionUrl);
 
             const resetIcon = "bi-hammer";
 
             const formData = new FormData();
-            formData.append('taskId', taskId);
+            formData.append('jobId', jobId);
             formData.append('iconClass', resetIcon);
             formData.append('_csrf', csrfToken);
 
@@ -46,18 +46,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: formData,
             }).then(response => {
                 if (response.ok) {
-                    document.getElementById("currentIcon-" + taskId).className = "bi " + resetIcon + " ps-2"; // dynamically reset icon
+                    document.getElementById("currentIcon-" + jobId).className = "bi " + resetIcon + " ps-2"; // dynamically reset icon
 
-                    const toggleBtn = document.getElementById('iconContainer-' + taskId); // directly select by ID
+                    const toggleBtn = document.getElementById('iconContainer-' + jobId); // directly select by ID
                     if (toggleBtn) {
                         const bsDropdown = bootstrap.Dropdown.getInstance(toggleBtn) || new bootstrap.Dropdown(toggleBtn);
                         bsDropdown.hide();
                         button.classList.remove('manual-hover');
                     }
-                    const plusBtn = document.getElementById('plusBtn-' + taskId);
+                    const plusBtn = document.getElementById('plusBtn-' + jobId);
                     plusBtn.style.visibility = 'visible';
                     form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected')); // remove icon from selected
-                    const iconButton = document.getElementById('iconContainer-' + taskId);
+                    const iconButton = document.getElementById('iconContainer-' + jobId);
                     if (iconButton) {
                         iconButton.removeAttribute("data-bs-toggle");
                         iconButton.classList.remove('manual-hover');
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         const oldInstance = bootstrap.Dropdown.getInstance(iconButton);
                         if (oldInstance) oldInstance.dispose();
                     }
-                    const submitButton = document.getElementById("submit-" + taskId); // hide submite
+                    const submitButton = document.getElementById("submit-" + jobId); // hide submite
                     if (submitButton) submitButton.style.visibility = 'hidden';
                     selectedIcon = null;
                     if (wasTransition) {
@@ -81,18 +81,18 @@ document.addEventListener('DOMContentLoaded', function () {
     // SUBMIT
     document.querySelectorAll('.submitIconBtn').forEach(button => {
         button.addEventListener('click', function () {
-            const taskId = this.id.split('submit-')[1];
-            const dropdownMenu = document.getElementById('iconSelector-' + taskId);
+            const jobId = this.id.split('submit-')[1];
+            const dropdownMenu = document.getElementById('iconSelector-' + jobId);
             const form = dropdownMenu?.querySelector('form');
             if (!form) return;
 
             const csrfToken = form.querySelector('input[name="_csrf"]').value;
             console.log(urlPrefix.split(","))
             const actionUrl = form.getAttribute('action');
-            console.log("submitting task icon url" + actionUrl);
+            console.log("submitting job icon url" + actionUrl);
 
             const formData = new FormData();
-            formData.append('taskId', taskId);
+            formData.append('jobId', jobId);
             formData.append('iconClass', selectedIcon);
             formData.append('_csrf', csrfToken);
 
@@ -101,15 +101,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: formData,
             }).then(response => {
                 if (response.ok) {
-                    document.getElementById("currentIcon-" + taskId).className = "bi " + selectedIcon;
+                    document.getElementById("currentIcon-" + jobId).className = "bi " + selectedIcon;
 
-                    const toggleBtn = document.getElementById('iconContainer-' + taskId); // directly select by ID
+                    const toggleBtn = document.getElementById('iconContainer-' + jobId); // directly select by ID
                     if (toggleBtn) {
                         const bsDropdown = bootstrap.Dropdown.getInstance(toggleBtn) || new bootstrap.Dropdown(toggleBtn);
                         bsDropdown.hide();
                         button.classList.remove('manual-hover');
                     }
-                    const plusBtn = document.getElementById('plusBtn-' + taskId);
+                    const plusBtn = document.getElementById('plusBtn-' + jobId);
                     plusBtn.style.visibility = 'hidden';
 
                     form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     this.style.visibility = 'hidden';
                     selectedIcon = null;
 
-                    const iconButton = document.getElementById('iconContainer-' + taskId);
+                    const iconButton = document.getElementById('iconContainer-' + jobId);
                     if (iconButton) {
                         iconButton.setAttribute("data-bs-toggle", "dropdown");
                         iconButton.classList.remove('no-hover');
@@ -151,8 +151,8 @@ document.addEventListener('click', function (event) {
                 form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
                 const actionButtons = form.closest('.icon-submit-actions');
                 if (actionButtons) actionButtons.style.visibility = 'hidden';
-                const taskId = form.querySelector('input[name="taskId"]').value;
-                const submitButton = document.getElementById("submit-" + taskId);
+                const jobId = form.querySelector('input[name="jobId"]').value;
+                const submitButton = document.getElementById("submit-" + jobId);
 
                 if (submitButton) submitButton.style.visibility = 'hidden';
             }
