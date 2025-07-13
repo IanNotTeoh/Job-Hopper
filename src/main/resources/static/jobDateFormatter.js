@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("taskForm");
-    const visibleDate = document.getElementById("taskDate");
+    const form = document.getElementById("jobForm");
+    const visibleDate = document.getElementById("jobDate");
     const hiddenDate = document.getElementById("formattedDate");
 
     if (form && visibleDate && hiddenDate) {

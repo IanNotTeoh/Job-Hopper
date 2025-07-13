@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -50,7 +50,7 @@ class RenovationControllerViewIntegrationTest {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private TaskRepository taskRepository;
+    private JobRepository jobRepository;
     @Autowired
     private RenovationService renovationService;
     private RenovationRecord renovationRecord;
@@ -76,15 +76,15 @@ class RenovationControllerViewIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(savedUser.getEmail(), "Password123!"));
     }
 
-    private RenovationRecord saveRecordForUserWithTasks() {
+    private RenovationRecord saveRecordForUserWithJobs() {
         saveUser();
         renovationRecord = new RenovationRecord("Name", "Description", savedUser);
         renovationRecord.setPublicity(true);
         RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
         for (int i = 1; i <= 25; i++) {
-            Task task = new Task("Test Task " + i, "description", null, savedRenovation);
-            Task savedTask = taskRepository.save(task);
-            savedRenovation.addTask(savedTask);
+            Job job = new Job("Test Job " + i, "description", null, savedRenovation);
+            Job savedJob = jobRepository.save(job);
+            savedRenovation.addJob(savedJob);
         }
         renovationService.updateRenovationRecord(savedRenovation);
         return savedRenovation;
@@ -102,7 +102,7 @@ class RenovationControllerViewIntegrationTest {
     @Transactional
     void testViewRecord_ValidUserAndRecord_ReturnsRecordPage() throws Exception {
         saveUser();
-        RenovationRecord savedRenovation = saveRecordForUserWithTasks();
+        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(savedUser.getUid(), savedRenovation.getRenovationId())).thenReturn(true);
         mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
@@ -131,7 +131,7 @@ class RenovationControllerViewIntegrationTest {
         when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
                 .thenReturn(true);
-        RenovationRecord savedRenovation = saveRecordForUserWithTasks();
+        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "10")
                         .param("pageSize", "6"))
@@ -146,7 +146,7 @@ class RenovationControllerViewIntegrationTest {
         when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
                 .thenReturn(true);
-        RenovationRecord savedRenovation = saveRecordForUserWithTasks();
+        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "-1")
                         .param("pageSize", "6"))
@@ -179,7 +179,7 @@ class RenovationControllerViewIntegrationTest {
     @Test
     void testUserOwnRecords_ViewUser2PublicRecordThatUser1DoesNotOwn_UserOwnsRecordIsFalse() throws Exception {
         saveUser();
-        RenovationRecord savedRenovation = saveRecordForUserWithTasks();
+        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!"));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
 

@@ -50,6 +50,4 @@ public class Room {
     public void setRenovationRecord(RenovationRecord renovationRecord) {
         this.renovationRecord = renovationRecord;
     }
-
-
 }

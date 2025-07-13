@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.configuration;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +36,7 @@ public class TestDataLoader {
     @Autowired
     private RenovationService renovationService;
     @Autowired
-    private TaskService taskService;
+    private JobService jobService;
 
     /**
      * Executes test data loading logic after the application context is initialized.

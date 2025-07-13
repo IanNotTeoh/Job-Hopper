@@ -1,15 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.mail.internet.MimeMessage;
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -29,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class RenovationControllerUpdateTaskIconIntegrationTest {
+class RenovationControllerUpdateJobIconIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -45,33 +43,33 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
     private RenovationService renovationService;
 
     @MockBean
-    private TaskService mocktaskService;
+    private JobService mockJobService;
 
 
     @Autowired
-    private TaskRepository taskRepository;
+    private JobRepository jobRepository;
 
     private UserProfile validUser;
     private RenovationRecord renovationRecord;
-    private Task task;
+    private Job job;
 
     @BeforeEach
     void setup() {
-        validUser = userRepository.save(new UserProfile("Task", "Tester", "tasktester@example.com", "Password123!"));
-        renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Test Reno", "Testing task icons", validUser));
+        validUser = userRepository.save(new UserProfile("Job", "Tester", "jobtester@example.com", "Password123!"));
+        renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Test Reno", "Testing job icons", validUser));
 
-        task = new Task("Test Task", "", null, renovationRecord);
-        task = taskRepository.save(task);
+        job = new Job("Test Job", "", null, renovationRecord);
+        job = jobRepository.save(job);
     }
 
     @Test
-    void testUpdateTaskIcon_UpdatesIconInDatabase() throws Exception {
+    void testUpdateJobIcon_UpdatesIconInDatabase() throws Exception {
         String newIcon = "fa-screwdriver-wrench";
 
-        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/icon/update/" + renovationRecord.getRenovationId())
                         .with(user(validUser.getEmail()))
                         .with(csrf())
-                        .param("taskId", String.valueOf(task.getTaskId()))
+                        .param("jobId", String.valueOf(job.getJobId()))
                         .param("iconClass", newIcon))
                 .andExpect(status().isOk())
                 .andExpect(result -> result.getResponse().getContentAsString().equals("OK"));
@@ -79,33 +77,33 @@ class RenovationControllerUpdateTaskIconIntegrationTest {
     }
 
     @Test
-    void testUpdateTaskIcon_UpdatesIconInDatabase_BadRequest() throws Exception {
+    void testUpdateJobIcon_UpdatesIconInDatabase_BadRequest() throws Exception {
         String newIcon = "fa-screwdriver-wrench";
-        Mockito.doThrow(new EntityNotFoundException("Task not found"))
-                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyString());
+        Mockito.doThrow(new EntityNotFoundException("Job not found"))
+                .when(mockJobService).updateIcon(Mockito.anyLong(), Mockito.anyString());
 
-        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/icon/update/" + renovationRecord.getRenovationId())
                         .with(user(validUser.getEmail()))
                         .with(csrf())
-                        .param("taskId", "20")
+                        .param("jobId", "20")
                         .param("iconClass", newIcon))
                 .andExpect(status().isNotFound())
-                .andExpect(result -> result.getResponse().getContentAsString().equals("Task not found"));
+                .andExpect(result -> result.getResponse().getContentAsString().equals("Job not found"));
 
     }
 
     @Test
-    void testUpdateTaskIcon_UpdatesIconInDatabase_InternalServerError() throws Exception {
+    void testUpdateJobIcon_UpdatesIconInDatabase_InternalServerError() throws Exception {
         String newIcon = "fa-screwdriver-wrench";
 
         // Simulate unexpected error
         Mockito.doThrow(new RuntimeException("Unexpected failure"))
-                .when(mocktaskService).updateIcon(Mockito.anyLong(), Mockito.anyString());
+                .when(mockJobService).updateIcon(Mockito.anyLong(), Mockito.anyString());
 
-        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/task/icon/update/" + renovationRecord.getRenovationId())
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/icon/update/" + renovationRecord.getRenovationId())
                         .with(user(validUser.getEmail()))
                         .with(csrf())
-                        .param("taskId", "20")
+                        .param("jobId", "20")
                         .param("iconClass", newIcon))
                 .andExpect(status().isInternalServerError())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("Internal server error"));

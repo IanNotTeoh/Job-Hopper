@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -19,9 +19,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
@@ -39,7 +42,7 @@ public class RenovationRecordController {
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
-    private final TaskService taskService;
+    private final JobService jobService;
     private final LocationValidator locationValidator;
     private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
@@ -48,28 +51,28 @@ public class RenovationRecordController {
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService, TaskService taskService, LocationValidator locationValidator, LocationService locationService) {
+                                      UserService userService, JobService jobService, LocationValidator locationValidator, LocationService locationService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
-        this.taskService = taskService;
+        this.jobService = jobService;
         this.locationValidator = locationValidator;
         this.locationService = locationService;
     }
 
     /**
-     * Adds the model attributes needed for task pagination
+     * Adds the model attributes needed for job pagination
      *
-     * @param model    the model of the page
-     * @param allTasks Page of tasks to display
+     * @param model   the model of the page
+     * @param allJobs Page of jobs to display
      */
-    private static void addRenovationTaskAttributes(Model model, Page<Task> allTasks) {
-        model.addAttribute("renovationTasks", allTasks);
-        model.addAttribute("pageNo", allTasks.getNumber());
-        model.addAttribute("pageSize", allTasks.getSize());
-        model.addAttribute("totalNumPages", allTasks.getTotalPages());
-        model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
+    private static void addRenovationJobAttributes(Model model, Page<Job> allJobs) {
+        model.addAttribute("renovationJobs", allJobs);
+        model.addAttribute("pageNo", allJobs.getNumber());
+        model.addAttribute("pageSize", allJobs.getSize());
+        model.addAttribute("totalNumPages", allJobs.getTotalPages());
+        model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
     }
 
     /**
@@ -262,8 +265,8 @@ public class RenovationRecordController {
      * @param browsePageNo   the page number of the search result, only present if the view record is called from the
      *                       search result page. Allows the record to know which page to return to when clicking "back to search results"
      * @param browsePageSize the page size of the search result page
-     * @param pageNo         the page number for the task pagination
-     * @param pageSize       the page size for the tasks
+     * @param pageNo         the page number for the job pagination
+     * @param pageSize       the page size for the jobs
      * @param searchString   the search string for the search result, same logic as browsePageNo
      * @return the viewRenovation.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
      */
@@ -296,25 +299,25 @@ public class RenovationRecordController {
                 return LOGGED_IN_ERROR;
             } else if (userOwnsThisRecord) {
                 addRecordModelAttributes(model, renovationRecord, userId);
-                Page<Task> allTasks = taskService.getAllTasksPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
-                if (pageNo > allTasks.getTotalPages()) {
+                Page<Job> allJobs = jobService.getAllJobsPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+                if (pageNo > allJobs.getTotalPages()) {
                     return NOT_FOUND;
                 }
                 model.addAttribute("publicity", renovationRecord.getPublicity());
                 logger.info(String.valueOf(isPublicRecord));
-                addRenovationTaskAttributes(model, allTasks);
+                addRenovationJobAttributes(model, allJobs);
                 model.addAttribute("userOwnsRecord", true);
                 addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
                 return VIEW_RENOVATION;
             }
             // userOwnsThisRecord is always false here, but isPublicRecord is always true
             addRecordModelAttributes(model, renovationRecord, userId);
-            Page<Task> allTasks = taskService.getAllTasksPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
-            if (pageNo > allTasks.getTotalPages()) {
+            Page<Job> allJobs = jobService.getAllJobsPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+            if (pageNo > allJobs.getTotalPages()) {
                 return NOT_FOUND;
             }
             model.addAttribute("userOwnsRecord", false);
-            addRenovationTaskAttributes(model, allTasks);
+            addRenovationJobAttributes(model, allJobs);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             return VIEW_RENOVATION;
 
@@ -578,7 +581,7 @@ public class RenovationRecordController {
     }
 
     /**
-     * Handles AJAX autocomplete requests for tag names associated with a renovation task.
+     * Handles AJAX autocomplete requests for tag names associated with a renovation job.
      * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
      * that partially match the query string provided by the user.
      *
@@ -587,12 +590,12 @@ public class RenovationRecordController {
      * @param query    the partial input from the user used to filter tag names
      * @return a list of matching tag names, or an empty list if the user is not authorized
      */
-    @GetMapping("/renovation/{id}/task/edit/{recordId}/tags")
+    @GetMapping("/renovation/{id}/{recordId}/tags")
     @ResponseBody
     public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
                                             @PathVariable("recordId") Long recordId,
                                             @RequestParam("q") String query) {
-        logger.info("GET /renovation/{id}/task/edit/{recordId}/tags");
+        logger.info("GET /renovation/{id}/job/edit/{recordId}/tags");
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return Collections.emptyList(); // Don't return a String!
 

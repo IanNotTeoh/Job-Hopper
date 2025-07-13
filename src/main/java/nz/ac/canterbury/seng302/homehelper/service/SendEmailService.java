@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.controller.PasswordController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +18,7 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
-    Logger logger = LoggerFactory.getLogger(PasswordController.class);
+    Logger logger = LoggerFactory.getLogger(SendEmailService.class);
     @Autowired
     private JavaMailSender javaMailSender;
 

@@ -34,7 +34,7 @@ public class RenovationValidator {
      */
     public static final Pattern dateRegexWithDot = Pattern.compile("^(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})$");
     /**
-     * Regex for task name, reno name and room name
+     * Regex for job name, reno name and room name
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
     /**
@@ -102,19 +102,19 @@ public class RenovationValidator {
     }
 
     /**
-     * Validates the task input fields: name, description, rooms, and date.
+     * Validates the job input fields: name, description, rooms, and date.
      * Adds appropriate error messages to the returned HashMap if any validation fails.
      *
-     * @param taskName        the renovation task name to validate
-     * @param taskDescription the renovation description to validate
-     * @param date            the task date to validate; must be in the future and correctly formatted
+     * @param jobName        the renovation job name to validate
+     * @param jobDescription the renovation description to validate
+     * @param date           the job date to validate; must be in the future and correctly formatted
      * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
      */
-    public HashMap<String, String> validateTask(String taskName, String taskDescription, String date) {
+    public Map<String, String> validateJob(String jobName, String jobDescription, String date) {
         HashMap<String, String> errors = new HashMap<>();
-        validateTaskName(taskName, errors);
+        validateJobName(jobName, errors);
 
-        checkTaskDescription(taskDescription, errors);
+        checkJobDescription(jobDescription, errors);
         if (!Objects.equals(date, "")) {
             validateDate(date, errors);
         }
@@ -170,15 +170,15 @@ public class RenovationValidator {
     /**
      * Checks that the input date is valid, in the correct format, and in the future
      *
-     * @param dateInput the date input from the user on the task add or edit form
+     * @param dateInput the date input from the user on the job add or edit form
      * @param errors    Map<String, String> of errors
      */
     public void validateDate(String dateInput, Map<String, String> errors) {
         LocalDate validatedLocalDate = recordService.returnFormattedLocalDate(dateInput);
         if (validatedLocalDate == null) {
-            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+            addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
         } else if (validatedLocalDate.isBefore(LocalDate.now())) {
-            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
+            addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
         }
     }
 
@@ -199,40 +199,40 @@ public class RenovationValidator {
 
 
     /**
-     * Validates that the provided renovation task description does not exceed the length limit of 512 characters.
+     * Validates that the provided renovation job description does not exceed the length limit of 512 characters.
      * This method delegates the actual validation to a helper method that checks the character count using grapheme clusters
      * and adds an error to the map if the description is too long.
      *
-     * @param renovationTaskDescription the text description of the renovation task to validate
-     * @param errors                    the map to which a validation message will be added if the description exceeds the length limit
+     * @param renovationJobDescription the text description of the renovation job to validate
+     * @param errors                   the map to which a validation message will be added if the description exceeds the length limit
      */
-    public void checkTaskDescription(String renovationTaskDescription, Map<String, String> errors) {
-        validateTaskDescription(renovationTaskDescription, errors);
-        InputNormalisation.checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH, 512);
+    public void checkJobDescription(String renovationJobDescription, Map<String, String> errors) {
+        validateJobDescription(renovationJobDescription, errors);
+        InputNormalisation.checkTextLengthLimit(renovationJobDescription, errors, JOB_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_JOB_DESCRIPTION_LENGTH, 512);
     }
 
     /**
-     * validates task name string to make sure no empty white space, and no non--alphanumeric characters
+     * validates job name string to make sure no empty white space, and no non--alphanumeric characters
      *
-     * @param taskName the given string to run validation on
-     * @param errors   Map<String, String> of errors
+     * @param jobName the given string to run validation on
+     * @param errors  Map<String, String> of errors
      */
-    public void validateTaskName(String taskName, Map<String, String> errors) {
-        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(taskName).matches() || taskName.trim().isEmpty()) {
-            addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
+    public void validateJobName(String jobName, Map<String, String> errors) {
+        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(jobName).matches() || jobName.trim().isEmpty()) {
+            addErrorsToMap(errors, JOB_NAME_ERROR_ATTRIBUTE, INVALID_JOB_NAME_FORMAT);
         }
-        InputNormalisation.checkTextLengthLimit(taskName, errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_LENGTH, 55);
+        InputNormalisation.checkTextLengthLimit(jobName, errors, JOB_NAME_ERROR_ATTRIBUTE, INVALID_JOB_NAME_LENGTH, 55);
     }
 
     /**
-     * Validates task description to make sure it isn't empty
+     * Validates job description to make sure it isn't empty
      *
-     * @param taskDescription the given string to run validation on
-     * @param errors          Map<String, String> of errors
+     * @param jobDescription the given string to run validation on
+     * @param errors         Map<String, String> of errors
      */
-    public void validateTaskDescription(String taskDescription, Map<String, String> errors) {
-        if (taskDescription.trim().isEmpty()) {
-            addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
+    public void validateJobDescription(String jobDescription, Map<String, String> errors) {
+        if (jobDescription.trim().isEmpty()) {
+            addErrorsToMap(errors, JOB_DESCRIPTION_ERROR_ATTRIBUTE, JOB_DESCRIPTION_EMPTY);
         }
     }
 

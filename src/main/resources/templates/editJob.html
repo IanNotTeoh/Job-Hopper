@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:data-context-path="${appContextPath}">
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Edit Job</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <script th:src="@{/jobRooms.js}"></script>
+    <script th:src="@{/inputForm.js}"></script>
+    <script th:src="@{/jobDateFormatter.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+<header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div class="d-flex justify-content-center align-items-start">
+    <div class="card shadow container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="form">
+        <div>
+            <!-- Renovation title and details -->
+            <div class="mb-3">
+                <h1 class="mb-5 text-center" th:text="'My ' + ${name} + ' Renovation'"></h1>
+            </div>
+            <div class="mb-3">
+                <span class="d-block" style="white-space: pre-wrap;" th:text="${description}"></span>
+            </div>
+
+            <hr class="horizontal-line-break">
+
+            <!--Edit job form-->
+            <h3 class="card-title mt-1" id="h5Title">Edit Job:</h3>
+            <form id="jobForm"
+                  method="post"
+                  th:action="@{/renovation/{id}/job/edit/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
+                <!--Job name input-->
+                <div class="mb-3">
+                    <label class="form-label h5 fw-semibold" for="jobName"> Job Name <span class="requiredText"
+                                                                                           id="name-required">*</span></label>
+                    <input autofocus class="form-control" data-cy="jobName" id="jobName" maxlength="110"
+                           oninput="checkInput(this,'name-required')" placeholder="Edit job name..." th:name="jobName"
+                           th:value="${jobName}"
+                           type="text">
+                </div>
+                <div class="alert alert-danger mt-2"
+                     role="alert" th:if="${jobNameErrorMessage != null and #strings.trim(jobNameErrorMessage) != ''}">
+                    <span th:utext="${jobNameErrorMessage}"></span>
+                </div>
+
+                <!--Job description input-->
+                <div class="mb-3">
+                    <label class="form-label h5 fw-semibold" for="description">Job Description
+                        <span class="requiredText" id="description-required">*</span></label>
+                    <textarea class="form-control" data-cy="description" id="description"
+                              maxlength="1000"
+                              oninput="descriptionCount(); checkInput(this, 'description-required')"
+                              placeholder="Edit job description..."
+                              style="height: 200px;"
+                              th:name="jobDescription"
+                              th:text="${jobDescription}"
+                              type="text"></textarea>
+                    <small id="maxValue"><span id="counter">0</span> / 512
+                        characters</small>
+                </div>
+                <div class="alert alert-danger mt-2"
+                     role="alert"
+                     th:if="${jobDescriptionErrorMessage != null and #strings.trim(jobDescriptionErrorMessage) != ''}">
+                    <span th:utext="${jobDescriptionErrorMessage}"></span>
+                </div>
+
+                <!--Job room selection-->
+                <div id="jobRoomsData"></div>
+                <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
+                    <label class="form-label h5 fw-semibold" for="job-rooms">Edit job rooms</label>
+                    <ul data-room-type="job" id="list-container" style="list-style-type: none; padding: 0;">
+                        <li th:each="room : ${rooms}" th:id="'room-' + ${room.id}"
+                            th:text="${room.name}"></li>
+                        <li th:each="jobRoomsId : ${jobRoomsIds}"
+                            th:id="'jobRoomsId-' + ${jobRoomsId}"></li>
+                    </ul>
+                    <div th:each="room : ${rooms}">
+                        <input autofocus id="job-rooms" name="rooms"
+                               th:value="${room.id}" type="hidden"/>
+                    </div>
+                </div>
+
+                <!--Job date input-->
+                <div class="mb-3 position-relative">
+                    <label class="form-label h5 fw-semibold" for="jobDate">Job Due Date</label>
+                    <div class="input-group">
+                        <input autofocus class="form-control"
+                               id="jobDate"
+                               th:value="${jobDate}"
+                               type="date"/>
+                        <input autofocus id="formattedDate" name="date"
+                               th:value="${jobDate}" type="hidden"/>
+                    </div>
+                </div>
+                <div class="alert alert-danger mt-2"
+                     role="alert"
+                     th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
+                    <span th:utext="${renovationJobDateErrorMessage}"></span>
+                </div>
+
+                <!-- Other Error Messages -->
+                <div class="alert alert-danger mt-2 "
+                     role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
+                    <span th:utext="${roomErrorMessage}"></span>
+                </div>
+
+                <!-- Form buttons -->
+                <div class="mt-4 d-flex justify-content-around gap-1">
+                    <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                            id="primary" type="submit">Submit
+                    </button>
+                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
+                       id="secondary" th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

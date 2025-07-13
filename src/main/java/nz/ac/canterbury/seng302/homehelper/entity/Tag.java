@@ -22,11 +22,10 @@ public class Tag {
     @Column
     private String name;
 
-
     /**
      * Creates a new Tag
      *
-     * @param name             the name of the tag
+     * @param name              the name of the tag
      * @param renovationRecords unique renovation record to keep track of tag belonging to it
      */
     public Tag(String name, List<RenovationRecord> renovationRecords) {
@@ -37,14 +36,21 @@ public class Tag {
     /**
      * JPA required no-args constructor
      */
-    public Tag () {}
+    public Tag() {
+    }
 
 
-    public String getName() {return this.name;}
+    public String getName() {
+        return this.name;
+    }
 
-    public void setName(String name) {this.name = name;}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public Long getTagId() {return this.tagId;}
+    public Long getTagId() {
+        return this.tagId;
+    }
 
     /**
      * Adds the given renovation record to this tag if not already present,
@@ -58,9 +64,11 @@ public class Tag {
             renovationRecord.getTags().add(this);
         }
     }
+
     public List<RenovationRecord> getRenovationRecords() {
         return renovationRecords;
     }
+
     /**
      * Checks if this tag is already assigned to the given renovation record.
      *
@@ -70,5 +78,4 @@ public class Tag {
     public boolean isAlreadyAssignedTo(RenovationRecord renovationRecord) {
         return this.renovationRecords.contains(renovationRecord);
     }
-
 }
