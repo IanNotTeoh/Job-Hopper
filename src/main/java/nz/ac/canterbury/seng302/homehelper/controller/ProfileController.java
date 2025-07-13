@@ -44,6 +44,10 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
  */
 @Controller
 public class ProfileController {
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String ERROR_ATTRIBUTE = "error";
+    public static final String UNABLE_TO_OBTAIN_USER_EMAIL = "Unable to obtain user email";
+    public static final String ANONYMOUS_USER = "anonymousUser";
     private final FileUploadService fileUploadService;
     private final UserService userService;
     private final FileUploadValidator fileUploadValidation;
@@ -78,16 +82,16 @@ public class ProfileController {
         try {
             userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         } catch (NullPointerException e) {
-            logger.error("Unable to obtain user email");
-            return "redirect:/login";
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
         }
-        if (userEmail.equals("anonymousUser") || userEmail.isEmpty()) {
-            return "redirect:/login";
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
         Optional<UserProfile> user = userService.getUserById(id);
         if (user.isEmpty()) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
         return "redirect:profile/" + id;
     }
@@ -112,7 +116,7 @@ public class ProfileController {
                 return "userProfile";
             }
         }
-        return "redirect:/login";
+        return REDIRECT_LOGIN;
     }
 
     /**
@@ -130,18 +134,18 @@ public class ProfileController {
         try {
             userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         } catch (NullPointerException e) {
-            logger.error("Unable to obtain user email");
-            return "redirect:/login";
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
         }
 
-        if (userEmail.equals("anonymousUser")) {
-            return "redirect:/login";
+        if (userEmail.equals(ANONYMOUS_USER)) {
+            return REDIRECT_LOGIN;
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
         Optional<UserProfile> user = userService.getUserById(id);
 
         if (user.isEmpty()) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
         return "redirect:/profile/" + id + "/edit-profile";
     }
@@ -165,16 +169,16 @@ public class ProfileController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null || authentication.getName().equals("anonymousUser")) {
-            model.addAttribute("error", NOT_LOGGED_IN);
-            return "redirect:/login";
+        if (authentication == null || authentication.getName().equals(ANONYMOUS_USER)) {
+            model.addAttribute(ERROR_ATTRIBUTE, NOT_LOGGED_IN);
+            return REDIRECT_LOGIN;
         }
 
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(authentication.getName());
 
         if (loggedInUser.isEmpty() || !Objects.equals(userId, loggedInUser.get().getUid())) {
-            model.addAttribute("error", INVALID_ACCESS);
-            return "redirect:/login";
+            model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
+            return REDIRECT_LOGIN;
         }
 
         Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
@@ -189,8 +193,8 @@ public class ProfileController {
             return "editProfile.html";
         }
 
-        model.addAttribute("error", USER_NOT_FOUND);
-        return "redirect:/login";
+        model.addAttribute(ERROR_ATTRIBUTE, USER_NOT_FOUND);
+        return REDIRECT_LOGIN;
     }
 
     /**
@@ -231,8 +235,8 @@ public class ProfileController {
         logger.info("POST /edit-profile");
         try {
             if (!this.sessionValidator.isUserLoggedIn(userId)) {
-                model.addAttribute("error", INVALID_ACCESS);
-                return "redirect:/login";
+                model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
+                return REDIRECT_LOGIN;
             }
             HashMap<String, String> errors = new HashMap<>();
             validateUserFields(firstName, lastName, email, errors);
@@ -314,18 +318,18 @@ public class ProfileController {
         try {
             userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         } catch (NullPointerException e) {
-            logger.error("Unable to obtain user email");
-            return "redirect:/login";
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
         }
 
-        if (userEmail.equals("anonymousUser")) {
-            return "redirect:/login";
+        if (userEmail.equals(ANONYMOUS_USER)) {
+            return REDIRECT_LOGIN;
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();
         Optional<UserProfile> user = userService.getUserById(id);
 
         if (user.isEmpty()) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
         return "redirect:/profile/edit-profile/update-password/" + id;
     }
@@ -347,14 +351,14 @@ public class ProfileController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null || authentication.getName().equals("anonymousUser")) {
-            model.addAttribute("error", NOT_LOGGED_IN);
+        if (authentication == null || authentication.getName().equals(ANONYMOUS_USER)) {
+            model.addAttribute(ERROR_ATTRIBUTE, NOT_LOGGED_IN);
             return "redirect:";
         }
 
         if (!sessionValidator.isUserLoggedIn(userId)) {
-            model.addAttribute("error", INVALID_ACCESS);
-            return "redirect:/login";
+            model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
+            return REDIRECT_LOGIN;
         }
         return "updatePassword.html";
     }
@@ -437,12 +441,7 @@ public class ProfileController {
     private void handleFileUpload(Long userId, MultipartFile file) throws FileUploadException {
         try {
             UserProfile currentUser = userService.getUserById(userId).get();
-            String currentFilePath = currentUser.getProfilePicFilePath();
-
-            if (currentFilePath != null) {
-                fileUploadService.deleteExistingProfilePic(currentFilePath);
-            }
-            String newFilePath = fileUploadService.uploadFile(file);
+            String newFilePath = fileUploadService.uploadProfileImage(file, userId);
             userService.uploadProfilePicToFileSystem(currentUser, newFilePath);
         } catch (IOException e) {
             throw new FileUploadException("Image Upload Failed");
