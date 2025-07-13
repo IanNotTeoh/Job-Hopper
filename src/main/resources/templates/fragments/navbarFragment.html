@@ -2,18 +2,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <script th:src="@{/navBarSearch.js}"></script>
 
-    <nav
-            class="navbar navbar-expand-lg navbar-dark custom-navbar fixed-top px-lg-5 px-md-5 px-5 py-3" id="navbar"
-    >
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar fixed-top px-lg-5 px-md-5 px-5 py-3">
         <!-- get user id -->
         <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
         <a
-                class="navbar-brand navbar-header fs-1 fw-bold ps-lg-3 ps-md-2 ps-sm-1"
-                id="text-0"
-                th:href="@{/main}">Home Helper</a>
+            class="navbar-brand navbar-header fs-1 fw-bold ps-lg-3 ps-md-2 ps-sm-1"
+            id="text-0"
+            th:href="@{/main}">Home Helper</a>
 
         <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
                 class="navbar-toggler"
@@ -23,56 +20,6 @@
         <div class="collapse navbar-collapse justify-content-start justify-content-lg-end" id="globalNavBarDropdown">
 
             <ul class="navbar-nav d-flex align-items-start align-items-lg-center align-items-md-start text-start gap-2 pe-5 ps-md-1">
-                <!-- collapsible search bar -->
-                <li class="nav-item">
-                    <div class="collapse horizontal-collapse" id="navbarSearchCollapse">
-                        <form class="d-flex">
-                            <div class="input-group h-15 mt-1">
-                                <input
-                                        aria-label="Search"
-                                        class="form-control rounded-start-pill"
-                                        id="searchBox"
-                                        placeholder="Search..."
-                                        type="search"
-                                />
-                                <button
-                                        class="btn btn-light rounded-end-pill d-flex align-items-center justify-content-center"
-                                        id="searchButton"
-                                        onclick="submitSearch()"
-                                        type="button"
-                                >
-                                    <svg
-                                            class="bi bi-search"
-                                            fill="#001A59"
-                                            height="20"
-                                            id="iconSearch"
-                                            viewBox="0 0 16 16"
-                                            width="20"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
-                                        />
-                                    </svg>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </li>
-
-                <!--                 search toggle, disappears on click-->
-                <li class="nav-item" onclick="this.style.display='none';">
-                    <button aria-controls="navbarSearchCollapse" aria-expanded="false" aria-label="Toggle search"
-                            class="btn p-0"
-                            data-bs-target="#navbarSearchCollapse" data-bs-toggle="collapse"
-                            type="button">
-                        <svg class="bi bi-search search-toggle-icon" fill="white" height="25" viewBox="0 0 16 16"
-                             width="25" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-                        </svg>
-                    </button>
-                </li>
-
                 <li class="nav-item active">
                     <a class="nav-link text-white fs-lg-4 fs-md-5 fs-sm-7"
                        id="text-1"
@@ -81,7 +28,7 @@
                     </a>
                 </li>
 
-                <!--                My Renovations dropdown-->
+                <!-- My Renovations dropdown -->
                 <li class="nav-item dropdown custom-nav-dropdown">
                     <a aria-expanded="false"
                        class="nav-link text-white dropdown-toggle d-flex align-items-center profile-dropdown fs-lg-4 fs-md-5 fs-sm-7"
@@ -115,7 +62,7 @@
                     </div>
                 </li>
 
-                <!--                Profile dropdown and display-->
+                <!-- Profile dropdown and display -->
                 <li
                         class="nav-item dropdown custom-nav-dropdown fs-lg-4 fs-md-5 fs-sm-7 me-5" th:if="${loggedIn}">
                     <a aria-expanded="false"
