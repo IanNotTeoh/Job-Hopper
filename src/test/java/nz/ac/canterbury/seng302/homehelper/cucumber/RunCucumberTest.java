@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.TestPropertySource;
 
 @Suite
 @IncludeEngines("cucumber")
@@ -20,6 +21,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 })
 @CucumberContextConfiguration
 @SpringBootTest(classes = HomeHelperApplication.class)
+@TestPropertySource("classpath:application-test.properties")
 @AutoConfigureMockMvc
 public class RunCucumberTest {
     @MockBean
