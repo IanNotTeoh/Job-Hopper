@@ -12,7 +12,7 @@ import java.util.List;
  */
 @Entity
 public class Job {
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "job_images", joinColumns = @JoinColumn(name = "job_id"))
     @Column(name = "image_filename")
     private List<String> imageFilenames = new ArrayList<>();

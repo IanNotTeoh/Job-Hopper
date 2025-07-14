@@ -247,7 +247,6 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("date", futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
-        System.out.println(currentDir + imagePathDirectory + jobImagePathDirectory);
         Assertions.assertTrue(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
 

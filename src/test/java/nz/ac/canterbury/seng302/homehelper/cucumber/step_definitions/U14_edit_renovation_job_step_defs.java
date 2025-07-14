@@ -76,7 +76,6 @@ public class U14_edit_renovation_job_step_defs {
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 
-
     @Given("I am logged in as a user with renovation jobs")
     public void i_am_logged_in_as_a_user_with_renovation_and_jobs() throws Exception {
         currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
@@ -101,7 +100,6 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I view the renovation record details page")
     public void i_view_the_renovation_record_details_page() throws Exception {
-        System.out.println("Jobs returned: " + jobRepository.findAllJobsByRecord(currentRenovation.getRenovationId()));
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("pageNo", "0")
@@ -191,12 +189,6 @@ public class U14_edit_renovation_job_step_defs {
                         .param("jobDescription", "Valid Description")
                         .param("date", date))
                 .andReturn();
-    }
-
-    @Then("I see an error message {string} for the due date")
-    public void i_see_error_message_for_due_date(String errorMessage) throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(errorMessage));
     }
 
     @When("I submit the edit job form with name {string}, description of 513 characters, and due date {string}")
