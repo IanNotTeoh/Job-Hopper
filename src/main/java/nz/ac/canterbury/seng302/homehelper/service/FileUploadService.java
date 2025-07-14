@@ -51,7 +51,6 @@ public class FileUploadService {
         }
 
         File destinationFile = new File(uploadDir, "user_" + userId + contentTypeToExtension.get(file.getContentType()));
-
         file.transferTo(destinationFile);
 
         return destinationFile.getAbsolutePath();
