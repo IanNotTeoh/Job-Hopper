@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -34,17 +36,19 @@ public class RenovationJobController {
     private final RenovationValidator renovationValidator;
     private final RenovationService renovationService;
     private final JobService jobService;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
     RenovationJobController(SessionValidator sessionValidator,
                             RenovationValidator renovationValidator,
                             RenovationService renovationService,
-                            JobService jobService) {
+                            JobService jobService, LocationService locationService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
+        this.locationService = locationService;
     }
 
     /**
@@ -98,11 +102,14 @@ public class RenovationJobController {
                                @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
                                @RequestParam(value = "date", required = false)
                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
                                Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+
         if (recordToUpdate.isPresent()) {
             RenovationRecord renovationRecord = recordToUpdate.get();
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
@@ -112,8 +119,11 @@ public class RenovationJobController {
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
             if (errors.isEmpty()) {
                 try {
-                    jobService.createJob(jobName, jobDescription, selectedRooms,
+                    Job job = jobService.createJob(jobName, jobDescription, selectedRooms,
                             date, renovationRecord);
+                    Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
+                    job.setLocation(location);
+                    jobService.updateJob(job);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -151,9 +161,13 @@ public class RenovationJobController {
             RenovationRecord thisRecord = owningRecord.get();
             List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
             List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
+            Location jobLocation = editJob.getLocation();
             String localDate = null;
             if (editJob.getDueDate() != null) {
                 localDate = editJob.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            }
+            if (jobLocation != null) {
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
@@ -187,6 +201,8 @@ public class RenovationJobController {
                           @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
                           @RequestParam(value = "date", required = false)
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                          @RequestParam(name = "city", required = false) String city,
                           Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
@@ -201,9 +217,13 @@ public class RenovationJobController {
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+
             if (errors.isEmpty()) {
                 try {
                     updateJobEntity(editJob, jobName, jobDescription, selectedRooms, date);
+                    Location location = locationService.updateOrAddJobLocationById(suburb, city, editJob.getJobId());
+                    editJob.setLocation(location);
+                    jobService.updateJob(editJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }

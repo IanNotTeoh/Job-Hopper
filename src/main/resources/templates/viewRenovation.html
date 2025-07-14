@@ -201,6 +201,13 @@
                                    th:utext="'<strong>Due Date:</strong> ' + (${job.dueDate} != null ? ${#temporals.format(job.dueDate, 'dd MMM yyyy')} : 'No due date')">
                                 </p>
 
+                                <div class="p-2 card-text fs-6 text-muted">
+                                    <p th:if="${job.getLocation().getSuburb() != null && job.getLocation().getSuburb() != ''}"
+                                       th:text="'Suburb: ' +   ${job.getLocation().getSuburb()}">
+                                    <p th:if="${job.getLocation().getCity() != null && job.getLocation().getCity() != ''}"
+                                       th:text="'City: ' + ${job.getLocation().getCity()}">
+                                </div>
+
                                 <a class="cancel-btn btn rounded-3 mb-2" id="secondary"
                                    th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${job.getJobId()})}"
                                    th:if="${userOwnsRecord}">
