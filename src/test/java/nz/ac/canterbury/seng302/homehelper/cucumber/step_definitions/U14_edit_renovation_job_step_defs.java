@@ -240,6 +240,4 @@ public class U14_edit_renovation_job_step_defs {
         assertThat(fetchedJob.getName(), containsString(currentJob.getName()));
         assertThat(fetchedJob.getDescription(), containsString(currentJob.getDescription()));
     }
-
-
 }
