@@ -55,17 +55,13 @@ public class U14_edit_renovation_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-
     private UserProfile currentUser;
     private RenovationRecord currentRenovation;
     private Job currentJob;
     private MvcResult mvcResult;
-
     private MockMvc mockMvc;
-
     @Autowired
     private SessionValidator sessionValidator;
-
 
     @Before
     public void setupMockMvc() {
@@ -146,7 +142,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", description)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andReturn();
     }
 
@@ -163,7 +159,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", invalidName)
                         .param("jobDescription", "Valid description")
-                        .param("date", LocalDate.now().plusDays(1).toString()))
+                        .param("jobDate", LocalDate.now().plusDays(1).toString()))
                 .andReturn();
     }
 
@@ -179,7 +175,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", description)
-                        .param("date", LocalDate.now().plusDays(1).toString()))
+                        .param("jobDate", LocalDate.now().plusDays(1).toString()))
                 .andReturn();
     }
 
@@ -189,7 +185,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", "Valid Description")
-                        .param("date", date))
+                        .param("jobDate", date))
                 .andReturn();
     }
 
@@ -206,7 +202,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", longDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andReturn();
     }
 
@@ -244,6 +240,4 @@ public class U14_edit_renovation_job_step_defs {
         assertThat(fetchedJob.getName(), containsString(currentJob.getName()));
         assertThat(fetchedJob.getDescription(), containsString(currentJob.getDescription()));
     }
-
-
 }

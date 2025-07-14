@@ -1,5 +1,5 @@
 
-nav * {
+#navbar * {
     background-color: #001A59 !important;
     color: #FFF !important;
 }
@@ -26,7 +26,7 @@ background-color: #FFFFFF!important;"
     object-fit: cover;
     background-color: white!important;
 }
-nav {
+#navbar {
     background-color: #001A59;
 }
 
