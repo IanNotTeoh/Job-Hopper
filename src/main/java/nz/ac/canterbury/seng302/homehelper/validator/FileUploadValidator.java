@@ -74,7 +74,7 @@ public class FileUploadValidator {
                 }
 
                 int fiveMbLimit = 5 * 1024 * 1024;
-                if (image.getSize() > fiveMbLimit) {
+                if (image.getSize() >= fiveMbLimit) {
                     addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE);
                 }
                 validateImageType(image, errors);
