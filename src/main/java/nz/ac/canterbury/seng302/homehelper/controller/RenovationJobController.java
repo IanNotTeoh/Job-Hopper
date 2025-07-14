@@ -21,6 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,19 +121,16 @@ public class RenovationJobController {
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
-            if (jobImages != null && !jobImages.isEmpty()) {
+            boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
+            if (jobImagesUploaded) {
                 fileUploadValidator.validateJobImage(jobImages, errors);
             }
             if (errors.isEmpty()) {
                 try {
                     Job createdJob = jobService.createJob(jobName, jobDescription, selectedRooms, date, renovationRecord);
-
-                    List<String> jobImagesFileNames = new ArrayList<>();
-                    for (MultipartFile image : jobImages) {
-                        jobImagesFileNames.add(fileUploadService.uploadJobImage(image, createdJob.getJobId()));
+                    if (jobImagesUploaded) {
+                        uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
-                    createdJob.setImageFilenames(jobImagesFileNames);
-                    jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -145,6 +143,22 @@ public class RenovationJobController {
             }
         }
         return "addJob.html";
+    }
+
+    /**
+     * Helper method to upload job images when creating a job.
+     *
+     * @param jobImages  List of image files to upload
+     * @param createdJob the job to add the image to
+     * @throws IOException when image uploading fails
+     */
+    private void uploadAndAddJobImagesToCreatedJob(List<MultipartFile> jobImages, Job createdJob) throws IOException {
+        List<String> jobImagesFileNames = new ArrayList<>();
+        for (MultipartFile image : jobImages) {
+            jobImagesFileNames.add(fileUploadService.uploadJobImage(image, createdJob.getJobId()));
+        }
+        createdJob.setImageFilenames(jobImagesFileNames);
+        jobService.updateJob(createdJob);
     }
 
     /**
