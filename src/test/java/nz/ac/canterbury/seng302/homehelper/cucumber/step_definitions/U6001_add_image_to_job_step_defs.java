@@ -197,7 +197,7 @@ public class U6001_add_image_to_job_step_defs {
         Assertions.assertNotNull(fetchedJob);
     }
 
-    @After
+    @After("@job-image")
     public void cleanUpJobImages() throws Exception {
         Job job = jobService.getJobByJobNameAndRenovationId(jobName, currentRenovation.getRenovationId()).orElse(null);
         if (job != null) {

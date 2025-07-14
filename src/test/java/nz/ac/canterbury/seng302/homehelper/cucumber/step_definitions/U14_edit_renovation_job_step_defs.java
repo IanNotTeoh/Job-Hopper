@@ -165,12 +165,6 @@ public class U14_edit_renovation_job_step_defs {
                 .andReturn();
     }
 
-    @Then("I see an error message {string} for the job name")
-    public void i_see_error_message_for_job_name(String errorMessage) throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(errorMessage));
-    }
-
     @When("I submit the edit job form with description {string}")
     public void i_submit_edit_job_form_invalid_description(String description) throws Exception {
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + currentUser.getUid() + "/job/edit/"
@@ -202,8 +196,8 @@ public class U14_edit_renovation_job_step_defs {
                 .andReturn();
     }
 
-    @Then("I see an error message {string} for the job description")
-    public void i_see_error_message_for_job_description(String errorMessage) throws Exception {
+    @Then("I see an error message {string}")
+    public void i_see_error_message(String errorMessage) throws Exception {
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(errorMessage));
     }

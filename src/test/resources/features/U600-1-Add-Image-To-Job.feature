@@ -1,3 +1,4 @@
+@job-image
 Feature: Add Image to Job
 
   Background:
