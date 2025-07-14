@@ -6,4 +6,5 @@ document.addEventListener("DOMContentLoaded", () => {
         const [year , month ,day] = hiddenDate.value.split("-");
         if (year && month && day) {
             visibleDate.value=`${day}/${month}/${year}`;}
+        visibleDate.focus();
     })})
