@@ -49,8 +49,3 @@ Feature: Edit Renovation Job
     And I click Cancel button
     Then I am redirected back to the renovation record details page
     And the job is not updated
-
-
-
-
-
