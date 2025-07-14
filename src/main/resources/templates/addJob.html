@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
     <meta charset="UTF-8">
@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <script th:src="@{/jobRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
+    <script th:src="@{/imagePreview.js}"></script>
     <script th:src="@{/jobDateFormatter.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -96,6 +97,23 @@
                         <input autofocus id="formattedDate" name="date"
                                th:value="${jobDate}" type="hidden"/>
                     </div>
+                </div>
+
+                <div class="alert alert-danger mt-2"
+                     role="alert"
+                     th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
+                    <span th:utext="${renovationJobDateErrorMessage}"></span>
+                </div>
+
+                <div class="mb-3 position-relative">
+                    <label class="form-label h5 fw-semibold" for="jobImageUpload">Upload Images</label>
+                    <input accept="image/*" class="form-control" id="jobImageUpload" multiple type="file">
+                    <div class="d-flex flex-wrap gap-2 mt-3" id="imagePreviewContainer"></div>
+                </div>
+                <!-- Error fields for the file upload, client side implementation to prevent users from uploading >3 images -->
+                <!-- Since JS can't interact with Thymeleaf  -->
+                <div class="alert alert-danger mt-2 d-none" id="clientSideFileUploadError" role="alert">
+                    <span id="clientSideFileUploadErrorMessage"></span>
                 </div>
 
                 <div class="alert alert-danger mt-2"

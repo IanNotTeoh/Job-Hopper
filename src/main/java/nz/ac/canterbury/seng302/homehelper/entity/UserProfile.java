@@ -30,7 +30,6 @@ public class UserProfile {
     @Column(nullable = false, unique = true, length = 320)
     private String email;
 
-
     @Column(name = "image_data", length = 1024)
     private String profilePicFilePath;
 
@@ -144,10 +143,6 @@ public class UserProfile {
         List<GrantedAuthority> authorities = new ArrayList<>();
         this.userRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
         return authorities;
-    }
-
-    public void addRenovationRecord(RenovationRecord record) {
-        this.renovationRecords.add(record);
     }
 
     public List<RenovationRecord> getRenovationRecords() {
