@@ -15,6 +15,7 @@ public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_id", nullable = false)
+
     private Long renovationId;  // Used to uniquely identify a renovation record
 
     @Column(nullable = false)
