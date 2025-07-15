@@ -17,6 +17,18 @@
         <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5">
 
             <h1 class="text-center pb-5">Job Title Details</h1>
+            <div class="position-absolute top-0 end-0 p-5">
+                <a class="btn btn-outline-primary rounded-3 mb-2" id="secondary">
+                    <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293
+                        1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0
+                        .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0
+                        1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
+                    </svg>
+                    Edit job
+                </a>
+            </div>
 
             <!-- Images -->
             <section class="mb-3">
@@ -26,7 +38,7 @@
                         <div class="carousel-inner">
                             <div class="carousel-item active carouselImg rounded">
                                 <div class="ratio ratio-4x3">
-                                    <img class="object-position-center" src="/css/images/default.png" alt="">
+                                    <img class="object-fit-cover object-position-center" src="/css/images/default.png" alt="">
                                 </div>
                             </div>
                             <div class="carousel-item carouselImg rounded">
@@ -64,7 +76,9 @@
             <div class="row">
                 <!-- Main content (left) -->
                 <main class="col-md-8">
-                    <h3 class="h5 text-start">Description</h3>
+                    <h3 class="h5 text-start">Price</h3>
+                    <label>x Points</label>
+                    <h3 class="h5 text-start pt-3">Description</h3>
                     <p>Blah blah blah...</p>
                     <h3 class="h5 text-start">Rooms</h3>
                     <p>Room1, Room2, etc.</p>
@@ -80,10 +94,24 @@
 
                     <!-- People -->
                     <section class="mb-4">
-                        <h3 class="h5 text-start">People</h3>
+                        <h3 class="h5 text-start">People Involved</h3>
                         <ul class="list-unstyled mb-0 text-start">
-                            <li>Jane Doe</li>
-                            <li>John Smith</li>
+                            <li class="d-flex justify-content-between align-items-center p-3">
+                                Jane Doe
+                                <div class="profile-image-container justify-content-center">
+                                    <img src="/css/images/default.png"
+                                         alt=""
+                                         class="rounded-circle ms-2 profileImage">
+                                </div>
+                            </li>
+                            <li class="d-flex justify-content-between align-items-center p-3">
+                                John Smith
+                                <div class="profile-image-container justify-content-center">
+                                    <img src="/css/images/default.png"
+                                         alt=""
+                                         class="rounded-circle ms-2 profileImage">
+                                </div>
+                            </li>
                         </ul>
                     </section>
                 </aside>
