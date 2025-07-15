@@ -31,7 +31,8 @@
 
             <!--Add job form-->
             <h3 class="card-title mt-1" id="h5Title">Add Job:</h3>
-            <form id="jobForm" method="post"
+            <form enctype="multipart/form-data" id="jobForm"
+                  method="post"
                   th:action="@{/renovation/{id}/job/new/{recordId} (id=${userId}, recordId=${recordId})}">
                 <!--Job name input-->
                 <div class="mb-3">
@@ -105,9 +106,11 @@
                     <span th:utext="${renovationJobDateErrorMessage}"></span>
                 </div>
 
+                <!-- Job images upload area-->
                 <div class="mb-3 position-relative">
                     <label class="form-label h5 fw-semibold" for="jobImageUpload">Upload Images</label>
-                    <input accept="image/*" class="form-control" id="jobImageUpload" multiple type="file">
+                    <input accept="image/*" class="form-control" id="jobImageUpload" multiple name="jobImages"
+                           type="file">
                     <div class="d-flex flex-wrap gap-2 mt-3" id="imagePreviewContainer"></div>
                 </div>
                 <!-- Error fields for the file upload, client side implementation to prevent users from uploading >3 images -->
@@ -118,8 +121,8 @@
 
                 <div class="alert alert-danger mt-2"
                      role="alert"
-                     th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
-                    <span th:utext="${renovationJobDateErrorMessage}"></span>
+                     th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}">
+                    <span th:utext="${fileErrorMessage}"></span>
                 </div>
 
                 <!-- Other Error Messages -->

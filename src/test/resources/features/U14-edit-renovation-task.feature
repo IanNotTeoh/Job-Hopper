@@ -17,16 +17,16 @@ Feature: Edit Renovation Job
 
   Scenario: AC4 - Submit job form with an invalid name
     When I submit the edit job form with invalid name ""
-    Then I see an error message "Job name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes" for the job name
+    Then I see an error message "Job name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes"
 
   Scenario: AC5 - Submit job form with an invalid description
     When I submit the edit job form with description ""
-    Then I see an error message "Job description cannot be empty." for the job description
+    Then I see an error message "Job description cannot be empty."
 
   Scenario: AC6 - Error message when description exceeds 512 characters
     When I click the Edit job button for the job
     And I submit the edit job form with name "Updated Job", description of 513 characters, and due date "01/01/2030"
-    Then I see an error message "Job description must be 512 characters or less" for the job description
+    Then I see an error message "Job description must be 512 characters or less"
 
   Scenario: AC7 - Character count shows when typing in description field
     When I click the Edit job button for the job
@@ -38,19 +38,14 @@ Feature: Edit Renovation Job
 
   Scenario: AC9 - Submit job form with invalid due date format
     When I submit the edit job form with due date "31/2025/12"
-    Then I see an error message "Date is not in valid format, DD/MM/YYYY" for the due date
+    Then I see an error message "Date is not in valid format, DD/MM/YYYY"
 
   Scenario: AC10 - Submit job form with a past due date
     When I submit the edit job form with due date "01/01/2020"
-    Then I see an error message "Due date must be in the future" for the due date
+    Then I see an error message "Due date must be in the future"
 
   Scenario: AC11 - Cancel edit does not update the job
     When I click the Edit job button for the job
     And I click Cancel button
     Then I am redirected back to the renovation record details page
     And the job is not updated
-
-
-
-
-

@@ -123,6 +123,7 @@ sonar {
         property "sonar.sourceEncoding", "UTF-8"
         property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
         property "sonar.login", "$System.env.SENG302_2025_TEAM600_TOKEN"
+        property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/jacoco/test-report.xml"
         if (System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()) {
             property "sonar.branch.name", "$System.env.CI_COMMIT_REF_NAME"
         } else {
@@ -138,7 +139,7 @@ tasks.register("unitTestReport", JacocoReport) { // Generate a report for unit t
     onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandLine
         return !project.hasProperty('skipTestReport')
     }
-    dependsOn test
+    dependsOn test, integration
     executionData project.tasks.test
     sourceDirectories = project.files(project.sourceSets.main.allSource.srcDirs)
     classDirectories = project.sourceSets.main.output

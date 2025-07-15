@@ -28,10 +28,10 @@ public class SendEmailService {
     @Value("${app.base-url}")
     private String baseUrl;
 
-    @Value("$(spring.mail.username)")
+    @Value("${spring.mail.username}")
     private String fromEmailId;
 
-    @Value("$(spring.mail.password)")
+    @Value("${spring.mail.password}")
     private String emailPassword;
 
     /**
@@ -53,9 +53,7 @@ public class SendEmailService {
             javaMailSender.send(simpleMailMessage);
             return CompletableFuture.completedFuture(null);
         } catch (Exception e) {
-            logger.info("Email username is {}", fromEmailId);
-            logger.info("Email password is {}", emailPassword);
-            logger.error("Failed to send email to {}", to, e);
+            logger.error("Failed to send email");
             return CompletableFuture.failedFuture(e);
         }
     }
