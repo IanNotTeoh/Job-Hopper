@@ -12,27 +12,25 @@ import java.util.List;
  */
 @Entity
 public class Job {
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "job_images", joinColumns = @JoinColumn(name = "job_id"))
+    @Column(name = "image_filename")
+    private List<String> imageFilenames = new ArrayList<>();
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id")
     private RenovationRecord renovationRecord;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_id", nullable = false)
     private Long jobId;  // Used to uniquely identify a job
-
     @Column(nullable = false)
     private String name;
-
     @Column(length = 1024)
     private String description;
-
     @Column
     private String iconClass;
-
     @Column
     private LocalDate dueDate;
-
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_room",
@@ -121,5 +119,21 @@ public class Job {
 
     public void setLocation(Location location) {
         this.location = location;
+    }
+
+    public List<String> getImageFilenames() {
+        return imageFilenames;
+    }
+
+    public void setImageFilenames(List<String> imageFilenames) {
+        this.imageFilenames = imageFilenames;
+    }
+
+    public void addImageFilename(String filename) {
+        this.imageFilenames.add(filename);
+    }
+
+    public void removeImageFilename(String filename) {
+        this.imageFilenames.remove(filename);
     }
 }

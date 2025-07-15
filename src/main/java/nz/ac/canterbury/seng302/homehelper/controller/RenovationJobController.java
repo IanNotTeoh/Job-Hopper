@@ -5,9 +5,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -19,9 +21,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.text.ParseException;
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,6 +38,8 @@ public class RenovationJobController {
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
+    private final FileUploadService fileUploadService;
+    private final FileUploadValidator fileUploadValidator;
     private final RenovationService renovationService;
     private final JobService jobService;
     private final LocationService locationService;
@@ -43,11 +49,15 @@ public class RenovationJobController {
     RenovationJobController(SessionValidator sessionValidator,
                             RenovationValidator renovationValidator,
                             RenovationService renovationService,
-                            JobService jobService, LocationService locationService) {
+                            JobService jobService,
+                            FileUploadService fileUploadService,
+                            FileUploadValidator fileUploadValidator, LocationService locationService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
+        this.fileUploadService = fileUploadService;
+        this.fileUploadValidator = fileUploadValidator;
         this.locationService = locationService;
     }
 
@@ -104,6 +114,7 @@ public class RenovationJobController {
                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                                @RequestParam(name = "city", required = false) String city,
+                               @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                                Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
@@ -117,13 +128,19 @@ public class RenovationJobController {
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+            boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
+            if (jobImagesUploaded) {
+                fileUploadValidator.validateJobImage(jobImages, errors);
+            }
             if (errors.isEmpty()) {
                 try {
-                    Job job = jobService.createJob(jobName, jobDescription, selectedRooms,
-                            date, renovationRecord);
-                    Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
-                    job.setLocation(location);
-                    jobService.updateJob(job);
+                    Job createdJob = jobService.createJob(jobName, jobDescription, selectedRooms, date, renovationRecord);
+                    if (jobImagesUploaded) {
+                        uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
+                        Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
+                        createdJob.setLocation(location);
+                        jobService.updateJob(createdJob);
+                    }
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -136,6 +153,22 @@ public class RenovationJobController {
             }
         }
         return "addJob.html";
+    }
+
+    /**
+     * Helper method to upload job images when creating a job.
+     *
+     * @param jobImages  List of image files to upload
+     * @param createdJob the job to add the image to
+     * @throws IOException when image uploading fails
+     */
+    private void uploadAndAddJobImagesToCreatedJob(List<MultipartFile> jobImages, Job createdJob) throws IOException {
+        List<String> jobImagesFileNames = new ArrayList<>();
+        for (MultipartFile image : jobImages) {
+            jobImagesFileNames.add(fileUploadService.uploadJobImage(image, createdJob.getJobId()));
+        }
+        createdJob.setImageFilenames(jobImagesFileNames);
+        jobService.updateJob(createdJob);
     }
 
     /**
@@ -292,10 +325,8 @@ public class RenovationJobController {
      * @param description String, The new description of the job.
      * @param rooms       List<Room>, The jobs's new list of rooms.
      * @param date        String, The new date for the job.
-     * @throws ParseException Thrown when the date parameter cannot be parsed properly to be turned into a LocalDate.
-     *                        This is passed up to the method's invoker, to be handled there.
      */
-    private void updateJobEntity(Job job, String name, String description, List<Room> rooms, String date) throws ParseException {
+    private void updateJobEntity(Job job, String name, String description, List<Room> rooms, String date) {
         job.setName(name);
         job.setDescription(description);
         job.setRoomsList(rooms);

@@ -2,6 +2,7 @@ stages:
   - tagChecking
   - build
   - test
+  - e2eTests
   - sonarqube
   - deploy
 workflow:
@@ -42,6 +43,13 @@ cucumber-acceptance-tests:
   artifacts:
     paths:
       - build/jacoco/cucumber.exec
+
+endToEndTests:
+  stage: e2eTests
+  script:
+    - ./gradlew end2end
+  only:
+    - main-dev
 
 sonarqube-report:
   stage: sonarqube

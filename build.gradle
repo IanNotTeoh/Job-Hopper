@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     id 'java'
     id 'org.springframework.boot' version '3.2.2'
@@ -49,6 +51,9 @@ dependencies {
 
     // Rate limiter
     implementation 'com.github.vladimir-bukhtoyarov:bucket4j-core:7.6.0'
+
+    // Playwright
+    testImplementation "com.microsoft.playwright:playwright:1.45.0"
 }
 
 tasks.named("check") {
@@ -101,6 +106,23 @@ tasks.register("cucumber", Test) {
     finalizedBy "cucumberTestReport"
 }
 
+tasks.register("end2end", Test) {
+    group 'verification'
+    testLogging.showStandardStreams = true
+    useJUnitPlatform()
+    filter {
+        // Ensure this lines up with the package your end2end tests are located in
+        includeTestsMatching "nz.ac.canterbury.seng302.homehelper.e2e.*"
+    }
+    testLogging {
+        events "passed", "skipped", "failed", "standardOut", "standardError"
+        exceptionFormat = "full"
+    }
+
+    // The end2endTestReport will be run after the cucumber test task has completed
+    finalizedBy "end2endTestReport"
+}
+
 jacocoTestReport { // Generate a report for all generated test data
     onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
         return !project.hasProperty('skipTestReport')
@@ -123,6 +145,7 @@ sonar {
         property "sonar.sourceEncoding", "UTF-8"
         property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
         property "sonar.login", "$System.env.SENG302_2025_TEAM600_TOKEN"
+        property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/jacoco/test-report.xml"
         if (System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()) {
             property "sonar.branch.name", "$System.env.CI_COMMIT_REF_NAME"
         } else {
@@ -138,7 +161,7 @@ tasks.register("unitTestReport", JacocoReport) { // Generate a report for unit t
     onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandLine
         return !project.hasProperty('skipTestReport')
     }
-    dependsOn test
+    dependsOn test, integration
     executionData project.tasks.test
     sourceDirectories = project.files(project.sourceSets.main.allSource.srcDirs)
     classDirectories = project.sourceSets.main.output
@@ -184,6 +207,29 @@ tasks.register("cucumberTestReport", JacocoReport) { // Generate a report for cu
     }
 }
 
+tasks.register("end2endTestReport", JacocoReport) { // Generate a report for cucumber tests
+    group = 'verification'
+
+    onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
+        return !project.hasProperty('skipTestReport')
+    }
+
+    dependsOn end2end
+
+    executionData project.tasks.end2end
+
+    sourceDirectories.setFrom(project.files(project.sourceSets.main.allSource.srcDirs))
+    classDirectories.setFrom(project.sourceSets.main.output)
+
+    reports {
+        // The jacoco coverage report will ge generated in the destination below
+        html.destination file("${buildDir}/reports/coverage/end2end")
+        xml.required = true
+        xml.destination file("${buildDir}/reports/coverage/end2end.xml")
+    }
+}
+
 tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
+tasks.named("end2endTestReport").configure {finalizedBy 'jacocoTestReport' }
