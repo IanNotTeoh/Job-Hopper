@@ -6,11 +6,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,6 +25,12 @@ import java.util.Optional;
 public class JobService {
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
+
+    @Value("${app.image-path-directory}")
+    private String imagePathDirectory;
+
+    @Value("${app.job-image-path-directory}")
+    private String jobImagePathDirectory;
 
     @Autowired
     public JobService(JobRepository jobRepository, RenovationService renovationService) {
@@ -128,13 +136,30 @@ public class JobService {
      * @return A list of image filenames linked to the specified job.
      * @throws EntityNotFoundException if the job with the given ID does not exist.
      */
-    public List<String> getJobImages(Long jobId) {
+    public List<File> getJobImages(Long jobId) {
         Optional<Job> job = jobRepository.findJobByJobId(jobId);
         if (job.isPresent()) {
-            return job.get().getImageFilenames();
+            List<File> imageFiles = new ArrayList<>();
+            List<String> imageFilenames = job.get().getImageFilenames();
+            for (String jobFilename : imageFilenames) {
+                File image = getJobImage(jobFilename, job.get());
+                imageFiles.add(image);
+            }
+            return imageFiles;
         } else {
             throw new EntityNotFoundException("Job not found");
         }
+    }
 
+    public File getJobImage(String jobFilename, Job job) {
+        String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
+        String baseDir =  ("file:" + currentDir + imagePathDirectory + jobImagePathDirectory);
+
+        File file = new File(baseDir, jobFilename);
+
+        if (!file.exists() || !file.isFile()) {
+            throw new RuntimeException("Job image not found: " + jobFilename);
+        }
+        return file;
     }
 }

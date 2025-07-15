@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const path =jobImagesAttr.slice(1,jobImagesAttr.length-1).split(",")
         existingImages = [path];
-        refreshPreview();
+        displayExistingImages();
     }
 
     function createFileListWithSelectedImages() {
@@ -70,24 +70,26 @@ document.addEventListener('DOMContentLoaded', function () {
         createFileListWithSelectedImages();
     });
 
-    function refreshPreview() {
-        previewWrapper.innerHTML = '';
+    function displayExistingImages() {
 
         existingImages.forEach((imagePath, index) => {
             console.log(imagePath)
+            const imageFilePath = imagePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+            const img = "/jobImage/" + imageFilePath.substring(filePath.lastIndexOf("/") + 1);
             const existingPreview = document.createElement('div');
             existingPreview.className = 'image-existing-preview';
             existingPreview.innerHTML = `
-                    <img src="${imagePath}" class="img-fluid object-fit-fill" alt="Selected Image">
+                    <img src="${img}" class="img-fluid object-fit-fill" alt="Selected Image">
                     <button type="button" class="btn-close position-absolute top-0 end-0 me-1 mt-1" aria-label="Remove image"></button>`;
-            existingPreview.querySelector('.btn-close').addEventListener('click', () => {
-                existingImages.splice(index, 1);
-                refreshPreview();
-            });
 
             // ✅ Append it to the preview container
             previewWrapper.appendChild(existingPreview);
         });
+
+    }
+
+    function refreshPreview() {
+        previewWrapper.innerHTML = '';
 
         selectedImages.forEach((imageFile, index) => {
             console.log(imageFile)

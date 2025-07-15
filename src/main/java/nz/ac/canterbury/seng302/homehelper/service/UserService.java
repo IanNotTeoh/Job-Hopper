@@ -115,19 +115,6 @@ public class UserService {
     }
 
     /**
-     * Retrieves the profile picture name from a filepath
-     * the replace method overrides windows storage method of \ forward slashes
-     * rather than / forward slashes on linux
-     *
-     * @param filePath containing the profile pic name
-     * @return string of the profile pic name
-     */
-    public String getProfilePicFileName(String filePath) {
-        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
-        return filePath.substring(filePath.lastIndexOf("/") + 1);
-    }
-
-    /**
      * Determines which file path to fetch the user profile picture from.
      * Used by controllers that need to display the nav bar in order to add the
      * file path to the model attribute
@@ -141,7 +128,8 @@ public class UserService {
         }
         String userFilePath = user.getProfilePicFilePath();
         if (userFilePath != null) {
-            return "/profilePic/" + getProfilePicFileName(userFilePath);
+            String filePath = userFilePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+            return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
         } else {
             return "/css/images/default_profile.png";
         }
