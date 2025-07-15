@@ -106,7 +106,8 @@ public class RenovationJobController {
                                @RequestParam String jobName,
                                @RequestParam String jobDescription,
                                @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
-                               @RequestParam(value = "date", required = false)
+                               @RequestParam(value = "jobDate", required =
+                                       false)
                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                                Model model) {
@@ -219,7 +220,7 @@ public class RenovationJobController {
                           @RequestParam String jobName,
                           @RequestParam String jobDescription,
                           @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
-                          @RequestParam(value = "date", required = false)
+                          @RequestParam(value = "jobDate", required = false)
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                           Model model) {
 
