@@ -35,7 +35,7 @@ public class SendEmailServiceTest {
 
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Blah", "Test", "blah@gmail.com", validUserPassword);
-    @Value("$(spring.mail.username)")
+    @Value("${spring.mail.username}")
     private String email;
     @Autowired
     private SendEmailService sendEmailService;
