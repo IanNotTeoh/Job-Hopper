@@ -261,10 +261,10 @@ public class RenovationValidator {
         if (errors.isEmpty()) {
             try {
                 if (profanityService.containsProfanity(tag.getName())) {
-                    addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, "Tag name contains profanity.");
+                    addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, CONTAINS_PROFANITY);
                 }
             } catch (RateLimitExceededException e) {
-                //TODO: temporary WIP to indicate rate limit exceeded
+                // TODO: temporary WIP to indicate rate limit exceeded
                 addErrorsToMap(errors,
                         TAG_ERROR_ATTRIBUTE,
                         "WIP: Profanity-check rate limit reached; please try again in a moment.");
