@@ -98,7 +98,7 @@ public class JobService {
      * @throws EntityNotFoundException if no job with the given ID is found
      */
     public void updateIcon(Long jobId, String iconClass) throws EntityNotFoundException {
-        Optional<Job> job = jobRepository.findJobByJobAndRenovationIds(jobId);
+        Optional<Job> job = jobRepository.findJobByJobId(jobId);
         if (job.isPresent()) {
             job.get().setIcon(iconClass);
             jobRepository.save(job.get());
@@ -118,5 +118,23 @@ public class JobService {
     public Page<Job> getAllJobsPaged(Long recordId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return jobRepository.findAllJobPagesByRecord(recordId, pageable);
+    }
+
+
+    /**
+     * Retrieves the list of image filenames associated with a specific job.
+     *
+     * @param jobId The ID of the job whose images are to be retrieved.
+     * @return A list of image filenames linked to the specified job.
+     * @throws EntityNotFoundException if the job with the given ID does not exist.
+     */
+    public List<String> getJobImages(Long jobId) {
+        Optional<Job> job = jobRepository.findJobByJobId(jobId);
+        if (job.isPresent()) {
+            return job.get().getImageFilenames();
+        } else {
+            throw new EntityNotFoundException("Job not found");
+        }
+
     }
 }

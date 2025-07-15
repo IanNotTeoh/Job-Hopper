@@ -190,6 +190,8 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
+            model.addAttribute("jobImages", editJob.getImageFilenames());
+            logger.info(editJob.getImageFilenames().getFirst());
             return "editJob.html";
         }
         model.addAttribute("loggedIn", false);
