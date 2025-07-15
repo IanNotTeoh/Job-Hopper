@@ -254,6 +254,12 @@ span.requiredText {
     white-space: normal;
 }
 
+/* carousel images */
+.carouselImg {
+    height: 18vw;
+    overflow: hidden;
+}
+
 /*tabs*/
 .nav-link {
     color: #001A59;

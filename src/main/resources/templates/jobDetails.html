@@ -5,10 +5,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Job Details</title>
 
-    <!-- Bootstrap -->
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-
-    <!-- Your global styles (kept as‑is) -->
     <link th:href="@{/css/global.css}" rel="stylesheet"/>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}"></script>
 </head>
@@ -17,10 +14,52 @@
     <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
     <div class="d-flex justify-content-center align-items-start">
-        <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5" id="form">
+        <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5">
 
-            <!-- Centered title -->
             <h1 class="text-center pb-5">Job Title Details</h1>
+
+            <!-- Images -->
+            <section class="mb-3">
+                <!-- Carousel -->
+                <div class="w-50 mx-auto">
+                    <div id="jobImagesCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active carouselImg rounded">
+                                <div class="ratio ratio-4x3">
+                                    <img class="object-position-center" src="/css/images/default.png" alt="">
+                                </div>
+                            </div>
+                            <div class="carousel-item carouselImg rounded">
+                                <div class="ratio ratio-4x3">
+                                    <img class="object-fit-cover object-position-center" src="/css/images/default.png" alt="">
+                                </div>
+                            </div>
+                            <div class="carousel-item carouselImg rounded">
+                                <div class="ratio ratio-4x3">
+                                    <img class="object-fit-cover object-position-center" src="/css/images/default.png" alt="">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prev / next controls -->
+                        <button class="carousel-control-prev"
+                                type="button"
+                                data-bs-target="#jobImagesCarousel"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+
+                        <button class="carousel-control-next"
+                                type="button"
+                                data-bs-target="#jobImagesCarousel"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
 
             <div class="row">
                 <!-- Main content (left) -->
@@ -29,16 +68,6 @@
                     <p>Blah blah blah...</p>
                     <h3 class="h5 text-start">Rooms</h3>
                     <p>Room1, Room2, etc.</p>
-
-                    <!-- Images -->
-                    <section>
-                        <h3 class="h5 text-start">Images</h3>
-                        <ul class="list-unstyled mb-0 text-start">
-                            <li><img src="https://via.placeholder.com/200x120" alt="Image 1" class="img-fluid mb-2"></li>
-                            <li><img src="https://via.placeholder.com/200x120" alt="Image 2" class="img-fluid mb-2"></li>
-                            <li><img src="https://via.placeholder.com/200x120" alt="Image 3" class="img-fluid mb-2"></li>
-                        </ul>
-                    </section>
                 </main>
 
                 <!-- Sidebar (right) -->
