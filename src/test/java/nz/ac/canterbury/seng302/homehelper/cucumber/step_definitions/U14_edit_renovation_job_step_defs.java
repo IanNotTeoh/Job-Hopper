@@ -15,7 +15,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,7 +38,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U14_edit_renovation_job_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -55,17 +54,13 @@ public class U14_edit_renovation_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-
     private UserProfile currentUser;
     private RenovationRecord currentRenovation;
     private Job currentJob;
     private MvcResult mvcResult;
-
     private MockMvc mockMvc;
-
     @Autowired
     private SessionValidator sessionValidator;
-
 
     @Before
     public void setupMockMvc() {
@@ -144,7 +139,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", description)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andReturn();
     }
 
@@ -161,7 +156,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", invalidName)
                         .param("jobDescription", "Valid description")
-                        .param("date", LocalDate.now().plusDays(1).toString()))
+                        .param("jobDate", LocalDate.now().plusDays(1).toString()))
                 .andReturn();
     }
 
@@ -171,7 +166,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", description)
-                        .param("date", LocalDate.now().plusDays(1).toString()))
+                        .param("jobDate", LocalDate.now().plusDays(1).toString()))
                 .andReturn();
     }
 
@@ -181,7 +176,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", "Valid Description")
-                        .param("date", date))
+                        .param("jobDate", date))
                 .andReturn();
     }
 
@@ -192,7 +187,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", longDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andReturn();
     }
 
@@ -230,6 +225,4 @@ public class U14_edit_renovation_job_step_defs {
         assertThat(fetchedJob.getName(), containsString(currentJob.getName()));
         assertThat(fetchedJob.getDescription(), containsString(currentJob.getDescription()));
     }
-
-
 }

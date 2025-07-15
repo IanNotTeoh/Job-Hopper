@@ -130,20 +130,5 @@ public class AddAttributes {
         model.addAttribute("jobDescription", jobDescription);
         model.addAttribute(ROOMS, allRooms);
         model.addAttribute("jobRoomsIds", selectedJobRoomsIds);
-        if (date != null && !date.isEmpty()) {
-            try {
-                DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                DateTimeFormatter isoFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
-                LocalDate parsedDate = LocalDate.parse(date, inputFormatter);
-                String isoDate = parsedDate.format(isoFormatter);
-                model.addAttribute(JOB_DATE, isoDate);
-            } catch (Exception e) {
-                model.addAttribute(JOB_DATE, null);
-            }
-        } else {
-            model.addAttribute(JOB_DATE, null);
-        }
-
-    }
+        model.addAttribute(JOB_DATE,date);}
 }

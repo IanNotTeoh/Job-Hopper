@@ -16,7 +16,6 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -41,7 +40,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6001_add_image_to_job_step_defs {
     public static final String CURRENT_DIR = new File(System.getProperty("user.dir")).getAbsolutePath();
     private final byte[] lessThanFiveMb = new byte[1];
@@ -110,7 +109,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -124,7 +123,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -144,7 +143,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -161,7 +160,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId()))
                 .andReturn();
