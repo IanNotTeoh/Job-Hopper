@@ -2,16 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -43,6 +42,7 @@ public class RenovationJobControllerEditIntegrationTest {
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
+    private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
     private MockMvc mockMvc;
     @MockBean
     private JavaMailSender javaMailSender;
@@ -181,5 +181,49 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("date", "03/09/2125"))
                 .andExpect(view().name("editJob.html"))
                 .andExpect(model().attributeExists("jobNameErrorMessage"));
+    }
+
+    @Test
+    void testEditJobWithLocation_JobHasLocation_ReturnsEditPageWithLocation() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        user1Job = jobService.updateJob(user1Job);
+        mockMvc.perform(get("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob.html"))
+                .andExpect(model().attribute("jobName", user1Job.getName()))
+                .andExpect(model().attribute("city", validLocation.getCity()))
+                .andExpect(model().attribute("suburb", validLocation.getSuburb()));
+    }
+
+    @Test
+    void testEditJobWithLocation_ValidLocation_JobLocationIsAdded() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 4")
+                        .param("jobDescription", "Many")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("date", "03/09/2025"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 4", renovationRecord.getRenovationId());
+        Assertions.assertNotNull(testJob);
+        Location location = testJob.get().getLocation();
+        Assertions.assertEquals("testCity", location.getCity());
+        Assertions.assertEquals("testSuburb", location.getSuburb());
     }
 }
