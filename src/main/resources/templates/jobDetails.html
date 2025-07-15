@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:data-context-path="${appContextPath}">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Job Details</title>
+
+    <!-- Bootstrap -->
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+
+    <!-- Your global styles (kept as‑is) -->
+    <link th:href="@{/css/global.css}" rel="stylesheet"/>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+</head>
+
+<body id="pageWithNavbar">
+    <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+    <div class="d-flex justify-content-center align-items-start">
+        <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5" id="form">
+
+            <!-- Centered title -->
+            <h1 class="text-center pb-5">Job Title Details</h1>
+
+            <div class="row">
+                <!-- Main content (left) -->
+                <main class="col-md-8">
+                    <h3 class="h5 text-start">Description</h3>
+                    <p>Blah blah blah...</p>
+                    <h3 class="h5 text-start">Rooms</h3>
+                    <p>Room1, Room2, etc.</p>
+
+                    <!-- Images -->
+                    <section>
+                        <h3 class="h5 text-start">Images</h3>
+                        <ul class="list-unstyled mb-0 text-start">
+                            <li><img src="https://via.placeholder.com/200x120" alt="Image 1" class="img-fluid mb-2"></li>
+                            <li><img src="https://via.placeholder.com/200x120" alt="Image 2" class="img-fluid mb-2"></li>
+                            <li><img src="https://via.placeholder.com/200x120" alt="Image 3" class="img-fluid mb-2"></li>
+                        </ul>
+                    </section>
+                </main>
+
+                <!-- Sidebar (right) -->
+                <aside class="col-md-4 border-start ps-4">
+                    <!-- Due date -->
+                    <section class="mb-4">
+                        <h3 class="h5 text-start">Due Date</h3>
+                        <p class="mb-0">2025‑08‑01</p>
+                    </section>
+
+                    <!-- People -->
+                    <section class="mb-4">
+                        <h3 class="h5 text-start">People</h3>
+                        <ul class="list-unstyled mb-0 text-start">
+                            <li>Jane Doe</li>
+                            <li>John Smith</li>
+                        </ul>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
