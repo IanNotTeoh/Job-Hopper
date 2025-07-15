@@ -13,18 +13,47 @@ document.addEventListener('DOMContentLoaded', function () {
         imageInput.files = fileList.files;
     }
 
+    function validateNewlyAddedImages(totalSelected, errorMessages, newlySelected, validExtensions, maxFileSize) {
+        if (totalSelected > 3) {
+            errorMessages.add('You can upload a maximum of 3 images.');
+        }
+
+        newlySelected.forEach(image => {
+            if (!validExtensions.includes(image.type)) {
+                errorMessages.add('Image must be of type png, jpg or svg');
+            }
+            if (image.size > maxFileSize) {
+                errorMessages.add('Image must be less than 5MB');
+            }
+        })
+    }
+
+    function hideClientImageError() {
+        clientErrorBox.classList.add('d-none');
+        clientErrorMessage.textContent = '';
+    }
+
+    function showClientImageError(messages) {
+        clientErrorBox.classList.remove('d-none');
+        clientErrorMessage.innerHTML = messages.map(msg => `<div>${msg}</div>`).join('');
+    }
+
     imageInput.addEventListener('change', function () {
+        const maxFileSize = 5 * 1024 * 1024;
+        const validExtensions = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+        const errorMessages = new Set();
+
         const newlySelected = Array.from(imageInput.files);
         const totalSelected = selectedImages.length + newlySelected.length;
-        if (totalSelected > 3) {
-            clientErrorBox.classList.remove('d-none');
-            clientErrorMessage.textContent = 'You can upload a maximum of 3 images.';
+        validateNewlyAddedImages(totalSelected, errorMessages, newlySelected, validExtensions, maxFileSize);
+
+        if (errorMessages.size > 0) {
+            showClientImageError(Array.from(errorMessages));
             imageInput.value = '';
-        } else {
-            clientErrorBox.classList.add('d-none');
-            clientErrorMessage.textContent = '';
-            selectedImages = [...selectedImages, ...newlySelected].slice(0, 3);
+            return;
         }
+        hideClientImageError();
+        selectedImages = [...selectedImages, ...newlySelected].slice(0, 3);
 
         refreshPreview();
 
