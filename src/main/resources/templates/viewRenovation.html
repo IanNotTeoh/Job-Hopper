@@ -13,13 +13,12 @@
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
     <script th:src="@{/tagCRUD.js}"></script>
-    <script th:src="@{/search.js}"></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
 </head>
 <body id="pageWithNavbar"
-      th:with="paginationBaseUrl=@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})},
+      th:with="paginationBaseUrl=~{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})},
       paginateCard=${renovationJobs}">
 
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>

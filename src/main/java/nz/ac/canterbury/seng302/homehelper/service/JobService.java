@@ -76,8 +76,8 @@ public class JobService {
      *
      * @param job the job being updated
      */
-    public void updateJob(Job job) throws IllegalArgumentException {
-        jobRepository.save(job);
+    public Job updateJob(Job job) throws IllegalArgumentException {
+        return jobRepository.save(job);
     }
 
     /**
