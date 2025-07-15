@@ -168,30 +168,33 @@
                     <div class="col d-flex justify-content-center" id
                             ="jobCardContainer"
                          th:each="job : ${renovationJobs}">
-                        <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
-                            <div class="position-relative">
-                                <div class="position-absolute top-0 end-0 p-2 z-3"
-                                     th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
+                        <a class="text-decoration-none d-block w-100" th:href="@{/notImplementedPath}">
+                            <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
+                                <div class="position-relative">
+                                    <div class="position-absolute top-0 end-0 p-2 z-3"
+                                         th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
+                                    </div>
+                                    <div class="overflow-hidden"
+                                         id="jobImageCardContainer">
+                                        <img alt="Room Image"
+                                             class="img-fluid w-100 h-100 object-fit-cover"
+                                             onerror="this.onerror=null; this.src='/css/images/default.jpg';"
+                                             src="/css/images/default.png">
+                                    </div>
                                 </div>
 
-                                <div class="ratio ratio-1x1 overflow-hidden">
-                                    <img alt="Room Image" class="img-fluid object-fit-cover w-100 h-100"
-                                         onerror="this.onerror=null; this.src='/css/images/default.jpg';"
-                                         src="/css/images/default.png">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
+                                        <span th:text="${job.getName()}"></span>
+                                    </h5>
+
+                                    <p class="card-text text-muted small mb-3 mt-auto">
+                                        <strong>Due Date:</strong>
+                                        <span th:text="${job.dueDate != null ? #temporals.format(job.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
+                                    </p>
                                 </div>
                             </div>
-
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
-                                    <span th:text="${job.getName()}"></span>
-                                </h5>
-
-                                <p class="card-text text-muted small mb-3 mt-auto">
-                                    <strong>Due Date:</strong>
-                                    <span th:text="${job.dueDate != null ? #temporals.format(job.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
-                                </p>
-                            </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
                 <div th:insert="fragments/pagination :: pager"></div>

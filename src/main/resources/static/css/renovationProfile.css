@@ -19,12 +19,12 @@
 #jobCardContainer {
     min-width: 18rem;
     max-width: 25rem;
-    max-height: 36rem;
+    max-height: 30rem;
 }
 
 #jobCard {
     width: 25rem;
-    height: 36rem;
+    height: 30rem;
     transition: transform 0.3s ease;
 }
 
