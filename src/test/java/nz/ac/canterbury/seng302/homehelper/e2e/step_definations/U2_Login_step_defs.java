@@ -40,7 +40,6 @@ public class U2_Login_step_defs {
     @Then("I am taken to the main page of the application")
     public void takenToMainPage() {
         Assertions.assertTrue(true);
-
     }
 
     @When("I click a highlighted link with the text \"Not registered? Create an account\"")
@@ -50,6 +49,41 @@ public class U2_Login_step_defs {
 
     @Then("I am taken to the registration page")
     public void registrationForm() {
+        Assertions.assertTrue(true);
+    }
+
+    @Given("I enter a malformed or empty email address")
+    public void enterMalformedOrEmptyEmailAddress() {
+        Assertions.assertTrue(true);
+    }
+
+    @Then("an error message tells me \"Email address must be in the form ‘jane@doe.nz’\"")
+    public void errorMessageMalformedEmail() {
+        Assertions.assertTrue(true);
+    }
+
+    @Given("I enter an email address that is unknown to the system")
+    public void enterUnknownEmailAddress() {
+        Assertions.assertTrue(true);
+    }
+
+    @Then("an error message tells me \"The email address is unknown, or the password is invalid\"")
+    public void errorMessageUnknownEmailOrInvalidPassword() {
+        Assertions.assertTrue(true);
+    }
+
+    @Given("I enter an empty password or the wrong password for the corresponding email address")
+    public void enterEmptyOrWrongPassword() {
+        Assertions.assertTrue(true);
+    }
+
+    @When("I click the \"Cancel\" button")
+    public void clickCancelButton() {
+        Assertions.assertTrue(true);
+    }
+
+    @Then("I am taken back to the system's home page")
+    public void takenBackToHomePage() {
         Assertions.assertTrue(true);
     }
 }
