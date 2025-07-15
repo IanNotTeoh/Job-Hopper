@@ -40,8 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class u12_delete_record_step_defs {
-    Logger logger = LoggerFactory.getLogger(u12_delete_record_step_defs.class);
-    @MockBean
+
     private MockMvc mockMvc;
     @Autowired
     private UserService userService;
@@ -51,9 +50,6 @@ public class u12_delete_record_step_defs {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
-
-    @MockBean
-    private JavaMailSender javaMailSender;
 
     @Autowired
     private RenovationService renovationService;

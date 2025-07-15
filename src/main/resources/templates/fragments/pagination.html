@@ -2,64 +2,61 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="pager">
-    <!-- Pagination logic and buttons -->
-    <div class="d-flex justify-content-center align-items-center flex-wrap mt-5"
-         th:classappend="${totalNumPages > 10} ? ' mb-1' : ' mb-5'">
-        <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
+    <div class="container-fluid overflow-hidden px-3">
+        <div class="d-flex justify-content-center align-items-center flex-wrap mt-5"
+             th:classappend="${totalNumPages > 10} ? ' mb-1' : ' mb-5'">
+            <nav class="d-flex flex-wrap justify-content-center" th:if="${totalNumPages > 1}">
 
-            <!-- Buttons for 1-10 pages-->
-            <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
+                <!-- Pagination: 1–10 pages -->
+                <ul class="pagination flex-wrap justify-content-center mb-3" th:if="${totalNumPages <= 10}">
+                    <!-- Prev -->
+                    <li class="page-item" th:classappend="${pageNo <= 0} ? ' disabled'">
+                        <a class="page-link"
+                           th:href="@{${paginationBaseUrl}(pageNo=${(pageNo - 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            Prev
+                        </a>
+                    </li>
 
-                <!-- Prev -->
-                <li class="page-item" th:classappend="${pageNo <= 0} ? ' disabled'">
-                    <a class="page-link"
-                       th:href="@{${paginationBaseUrl}(pageNo=${(pageNo - 1)},  pageSize=${pageSize},searchString=${param.searchString})}">
-                        Prev
-                    </a>
-                </li>
+                    <!-- Page Numbers -->
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, maxPage)}"
+                        th:if="${totalNumPages <= 10}">
+                        <a class="page-link"
+                           th:classappend="${pageNo == i} ? ' active'"
+                           th:href="@{${paginationBaseUrl}(pageNo=${i}, pageSize=${pageSize}, searchString=${param.searchString})}"
+                           th:text="${i + 1}">
+                        </a>
+                    </li>
 
-                <!-- numbered pages -->
-                <li class="page-item"
-                    th:each="i : ${#numbers.sequence(0, maxPage)}"
-                    th:if="${totalNumPages <= 10}">
-                    <a class="page-link"
-                       th:classappend="${pageNo == i} ? ' active'"
-                       th:href="@{${paginationBaseUrl}(pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
-                       th:text="${i + 1}">
-                    </a>
-                </li>
+                    <!-- Next -->
+                    <li class="page-item" th:classappend="${pageNo >= maxPage} ? ' disabled'">
+                        <a class="page-link"
+                           th:href="@{${paginationBaseUrl}(pageNo=${(pageNo + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            Next
+                        </a>
+                    </li>
+                </ul>
 
-                <!-- Next -->
-                <li class="page-item">
-                    <a class="page-link"
-                       th:classappend="${pageNo >= maxPage} ? ' disabled'"
-                       th:href="@{${paginationBaseUrl}(pageNo=${(paginateCard.number + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
-                        Next
-                    </a>
-                </li>
-            </ul>
+                <!-- Pagination: more than 10 pages -->
+                <ul class="pagination flex-wrap justify-content-center mb-3" th:if="${totalNumPages > 10}">
+                    <!-- First -->
+                    <li class="page-item">
+                        <a class="page-link"
+                           th:classappend="${pageNo <= 0} ? ' disabled'"
+                           th:href="@{${paginationBaseUrl}(pageNo=${0}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            First
+                        </a>
+                    </li>
 
-            <!-- Button for more than 10 pages +=2 pages -->
-            <ul class="pagination mb-0" th:if="${totalNumPages > 10}">
-
-                <!-- First -->
-                <li class="page-item">
-                    <a class="page-link"
-                       th:classappend="${pageNo <= 0} ? ' disabled'"
-                       th:href="@{${paginationBaseUrl}(pageNo=${0}, pageSize=${pageSize},searchString=${param.searchString})}">
-                        First
-                    </a>
-                </li>
-
-                <li class="page-item"
-                    th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
-                                     (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
-                    <a class="page-link"
-                       th:classappend="${pageNo == i} ? ' active'"
-                       th:href="@{${paginationBaseUrl}(pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
-                       th:text="${i + 1}">
-                    </a>
-                </li>
+                    <!-- Dynamic page numbers around current -->
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0), (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
+                        <a class="page-link"
+                           th:classappend="${pageNo == i} ? ' active'"
+                           th:href="@{${paginationBaseUrl}(pageNo=${i}, pageSize=${pageSize}, searchString=${param.searchString})}"
+                           th:text="${i + 1}">
+                        </a>
+                    </li>
 
                 <!-- Last -->
                 <li class="page-item">
