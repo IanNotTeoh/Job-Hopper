@@ -16,6 +16,9 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @Service
 public class FileUploadValidator {
 
+    public static final int TEN_MB_LIMIT = 10 * 1024 * 1024;
+    public static final int FIVE_MB_LIMIT = 5 * 1024 * 1024;
+
     /**
      * adds errorAttribute: errorMessage entries to the hashmap of errors
      * if an entry for an errorAttribute already exist, add the new error message as a newline
@@ -47,8 +50,7 @@ public class FileUploadValidator {
             addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, EMPTY_FILE);
         }
 
-        int tenMbLimit = 10 * 1024 * 1024;
-        if (file.getSize() > tenMbLimit) {
+        if (file.getSize() > TEN_MB_LIMIT) {
             addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, INVALID_PROFILE_IMAGE_SIZE);
         }
 
@@ -73,8 +75,7 @@ public class FileUploadValidator {
                     addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, EMPTY_FILE);
                 }
 
-                int fiveMbLimit = 5 * 1024 * 1024;
-                if (image.getSize() >= fiveMbLimit) {
+                if (image.getSize() >= FIVE_MB_LIMIT) {
                     addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE);
                 }
                 validateImageType(image, errors);
