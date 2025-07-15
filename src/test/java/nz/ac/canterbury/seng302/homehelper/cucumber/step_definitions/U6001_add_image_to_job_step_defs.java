@@ -110,7 +110,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -124,7 +124,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -144,7 +144,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -161,7 +161,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId()))
                 .andReturn();
