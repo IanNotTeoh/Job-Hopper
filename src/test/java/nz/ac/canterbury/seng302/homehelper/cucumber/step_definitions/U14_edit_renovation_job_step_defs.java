@@ -15,7 +15,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,7 +38,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U14_edit_renovation_job_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -55,17 +54,13 @@ public class U14_edit_renovation_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-
     private UserProfile currentUser;
     private RenovationRecord currentRenovation;
     private Job currentJob;
     private MvcResult mvcResult;
-
     private MockMvc mockMvc;
-
     @Autowired
     private SessionValidator sessionValidator;
-
 
     @Before
     public void setupMockMvc() {
@@ -75,7 +70,6 @@ public class U14_edit_renovation_job_step_defs {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
-
 
     @Given("I am logged in as a user with renovation jobs")
     public void i_am_logged_in_as_a_user_with_renovation_and_jobs() throws Exception {
@@ -101,7 +95,6 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I view the renovation record details page")
     public void i_view_the_renovation_record_details_page() throws Exception {
-        System.out.println("Jobs returned: " + jobRepository.findAllJobsByRecord(currentRenovation.getRenovationId()));
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("pageNo", "0")
@@ -146,7 +139,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", description)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andReturn();
     }
 
@@ -163,14 +156,8 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", invalidName)
                         .param("jobDescription", "Valid description")
-                        .param("date", LocalDate.now().plusDays(1).toString()))
+                        .param("jobDate", LocalDate.now().plusDays(1).toString()))
                 .andReturn();
-    }
-
-    @Then("I see an error message {string} for the job name")
-    public void i_see_error_message_for_job_name(String errorMessage) throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(errorMessage));
     }
 
     @When("I submit the edit job form with description {string}")
@@ -179,7 +166,7 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", description)
-                        .param("date", LocalDate.now().plusDays(1).toString()))
+                        .param("jobDate", LocalDate.now().plusDays(1).toString()))
                 .andReturn();
     }
 
@@ -189,14 +176,8 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", "Valid Description")
-                        .param("date", date))
+                        .param("jobDate", date))
                 .andReturn();
-    }
-
-    @Then("I see an error message {string} for the due date")
-    public void i_see_error_message_for_due_date(String errorMessage) throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(errorMessage));
     }
 
     @When("I submit the edit job form with name {string}, description of 513 characters, and due date {string}")
@@ -206,12 +187,12 @@ public class U14_edit_renovation_job_step_defs {
                                 + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", longDescription)
-                        .param("date", dueDate))
+                        .param("jobDate", dueDate))
                 .andReturn();
     }
 
-    @Then("I see an error message {string} for the job description")
-    public void i_see_error_message_for_job_description(String errorMessage) throws Exception {
+    @Then("I see an error message {string}")
+    public void i_see_error_message(String errorMessage) throws Exception {
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(errorMessage));
     }
@@ -244,6 +225,4 @@ public class U14_edit_renovation_job_step_defs {
         assertThat(fetchedJob.getName(), containsString(currentJob.getName()));
         assertThat(fetchedJob.getDescription(), containsString(currentJob.getDescription()));
     }
-
-
 }

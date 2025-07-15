@@ -200,12 +200,14 @@ span.requiredText {
 }
 
 [id^="reset-"]:hover,
-[id^="room-"]:hover,
 #secondary:hover,
 #secondary2:hover {
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
+    transform: scale(1.1);
+}
+[id^="room-"]:hover {
     transform: scale(1.1);
 }
 
@@ -301,6 +303,9 @@ span.requiredText {
 }
 
 @media (max-width: 466px) {
+    .page-link{
+        font-size: 0.8rem;
+    }
     .image-preview-box {
         width: 80px;
         height: 80px;
