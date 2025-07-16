@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -43,6 +44,7 @@ public class RenovationJobController {
     private final RenovationService renovationService;
     private final JobService jobService;
     private final LocationService locationService;
+    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -51,7 +53,7 @@ public class RenovationJobController {
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
-                            FileUploadValidator fileUploadValidator, LocationService locationService) {
+                            FileUploadValidator fileUploadValidator, LocationService locationService, LocationValidator locationValidator) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -59,6 +61,7 @@ public class RenovationJobController {
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
         this.locationService = locationService;
+        this.locationValidator = locationValidator;
     }
 
     /**
@@ -133,6 +136,10 @@ public class RenovationJobController {
             if (jobImagesUploaded) {
                 fileUploadValidator.validateJobImage(jobImages, errors);
             }
+            boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
+            if (shouldCheckJobLocation) {
+                locationValidator.validFormatJobLocation(suburb, city, errors);
+            }
             if (errors.isEmpty()) {
                 try {
                     Job createdJob = jobService.createJob(jobName, jobDescription, selectedRooms, date, renovationRecord);
@@ -147,6 +154,9 @@ public class RenovationJobController {
                 }
                 return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
                 // Re populate model attributes
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
@@ -252,6 +262,10 @@ public class RenovationJobController {
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
 
+            boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
+            if (shouldCheckJobLocation) {
+                locationValidator.validFormatJobLocation(suburb, city, errors);
+            }
             if (errors.isEmpty()) {
                 try {
                     updateJobEntity(editJob, jobName, jobDescription, selectedRooms, date);
@@ -263,6 +277,9 @@ public class RenovationJobController {
                 }
                 return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
