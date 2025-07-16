@@ -135,7 +135,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "limpiar")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", "03/09/2025"))
+                        .param("jobDate", "03/09/2025"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
     }
@@ -150,7 +150,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", "03/09/2025"))
+                        .param("jobDate", "03/09/2025"))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attributeExists(JOB_NAME_ERROR_ATTRIBUTE));
     }
@@ -166,7 +166,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "H".repeat(56))
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", today.plusDays(1).toString()))
+                        .param("jobDate", today.plusDays(1).toString()))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attributeExists(JOB_NAME_ERROR_ATTRIBUTE));
     }
@@ -189,7 +189,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .file(file4)
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", today.plusDays(1).toString()))
+                        .param("jobDate", today.plusDays(1).toString()))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
         Assertions.assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
@@ -206,7 +206,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .file(file1)
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", today.plusDays(1).toString()))
+                        .param("jobDate", today.plusDays(1).toString()))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
         Assertions.assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
@@ -224,7 +224,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .file(file1)
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", today.plusDays(1).toString()))
+                        .param("jobDate", today.plusDays(1).toString()))
                 .andExpect(view().name("addJob.html"))
                 .andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
         Assertions.assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
@@ -246,7 +246,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .file(file3)
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("date", futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))))
+                        .param("jobDate", futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
         Assertions.assertTrue(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));

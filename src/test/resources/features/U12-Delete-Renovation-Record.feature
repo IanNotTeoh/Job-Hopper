@@ -2,7 +2,6 @@ Feature:  Deleting my own renovation records
 
   Background:
     Given I am logged in with email "cucumbertestemail@gmail.com" and password "1234Test!" on an account with at least one renovation record
-#    And My account has at least one renovation record
 
   @AC3
   Scenario: AC3 - Delete confirmation deletes record
