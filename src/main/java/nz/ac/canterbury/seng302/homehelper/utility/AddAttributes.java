@@ -6,6 +6,7 @@ import org.springframework.ui.Model;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -124,11 +125,20 @@ public class AddAttributes {
      * @param date                the date chosen by the user for the renovation job
      */
     public static void addJobModelAttributes(Model model, String jobName,
-                                             String jobDescription,
-                                             List<Room> allRooms, List<Long> selectedJobRoomsIds, String date) {
+                                             String jobDescription, List<Room> allRooms,
+                                             List<Long> selectedJobRoomsIds, String date) {
         model.addAttribute("jobName", jobName);
         model.addAttribute("jobDescription", jobDescription);
         model.addAttribute(ROOMS, allRooms);
+
+        if (selectedJobRoomsIds == null) {
+            selectedJobRoomsIds = new ArrayList<>();
+        }
         model.addAttribute("jobRoomsIds", selectedJobRoomsIds);
-        model.addAttribute(JOB_DATE,date);}
+
+        if (date == null) {
+            date = "";
+        }
+        model.addAttribute(JOB_DATE, date);
+    }
 }

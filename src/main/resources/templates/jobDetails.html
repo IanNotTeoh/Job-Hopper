@@ -16,9 +16,11 @@
     <div class="d-flex justify-content-center align-items-start">
         <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5">
 
-            <h1 class="text-center pb-5">Job Title Details</h1>
+            <h1 class="text-center pb-5" th:text="${jobName + ' Details'}"></h1>
             <div class="position-absolute top-0 end-0 p-5">
-                <a class="btn btn-outline-primary rounded-3 mb-2" id="secondary">
+                <a class="btn btn-outline-primary rounded-3 mb-2" id="secondary"
+                   th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${job.getJobId()})}"
+                   th:if="${userOwnsRecord}">>
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293
                         1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0
@@ -28,6 +30,7 @@
                     </svg>
                     Edit job
                 </a>
+                <label th:text="${userOwnsRecord}"></label>
             </div>
 
             <!-- Images -->
@@ -38,7 +41,7 @@
                         <div class="carousel-inner">
                             <div class="carousel-item active carouselImg rounded">
                                 <div class="ratio ratio-4x3">
-                                    <img class="object-fit-cover object-position-center" src="/css/images/default.png" alt="">
+                                    <img class="object-fit-cover object-position-center" th:src="${images[0]}" alt="">
                                 </div>
                             </div>
                             <div class="carousel-item carouselImg rounded">
@@ -79,9 +82,11 @@
                     <h3 class="h5 text-start">Price</h3>
                     <label>x Points</label>
                     <h3 class="h5 text-start pt-3">Description</h3>
-                    <p>Blah blah blah...</p>
+                    <p th:text="${jobDescription}"></p>
                     <h3 class="h5 text-start">Rooms</h3>
-                    <p>Room1, Room2, etc.</p>
+                    <ul class="list-unstyled">
+                        <li th:each="room : ${rooms}" th:text="${room.name}"></li>
+                    </ul>
                 </main>
 
                 <!-- Sidebar (right) -->
@@ -89,7 +94,7 @@
                     <!-- Due date -->
                     <section class="mb-4">
                         <h3 class="h5 text-start">Due Date</h3>
-                        <p class="mb-0">2025‑08‑01</p>
+                        <p class="mb-0" th:text="${jobDate}"></p>
                     </section>
 
                     <!-- People -->

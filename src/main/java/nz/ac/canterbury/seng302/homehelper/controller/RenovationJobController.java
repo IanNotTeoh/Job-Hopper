@@ -34,6 +34,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 public class RenovationJobController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
+    private static final String REDIRECT_HOME = "redirect:/";
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
@@ -73,7 +74,7 @@ public class RenovationJobController {
                                 Model model) {
         logger.info("GET /renovation/{id}/job/new/{recordId}");
 
-        String redirect = checkAuthenticatedUser(userId, recordId);
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
@@ -106,13 +107,12 @@ public class RenovationJobController {
                                @RequestParam String jobName,
                                @RequestParam String jobDescription,
                                @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
-                               @RequestParam(value = "jobDate", required =
-                                       false)
+                               @RequestParam(value = "jobDate", required = false)
                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                                Model model) {
 
-        String redirect = checkAuthenticatedUser(userId, recordId);
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         if (recordToUpdate.isPresent()) {
@@ -176,7 +176,7 @@ public class RenovationJobController {
                                     @PathVariable("id") Long userId,
                                     @PathVariable int jobId,
                                     Model model) {
-        String redirect = checkAuthenticatedUser(userId, (long) recordId);
+        String redirect = checkAuthenticatedUserWithRecordId(userId, (long) recordId);
         if (redirect != null) return redirect;
         Optional<Job> displayJob = jobService.getOneJob((long) jobId);
         Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
@@ -223,7 +223,7 @@ public class RenovationJobController {
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                           Model model) {
 
-        String redirect = checkAuthenticatedUser(userId, recordId);
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);
@@ -258,7 +258,7 @@ public class RenovationJobController {
      * @param recordId renovation record id of the renovation in question
      * @return string of the redirect path, null if the user is authenticated
      */
-    private String checkAuthenticatedUser(Long userId, Long recordId) {
+    private String checkAuthenticatedUserWithRecordId(Long userId, Long recordId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             logger.info("GET /login");
             return REDIRECT_LOGIN;
@@ -266,6 +266,18 @@ public class RenovationJobController {
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
             logger.info("GET /redirect-all-renovations");
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+        }
+        return null;
+    }
+
+    private String checkAuthenticatedUserWithJobId(Long userId, Long jobId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info("GET /login");
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            logger.info("GET /redirect-all-renovations");
+            return REDIRECT_HOME;
         }
         return null;
     }
@@ -304,7 +316,7 @@ public class RenovationJobController {
      * @param job         Job, The job to be updated.
      * @param name        String, The new name of the job.
      * @param description String, The new description of the job.
-     * @param rooms       List<Room>, The jobs's new list of rooms.
+     * @param rooms       List<Room>, The jobs' new list of rooms.
      * @param date        String, The new date for the job.
      */
     private void updateJobEntity(Job job, String name, String description, List<Room> rooms, String date) {
@@ -313,5 +325,30 @@ public class RenovationJobController {
         job.setRoomsList(rooms);
         job.setDate(renovationService.returnFormattedLocalDate(date));
         jobService.updateJob(job);
+    }
+
+    @GetMapping("/renovationjob/{userId}/{jobId}")
+    public String displayJobDetails(@PathVariable Long userId,
+                                    @PathVariable Long jobId,
+                                    @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                    Model model) {
+        logger.info("GET /renovationjob/{userId}/{jobId}");
+
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+        Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
+        if (displayJob.isPresent()) {
+            Job job = displayJob.get();
+            List<Room> allRooms = job.getRooms();
+            String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
+            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
+            List<String> images = job.getImageFilenames();
+            if (images == null || images.isEmpty()) {
+                images = List.of("/css/images/default.png");
+            }
+            model.addAttribute("images", images);
+            return "jobDetails";
+        }
+        return REDIRECT_HOME;
     }
 }
