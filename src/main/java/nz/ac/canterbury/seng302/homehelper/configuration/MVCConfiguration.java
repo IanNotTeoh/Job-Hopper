@@ -16,14 +16,19 @@ public class MVCConfiguration implements WebMvcConfigurer {
     @Value("${app.profile-image-path-directory}")
     private String profileImagePathDirectory;
 
+    @Value("${app.job-image-path-directory}")
+    private String jobImagePathDirectory;
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
 
         // Check directory exists, otherwise make one
-        String uploadPath = ("file:" + currentDir + imagePathDirectory + profileImagePathDirectory);
+        String uploadPathProfile = ("file:" + currentDir + imagePathDirectory + profileImagePathDirectory);
+        String uploadPathJob = ("file:" + currentDir + imagePathDirectory + jobImagePathDirectory);
 
-        registry.addResourceHandler("/profilePic/**").addResourceLocations(uploadPath);
+        registry.addResourceHandler("/profilePic/**").addResourceLocations(uploadPathProfile);
+        registry.addResourceHandler("/jobPic/**").addResourceLocations(uploadPathJob);
 
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/", "classpath:/public/", "classpath:/resources/", "classpath:/META-INF/resources/");

@@ -119,4 +119,41 @@ public class JobService {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return jobRepository.findAllJobPagesByRecord(recordId, pageable);
     }
+
+    /**
+     * Determines which file path to fetch the job picture from.
+     * Used by controllers that need to display the nav bar in order to add the
+     * file path to the model attribute
+     *
+     * @param job the job
+     * @return list of string path of the job pictures
+     */
+    public List<String> getJobPicPaths(Job job) {
+        if (job == null) {
+            return List.of("/css/images/default_job.png");
+        }
+        List<String> jobFilePaths = job.getImageFilenames();
+        List<String> formattedFilePaths = new ArrayList<>();
+
+        if (jobFilePaths != null && !jobFilePaths.isEmpty()) {
+            for (String jobFilePath : jobFilePaths) {
+                formattedFilePaths.add("/jobPic/" + getJobPicFileName(jobFilePath));
+            }
+            return formattedFilePaths;
+        }
+        return List.of("/css/images/default_job.png");
+    }
+
+    /**
+     * Retrieves the Job picture name from a filepath
+     * the replace method overrides windows storage method of \ forward slashes
+     * rather than / forward slashes on linux
+     *
+     * @param filePath containing the profile pic name
+     * @return string of the profile pic name
+     */
+    public String getJobPicFileName(String filePath) {
+        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+        return filePath.substring(filePath.lastIndexOf("/") + 1);
+    }
 }
