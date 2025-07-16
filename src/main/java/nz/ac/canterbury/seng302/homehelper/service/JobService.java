@@ -133,7 +133,7 @@ public class JobService {
      * Retrieves the list of public image paths associated with a specific job.
      *
      * @param jobId The ID of the job whose image paths are to be retrieved.
-     * @return A list of web-accessible image paths (e.g., /images/jobImages/xyz.png)
+     * @return A list of web-accessible image paths (e.g., /jobImages/xyz.png)
      * @throws EntityNotFoundException if the job with the given ID does not exist.
      */
     public List<String> getJobImagePaths(Long jobId) {
@@ -142,14 +142,9 @@ public class JobService {
 
         return job.getImageFilenames().stream()
                 .map(fullPath -> {
-                    // Extract filename from absolute path (works on Windows and Mac/Linux)
                     String filename = new File(fullPath).getName();
                     return "/jobImage/" + filename;
                 })
                 .toList();
     }
-
-
-
-
 }
