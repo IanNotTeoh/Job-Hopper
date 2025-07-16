@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -225,5 +226,77 @@ public class RenovationJobControllerEditIntegrationTest {
         Location location = testJob.get().getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testSuburb", location.getSuburb());
+    }
+
+    @Test
+    void TestEditJob_EmptyCityInput_ReturnsError() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 5")
+                        .param("jobDescription", "Description")
+                        .param("city", "")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob.html"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void TestEditJob_InvalidCityInput_ReturnsError() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 5000")
+                        .param("jobDescription", "Description")
+                        .param("city", "!!!!")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob.html"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5000", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void TestEditJob_InvalidSuburbInput_ReturnsError() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 7")
+                        .param("jobDescription", "Description 2")
+                        .param("city", "testCity")
+                        .param("suburb", "oh no!")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob.html"))
+                .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 7", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
     }
 }

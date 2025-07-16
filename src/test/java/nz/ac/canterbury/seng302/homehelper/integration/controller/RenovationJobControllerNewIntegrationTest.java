@@ -257,18 +257,69 @@ class RenovationJobControllerNewIntegrationTest {
         saveUser();
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
-                        .param("jobName", "Job 2")
-                        .param("jobDescription", "Electric Boogaloo")
+                        .param("jobName", "Job 3")
+                        .param("jobDescription", "Description")
                         .param("city", "testCity")
                         .param("suburb", "testSuburb")
                         .param("jobDate", "03/09/2025"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
-        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 2", renovationRecord.getRenovationId());
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 3", renovationRecord.getRenovationId());
         Assertions.assertNotNull(testJob);
         Location location = testJob.get().getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testSuburb", location.getSuburb());
+    }
+
+    @Test
+    void TestCreateJob_EmptyCityInput_ReturnsError() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "Job 5")
+                        .param("jobDescription", "Description")
+                        .param("city", "")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob.html"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void TestCreateJob_InvalidCityInput_ReturnsError() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "Job 5000")
+                        .param("jobDescription", "Description")
+                        .param("city", "!!!!")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob.html"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5000", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void TestCreateJob_InvalidSuburbInput_ReturnsError() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "Job 7")
+                        .param("jobDescription", "Description 2")
+                        .param("city", "testCity")
+                        .param("suburb", "oh no!")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob.html"))
+                .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 7", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
     }
 
     /**
