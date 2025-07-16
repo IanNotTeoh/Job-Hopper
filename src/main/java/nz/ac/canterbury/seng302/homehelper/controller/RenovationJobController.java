@@ -28,7 +28,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
 @Controller
 public class RenovationJobController {
@@ -64,7 +66,7 @@ public class RenovationJobController {
      * @param userId   the id of the logged-in user
      * @param recordId the record id of the renovation record
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the next html page to load
+     * @return the next HTML page to load
      */
     @GetMapping("/renovation/{id}/job/new/{recordId}")
     public String displayNewJob(@PathVariable("id") Long userId,
@@ -83,7 +85,7 @@ public class RenovationJobController {
             if (selectedRoomIds != null) {
                 model.addAttribute("jobRooms", selectedRoomIds);
             }
-            return "addJob.html";
+            return "addJob";
         }
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
@@ -137,13 +139,13 @@ public class RenovationJobController {
                 }
                 return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
-                // Re populate model attributes
+                // Repopulate model attributes
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
             }
         }
-        return "addJob.html";
+        return "addJob";
     }
 
     /**
@@ -169,7 +171,7 @@ public class RenovationJobController {
      * @param userId   the id of the logged-in user
      * @param jobId    the id of the job for this renovation record
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the next html page to load
+     * @return the next HTML page to load
      */
     @GetMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
     public String displayEditRecord(@PathVariable int recordId,
@@ -191,7 +193,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
-            return "editJob.html";
+            return "editJob";
         }
         model.addAttribute("loggedIn", false);
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
@@ -248,7 +250,7 @@ public class RenovationJobController {
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
             }
         }
-        return "editJob.html";
+        return "editJob";
     }
 
     /**
@@ -336,17 +338,33 @@ public class RenovationJobController {
 
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
+
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
+
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
-            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
+
             List<String> images = job.getImageFilenames();
             if (images == null || images.isEmpty()) {
                 images = List.of("/css/images/default.png");
             }
+
+            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             model.addAttribute("images", images);
+            model.addAttribute("recordId", displayJob.get().getRenovationRecord().getRenovationId());
+            model.addAttribute("jobLocation", ""); // TODO: integrate actual location
+
+            boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
+            if (!userOwnsThisJob) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
+            } else {
+                model.addAttribute("userOwnsJob", true);
+            }
+
             return "jobDetails";
         }
         return REDIRECT_HOME;

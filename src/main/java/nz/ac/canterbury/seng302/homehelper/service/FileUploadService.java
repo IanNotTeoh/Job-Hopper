@@ -65,6 +65,6 @@ public class FileUploadService {
 
         File destinationFile = new File(uploadDir, jobId + "_" + UUID.randomUUID() + contentTypeToExtension.get(file.getContentType()));
         file.transferTo(destinationFile);
-        return destinationFile.getAbsolutePath();
+        return destinationFile.getName();
     }
 }

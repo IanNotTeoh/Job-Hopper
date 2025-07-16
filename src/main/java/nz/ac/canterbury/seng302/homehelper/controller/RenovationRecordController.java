@@ -227,10 +227,7 @@ public class RenovationRecordController {
             if (errors.isEmpty()) {
                 displayRecord.setName(name);
                 displayRecord.setDescription(description);
-//                List<Room> roomList = renovationService.createRooms(rooms,
-//                        displayRecord);
                 renovationService.updateRoomsSafely(displayRecord, rooms);
-//                displayRecord.setRoomsList(roomList);
                 renovationService.updateRenovationRecord(displayRecord);
 
                 addRecordModelAttributes(model, displayRecord, userIdAsInt);
