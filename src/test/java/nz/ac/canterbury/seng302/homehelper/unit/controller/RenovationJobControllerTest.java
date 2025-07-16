@@ -58,6 +58,7 @@ public class RenovationJobControllerTest {
     @MockBean
     private FileUploadValidator fileUploadValidator;
 
+
     @Test
     void transformJsonStringToListOfString_validJson_returnsList() throws Exception {
         String json = "[\"/jobImage/1.png\", \"/jobImage/2.png\"]";

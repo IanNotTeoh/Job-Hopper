@@ -57,6 +57,36 @@ public class JobService {
         job.setRoomsList(jobRooms);
         return jobRepository.save(job);
     }
+    /**
+     * Creates and saves a Job with the provided details and associated image
+     * paths.
+     * This method sets the job's name, description, due date, associated rooms, and image filenames,
+     * and persists it to the database.
+     *
+     * <p><strong>Mostly used for:</strong></p>
+     *     Seeding data into the database during testing.
+     *     Programmatically adding jobs to the database in setup methods.
+     *
+     * @param jobName          the name of the job
+     * @param jobDescription   the description of the job
+     * @param jobRooms         the list of associated rooms
+     * @param dueDate          the due date of the job as a string in "dd/MM/yyyy" format
+     * @param renovationRecord the renovation record this job is associated with
+     * @param imagePath        the list of image file paths to associate with the job
+     * @return the saved Job entity
+     * @throws ParseException if the date format is invalid
+     */
+
+    public Job createJobWithImages(String jobName, String jobDescription,
+                                   List<Room> jobRooms, String dueDate,
+                                   RenovationRecord renovationRecord,
+                                   List<String> imagePath) throws ParseException {
+        LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
+        Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
+        job.setRoomsList(jobRooms);
+        job.setImageFilenames(imagePath);
+        return jobRepository.save(job);
+    }
 
     /**
      * Finds the job that has the specified job ID.

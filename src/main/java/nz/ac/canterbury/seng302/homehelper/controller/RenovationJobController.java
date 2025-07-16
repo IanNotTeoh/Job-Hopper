@@ -272,14 +272,19 @@ public class RenovationJobController {
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
+            List<String> images = new ArrayList<>();
             if (jobImagesUploaded) {
-                    fileUploadValidator.validateJobImage(jobImages, errors);
+                try {
+                images = transformJsonStringToListOfString(previousImagesJson);
+                    int numberOfImages = images.size();
+                    fileUploadValidator.validateJobImageEdit(jobImages, errors,
+                            numberOfImages);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
             }
             if (errors.isEmpty()) {
                 try {
-                    List<String> images =
-                            transformJsonStringToListOfString(previousImagesJson);
-
                     updateJobEntity(editJob, jobName, jobDescription,
                             selectedRooms, date,jobImages ,images,jobImagesUploaded);
 
