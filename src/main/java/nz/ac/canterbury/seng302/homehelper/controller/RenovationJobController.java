@@ -296,6 +296,11 @@ public class RenovationJobController {
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+                try {
+                    addJobImagesToModel(jobId, model);
+                } catch (Exception e) {
+                    return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+                }
             }
         }
         return "editJob.html";
