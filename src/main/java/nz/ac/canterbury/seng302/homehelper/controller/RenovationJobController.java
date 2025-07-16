@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -21,6 +23,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -32,6 +35,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
 @Controller
 public class RenovationJobController {
+    private final ObjectMapper objectMapper;
     public static final String REDIRECT_LOGIN = "redirect:/login";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private final SessionValidator sessionValidator;
@@ -48,13 +52,14 @@ public class RenovationJobController {
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
-                            FileUploadValidator fileUploadValidator) {
+                            FileUploadValidator fileUploadValidator, ObjectMapper objectMapper) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -175,7 +180,7 @@ public class RenovationJobController {
     public String displayEditRecord(@PathVariable int recordId,
                                     @PathVariable("id") Long userId,
                                     @PathVariable int jobId,
-                                    Model model) {
+                                    Model model){
         String redirect = checkAuthenticatedUser(userId, (long) recordId);
         if (redirect != null) return redirect;
         Optional<Job> displayJob = jobService.getOneJob((long) jobId);
@@ -191,12 +196,24 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
-            model.addAttribute("jobImages", jobService.getJobImages(thisRecord.getRenovationId()));
+
+            try {
+                addJobImagesToModel(jobId,model);
+            } catch (Exception e) {
+                return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+            }
             return "editJob.html";
         }
         model.addAttribute("loggedIn", false);
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
+
+    private void addJobImagesToModel(long jobId, Model model) throws JsonProcessingException {
+        List<String> imagePaths = jobService.getJobImagePaths(jobId);
+        String jobImagesJson = objectMapper.writeValueAsString(imagePaths);
+        model.addAttribute("jobImages", jobImagesJson);
+    }
+
 
     /**
      * Handles the submission of the "Edit Renovation Job" form, processing and displaying
@@ -222,9 +239,27 @@ public class RenovationJobController {
                           @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
                           @RequestParam(value = "jobDate", required = false)
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                          @RequestParam(value = "allImagesData",
+                                  required = false) String allImagesDataJson,
+                          @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                           Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
+        logger.info("All image metadata: {}", allImagesDataJson);
+        if (jobImages != null) {
+            for (MultipartFile file : jobImages) {
+                if (file != null && !file.isEmpty()) {
+                    logger.info("Uploaded file: name={}, type={}, size={} bytes",
+                            file.getOriginalFilename(),
+                            file.getContentType(),
+                            file.getSize());
+                } else {
+                    logger.info("Received empty or null file.");
+                }
+            }
+        } else {
+            logger.info("No uploaded files received (jobImages is null).");
+        }
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);

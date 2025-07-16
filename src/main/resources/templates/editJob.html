@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <script th:src="@{/jobRooms.js}"></script>
     <script th:src="@{/inputForm.js}"></script>
-    <script th:src="@{/imagePreview.js}"></script>
+    <script th:src="@{/editImagePreview.js}"></script>
     <script th:src="@{/jobDateFormatter.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -32,6 +32,7 @@
             <h3 class="card-title mt-1" id="h5Title">Edit Job:</h3>
             <form id="jobForm"
                   method="post"
+                  enctype="multipart/form-data"
                   th:action="@{/renovation/{id}/job/edit/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
                 <!--Job name input-->
                 <div class="mb-3">
@@ -84,13 +85,15 @@
                     </div>
                 </div>
 
-                <!-- TODO: ADD IMAGE PRE-POPULATION ONCE BACKEND LOGIC IS IMPLEMENTED  -->
                 <div class="mb-3 position-relative">
                     <label class="form-label h5 fw-semibold" for="jobImageUpload">Upload Images</label>
-                    <input accept="image/*" class="form-control" id="jobImageUpload" multiple type="file">
-                    <div class="d-flex flex-wrap gap-2 mt-3" id="imagePreviewContainer" th:attr="data-job-images=${jobImages}">
-                        jobImages
-
+                    <input accept="image/*" class="form-control"
+                           id="jobImageUpload" multiple name="jobImages"
+                           type="file">
+                    <input type="hidden" id="allImagesInput" name="allImagesData" />
+                    <div class="d-flex flex-wrap gap-2 mt-3"
+                         id="imagePreviewContainer"
+                         th:attr="data-job-images=${jobImages}">
                     </div>
                 </div>
 

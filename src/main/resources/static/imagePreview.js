@@ -4,18 +4,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const previewWrapper = document.getElementById('imagePreviewContainer');
     const clientErrorBox = document.getElementById('clientSideFileUploadError');
     const clientErrorMessage = document.getElementById('clientSideFileUploadErrorMessage');
-    const jobImagesAttr = previewWrapper.getAttribute('data-job-images');
 
     let selectedImages = [];
-    let existingImages = [];
-
-    if(jobImagesAttr || jobImagesAttr!==null ){
-        console.log(jobImagesAttr)
-
-        const path =jobImagesAttr.slice(1,jobImagesAttr.length-1).split(",")
-        existingImages = [path];
-        displayExistingImages();
-    }
 
     function createFileListWithSelectedImages() {
         const fileList = new DataTransfer();
@@ -70,29 +60,10 @@ document.addEventListener('DOMContentLoaded', function () {
         createFileListWithSelectedImages();
     });
 
-    function displayExistingImages() {
-
-        existingImages.forEach((imagePath, index) => {
-            console.log(imagePath)
-            const imageFilePath = imagePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
-            const img = "/jobImage/" + imageFilePath.substring(filePath.lastIndexOf("/") + 1);
-            const existingPreview = document.createElement('div');
-            existingPreview.className = 'image-existing-preview';
-            existingPreview.innerHTML = `
-                    <img src="${img}" class="img-fluid object-fit-fill" alt="Selected Image">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 me-1 mt-1" aria-label="Remove image"></button>`;
-
-            // ✅ Append it to the preview container
-            previewWrapper.appendChild(existingPreview);
-        });
-
-    }
-
     function refreshPreview() {
         previewWrapper.innerHTML = '';
 
         selectedImages.forEach((imageFile, index) => {
-            console.log(imageFile)
             const reader = new FileReader();
 
             reader.onload = function (event) {

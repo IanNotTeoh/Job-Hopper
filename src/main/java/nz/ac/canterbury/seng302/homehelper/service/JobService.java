@@ -130,36 +130,26 @@ public class JobService {
 
 
     /**
-     * Retrieves the list of image filenames associated with a specific job.
+     * Retrieves the list of public image paths associated with a specific job.
      *
-     * @param jobId The ID of the job whose images are to be retrieved.
-     * @return A list of image filenames linked to the specified job.
+     * @param jobId The ID of the job whose image paths are to be retrieved.
+     * @return A list of web-accessible image paths (e.g., /images/jobImages/xyz.png)
      * @throws EntityNotFoundException if the job with the given ID does not exist.
      */
-    public List<File> getJobImages(Long jobId) {
-        Optional<Job> job = jobRepository.findJobByJobId(jobId);
-        if (job.isPresent()) {
-            List<File> imageFiles = new ArrayList<>();
-            List<String> imageFilenames = job.get().getImageFilenames();
-            for (String jobFilename : imageFilenames) {
-                File image = getJobImage(jobFilename, job.get());
-                imageFiles.add(image);
-            }
-            return imageFiles;
-        } else {
-            throw new EntityNotFoundException("Job not found");
-        }
+    public List<String> getJobImagePaths(Long jobId) {
+        Job job = jobRepository.findJobByJobId(jobId)
+                .orElseThrow(() -> new EntityNotFoundException("Job not found"));
+
+        return job.getImageFilenames().stream()
+                .map(fullPath -> {
+                    // Extract filename from absolute path (works on Windows and Mac/Linux)
+                    String filename = new File(fullPath).getName();
+                    return "/jobImage/" + filename;
+                })
+                .toList();
     }
 
-    public File getJobImage(String jobFilename, Job job) {
-        String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
-        String baseDir =  ("file:" + currentDir + imagePathDirectory + jobImagePathDirectory);
 
-        File file = new File(baseDir, jobFilename);
 
-        if (!file.exists() || !file.isFile()) {
-            throw new RuntimeException("Job image not found: " + jobFilename);
-        }
-        return file;
-    }
+
 }
