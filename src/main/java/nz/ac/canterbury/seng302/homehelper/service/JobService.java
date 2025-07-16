@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 
 @Service
@@ -121,14 +118,27 @@ public class JobService {
     }
 
     /**
+     * Maps each job with a list of formatted image names for html templates to use
+     * @param allJobs all the jobs belonging to a renovation
+     * @return the map of jobs and job path names
+     */
+    public Map<Long, List<String>> getAllJobPicPaths(Page<Job> allJobs) {
+        Map<Long, List<String>> jobPicPaths = new HashMap<>();
+        for (Job job : allJobs) {
+            jobPicPaths.put(job.getJobId(), getJobPicPaths(job));
+        }
+        return jobPicPaths;
+    }
+
+    /**
      * Determines which file path to fetch the job picture from.
      * Used by controllers that need to display the nav bar in order to add the
      * file path to the model attribute
      *
      * @param job the job
-     * @return list of string path of the job pictures
+     * @return list of string paths of the job pictures
      */
-    public List<String> getJobPicPaths(Job job) {
+    private List<String> getJobPicPaths(Job job) {
         if (job == null) {
             return List.of("/css/images/default_job.png");
         }
@@ -152,7 +162,7 @@ public class JobService {
      * @param filePath containing the profile pic name
      * @return string of the profile pic name
      */
-    public String getJobPicFileName(String filePath) {
+    private String getJobPicFileName(String filePath) {
         filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
         return filePath.substring(filePath.lastIndexOf("/") + 1);
     }
