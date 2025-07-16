@@ -217,7 +217,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("jobDescription", "Many")
                         .param("city", "testCity")
                         .param("suburb", "testSuburb")
-                        .param("date", "03/09/2025"))
+                        .param("jobDate", "03/09/2025"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 4", renovationRecord.getRenovationId());
