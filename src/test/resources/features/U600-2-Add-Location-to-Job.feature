@@ -1,7 +1,8 @@
 Feature: Add Location to Job
 
   Background:
-    Given I am logged in as a user with a renovation
+    Given I am logged in as a user
+    And I have a renovation record
 
   Scenario Outline: AC3 - Can add location consisting of an optional Suburb and required city to a job
     And I try to create a job

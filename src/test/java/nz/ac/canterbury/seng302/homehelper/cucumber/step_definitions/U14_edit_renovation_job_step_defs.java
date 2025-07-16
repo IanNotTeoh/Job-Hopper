@@ -1,14 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
-import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -17,8 +14,6 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -27,8 +22,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -71,28 +64,6 @@ public class U14_edit_renovation_job_step_defs {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
-
-    @Given("I am logged in as a user with renovation jobs")
-    public void i_am_logged_in_as_a_user_with_renovation_and_jobs() throws Exception {
-        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
-        userService.addUser(cucumberTestContext.currentUser);
-
-        var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
-        var authentication = authenticationManager.authenticate(authToken);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        cucumberTestContext.currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser);
-        renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
-
-        List<Room> roomsList = new ArrayList<>();
-
-        String jobName = "Test Job";
-        String jobDescription = "Test job description";
-        String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-
-        cucumberTestContext.currentJob = jobService.createJob(jobName, jobDescription, roomsList, dueDate, cucumberTestContext.currentRenovation);
-    }
-
 
     @When("I view the renovation record details page")
     public void i_view_the_renovation_record_details_page() throws Exception {
