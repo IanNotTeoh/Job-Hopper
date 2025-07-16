@@ -130,10 +130,11 @@ public class JobService {
 
 
     /**
-     * Retrieves the list of public image paths associated with a specific job.
+     * Retrieves a list of web-accessible image paths associated with a specific job,
+     * formatted for display on the front end.
      *
      * @param jobId The ID of the job whose image paths are to be retrieved.
-     * @return A list of web-accessible image paths (e.g., /jobImages/xyz.png)
+     * @return A list of web-accessible image paths (e.g., /jobImage/xyz.png)
      * @throws EntityNotFoundException if the job with the given ID does not exist.
      */
     public List<String> getJobImagePaths(Long jobId) {

@@ -48,12 +48,12 @@ public class RenovationJobController {
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
-    RenovationJobController(SessionValidator sessionValidator,
-                            RenovationValidator renovationValidator,
-                            RenovationService renovationService,
-                            JobService jobService,
-                            FileUploadService fileUploadService,
-                            FileUploadValidator fileUploadValidator, ObjectMapper objectMapper) {
+    public RenovationJobController(SessionValidator sessionValidator,
+                                   RenovationValidator renovationValidator,
+                                   RenovationService renovationService,
+                                   JobService jobService,
+                                   FileUploadService fileUploadService,
+                                   FileUploadValidator fileUploadValidator, ObjectMapper objectMapper) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
