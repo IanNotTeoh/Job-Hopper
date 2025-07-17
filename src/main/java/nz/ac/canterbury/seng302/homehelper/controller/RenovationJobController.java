@@ -89,6 +89,7 @@ public class RenovationJobController {
         if (displayRecord.isPresent()) {
             RenovationRecord renovationRecord = displayRecord.get();
             rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
+            prepopulateJobLocation(renovationRecord, model);
             if (selectedRoomIds != null) {
                 model.addAttribute("jobRooms", selectedRoomIds);
             }
@@ -158,6 +159,7 @@ public class RenovationJobController {
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+                addJobLocationAttributes(suburb, city, model);
             }
         }
         return "addJob.html";
@@ -205,6 +207,7 @@ public class RenovationJobController {
             List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
             Location jobLocation = editJob.getLocation();
             String localDate = null;
+            prepopulateJobLocation(thisRecord, model);
 
             if (editJob.getDueDate() != null) {
                 localDate = editJob.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
@@ -288,8 +291,6 @@ public class RenovationJobController {
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
 
-            prepopulateJobLocation(renovationRecord, model);
-
             // Log allImagesData
             logger.info("Received allImagesData (existing image paths) JSON: {}", previousImagesJson);
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
@@ -328,6 +329,7 @@ public class RenovationJobController {
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+                addJobLocationAttributes(suburb, city, model);
                 try {
                     addJobImagesToModel(jobId, model);
                 } catch (Exception e) {
@@ -467,6 +469,12 @@ public class RenovationJobController {
         return null;
     }
 
+    /**
+     * Helper function to retrieve the required attributes to prepopulate job location fields
+     *
+     * @param renovationRecord Record the job is associated with, holds relevant location info
+     * @param model The model used to pass attributes to the Thymeleaf view
+     */
     private void prepopulateJobLocation(RenovationRecord renovationRecord, Model model) {
         Location recordLocation = renovationRecord.getLocation();
         if (recordLocation != null) {
