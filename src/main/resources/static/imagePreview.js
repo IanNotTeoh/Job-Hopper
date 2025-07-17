@@ -45,20 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
         imageInput.files = fileList.files;
     }
 
-    function validateNewlyAddedImages(totalSelected, errorMessages, newlySelected, validExtensions, maxFileSize) {
-        if (totalSelected > 3) {
-            errorMessages.add('You can upload a maximum of 3 images.');
-        }
-
-        newlySelected.forEach(img => {
-            if (!validExtensions.includes(img.image.type)) {
-                errorMessages.add('Image must be of type png, jpg or svg');
-            }
-            if (img.image.size > maxFileSize) {
-                errorMessages.add('Image must be less than 5MB');
-            }
-        })
-    }
 
     function hideClientImageError() {
         clientErrorBox.classList.add('d-none');
@@ -75,20 +61,45 @@ document.addEventListener('DOMContentLoaded', function () {
         const validExtensions = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
         const errorMessages = new Set();
 
-        const newlySelected = Array.from(imageInput.files).map(image=>({type:"new", image}));
-        const totalSelected = selectedImages.length + newlySelected.length;
-        validateNewlyAddedImages(totalSelected, errorMessages, newlySelected, validExtensions, maxFileSize);
+        const inputFiles = Array.from(imageInput.files);
+
+        const validNewEntries = [];
+        const validFilesForInput = [];
+        inputFiles.forEach(file => {
+            const isValidType = validExtensions.includes(file.type);
+            const isValidSize = file.size <= maxFileSize;
+
+            if (!isValidType) {
+                errorMessages.add(`Image must be of type png, jpg or svg`);
+            }
+            if (!isValidSize) {
+                errorMessages.add(`Image must be of type png, jpg or svg`);
+            }
+
+            if (isValidType && isValidSize) {
+                validNewEntries.push({ type: "new", image: file });
+                validFilesForInput.push(file);
+            }
+        });
+        const totalSelected = selectedImages.length + validNewEntries.length;
+        if (totalSelected > 3) {
+            validNewEntries.slice(3-totalSelected,totalSelected-3);
+            validExtensions.slice(3-totalSelected,totalSelected-3);
+            errorMessages.add('You can upload a maximum of 3 images.');
+        }
 
         if (errorMessages.size > 0) {
             showClientImageError(Array.from(errorMessages));
-            imageInput.value = '';
-            return;
+        } else {
+            hideClientImageError();
         }
-        hideClientImageError();
-        selectedImages = [...selectedImages, ...newlySelected].slice(0, 3);
-
-        refreshPreview();
-
+        if (validNewEntries.length > 0) {
+            selectedImages = [...selectedImages, ...validNewEntries].slice(0, 3);
+            refreshPreview();
+        }
+        const dt = new DataTransfer();
+        validFilesForInput.forEach(file => dt.items.add(file));
+        imageInput.files = dt.files;
         createFileListWithSelectedImages();
     });
 

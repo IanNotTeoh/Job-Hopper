@@ -271,20 +271,31 @@ public class RenovationJobController {
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+            // Log allImagesData
+            logger.info("Received allImagesData (existing image paths) JSON: {}", previousImagesJson);
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
+            if (jobImages != null) {
+                logger.info("Received {} uploaded jobImages:", jobImages.size());
+                for (MultipartFile file : jobImages) {
+                    logger.info(" - {} (size: {} bytes, type: {})", file.getOriginalFilename(), file.getSize(), file.getContentType());
+                }
+            } else {
+                logger.info("No new jobImages uploaded.");
+            }
             List<String> images = new ArrayList<>();
-            if (jobImagesUploaded) {
                 try {
-                images = transformJsonStringToListOfString(previousImagesJson);
-                    int numberOfImages = images.size();
-                    fileUploadValidator.validateJobImageEdit(jobImages, errors,
-                            numberOfImages);
+                    images= transformJsonStringToListOfString(previousImagesJson);
+                    if (jobImagesUploaded) {
+                        int numberOfImages = images.size();
+                        fileUploadValidator.validateJobImageEdit(jobImages, errors,
+                                numberOfImages);
+                    }
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-            }
             if (errors.isEmpty()) {
                 try {
+                    logger.info("Updating job images" + String.join(",", images));
                     updateJobEntity(editJob, jobName, jobDescription,
                             selectedRooms, date,jobImages ,images,jobImagesUploaded);
 
