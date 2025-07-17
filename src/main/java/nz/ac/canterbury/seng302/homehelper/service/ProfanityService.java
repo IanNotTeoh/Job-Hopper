@@ -27,7 +27,7 @@ import java.util.Map;
 public class ProfanityService {
 
     private static final String API_URL = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze";
-    private static final double PROFANITY_THRESHOlD = 0.7;
+    private static final double PROFANITY_THRESHOlD = 0.5;
     private final Bucket perspectiveRateLimiter;
 
     private final RestTemplate restTemplate;
