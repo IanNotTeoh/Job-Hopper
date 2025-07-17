@@ -52,7 +52,6 @@ public class U6001_add_image_to_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-    //private MvcResult mvcResult;
     private String jobName;
     private String jobDescription;
     private String dueDate;

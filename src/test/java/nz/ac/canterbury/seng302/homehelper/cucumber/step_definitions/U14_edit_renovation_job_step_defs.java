@@ -47,7 +47,6 @@ public class U14_edit_renovation_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-    //private MvcResult mvcResult;
     private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;

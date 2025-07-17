@@ -31,7 +31,6 @@ public class U6002_add_location_to_job_step_defs {
     private UserRepository userRepository;
     @Autowired
     private JobService jobService;
-    //private MvcResult mvcResult;
     private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
