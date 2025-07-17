@@ -130,6 +130,7 @@ public class RenovationJobController {
 
         if (recordToUpdate.isPresent()) {
             RenovationRecord renovationRecord = recordToUpdate.get();
+            prepopulateJobLocation(renovationRecord, model);
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             jobName = jobName.trim();
@@ -286,6 +287,8 @@ public class RenovationJobController {
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+
+            prepopulateJobLocation(renovationRecord, model);
 
             // Log allImagesData
             logger.info("Received allImagesData (existing image paths) JSON: {}", previousImagesJson);
@@ -463,5 +466,14 @@ public class RenovationJobController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
+    }
+
+    private void prepopulateJobLocation(RenovationRecord renovationRecord, Model model) {
+        Location recordLocation = renovationRecord.getLocation();
+        if (recordLocation != null) {
+            String suburb = recordLocation.getSuburb();
+            String city = recordLocation.getCity();
+            addJobLocationAttributes(suburb,city, model);
+        }
     }
 }
