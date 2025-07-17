@@ -320,7 +320,6 @@ public class RenovationJobController {
                     logger.info("Updating job images" + String.join(",", images));
                     updateJobEntity(editJob, jobName, jobDescription,
                             selectedRooms, date,jobImages ,images,jobImagesUploaded);
-
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
