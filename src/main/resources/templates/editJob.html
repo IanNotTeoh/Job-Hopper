@@ -120,11 +120,12 @@
                     <input accept="image/*" class="form-control"
                            id="jobImageUpload" multiple name="jobImages"
                            type="file">
-                    <input type="hidden" id="allImagesInput" name="allImagesData" />
+<!--                    <input type="hidden" id="allImagesInput" name="allImagesData" />-->
                     <div class="d-flex flex-wrap gap-2 mt-3"
                          id="imagePreviewContainer"
                          th:attr="jobId=${jobId}">
                     </div>
+                    <div id="existingImageInputs"></div>
                 </div>
 
                 <!-- Error fields for the file upload, client side implementation to prevent users from uploading >3 images -->

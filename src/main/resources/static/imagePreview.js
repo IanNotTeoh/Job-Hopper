@@ -7,35 +7,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const jobId = previewWrapper.getAttribute('jobId');
     const form = document.getElementById("jobForm");
     let selectedImages = [];
-    let existingImages = [];
     // images that are send from the controller will be of type "existing"
     // adn new images added by teh user will be of type "new"
 
-
-// this gets the images from job if any are passed in from the controller
+// this get the images from teh database
     const prefix = document.head.getAttribute('data-context-path') || "";
         const url = `${prefix}/get-job-images?jobId=${jobId}`;
-        // fetch(url)
-        //     .then(response => {
-        //         if (!response.ok) {
-        //             throw new Error("Failed to fetch job images");
-        //         }
-        //         return response.json();
-        //     })
-        //     .then(data => {
-        //         if (!data || data.length === 0) return;
-        //
-        //         // assuming the returned data is an array of image URLs like "/jobImage/image1.png"
-        //         selectedImages = data.map(imageUrl => ({
-        //             type: "existing",
-        //             image: imageUrl
-        //         }));
-        //         refreshPreview();  // Show existing images
-        //     })
-        //     .catch(err => {
-        //         console.error("Fetch error:", err);
-        //     });
-    fetch(`/get-job-images?jobId=${jobId}`)
+    fetch(url)
         .then(res => res.json())
         .then(data => {
             selectedImages = data.map(img => ({
@@ -48,11 +26,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     form.addEventListener("submit", (e) => {
-        const allImagesData = selectedImages.filter(img => img.type === "existing").map(img => img.image);
+        // Ensure the file input contains only the new images
+        createFileListWithSelectedImages();
 
-        const allImagesInput = document.getElementById("allImagesInput");
-        allImagesInput.value = JSON.stringify(allImagesData);
+        // Clear and rebuild the container of hidden inputs
+        const container = document.getElementById("existingImageInputs");
+        container.innerHTML = "";
+
+        selectedImages
+            .filter(img => img.type === "existing")
+            .forEach(img => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "existingImages"; // Important: same name for Spring binding
+                input.value = img.name;
+                container.appendChild(input);
+            });
     });
+
 
     function createFileListWithSelectedImages() {
         const fileList = new DataTransfer();

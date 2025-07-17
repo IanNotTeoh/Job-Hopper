@@ -14,7 +14,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -222,12 +221,10 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath2 = Paths.get(jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
                 List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
-        List<String> expectedWebPaths = List.of(
+        String expectedJson = objectMapper.writeValueAsString(List.of(
                 "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png",
                 "/jobImage/2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png"
-        );
-        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
-
+        ));
         mockMvc.perform(get("/renovation/{id}/job/edit/{recordId}/{jobId}",
                         validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId()))
                 .andExpect(status().isOk())
@@ -239,7 +236,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         Matchers.hasProperty("name", is("room1")),
                         Matchers.hasProperty("name", is("room2"))
                 )))
-                .andExpect(model().attribute("jobImages", jobImagesJson));
+                .andExpect(model().attribute("jobImages", is(expectedJson)));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
 
@@ -256,11 +253,6 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
                 List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
-        List<String> expectedWebPaths = List.of(
-                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png",
-                "/jobImage/2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png"
-        );
-        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
                         validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
@@ -271,7 +263,10 @@ public class RenovationJobControllerEditIntegrationTest {
                 .param("jobDate",
                         futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
                                 "/yyyy")))
-                .param("allImagesData", jobImagesJson)).andExpect(view().name(
+                .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaetestEditJob_WithImages_bigFile()bf498843.png")
+                .param("existingImages", "2_7b95acc9-89a1-49b1-9b5a" +
+                        "-9603cb47beff.png"))
+                .andExpect(view().name(
                         "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
     }
 
@@ -287,10 +282,6 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
                 List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
-        List<String> expectedWebPaths = List.of(
-                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png"
-        );
-        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
                 validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
@@ -300,7 +291,8 @@ public class RenovationJobControllerEditIntegrationTest {
                 .param("jobDate",
                         futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
                                 "/yyyy")))
-                .param("allImagesData", jobImagesJson)).andExpect(view().name(
+                .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png"))
+                .andExpect(view().name(
                 "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
@@ -318,10 +310,6 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
                 List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
-        List<String> expectedWebPaths = List.of(
-                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png"
-        );
-        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
                 validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
@@ -331,7 +319,8 @@ public class RenovationJobControllerEditIntegrationTest {
                 .param("jobDate",
                         futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
                                 "/yyyy")))
-                .param("allImagesData", jobImagesJson)).andExpect(view().name(
+                .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png"))
+                .andExpect(view().name(
                 "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
@@ -354,7 +343,6 @@ public class RenovationJobControllerEditIntegrationTest {
         List<String> expectedWebPaths = List.of(
                 "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png"
         );
-        String imagesJson = objectMapper.writeValueAsString(expectedWebPaths);
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
                         validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
@@ -363,7 +351,8 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("jobName", "Job After Edit")
                         .param("jobDescription", "Updated desc")
                         .param("jobDate", "17/07/2025")
-                        .param("allImagesData", imagesJson) // old ones kept
+                        .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png")
+
                 )
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + savedRenovation.getRenovationId()));

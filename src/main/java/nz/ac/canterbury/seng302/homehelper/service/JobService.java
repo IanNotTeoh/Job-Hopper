@@ -176,6 +176,15 @@ public class JobService {
                 .toList();
     }
 
+    /**
+     * Retrieves all image files associated with a specific job.
+     * Each image is verified for existence before being added to the result.
+     *
+     * @param jobId the ID of the job whose image files are being retrieved
+     * @return a list of File objects representing the job's images
+     * @throws EntityNotFoundException if no job exists with the given ID
+     * @throws RuntimeException if any image file does not exist or cannot be loaded
+     */
     public List<File> getJobImageFiles(Long jobId) {
         Optional<Job> job = jobRepository.findJobByJobId(jobId);
         if (job.isPresent()) {
@@ -190,11 +199,18 @@ public class JobService {
             throw new EntityNotFoundException("Job not found");
         }
     }
-
+    /**
+     * Retrieves an image file given its absolute path or full filename.
+     * <p>
+     * This method validates the file's existence and ensures it is a regular file
+     * (not a directory). If the file is valid, it is returned for further processing.
+     *
+     * @param jobFilename the full path of the image file to retrieve
+     * @return the File object pointing to the specified job image
+     * @throws RuntimeException if the file does not exist or is not a regular file
+     */
     public File getJobImage(String jobFilename ) {
-
         File file = new File(jobFilename);
-
         if (!file.exists() || !file.isFile()) {
             throw new RuntimeException("Job image not found: " + jobFilename);
         }
@@ -213,5 +229,4 @@ public class JobService {
         }
         return jobPicPaths;
     }
-}
 }
