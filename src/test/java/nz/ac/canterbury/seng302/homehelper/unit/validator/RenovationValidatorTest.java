@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -282,7 +281,7 @@ class RenovationValidatorTest {
 
         profanityService = mock(ProfanityService.class);
         recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(JobRepository.class), mock(EntityManager.class));
-        renovationValidator = new RenovationValidator(recordService);
+        renovationValidator = new RenovationValidator(recordService, profanityService);
     }
 
     @ParameterizedTest
