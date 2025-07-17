@@ -4,6 +4,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -22,6 +23,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -50,6 +52,7 @@ public class U6003_view_job_details {
     @Autowired
     private SessionValidator sessionValidator;
     private UserProfile currentUser;
+    private Job currentJob;
     private RenovationRecord currentRenovation;
     private MvcResult mvcResult;
     private MockMvc mockMvc;
@@ -75,7 +78,9 @@ public class U6003_view_job_details {
         RenovationRecord savedRenovation = renovationService.newRenovationRecord(currentRenovation);
 
         renovationService.updateRoomsSafely(savedRenovation, List.of("room1"));
-        jobService.createJob("jobName", "description", savedRenovation.getRooms(), LocalDate.now().plusDays(1).toString(), savedRenovation);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String dueDate = LocalDate.now().plusDays(1).format(formatter);
+        currentJob = jobService.createJob("jobName", "description", savedRenovation.getRooms(), dueDate, savedRenovation);
 
         currentRenovation = renovationService.getAllRenovationRecords(currentUser.getUid().intValue()).getFirst();
     }
@@ -100,8 +105,8 @@ public class U6003_view_job_details {
         assertTrue(jobsTabIndex < jobCardIndex);
     }
 
-    @When("I click on a job")
-    public void i_click_on_a_job() throws Exception {
+    @When("I am on the job details page")
+    public void i_am_on_the_job_details_page() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovationjob/" + currentUser.getUid() +
@@ -115,5 +120,38 @@ public class U6003_view_job_details {
     public void i_am_taken_to_the_details_page_of_that_job() throws Exception {
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("<title>Job Details</title>"));
+    }
+
+    @Then("I can see the job name, job rooms, icon, due date, location and optionally an image, if supplied")
+    public void then_i_can_see_the_job_name_job_rooms_icon_due_date_location_and_optionally_an_image_if_supplied() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(currentJob.getName() + " Details</h1>"));
+        assertThat(content, containsString(currentJob.getRooms().getFirst().getName()));
+        assertThat(content, containsString(currentJob.getName() + " Details</h1>"));
+        // TODO: Add icon and location but waiting on location
+        assertThat(content, containsString(currentJob.getDueDate().toString()));
+        assertThat(content, containsString("default_profile.png"));
+    }
+
+    @Then("I can see an ‘Edit’ button that brings me to a form for editing the job")
+    public void i_can_see_an_edit_button_that_brings_me_to_a_form_for_editing_the_job() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("Edit job"));
+
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
+
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
+                        "/job/edit/" + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("I can see the name and the icon of the user who the job belongs to")
+    public void i_can_see_the_name_and_the_icon_of_the_user_who_the_job_belongs_to() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("bi-hammer"));
+        assertThat(content, containsString(currentUser.getFirstName()));
+        assertThat(content, containsString(currentUser.getLastName()));
     }
 }

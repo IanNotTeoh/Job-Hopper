@@ -6,7 +6,7 @@ Feature: View job details
   Scenario: AC1 - Clicking on a job must take you to a page with its details
     Given I am on the jobs tab of my renovation
     And the renovation has at least one job
-    When I click on a job
+    When I am on the job details page
     Then I am taken to the details page of that job
 
   Scenario: AC2 - You can see all info associated to a job on the details page
@@ -19,7 +19,6 @@ Feature: View job details
 
   Scenario: AC4 - You should be able to see the edit button if you are the owner of the job
     Given I am on the job details page
-    When I am the owner of the job
     Then I can see an ‘Edit’ button that brings me to a form for editing the job
 
   Scenario: AC5 - Relevant information should be shown on each job card within a renovation

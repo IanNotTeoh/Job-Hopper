@@ -7,9 +7,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.h2.engine.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +42,7 @@ public class RenovationJobController {
     private final FileUploadValidator fileUploadValidator;
     private final RenovationService renovationService;
     private final JobService jobService;
+    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -48,13 +51,15 @@ public class RenovationJobController {
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
-                            FileUploadValidator fileUploadValidator) {
+                            FileUploadValidator fileUploadValidator,
+                            UserService userService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
+        this.userService = userService;
     }
 
     /**
@@ -171,7 +176,7 @@ public class RenovationJobController {
      * @return the next HTML page to load
      */
     @GetMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
-    public String displayEditRecord(@PathVariable int recordId,
+    public String displayEditJob(@PathVariable int recordId,
                                     @PathVariable("id") Long userId,
                                     @PathVariable int jobId,
                                     Model model) {
@@ -350,6 +355,11 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             model.addAttribute("images", images);
             model.addAttribute("recordId", displayJob.get().getRenovationRecord().getRenovationId());
+            model.addAttribute("ownerFirstName", displayJob.get().getRenovationRecord().getUserProfile().getFirstName());
+            model.addAttribute("ownerLastName", displayJob.get().getRenovationRecord().getUserProfile().getLastName());
+            model.addAttribute("iconClass", displayJob.get().getIconClass());
+            model.addAttribute("job", displayJob.get());
+            model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.get().getRenovationRecord().getUserProfile()));
             model.addAttribute("jobLocation", ""); // TODO: integrate actual location
 
             boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
