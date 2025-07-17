@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
             refreshPreview();
         });
 
+
     form.addEventListener("submit", (e) => {
         const allImagesData = selectedImages.filter(img => img.type === "existing").map(img => img.image);
 
