@@ -311,7 +311,6 @@ public class RenovationJobController {
                 }
             if (errors.isEmpty()) {
                 try {
-                    updateJobEntity(editJob, jobName, jobDescription, selectedRooms, date);
                     Location location = locationService.updateOrAddJobLocationById(suburb, city, editJob.getJobId());
                     editJob.setLocation(location);
                     jobService.updateJob(editJob);
