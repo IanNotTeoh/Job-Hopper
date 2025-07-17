@@ -19,7 +19,6 @@ import java.util.Map;
 
 /**
  * Service for analysing profanity in text using the Google Perspective API.
- *
  * This class creates and sends requests to the API to obtain a profanity score for a piece of text, which then
  * determines if it has profanity, depending on the profanity threshold
  */
@@ -27,7 +26,7 @@ import java.util.Map;
 public class ProfanityService {
 
     private static final String API_URL = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze";
-    private static final double PROFANITY_THRESHOlD = 0.5;
+    private static final double PROFANITY_THRESHOlD = 0.4;
     private final Bucket perspectiveRateLimiter;
 
     private final RestTemplate restTemplate;
@@ -51,10 +50,11 @@ public class ProfanityService {
         if (!perspectiveRateLimiter.tryConsume(1)) {
             throw new RateLimitExceededException("Perspective API rate limit exceeded");
         }
+        String profanityAttribute = "PROFANITY";
         PerspectiveRequest req = new PerspectiveRequest(
                 new PerspectiveComment(text),
                 List.of("en"),
-                Map.of("PROFANITY", Map.of())
+                Map.of(profanityAttribute, Map.of())
         );
 
         String url = UriComponentsBuilder
@@ -68,12 +68,12 @@ public class ProfanityService {
                     restTemplate.postForEntity(url, req, PerspectiveResponse.class);
             PerspectiveResponse body = respEntity.getBody();
 
-            if (body == null || body.attributeScores() == null || !body.attributeScores().containsKey("PROFANITY")) {
+            if (body == null || body.attributeScores() == null || !body.attributeScores().containsKey(profanityAttribute)) {
                 return 0.0;
             }
             return body
                     .attributeScores()
-                    .get("PROFANITY")
+                    .get(profanityAttribute)
                     .summaryScore()
                     .value();
         } catch (HttpClientErrorException e) { 
