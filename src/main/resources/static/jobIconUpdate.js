@@ -151,9 +151,10 @@ document.addEventListener('click', function (event) {
                 form.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
                 const actionButtons = form.closest('.icon-submit-actions');
                 if (actionButtons) actionButtons.style.visibility = 'hidden';
-                const jobId = form.querySelector('input[name="jobId"]').value;
+                const jobIdInput = form.querySelector('input[name="jobId"]');
+                if (!jobIdInput) return;
+                const jobId = jobIdInput.value;
                 const submitButton = document.getElementById("submit-" + jobId);
-
                 if (submitButton) submitButton.style.visibility = 'hidden';
             }
         }
