@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
@@ -83,10 +84,8 @@ public class U6001_add_image_to_job_step_defs {
     private SessionValidator sessionValidator;
     @Autowired
     private CucumberTestContext cucumberTestContext;
-    private final RenovationRecord renovationRecord = new RenovationRecord(
-            "Name", "Description", cucumberTestContext.currentUser);
-    private  String ROOM_1 = "room1";
-    private  String ROOM_2 = "room2";
+    private String ROOM_1 = "room1";
+    private String ROOM_2 = "room2";
     private Job createdJob;
     private MvcResult editPage;
     private List<String> jobEditImagesAttr;
@@ -104,7 +103,7 @@ public class U6001_add_image_to_job_step_defs {
 
     @Given("I have already created a job that includes 2 uploaded images")
     public void  i_have_already_created_a_job_that_includes_2_uploaded_images () throws ParseException {
-        RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
+        RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
         Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
         Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
@@ -124,7 +123,7 @@ public class U6001_add_image_to_job_step_defs {
 
     @Given("I have already created a job that includes 3 uploaded images")
     public void i_have_already_created_a_job_that_includes_3_uploaded_images () throws ParseException{
-            RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
+            RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
             Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
             Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
@@ -150,7 +149,7 @@ public class U6001_add_image_to_job_step_defs {
 
         editPage = mockMvc.perform(get("/renovation/{id}/job/edit" +
                                 "/{recordId}/{jobId}",
-                        cucumberTestContext.currentUser.getUid(), renovationRecord.getRenovationId(),
+                        cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentRenovation.getRenovationId(),
                         createdJob.getJobId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editJob.html"))
