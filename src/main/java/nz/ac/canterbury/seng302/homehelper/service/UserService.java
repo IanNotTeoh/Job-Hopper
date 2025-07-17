@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -55,6 +54,12 @@ public class UserService {
      * @param id        {@link Long} uid
      */
     public void updateUserById(String firstName, String lastName, String email, Long id) {
+        UserProfile user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setEmail(email);
         this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 

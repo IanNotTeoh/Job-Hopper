@@ -85,7 +85,7 @@ function recalcPageSize() {
         // the tabs and their content wrapper
         '.nav.nav-tabs',                                      // the tab buttons
         '#recordTabsContent',                                 // the tab-content container
-        '#tasks',
+        '#jobs',
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above

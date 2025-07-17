@@ -32,7 +32,7 @@ public class ValidationMessages {
     public static final String SIGNUP_CODE_ERROR_ATTRIBUTE = "signUpCodeErrorMessage";
     public static final String RESET_PASSWORD_EXPIRED_ATTRIBUTE = "resetPasswordLinkExpired";
     public static final String INVALID_ROOM_NAME_FORMAT = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
-    public static final String INVALID_ROOM_NAME_LENGTH = "Name cannot be over 55 characters long";
+    public static final String INVALID_ROOM_NAME_LENGTH = "Room name cannot be over 55 characters long";
     public static final String INVALID_LOGIN_CREDENTIALS = "The email address is unknown, or the password is invalid";
     public static final String PASSWORD_MISMATCH = "Passwords do not match";
     public static final String PREEXISTING_EMAIL = "This email address is already in use.";
@@ -54,14 +54,15 @@ public class ValidationMessages {
     public static final String USER_NOT_FOUND = "User not found";
     public static final String INVALID_RENOVATION_NAME_FORMAT = "Renovation record name must only include letters," +
             "numbers, spaces, dots, hyphens or apostrophes";
-    public static final String INVALID_RENOVATION_NAME_LENGTH = "Name cannot be over 55 characters long";
+    public static final String INVALID_RENOVATION_NAME_LENGTH = "Renovation name cannot be over 55 characters long";
     public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
     public static final String RECORD_NOT_FOUND = "Renovation record does not exist";
-    public static final String INVALID_TASK_DESCRIPTION_LENGTH = "Task description must be 512 characters or less";
+    public static final String INVALID_JOB_DESCRIPTION_LENGTH = "Job description must be 512 characters or less";
     public static final String EMPTY_FILE = "File is empty";
-    public static final String INVALID_IMAGE_SIZE = "Image must be less than 10MB";
+    public static final String INVALID_PROFILE_IMAGE_SIZE = "Image must be less than 10MB";
+    public static final String INVALID_JOB_IMAGE_SIZE = "Image must be less than 5MB";
     public static final String INVALID_IMAGE_TYPE = "Image must be of type png, jpg or svg";
     public static final String INVALID_SIGNUP_CODE = "Signup code invalid";
     public static final String SIGNUP_CODE_SUCCESS = "Your account has been activated, please log in";
@@ -69,13 +70,14 @@ public class ValidationMessages {
     public static final String INVALID_CREDENTIALS = "Invalid credentials.";
     public static final String USER_NOT_REGISTERED = "User not registered, please try again";
     public static final String INVALID_DATE_FORMAT = "Date is not in valid format, DD/MM/YYYY";
-    public static final String RENOVATION_TASK_DATE_ERROR_ATTRIBUTE = "renovationTaskDateErrorMessage";
+    public static final String RENOVATION_JOB_DATE_ERROR_ATTRIBUTE = "renovationJobDateErrorMessage";
     public static final String DATE_IN_PAST_ERROR = "Due date must be in the future";
-    public static final String INVALID_TASK_NAME_FORMAT = "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
-    public static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty.";
-    public static final String TASK_NAME_ERROR_ATTRIBUTE = "taskNameErrorMessage";
-    public static final String TASK_DESCRIPTION_ERROR_ATTRIBUTE = "taskDescriptionErrorMessage";
-    public static final String INVALID_TASK_NAME_LENGTH = "Task name cannot be longer than 55 characters";
+    public static final String INVALID_JOB_NAME_FORMAT = "Job name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String JOB_DESCRIPTION_EMPTY = "Job description cannot be empty.";
+    public static final String JOB_IMAGE_COUNT_LIMIT_EXCEEDED = "You can upload a maximum of 3 images";
+    public static final String JOB_NAME_ERROR_ATTRIBUTE = "jobNameErrorMessage";
+    public static final String JOB_DESCRIPTION_ERROR_ATTRIBUTE = "jobDescriptionErrorMessage";
+    public static final String INVALID_JOB_NAME_LENGTH = "Job name cannot be longer than 55 characters";
     public static final String INVALID_STREET_ADDRESS_NAME = "Street address contains invalid characters.";
     public static final String INVALID_SUBURB_NAME = "Suburb contains invalid characters.";
     public static final String INVALID_CITY_NAME = "City contains invalid characters.";
@@ -85,7 +87,6 @@ public class ValidationMessages {
     public static final String CITY_EMPTY = "City cannot be empty";
     public static final String POSTCODE_EMPTY = "Postcode cannot be empty";
     public static final String COUNTRY_EMPTY = "Country cannot be empty";
-
     /**
      * Tag errors
      */
@@ -94,13 +95,15 @@ public class ValidationMessages {
     public static final String MAX_ASSIGNED_RECORDS_EXCEEDED = "Cannot add over 5 tags to a renovation";
     public static final String INVALID_TAG_NAME_LENGTH = "Tag name cannot be longer than 35 characters";
     public static final String CONTAINS_PROFANITY = "Tag name contains profanity.";
-
     /**
      * Location errors
      */
-    public static final String STREET_ADDRESS_MAX_CHAR_EXCEEDED =  "Street Address cannot be longer than 94 characters";
+    public static final String STREET_ADDRESS_MAX_CHAR_EXCEEDED = "Street Address cannot be longer than 94 characters";
     public static final String SUBURB_MAX_CHAR_EXCEEDED = "Suburb cannot be longer than 50 characters";
     public static final String CITY_MAX_CHAR_EXCEEDED = "City cannot be longer than 50 characters";
     public static final String POSTCODE_MAX_CHAR_EXCEEDED = "Postcode cannot be longer than 16 characters";
     public static final String COUNTRY_MAX_CHAR_EXCEEDED = "Country cannot be longer than 57 characters";
+    private ValidationMessages() {
+        throw new IllegalStateException("Utility class");
+    }
 }

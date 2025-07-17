@@ -5,28 +5,25 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Home Helper Main</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <style>
-        h1 {
-            font-size: clamp(5.5rem, 12vw, 12rem);
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
 </head>
 <body>
 <div
         class="container-fluid d-flex justify-content-center align-items-center min-vh-100" id="indexContentFluid">
     <div class="text-center">
         <div class="text-center">
-            <h1>Home Helper</h1>
+            <h1 id="titleIndex">Home Helper</h1>
         </div>
 
         <div class="d-flex justify-content-center mx-auto">
             <div
                     class="d-grid  justify-content-center align-content-center gap-5 w-100 mt-5">
-                <a class="btn btn-primary rounded-5 p-3 index-btn" th:href="@{login}">Sign In</a>
+                <a class="btn btn-lg btn-primary p-3"
+                   th:href="@{login}" id="indexButton-1">Sign In</a>
 
 
-                <a class="btn btn-primary rounded-5 p-3 index-btn" th:href="@{register}">
+                <a class="btn btn-lg btn-primary p-3"
+                   id="indexButton-2" th:href="@{register}">
                     Register</a>
             </div>
         </div>

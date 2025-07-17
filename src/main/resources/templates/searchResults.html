@@ -5,77 +5,82 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Renovation Record Search Results</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/allRenovations.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
-    <link rel="stylesheet" th:href="@{/css/styles.css?v=1.1}"/>
+    <script th:src="@{/search.js}"></script>
     <script th:src="@{/searchResults.js}"></script>
-    <style>
-        a.btn,
-        a.cancel-btn,
-        button.btn {
-            font-size: 1.2rem !important;
-            width: 35% !important;
-            color: white !important;
-            padding: 4px !important;
-            margin-left: 4px !important;
-            margin-right: 4px !important;
-        }
-
-        @media (max-width: 576px) {
-            .custom-modal-width {
-                max-width: 85vw;
-                margin: 0 auto;
-            }
-
-            a.btn,
-            a.cancel-btn,
-            button.btn {
-                font-size: 1rem !important;
-                width: 40% !important;
-                color: white !important;
-                gap: 0.5rem !important;
-            }
-        }
-
-    </style>
 </head>
 
-<body id="pageWithNavbar">
+<body id="pageWithNavbar"
+      th:with="paginationBaseUrl=~{/renovation/search/{id}(id=${userId})},
+      paginateCard=${renovationRecords}">
+
 <header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
-<div class="container mt-0">
-    <h4 class="card-title mb-4 pt-0 text-center" id="searchHeader"
+<div class="container mt-4">
+    <!-- collapsible search bar -->
+    <form class="d-flex">
+        <div class="input-group h-15 mt-1 my-3">
+            <input aria-label="Search" class="form-control rounded-start-pill" id="searchBox" placeholder="Search..."
+                   type="search"/>
+            <button class="btn btn-light rounded-end-pill d-flex align-items-center justify-content-center"
+                    id="searchButton" onclick="submitSearch()" type="button">
+                <svg class="bi bi-search" height="20" id="iconSearch" fill="#001A59" viewBox="0 0 16 16" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                </svg>
+            </button>
+        </div>
+    </form>
+
+    <h3 id="searchHeader"
         th:if="${param.searchString != null and #strings.trim(param.searchString) != ''}"
-        th:text="|Search results for “${param.searchString}”|">
-    </h4>
+        th:text="|Search results for '${param.searchString}'|">
+    </h3>
     <!-- Display renovations if Renovations exist -->
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mx-auto"
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 align-items-stretch"
          th:attr="data-init-pagesize=${pageSize}"
          th:if="${hasRenovations}">
-        <div class="col justify-content-center" id="recordAllRecords"
+        <div class="col" id="cols"
              th:each="renovation : ${renovationRecords}">
-            <div class="card shadow-lg">
-                <div class="card-body mx-4 mb-3">
-                    <div>
-                        <label class="form-label mt-4 text-center w-100">
-                            <span th:text="${#strings.abbreviate(renovation.getName(), 25)}"></span>
+            <div class="card m-2 p-2 h-100" id="renovationCard">
+                <div class="card-body d-flex flex-column h-100">
+                    <div class="flex-grow-1 d-flex flex-column justify-content-between">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <!-- Renovation Title -->
+                            <h5 class="card-title mt-1 d-inline-block" id="h5Title"
+                                th:text="${#strings.abbreviate(renovation.getName(), 25)}">
+                            </h5>
                             <!-- User ownership icon -->
-                            <svg th:if="${renovation.getUserProfile().uid == userId}" title="Your record"
-                                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-person-fill-lock ms-2 text-success" viewBox="0 0 16 16">
+                            <svg class="bi bi-person-fill-lock ms-2 align-middle text-success"
+                                 height="24"
+                                 th:if="${renovation.getUserProfile().uid == userId}"
+                                 viewBox="0 0 16 16"
+                                 width="24"
+                                 xmlns="http://www.w3.org/2000/svg">
                                 <path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-9 8c0 1 1 1 1 1h5v-1a2 2 0 0 1 .01-.2 4.49 4.49 0 0 1 1.534-3.693Q8.844 9.002 8 9c-5 0-6 3-6 4m7 0a1 1 0 0 1 1-1v-1a2 2 0 1 1 4 0v1a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zm3-3a1 1 0 0 0-1 1v1h2v-1a1 1 0 0 0-1-1"/>
                             </svg>
-                        </label>
-                        <p class="card-text description"
-                           style="white-space: pre-wrap;"
-                           th:text="${#strings.abbreviate(renovation.getDescription(), 75)}"></p>
-
-                        <ul class="card-text rooms ps-3">
-                            <li th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
-                                th:text="${#strings.abbreviate(room.name,40)}"></li>
-                            <li th:if="${renovation.getRooms().size() > 3}">...</li>
+                        </div>
+                        <!-- Renovation description -->
+                        <p class="card-text text-center "
+                           th:text="${#strings.abbreviate(renovation.getDescription(), 75)}">
+                        </p>
+                        <!-- Renovation rooms -->
+                        <ul class="card-text ps-3">
+                            <li class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                                id="roomBadge"
+                                th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
+                                th:text="${#strings.abbreviate(room.name,20)}"></li>
+                            <li class="badge fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                                id="roomBadgeDotted"
+                                th:if="${renovation.getRooms().size() > 3}">
+                                ...
+                            </li>
                         </ul>
                     </div>
-                    <div class="d-flex justify-content-center mt-4 w-100" style="gap:1.5rem; height: 16%;">
-                        <a class="cancel-btn btn rounded-3"
+
+                    <!-- Card Buttons -->
+                    <div class="d-flex justify-content-center mt-4 gap-3">
+                        <a class="btn btn-primary  px-2 px-md-3 px-lg-4" id="secondary"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()}, browsePageNo=${pageNo}, browsePageSize=${pageSize}, searchString=${searchString})}">
                             View
                         </a>
@@ -84,88 +89,10 @@
             </div>
         </div>
     </div>
-    <div class="d-flex justify-content-center align-items-center min-vh-100" th:unless="${hasRenovations}">
-        <h3 class="card-title">No renovations match your search</h3>
+    <div class="d-flex justify-content-center align-items-center" th:unless="${hasRenovations}">
+        <h3>No renovations match your search</h3>
     </div>
 </div>
-
-<!--    Pagination logic and buttons -->
-<div class="d-flex justify-content-center align-items-center flex-wrap mt-5 mb-1">
-    <nav class="d-flex align-items-center" th:if="${totalNumPages > 1}">
-
-        <!--            Buttons for 1-10 pages-->
-        <ul class="pagination mb-0 " th:if="${totalNumPages <= 10}">
-            <a class="btn btn-primary paginationEnd"
-               th:classappend="${pageNo <= 0} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(pageNo - 1)},  pageSize=${pageSize},searchString=${param.searchString})}">
-                Prev
-            </a>
-            <li class="page-item"
-                th:each="i : ${#numbers.sequence(0, maxPage)}"
-                th:if="${totalNumPages <= 10}">
-                <a class="page-link paginationEnd"
-                   th:classappend="${pageNo == i} ? ' current-page-active'"
-                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
-                   th:text="${i + 1}">
-                </a>
-            </li>
-            <a class="btn btn-primary paginationEnd"
-               th:classappend="${pageNo >= maxPage} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${(renovationRecords.number + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
-                Next
-            </a>
-        </ul>
-
-        <!--            Button for more than 10 pages +=2 pages-->
-        <ul class="pagination mb-0" th:if="${totalNumPages > 10}">
-            <a class="btn btn-primary paginationEnd"
-               th:classappend="${pageNo <= 0} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${0},  pageSize=${pageSize},searchString=${param.searchString})}">
-                First
-            </a>
-            <li class="page-item"
-                th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0),
-                                     (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
-                <a class="page-link paginationEnd"
-                   th:classappend="${pageNo == i} ? ' current-page-active'"
-                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${i},  pageSize=${pageSize},searchString=${param.searchString})}"
-                   th:text="${i + 1}">
-                </a>
-            </li>
-            <a class="btn btn-primary paginationEnd"
-               th:classappend="${pageNo >= maxPage} ? ' disabled'"
-               th:href="@{/renovation/search/{id}(id=${userId},pageNo=${maxPage},  pageSize=${pageSize},searchString=${param.searchString})}">
-                Last
-            </a>
-        </ul>
-    </nav>
-</div>
-
-<div class="input-group mb-0 mx-auto gap-2" style="width: 130px;" th:if="${totalNumPages > 10}">
-    <input class="form-control p-2 rounded-3" id="pageInput"
-           min="0"
-           placeholder="Go to..."
-           th:attr="
-                          max=${maxPage},
-                          data-user-id=${userId}"
-           th:data-search-string="${searchString}">
-    <button class="btn rounded-3 p-1" id="goButton" type="button">Go</button>
-</div>
-
-<div aria-hidden="true" class="modal fade" data-bs-backdrop="static" id="errorPageJumpModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered custom-modal-width" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmPageModalLabel">Confirm Page Jump</h5>
-            </div>
-            <div class="modal-body">
-                <div> The page number is outside the range of available pages <span id="modalBodyText"> </span></div>
-            </div>
-            <div class="modal-footer">
-                <button class="cancel-btn btn rounded-4" data-bs-dismiss="modal" type="button">Cancel</button>
-            </div>
-        </div>
-    </div>
-</div>
+<div th:insert="fragments/pagination :: pager"></div>
 </body>
 </html>

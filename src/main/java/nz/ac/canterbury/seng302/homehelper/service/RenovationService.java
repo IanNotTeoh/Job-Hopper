@@ -1,14 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityManager;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,17 +40,17 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TagRepository tagRepository;
-    private final TaskRepository taskRepository;
+    private final JobRepository jobRepository;
     private final EntityManager entityManager;
     Logger logger = LoggerFactory.getLogger(RenovationService.class);
 
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, TaskRepository taskRepository, EntityManager entityManager) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, JobRepository jobRepository, EntityManager entityManager) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.tagRepository = tagRepository;
-        this.taskRepository = taskRepository;
+        this.jobRepository = jobRepository;
         this.entityManager = entityManager;
     }
 
@@ -96,19 +96,19 @@ public class RenovationService {
         RenovationRecord renovationRecord = renovationRepository.findById(recordId).orElse(null);
         if (renovationRecord == null) return;
 
-        for (Task task : renovationRecord.getTasks()) {
-            task.getRooms().clear();
-            taskRepository.save(task);
+        for (Job job : renovationRecord.getJobs()) {
+            job.getRooms().clear();
+            jobRepository.save(job);
         }
         entityManager.flush();
-        renovationRecord.getTasks().clear();
+        renovationRecord.getJobs().clear();
         renovationRecord.getRooms().clear();
         entityManager.flush();
         renovationRepository.deleteRecordByUid(recordId);
     }
 
     /**
-     * Made by ChaGPT, safely removes the rooms from tasks if needs to be deleted
+     * Made by ChaGPT, safely removes the rooms from jobs if they need to be deleted
      *
      * @param renovationRecord the record being edited
      * @param incomingRooms    the list of string/room object
@@ -120,9 +120,9 @@ public class RenovationService {
         List<Room> toRemove = new ArrayList<>();
         for (Room existing : renovationRecord.getRooms()) {
             if (newRoomList.stream().noneMatch(r -> Objects.equals(r.getId(), existing.getId()))) {
-                // Room is not in the new list — disconnect it from tasks
-                for (Task task : renovationRecord.getTasks()) {
-                    task.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
+                // Job is not in the new list — disconnect it from jobs
+                for (Job job : renovationRecord.getJobs()) {
+                    job.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
                 }
                 toRemove.add(existing);
             }
@@ -162,7 +162,7 @@ public class RenovationService {
     }
 
     /**
-     * Updates the name and description of the renovation record (not task or date)
+     * Updates the name and description of the renovation record (not job or date)
      *
      * @param renovationRecord the record being updated
      */
@@ -231,29 +231,46 @@ public class RenovationService {
      * @return valid LocalDate or null if not.
      */
     public LocalDate returnFormattedLocalDate(String dateInput) {
-        for (Pattern datePattern : DATE_PATTERNS) {
-            if (datePattern.matcher(dateInput).matches()) {
-                Matcher matcher = datePattern.matcher(dateInput);
-                if (matcher.matches()) {
-                    try {
-                        int day = Integer.parseInt(matcher.group(1));
-                        int month = Integer.parseInt(matcher.group(2));
-                        int year = Integer.parseInt(matcher.group(3));
-                        if (year <= 0 || year >= 100 && year < 1000) {
-                            return null;
-                        }
-                        if (year < 100 && year > 0) {
-                            year += 2000;
-                        }
-                        return LocalDate.of(year, month, day);
-                    } catch (DateTimeException | IllegalArgumentException exception) {
-                        return null;
-                    }
-                }
-            }
+        for (Pattern pattern : DATE_PATTERNS) {
+            Matcher matcher = pattern.matcher(dateInput);
+            if (!matcher.matches()) continue;
+
+            return parseDateFromMatcher(matcher);
         }
         return null;
     }
+
+    /**
+     * Returns a locale date object for the given the Matcher for that date
+     *
+     * @param matcher The Matcher to extract the date format from
+     * @return {@link LocalDate} object
+     */
+    private LocalDate parseDateFromMatcher(Matcher matcher) {
+        try {
+            int day = Integer.parseInt(matcher.group(1));
+            int month = Integer.parseInt(matcher.group(2));
+            int year = Integer.parseInt(matcher.group(3));
+
+            if (!isValidYear(year)) return null;
+            if (year < 100) year += 2000;
+
+            return LocalDate.of(year, month, day);
+        } catch (DateTimeException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns true if the year is a valid year
+     *
+     * @param year integer year to validate
+     * @return true if the year is >= 1000
+     */
+    private boolean isValidYear(int year) {
+        return !(year <= 0 || (year >= 100 && year < 1000));
+    }
+
 
     /**
      * Gets all rooms for a given renovation.
@@ -269,16 +286,16 @@ public class RenovationService {
      * Filters the rooms for a renovation by a list of room IDs.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRoomIds  the list of room IDs to include
-     * @return a list of rooms whose IDs match the given taskRoomIds
+     * @param jobRoomIds   the list of room IDs to include
+     * @return a list of rooms whose IDs match the given jobRoomIds
      */
-    public List<Room> getSelectedRooms(Long renovationId, List<Long> taskRoomIds) {
+    public List<Room> getSelectedRooms(Long renovationId, List<Long> jobRoomIds) {
         List<Room> filteredRooms = new ArrayList<>();
-        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
-        if (taskRoomIds != null) {
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).orElse(null);
+        if (jobRoomIds != null && allRooms != null) {
             for (Room room : allRooms) {
                 Long roomId = room.getId();
-                if (taskRoomIds.contains(roomId)) {
+                if (jobRoomIds.contains(roomId)) {
                     filteredRooms.add(room);
                 }
             }
@@ -287,19 +304,19 @@ public class RenovationService {
     }
 
     /**
-     * Finds the IDs for each room associated to a task in a list, and returns them. This is used for the purpose of
-     * being able to display the rooms in the way mandated by the add/edit task forms.
+     * Finds the IDs for each room associated to a job in a list, and returns them. This is used for the purpose of
+     * being able to display the rooms in the way mandated by the add/edit job forms.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRooms    the list of rooms associated with the task
+     * @param jobRooms     the list of rooms associated with the job
      * @return a list of Long IDs of the rooms
      */
-    public List<Long> getRoomIds(Long renovationId, List<Room> taskRooms) {
+    public List<Long> getRoomIds(Long renovationId, List<Room> jobRooms) {
         List<Long> roomIds = new ArrayList<>();
-        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
-        if (taskRooms != null) {
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).orElse(null);
+        if (jobRooms != null && allRooms != null) {
             for (Room room : allRooms) {
-                if (taskRooms.contains(room)) {
+                if (jobRooms.contains(room)) {
                     roomIds.add(room.getId());
                 }
             }

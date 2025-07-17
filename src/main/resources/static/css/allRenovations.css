@@ -1,0 +1,37 @@
+#renovationCard {
+    min-width: 20rem;
+    max-width: 28rem;
+    min-height: 21rem;
+}
+
+#roomBadge {
+    background: rgb(86, 153, 227);
+    font-weight: 300;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+}
+
+#cols {
+    max-height: 26rem;
+}
+
+#roomBadgeDotted {
+    background: rgb(255, 255, 255);
+    font-weight: 500;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+    color: black;
+}
+
+/*pagination active page */
+.page-link.active {
+    color: #FD3735;
+    background-color: #cacaca;
+    border-color: #b6b6b6;
+}
+
+.bi-person-fill-lock {
+    fill: currentColor;
+}

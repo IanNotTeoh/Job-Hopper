@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.controller.PasswordController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +18,7 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class SendEmailService {
-    Logger logger = LoggerFactory.getLogger(PasswordController.class);
+    Logger logger = LoggerFactory.getLogger(SendEmailService.class);
     @Autowired
     private JavaMailSender javaMailSender;
 
@@ -29,10 +28,10 @@ public class SendEmailService {
     @Value("${app.base-url}")
     private String baseUrl;
 
-    @Value("$(spring.mail.username)")
+    @Value("${spring.mail.username}")
     private String fromEmailId;
 
-    @Value("$(spring.mail.password)")
+    @Value("${spring.mail.password}")
     private String emailPassword;
 
     /**
@@ -54,9 +53,7 @@ public class SendEmailService {
             javaMailSender.send(simpleMailMessage);
             return CompletableFuture.completedFuture(null);
         } catch (Exception e) {
-            logger.info("Email username is {}", fromEmailId);
-            logger.info("Email password is {}", emailPassword);
-            logger.error("Failed to send email to {}", to, e);
+            logger.error("Failed to send email");
             return CompletableFuture.failedFuture(e);
         }
     }
