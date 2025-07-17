@@ -52,4 +52,9 @@ Feature: Add Image to Job
     And I submit a file that is valid
     Then an error message tells me "You can upload a maximum of 3 images"
 
+  Scenario: AC13 - Only up to three images may be uploaded for a job on Edit Job
+    Given I have already created a job that includes 3 uploaded images
+    When I navigate to the edit job page for that job
+    And I submit a file that is valid
+    Then an error message tells me "You can upload a maximum of 3 images"
 

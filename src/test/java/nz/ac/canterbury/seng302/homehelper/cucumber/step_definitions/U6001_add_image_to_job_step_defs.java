@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -370,9 +369,5 @@ public class U6001_add_image_to_job_step_defs {
                 Files.deleteIfExists(filePath);
             }
         }
-    }
-
-    @And("")
-    public void iSubmitAFileThatIsNotEitherAPngJpgOrSvgDuringJobEditing() {
     }
 }
