@@ -121,7 +121,7 @@ public class JobServiceTest {
         image1.delete();
     }
     @Test
-    void getJobImage_ReturnFile_DoesNotExistingFile() throws IOException {
+    void getJobImage_ReturnFile_DoesNotExistingFile(){
         String image1 = "/jobImage/image12.png";
 
         RuntimeException ex = assertThrows(RuntimeException.class,

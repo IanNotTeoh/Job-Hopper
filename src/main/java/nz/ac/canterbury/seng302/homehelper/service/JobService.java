@@ -22,6 +22,7 @@ import java.util.*;
 public class JobService {
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
+    public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
 
     @Value("${app.image-path-directory}")
     private String imagePathDirectory;
@@ -138,7 +139,7 @@ public class JobService {
             job.get().setIcon(iconClass);
             jobRepository.save(job.get());
         } else {
-            throw new EntityNotFoundException("Job not found");
+            throw new EntityNotFoundException(JOB_NOT_FOUND_MESSAGE);
         }
     }
 
@@ -166,7 +167,7 @@ public class JobService {
      */
     public List<String> getJobImagePaths(Long jobId) {
         Job job = jobRepository.findJobByJobId(jobId)
-                .orElseThrow(() -> new EntityNotFoundException("Job not found"));
+                .orElseThrow(() -> new EntityNotFoundException(JOB_NOT_FOUND_MESSAGE));
 
         return job.getImageFilenames().stream()
                 .map(fullPath -> {
@@ -196,7 +197,7 @@ public class JobService {
             }
             return imageFiles;
         } else {
-            throw new EntityNotFoundException("Job not found");
+            throw new EntityNotFoundException(JOB_NOT_FOUND_MESSAGE);
         }
     }
     /**
