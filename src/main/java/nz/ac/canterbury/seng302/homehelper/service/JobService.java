@@ -46,8 +46,11 @@ public class JobService {
     public Job createJob(String jobName, String jobDescription, List<Room> jobRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
         LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
-        job.setRoomsList(jobRooms);
-        return jobRepository.save(job);
+        job.getRooms().clear();
+        job.getRooms().addAll(jobRooms);
+        Job savedJob = jobRepository.save(job);
+        renovationService.updateRenovationRecord(renovationRecord);
+        return savedJob;
     }
 
     /**

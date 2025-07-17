@@ -137,6 +137,7 @@ public class RenovationService {
                 renovationRecord.getRooms().add(newRoom);
             }
         }
+        updateRenovationRecord(renovationRecord);
     }
 
 

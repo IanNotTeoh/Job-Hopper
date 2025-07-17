@@ -23,10 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
@@ -278,7 +275,7 @@ public class RenovationJobController {
             return REDIRECT_LOGIN;
         }
         if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
-            logger.info("GET /redirect-all-renovations");
+            logger.info("GET /");
             return REDIRECT_HOME;
         }
         return null;
@@ -335,7 +332,6 @@ public class RenovationJobController {
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     Model model) {
         logger.info("GET /renovationjob/{userId}/{jobId}");
-
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
 

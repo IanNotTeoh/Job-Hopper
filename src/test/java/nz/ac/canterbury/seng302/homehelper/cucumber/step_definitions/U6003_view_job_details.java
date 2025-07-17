@@ -5,7 +5,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -72,14 +71,18 @@ public class U6003_view_job_details {
         this.currentUser = userService.addUser(validUser);
         SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken("test@gmail.com", "1234Test!")));
 
-        currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", this.currentUser);
-        renovationService.newRenovationRecord(currentRenovation);
+        currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", currentUser);
+        RenovationRecord savedRenovation = renovationService.newRenovationRecord(currentRenovation);
 
-        jobService.createJob("jobName", "description", List.of(new Room()), LocalDate.now().plusDays(1).toString(), currentRenovation);
+        renovationService.updateRoomsSafely(savedRenovation, List.of("room1"));
+        jobService.createJob("jobName", "description", savedRenovation.getRooms(), LocalDate.now().plusDays(1).toString(), savedRenovation);
+
+        currentRenovation = renovationService.getAllRenovationRecords(currentUser.getUid().intValue()).getFirst();
     }
 
     @Given("I am on the jobs tab of my renovation")
     public void i_am_on_the_jobs_tab_of_my_renovation() throws Exception {
+
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
                         .with(csrf()))
                 .andExpect(status().isOk())
@@ -99,7 +102,10 @@ public class U6003_view_job_details {
 
     @When("I click on a job")
     public void i_click_on_a_job() throws Exception {
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovationjob/" + currentUser.getUid() + "/" + currentRenovation.getJobs().getFirst().getJobId())
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
+
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovationjob/" + currentUser.getUid() +
+                                "/" + currentRenovation.getJobs().getFirst().getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
