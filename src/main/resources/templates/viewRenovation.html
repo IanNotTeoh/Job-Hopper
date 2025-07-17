@@ -167,36 +167,39 @@
                     <div class="col d-flex justify-content-center" id
                             ="jobCardContainer"
                          th:each="job : ${renovationJobs}">
-                            <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
-                                <div class="position-relative">
-                                    <div class="position-absolute top-0 start-0 p-2 z-3"
-                                         th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
-                                    </div>
+                        <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
+                            <div class="position-relative">
+                                <div class="position-absolute top-0 start-0 p-2 z-3"
+                                     th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
+                                </div>
 
-                                    <a class="text-decoration-none d-block w-100" th:href="@{/notImplementedPath}">
+                                <a class="text-decoration-none d-block w-100" th:href="@{/notImplementedPath}">
                                     <div class="overflow-hidden"
                                          id="jobImageCardContainer">
                                         <img alt="Room Image"
                                              class="img-fluid w-100 h-100 object-fit-cover"
-                                             onerror="this.onerror=null; this.src='/css/images/default_job.jpg';"
-                                             th:src="${allJobPicPaths[job.getJobId][0]}">
-                                    </div>
-                                    </a>
-                                </div>
+                                             th:src="${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
+                                             ? allJobPicPaths[job.jobId][0]
+                                             : '/css/images/default_job.jpg'}">
 
-                                <a class="d-flex flex-fill text-decoration-none" style="color: inherit;" th:href="@{/notImplementedPath} ">
-                                    <div class="card-body d-flex flex-column">
-                                        <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
-                                            <span th:text="${job.getName()}"></span>
-                                        </h5>
-
-                                        <p class="card-text text-muted small mb-3 mt-auto">
-                                            <strong>Due Date:</strong>
-                                            <span th:text="${job.dueDate != null ? #temporals.format(job.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
-                                        </p>
                                     </div>
                                 </a>
                             </div>
+
+                            <a class="d-flex flex-fill text-decoration-none" style="color: inherit;"
+                               th:href="@{/notImplementedPath} ">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
+                                        <span th:text="${job.getName()}"></span>
+                                    </h5>
+
+                                    <p class="card-text text-muted small mb-3 mt-auto">
+                                        <strong>Due Date:</strong>
+                                        <span th:text="${job.dueDate != null ? #temporals.format(job.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
                 <div th:insert="fragments/pagination :: pager"></div>
