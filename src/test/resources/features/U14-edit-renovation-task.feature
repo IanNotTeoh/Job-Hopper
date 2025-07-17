@@ -1,7 +1,9 @@
 Feature: Edit Renovation Job
 
   Background:
-    Given I am logged in as a user with renovation jobs
+    Given I am logged in as a user
+    And I have a renovation record
+    And the renovation record has a job
 
   Scenario: AC1 - View all jobs on renovation record details page
     When I view the renovation record details page
@@ -16,12 +18,12 @@ Feature: Edit Renovation Job
     Then I am redirected back to the renovation record details page
 
     Examples:
-    |Updated Job|Updated description| Due date|
-    | "Updated Job"|"Updated Job"   | 30/12/2025|
-    | "Updated Job1"|"Remote work has transformed how companies operate and how employees engage with their roles. Flexibility in location and hours can increase productivity, improve work-life balance, and reduce overhead costs for businesses. However, it also introduces challenges such as maintaining communication, managing time zones, and preserving company culture. Employers must implement clear policies, use effective collaboration tools, and foster trust to ensure that remote work is sustainable and successful."   | 29/02/2024|
-    | "Updated Job2"|"This job involves updating the kitchen cabinetry, repainting the walls, and installing modern lighting fixtures"   | 15-01-2026 |
-    | "Updated Job3"|"This update is part of a broader home renovation plan designed to modernize the living space before the holiday season."   | 9/3/2025 |
-    | "Updated Job4"|"It includes removal of old materials, careful prep work, and coordination with electricians and painters to meet the specified timeline."   | 16.09.2027 |
+      | Updated Job    | Updated description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Due date   |
+      | "Updated Job"  | "Updated Job"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 30/12/2025 |
+      | "Updated Job1" | "Remote work has transformed how companies operate and how employees engage with their roles. Flexibility in location and hours can increase productivity, improve work-life balance, and reduce overhead costs for businesses. However, it also introduces challenges such as maintaining communication, managing time zones, and preserving company culture. Employers must implement clear policies, use effective collaboration tools, and foster trust to ensure that remote work is sustainable and successful." | 29/02/2024 |
+      | "Updated Job2" | "This job involves updating the kitchen cabinetry, repainting the walls, and installing modern lighting fixtures"                                                                                                                                                                                                                                                                                                                                                                                                      | 15-01-2026 |
+      | "Updated Job3" | "This update is part of a broader home renovation plan designed to modernize the living space before the holiday season."                                                                                                                                                                                                                                                                                                                                                                                              | 9/3/2025   |
+      | "Updated Job4" | "It includes removal of old materials, careful prep work, and coordination with electricians and painters to meet the specified timeline."                                                                                                                                                                                                                                                                                                                                                                             | 16.09.2027 |
 
   Scenario: AC4 - Submit job form with an invalid name
     When I submit the edit job form with invalid name ""
@@ -49,12 +51,12 @@ Feature: Edit Renovation Job
     Then I see an error message "Date is not in valid format, DD/MM/YYYY"
 
     Examples:
-    |Due date|
-    |2025-01-01|
-    |03.14.2025|
-    |01/13/2025|
-    |2025/12/31|
-    |14 July 2025|
+      | Due date     |
+      | 2025-01-01   |
+      | 03.14.2025   |
+      | 01/13/2025   |
+      | 2025/12/31   |
+      | 14 July 2025 |
 
 
   Scenario: AC10 - Submit job form with a past due date

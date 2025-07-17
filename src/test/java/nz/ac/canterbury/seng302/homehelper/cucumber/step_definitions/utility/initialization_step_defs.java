@@ -1,0 +1,68 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
+
+import io.cucumber.java.en.Given;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+public class initialization_step_defs {
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private RenovationService renovationService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Autowired
+    private SessionValidator sessionValidator;
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
+
+    @Given("I am logged in as a user")
+    public void i_am_logged_in_as_a_user() throws Exception {
+        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
+        userService.addUser(cucumberTestContext.currentUser);
+
+        var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
+        var authentication = authenticationManager.authenticate(authToken);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    @Given("I have a renovation record")
+    public void i_have_a_renovation_record() throws Exception {
+        cucumberTestContext.currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser);
+        renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
+    }
+
+    @Given("the renovation record has a job")
+    public void the_renovation_record_has_a_job() throws Exception {
+        List<Room> roomsList = new ArrayList<>();
+
+        String jobName = "Test Job";
+        String jobDescription = "Test job description";
+        String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+        cucumberTestContext.currentJob = jobService.createJob(jobName, jobDescription, roomsList, dueDate, cucumberTestContext.currentRenovation);
+    }
+}
