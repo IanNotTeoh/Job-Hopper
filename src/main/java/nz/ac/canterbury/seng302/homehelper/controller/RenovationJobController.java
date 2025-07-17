@@ -256,14 +256,12 @@ public class RenovationJobController {
                                   required = false) String previousImagesJson,
                           @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                           Model model)  {
-
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);
 
         if (displayJob.isPresent() && recordToUpdate.isPresent()) {
-
             Job editJob = displayJob.get();
             RenovationRecord renovationRecord = recordToUpdate.get();
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
@@ -271,17 +269,7 @@ public class RenovationJobController {
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
-            // Log allImagesData
-            logger.info("Received allImagesData (existing image paths) JSON: {}", previousImagesJson);
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
-            if (jobImages != null) {
-                logger.info("Received {} uploaded jobImages:", jobImages.size());
-                for (MultipartFile file : jobImages) {
-                    logger.info(" - {} (size: {} bytes, type: {})", file.getOriginalFilename(), file.getSize(), file.getContentType());
-                }
-            } else {
-                logger.info("No new jobImages uploaded.");
-            }
             List<String> images = new ArrayList<>();
                 try {
                     images= transformJsonStringToListOfString(previousImagesJson);
@@ -295,10 +283,8 @@ public class RenovationJobController {
                 }
             if (errors.isEmpty()) {
                 try {
-                    logger.info("Updating job images" + String.join(",", images));
                     updateJobEntity(editJob, jobName, jobDescription,
                             selectedRooms, date,jobImages ,images,jobImagesUploaded);
-
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }

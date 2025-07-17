@@ -85,30 +85,6 @@
                     </div>
                 </div>
 
-                <div class="mb-3 position-relative">
-                    <label class="form-label h5 fw-semibold" for="jobImageUpload">Upload Images</label>
-                    <input accept="image/*" class="form-control"
-                           id="jobImageUpload" multiple name="jobImages"
-                           type="file">
-                    <input type="hidden" id="allImagesInput" name="allImagesData" />
-                    <div class="d-flex flex-wrap gap-2 mt-3"
-                         id="imagePreviewContainer"
-                         th:attr="data-job-images=${jobImages}">
-                    </div>
-                </div>
-
-                <!-- Error fields for the file upload, client side implementation to prevent users from uploading >3 images -->
-                <!-- Since JS can't interact with Thymeleaf  -->
-                <div class="alert alert-danger mt-2 d-none" id="clientSideFileUploadError" role="alert">
-                    <span id="clientSideFileUploadErrorMessage"></span>
-                </div>
-
-                <div class="alert alert-danger mt-2"
-                     role="alert"
-                     th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
-                    <span th:utext="${renovationJobDateErrorMessage}"></span>
-                </div>
-
                 <!--Job date input-->
                 <div class="mb-3 position-relative">
                     <label class="form-label h5 fw-semibold" for="jobDate">Job Due Date</label>
@@ -136,6 +112,31 @@
                      role="alert"
                      th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
                     <span th:utext="${renovationJobDateErrorMessage}"></span>
+                </div>
+
+                <!--Job image area-->
+                <div class="mb-3 position-relative">
+                    <label class="form-label h5 fw-semibold" for="jobImageUpload">Upload Images</label>
+                    <input accept="image/*" class="form-control"
+                           id="jobImageUpload" multiple name="jobImages"
+                           type="file">
+                    <input type="hidden" id="allImagesInput" name="allImagesData" />
+                    <div class="d-flex flex-wrap gap-2 mt-3"
+                         id="imagePreviewContainer"
+                         th:attr="data-job-images=${jobImages}">
+                    </div>
+                </div>
+
+                <!-- Error fields for the file upload, client side implementation to prevent users from uploading >3 images -->
+                <!-- Since JS can't interact with Thymeleaf  -->
+                <div class="alert alert-danger mt-2 d-none" id="clientSideFileUploadError" role="alert">
+                    <span id="clientSideFileUploadErrorMessage"></span>
+                </div>
+
+                <div class="alert alert-danger mt-2"
+                     role="alert"
+                     th:if="${fileErrorMessage != null and #strings.trim(fileErrorMessage) != ''}">
+                    <span th:utext="${fileErrorMessage}"></span>
                 </div>
 
                 <!-- Other Error Messages -->
