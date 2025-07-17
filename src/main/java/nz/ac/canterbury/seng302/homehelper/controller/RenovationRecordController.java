@@ -227,12 +227,8 @@ public class RenovationRecordController {
             if (errors.isEmpty()) {
                 displayRecord.setName(name);
                 displayRecord.setDescription(description);
-//                List<Room> roomList = renovationService.createRooms(rooms,
-//                        displayRecord);
                 renovationService.updateRoomsSafely(displayRecord, rooms);
-//                displayRecord.setRoomsList(roomList);
                 renovationService.updateRenovationRecord(displayRecord);
-
                 addRecordModelAttributes(model, displayRecord, userIdAsInt);
                 if (shouldCheckLocation) {
                     Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, displayRecord.getRenovationId());
@@ -304,7 +300,6 @@ public class RenovationRecordController {
                     return NOT_FOUND;
                 }
                 model.addAttribute("publicity", renovationRecord.getPublicity());
-                logger.info(String.valueOf(isPublicRecord));
                 addRenovationJobAttributes(model, allJobs);
                 model.addAttribute("userOwnsRecord", true);
                 addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
