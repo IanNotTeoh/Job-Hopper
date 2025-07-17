@@ -7,6 +7,7 @@ import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -24,13 +25,13 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
@@ -293,6 +294,7 @@ public class RenovationJobController {
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+                model.addAttribute("jobId", jobId);
                 try {
                     addJobImagesToModel(jobId, model);
                 } catch (Exception e) {
@@ -329,6 +331,26 @@ public class RenovationJobController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error"); //500
         }
+    }
+
+    @GetMapping("/get-job-images")
+    public  ResponseEntity<List<Map<String, String>>> getJobImages(@RequestParam("jobId") Long jobId) throws IOException {
+        List<File> imageFiles = jobService.getJobImageFiles(jobId);
+        List<Map<String, String>> images = new ArrayList<>();
+
+        for (File file : imageFiles) {
+            byte[] fileBytes = Files.readAllBytes(file.toPath());
+            String mimeType = Files.probeContentType(file.toPath());
+            String base64 = Base64.getEncoder().encodeToString(fileBytes);
+            String dataUrl = "data:" + mimeType + ";base64," + base64;
+
+            images.add(Map.of(
+                    "filename", file.getName(),
+                    "dataUrl", dataUrl
+            ));
+        }
+
+        return ResponseEntity.ok(images);
     }
 
     /**

@@ -178,4 +178,30 @@ public class JobService {
                 })
                 .toList();
     }
+
+    public List<File> getJobImageFiles(Long jobId) {
+        Optional<Job> job = jobRepository.findJobByJobId(jobId);
+        if (job.isPresent()) {
+            List<File> imageFiles = new ArrayList<>();
+            List<String> imageFilenames = job.get().getImageFilenames();
+            for (String jobFilename : imageFilenames) {
+                File image = getJobImage(jobFilename);
+                imageFiles.add(image);
+            }
+            return imageFiles;
+        } else {
+            throw new EntityNotFoundException("Job not found");
+        }
+    }
+
+    public File getJobImage(String jobFilename ) {
+
+        File file = new File(jobFilename);
+
+        if (!file.exists() || !file.isFile()) {
+            throw new RuntimeException("Job image not found: " + jobFilename);
+        }
+        return file;
+    }
+
 }
