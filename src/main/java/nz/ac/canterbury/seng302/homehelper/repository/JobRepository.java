@@ -18,15 +18,6 @@ import java.util.Optional;
 @Repository
 public interface JobRepository extends CrudRepository<Job, Long> {
     /**
-     * Gets one specific Job from persistence
-     *
-     * @param jobId Long job_id to uniquely identify a job
-     * @return the requested Job currently saved in persistence
-     */
-    @Query("SELECT f FROM Job f WHERE f.jobId = :jobId")
-    Optional<Job> findById(long jobId);
-
-    /**
      * Gets all Jobs from persistence
      *
      * @return all Jobs currently saved in persistence
@@ -49,7 +40,7 @@ public interface JobRepository extends CrudRepository<Job, Long> {
      * @return all Jobs currently saved in persistence
      */
     @Query("SELECT f FROM Job f WHERE f.jobId = :job_id")
-    Optional<Job> findJobByJobAndRenovationIds(@Param("job_id") Long jobId);
+    Optional<Job> findJobByJobId(@Param("job_id") Long jobId);
 
     /**
      * Gets job by name and renovation id

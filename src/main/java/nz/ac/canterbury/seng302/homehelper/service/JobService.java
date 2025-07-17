@@ -6,11 +6,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.util.*;
@@ -20,6 +22,12 @@ import java.util.*;
 public class JobService {
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
+
+    @Value("${app.image-path-directory}")
+    private String imagePathDirectory;
+
+    @Value("${app.job-image-path-directory}")
+    private String jobImagePathDirectory;
 
     @Autowired
     public JobService(JobRepository jobRepository, RenovationService renovationService) {
@@ -44,6 +52,36 @@ public class JobService {
         LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
         job.setRoomsList(jobRooms);
+        return jobRepository.save(job);
+    }
+    /**
+     * Creates and saves a Job with the provided details and associated image
+     * paths.
+     * This method sets the job's name, description, due date, associated rooms, and image filenames,
+     * and persists it to the database.
+     *
+     * <p><strong>Mostly used for:</strong></p>
+     *     Seeding data into the database during testing.
+     *     Programmatically adding jobs to the database in setup methods.
+     *
+     * @param jobName          the name of the job
+     * @param jobDescription   the description of the job
+     * @param jobRooms         the list of associated rooms
+     * @param dueDate          the due date of the job as a string in "dd/MM/yyyy" format
+     * @param renovationRecord the renovation record this job is associated with
+     * @param imagePath        the list of image file paths to associate with the job
+     * @return the saved Job entity
+     * @throws ParseException if the date format is invalid
+     */
+
+    public Job createJobWithImages(String jobName, String jobDescription,
+                                   List<Room> jobRooms, String dueDate,
+                                   RenovationRecord renovationRecord,
+                                   List<String> imagePath) throws ParseException {
+        LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
+        Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
+        job.setRoomsList(jobRooms);
+        job.setImageFilenames(imagePath);
         return jobRepository.save(job);
     }
 
@@ -95,7 +133,7 @@ public class JobService {
      * @throws EntityNotFoundException if no job with the given ID is found
      */
     public void updateIcon(Long jobId, String iconClass) throws EntityNotFoundException {
-        Optional<Job> job = jobRepository.findJobByJobAndRenovationIds(jobId);
+        Optional<Job> job = jobRepository.findJobByJobId(jobId);
         if (job.isPresent()) {
             job.get().setIcon(iconClass);
             jobRepository.save(job.get());
@@ -117,6 +155,27 @@ public class JobService {
         return jobRepository.findAllJobPagesByRecord(recordId, pageable);
     }
 
+
+    /**
+     * Retrieves a list of web-accessible image paths associated with a specific job,
+     * formatted for display on the front end.
+     *
+     * @param jobId The ID of the job whose image paths are to be retrieved.
+     * @return A list of web-accessible image paths (e.g., /jobImage/xyz.png)
+     * @throws EntityNotFoundException if the job with the given ID does not exist.
+     */
+    public List<String> getJobImagePaths(Long jobId) {
+        Job job = jobRepository.findJobByJobId(jobId)
+                .orElseThrow(() -> new EntityNotFoundException("Job not found"));
+
+        return job.getImageFilenames().stream()
+                .map(fullPath -> {
+                    String filename = new File(fullPath).getName();
+                    return "/jobImage/" + filename;
+                })
+                .toList();
+    }
+
     /**
      * Maps each job with a list of formatted image names for html templates to use
      * @param allJobs all the jobs belonging to a renovation
@@ -125,45 +184,8 @@ public class JobService {
     public Map<Long, List<String>> getAllJobPicPaths(Page<Job> allJobs) {
         Map<Long, List<String>> jobPicPaths = new HashMap<>();
         for (Job job : allJobs) {
-            jobPicPaths.put(job.getJobId(), formatPicturePaths(job));
+            jobPicPaths.put(job.getJobId(), getJobImagePaths(job.getJobId()));
         }
         return jobPicPaths;
-    }
-
-    /**
-     * Determines which file path to fetch the job picture from.
-     * Used by controllers that need to display the nav bar in order to add the
-     * file path to the model attribute
-     *
-     * @param job the job
-     * @return list of string paths of the job pictures
-     */
-    private List<String> formatPicturePaths(Job job) {
-        if (job == null) {
-            return List.of("/css/images/default_job.png");
-        }
-        List<String> jobFilePaths = job.getImageFilenames();
-        List<String> formattedFilePaths = new ArrayList<>();
-
-        if (jobFilePaths != null && !jobFilePaths.isEmpty()) {
-            for (String jobFilePath : jobFilePaths) {
-                formattedFilePaths.add("/jobPic/" + getJobPicFileName(jobFilePath));
-            }
-            return formattedFilePaths;
-        }
-        return List.of("/css/images/default_job.png");
-    }
-
-    /**
-     * Retrieves the Job picture name from a filepath
-     * the replace method overrides windows storage method of \ forward slashes
-     * rather than / forward slashes on linux
-     *
-     * @param filePath containing the profile pic name
-     * @return string of the profile pic name
-     */
-    private String getJobPicFileName(String filePath) {
-        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
-        return filePath.substring(filePath.lastIndexOf("/") + 1);
     }
 }

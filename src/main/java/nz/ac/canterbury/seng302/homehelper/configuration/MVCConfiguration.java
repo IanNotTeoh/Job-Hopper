@@ -25,10 +25,13 @@ public class MVCConfiguration implements WebMvcConfigurer {
 
         // Check directory exists, otherwise make one
         String uploadPathProfile = ("file:" + currentDir + imagePathDirectory + profileImagePathDirectory);
-        String uploadPathJob = ("file:" + currentDir + imagePathDirectory + jobImagePathDirectory);
 
         registry.addResourceHandler("/profilePic/**").addResourceLocations(uploadPathProfile);
-        registry.addResourceHandler("/jobPic/**").addResourceLocations(uploadPathJob);
+
+        // Job picture
+        String uploadPathJob = ("file:" + currentDir + imagePathDirectory + jobImagePathDirectory);
+
+        registry.addResourceHandler("/jobImage/**").addResourceLocations(uploadPathJob);
 
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/", "classpath:/public/", "classpath:/resources/", "classpath:/META-INF/resources/");
