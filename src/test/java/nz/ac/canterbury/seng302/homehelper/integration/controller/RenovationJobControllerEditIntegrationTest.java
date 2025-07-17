@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
@@ -10,12 +11,16 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
@@ -23,19 +28,29 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.hamcrest.Matchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class RenovationJobControllerEditIntegrationTest {
-
+    private final byte[] lessThanFiveMb = new byte[1];
+    private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
     public static final String ROOM_1 = "room1";
     public static final String ROOM_2 = "room2";
     private final String validUserPassword = "Password123!";
@@ -44,6 +59,13 @@ public class RenovationJobControllerEditIntegrationTest {
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
     private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
     private MockMvc mockMvc;
+    private ObjectMapper objectMapper= new ObjectMapper();
+    String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
+    @Value("${app.job-image-path-directory}")
+    private String jobImagePathDirectory;
+    @Value("${app.image-path-directory}")
+    private String imagePathDirectory;
+
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -62,7 +84,12 @@ public class RenovationJobControllerEditIntegrationTest {
 
     @BeforeEach
     void resetRepository() {
+        userRepository.deleteAll();
         SecurityContextHolder.clearContext();
+    }
+    @AfterEach
+    void cleanupAfterTest() throws IOException {
+        deleteDirectoryRecursively(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory));
     }
 
     @PostConstruct
@@ -182,6 +209,197 @@ public class RenovationJobControllerEditIntegrationTest {
                 .andExpect(view().name("editJob.html"))
                 .andExpect(model().attributeExists("jobNameErrorMessage"));
     }
+
+    @Test
+    @Transactional
+    public void testGetJob_WithImages_ModelContainsJobImages() throws Exception {
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        String fullPath1 = Paths.get(jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
+        String fullPath2 = Paths.get(jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
+        Job job = jobService.createJobWithImages("job1", "this is a job",
+                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+        List<String> expectedWebPaths = List.of(
+                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png",
+                "/jobImage/2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png"
+        );
+        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
+
+        mockMvc.perform(get("/renovation/{id}/job/edit/{recordId}/{jobId}",
+                        validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob.html"))
+                .andExpect(model().attribute("jobName", "job1"))
+                .andExpect(model().attribute("jobDescription", "this is a job"))
+                .andExpect(model().attribute("jobDate", dueDate))
+                .andExpect(model().attribute("rooms", Matchers.contains(
+                        Matchers.hasProperty("name", is("room1")),
+                        Matchers.hasProperty("name", is("room2"))
+                )))
+                .andExpect(model().attribute("jobImages", jobImagesJson));
+        assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
+    }
+
+    @Test
+    @Transactional
+    public void testEditJob_WithImages_MoreThan3Images() throws Exception {
+        MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
+        MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
+        String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
+        Job job = jobService.createJobWithImages("job1", "this is a job",
+                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+        List<String> expectedWebPaths = List.of(
+                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png",
+                "/jobImage/2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png"
+        );
+        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
+
+        mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
+                        validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
+                .file(file1)
+                .file(file2)
+                .param("jobName", "Job 1")
+                .param("jobDescription", "Limpiar cocina")
+                .param("jobDate",
+                        futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
+                                "/yyyy")))
+                .param("allImagesData", jobImagesJson)).andExpect(view().name(
+                        "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
+    }
+
+    @Test
+    @Transactional
+    public void testEditJob_WithImages_bigFile() throws Exception {
+        MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", largerThanFiveMb);
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
+        String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
+        Job job = jobService.createJobWithImages("job1", "this is a job",
+                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+        List<String> expectedWebPaths = List.of(
+                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png"
+        );
+        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
+
+        mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
+                validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
+                .file(file2)
+                .param("jobName", "Job 1")
+                .param("jobDescription", "Limpiar cocina")
+                .param("jobDate",
+                        futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
+                                "/yyyy")))
+                .param("allImagesData", jobImagesJson)).andExpect(view().name(
+                "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
+        assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
+    }
+
+    @Test
+    @Transactional
+    public void testEditJob_WithImages_invalidType() throws Exception {
+        MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.gif"
+                , "image/gif", lessThanFiveMb);
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
+        String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
+        Job job = jobService.createJobWithImages("job1", "this is a job",
+                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+        List<String> expectedWebPaths = List.of(
+                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png"
+        );
+        String jobImagesJson = objectMapper.writeValueAsString(expectedWebPaths);
+
+        mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
+                validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
+                .file(file2)
+                .param("jobName", "Job 1")
+                .param("jobDescription", "Limpiar cocina")
+                .param("jobDate",
+                        futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
+                                "/yyyy")))
+                .param("allImagesData", jobImagesJson)).andExpect(view().name(
+                "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
+        assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
+    }
+
+    @Test
+    @Transactional
+    public void testEditJob_AddNewImages_RemoveOldImages() throws Exception {
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
+
+        MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.png", "image/png", lessThanFiveMb);
+        MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
+
+        String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
+        String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        Job job = jobService.createJobWithImages("job1", "this is a job",
+                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+        List<String> expectedWebPaths = List.of(
+                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png"
+        );
+        String imagesJson = objectMapper.writeValueAsString(expectedWebPaths);
+
+        mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
+                        validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
+                        .file(file1)
+                        .file(file2)
+                        .param("jobName", "Job After Edit")
+                        .param("jobDescription", "Updated desc")
+                        .param("jobDate", "17/07/2025")
+                        .param("allImagesData", imagesJson) // old ones kept
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + savedRenovation.getRenovationId()));
+
+        Optional<Job> updated = jobService.getOneJob(job.getJobId());
+
+        List<String> storedImagePaths = updated.get().getImageFilenames();
+        assertEquals(3, storedImagePaths.size());
+        System.out.println(storedImagePaths);
+        assertTrue(storedImagePaths.stream().anyMatch(p -> p.contains("2_9275863e-a007-4d3d-b407-dfaebf498843.png")));
+        assertFalse(storedImagePaths.stream().anyMatch(p -> p.contains(
+                "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png")));
+    }
+
+
+
+    /**
+     * Deletes each file inside the given directory. Provided by ChatGPT
+     *
+     * @param dir directory to delete
+     * @throws IOException when failing to delete a file.
+     */
+    private void deleteDirectoryRecursively(Path dir) throws IOException {
+        if (Files.exists(dir)) {
+            Files.walk(dir)
+                    .sorted(Comparator.reverseOrder())
+                    .forEach(path -> {
+                        try {
+                            Files.delete(path);
+                        } catch (IOException e) {
+                            throw new RuntimeException("Could not delete " + path, e);
+                        }
+                    });
+        }
+    }
+
+
 
     @Test
     void testEditJobWithLocation_JobHasLocation_ReturnsEditPageWithLocation() throws Exception {

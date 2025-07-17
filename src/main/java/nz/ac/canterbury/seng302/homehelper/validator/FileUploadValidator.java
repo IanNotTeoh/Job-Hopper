@@ -82,6 +82,30 @@ public class FileUploadValidator {
             }
         }
     }
+    /**
+     * Validator function to validate Job Images for content type, emptiness and if they are less than 5MB
+     *
+     * @param jobImages List of files to validate
+     * @param errors    Map<String, String> of errors
+     */
+    public void validateJobImageEdit(List<MultipartFile> jobImages, Map<String,
+            String> errors, int numberOfKeptImages) {
+        if (jobImages != null) {
+            if (jobImages.size()+numberOfKeptImages > 3) {
+                addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED);
+            }
+            for (MultipartFile image : jobImages) {
+                if (image.isEmpty()) {
+                    addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, EMPTY_FILE);
+                }
+
+                if (image.getSize() >= FIVE_MB_LIMIT) {
+                    addErrorsToHashMap(errors, FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE);
+                }
+                validateImageType(image, errors);
+            }
+        }
+    }
 
     /**
      * Takes in an image file and checks to see if its either png, jpeg, or svg.

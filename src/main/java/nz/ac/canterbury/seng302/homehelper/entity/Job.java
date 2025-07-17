@@ -64,6 +64,9 @@ public class Job {
      */
     public Job() {
     }
+    public void setJobId(Long jobId) {
+        this.jobId = jobId;
+    }
 
     public Long getJobId() {
         return jobId;
