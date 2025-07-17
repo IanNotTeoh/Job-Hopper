@@ -4,10 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -57,6 +54,8 @@ public class RenovationJobControllerTest {
     private FileUploadService fileUploadService;
     @MockBean
     private FileUploadValidator fileUploadValidator;
+    @MockBean
+    private LocationService locationService;
 
 
     @Test

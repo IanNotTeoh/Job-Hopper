@@ -2,10 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterEach;
@@ -32,6 +31,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.hamcrest.Matchers.is;
@@ -59,6 +59,8 @@ class RenovationJobControllerNewIntegrationTest {
     private RenovationJobController renovationJobController;
     @Autowired
     private RenovationService renovationService;
+    @Autowired
+    private JobService jobService;
     @MockBean
     private JavaMailSender javaMailSender;
 
@@ -248,6 +250,25 @@ class RenovationJobControllerNewIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
         Assertions.assertTrue(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
+    }
+
+    @Test
+    void TestCreateJob_ValidLocation_JobLocationIsAdded() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "Job 2")
+                        .param("jobDescription", "Electric Boogaloo")
+                        .param("city", "testCity")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 2", renovationRecord.getRenovationId());
+        Assertions.assertNotNull(testJob);
+        Location location = testJob.get().getLocation();
+        Assertions.assertEquals("testCity", location.getCity());
+        Assertions.assertEquals("testSuburb", location.getSuburb());
     }
 
     /**

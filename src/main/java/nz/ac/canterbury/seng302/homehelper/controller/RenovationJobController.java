@@ -4,10 +4,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -43,15 +46,16 @@ public class RenovationJobController {
     private final FileUploadValidator fileUploadValidator;
     private final RenovationService renovationService;
     private final JobService jobService;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
-    public RenovationJobController(SessionValidator sessionValidator,
-                                   RenovationValidator renovationValidator,
-                                   RenovationService renovationService,
-                                   JobService jobService,
-                                   FileUploadService fileUploadService,
-                                   FileUploadValidator fileUploadValidator, ObjectMapper objectMapper) {
+    RenovationJobController(SessionValidator sessionValidator,
+                            RenovationValidator renovationValidator,
+                            RenovationService renovationService,
+                            JobService jobService,
+                            FileUploadService fileUploadService,
+                            FileUploadValidator fileUploadValidator, LocationService locationService, ObjectMapper objectMapper) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -59,6 +63,7 @@ public class RenovationJobController {
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
         this.objectMapper = objectMapper;
+        this.locationService = locationService;
     }
 
     /**
@@ -113,12 +118,15 @@ public class RenovationJobController {
                                @RequestParam(value = "jobDate", required =
                                        false)
                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
                                @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                                Model model) {
 
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+
         if (recordToUpdate.isPresent()) {
             RenovationRecord renovationRecord = recordToUpdate.get();
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
@@ -136,6 +144,9 @@ public class RenovationJobController {
                     if (jobImagesUploaded) {
                         uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
+                    Location location = locationService.updateOrAddJobLocationById(suburb, city, createdJob.getJobId());
+                    createdJob.setLocation(location);
+                    jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -179,8 +190,7 @@ public class RenovationJobController {
     public String displayEditRecord(@PathVariable int recordId,
                                     @PathVariable("id") Long userId,
                                     @PathVariable int jobId,
-                                    Model model){
-
+                                    Model model) {
         String redirect = checkAuthenticatedUser(userId, (long) recordId);
         if (redirect != null) return redirect;
         Optional<Job> displayJob = jobService.getOneJob((long) jobId);
@@ -191,10 +201,14 @@ public class RenovationJobController {
             RenovationRecord thisRecord = owningRecord.get();
             List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
             List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
+            Location jobLocation = editJob.getLocation();
             String localDate = null;
 
             if (editJob.getDueDate() != null) {
                 localDate = editJob.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            }
+            if (jobLocation != null) {
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
@@ -250,6 +264,8 @@ public class RenovationJobController {
                           @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
                           @RequestParam(value = "jobDate", required = false)
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                          @RequestParam(name = "city", required = false) String city,
                           @RequestParam(value ="existingImages",
                                   required = false) List<String> existingImages,
                           @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
@@ -277,6 +293,9 @@ public class RenovationJobController {
             }
             if (errors.isEmpty()) {
                 try {
+                    Location location = locationService.updateOrAddJobLocationById(suburb, city, editJob.getJobId());
+                    editJob.setLocation(location);
+                    jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(),
                             selectedRooms, date,jobImages ,existingImages,jobImagesUploaded);
                 } catch (Exception e) {
