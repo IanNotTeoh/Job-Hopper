@@ -174,7 +174,7 @@ public class JobService {
         return job.getImageFilenames().stream()
                 .map(fullPath -> {
                     String filename = new File(fullPath).getName();
-                    return "/jobImage/" + filename;
+                    return ("/jobImage/" + filename).replace("//","/");
                 })
                 .toList();
     }
