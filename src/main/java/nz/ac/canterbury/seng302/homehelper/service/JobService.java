@@ -125,7 +125,7 @@ public class JobService {
     public Map<Long, List<String>> getAllJobPicPaths(Page<Job> allJobs) {
         Map<Long, List<String>> jobPicPaths = new HashMap<>();
         for (Job job : allJobs) {
-            jobPicPaths.put(job.getJobId(), getJobPicPaths(job));
+            jobPicPaths.put(job.getJobId(), formatPicturePaths(job));
         }
         return jobPicPaths;
     }
@@ -138,7 +138,7 @@ public class JobService {
      * @param job the job
      * @return list of string paths of the job pictures
      */
-    private List<String> getJobPicPaths(Job job) {
+    private List<String> formatPicturePaths(Job job) {
         if (job == null) {
             return List.of("/css/images/default_job.png");
         }
