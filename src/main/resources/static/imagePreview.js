@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById("jobForm");
     let selectedImages = [];
     // images that are send from the controller will be of type "existing"
-    // adn new images added by teh user will be of type "new"
+    // and new images added by teh user will be of type "new"
 
 // this get the images from teh database
     const prefix = document.head.getAttribute('data-context-path') || "";
@@ -26,10 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     form.addEventListener("submit", (e) => {
-        // Ensure the file input contains only the new images
         createFileListWithSelectedImages();
-
-        // Clear and rebuild the container of hidden inputs
         const container = document.getElementById("existingImageInputs");
         container.innerHTML = "";
 
@@ -38,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .forEach(img => {
                 const input = document.createElement("input");
                 input.type = "hidden";
-                input.name = "existingImages"; // Important: same name for Spring binding
+                input.name = "existingImages";
                 input.value = img.name;
                 container.appendChild(input);
             });

@@ -213,36 +213,6 @@ public class RenovationJobControllerEditIntegrationTest {
 
     @Test
     @Transactional
-    public void testGetJob_WithImages_ModelContainsJobImages() throws Exception {
-        saveUser();
-        RenovationRecord savedRenovation = saveRecordForUserWithRooms();
-        LocalDate futureDate = LocalDate.now().plusDays(5);
-        String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        String fullPath1 = Paths.get(jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
-        String fullPath2 = Paths.get(jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
-        Job job = jobService.createJobWithImages("job1", "this is a job",
-                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
-        String expectedJson = objectMapper.writeValueAsString(List.of(
-                "/jobImage/2_9275863e-a007-4d3d-b407-dfaebf498843.png",
-                "/jobImage/2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png"
-        ));
-        mockMvc.perform(get("/renovation/{id}/job/edit/{recordId}/{jobId}",
-                        validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("editJob.html"))
-                .andExpect(model().attribute("jobName", "job1"))
-                .andExpect(model().attribute("jobDescription", "this is a job"))
-                .andExpect(model().attribute("jobDate", dueDate))
-                .andExpect(model().attribute("rooms", Matchers.contains(
-                        Matchers.hasProperty("name", is("room1")),
-                        Matchers.hasProperty("name", is("room2"))
-                )))
-                .andExpect(model().attribute("jobImages", is(expectedJson)));
-        assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
-    }
-
-    @Test
-    @Transactional
     public void testEditJob_WithImages_MoreThan3Images() throws Exception {
         MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);

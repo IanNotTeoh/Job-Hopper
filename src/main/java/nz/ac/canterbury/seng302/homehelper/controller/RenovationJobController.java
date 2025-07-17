@@ -212,32 +212,13 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
-            try {
-                addJobImagesToModel(jobId,model);
-            } catch (Exception e) {
-                return REDIRECT_REDIRECT_ALL_RENOVATIONS;
-            }
             return "editJob.html";
         }
         model.addAttribute("loggedIn", false);
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
 
-    /**
-     * Adds the list of image paths for a given job to the model as a JSON string.
-     * This method fetches the stored image paths associated with the given job ID,
-     * converts the list to a JSON-formatted string, and adds it to the model under the
-     * attribute name jobImages for use in the Thymeleaf view.
-     *
-     * @param jobId The ID of the job whose images are being fetched.
-     * @param model The Model object used to pass attributes to the view.
-     * @throws JsonProcessingException if an error occurs while converting the list of image paths to JSON.
-     */
-    private void addJobImagesToModel(long jobId, Model model) throws JsonProcessingException {
-        List<String> imagePaths = jobService.getJobImagePaths(jobId);
-        String jobImagesJson = objectMapper.writeValueAsString(imagePaths);
-        model.addAttribute("jobImages", jobImagesJson);
-    }
+
 
 
     /**
@@ -308,11 +289,6 @@ public class RenovationJobController {
                 addJobModelAttributes(model, jobName.trim(), jobDescription.trim(),allRooms, jobRooms, date);
                 model.addAttribute("jobId", jobId);
 
-                try {
-                    addJobImagesToModel(jobId, model);
-                } catch (Exception e) {
-                    return REDIRECT_REDIRECT_ALL_RENOVATIONS;
-                }
             }
         }
         return "editJob.html";
