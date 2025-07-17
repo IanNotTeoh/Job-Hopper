@@ -6,23 +6,28 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.text.ParseException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 
 @Service
 public class JobService {
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
+
+    @Value("${app.image-path-directory}")
+    private String imagePathDirectory;
+
+    @Value("${app.job-image-path-directory}")
+    private String jobImagePathDirectory;
 
     @Autowired
     public JobService(JobRepository jobRepository, RenovationService renovationService) {
@@ -51,6 +56,36 @@ public class JobService {
         Job savedJob = jobRepository.save(job);
         renovationService.updateRenovationRecord(renovationRecord);
         return savedJob;
+    }
+    /**
+     * Creates and saves a Job with the provided details and associated image
+     * paths.
+     * This method sets the job's name, description, due date, associated rooms, and image filenames,
+     * and persists it to the database.
+     *
+     * <p><strong>Mostly used for:</strong></p>
+     *     Seeding data into the database during testing.
+     *     Programmatically adding jobs to the database in setup methods.
+     *
+     * @param jobName          the name of the job
+     * @param jobDescription   the description of the job
+     * @param jobRooms         the list of associated rooms
+     * @param dueDate          the due date of the job as a string in "dd/MM/yyyy" format
+     * @param renovationRecord the renovation record this job is associated with
+     * @param imagePath        the list of image file paths to associate with the job
+     * @return the saved Job entity
+     * @throws ParseException if the date format is invalid
+     */
+
+    public Job createJobWithImages(String jobName, String jobDescription,
+                                   List<Room> jobRooms, String dueDate,
+                                   RenovationRecord renovationRecord,
+                                   List<String> imagePath) throws ParseException {
+        LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
+        Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
+        job.setRoomsList(jobRooms);
+        job.setImageFilenames(imagePath);
+        return jobRepository.save(job);
     }
 
     /**
@@ -101,7 +136,7 @@ public class JobService {
      * @throws EntityNotFoundException if no job with the given ID is found
      */
     public void updateIcon(Long jobId, String iconClass) throws EntityNotFoundException {
-        Optional<Job> job = jobRepository.findJobByJobAndRenovationIds(jobId);
+        Optional<Job> job = jobRepository.findJobByJobId(jobId);
         if (job.isPresent()) {
             job.get().setIcon(iconClass);
             jobRepository.save(job.get());
@@ -121,5 +156,39 @@ public class JobService {
     public Page<Job> getAllJobsPaged(Long recordId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return jobRepository.findAllJobPagesByRecord(recordId, pageable);
+    }
+
+
+    /**
+     * Retrieves a list of web-accessible image paths associated with a specific job,
+     * formatted for display on the front end.
+     *
+     * @param jobId The ID of the job whose image paths are to be retrieved.
+     * @return A list of web-accessible image paths (e.g., /jobImage/xyz.png)
+     * @throws EntityNotFoundException if the job with the given ID does not exist.
+     */
+    public List<String> getJobImagePaths(Long jobId) {
+        Job job = jobRepository.findJobByJobId(jobId)
+                .orElseThrow(() -> new EntityNotFoundException("Job not found"));
+
+        return job.getImageFilenames().stream()
+                .map(fullPath -> {
+                    String filename = new File(fullPath).getName();
+                    return ("/jobImage/" + filename).replace("//","/");
+                })
+                .toList();
+    }
+
+    /**
+     * Maps each job with a list of formatted image names for html templates to use
+     * @param allJobs all the jobs belonging to a renovation
+     * @return the map of jobs and job path names
+     */
+    public Map<Long, List<String>> getAllJobPicPaths(Page<Job> allJobs) {
+        Map<Long, List<String>> jobPicPaths = new HashMap<>();
+        for (Job job : allJobs) {
+            jobPicPaths.put(job.getJobId(), getJobImagePaths(job.getJobId()));
+        }
+        return jobPicPaths;
     }
 }

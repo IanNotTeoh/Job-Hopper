@@ -25,6 +25,15 @@ documentation/resources for the big one:
 - [Spring Boot Gradle Plugin](https://docs.spring.io/spring-boot/docs/3.0.2/gradle-plugin/reference/html/) - Allows us
   to more easily integrate our Spring Boot application with Gradle
 
+### Third Party Libraries
+
+#### Licensing
+
+This project bundles the Google Comment Analyzer (Perspective) Java client library as part of Perspective API:
+- **Library:** `google-api-services-commentanalyzer` v1alpha1-rev20200813-1.31.0
+- **License:** Apache 2.0 (see [LICENSE](./LICENSE))
+- **Service Terms:** Google APIs Terms of Service ([developers.google.com/terms](https://developers.google.com/terms))
+
 ## How to run
 
 ### 1 - Running the project

@@ -12,7 +12,7 @@
     <script th:src="@{/jobIconUpdate.js}"></script>
     <script th:src="@{/searchResults.js}"></script>
     <script th:src="@{/publicityCheckboxToggle.js}"></script>
-    <script th:src="@{/tagCRUD.js}"></script>
+    <script th:src="@{/tagCRUD.js}" defer></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
@@ -161,59 +161,44 @@
                 <div class="mb-3 alert alert-dark" th:if="${renovationJobs == null or renovationJobs.isEmpty()}">
                     This renovation record does not have any jobs.
                 </div>
-                <div class="row justify-content-around row-cols-1 row-cols-sm-2 row-cols-md-3 g-4"
+                <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4"
                      th:if="${renovationJobs != null}">
 
                     <div class="col d-flex justify-content-center" id
                             ="jobCardContainer"
                          th:each="job : ${renovationJobs}">
                         <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
-                            <div class="position-relative h-100 h-auto ">
-                                <!-- Icon Fragment Positioned on Top -->
-                                <div class="position-absolute top-0 end-0 me-2 mt-2 z-3"
+                            <div class="position-relative">
+                                <div class="position-absolute top-0 start-0 p-2 z-3"
                                      th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
                                 </div>
 
-                                <div class="overflow-hidden"
-                                     id="jobImageCardContainer">
-                                    <img alt="Room Image"
-                                         class="img-fluid w-100 h-100 object-fit-cover"
-                                         onerror="this.onerror=null; this.src='/css/images/default.jpg';"
-                                         src="/css/images/default.png">
-                                </div>
-                            </div>
+                                <a class="text-decoration-none d-block w-100" th:href="@{/notImplementedPath}">
+                                    <div class="overflow-hidden"
+                                         id="jobImageCardContainer">
+                                        <img alt="Room Image"
+                                             class="img-fluid w-100 h-100 object-fit-cover"
+                                             th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
+                                             ? allJobPicPaths[job.jobId][0]
+                                             : '/css/images/default_job.png'}}">
 
-                            <div class="text-center p-3 flex-grow-1">
-
-                                <h5 class="card-title mb-1"
-                                    id="jobTitle" th:text="${job.getName()}"></h5>
-
-                                <p class="card-text fs-6"
-                                   th:text="${job.getDescription()}"></p>
-                            </div>
-
-                            <div class="p-3 pt-0 d-flex flex-column align-items-center text-center">
-
-                                <!-- Due Date -->
-                                <p class="p-2 card-text fs-6 text-muted"
-                                   th:utext="'<strong>Due Date:</strong> ' + (${job.dueDate} != null ? ${#temporals.format(job.dueDate, 'dd MMM yyyy')} : 'No due date')">
-                                </p>
-
-                                <a class="cancel-btn btn rounded-3 mb-2" id="secondary"
-                                   th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${job.getJobId()})}"
-                                   th:if="${userOwnsRecord}">
-                                    <svg class="bi bi-pencil-square me-2"
-                                         fill="currentColor" height="15"
-                                         viewBox="0 0 16 16"
-                                         width="15"
-                                         xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
-                                              fill-rule="evenodd"/>
-                                    </svg>
-                                    Edit job
+                                    </div>
                                 </a>
                             </div>
+
+                            <a class="d-flex flex-fill text-decoration-none" style="color: inherit;"
+                               th:href="@{/notImplementedPath} ">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
+                                        <span th:text="${job.getName()}"></span>
+                                    </h5>
+
+                                    <p class="card-text text-muted small mb-3 mt-auto">
+                                        <strong>Due Date:</strong>
+                                        <span th:text="${job.dueDate != null ? #temporals.format(job.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
+                                    </p>
+                                </div>
+                            </a>
                         </div>
                     </div>
                 </div>
