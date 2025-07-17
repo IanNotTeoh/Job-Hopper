@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (imgEntry.type === 'existing') {
                 previewBox.innerHTML = `
-                <img src="${imgEntry.image}" class="img-fluid object-fit-fill" alt="Existing Image">
+                <img th:src="${imgEntry.image}" class="img-fluid object-fit-fill" alt="Existing Image">
                 <button type="button" class="btn-close position-absolute top-0 end-0 me-1 mt-1" aria-label="Remove image"></button>
             `;
                 previewBox.querySelector('.btn-close').addEventListener('click', () => {
