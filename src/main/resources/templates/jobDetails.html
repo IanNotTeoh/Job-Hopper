@@ -18,25 +18,31 @@
 
     <div class="d-flex justify-content-center align-items-start">
         <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5">
-            <div class="position-absolute top-0 start-0 p-5">
-                <a class="btn btn-md btn-outline-primary" id="outlinePrimary" th:href="@{/main}">
-                    &lt; Return to main
-                </a>
-            </div>
-            <h1 class="text-center pb-5" th:text="${jobName + ' Details'}">x</h1>
-            <div class="position-absolute top-0 end-0 p-5">
-                <a class="btn btn-outline-primary rounded-3 mb-2" id="secondary"
-                   th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
-                   th:if="${userOwnsJob}">
-                    <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293
-                        1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0
-                        .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                        <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0
-                        1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
-                    </svg>
-                    Edit job
-                </a>
+            <div class="mb-3 pb-2 d-flex justify-content-center mt-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+                    <!-- Left button -->
+                    <a class="btn btn-md btn-outline-primary mb-2 mb-md-0 w-100 w-md-auto" id="outlinePrimary" th:href="@{/main}">
+                        &lt; Return to main
+                    </a>
+
+                    <!-- Title -->
+                    <h1 class="mx-md-4 my-2 my-md-0 text-center flex-grow-1" th:text="${jobName + ' Details'}">Job Details</h1>
+
+                    <!-- Right button -->
+                    <a class="btn btn-outline-primary rounded-3 w-100 w-md-auto py-2 px-3 mb-2 mb-md-0 text-nowrap"
+                       id="secondary"
+                       th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
+                       th:if="${userOwnsJob}">
+                        <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
+                             xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                            <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
+                        </svg>
+                        Edit job
+                    </a>
+                </div>
+
+
             </div>
 
             <!-- Images -->
@@ -53,7 +59,9 @@
                                  class="carousel-item carouselImg rounded">
                                 <div class="ratio ratio-4x3">
                                     <img class="object-fit-cover object-position-center"
-                                         th:src="${img.startsWith('/css/') ? img : '/jobImage/' + img}" alt="">
+                                         th:src="@{${img}}">
+
+
                                 </div>
                             </div>
                         </div>
@@ -82,7 +90,7 @@
                         </div>
 
                         <div class="profile-image-container justify-content-center ms-5">
-                            <img th:src="${ownerProfileImage}"
+                            <img th:src="@{${ownerProfileImage}}"
                                  alt=""
                                  class="rounded-circle shadow-sm profileImage">
                         </div>
@@ -116,7 +124,7 @@
                             <li class="d-flex justify-content-between align-items-center p-3">
                                 Jane Doe
                                 <div class="profile-image-container justify-content-center">
-                                    <img src="/css/images/default_profile.png"
+                                    <img th:src="@{/css/images/default_profile.png}"
                                          alt=""
                                          class="rounded-circle ms-2 profileImage">
                                 </div>
@@ -124,7 +132,7 @@
                             <li class="d-flex justify-content-between align-items-center p-3">
                                 John Smith
                                 <div class="profile-image-container justify-content-center">
-                                    <img src="/css/images/default_profile.png"
+                                    <img th:src="@{/css/images/default_profile.png}"
                                          alt=""
                                          class="rounded-circle ms-2 profileImage">
                                 </div>

@@ -189,8 +189,9 @@ public class RenovationJobController {
     public String displayEditJob(@PathVariable int recordId,
                                     @PathVariable("id") Long userId,
                                     @PathVariable int jobId,
-                                    Model model) {
-        String redirect = checkAuthenticatedUserWithRecordId(userId, (long) recordId);
+                                    Model model){
+
+        String redirect = checkAuthenticatedUser(userId, (long) recordId);
         if (redirect != null) return redirect;
         Optional<Job> displayJob = jobService.getOneJob((long) jobId);
         Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
@@ -207,13 +208,12 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
-            return "editJob";
             try {
                 addJobImagesToModel(jobId,model);
             } catch (Exception e) {
                 return REDIRECT_REDIRECT_ALL_RENOVATIONS;
             }
-            return "editJob";
+            return "editJob.html";
         }
         model.addAttribute("loggedIn", false);
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
@@ -427,9 +427,9 @@ public class RenovationJobController {
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
-            List<String> images = job.getImageFilenames();
+            List<String> images = jobService.getJobImagePaths(jobId);
             if (images == null || images.isEmpty()) {
-                images = List.of("/css/images/default.png");
+                images = List.of("/css/images/default_job.png");
             }
 
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
