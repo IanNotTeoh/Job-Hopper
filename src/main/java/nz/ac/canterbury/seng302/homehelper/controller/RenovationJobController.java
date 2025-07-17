@@ -146,8 +146,10 @@ public class RenovationJobController {
                     if (jobImagesUploaded) {
                         uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
-                    Location location = locationService.updateOrAddJobLocationById(suburb, city, createdJob.getJobId());
-                    createdJob.setLocation(location);
+                    if (shouldCheckJobLocation) {
+                        Location location = locationService.updateOrAddJobLocationById(suburb, city, createdJob.getJobId());
+                        createdJob.setLocation(location);
+                    }
                     jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());

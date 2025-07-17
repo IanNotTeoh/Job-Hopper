@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -53,7 +52,7 @@ public class U6001_add_image_to_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-    private MvcResult mvcResult;
+    //private MvcResult mvcResult;
     private String jobName;
     private String jobDescription;
     private String dueDate;
@@ -88,7 +87,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_an_invalid_file() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", lessThanFiveMb);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -102,7 +101,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_a_file_that_is_larger_than_5MB() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", largerThanFiveMb);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -119,7 +118,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.png", "image/png", lessThanFiveMb);
         MockMultipartFile file4 = new MockMultipartFile("jobImages", "img4.png", "image/png", lessThanFiveMb);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -137,7 +136,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.svg", "image/svg+xml", lessThanFiveMb);
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -150,9 +149,9 @@ public class U6001_add_image_to_job_step_defs {
                 .andReturn();
     }
 
-    @Then("an error message tells me {string}")
+    @Then("an error message for the image tells me {string}")
     public void error_message_for_invalid_image_type(String errorMessage) {
-        var modelAndView = mvcResult.getModelAndView();
+        var modelAndView = cucumberTestContext.mvcResult.getModelAndView();
         assert modelAndView != null;
 
         String content = modelAndView.getModel().get("fileErrorMessage").toString();
