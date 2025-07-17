@@ -2,7 +2,8 @@
 Feature: Add Image to Job
 
   Background:
-    Given I am logged in as a user with a renovation
+    Given I am logged in as a user
+    And I have a renovation record
 
   Scenario: AC3 - Only SVG, JPG, PNG files are allowed
     When I try to create a job

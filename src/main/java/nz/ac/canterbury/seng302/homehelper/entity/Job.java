@@ -39,6 +39,10 @@ public class Job {
     )
     private List<Room> rooms = new ArrayList<>();
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "location_id")
+    private Location location;
+
     /**
      * Creates a new job
      *
@@ -110,6 +114,14 @@ public class Job {
 
     public void setDate(LocalDate dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 
     public List<String> getImageFilenames() {
