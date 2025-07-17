@@ -2,6 +2,12 @@
     min-width: 20rem;
     max-width: 28rem;
     min-height: 21rem;
+    transition: transform 0.3s ease;
+}
+
+#renovationCard:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 #roomBadge {

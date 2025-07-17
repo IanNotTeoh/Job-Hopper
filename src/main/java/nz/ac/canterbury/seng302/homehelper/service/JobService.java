@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.text.ParseException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 
 @Service
@@ -177,5 +174,18 @@ public class JobService {
                     return ("/jobImage/" + filename).replace("//","/");
                 })
                 .toList();
+    }
+
+    /**
+     * Maps each job with a list of formatted image names for html templates to use
+     * @param allJobs all the jobs belonging to a renovation
+     * @return the map of jobs and job path names
+     */
+    public Map<Long, List<String>> getAllJobPicPaths(Page<Job> allJobs) {
+        Map<Long, List<String>> jobPicPaths = new HashMap<>();
+        for (Job job : allJobs) {
+            jobPicPaths.put(job.getJobId(), getJobImagePaths(job.getJobId()));
+        }
+        return jobPicPaths;
     }
 }

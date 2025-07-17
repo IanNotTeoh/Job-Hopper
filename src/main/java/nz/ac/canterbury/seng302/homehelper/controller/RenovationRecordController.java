@@ -67,7 +67,8 @@ public class RenovationRecordController {
      * @param model   the model of the page
      * @param allJobs Page of jobs to display
      */
-    private static void addRenovationJobAttributes(Model model, Page<Job> allJobs) {
+    private static void addRenovationJobAttributes(Model model, Page<Job> allJobs, Map<Long, List<String>> allJobPicPaths) {
+        model.addAttribute("allJobPicPaths", allJobPicPaths);
         model.addAttribute("renovationJobs", allJobs);
         model.addAttribute("pageNo", allJobs.getNumber());
         model.addAttribute("pageSize", allJobs.getSize());
@@ -300,7 +301,8 @@ public class RenovationRecordController {
                     return NOT_FOUND;
                 }
                 model.addAttribute("publicity", renovationRecord.getPublicity());
-                addRenovationJobAttributes(model, allJobs);
+                logger.info(String.valueOf(isPublicRecord));
+                addRenovationJobAttributes(model, allJobs, jobService.getAllJobPicPaths(allJobs));
                 model.addAttribute("userOwnsRecord", true);
                 addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
                 return VIEW_RENOVATION;
@@ -312,7 +314,7 @@ public class RenovationRecordController {
                 return NOT_FOUND;
             }
             model.addAttribute("userOwnsRecord", false);
-            addRenovationJobAttributes(model, allJobs);
+            addRenovationJobAttributes(model, allJobs, jobService.getAllJobPicPaths(allJobs));
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             return VIEW_RENOVATION;
 
