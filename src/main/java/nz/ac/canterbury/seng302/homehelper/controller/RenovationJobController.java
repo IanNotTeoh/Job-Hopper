@@ -207,6 +207,7 @@ public class RenovationJobController {
             List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
             Location jobLocation = editJob.getLocation();
             String localDate = null;
+            //TODO: repopulate with JOB location NOT renovation record, only do when its NEW job
             prepopulateJobLocation(thisRecord, model);
 
             if (editJob.getDueDate() != null) {

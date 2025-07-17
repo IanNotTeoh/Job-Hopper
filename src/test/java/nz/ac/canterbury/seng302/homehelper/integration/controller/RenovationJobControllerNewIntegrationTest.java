@@ -47,6 +47,7 @@ class RenovationJobControllerNewIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
+    private final RenovationRecord renovationRecordWithLocation = new RenovationRecord("Name", "Description", validUser);
     String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
     private MockMvc mockMvc;
     @Value("${app.job-image-path-directory}")
@@ -270,6 +271,22 @@ class RenovationJobControllerNewIntegrationTest {
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testSuburb", location.getSuburb());
     }
+
+    @Test
+    void TestCreateJob_RenovationLocationPrepopulated() throws Exception {
+        saveUser();
+        Location testLocation = new Location("testAddress", "testSuburb", "testCity", "testPost", "testCountry");
+        renovationRecord.setLocation(testLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(get("/renovation/{id}/job/new/{recordId}",
+                        validUser.getUid(), renovationRecord.getRenovationId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob.html"))
+                .andExpect(model().attribute("suburb", "testSuburb"))
+                .andExpect(model().attribute("city", "testCity"));
+    }
+
+//TODO: test edit displays job prepopulation
 
     /**
      * Deletes each file inside the given directory. Provided by ChatGPT
