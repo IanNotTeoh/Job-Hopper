@@ -178,9 +178,9 @@
                                          id="jobImageCardContainer">
                                         <img alt="Room Image"
                                              class="img-fluid w-100 h-100 object-fit-cover"
-                                             th:src="${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
+                                             th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
                                              ? allJobPicPaths[job.jobId][0]
-                                             : '/css/images/default_job.jpg'}">
+                                             : '/css/images/default_job.png'}}">
 
                                     </div>
                                 </a>
