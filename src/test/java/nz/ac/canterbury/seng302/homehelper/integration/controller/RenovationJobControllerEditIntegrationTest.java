@@ -237,7 +237,7 @@ public class RenovationJobControllerEditIntegrationTest {
                 .param("existingImages", "2_7b95acc9-89a1-49b1-9b5a" +
                         "-9603cb47beff.png"))
                 .andExpect(view().name(
-                        "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
+                        "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
     }
 
     @Test

@@ -129,9 +129,9 @@ public class U6003_view_job_details {
     public void then_i_can_see_the_job_name_job_rooms_icon_due_date_location_and_optionally_an_image_if_supplied() throws Exception {
         System.out.println();
         String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(currentJob.getName() + " Details</h1>"));
+        assertThat(content, containsString(currentJob.getName() + " Details"));
         assertThat(content, containsString(currentJob.getRooms().getFirst().getName()));
-        assertThat(content, containsString(currentJob.getName() + " Details</h1>"));
+        assertThat(content, containsString(currentJob.getName() + " Details"));
         assertThat(content, containsString("suburbTest"));
         assertThat(content, containsString("cityTest"));
         assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()) );

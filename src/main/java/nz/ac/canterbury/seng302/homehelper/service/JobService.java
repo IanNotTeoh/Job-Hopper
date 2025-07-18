@@ -54,8 +54,8 @@ public class JobService {
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
         job.getRooms().clear();
         job.getRooms().addAll(jobRooms);
-        Job savedJob = jobRepository.save(job);
         renovationService.updateRenovationRecord(renovationRecord);
+        Job savedJob = jobRepository.save(job);
         return savedJob;
     }
     /**
