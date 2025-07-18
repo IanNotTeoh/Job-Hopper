@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
@@ -17,9 +18,11 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -38,6 +41,7 @@ public class U6002_add_location_to_job_step_defs {
     @Autowired
     private JobService jobService;
     private MvcResult mvcResult;
+    private MvcResult addJobPage;
     private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
@@ -97,25 +101,31 @@ public class U6002_add_location_to_job_step_defs {
         Assertions.assertEquals(jobLocation.getSuburb(), this.suburb);
     }
 
+    @Given("I create a renovation record with a location")
+    public void i_create_a_renovation_record_with_a_location() {
+        Location jobLocation = new Location();
+        //TODO: WIP wait until T2 merged before finishing this
+    }
+
     @When("I navigate to the add job form")
     public void i_navigate_to_the_add_job_form() throws Exception {
-        addJobPage = mockMvc.perform(get("/renovation/{id}/job/new" +
-                                "/{recordId}",
+        addJobPage = mockMvc.perform(get("/renovation/{id}/job/new/{recordId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentRenovation.getRenovationId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("addJob.html"))
-                .andExpect(model().attribute("jobName", "job1"))
-                .andExpect(model().attribute("jobDescription", "this is a job"))
-                .andExpect(model().attribute("jobDate", dueDate))
-                .andExpect(model().attribute("rooms", Matchers.contains(
-                        Matchers.hasProperty("name", is("room1")),
-                        Matchers.hasProperty("name", is("room2"))
-                )))
                 .andReturn();
     }
+
     @Then("the job contains the suburb and the city of the job’s renovation record by default.")
     public void the_job_contains_the_suburb_and_the_city_of_the_job_s_renovation_record_by_default() {
-        Assertions.assert(addjob)
+        ModelAndView modelAndView = addJobPage.getModelAndView();
+        Assertions.assertNotNull(modelAndView); // safety check
 
+        Map<String, Object> model = modelAndView.getModel();
+        Location renovationLocation = cucumberTestContext.currentRenovation.getLocation();
+
+        Assertions.assertEquals(model.get("suburb"), renovationLocation.getSuburb());
+        Assertions.assertEquals(model.get("city"), renovationLocation.getCity());
     }
+}
