@@ -83,18 +83,13 @@ public class LocationValidatorTest {
                 Arguments.of("Suburb_Ville", validCity),
                 Arguments.of("Suburb, Central", validCity),
 
-                Arguments.of(validSuburb, "City1"),
-                Arguments.of(validSuburb, "City."),
+                Arguments.of(validSuburb, "City~"),
+                Arguments.of(validSuburb, "City:"),
                 Arguments.of(validSuburb, "City!"),
                 Arguments.of(validSuburb, "Old_Town"),
-                Arguments.of(validSuburb, "Future City, CA"),
-                Arguments.of(validSuburb, "Los Angeles. CA"),
-                Arguments.of(validSuburb, null),
-
-                // Check valid field length : 94, 50, 50, 16, 57
-                Arguments.of(
-                        "50charactersssssssssssssssssssssssssssssssssssssss",
-                        "50charactersssssssssssssssssssssssssssssssssssssss")
+                Arguments.of(validSuburb, "Future City+CA"),
+                Arguments.of(validSuburb, "Los Angeles\\ CA"),
+                Arguments.of(validSuburb, null)
         );
     }
 

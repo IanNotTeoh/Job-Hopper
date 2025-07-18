@@ -145,6 +145,21 @@ public class LocationValidator {
     }
 
     /**
+     * Checks the input city to see that it contains no special characters except
+     * letters, hyphen, apostrophe, number, space and dot
+     * <p>
+     * This is identical to the Street Address format, and will be used for the city inputs for the Job locations.
+     * In future, this style of regex checking will be applied to all city inputs.
+     *
+     * @param city the input string city
+     * @return true if city matches the regex
+     */
+    private boolean isValidCityFormatWithNumbers(String city) {
+        String regexPatternCity = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་\\p{N}.]+$";
+        return Pattern.compile(regexPatternCity).matcher(city).matches();
+    }
+
+    /**
      * Checks the input street address to see that it contains no special characters except
      * letters, hyphen, apostrophe, number, space and dot
      * <br><br>
@@ -295,7 +310,7 @@ public class LocationValidator {
         boolean isValid = true;
         isValid = checkRequiredJobFieldsNotNull(city, errors);
         if (!validateField(city, errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME,
-                CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormat)) {
+                CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormatWithNumbers)) {
             isValid = false;
         }
 

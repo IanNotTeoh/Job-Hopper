@@ -1,4 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
@@ -35,9 +36,9 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
 @Controller
 public class RenovationJobController {
-    private final ObjectMapper objectMapper;
     public static final String REDIRECT_LOGIN = "redirect:/login";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
+    private final ObjectMapper objectMapper;
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
@@ -161,6 +162,9 @@ public class RenovationJobController {
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
                     model.addAttribute("hasLocationError", true);
                 }
+                if (suburb != null || city != null) {
+                    addJobLocationAttributes(suburb, city, model);
+                }
                 // Re populate model attributes
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
@@ -228,8 +232,6 @@ public class RenovationJobController {
     }
 
 
-
-
     /**
      * Handles the submission of the "Edit Renovation Job" form, processing and displaying
      * relevant data for editing an existing job specified by an ID.
@@ -256,10 +258,10 @@ public class RenovationJobController {
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                           @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                           @RequestParam(name = "city", required = false) String city,
-                          @RequestParam(value ="existingImages",
+                          @RequestParam(value = "existingImages",
                                   required = false) List<String> existingImages,
                           @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
-                          Model model)  {
+                          Model model) {
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
 
@@ -281,7 +283,7 @@ public class RenovationJobController {
             }
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
             if (jobImagesUploaded) {
-                existingImages=checkExistignFile(existingImages);
+                existingImages = checkExistignFile(existingImages);
                 fileUploadValidator.validateJobImageEdit(jobImages, errors,
                         existingImages.size());
             }
@@ -291,7 +293,7 @@ public class RenovationJobController {
                     editJob.setLocation(location);
                     jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(),
-                            selectedRooms, date,jobImages ,existingImages,jobImagesUploaded);
+                            selectedRooms, date, jobImages, existingImages, jobImagesUploaded);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -300,9 +302,12 @@ public class RenovationJobController {
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
                     model.addAttribute("hasLocationError", true);
                 }
+                if (suburb != null || city != null) {
+                    addJobLocationAttributes(suburb, city, model);
+                }
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-                addJobModelAttributes(model, jobName.trim(), jobDescription.trim(),allRooms, jobRooms, date);
+                addJobModelAttributes(model, jobName.trim(), jobDescription.trim(), allRooms, jobRooms, date);
                 model.addAttribute("jobId", jobId);
 
             }
@@ -348,7 +353,7 @@ public class RenovationJobController {
      * @throws IOException if an I/O error occurs while reading image files
      */
     @GetMapping("/get-job-images")
-    public  ResponseEntity<List<Map<String, String>>> getJobImages(@RequestParam("jobId") Long jobId) throws IOException {
+    public ResponseEntity<List<Map<String, String>>> getJobImages(@RequestParam("jobId") Long jobId) throws IOException {
 
         List<File> imageFiles = jobService.getJobImageFiles(jobId);
         List<Map<String, String>> images = new ArrayList<>();
@@ -369,15 +374,14 @@ public class RenovationJobController {
     /**
      * Updates a Job entity in the database with the supplied information. Helper function.
      *
-     * @param job         Job, The job to be updated.
-     * @param name        String, The new name of the job.
-     * @param description String, The new description of the job.
-     * @param rooms       List<Room>, The jobs's new list of rooms.
-     * @param date        String, The new date for the job.
-     * @param newImages                A list of  MultipartFile objects representing new images to be added.
+     * @param job                     Job, The job to be updated.
+     * @param name                    String, The new name of the job.
+     * @param description             String, The new description of the job.
+     * @param rooms                   List<Room>, The jobs's new list of rooms.
+     * @param date                    String, The new date for the job.
+     * @param newImages               A list of  MultipartFile objects representing new images to be added.
      * @param previousImagesRemaining A list of image file paths (as strings) that should remain after editing.
-     * @param areNewImages             true if new images were added; otherwise false.
-     *
+     * @param areNewImages            true if new images were added; otherwise false.
      * @throws IOException if an error occurs while processing the image files.
      */
     private void updateJobEntity(Job job, String name, String description,
@@ -389,26 +393,27 @@ public class RenovationJobController {
         job.setDescription(description);
         job.setRoomsList(rooms);
         job.setDate(renovationService.returnFormattedLocalDate(date));
-        updateImages(previousImagesRemaining,newImages,job,areNewImages);
+        updateImages(previousImagesRemaining, newImages, job, areNewImages);
         jobService.updateJob(job);
     }
+
     /**
      * Updates the image list of the given job by combining the kept existing images and newly uploaded images.
-
+     * <p>
      * This method performs two main tasks:
-     *   <li>It matches the filenames from keptImageFileNames with the full
-     *   paths stored in the job's existing image filenames. Matching images
-     *   are retained.</li>
-     *   <li>If includeNewImages is true, it uploads the new images using the
-     *   fileUploadService and appends the uploaded file paths to the final
-     *   image list.</li>
+     * <li>It matches the filenames from keptImageFileNames with the full
+     * paths stored in the job's existing image filenames. Matching images
+     * are retained.</li>
+     * <li>If includeNewImages is true, it uploads the new images using the
+     * fileUploadService and appends the uploaded file paths to the final
+     * image list.</li>
      * </ul>
      * The final result is saved into the job entity via job.setImageFilenames(...).
      *
-     * @param keptImageFileNames   List of filenames the user chose to keep (without full paths), submitted from the form.
-     * @param newJobImages         List of newly uploaded image files from the form input.
-     * @param job                  The Job entity being updated.
-     * @param includeNewImages     Flag indicating whether new images should be processed and added.
+     * @param keptImageFileNames List of filenames the user chose to keep (without full paths), submitted from the form.
+     * @param newJobImages       List of newly uploaded image files from the form input.
+     * @param job                The Job entity being updated.
+     * @param includeNewImages   Flag indicating whether new images should be processed and added.
      * @throws IOException if an error occurs while uploading the new images.
      */
 
@@ -419,15 +424,16 @@ public class RenovationJobController {
 
         List<String> finalImages = new ArrayList<>();
         if (keptImageFileNames != null && !keptImageFileNames.isEmpty()) {
-        for (String keptFileName : keptImageFileNames) {
-            for (String existingPath : job.getImageFilenames()) {
-                String existingFileName = Paths.get(existingPath).getFileName().toString();
-                if (existingFileName.equals(keptFileName)) {
-                    finalImages.add(existingPath);
-                    break;
+            for (String keptFileName : keptImageFileNames) {
+                for (String existingPath : job.getImageFilenames()) {
+                    String existingFileName = Paths.get(existingPath).getFileName().toString();
+                    if (existingFileName.equals(keptFileName)) {
+                        finalImages.add(existingPath);
+                        break;
+                    }
                 }
             }
-        }}
+        }
         if (includeNewImages && newJobImages != null) {
             for (MultipartFile image : newJobImages) {
                 if (!image.isEmpty()) {
@@ -449,7 +455,7 @@ public class RenovationJobController {
      *                       may be null or empty
      * @return the original list if non-null and non-empty, otherwise a new empty list
      */
-    private List <String> checkExistignFile(List <String> existingImages){
+    private List<String> checkExistignFile(List<String> existingImages) {
         if (existingImages != null && !existingImages.isEmpty()) {
             return existingImages;
         } else {
