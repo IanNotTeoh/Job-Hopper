@@ -413,6 +413,16 @@ public class RenovationJobController {
         jobService.updateJob(job);
     }
 
+    /**
+     * Retrieves and displays details for a specific renovation job
+     *
+     * @param userId          Long, the ID of the user attempting to view the job.
+     * @param jobId           Long, the ID of the job to display.
+     * @param selectedRoomIds List<Long>, optional list of room IDs selected in the UI (e.g., filters).
+     * @param model           Model, the Spring MVC model to which attributes are added for rendering.
+     *
+     * @return jobDetails page
+     */
     @GetMapping("/renovationjob/{userId}/{jobId}")
     public String displayJobDetails(@PathVariable Long userId,
                                     @PathVariable Long jobId,
