@@ -89,7 +89,7 @@ public class RenovationJobController {
         if (displayRecord.isPresent()) {
             RenovationRecord renovationRecord = displayRecord.get();
             rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
-            prepopulateJobLocation(renovationRecord, model);
+            prepopulateJobLocation(renovationRecord.getLocation(), model);
             if (selectedRoomIds != null) {
                 model.addAttribute("jobRooms", selectedRoomIds);
             }
@@ -131,7 +131,7 @@ public class RenovationJobController {
 
         if (recordToUpdate.isPresent()) {
             RenovationRecord renovationRecord = recordToUpdate.get();
-            prepopulateJobLocation(renovationRecord, model);
+            prepopulateJobLocation(renovationRecord.getLocation(), model);
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             jobName = jobName.trim();
@@ -207,14 +207,13 @@ public class RenovationJobController {
             List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
             Location jobLocation = editJob.getLocation();
             String localDate = null;
-            //TODO: repopulate with JOB location NOT renovation record, only do when its NEW job
-            prepopulateJobLocation(thisRecord, model);
 
             if (editJob.getDueDate() != null) {
                 localDate = editJob.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             }
             if (jobLocation != null) {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+                prepopulateJobLocation(jobLocation, model);
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
@@ -473,14 +472,13 @@ public class RenovationJobController {
     /**
      * Helper function to retrieve the required attributes to prepopulate job location fields
      *
-     * @param renovationRecord Record the job is associated with, holds relevant location info
+     * @param jobLocation location of the job
      * @param model The model used to pass attributes to the Thymeleaf view
      */
-    private void prepopulateJobLocation(RenovationRecord renovationRecord, Model model) {
-        Location recordLocation = renovationRecord.getLocation();
-        if (recordLocation != null) {
-            String suburb = recordLocation.getSuburb();
-            String city = recordLocation.getCity();
+    private void prepopulateJobLocation(Location jobLocation, Model model) {
+        if (jobLocation != null) {
+            String suburb = jobLocation.getSuburb();
+            String city = jobLocation.getCity();
             addJobLocationAttributes(suburb,city, model);
         }
     }
