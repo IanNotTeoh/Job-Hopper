@@ -317,7 +317,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .file(file2)
                         .param("jobName", "Job After Edit")
                         .param("jobDescription", "Updated desc")
-                        .param("jobDate", "17/07/2025")
+                        .param("jobDate", dueDate)
                         .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png")
 
                 )
