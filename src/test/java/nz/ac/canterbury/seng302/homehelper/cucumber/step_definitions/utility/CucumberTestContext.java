@@ -13,7 +13,7 @@ public class CucumberTestContext {
     public UserProfile currentUser;
     public RenovationRecord currentRenovation;
     public Job currentJob;
-    public MvcResult mvcResult;
+    public static MvcResult mvcResult;
 
     public void clear() {
         currentUser = null;

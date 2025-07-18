@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -175,7 +176,7 @@ public class U6001_add_image_to_job_step_defs {
         ObjectMapper objectMapper = new ObjectMapper();
         String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        CucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
@@ -204,7 +205,7 @@ public class U6001_add_image_to_job_step_defs {
         ObjectMapper objectMapper = new ObjectMapper();
         String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        CucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
@@ -227,7 +228,7 @@ public class U6001_add_image_to_job_step_defs {
         ObjectMapper objectMapper = new ObjectMapper();
         String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        CucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
