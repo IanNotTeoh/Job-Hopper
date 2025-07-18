@@ -4,36 +4,41 @@ document.addEventListener('DOMContentLoaded', function () {
     const previewWrapper = document.getElementById('imagePreviewContainer');
     const clientErrorBox = document.getElementById('clientSideFileUploadError');
     const clientErrorMessage = document.getElementById('clientSideFileUploadErrorMessage');
-    const jobImagesAttr = previewWrapper.getAttribute('data-job-images');
+    const jobId = previewWrapper.getAttribute('jobId');
     const form = document.getElementById("jobForm");
     let selectedImages = [];
-    let existingImages = [];
     // images that are send from the controller will be of type "existing"
-    // adn new images added by teh user will be of type "new"
+    // and new images added by teh user will be of type "new"
 
-
-// this gets the images from job if any are passed in from the controller
-    if (jobImagesAttr) {
-        try {
-            existingImages = JSON.parse(jobImagesAttr);
-            selectedImages= existingImages.map(imagePath => {
-                return {
-                    type: "existing",
-                    image: imagePath
-                };
-            });
-            console.log(selectedImages);
+// this get the images from teh database
+    const prefix = document.head.getAttribute('data-context-path') || "";
+        const url = `${prefix}/get-job-images?jobId=${jobId}`;
+    fetch(url)
+        .then(res => res.json())
+        .then(data => {
+            selectedImages = data.map(img => ({
+                type: "existing",
+                image: img.dataUrl,
+                name: img.filename
+            }));
             refreshPreview();
-        } catch (e) {
-            console.error("Failed to parse jobImagesAttr:", jobImagesAttr);
-        }
-    }
+        });
+
 
     form.addEventListener("submit", (e) => {
-        const allImagesData = selectedImages.filter(img => img.type === "existing").map(img => img.image);
+        createFileListWithSelectedImages();
+        const container = document.getElementById("existingImageInputs");
+        container.innerHTML = "";
 
-        const allImagesInput = document.getElementById("allImagesInput");
-        allImagesInput.value = JSON.stringify(allImagesData);
+        selectedImages
+            .filter(img => img.type === "existing")
+            .forEach(img => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "existingImages";
+                input.value = img.name;
+                container.appendChild(input);
+            });
     });
 
 
@@ -73,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 errorMessages.add(`Image must be of type png, jpg or svg`);
             }
             if (!isValidSize) {
-                errorMessages.add(`Image must be of type png, jpg or svg`);
+                errorMessages.add(`Image must be less than 5MB`);
             }
 
             if (isValidType && isValidSize) {
@@ -109,14 +114,16 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedImages.forEach((imgEntry, index) => {
             const previewBox = document.createElement('div');
             previewBox.className = 'image-preview-box';
-
+            const removeBtnHTML = `
+            <button type="button" class="btn-close position-absolute top-0 end-0 me-1 mt-1" aria-label="Remove image"></button>
+        `;
             if (imgEntry.type === 'existing') {
                 previewBox.innerHTML = `
-                <img th:src="${imgEntry.image}" class="img-fluid object-fit-fill" alt="Existing Image">
-                <button type="button" class="btn-close position-absolute top-0 end-0 me-1 mt-1" aria-label="Remove image"></button>
+                <img src="${imgEntry.image}" class="img-fluid object-fit-fill" alt="${imgEntry.name || 'Image'}">
+                ${removeBtnHTML}
             `;
                 previewBox.querySelector('.btn-close').addEventListener('click', () => {
-                    selectedImages = selectedImages.filter((img, idx) => idx !== index);
+                    selectedImages.splice(index, 1);
                     refreshPreview();
                     createFileListWithSelectedImages();
                 });
@@ -136,8 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                     previewWrapper.appendChild(previewBox);
                 };
-                reader.readAsDataURL(imgEntry.image);
-            }
+                reader.readAsDataURL(imgEntry.image);}
         });
     }
 });
