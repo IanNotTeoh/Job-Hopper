@@ -445,20 +445,8 @@ public class RenovationJobController {
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
-            List<String> images = jobService.getJobImagePaths(jobId);
-            if (images == null || images.isEmpty()) {
-                images = List.of("/css/images/default_job.png");
-            }
-
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            model.addAttribute("images", images);
-            model.addAttribute("recordId", displayJob.get().getRenovationRecord().getRenovationId());
-            model.addAttribute("ownerFirstName", displayJob.get().getRenovationRecord().getUserProfile().getFirstName());
-            model.addAttribute("ownerLastName", displayJob.get().getRenovationRecord().getUserProfile().getLastName());
-            model.addAttribute("iconClass", displayJob.get().getIconClass());
-            model.addAttribute("job", displayJob.get());
-            model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.get().getRenovationRecord().getUserProfile()));
-            model.addAttribute("jobLocation", ""); // TODO: integrate actual location
+            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
 
             boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
             if (!userOwnsThisJob) {

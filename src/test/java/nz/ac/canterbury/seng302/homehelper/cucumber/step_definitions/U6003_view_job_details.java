@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -81,6 +82,8 @@ public class U6003_view_job_details {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         String dueDate = LocalDate.now().plusDays(1).format(formatter);
         currentJob = jobService.createJob("jobName", "description", savedRenovation.getRooms(), dueDate, savedRenovation);
+        currentJob.setLocation(new Location(null, "suburbTest", "cityTest", null, null));
+        jobService.updateJob(currentJob);
 
         currentRenovation = renovationService.getAllRenovationRecords(currentUser.getUid().intValue()).getFirst();
     }
@@ -124,11 +127,14 @@ public class U6003_view_job_details {
 
     @Then("I can see the job name, job rooms, icon, due date, location and optionally an image, if supplied")
     public void then_i_can_see_the_job_name_job_rooms_icon_due_date_location_and_optionally_an_image_if_supplied() throws Exception {
+        System.out.println();
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(currentJob.getName() + " Details</h1>"));
         assertThat(content, containsString(currentJob.getRooms().getFirst().getName()));
         assertThat(content, containsString(currentJob.getName() + " Details</h1>"));
-        // TODO: Add icon and location but waiting on location
+        assertThat(content, containsString("suburbTest"));
+        assertThat(content, containsString("cityTest"));
+        assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()) );
         assertThat(content, containsString(currentJob.getDueDate().toString()));
         assertThat(content, containsString("default_profile.png"));
     }
@@ -153,5 +159,14 @@ public class U6003_view_job_details {
         assertThat(content, containsString("bi-hammer"));
         assertThat(content, containsString(currentUser.getFirstName()));
         assertThat(content, containsString(currentUser.getLastName()));
+    }
+
+    @Then("I can see a list of my jobs each showing an image \\(or a default one if missing), the job name, due date, and an icon")
+    public void i_can_see_a_list_of_my_jobs_each_showing_an_image_or_a_default_one_if_missing_the_job_name_due_date_and_an_icon() throws Exception {
+        String content = mvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(currentJob.getName()));
+        assertThat(content, containsString("default_profile.png"));
+        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"))));
+        assertThat(content, containsString("bi-hammer"));
     }
 }

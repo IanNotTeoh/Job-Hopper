@@ -97,11 +97,12 @@
                         </div>
                         <h3 class="h5 text-start">Price</h3>
                         <!-- TODO: replace placeholder when price/points added -->
-                        <p th:text="${jobPrice}">x Points</p>
+                        <p th:text="${price}">x Points</p>
                         <h3 class="h5 text-start pt-3">Description</h3>
                         <p th:text="${jobDescription}"></p>
                         <h3 class="h5 text-start pt-3">Location</h3>
-                        <p th:text="${jobLocation}"></p>
+                        <p th:if="${job.getLocation() != null}"
+                           th:text="${job.getLocation().getSuburb() + ', ' + job.getLocation().getCity()}"></p>
                         <h3 class="h5 text-start pt3">Rooms</h3>
                         <ul class="list-unstyled">
                             <li th:each="room : ${rooms}" th:text="${room.name}"></li>
