@@ -286,8 +286,6 @@ class RenovationJobControllerNewIntegrationTest {
                 .andExpect(model().attribute("city", "testCity"));
     }
 
-//TODO: test edit displays job prepopulation
-
     /**
      * Deletes each file inside the given directory. Provided by ChatGPT
      *

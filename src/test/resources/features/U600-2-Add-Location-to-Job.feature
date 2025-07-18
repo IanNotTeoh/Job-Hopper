@@ -16,3 +16,7 @@ Feature: Add Location to Job
       | "Hongwoon"  | "Seoul"         |
       | "Kolok"     | "Petaling Jaya" |
 
+  Scenario: AC4 - prepopulating job location fields from the renovation record location
+    Given I try to create a job
+    When I navigate to the add job form
+    Then the job contains the suburb and the city of the job’s renovation record by default.

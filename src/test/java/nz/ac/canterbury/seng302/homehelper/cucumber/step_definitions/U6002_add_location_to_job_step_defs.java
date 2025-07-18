@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,10 +21,13 @@ import org.springframework.web.context.WebApplicationContext;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6002_add_location_to_job_step_defs {
@@ -92,4 +96,26 @@ public class U6002_add_location_to_job_step_defs {
         Assertions.assertEquals(jobLocation.getCity(), this.city);
         Assertions.assertEquals(jobLocation.getSuburb(), this.suburb);
     }
-}
+
+    @When("I navigate to the add job form")
+    public void i_navigate_to_the_add_job_form() throws Exception {
+        addJobPage = mockMvc.perform(get("/renovation/{id}/job/new" +
+                                "/{recordId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.currentRenovation.getRenovationId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob.html"))
+                .andExpect(model().attribute("jobName", "job1"))
+                .andExpect(model().attribute("jobDescription", "this is a job"))
+                .andExpect(model().attribute("jobDate", dueDate))
+                .andExpect(model().attribute("rooms", Matchers.contains(
+                        Matchers.hasProperty("name", is("room1")),
+                        Matchers.hasProperty("name", is("room2"))
+                )))
+                .andReturn();
+    }
+    @Then("the job contains the suburb and the city of the job’s renovation record by default.")
+    public void the_job_contains_the_suburb_and_the_city_of_the_job_s_renovation_record_by_default() {
+        Assertions.assert(addjob)
+
+    }

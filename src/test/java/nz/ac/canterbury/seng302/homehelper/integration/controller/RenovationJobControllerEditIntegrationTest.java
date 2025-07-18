@@ -426,4 +426,27 @@ public class RenovationJobControllerEditIntegrationTest {
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testSuburb", location.getSuburb());
     }
+
+    @Test
+    void TestEditJob_JobLocationPrepopulated() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        Location testLocation = new Location("testAddress", "testSuburb", "testCity", "testPost", "testCountry");
+        renovationRecord.setLocation(testLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        String dueDate = "10/11/2101";
+        Location validLocation = new Location("testAddress", "NEWSUBURB", "NEWCITY", "testPost", "testCountry");
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        jobService.updateJob(user1Job);
+
+        mockMvc.perform(get("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(),
+                        user1Record.getRenovationId(), user1Job.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob.html"))
+                .andExpect(model().attribute("suburb", "NEWSUBURB"))
+                .andExpect(model().attribute("city", "NEWCITY"));
+    }
 }
