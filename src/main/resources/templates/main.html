@@ -13,5 +13,12 @@
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
+<!-- This is temporary placement to test post form   -->
+<button class="btn btn-primary" data-bs-target="#PostJob" data-bs-toggle="modal">
+    Post (Temp button)
+</button>
+<div th:insert="~{fragments/postJob :: postJobModal}"></div>
+
+
 </body>
 </html>
