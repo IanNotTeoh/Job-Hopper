@@ -16,40 +16,39 @@
 <body id="pageWithNavbar">
     <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-    <div class="d-flex justify-content-center align-items-start">
-        <div class="mx-5">
-            <div class="card container-fluid py-5 px-3 mx-md-5 mx-0 mb-5">
-                <div class="mb-3 pb-2 d-flex justify-content-center mt-3">
-                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center g-1">
-                        <!-- Left button -->
-                        <a class="btn btn-md btn-outline-primary mb-2 mb-md-0 w-100 w-md-auto mx-2 py-2" id="outlinePrimary" th:href="@{/main}">
-                            &lt; Return to main
-                        </a>
 
-                        <!-- Title -->
-                        <h1 class="mx-md-4 my-2 my-md-0 text-center text-break" th:text="${jobName + ' Details'}">Job Details</h1>
+    <div class="d-flex justify-content-center align-items-start w-100" id="viewRenovations">
+        <div class="flex-grow-1
+        mx-5">
+<!--                buttons -->
+                <div class="mb-3 border-bottom pb-2 d-flex justify-content-between mx-lg-5  mx-3 mx-md-3 mx-sm-2">
+                    <a class="btn btn-md btn-outline-primary" id="outlinePrimary"th:href="@{/main}">
+                        &lt; Return to main
+                    </a>
+                    <a class="btn btn-md btn-outline-primary"
+                       id="secondary"
+                       th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
+                       th:if="${userOwnsJob}">
+                        <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
+                             xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                            <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
+                        </svg>
+                        Edit job
+                    </a>
+            </div>
+            <!-- Title -->
+            <div class="d-flex justify-content-between align-items-center mx-lg-5  mx-3 mx-md-3 mx-sm-2">
+                <h1 class="mx-md-4 my-2 my-md-0 text-center"
+                    style="word-break: break-word; overflow-wrap: break-word; max-width: 100%;">
+                    <span th:text="${jobName + ' Details'}">Job Details</span>
+                </h1>
 
                         <div class="ms-2 mt-2 z-3"
                              th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
                         </div>
-
-                        <!-- Right button -->
-                        <a class="btn btn-outline-primary rounded-3 w-100 w-md-auto py-2 px-3 mb-2 mb-md-0 text-nowrap mx-2"
-                           id="secondary"
-                           th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
-                           th:if="${userOwnsJob}">
-                            <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
-                                 xmlns="http://www.w3.org/2000/svg">
-                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                                <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
-                            </svg>
-                            Edit job
-                        </a>
-                    </div>
-
-
-                </div>
-
+            </div>
+            <div class="card mt-3 mb-3  pt-5 pb-5">
                 <!-- Images -->
                 <section class="mb-3">
                     <!-- Carousel -->
@@ -57,30 +56,36 @@
                         <div id="jobImagesCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
                             <div class="carousel-inner">
                                 <div th:each="img, iterStat : ${images}"
-                                     th:classappend="${iterStat.index == 0} ? 'active' : ''"
-                                     class="carousel-item carouselImg rounded">
+                                     th:class="'carousel-item carouselImg rounded h-25' + (${iterStat.index} == 0 ? ' active' : '') " style="max-height:400px;  ">
                                     <div class="ratio ratio-4x3">
-                                        <img class="object-fit-cover object-position-center"
-                                             th:src="@{${img}}">
+                                        <img th:src="@{${img}}"
+                                             style="max-height:400px; object-fit:contain;"
+                                             class="img-fluid object-fit-contain"
+                                             alt="Job Image"/>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Prev / next controls -->
+                            <!-- Prev -->
                             <button class="carousel-control-prev" type="button" data-bs-target="#jobImagesCarousel" data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="black" class="bi bi-chevron-left" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L6.707 7l4.647 4.646a.5.5 0 0 1-.708.708l-5-5a.5.5 0 0 1 0-.708l5-5a.5.5 0 0 1 .708 0z"/>
+                                </svg>
                                 <span class="visually-hidden">Previous</span>
                             </button>
 
+                            <!-- Next -->
                             <button class="carousel-control-next" type="button" data-bs-target="#jobImagesCarousel" data-bs-slide="next">
-                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="black" class="bi bi-chevron-right" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l5 5a.5.5 0 0 1 0 .708l-5 5a.5.5 0 0 1-.708-.708L9.293 7 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+                                </svg>
                                 <span class="visually-hidden">Next</span>
                             </button>
                         </div>
                     </div>
                 </section>
 
-                <div class="row">
+                <div class="row px-5">
                     <!-- Main content (left) -->
                     <main class="col-md-8">
                         <div class="d-flex">
@@ -110,7 +115,7 @@
                     </main>
 
                     <!-- Sidebar (right) -->
-                    <aside class="col-md-4 border-start ps-4">
+                    <aside class="col-12 col-md-4 border-start ps-md-4 pt-4 pt-md-0">
                         <!-- Due date -->
                         <section class="mb-4">
                             <h3 class="h5 text-start">Due Date</h3>
@@ -121,13 +126,12 @@
                         <section class="mb-4">
                             <h3 class="h5 text-start">People Involved</h3>
                             <ul class="list-unstyled mb-0 text-start">
-                                <!-- TODO: replace placeholders when people added<li th:each="userProfile : ${peopleInvolved}" th:text="${userProfile.getName()}"></li>-->
                                 <li class="d-flex justify-content-between align-items-center p-3">
                                     Jane Doe
                                     <div class="profile-image-container justify-content-center">
                                         <img th:src="@{/css/images/default_profile.png}"
                                              alt=""
-                                             class="rounded-circle ms-2 profileImage">
+                                             class="rounded-circle shadow-sm profileImage">
                                     </div>
                                 </li>
                                 <li class="d-flex justify-content-between align-items-center p-3">
@@ -135,15 +139,15 @@
                                     <div class="profile-image-container justify-content-center">
                                         <img th:src="@{/css/images/default_profile.png}"
                                              alt=""
-                                             class="rounded-circle ms-2 profileImage">
+                                             class="rounded-circle shadow-sm profileImage">
                                     </div>
                                 </li>
                             </ul>
                         </section>
                     </aside>
                 </div>
+                </div>
             </div>
         </div>
-    </div>
 </body>
 </html>
