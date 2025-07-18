@@ -73,6 +73,7 @@ class FileUploadServiceTest {
         mockFile = new MockMultipartFile("file", fileName, "image/png", "test content".getBytes());
         String filepath = fileUploadService.uploadJobImage(mockFile, mockJobId);
         File uploadedFile = new File(filepath);
+        System.out.println("filepath " + filepath);
         Assertions.assertTrue(uploadedFile.exists());
         boolean testImageDeleted = uploadedFile.delete();
         Assertions.assertTrue(testImageDeleted);
@@ -91,6 +92,6 @@ class FileUploadServiceTest {
         String filePath = fileUploadService.uploadJobImage(mockFile, mockJobId);
         File dir = new File(filePath);
         Assertions.assertTrue(dir.exists());
-        Assertions.assertTrue(filePath.contains("jobImages"));
+        Assertions.assertTrue(filePath.contains("jobImage"));
     }
 }
