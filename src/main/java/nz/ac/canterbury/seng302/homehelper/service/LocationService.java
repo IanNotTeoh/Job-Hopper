@@ -15,6 +15,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +40,7 @@ public class LocationService {
     private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, Bucket rateLimiter, UserRepository userRepository, JobRepository jobRepository, RenovationRepository renovationRepository) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, @Qualifier("geoapifyBucket")  Bucket rateLimiter, UserRepository userRepository, JobRepository jobRepository, RenovationRepository renovationRepository) {
         this.locationRepository = locationRepository;
         this.userRepository = userRepository;
         this.jobRepository = jobRepository;

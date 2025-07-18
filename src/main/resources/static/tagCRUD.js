@@ -116,12 +116,19 @@ function tagAutoComplete(containerElement, callback) {
     });
 }
 
+let canSubmitTag = true;
+
 function submitTagForm(event) {
     if (event && typeof event.preventDefault === 'function') {
         event.preventDefault();
     }
-    const urlPrefix = document.head.getAttribute('data-context-path') || "";
+    if (!canSubmitTag) return;
 
+    const btn = document.getElementById("addInput");
+    btn.disabled = true;
+    btn.classList.add("disabled");
+
+    const urlPrefix = document.head.getAttribute('data-context-path') || "";
 
     const input = document.getElementById("tagInput");
     const name = input.value.trim();
@@ -186,6 +193,15 @@ function submitTagForm(event) {
                     messageArea.innerHTML += `<div class="alert alert-danger w-100 ">${message}</div>`;
                 }
             }
+            canSubmitTag = false;
+            btn.disabled = true;
+            btn.classList.add("disabled");
+
+            setTimeout(() => {
+                canSubmitTag = true;
+                btn.disabled = false;
+                btn.classList.remove("disabled");
+            }, 1000);
         })
         .catch(err => {
             console.error(err);

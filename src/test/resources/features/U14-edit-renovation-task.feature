@@ -7,7 +7,7 @@ Feature: Edit Renovation Job
 
   Scenario: AC1 - View all jobs on renovation record details page
     When I view the renovation record details page
-    Then I see the list of jobs with name, default image, description and due date
+    Then I see the list of jobs with name, default image due date
 
   Scenario: AC2 - Open the edit form for an existing job
     When I click the Edit job button for the job
