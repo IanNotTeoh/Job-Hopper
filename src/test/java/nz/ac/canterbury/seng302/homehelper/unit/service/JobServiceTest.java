@@ -1,17 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -74,4 +79,54 @@ public class JobServiceTest {
         assertEquals("/jobImage/1_IMAGE.jpg",formattedImagePaths.get(2));
         assertEquals("/jobImage/1_IMAGE.svg",formattedImagePaths.get(3));
     }
+    @Test
+    void getJobImageFiles_ReturnsFileList_WhenJobExists() throws IOException {
+        Long jobId = 1L;
+        String filename1 = "jobImages/1_image1.png";
+        String filename2 = "jobImages/1_image2.png";
+
+        Job job = new Job();
+        job.setImageFilenames(List.of(filename1, filename2));
+
+        Mockito.when(jobRepository.findJobByJobId(jobId)).thenReturn(Optional.of(job));
+        File image1 = File.createTempFile("image1", ".png");
+        File image2 = File.createTempFile("image2", ".png");
+        JobService spyService = Mockito.spy(jobService);
+        Mockito.doReturn(image1).when(spyService).getJobImage(filename1);
+        Mockito.doReturn(image2).when(spyService).getJobImage(filename2);
+        List<File> files = spyService.getJobImageFiles(jobId);
+        assertEquals(2, files.size());
+        assertEquals(image1.getName(), files.get(0).getName());
+        assertEquals(image2.getName(), files.get(1).getName());
+        image1.delete();
+        image2.delete();
     }
+
+    @Test
+    void getJobImageFiles_ThrowsException_WhenJobNotFound() {
+        Long jobId = 1L;
+        Mockito.when(jobRepository.findJobByJobId(jobId)).thenReturn(Optional.empty());
+        assertThrows(EntityNotFoundException.class, () -> jobService.getJobImageFiles(jobId));
+    }
+
+    @Test
+    void getJobImage_ReturnFile_ExistingFile() throws IOException {
+        File image1 = File.createTempFile("image1", ".png");
+        Files.write(image1.toPath(),"this contnt".getBytes());
+        Job job = new Job();
+        job.setImageFilenames(List.of(image1.getAbsolutePath()));
+        File imageFromDB = jobService.getJobImage(image1.getAbsolutePath());
+        assertTrue(imageFromDB.exists());
+        assertEquals(image1.getName(), imageFromDB.getName());
+        image1.delete();
+    }
+    @Test
+    void getJobImage_ReturnFile_DoesNotExistingFile(){
+        String image1 = "/jobImage/image12.png";
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> jobService.getJobImage(image1));
+        assertTrue(ex.getMessage().contains("Job image not found"));
+    }
+
+}

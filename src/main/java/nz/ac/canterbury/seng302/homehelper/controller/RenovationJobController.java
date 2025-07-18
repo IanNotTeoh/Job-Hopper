@@ -1,7 +1,4 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
@@ -26,13 +23,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 
@@ -159,7 +155,6 @@ public class RenovationJobController {
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
-                addJobLocationAttributes(suburb, city, model);
             }
         }
         return "addJob.html";
@@ -217,33 +212,11 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
-            try {
-                addJobImagesToModel(jobId,model);
-            } catch (Exception e) {
-                return REDIRECT_REDIRECT_ALL_RENOVATIONS;
-            }
             return "editJob.html";
         }
         model.addAttribute("loggedIn", false);
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
-
-    /**
-     * Adds the list of image paths for a given job to the model as a JSON string.
-     * This method fetches the stored image paths associated with the given job ID,
-     * converts the list to a JSON-formatted string, and adds it to the model under the
-     * attribute name jobImages for use in the Thymeleaf view.
-     *
-     * @param jobId The ID of the job whose images are being fetched.
-     * @param model The Model object used to pass attributes to the view.
-     * @throws JsonProcessingException if an error occurs while converting the list of image paths to JSON.
-     */
-    private void addJobImagesToModel(long jobId, Model model) throws JsonProcessingException {
-        List<String> imagePaths = jobService.getJobImagePaths(jobId);
-        String jobImagesJson = objectMapper.writeValueAsString(imagePaths);
-        model.addAttribute("jobImages", jobImagesJson);
-    }
-
 
     /**
      * Handles the submission of the "Edit Renovation Job" form, processing and displaying
@@ -271,13 +244,13 @@ public class RenovationJobController {
                           @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                           @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                           @RequestParam(name = "city", required = false) String city,
-                          @RequestParam(value = "allImagesData",
-                                  required = false) String previousImagesJson,
+                          @RequestParam(value ="existingImages",
+                                  required = false) List<String> existingImages,
                           @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                           Model model)  {
-
         String redirect = checkAuthenticatedUser(userId, recordId);
         if (redirect != null) return redirect;
+
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);
 
@@ -285,42 +258,24 @@ public class RenovationJobController {
 
             Job editJob = displayJob.get();
             RenovationRecord renovationRecord = recordToUpdate.get();
+
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
-            jobName = jobName.trim();
-            jobDescription = jobDescription.trim();
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
 
-            // Log allImagesData
-            logger.info("Received allImagesData (existing image paths) JSON: {}", previousImagesJson);
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
-            if (jobImages != null) {
-                logger.info("Received {} uploaded jobImages:", jobImages.size());
-                for (MultipartFile file : jobImages) {
-                    logger.info(" - {} (size: {} bytes, type: {})", file.getOriginalFilename(), file.getSize(), file.getContentType());
-                }
-            } else {
-                logger.info("No new jobImages uploaded.");
+            if (jobImagesUploaded) {
+                existingImages=checkExistignFile(existingImages);
+                fileUploadValidator.validateJobImageEdit(jobImages, errors,
+                        existingImages.size());
             }
-            List<String> images = new ArrayList<>();
-                try {
-                    images= transformJsonStringToListOfString(previousImagesJson);
-                    if (jobImagesUploaded) {
-                        int numberOfImages = images.size();
-                        fileUploadValidator.validateJobImageEdit(jobImages, errors,
-                                numberOfImages);
-                    }
-                } catch (Exception e) {
-                    logger.error(e.getMessage());
-                }
             if (errors.isEmpty()) {
                 try {
                     Location location = locationService.updateOrAddJobLocationById(suburb, city, editJob.getJobId());
                     editJob.setLocation(location);
                     jobService.updateJob(editJob);
-                    logger.info("Updating job images" + String.join(",", images));
-                    updateJobEntity(editJob, jobName, jobDescription,
-                            selectedRooms, date,jobImages ,images,jobImagesUploaded);
+                    updateJobEntity(editJob, jobName.trim(), jobDescription.trim(),
+                            selectedRooms, date,jobImages ,existingImages,jobImagesUploaded);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -328,13 +283,9 @@ public class RenovationJobController {
             } else {
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-                addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+                addJobModelAttributes(model, jobName.trim(), jobDescription.trim(),allRooms, jobRooms, date);
+                model.addAttribute("jobId", jobId);
                 addJobLocationAttributes(suburb, city, model);
-                try {
-                    addJobImagesToModel(jobId, model);
-                } catch (Exception e) {
-                    return REDIRECT_REDIRECT_ALL_RENOVATIONS;
-                }
             }
         }
         return "editJob.html";
@@ -360,12 +311,40 @@ public class RenovationJobController {
         try {
             jobService.updateIcon(jobId, iconClass);
             logger.info("POST /renovation/{id}/job/icon/update/{recordId}");
-            return ResponseEntity.ok().body("OK"); //HTTP 200 OK
+            return ResponseEntity.ok().body("OK");
         } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Job not found"); //404
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Job not found");
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error"); //500
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error");
         }
+    }
+
+    /**
+     * Retrieves the image files associated with a given job ID, converts them into base64-encoded
+     * data URLs, and returns them as a list of filename-dataUrl pairs.
+     * This endpoint is typically used by the frontend to preview existing images for a job.
+     *
+     * @param jobId the ID of the job whose images are to be retrieved
+     * @return a 200 OK response containing a list of maps with "filename" and "dataUrl" keys
+     * @throws IOException if an I/O error occurs while reading image files
+     */
+    @GetMapping("/get-job-images")
+    public  ResponseEntity<List<Map<String, String>>> getJobImages(@RequestParam("jobId") Long jobId) throws IOException {
+
+        List<File> imageFiles = jobService.getJobImageFiles(jobId);
+        List<Map<String, String>> images = new ArrayList<>();
+
+        for (File file : imageFiles) {
+            byte[] fileBytes = Files.readAllBytes(file.toPath());
+            String mimeType = Files.probeContentType(file.toPath());
+            String base64 = Base64.getEncoder().encodeToString(fileBytes);
+            String dataUrl = "data:" + mimeType + ";base64," + base64;
+            images.add(Map.of(
+                    "filename", file.getName(),
+                    "dataUrl", dataUrl
+            ));
+        }
+        return ResponseEntity.ok(images);
     }
 
     /**
@@ -394,60 +373,69 @@ public class RenovationJobController {
         updateImages(previousImagesRemaining,newImages,job,areNewImages);
         jobService.updateJob(job);
     }
-
-
     /**
-     * Updates the list of image file paths associated with a job.
-     * This method retains only the images that were not removed during editing,
-     * and optionally adds any newly uploaded images.
+     * Updates the image list of the given job by combining the kept existing images and newly uploaded images.
+
+     * This method performs two main tasks:
+     *   <li>It matches the filenames from keptImageFileNames with the full
+     *   paths stored in the job's existing image filenames. Matching images
+     *   are retained.</li>
+     *   <li>If includeNewImages is true, it uploads the new images using the
+     *   fileUploadService and appends the uploaded file paths to the final
+     *   image list.</li>
+     * </ul>
+     * The final result is saved into the job entity via job.setImageFilenames(...).
      *
-     * @param jobImagesFileNames  A list of filenames (as strings) representing images the user chose to keep.
-     * @param jobImages           A list of MultipartFile objects representing newly uploaded images.
-     * @param job                 The Job entity whose image list is being updated.
-     * @param areNewImages        true if new images have been uploaded and need to be added; otherwise false.
-     *
-     * @throws IOException if an error occurs while saving new image files to storage.
+     * @param keptImageFileNames   List of filenames the user chose to keep (without full paths), submitted from the form.
+     * @param newJobImages         List of newly uploaded image files from the form input.
+     * @param job                  The Job entity being updated.
+     * @param includeNewImages     Flag indicating whether new images should be processed and added.
+     * @throws IOException if an error occurs while uploading the new images.
      */
-    private void updateImages(List<String> jobImagesFileNames,
-                              List<MultipartFile> jobImages,
+
+    private void updateImages(List<String> keptImageFileNames,
+                              List<MultipartFile> newJobImages,
                               Job job,
-                              boolean areNewImages) throws IOException {
-        List<String> newImages = new ArrayList<>();
-        for (String imageKept : jobImagesFileNames) {
-            for (String imageJob : job.getImageFilenames()) {
-                String imageKeptFileName =
-                        Paths.get(imageKept).getFileName().toString();
-                String imageJobFileName =
-                        Paths.get(imageJob).getFileName().toString();
-                if (imageJobFileName.equals(imageKeptFileName)) {
-                    newImages.add(imageJob);
+                              boolean includeNewImages) throws IOException {
+
+        List<String> finalImages = new ArrayList<>();
+        if (keptImageFileNames != null && !keptImageFileNames.isEmpty()) {
+        for (String keptFileName : keptImageFileNames) {
+            for (String existingPath : job.getImageFilenames()) {
+                String existingFileName = Paths.get(existingPath).getFileName().toString();
+                if (existingFileName.equals(keptFileName)) {
+                    finalImages.add(existingPath);
+                    break;
+                }
+            }
+        }}
+        if (includeNewImages && newJobImages != null) {
+            for (MultipartFile image : newJobImages) {
+                if (!image.isEmpty()) {
+                    String storedPath = fileUploadService.uploadJobImage(image, job.getJobId());
+                    finalImages.add(storedPath);
                 }
             }
         }
-        if (areNewImages) {
-            for (MultipartFile image : jobImages) {
-                newImages.add(fileUploadService.uploadJobImage(image, job.getJobId()));
-            }
-        }
-
-        job.setImageFilenames(newImages);
+        job.setImageFilenames(finalImages);
     }
 
     /**
-     * Converts a JSON-formatted string into a List of Strings.
-     * <p>
-     * This method uses Jackson's ObjectMapper to deserialize the input
-     * JSON string (e.g., '["image1.png", "image2.jpg"]') into a List<String>.
+     * Checks if the provided list of existing image filenames is non-null and not empty.
+     * If the list is valid, it is returned as-is. Otherwise, an empty list is returned.
+     * This method ensures safe handling of potentially null or empty lists when processing
+     * existing images submitted from the client side (e.g., in form submissions).
      *
-     * @param jsonString the JSON string representing a list of strings
-     * @return a List of strings parsed from the input JSON
-     * @throws JsonProcessingException if the input JSON is malformed or cannot be parsed
+     * @param existingImages the list of existing image filenames submitted from the form;
+     *                       may be null or empty
+     * @return the original list if non-null and non-empty, otherwise a new empty list
      */
-    private List<String> transformJsonStringToListOfString (String jsonString) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        JavaType listType = mapper.getTypeFactory().constructCollectionType(List.class, String.class);
-        return mapper.readValue(jsonString, listType);
-
+    private List <String> checkExistignFile(List <String> existingImages){
+        if (existingImages != null && !existingImages.isEmpty()) {
+            return existingImages;
+        } else {
+            return new ArrayList<>();
+        }
     }
 
     /**
