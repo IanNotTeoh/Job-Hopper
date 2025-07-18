@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 errorMessages.add(`Image must be of type png, jpg or svg`);
             }
             if (!isValidSize) {
-                errorMessages.add(`Image must be of type png, jpg or svg`);
+                errorMessages.add(`Image must be less than 5MB`);
             }
 
             if (isValidType && isValidSize) {

@@ -47,7 +47,7 @@ Feature: Add Image to Job
     And I submit a file that is not either a png, jpg, or svg during job editing
     Then an error message tells me "Image must be of type png, jpg or svg"
 
-  Scenario: AC11 - Sucess upload
+  Scenario: AC11 - Successfully Add Valid Image to Existing Job
     Given I have already created a job that includes 2 uploaded images
     When I navigate to the edit job page for that job
     And I submit a file that is valid to the 2 uploaded images
