@@ -93,12 +93,6 @@ public class U6002_add_location_to_job_step_defs {
 
     @Then("the suburb \\(if provided) and city is saved on the job")
     public void theSuburbIfProvidedAndCityIsSavedOnTheJob() {
-        System.out.println("Jobname : " + jobName);
-        System.out.println("Job description : " + jobDescription);
-        System.out.println("Job Date : " + dueDate);
-        System.out.println("City : " + city);
-        System.out.println("Suburb : " + suburb);
-        System.out.println("Renovation id: " + cucumberTestContext.currentRenovation.getRenovationId());
         Job savedJob = jobService.getJobByJobNameAndRenovationId(jobName, cucumberTestContext.currentRenovation.getRenovationId()).orElse(null);
         Assertions.assertNotNull(savedJob);
         Location jobLocation = savedJob.getLocation();
