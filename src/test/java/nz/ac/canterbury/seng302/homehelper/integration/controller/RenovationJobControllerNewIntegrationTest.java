@@ -100,7 +100,7 @@ class RenovationJobControllerNewIntegrationTest {
 
         mockMvc.perform(get("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attribute("name", renovationRecord.getName()))
                 .andExpect(model().attribute("description", renovationRecord.getDescription()))
                 .andExpect(model().attribute("rooms", Matchers.contains(
@@ -151,7 +151,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobName", "")
                         .param("jobDescription", "Limpiar cocina")
                         .param("jobDate", "03/09/2025"))
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attributeExists(JOB_NAME_ERROR_ATTRIBUTE));
     }
 
@@ -167,7 +167,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobName", "H".repeat(56))
                         .param("jobDescription", "Limpiar cocina")
                         .param("jobDate", today.plusDays(1).toString()))
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attributeExists(JOB_NAME_ERROR_ATTRIBUTE));
     }
 
@@ -190,7 +190,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
                         .param("jobDate", today.plusDays(1).toString()))
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
         Assertions.assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
@@ -207,7 +207,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
                         .param("jobDate", today.plusDays(1).toString()))
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
         Assertions.assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
@@ -225,7 +225,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobName", "Job 1")
                         .param("jobDescription", "Limpiar cocina")
                         .param("jobDate", today.plusDays(1).toString()))
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
         Assertions.assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }

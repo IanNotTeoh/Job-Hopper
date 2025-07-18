@@ -12,7 +12,6 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +58,7 @@ public class RenovationJobControllerEditIntegrationTest {
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
     private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
     private MockMvc mockMvc;
-    private ObjectMapper objectMapper= new ObjectMapper();
+    private final ObjectMapper objectMapper= new ObjectMapper();
     String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
     @Value("${app.job-image-path-directory}")
     private String jobImagePathDirectory;
@@ -116,7 +115,7 @@ public class RenovationJobControllerEditIntegrationTest {
 
     @Test
     @Transactional
-    public void testEditJob_UserOwnsRecord_ReturnEditPage() throws Exception {
+    void testEditJob_UserOwnsRecord_ReturnEditPage() throws Exception {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithRooms();
 
@@ -138,7 +137,7 @@ public class RenovationJobControllerEditIntegrationTest {
 
     @Test
     @Transactional
-    public void testEditJob_RecordNotOwnedByUser_RedirectsToAllRenovations() throws Exception {
+    void testEditJob_RecordNotOwnedByUser_RedirectsToAllRenovations() throws Exception {
         saveUser();
         RenovationRecord user1Record = saveRecordForUserWithRooms();
         UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!"));
@@ -154,7 +153,7 @@ public class RenovationJobControllerEditIntegrationTest {
     }
 
     @Test
-    public void testEditJob_UserNotLoggedIn_RedirectsToLogin() throws Exception {
+    void testEditJob_UserNotLoggedIn_RedirectsToLogin() throws Exception {
         saveUser();
         renovationService.newRenovationRecord(renovationRecord);
         SecurityContextHolder.clearContext();
@@ -173,7 +172,7 @@ public class RenovationJobControllerEditIntegrationTest {
     //POST job WHEN INPUT VALID
     @Test
     @Transactional
-    public void testEditJob_WithValidInput_RedirectsToViewPage() throws Exception {
+    void testEditJob_WithValidInput_RedirectsToViewPage() throws Exception {
         saveUser();
         RenovationRecord user1Record = saveRecordForUserWithRooms();
 
@@ -206,13 +205,13 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("jobName", "")
                         .param("jobDescription", "Overhauling the Kitchen")
                         .param("jobDate", "03/09/2125"))
-                .andExpect(view().name("editJob.html"))
+                .andExpect(view().name("editJob"))
                 .andExpect(model().attributeExists("jobNameErrorMessage"));
     }
 
     @Test
     @Transactional
-    public void testGetJob_WithImages_ModelContainsJobImages() throws Exception {
+    void testGetJob_WithImages_ModelContainsJobImages() throws Exception {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithRooms();
         LocalDate futureDate = LocalDate.now().plusDays(5);
@@ -244,7 +243,7 @@ public class RenovationJobControllerEditIntegrationTest {
 
     @Test
     @Transactional
-    public void testEditJob_WithImages_MoreThan3Images() throws Exception {
+    void testEditJob_WithImages_MoreThan3Images() throws Exception {
         MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
         saveUser();
@@ -271,12 +270,12 @@ public class RenovationJobControllerEditIntegrationTest {
                         futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
                                 "/yyyy")))
                 .param("allImagesData", jobImagesJson)).andExpect(view().name(
-                        "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
+                        "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
     }
 
     @Test
     @Transactional
-    public void testEditJob_WithImages_bigFile() throws Exception {
+    void testEditJob_WithImages_bigFile() throws Exception {
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", largerThanFiveMb);
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithRooms();
@@ -300,13 +299,13 @@ public class RenovationJobControllerEditIntegrationTest {
                         futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
                                 "/yyyy")))
                 .param("allImagesData", jobImagesJson)).andExpect(view().name(
-                "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
+                "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
 
     @Test
     @Transactional
-    public void testEditJob_WithImages_invalidType() throws Exception {
+    void testEditJob_WithImages_invalidType() throws Exception {
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.gif"
                 , "image/gif", lessThanFiveMb);
         saveUser();
@@ -331,13 +330,13 @@ public class RenovationJobControllerEditIntegrationTest {
                         futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
                                 "/yyyy")))
                 .param("allImagesData", jobImagesJson)).andExpect(view().name(
-                "editJob.html")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
+                "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
 
     @Test
     @Transactional
-    public void testEditJob_AddNewImages_RemoveOldImages() throws Exception {
+    void testEditJob_AddNewImages_RemoveOldImages() throws Exception {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithRooms();
 
