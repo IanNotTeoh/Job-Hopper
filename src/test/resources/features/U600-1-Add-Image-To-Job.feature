@@ -47,11 +47,11 @@ Feature: Add Image to Job
     And I submit a file that is not either a png, jpg, or svg during job editing
     Then an error message tells me "Image must be of type png, jpg or svg"
 
-  Scenario: AC11 - Only SVG, JPG, PNG files are allowed on Edit Job
-    Given I have already created a job that includes 3 uploaded images
+  Scenario: AC11 - Successfully Add Valid Image to Existing Job
+    Given I have already created a job that includes 2 uploaded images
     When I navigate to the edit job page for that job
-    And I submit a file that is valid
-    Then an error message tells me "You can upload a maximum of 3 images"
+    And I submit a file that is valid to the 2 uploaded images
+    Then No error message is shown
 
   Scenario: AC13 - Only up to three images may be uploaded for a job on Edit Job
     Given I have already created a job that includes 3 uploaded images
