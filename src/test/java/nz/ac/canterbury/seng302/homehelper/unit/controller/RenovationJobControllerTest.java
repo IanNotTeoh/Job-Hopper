@@ -62,48 +62,6 @@ public class RenovationJobControllerTest {
 
 
     @Test
-    void transformJsonStringToListOfString_validJson_returnsList() throws Exception {
-        String json = "[\"/jobImage/1.png\", \"/jobImage/2.png\"]";
-        Method method = RenovationJobController.class.getDeclaredMethod("transformJsonStringToListOfString", String.class);
-        method.setAccessible(true);
-
-        List<String> result = (List<String>) method.invoke(renovationJobController, json);
-        assertEquals(List.of("/jobImage/1.png", "/jobImage/2.png"), result);
-    }
-
-    @Test
-    void transformJsonStringToListOfString_emptyJson_returnsEmptyList() throws Exception {
-        String json = "[]";
-        Method method = RenovationJobController.class.getDeclaredMethod("transformJsonStringToListOfString", String.class);
-        method.setAccessible(true);
-
-        List<String> result = (List<String>) method.invoke(renovationJobController, json);
-        assertEquals(new ArrayList<>(), result);
-    }
-
-    @Test
-    void transformJsonStringToListOfString_nullInput_throwsException() throws Exception {
-        String json = null;
-        Method method = RenovationJobController.class.getDeclaredMethod("transformJsonStringToListOfString", String.class);
-        method.setAccessible(true);
-
-        InvocationTargetException exception = assertThrows(InvocationTargetException.class,
-                () -> method.invoke(renovationJobController, json));
-        assertNotNull(exception.getCause());
-    }
-
-    @Test
-    void transformJsonStringToListOfString_malformedJson_throwsException() throws Exception {
-        String json = "[image.png]";
-        Method method = RenovationJobController.class.getDeclaredMethod("transformJsonStringToListOfString", String.class);
-        method.setAccessible(true);
-
-        InvocationTargetException exception = assertThrows(InvocationTargetException.class,
-                () -> method.invoke(renovationJobController, json));
-        assertTrue(exception.getCause() instanceof JsonProcessingException);
-    }
-
-    @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {
         when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(1L, 1L)).thenReturn(true);
@@ -129,40 +87,33 @@ public class RenovationJobControllerTest {
                 .andExpect(status().is3xxRedirection());
     }
     @Test
-    void updateImages_pastImages_newImages_imagesAreUpdates() throws NoSuchMethodException, IOException, InvocationTargetException, IllegalAccessException {
-        List<String> allImages= List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
-        List<String> keptImage = List.of("/jobImage/1.png","/jobImage/3.png");
-        MultipartFile mockImage = new MockMultipartFile(
+    void updateImages_keepsSpecifiedImagesAndAddsNewImage() throws Exception {
+        List<String> existingImages = List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
+        List<String> keptFilenames = List.of("1.png", "3.png"); // Simulates what the frontend submits
+        MultipartFile newImage = new MockMultipartFile(
                 "jobImageUpload",
                 "image1.png",
                 "image/png",
                 "Dummy image content".getBytes()
         );
-        List<MultipartFile> newImages = List.of(mockImage);
-        boolean areNewImages=true;
-
-
+        List<MultipartFile> newImages = List.of(newImage);
         Job job = new Job();
         job.setJobId(1L);
-        job.setImageFilenames(allImages);
-
-        when(fileUploadService.uploadJobImage(mockImage,1L)).thenReturn(
-                "/jobImage/image1.png");
-
+        job.setImageFilenames(existingImages);
+        when(fileUploadService.uploadJobImage(newImage, 1L)).thenReturn("/jobImage/image1.png");
         Method method = RenovationJobController.class.getDeclaredMethod(
                 "updateImages", List.class, List.class, Job.class, boolean.class);
         method.setAccessible(true);
-        method.setAccessible(true);
-        method.invoke(renovationJobController, keptImage, newImages, job, areNewImages);
-
+        method.invoke(renovationJobController, keptFilenames, newImages, job, true);
         List<String> expected = List.of("/jobImage/1.png", "/jobImage/3.png", "/jobImage/image1.png");
         assertEquals(expected, job.getImageFilenames());
     }
 
+
     @Test
     void updateImages_pastImages_noNewImages_imagesAreUpdates() throws NoSuchMethodException, IOException, InvocationTargetException, IllegalAccessException {
         List<String> allImages= List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
-        List<String> keptImage = List.of("/jobImage/1.png","/jobImage/3.png");
+        List<String> keptImage = List.of("1.png","3.png");
         List<MultipartFile> newImages = List.of();
         boolean areNewImages=false;
         Job job = new Job();

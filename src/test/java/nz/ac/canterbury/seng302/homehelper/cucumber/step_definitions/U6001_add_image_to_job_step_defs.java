@@ -25,12 +25,14 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -101,7 +103,7 @@ public class U6001_add_image_to_job_step_defs {
     }
 
     @Given("I have already created a job that includes 2 uploaded images")
-    public void  i_have_already_created_a_job_that_includes_2_uploaded_images () throws ParseException {
+    public void  i_have_already_created_a_job_that_includes_2_uploaded_images () throws ParseException, IOException {
         RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
         Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
@@ -109,37 +111,48 @@ public class U6001_add_image_to_job_step_defs {
 
         savedRenovation.setRoomsList(List.of(room1, room2));
         renovationService.updateRenovationRecord(savedRenovation);
+
         LocalDate futureDate = LocalDate.now().plusDays(5);
         dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        String fullPath1 = Paths.get(currentDir, imagePathDirectory,
-                jobImagePathDirectory, "image1.png").toString();
-        String fullPath2 = Paths.get(currentDir, imagePathDirectory,
-                jobImagePathDirectory, "image2.png").toString();
+
+        Path imagePath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "image1.png");
+        Path imagePath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "image2.png");
+        Files.createDirectories(imagePath1.getParent());
+        Files.write(imagePath1, "dummy image content".getBytes());
+        Files.write(imagePath2, "dummy image content".getBytes());
+        jobEditImagesAttr =List.of(imagePath1.toString(),
+                imagePath2.toString());
+
         createdJob = jobService.createJobWithImages("job1", "this is a job",
-                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+                List.of(), dueDate, savedRenovation,jobEditImagesAttr);
 
     }
 
     @Given("I have already created a job that includes 3 uploaded images")
-    public void i_have_already_created_a_job_that_includes_3_uploaded_images () throws ParseException{
-            RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
+    public void i_have_already_created_a_job_that_includes_3_uploaded_images () throws ParseException, IOException {
+        RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
-            Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
-            Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
+        Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
+        Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
 
-            savedRenovation.setRoomsList(List.of(room1, room2));
-            renovationService.updateRenovationRecord(savedRenovation);
-            LocalDate futureDate = LocalDate.now().plusDays(5);
-            dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-            String fullPath1 = Paths.get(currentDir, imagePathDirectory,
-                    jobImagePathDirectory, "image1.png").toString();
-            String fullPath2 = Paths.get(currentDir, imagePathDirectory,
-                    jobImagePathDirectory, "image2.png").toString();
-            String fullPath3 = Paths.get(currentDir, imagePathDirectory,
-                    jobImagePathDirectory, "image3.png").toString();
-            createdJob = jobService.createJobWithImages("job1", "this is a job",
-                    List.of(), dueDate, savedRenovation,
-                    new ArrayList<>(List.of(fullPath1, fullPath2,fullPath3)));
+        savedRenovation.setRoomsList(List.of(room1, room2));
+        renovationService.updateRenovationRecord(savedRenovation);
+
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+        Path imagePath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "image1.png");
+        Path imagePath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "image2.png");
+        Path imagePath3 = Paths.get(currentDir, imagePathDirectory,
+                jobImagePathDirectory, "image3.png");
+        Files.createDirectories(imagePath1.getParent());
+        Files.write(imagePath1, "dummy image content".getBytes());
+        Files.write(imagePath2, "dummy image content".getBytes());
+        Files.write(imagePath3, "dummy image content".getBytes());
+        createdJob = jobService.createJobWithImages("job1", "this is a job",
+                List.of(), dueDate, savedRenovation,
+                List.of(imagePath1.toString(), imagePath2.toString(),
+                        imagePath3.toString()));
     }
 
 
@@ -160,39 +173,63 @@ public class U6001_add_image_to_job_step_defs {
                         Matchers.hasProperty("name", is("room2"))
                 )))
                 .andReturn();
-        String jobImagesJson = (String) editPage.getModelAndView().getModel().get("jobImages");
-        ObjectMapper objectMapper = new ObjectMapper();
-        jobEditImagesAttr = objectMapper.readValue(jobImagesJson, new TypeReference<List<String>>() {});
+
     }
 
     @When ("I submit a file that is valid")
     public void i_submit_a_file_that_is_valid() throws Exception {
-        MockMultipartFile invalidFile = new MockMultipartFile(
+        MockMultipartFile validFile = new MockMultipartFile(
                 "jobImages", "largeImage.png", "image/png", lessThanFiveMb
         );
-
-        List<String> previousImages = List.of("/jobImage/image1.png",
-                "/jobImage/image2.png", "/jobImage/image3.png");
-        ObjectMapper objectMapper = new ObjectMapper();
-        String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
         CucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
-                        .file(invalidFile)
+                        .file(validFile)
                         .with(csrf())
                         .param("jobName", "Edited Name")
                         .param("jobDescription", "Edited Description")
                         .param("jobDate", dueDate)
-                        .param("allImagesData", previousImagesJson))
+                        .param("existingImages","image1.png")
+                        .param("existingImages","image2.png")
+                        .param("existingImages","image3.png"))
                 .andExpect(status().isOk())
                 .andReturn();
     }
+
+    @When("I submit a file that is valid to the 2 uploaded images")
+    public void I_submit_a_file_that_is_valid_to_the_2_uploaded_images () throws Exception {
+        MockMultipartFile validFile = new MockMultipartFile(
+                "jobImages", "largeImage.png", "image/png", lessThanFiveMb
+        );
+
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+                        + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
+                        + "/" + createdJob.getJobId())
+                        .file(validFile)
+                        .with(csrf())
+                        .param("jobName", "Edited Name")
+                        .param("jobDescription", "Edited Description")
+                        .param("jobDate", dueDate)
+                        .param("existingImages", "image1.png", "image2.png"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+    }
+    @Then("No error message is shown")
+    public void no_error_message_is_shown() {
+        var modelAndView = mvcResult.getModelAndView();
+        assertTrue(modelAndView == null || !modelAndView.getModel().containsKey("fileErrorMessage"));
+    }
     @Then("The previously uploaded images displayed on the screen")
-    public void the_previously_uploaded_images_displayed_on_the_screen(){
-        assertEquals(2, jobEditImagesAttr.size());
-        assertTrue(jobEditImagesAttr.stream().anyMatch(p -> p.contains("image1.png")));
-        assertTrue(jobEditImagesAttr.stream().anyMatch(p -> p.contains("image2.png")));
+    public void the_previously_uploaded_images_displayed_on_the_screen() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/get-job-images")
+                        .param("jobId", createdJob.getJobId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].filename").value("image1.png"))
+                .andExpect(jsonPath("$[0].dataUrl").exists())
+                .andExpect(jsonPath("$[1].filename").value("image2.png"))
+                .andExpect(jsonPath("$[1].dataUrl").exists())
+                .andReturn();
 
     }
     @When("I submit a file that is larger than 5MB during job editing")
@@ -201,10 +238,6 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", largerThanFiveMb
         );
 
-        List<String> previousImages = List.of("/jobImage/image1.png","/jobImage/image2.png");
-        ObjectMapper objectMapper = new ObjectMapper();
-        String previousImagesJson = objectMapper.writeValueAsString(previousImages);
-
         CucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
@@ -212,8 +245,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", "Edited Name")
                         .param("jobDescription", "Edited Description")
-                        .param("jobDate", dueDate)
-                        .param("allImagesData", previousImagesJson))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -224,10 +256,6 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.gif", "image/gif", lessThanFiveMb
         );
 
-        List<String> previousImages = List.of("/jobImage/image1.png","/jobImage/image2.png");
-        ObjectMapper objectMapper = new ObjectMapper();
-        String previousImagesJson = objectMapper.writeValueAsString(previousImages);
-
         CucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
@@ -235,8 +263,7 @@ public class U6001_add_image_to_job_step_defs {
                         .with(csrf())
                         .param("jobName", "Edited Name")
                         .param("jobDescription", "Edited Description")
-                        .param("jobDate", dueDate)
-                        .param("allImagesData", previousImagesJson))
+                        .param("jobDate", dueDate))
                 .andExpect(status().isOk())
                 .andReturn();
     }
