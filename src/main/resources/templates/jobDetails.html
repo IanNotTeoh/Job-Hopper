@@ -17,129 +17,130 @@
     <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
     <div class="d-flex justify-content-center align-items-start">
-        <div class="card container-fluid w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6 mb-5">
-            <div class="mb-3 pb-2 d-flex justify-content-center mt-3">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
-                    <!-- Left button -->
-                    <a class="btn btn-md btn-outline-primary mb-2 mb-md-0 w-100 w-md-auto" id="outlinePrimary" th:href="@{/main}">
-                        &lt; Return to main
-                    </a>
+        <div class="mx-5">
+            <div class="card container-fluid py-5 px-3 mx-md-5 mx-0 mb-5">
+                <div class="mb-3 pb-2 d-flex justify-content-center mt-3">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center g-1">
+                        <!-- Left button -->
+                        <a class="btn btn-md btn-outline-primary mb-2 mb-md-0 w-100 w-md-auto mx-2 py-2" id="outlinePrimary" th:href="@{/main}">
+                            &lt; Return to main
+                        </a>
 
-                    <!-- Title -->
-                    <h1 class="mx-md-4 my-2 my-md-0 text-center flex-grow-1" th:text="${jobName + ' Details'}">Job Details</h1>
+                        <!-- Title -->
+                        <h1 class="mx-md-4 my-2 my-md-0 text-center text-break" th:text="${jobName + ' Details'}">Job Details</h1>
 
-                    <!-- Right button -->
-                    <a class="btn btn-outline-primary rounded-3 w-100 w-md-auto py-2 px-3 mb-2 mb-md-0 text-nowrap"
-                       id="secondary"
-                       th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
-                       th:if="${userOwnsJob}">
-                        <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                            <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
-                        </svg>
-                        Edit job
-                    </a>
-                </div>
-
-
-            </div>
-
-            <!-- Images -->
-            <section class="mb-3">
-                <!-- Carousel -->
-                <div class="w-50 mx-auto">
-                    <div id="jobImagesCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
-                        <div class="position-absolute top-0 start-0 ms-2 mt-2 z-3"
+                        <div class="ms-2 mt-2 z-3"
                              th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
                         </div>
-                        <div class="carousel-inner">
-                            <div th:each="img, iterStat : ${images}"
-                                 th:classappend="${iterStat.index == 0} ? 'active' : ''"
-                                 class="carousel-item carouselImg rounded">
-                                <div class="ratio ratio-4x3">
-                                    <img class="object-fit-cover object-position-center"
-                                         th:src="@{${img}}">
+
+                        <!-- Right button -->
+                        <a class="btn btn-outline-primary rounded-3 w-100 w-md-auto py-2 px-3 mb-2 mb-md-0 text-nowrap mx-2"
+                           id="secondary"
+                           th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
+                           th:if="${userOwnsJob}">
+                            <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" fill-rule="evenodd"/>
+                            </svg>
+                            Edit job
+                        </a>
+                    </div>
 
 
+                </div>
+
+                <!-- Images -->
+                <section class="mb-3">
+                    <!-- Carousel -->
+                    <div class="w-50 mx-auto">
+                        <div id="jobImagesCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                <div th:each="img, iterStat : ${images}"
+                                     th:classappend="${iterStat.index == 0} ? 'active' : ''"
+                                     class="carousel-item carouselImg rounded">
+                                    <div class="ratio ratio-4x3">
+                                        <img class="object-fit-cover object-position-center"
+                                             th:src="@{${img}}">
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Prev / next controls -->
-                        <button class="carousel-control-prev" type="button" data-bs-target="#jobImagesCarousel" data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Previous</span>
-                        </button>
+                            <!-- Prev / next controls -->
+                            <button class="carousel-control-prev" type="button" data-bs-target="#jobImagesCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
 
-                        <button class="carousel-control-next" type="button" data-bs-target="#jobImagesCarousel" data-bs-slide="next">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Next</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <div class="row">
-                <!-- Main content (left) -->
-                <main class="col-md-8">
-                    <div class="d-flex">
-                        <div>
-                            <h3 class="h5 text-start">Owner</h3>
-                            <p th:text="${ownerFirstName + ownerLastName}"></p>
-                        </div>
-
-                        <div class="profile-image-container justify-content-center ms-5">
-                            <img th:src="@{${ownerProfileImage}}"
-                                 alt=""
-                                 class="rounded-circle shadow-sm profileImage">
+                            <button class="carousel-control-next" type="button" data-bs-target="#jobImagesCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
                         </div>
                     </div>
-                    <h3 class="h5 text-start">Price</h3>
-                    <!-- TODO: replace placeholder when price/points added -->
-                    <p th:text="${jobPrice}">x Points</p>
-                    <h3 class="h5 text-start pt-3">Description</h3>
-                    <p th:text="${jobDescription}"></p>
-                    <h3 class="h5 text-start pt-3">Location</h3>
-                    <p th:text="${jobLocation}"></p>
-                    <h3 class="h5 text-start pt3">Rooms</h3>
-                    <ul class="list-unstyled">
-                        <li th:each="room : ${rooms}" th:text="${room.name}"></li>
-                    </ul>
-                </main>
+                </section>
 
-                <!-- Sidebar (right) -->
-                <aside class="col-md-4 border-start ps-4">
-                    <!-- Due date -->
-                    <section class="mb-4">
-                        <h3 class="h5 text-start">Due Date</h3>
-                        <p class="mb-0" th:text="${jobDate}"></p>
-                    </section>
+                <div class="row">
+                    <!-- Main content (left) -->
+                    <main class="col-md-8">
+                        <div class="d-flex">
+                            <div>
+                                <h3 class="h5 text-start">Owner</h3>
+                                <p th:text="${ownerFirstName + ownerLastName}"></p>
+                            </div>
 
-                    <!-- People -->
-                    <section class="mb-4">
-                        <h3 class="h5 text-start">People Involved</h3>
-                        <ul class="list-unstyled mb-0 text-start">
-                            <!-- TODO: replace placeholders when people added<li th:each="userProfile : ${peopleInvolved}" th:text="${userProfile.getName()}"></li>-->
-                            <li class="d-flex justify-content-between align-items-center p-3">
-                                Jane Doe
-                                <div class="profile-image-container justify-content-center">
-                                    <img th:src="@{/css/images/default_profile.png}"
-                                         alt=""
-                                         class="rounded-circle ms-2 profileImage">
-                                </div>
-                            </li>
-                            <li class="d-flex justify-content-between align-items-center p-3">
-                                John Smith
-                                <div class="profile-image-container justify-content-center">
-                                    <img th:src="@{/css/images/default_profile.png}"
-                                         alt=""
-                                         class="rounded-circle ms-2 profileImage">
-                                </div>
-                            </li>
+                            <div class="profile-image-container justify-content-center ms-5">
+                                <img th:src="@{${ownerProfileImage}}"
+                                     alt=""
+                                     class="rounded-circle shadow-sm profileImage">
+                            </div>
+                        </div>
+                        <h3 class="h5 text-start">Price</h3>
+                        <!-- TODO: replace placeholder when price/points added -->
+                        <p th:text="${jobPrice}">x Points</p>
+                        <h3 class="h5 text-start pt-3">Description</h3>
+                        <p th:text="${jobDescription}"></p>
+                        <h3 class="h5 text-start pt-3">Location</h3>
+                        <p th:text="${jobLocation}"></p>
+                        <h3 class="h5 text-start pt3">Rooms</h3>
+                        <ul class="list-unstyled">
+                            <li th:each="room : ${rooms}" th:text="${room.name}"></li>
                         </ul>
-                    </section>
-                </aside>
+                    </main>
+
+                    <!-- Sidebar (right) -->
+                    <aside class="col-md-4 border-start ps-4">
+                        <!-- Due date -->
+                        <section class="mb-4">
+                            <h3 class="h5 text-start">Due Date</h3>
+                            <p class="mb-0" th:text="${jobDate}"></p>
+                        </section>
+
+                        <!-- People -->
+                        <section class="mb-4">
+                            <h3 class="h5 text-start">People Involved</h3>
+                            <ul class="list-unstyled mb-0 text-start">
+                                <!-- TODO: replace placeholders when people added<li th:each="userProfile : ${peopleInvolved}" th:text="${userProfile.getName()}"></li>-->
+                                <li class="d-flex justify-content-between align-items-center p-3">
+                                    Jane Doe
+                                    <div class="profile-image-container justify-content-center">
+                                        <img th:src="@{/css/images/default_profile.png}"
+                                             alt=""
+                                             class="rounded-circle ms-2 profileImage">
+                                    </div>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center p-3">
+                                    John Smith
+                                    <div class="profile-image-container justify-content-center">
+                                        <img th:src="@{/css/images/default_profile.png}"
+                                             alt=""
+                                             class="rounded-circle ms-2 profileImage">
+                                    </div>
+                                </li>
+                            </ul>
+                        </section>
+                    </aside>
+                </div>
             </div>
         </div>
     </div>
