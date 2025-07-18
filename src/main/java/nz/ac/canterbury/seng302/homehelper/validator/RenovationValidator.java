@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
@@ -40,9 +41,9 @@ public class RenovationValidator {
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
     /**
-     * Defines the max number of tags a renovation can have
+     * Defines the max number of tags a job can have
      */
-    private static final int MAX_TAG_PER_RENOVATION_RECORD = 5;
+    private static final int MAX_TAG_PER_JOB = 5;
     /**
      * Defines the max length of tag name character limit
      */
@@ -246,14 +247,14 @@ public class RenovationValidator {
      * and validates length of tag name <= 35 characters
      *
      * @param tag              the tag being validated
-     * @param renovationRecord the renovation record of the tag to validate
+     * @param job the job of the tag to validate
      */
-    public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
+    public Map<String, String> validateTag(Tag tag, Job job) {
         Map<String, String> errors = new HashMap<>();
         if (!tag.getName().matches(".*\\p{L}.*")) {
             addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
         }
-        if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
+        if (job.getTags().size() >= MAX_TAG_PER_JOB) {
             addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
         }
         InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);

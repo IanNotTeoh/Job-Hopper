@@ -29,7 +29,8 @@ public class JobServiceTest {
     void setUp() {
         jobRepository = mock(JobRepository.class);
         renovationService = mock(RenovationService.class);
-        jobService = new JobService(jobRepository, renovationService);
+        TagRepository mockTagRepo = mock(TagRepository.class);
+        jobService = new JobService(jobRepository, renovationService, mockTagRepo);
     }
 
     @Test

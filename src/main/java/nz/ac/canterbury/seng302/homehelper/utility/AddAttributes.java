@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import org.springframework.ui.Model;
 
 import java.time.LocalDate;

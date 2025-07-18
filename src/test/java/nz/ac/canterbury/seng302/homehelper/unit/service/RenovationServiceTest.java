@@ -156,8 +156,7 @@ class RenovationServiceTest {
     void setUp() {
         RoomRepository mockRoomRepo = mock(RoomRepository.class);
         RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
-        TagRepository mockTagRepo = mock(TagRepository.class);
-        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mockTagRepo, mock(JobRepository.class), mock(EntityManager.class));
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mock(JobRepository.class), mock(EntityManager.class));
         renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
     }
 

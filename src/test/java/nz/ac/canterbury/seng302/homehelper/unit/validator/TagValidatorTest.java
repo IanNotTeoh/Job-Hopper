@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import jakarta.persistence.EntityManager;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -28,14 +30,13 @@ import static org.mockito.Mockito.mock;
 @Import(RenovationValidator.class)
 class TagValidatorTest {
     private RenovationValidator renovationValidator;
-    private RenovationRecord renovationRecord;
-
-    @Mock
-    private RenovationRepository renovationRepository;
-    @Mock
-    private RoomRepository roomRepository;
+    private Job job;
     @Mock
     private TagRepository tagRepository;
+    @Mock
+    private TagRepository jobRepository;
+    @Mock
+    private RenovationService renovationService;
     @Mock
     private ProfanityService profanityService;
 
@@ -147,10 +148,10 @@ class TagValidatorTest {
 
     @BeforeEach
     public void setUp() {
-        renovationRecord = mock(RenovationRecord.class);
+        job = mock(Job.class);
 
         profanityService = mock(ProfanityService.class);
-        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(JobRepository.class), mock(EntityManager.class));
+        JobService jobService = new JobService(jobRepository, renovationService, tagRepository, mock(EntityManager.class));
         renovationValidator = new RenovationValidator(recordService, profanityService);
     }
 

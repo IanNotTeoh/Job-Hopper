@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
@@ -455,5 +452,116 @@ public class RenovationJobController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
+    }
+
+    /**
+     * Handles AJAX autocomplete requests for tag names associated with a renovation job.
+     * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
+     * that partially match the query string provided by the user.
+     *
+     * @param userId   the ID of the authenticated user
+     * @param jobId the ID of the renovation record being edited
+     * @param query    the partial input from the user used to filter tag names
+     * @return a list of matching tag names, or an empty list if the user is not authorized
+     */
+    /* need?
+    @GetMapping("/renovation/{id}/{jobId}/tags")
+    @ResponseBody
+    public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
+                                            @PathVariable("jobId") Long jobId,
+                                            @RequestParam("q") String query) {
+        logger.info("GET /renovation/{id}/job/edit/{jobId}/tags");
+        String redirect = checkAuthenticatedUser(userId, jobId);
+        if (redirect != null) return Collections.emptyList(); // Don't return a String!
+
+        return jobService.getTagFromQuery(query); // should return List<String>
+    }*/
+
+    /**
+     * Adds a tag to a renovation record on add tag button click
+     *
+     * @param userId   uniquely identifies the user
+     * @param jobId uniquely identifies a record
+     * @param name     the name of the tag
+     * @return a message regarding if the action was completed
+     */
+    @PostMapping("/renovation/{id}/tag/{jobId}")
+    @ResponseBody
+    public ResponseEntity<?> addTag(@PathVariable("id") Long userId,
+                                    @PathVariable("jobId") Long jobId,
+                                    @RequestParam String name,
+                                    Model model) {
+
+        String redirect = checkAuthenticatedUser(userId, jobId);
+        if (redirect != null)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));
+
+        Optional<Job> jobOpt = jobService.getOneJob(jobId);
+        if (jobOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
+        }
+        Job job = jobOpt.get();
+        Tag tag = jobService.getTagByName(name.toLowerCase());
+
+        if (tag != null) {
+            if (!tag.isAlreadyAssignedTo(job)) {
+                Map<String, String> errors = renovationValidator.validateTag(tag, job);
+
+                if (errors.isEmpty()) {
+                    tag.addJob(job);
+                    jobService.saveTag(tag);
+                    return ResponseEntity.ok(Map.of(
+                            "message", "Tag added successfully.",
+                            "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
+                    ));
+                } else {
+                    return ResponseEntity.badRequest().body(errors);
+                }
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
+            }
+        } else {
+            tag = jobService.createTag(name);
+            Map<String, String> errors = renovationValidator.validateTag(tag, job);
+
+            if (errors.isEmpty()) {
+                tag.addJob(job);
+                jobService.saveTag(tag);
+                return ResponseEntity.ok(Map.of(
+                        "message", "Tag added successfully.",
+                        "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
+                ));
+
+            } else {
+                return ResponseEntity.badRequest().body(errors);
+            }
+        }
+    }
+
+    /**
+     * Handles the deletion of a tag association from a job.
+     *
+     * @param jobId The ID of the job.
+     * @param tagId    The ID of the tag to be disassociated.
+     * @param model    Spring's Model object (not used in this method but injected by framework).
+     * @return A ResponseEntity containing a success message if the operation was successful,
+     * a 404 NOT FOUND if no association was deleted,
+     * or a 500 INTERNAL SERVER ERROR for unexpected issues.
+     */
+    @PostMapping("/renovation/tag/delete/{jobId}")
+    @ResponseBody
+    public ResponseEntity<?> deleteTagJobAssociation(@PathVariable("jobId") Long jobId,
+                                                            @RequestParam Long tagId,
+                                                            Model model) {
+        try {
+            jobService.deleteTagRecordAssociation(jobId, tagId);
+            return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to delete tag association. Please try again later."));
+        }
     }
 }

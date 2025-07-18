@@ -43,6 +43,10 @@ public class Job {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private List<Tag> tags;
+
     /**
      * Creates a new job
      *
@@ -57,6 +61,7 @@ public class Job {
         this.renovationRecord = renovationRecord;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
+        this.tags = new ArrayList<>();
     }
 
     /**
@@ -138,5 +143,20 @@ public class Job {
 
     public void removeImageFilename(String filename) {
         this.imageFilenames.remove(filename);
+    }
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    /**
+     * Adds the specified tag to this renovation record if it is not already associated.
+     *
+     * @param tag the tag entity to add
+     */
+    public void addTag(Tag tag) {
+        if (tag != null && !this.tags.contains(tag)) {
+            this.tags.add(tag);
+            tag.getJobs().add(this); // maintain bidirectional consistency
+        }
     }
 }

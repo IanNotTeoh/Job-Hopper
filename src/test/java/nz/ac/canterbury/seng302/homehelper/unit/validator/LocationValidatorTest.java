@@ -100,46 +100,6 @@ public class LocationValidatorTest {
         );
     }
 
-
-    // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
-    static Stream<Arguments> validLocationsLessSuburb() {
-        return Stream.of(
-                Arguments.of("Main Street", "Christchurch", "8052", "New Zealand"),
-                Arguments.of("123 High Street", "Wellington", "SW1A 1AA", "United Kingdom"),
-                Arguments.of("O'Connell Street", "O'Fallon", "WC2H 7LT", "Cote d'Ivoire"),
-                Arguments.of("Route 66", "Lower Hutt", "90210", "Germany"),
-                Arguments.of("Park Avenue West", "Palmerston North", "12345", "Timor-Leste"),
-                Arguments.of("Apt. 5B", "Saint Asaph", "ABC 123", "Oman"),
-                Arguments.of("First.Street", "New-York", "1A2 B3C", "New Zealand"),
-                Arguments.of("Street O'Malley's Way", "San Francisco", "K1A0B1", "United Kingdom"),
-                Arguments.of("t", "Christchurch", "8052", "Germany"),
-                Arguments.of("1-2 Some Place", "Wellington", "90210", "Cote d'Ivoire"),
-
-                Arguments.of("Lot 7 Block C", "Christchurch", "SW1A 1AA", "United Kingdom"),
-                Arguments.of("NumberTen Street", "Wellington", "WC2H 7LT", "Germany"),
-                Arguments.of("One Two Three Street", "Palmerston North", "12345", "New Zealand"),
-                Arguments.of("A-B-C Street", "Lower Hutt", "8052", "Timor-Leste"),
-                Arguments.of("Main Street West", "San Francisco", "90210", "Oman"),
-                Arguments.of("High Street North", "Saint Asaph", "ABC 123", "Cote d'Ivoire"),
-                Arguments.of("Route 1", "O'Fallon", "1A2 B3C", "Germany"),
-                Arguments.of("Elm Street", "New-York", "K1A0B1", "United Kingdom"),
-                Arguments.of("Oak Avenue", "Christchurch", "8052", "New Zealand"),
-                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
-                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
-
-                // Check invalid field length 1 over limits: 95, 51, 51, 17, 58
-                Arguments.of("94 charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-                        "50characterssssssssssssssssssssssssssssssssssssssss",
-                        "50characterssssssssssssssssssssssssssssssssssssssss", "16charactersssssss",
-                        "57charactersssssssssssssssssssssssssssssssssssssssssssssss"),
-                // Largely over limits
-                Arguments.of("94 charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-                        "50charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-                        "50charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "16charactersssssssssssssssssssssssssssssssssssssssss",
-                        "57charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss")
-        );
-    }
-
     static Stream<Arguments> emptyLocations() {
         return Stream.of(
                 Arguments.of(null, "valid", "valid", "valid"),

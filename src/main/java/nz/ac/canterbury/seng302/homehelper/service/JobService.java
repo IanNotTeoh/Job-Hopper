@@ -4,7 +4,9 @@ import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -23,6 +25,8 @@ public class JobService {
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
     public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
+    private final TagRepository tagRepository;
+
 
     @Value("${app.image-path-directory}")
     private String imagePathDirectory;
@@ -31,9 +35,10 @@ public class JobService {
     private String jobImagePathDirectory;
 
     @Autowired
-    public JobService(JobRepository jobRepository, RenovationService renovationService) {
+    public JobService(JobRepository jobRepository, RenovationService renovationService, TagRepository tagRepository) {
         this.jobRepository = jobRepository;
         this.renovationService = renovationService;
+        this.tagRepository = tagRepository;
     }
 
     /**
@@ -229,5 +234,78 @@ public class JobService {
             jobPicPaths.put(job.getJobId(), getJobImagePaths(job.getJobId()));
         }
         return jobPicPaths;
+    }
+
+    /**
+     * Gets a tag by id
+     *
+     * @param tagId uniquely identifies a tag
+     * @return the tag if id is valid
+     */
+    public Tag getTag(int tagId) {
+        Optional<Tag> tag = tagRepository.findById(tagId);
+        return tag.orElse(null);
+    }
+
+    /**
+     * Gets a tag by it name
+     *
+     * @param tagName uniquely identifies a tag name
+     * @return the tag it exists
+     */
+    public Tag getTagByName(String tagName) {
+        Optional<Tag> tag = tagRepository.findByName(tagName);
+        return tag.orElse(null);
+    }
+
+
+    /**
+     * Creates a tag object and saves it to the tag repository
+     *
+     * @param name name of the tag
+     */
+    public Tag createTag(String name) {
+        return new Tag(name.toLowerCase(), new ArrayList<>());
+    }
+
+    /**
+     * Saves/Updates a tag in the repository
+     *
+     * @param tag the tag being updated
+     */
+    public void saveTag(Tag tag) {
+        tagRepository.save(tag);
+    }
+
+    /**
+     * gets all the tags that contain string q
+     * returns a list of strings with the name of tags
+     *
+     * @param q the string we want to match to tag name
+     **/
+    public List<String> getTagFromQuery(String q) {
+        Pageable limitFive = PageRequest.of(0, 5);
+        List<Tag> response = tagRepository.findTagsByQuery(q, limitFive);
+        return response.stream().map(Tag::getName).distinct().toList();
+    }
+
+    /**
+     * Deletes a job's tag association
+     *
+     * @param jobId        uniquely identifies a job
+     * @param tagId        uniquely identifies a tag
+     * @throws IllegalStateException if no tag association was deleted or
+     * @throws RuntimeException      if an unexpected error occurs during deletion.
+     */
+    public void deleteTagRecordAssociation(Long jobId, Long tagId) {
+        try {
+            int wasDeleted = tagRepository.deleteTagAssociationsByJobId(jobId, tagId);
+            if (wasDeleted == 0) {
+                throw new IllegalStateException("No tag was found for " +
+                        "deletion");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error deleting tag", e);
+        }
     }
 }

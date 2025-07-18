@@ -1,20 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,21 +26,22 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.text.ParseException;
 import java.util.List;
 
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class RenovationControllerDeleteTagAssociationTest {
+class RenovationJobControllerAddTagTest {
 
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
@@ -46,8 +51,11 @@ class RenovationControllerDeleteTagAssociationTest {
     @MockBean
     private JavaMailSender javaMailSender;
 
-    @MockBean
+    @Autowired
     private TagRepository tagRepository;
+
+    @Autowired
+    private JobService jobService;
 
     @Autowired
     private MockMvc mockMvc;
@@ -58,11 +66,14 @@ class RenovationControllerDeleteTagAssociationTest {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    @MockBean
+    @Autowired
     private RenovationService renovationService;
 
     @Autowired
     private RenovationRecordController renovationRecordController;
+
+    RenovationJobControllerAddTagTest() {
+    }
 
     private UserProfile saveUser() {
         UserProfile savedUser = userService.addUser(validUser);
@@ -73,7 +84,7 @@ class RenovationControllerDeleteTagAssociationTest {
         return savedUser;
     }
 
-    public void saveRecords(UserProfile userProfile) {
+    public void saveRecords(UserProfile userProfile) throws ParseException {
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
         Room room1 = new Room("room1", record1);
         Room room2 = new Room("room2", record1);
@@ -81,58 +92,55 @@ class RenovationControllerDeleteTagAssociationTest {
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
-        renovationService.newRenovationRecord(record1);
-    }
 
-    public void createAndAssignTag(RenovationRecord renovationRecord, String tagName) {
-        Tag tag = renovationService.createTag(tagName);
-        tag.addRenovationRecord(renovationRecord);
-        renovationService.saveTag(tag);
+        renovationService.newRenovationRecord(record1);
+        jobService.createJob("jobName","jobDescription", rooms, "03/09/2025", record1);
+
     }
 
     @BeforeEach
     void setup() {
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         SecurityContextHolder.clearContext();
-        saveRecords(saveUser());
-        ReflectionTestUtils.setField(renovationService, "tagRepository", tagRepository);
     }
 
     @Test
-    void deleteTagAssociationSuccess() throws Exception {
-        doNothing().when(renovationService).deleteTagRecordAssociation(1L, 1L);
-
-        mockMvc.perform(post("/renovation/tag/delete/1")
-                        .param("tagId", "1")
-                        .with(csrf()))
+    void testAutocomplete_withRealData() throws Exception {
+        mockMvc.perform(get("/renovation/1/2/tags")
+                        .param("q", "ho"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("Tag association deleted successfully."));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
     }
 
-
-
-    @Test
-    void deleteTagAssociationNotFound() throws Exception {
-        doThrow(new IllegalStateException("No tag was found for deletion"))
-                .when(renovationService).deleteTagRecordAssociation(1L, 1L);
-
-        mockMvc.perform(post("/renovation/tag/delete/1")
-                        .param("tagId", "1")
+    @ParameterizedTest
+    @ValueSource(strings = {"exampleTagName", "AnotherTag$%&*&*4654784", "lowercase", "123Tag", "TAG-UPPER", "爱猫"})
+    @WithMockUser
+    void TagNameSubmitted_ValidInput_PersistedToDatabase(String tagName) throws Exception {
+        saveRecords(saveUser());
+        RenovationRecord mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        Job mockJob = mockRecord.getJobs().get(0);
+        // how
+        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, mockRecord.getRenovationId())
+                        .param("name", tagName)
                         .with(csrf()))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("No tag was found for " +
-                        "deletion"));
+                .andExpect(status().isOk());
     }
-    @Test
-    void deleteTagServerError() throws Exception {
-        doThrow(new RuntimeException("Error deleting tag"))
-                .when(renovationService).deleteTagRecordAssociation(1L, 1L);
 
-        mockMvc.perform(post("/renovation/tag/delete/1")
-                        .param("tagId", "1")
+    @ParameterizedTest
+    @ValueSource(strings = {"12345", "!!!@@@", "     ", "000", "-_-", "\uD83D\uDE00"})
+    @WithMockUser
+    void TagNameSubmitted_InvalidInput_NotPersistedToDatabase(String invalidTag) throws Exception {
+        saveRecords(saveUser());
+        RenovationRecord renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
+
+        mockMvc.perform(post("/renovation/{id}/tag/{recordId}", userId, renovationRecord.getRenovationId())
+                        .param("name", invalidTag)
                         .with(csrf()))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.error").value("Failed to delete tag association. Please try again later."));
+                .andExpect(status().isBadRequest());
+
+        renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
+        Assertions.assertTrue(renovationRecord.getTags().isEmpty());
     }
+
 }
-
 

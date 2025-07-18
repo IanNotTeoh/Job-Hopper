@@ -4,11 +4,9 @@ import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,17 +37,15 @@ public class RenovationService {
     private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
-    private final TagRepository tagRepository;
     private final JobRepository jobRepository;
     private final EntityManager entityManager;
     Logger logger = LoggerFactory.getLogger(RenovationService.class);
 
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, JobRepository jobRepository, EntityManager entityManager) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, JobRepository jobRepository, EntityManager entityManager) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
-        this.tagRepository = tagRepository;
         this.jobRepository = jobRepository;
         this.entityManager = entityManager;
     }
@@ -339,59 +335,6 @@ public class RenovationService {
     }
 
     /**
-     * Gets a tag by id
-     *
-     * @param tagId uniquely identifies a tag
-     * @return the tag if id is valid
-     */
-    public Tag getTag(int tagId) {
-        Optional<Tag> tag = tagRepository.findById(tagId);
-        return tag.orElse(null);
-    }
-
-    /**
-     * Gets a tag by it name
-     *
-     * @param tagName uniquely identifies a tag name
-     * @return the tag it exists
-     */
-    public Tag getTagByName(String tagName) {
-        Optional<Tag> tag = tagRepository.findByName(tagName);
-        return tag.orElse(null);
-    }
-
-
-    /**
-     * Creates a tag object and saves it to the tag repository
-     *
-     * @param name name of the tag
-     */
-    public Tag createTag(String name) {
-        return new Tag(name.toLowerCase(), new ArrayList<>());
-    }
-
-    /**
-     * Saves/Updates a tag in the repository
-     *
-     * @param tag the tag being updated
-     */
-    public void saveTag(Tag tag) {
-        tagRepository.save(tag);
-    }
-
-    /**
-     * gets all the tags that contain string q
-     * returns a list of strings with the name of tags
-     *
-     * @param q the string we want to match to tag name
-     **/
-    public List<String> getTagFromQuery(String q) {
-        Pageable limitFive = PageRequest.of(0, 5);
-        List<Tag> response = tagRepository.findTagsByQuery(q, limitFive);
-        return response.stream().map(Tag::getName).distinct().toList();
-    }
-
-    /**
      * Gets a list of records to paginate
      *
      * @param userId   the user id of the signed-in user
@@ -402,25 +345,5 @@ public class RenovationService {
     public Page<RenovationRecord> getAllRenovationRecordsPaged(Long userId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.findAllRecordByUserId(userId, pageable);
-    }
-
-    /**
-     * Deletes a renovation record's tag association
-     *
-     * @param renovationId uniquely identifies a renovation
-     * @param tagId        uniquely identifies a tag
-     * @throws IllegalStateException if no tag association was deleted or
-     * @throws RuntimeException      if an unexpected error occurs during deletion.
-     */
-    public void deleteTagRecordAssociation(Long renovationId, Long tagId) {
-        try {
-            int wasDeleted = tagRepository.deleteTagAssociationsByRenovationId(renovationId, tagId);
-            if (wasDeleted == 0) {
-                throw new IllegalStateException("No tag was found for " +
-                        "deletion");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Error deleting tag", e);
-        }
     }
 }
