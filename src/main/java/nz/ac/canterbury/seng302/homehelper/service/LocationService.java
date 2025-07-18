@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import io.github.bucket4j.Bucket;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyBiasResponse;
 import nz.ac.canterbury.seng302.homehelper.record.GeoapifyResponse;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -28,6 +30,7 @@ public class LocationService {
 
     private final LocationRepository locationRepository;
     private final UserRepository userRepository;
+    private final JobRepository jobRepository;
     private final RestTemplate restTemplate;
     private final Bucket rateLimiter;
     private final RenovationRepository renovationRepository;
@@ -37,9 +40,10 @@ public class LocationService {
     private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, @Qualifier("geoapifyBucket") Bucket rateLimiter, UserRepository userRepository, RenovationRepository renovationRepository) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, @Qualifier("geoapifyBucket")  Bucket rateLimiter, UserRepository userRepository, JobRepository jobRepository, RenovationRepository renovationRepository) {
         this.locationRepository = locationRepository;
         this.userRepository = userRepository;
+        this.jobRepository = jobRepository;
         this.restTemplate = restTemplate;
         this.rateLimiter = rateLimiter;
         this.renovationRepository = renovationRepository;
@@ -122,6 +126,25 @@ public class LocationService {
     }
 
     /**
+     * Creates/updates the location of a job in the location repository
+     * This method is separately considered, as a job's location only contains a city and optionally a suburb
+     *
+     * @param suburb users updated suburb
+     * @param city   users updated city
+     * @param id     job's id
+     */
+    public Location updateOrAddJobLocationById(String suburb, String city, Long id) {
+        Job job = jobRepository.findById(id).orElse(null);
+        Location jobLocation;
+        if (job != null) {
+            jobLocation = job.getLocation();
+        } else {
+            jobLocation = null;
+        }
+        return updateOrSaveJobLocation(suburb, city, job != null, jobLocation);
+    }
+
+    /**
      * Updates/ creates renovation record location in the location repository
      *
      * @param streetAddress records updated street address
@@ -167,6 +190,30 @@ public class LocationService {
                 location2.setCity(city);
                 location2.setPostcode(postcode);
                 location2.setCountry(country);
+                return locationRepository.save(location2);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Similar to above, takes in input fields for the location of a job. Uses the same kind of boolean check and logic
+     * as prior, adjusted for the job entity
+     *
+     * @param suburb    string suburb street address field
+     * @param city      string suburb city address field
+     * @param jobExists boolean if the user/record exists
+     * @param location2 a potentially null location of the user/record
+     * @return the newly saved/updated location, null if recordOrUserExist is false.
+     */
+    private Location updateOrSaveJobLocation(String suburb, String city, boolean jobExists, Location location2) {
+        if (jobExists) {
+            if (location2 == null) {
+                Location location = new Location(null, suburb, city, null, null);
+                return locationRepository.save(location);
+            } else {
+                if (suburb != null) location2.setSuburb(suburb);
+                location2.setCity(city);
                 return locationRepository.save(location2);
             }
         }

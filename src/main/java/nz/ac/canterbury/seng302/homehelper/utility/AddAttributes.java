@@ -65,6 +65,18 @@ public class AddAttributes {
     }
 
     /**
+     * Add attributes to the model for the location of a job
+     *
+     * @param suburb the suburb
+     * @param city   the city
+     * @param model  representation of relevant registration values set to parameters
+     */
+    public static void addJobLocationAttributes(String suburb, String city, Model model) {
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+    }
+
+    /**
      * Adds the error messages to the respective error attribute fields
      *
      * @param model  the model to set the fields to

@@ -6,6 +6,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -22,8 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -72,8 +71,6 @@ public class U6001_add_image_to_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-    private UserProfile currentUser;
-    private RenovationRecord currentRenovation;
     private MvcResult mvcResult;
     private String jobName;
     private String jobDescription;
@@ -85,10 +82,10 @@ public class U6001_add_image_to_job_step_defs {
     private String imagePathDirectory;
     @Autowired
     private SessionValidator sessionValidator;
-    private final RenovationRecord renovationRecord = new RenovationRecord(
-            "Name", "Description", currentUser);
-    private  String ROOM_1 = "room1";
-    private  String ROOM_2 = "room2";
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
+    private String ROOM_1 = "room1";
+    private String ROOM_2 = "room2";
     private Job createdJob;
     private MvcResult editPage;
     private List<String> jobEditImagesAttr;
@@ -104,21 +101,9 @@ public class U6001_add_image_to_job_step_defs {
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 
-    @Given("I am logged in as a user with a renovation")
-    public void i_am_logged_in_as_a_user_with_renovation() throws Exception {
-        userRepository.deleteAll();
-        SecurityContextHolder.clearContext();
-        UserProfile validUser = new UserProfile("John", "Cucumber", "test@gmail.com", "1234Test!");
-        this.currentUser = userService.addUser(validUser);
-        SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken("test@gmail.com", "1234Test!")));
-
-        currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", this.currentUser);
-        renovationService.newRenovationRecord(currentRenovation);
-    }
-
     @Given("I have already created a job that includes 2 uploaded images")
     public void  i_have_already_created_a_job_that_includes_2_uploaded_images () throws ParseException {
-        RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
+        RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
         Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
         Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
@@ -138,7 +123,7 @@ public class U6001_add_image_to_job_step_defs {
 
     @Given("I have already created a job that includes 3 uploaded images")
     public void i_have_already_created_a_job_that_includes_3_uploaded_images () throws ParseException{
-            RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
+            RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
             Room room1 = roomRepository.save(new Room(ROOM_1, savedRenovation));
             Room room2 = roomRepository.save(new Room(ROOM_2, savedRenovation));
@@ -164,7 +149,7 @@ public class U6001_add_image_to_job_step_defs {
 
         editPage = mockMvc.perform(get("/renovation/{id}/job/edit" +
                                 "/{recordId}/{jobId}",
-                        currentUser.getUid(), renovationRecord.getRenovationId(),
+                        cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentRenovation.getRenovationId(),
                         createdJob.getJobId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editJob.html"))
@@ -192,8 +177,8 @@ public class U6001_add_image_to_job_step_defs {
         ObjectMapper objectMapper = new ObjectMapper();
         String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid()
-                        + "/job/edit/" + currentRenovation.getRenovationId()
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+                        + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
                         .with(csrf())
@@ -221,8 +206,8 @@ public class U6001_add_image_to_job_step_defs {
         ObjectMapper objectMapper = new ObjectMapper();
         String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid()
-                        + "/job/edit/" + currentRenovation.getRenovationId()
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+                        + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
                         .with(csrf())
@@ -244,8 +229,8 @@ public class U6001_add_image_to_job_step_defs {
         ObjectMapper objectMapper = new ObjectMapper();
         String previousImagesJson = objectMapper.writeValueAsString(previousImages);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid()
-                        + "/job/edit/" + currentRenovation.getRenovationId()
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+                        + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
                         .with(csrf())
@@ -268,7 +253,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_an_invalid_file() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", lessThanFiveMb);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid() + "/job/new/" + currentRenovation.getRenovationId())
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -282,7 +267,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_a_file_that_is_larger_than_5MB() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", largerThanFiveMb);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid() + "/job/new/" + currentRenovation.getRenovationId())
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -299,7 +284,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.png", "image/png", lessThanFiveMb);
         MockMultipartFile file4 = new MockMultipartFile("jobImages", "img4.png", "image/png", lessThanFiveMb);
 
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid() + "/job/new/" + currentRenovation.getRenovationId())
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -317,7 +302,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.svg", "image/svg+xml", lessThanFiveMb);
-        mvcResult = mockMvc.perform(multipart("/renovation/" + currentUser.getUid() + "/job/new/" + currentRenovation.getRenovationId())
+        mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -326,7 +311,7 @@ public class U6001_add_image_to_job_step_defs {
                         .param("jobDescription", jobDescription)
                         .param("jobDate", dueDate))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId()))
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId()))
                 .andReturn();
     }
 
@@ -342,7 +327,7 @@ public class U6001_add_image_to_job_step_defs {
     @Then("the images is successfully added to the job")
     public void the_images_is_successfully_added_to_the_job() {
 
-        Job fetchedJob = jobService.getJobByJobNameAndRenovationId(jobName, currentRenovation.getRenovationId()).orElse(null);
+        Job fetchedJob = jobService.getJobByJobNameAndRenovationId(jobName, cucumberTestContext.currentRenovation.getRenovationId()).orElse(null);
         assert fetchedJob != null;
         Assertions.assertTrue(!fetchedJob.getImageFilenames().isEmpty() && fetchedJob.getImageFilenames().size() < 4);
         Assertions.assertTrue(Files.exists(Path.of(CURRENT_DIR + imagePathDirectory + jobImagePathDirectory)));
@@ -350,19 +335,19 @@ public class U6001_add_image_to_job_step_defs {
 
     @Then("the job is not saved")
     public void the_job_is_not_saved() {
-        Job fetchedJob = jobService.getJobByJobNameAndRenovationId(jobName, currentRenovation.getRenovationId()).orElse(null);
+        Job fetchedJob = jobService.getJobByJobNameAndRenovationId(jobName, cucumberTestContext.currentRenovation.getRenovationId()).orElse(null);
         Assertions.assertNull(fetchedJob);
     }
 
     @Then("the job is saved")
     public void the_job_is_saved() {
-        Job fetchedJob = jobService.getJobByJobNameAndRenovationId(jobName, currentRenovation.getRenovationId()).orElse(null);
+        Job fetchedJob = jobService.getJobByJobNameAndRenovationId(jobName, cucumberTestContext.currentRenovation.getRenovationId()).orElse(null);
         Assertions.assertNotNull(fetchedJob);
     }
 
     @After("@job-image")
     public void cleanUpJobImages() throws Exception {
-        Job job = jobService.getJobByJobNameAndRenovationId(jobName, currentRenovation.getRenovationId()).orElse(null);
+        Job job = jobService.getJobByJobNameAndRenovationId(jobName, cucumberTestContext.currentRenovation.getRenovationId()).orElse(null);
         if (job != null) {
             for (String filename : job.getImageFilenames()) {
                 Path filePath = Path.of(filename);
