@@ -458,34 +458,34 @@ public class RenovationJobController {
      * Handles AJAX autocomplete requests for tag names associated with a renovation job.
      * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
      * that partially match the query string provided by the user.
+     * Adapted from renovation record tags
      *
      * @param userId   the ID of the authenticated user
-     * @param jobId the ID of the renovation record being edited
+     * @param jobId    the ID of the job being edited
      * @param query    the partial input from the user used to filter tag names
      * @return a list of matching tag names, or an empty list if the user is not authorized
      */
-    /* need?
-    @GetMapping("/renovation/{id}/{jobId}/tags")
+    @GetMapping("/notImplementedPath")
     @ResponseBody
     public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
                                             @PathVariable("jobId") Long jobId,
                                             @RequestParam("q") String query) {
-        logger.info("GET /renovation/{id}/job/edit/{jobId}/tags");
         String redirect = checkAuthenticatedUser(userId, jobId);
         if (redirect != null) return Collections.emptyList(); // Don't return a String!
 
         return jobService.getTagFromQuery(query); // should return List<String>
-    }*/
+    }
 
     /**
-     * Adds a tag to a renovation record on add tag button click
+     * Adds a tag to a job on add tag button click
+     * Adapted from renovation record tags
      *
      * @param userId   uniquely identifies the user
-     * @param jobId uniquely identifies a record
+     * @param jobId    uniquely identifies a job
      * @param name     the name of the tag
      * @return a message regarding if the action was completed
      */
-    @PostMapping("/renovation/{id}/tag/{jobId}")
+    @PostMapping("/notImplementedPath")
     @ResponseBody
     public ResponseEntity<?> addTag(@PathVariable("id") Long userId,
                                     @PathVariable("jobId") Long jobId,
@@ -498,7 +498,7 @@ public class RenovationJobController {
 
         Optional<Job> jobOpt = jobService.getOneJob(jobId);
         if (jobOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Job not found."));
         }
         Job job = jobOpt.get();
         Tag tag = jobService.getTagByName(name.toLowerCase());
@@ -518,7 +518,7 @@ public class RenovationJobController {
                     return ResponseEntity.badRequest().body(errors);
                 }
             } else {
-                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
+                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to job."));
             }
         } else {
             tag = jobService.createTag(name);
@@ -540,21 +540,22 @@ public class RenovationJobController {
 
     /**
      * Handles the deletion of a tag association from a job.
+     * Adapted from renovation record tags
      *
-     * @param jobId The ID of the job.
+     * @param jobId    The ID of the job.
      * @param tagId    The ID of the tag to be disassociated.
      * @param model    Spring's Model object (not used in this method but injected by framework).
      * @return A ResponseEntity containing a success message if the operation was successful,
      * a 404 NOT FOUND if no association was deleted,
      * or a 500 INTERNAL SERVER ERROR for unexpected issues.
      */
-    @PostMapping("/renovation/tag/delete/{jobId}")
+    @PostMapping("/notImplementedPath")
     @ResponseBody
     public ResponseEntity<?> deleteTagJobAssociation(@PathVariable("jobId") Long jobId,
-                                                            @RequestParam Long tagId,
-                                                            Model model) {
+                                                     @RequestParam Long tagId,
+                                                     Model model) {
         try {
-            jobService.deleteTagRecordAssociation(jobId, tagId);
+            jobService.deleteTagJobAssociation(jobId, tagId);
             return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)

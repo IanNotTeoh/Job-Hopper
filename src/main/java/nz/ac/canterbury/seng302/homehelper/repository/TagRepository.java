@@ -74,7 +74,7 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
 
 
     /**
-     * Deletes renovation record association to a tag
+     * Deletes job association to a tag
      *
      * @param jobId uniquely identifies a job
      */

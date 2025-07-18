@@ -243,10 +243,10 @@ public class RenovationValidator {
 
     /**
      * Validates tag name by making sure it contains a letter
-     * and validates if exceeding 5 tags per record
+     * and validates if exceeding 5 tags per job
      * and validates length of tag name <= 35 characters
      *
-     * @param tag              the tag being validated
+     * @param tag the tag being validated
      * @param job the job of the tag to validate
      */
     public Map<String, String> validateTag(Tag tag, Job job) {
@@ -255,7 +255,7 @@ public class RenovationValidator {
             addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
         }
         if (job.getTags().size() >= MAX_TAG_PER_JOB) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
+            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_TAGS_EXCEEDED);
         }
         InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);
 

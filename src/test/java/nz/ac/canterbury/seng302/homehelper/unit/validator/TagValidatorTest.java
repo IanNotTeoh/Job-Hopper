@@ -32,11 +32,9 @@ class TagValidatorTest {
     private RenovationValidator renovationValidator;
     private Job job;
     @Mock
-    private TagRepository tagRepository;
+    private RenovationRepository renovationRepository;
     @Mock
-    private TagRepository jobRepository;
-    @Mock
-    private RenovationService renovationService;
+    private RoomRepository roomRepository;
     @Mock
     private ProfanityService profanityService;
 
@@ -149,9 +147,8 @@ class TagValidatorTest {
     @BeforeEach
     public void setUp() {
         job = mock(Job.class);
-
         profanityService = mock(ProfanityService.class);
-        JobService jobService = new JobService(jobRepository, renovationService, tagRepository, mock(EntityManager.class));
+        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, mock(JobRepository.class), mock(EntityManager.class));
         renovationValidator = new RenovationValidator(recordService, profanityService);
     }
 
@@ -161,7 +158,7 @@ class TagValidatorTest {
     void CheckTagName_InvalidInput_ErrorsAdded(String invalidTagName) {
         Tag tag = new Tag();
         tag.setName(invalidTagName);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        Map<String, String> errors = renovationValidator.validateTag(tag, job);
         assertFalse(errors.isEmpty());
     }
 
@@ -171,7 +168,7 @@ class TagValidatorTest {
     void CheckTagName_ValidInput_NoErrorsAdded(String invalidTagName) {
         Tag tag = new Tag();
         tag.setName(invalidTagName);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        Map<String, String> errors = renovationValidator.validateTag(tag, job);
         assertTrue(errors.isEmpty());
     }
 }

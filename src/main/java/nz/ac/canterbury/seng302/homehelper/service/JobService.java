@@ -238,6 +238,7 @@ public class JobService {
 
     /**
      * Gets a tag by id
+     * Moved from renovationService
      *
      * @param tagId uniquely identifies a tag
      * @return the tag if id is valid
@@ -249,6 +250,7 @@ public class JobService {
 
     /**
      * Gets a tag by it name
+     * Moved from renovationService
      *
      * @param tagName uniquely identifies a tag name
      * @return the tag it exists
@@ -280,6 +282,7 @@ public class JobService {
     /**
      * gets all the tags that contain string q
      * returns a list of strings with the name of tags
+     * Moved from renovationService
      *
      * @param q the string we want to match to tag name
      **/
@@ -291,13 +294,14 @@ public class JobService {
 
     /**
      * Deletes a job's tag association
+     * Adapted to work with job instead of reno record
      *
      * @param jobId        uniquely identifies a job
      * @param tagId        uniquely identifies a tag
      * @throws IllegalStateException if no tag association was deleted or
      * @throws RuntimeException      if an unexpected error occurs during deletion.
      */
-    public void deleteTagRecordAssociation(Long jobId, Long tagId) {
+    public void deleteTagJobAssociation(Long jobId, Long tagId) {
         try {
             int wasDeleted = tagRepository.deleteTagAssociationsByJobId(jobId, tagId);
             if (wasDeleted == 0) {
