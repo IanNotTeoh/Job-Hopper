@@ -148,7 +148,7 @@
                 class="tab-content card  mb-5 w-100 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="recordTabsContent">
             <div aria-labelledby="description-tab"
                  class="tab-pane fade" id="description" role="tabpanel">
-                <p class="span-text fs-6 " id=" descriptionRecord"
+                <p class="span-text fs-6 break-long-text" id=" descriptionRecord"
                    th:text="${description}"></p>
                 <div class="mb-3 alert alert-dark" th:if="${description == null or description.isEmpty()}">
                     This renovation record does not have a description.

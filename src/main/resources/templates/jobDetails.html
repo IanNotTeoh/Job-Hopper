@@ -21,8 +21,8 @@
     <div class="flex-grow-1
         mx-5">
         <!--                buttons -->
-        <div class="mb-3 border-bottom pb-2 d-flex justify-content-between mx-lg-5  mx-3 mx-md-3 mx-sm-2">
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary" onclick="history.back()">
+        <div class="mb-3 border-bottom pb-2 d-flex justify-content-between">
+            <a autofocus class="btn btn-md btn-outline-primary" id="outlinePrimary" onclick="history.back()">
                 &lt; Back
             </a>
             <a class="btn btn-md btn-outline-primary"
@@ -112,7 +112,7 @@
                     <!-- TODO: replace placeholder when price/points added -->
                     <p th:text="${price}">x Points</p>
                     <h3 class="h5 text-start pt-3">Description</h3>
-                    <p th:text="${jobDescription}"></p>
+                    <p class="break-long-text " th:text="${jobDescription}"></p>
                     <h3 class="h5 text-start pt-3" th:if="${job.getLocation() != null}">Location
                         <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
                              height="16"
