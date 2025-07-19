@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -83,6 +82,4 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
     @Transactional
     @Query(value = "DELETE FROM tags WHERE jobId = :jobId AND tag_id = :tagId", nativeQuery = true)
     int deleteTagAssociationsByJobId(@Param("jobId") Long jobId, @Param("tagId") Long tagId);
-
-    Long job(Job job);
 }

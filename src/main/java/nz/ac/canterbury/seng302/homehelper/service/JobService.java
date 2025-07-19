@@ -284,8 +284,8 @@ public class JobService {
      *
      * @param tag the tag being updated
      */
-    public void saveTag(Tag tag) {
-        tagRepository.save(tag);
+    public Tag saveTag(Tag tag) {
+        return tagRepository.save(tag);
     }
 
     /**
@@ -311,12 +311,18 @@ public class JobService {
      * @throws RuntimeException      if an unexpected error occurs during deletion.
      */
     public void deleteTagJobAssociation(Long jobId, Long tagId) {
+        Tag tag = tagRepository.findById(tagId).orElse(null);
+        Job job = jobRepository.findJobByJobId(jobId).orElse(null);
+        if (job == null) {
+            throw new IllegalArgumentException(JOB_NOT_FOUND_MESSAGE);
+        }
+        if (tag == null) {
+            throw new IllegalStateException("No tag was found for " +
+                    "deletion");
+        }
         try {
-            int wasDeleted = tagRepository.deleteTagAssociationsByJobId(jobId, tagId);
-            if (wasDeleted == 0) {
-                throw new IllegalStateException("No tag was found for " +
-                        "deletion");
-            }
+            job.removeTag(tag);
+            jobRepository.save(job);
         } catch (Exception e) {
             throw new RuntimeException("Error deleting tag", e);
         }
@@ -329,7 +335,12 @@ public class JobService {
      * @return list of tags, if none are present, returns an empty list
      */
     public List<Tag> getAllTagFromJob(Long jobId) {
-        return tagRepository.findAllTagsByJob(jobId).orElse(new ArrayList<>());
+        Job job = jobRepository.findJobByJobId(jobId).orElse(null);
+        if (job != null) {
+            return job.getTags();
+        } else {
+            return new ArrayList<>();
+        }
     }
 
     /**
@@ -397,5 +408,17 @@ public class JobService {
      */
     private boolean isValidYear(int year) {
         return !(year <= 0 || (year >= 100 && year < 1000));
+    }
+
+    /**
+     * Adds tag already in the tag database to a job
+     *
+     * @param tag tag that is being added to job
+     * @param job job that the tag is being added to
+     */
+
+    public void addTagToJob(Tag tag, Job job) {
+        job.addTag(tag);
+        jobRepository.save(job);
     }
 }

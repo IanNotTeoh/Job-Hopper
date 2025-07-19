@@ -104,11 +104,12 @@ public class TagController {
         Tag tag = jobService.getTagByName(name.toLowerCase());
 
         if (tag != null) {
+            // Tag already exists in DB
             if (!jobService.isAlreadyAssignedTo(job, tag)) {
                 Map<String, String> errors = jobValidator.validateTag(tag, job);
 
                 if (errors.isEmpty()) {
-                    jobService.saveTag(tag);
+                    jobService.addTagToJob(tag, job);
                     return ResponseEntity.ok(Map.of(
                             "message", "Tag added successfully.",
                             "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
@@ -120,11 +121,13 @@ public class TagController {
                 return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to job."));
             }
         } else {
+            // Tag doesn't exist in DB
             tag = jobService.createTag(name);
             Map<String, String> errors = jobValidator.validateTag(tag, job);
 
             if (errors.isEmpty()) {
-                jobService.saveTag(tag);
+                Tag newlyAddedTag = jobService.saveTag(tag);
+                jobService.addTagToJob(newlyAddedTag, job);
                 return ResponseEntity.ok(Map.of(
                         "message", "Tag added successfully.",
                         "tag", Map.of("id", tag.getTagId(), "name", tag.getName())

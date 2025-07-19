@@ -160,4 +160,10 @@ public class Job {
             this.tags.add(tag);
         }
     }
+
+    public void removeTag(Tag tag) {
+        if (tag != null) {
+            this.tags.remove(tag);
+        }
+    }
 }
