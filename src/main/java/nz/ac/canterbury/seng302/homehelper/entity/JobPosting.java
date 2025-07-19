@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 /**
  * Entity class reflecting an entry of a job containing name, description, due date and rooms
@@ -26,6 +29,15 @@ public class JobPosting {
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "job_workers",
+            joinColumns = @JoinColumn(name = "job_posting_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private List<UserProfile> jobWorkers = new ArrayList<>();
+
 
     /**
      * Creates a new job posting with the provided attributes
@@ -81,5 +93,13 @@ public class JobPosting {
 
     public void setLocation(Location location) {
         this.location = location;
+    }
+
+    public List<UserProfile> getJobWorkers() {
+        return jobWorkers;
+    }
+
+    public void setJobWorkers(List<UserProfile> jobWorkers) {
+        this.jobWorkers = jobWorkers;
     }
 }
