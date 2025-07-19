@@ -567,7 +567,7 @@ public class RenovationJobController {
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
-            //todo: handle validation
+            //todo: handle validation, update model booleans to display correct popup
 
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
@@ -576,11 +576,8 @@ public class RenovationJobController {
             model.addAttribute("numWorkers", "4");
             model.addAttribute("suburb", "Sumner");
             model.addAttribute("city", "Christchurch");
-
-            // both start with false, flag repopulateFields on validation fail with displayConfirmation false,
-            // only flag displayConfirmation if validation passes
-            model.addAttribute("repopulateFields", true);  // controls input popup
-            model.addAttribute("displayConfirmation", false);  // controls confirmation popup
+            model.addAttribute("repopulateFields", false);  // controls input popup
+            model.addAttribute("displayConfirmation", true);  // controls confirmation popup
 
             //todo: store posted job in database
 
