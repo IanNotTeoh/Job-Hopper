@@ -72,6 +72,27 @@ public class LocationValidatorTest {
         );
     }
 
+    static Stream<Arguments> invalidJobLocations() {
+        final String validSuburb = "Northwood";
+        final String validCity = "Christchurch";
+
+        // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
+        return Stream.of(
+                Arguments.of("Suburb.", validCity),
+                Arguments.of("Suburb!", validCity),
+                Arguments.of("Suburb_Ville", validCity),
+                Arguments.of("Suburb, Central", validCity),
+
+                Arguments.of(validSuburb, "City~"),
+                Arguments.of(validSuburb, "City:"),
+                Arguments.of(validSuburb, "City!"),
+                Arguments.of(validSuburb, "Old_Town"),
+                Arguments.of(validSuburb, "Future City+CA"),
+                Arguments.of(validSuburb, "Los Angeles\\ CA"),
+                Arguments.of(validSuburb, null)
+        );
+    }
+
     // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
     static Stream<Arguments> validLocations() {
         return Stream.of(
@@ -97,6 +118,15 @@ public class LocationValidatorTest {
                 Arguments.of("Oak Avenue", "Upper Hutt", "Christchurch", "8052", "New Zealand"),
                 Arguments.of("Pine Lane", "Merivale", "Wellington", "SW1A 1AA", "Timor-Leste"),
                 Arguments.of("Pine Lane", null, "Wellington", "SW1A 1AA", "Timor-Leste")
+        );
+    }
+
+    static Stream<Arguments> validJobLocations() {
+        return Stream.of(
+                Arguments.of("Northwood", "Christchurch"),
+                Arguments.of("O'Malley's Creek", "O'Fallon"),
+                Arguments.of("Riccarton 1", "Lower Hutt"),
+                Arguments.of(null, "Wellington")
         );
     }
 
@@ -126,11 +156,27 @@ public class LocationValidatorTest {
         );
     }
 
+    static Stream<Arguments> shouldCheckJobTestCases() {
+        return Stream.of(
+                Arguments.of("Suburbia", null, false),
+                Arguments.of(null, "Christchurch", false),
+                Arguments.of("Suburbia", "City", false)
+        );
+    }
+
     static Stream<Arguments> shouldNotCheckTestCases() {
         return Stream.of(
                 Arguments.of(null, null, null, null, null, true),
                 Arguments.of("", "", "", "", "", true),
                 Arguments.of("   ", "   ", "   ", "   ", "   ", true)
+        );
+    }
+
+    static Stream<Arguments> shouldNotCheckJobTestCases() {
+        return Stream.of(
+                Arguments.of(null, null, true),
+                Arguments.of("", "", true),
+                Arguments.of("   ", "   ", true)
         );
     }
 
@@ -173,6 +219,34 @@ public class LocationValidatorTest {
     @MethodSource({"shouldNotCheckTestCases"})
     void CheckIfShouldCheckLocation_NoFieldIsPresent_ShouldCheckIsFalse(String streetName, String suburb, String cityName, String postcode, String countryName) {
         assertFalse(locationValidator.shouldCheckLocation(streetName, suburb, cityName, postcode, countryName));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"invalidJobLocations"})
+    void CheckJobLocationAttributeFormats_InvalidInputs_ErrorsAdded(String suburbName, String cityName) {
+        HashMap<String, String> errors = new HashMap<>();
+        locationValidator.validFormatJobLocation(suburbName, cityName, errors);
+        assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors);
+    }
+
+    @ParameterizedTest
+    @MethodSource({"validJobLocations"})
+    void CheckJobLocationAttributeFormats_ValidInputs_NoErrorsAdded(String suburbName, String cityName) {
+        HashMap<String, String> errors = new HashMap<>();
+        locationValidator.validFormatJobLocation(suburbName, cityName, errors);
+        assertTrue(errors.isEmpty(), "valid names should not produce validation errors: " + errors);
+    }
+
+    @ParameterizedTest
+    @MethodSource({"shouldCheckJobTestCases"})
+    void CheckIfShouldCheckJobLocation_AtLeastOneFieldIsPresent_ShouldCheckIsTrue(String suburb, String cityName) {
+        assertTrue(locationValidator.shouldCheckJobLocation(suburb, cityName));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"shouldNotCheckJobTestCases"})
+    void CheckIfShouldCheckJobLocation_NoFieldIsPresent_ShouldCheckIsFalse(String suburb, String cityName) {
+        assertFalse(locationValidator.shouldCheckJobLocation(suburb, cityName));
     }
 }
 
