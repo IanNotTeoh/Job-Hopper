@@ -26,6 +26,7 @@ import org.springframework.web.context.WebApplicationContext;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -166,7 +167,7 @@ public class U6003_view_job_details {
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(currentJob.getName()));
         assertThat(content, containsString("default_profile.png"));
-        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"))));
+        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
         assertThat(content, containsString("bi-hammer"));
     }
 }

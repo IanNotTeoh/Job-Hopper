@@ -443,7 +443,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("suburb", "testSuburb")
                         .param("jobDate", "03/09/2025"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("editJob.html"))
+                .andExpect(view().name("editJob"))
                 .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5", renovationRecord.getRenovationId());
         Assertions.assertFalse(testJob.isPresent());
@@ -467,7 +467,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("suburb", "testSuburb")
                         .param("jobDate", "03/09/2025"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("editJob.html"))
+                .andExpect(view().name("editJob"))
                 .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5000", renovationRecord.getRenovationId());
         Assertions.assertFalse(testJob.isPresent());
@@ -491,7 +491,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("suburb", "oh no!")
                         .param("jobDate", "03/09/2025"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("editJob.html"))
+                .andExpect(view().name("editJob"))
                 .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 7", renovationRecord.getRenovationId());
         Assertions.assertFalse(testJob.isPresent());
