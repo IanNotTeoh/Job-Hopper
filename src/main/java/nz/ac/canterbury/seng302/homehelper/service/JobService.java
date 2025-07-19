@@ -22,9 +22,9 @@ import java.util.*;
 
 @Service
 public class JobService {
+    public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
-    public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
     private final TagRepository tagRepository;
 
 
@@ -60,6 +60,7 @@ public class JobService {
         job.setRoomsList(jobRooms);
         return jobRepository.save(job);
     }
+
     /**
      * Creates and saves a Job with the provided details and associated image
      * paths.
@@ -67,8 +68,8 @@ public class JobService {
      * and persists it to the database.
      *
      * <p><strong>Mostly used for:</strong></p>
-     *     Seeding data into the database during testing.
-     *     Programmatically adding jobs to the database in setup methods.
+     * Seeding data into the database during testing.
+     * Programmatically adding jobs to the database in setup methods.
      *
      * @param jobName          the name of the job
      * @param jobDescription   the description of the job
@@ -177,7 +178,7 @@ public class JobService {
         return job.getImageFilenames().stream()
                 .map(fullPath -> {
                     String filename = new File(fullPath).getName();
-                    return ("/jobImage/" + filename).replace("//","/");
+                    return ("/jobImage/" + filename).replace("//", "/");
                 })
                 .toList();
     }
@@ -189,7 +190,7 @@ public class JobService {
      * @param jobId the ID of the job whose image files are being retrieved
      * @return a list of File objects representing the job's images
      * @throws EntityNotFoundException if no job exists with the given ID
-     * @throws RuntimeException if any image file does not exist or cannot be loaded
+     * @throws RuntimeException        if any image file does not exist or cannot be loaded
      */
     public List<File> getJobImageFiles(Long jobId) {
         Optional<Job> job = jobRepository.findJobByJobId(jobId);
@@ -205,6 +206,7 @@ public class JobService {
             throw new EntityNotFoundException(JOB_NOT_FOUND_MESSAGE);
         }
     }
+
     /**
      * Retrieves an image file given its absolute path or full filename.
      * <p>
@@ -215,7 +217,7 @@ public class JobService {
      * @return the File object pointing to the specified job image
      * @throws RuntimeException if the file does not exist or is not a regular file
      */
-    public File getJobImage(String jobFilename ) {
+    public File getJobImage(String jobFilename) {
         File file = new File(jobFilename);
         if (!file.exists() || !file.isFile()) {
             throw new RuntimeException("Job image not found: " + jobFilename);
@@ -225,6 +227,7 @@ public class JobService {
 
     /**
      * Maps each job with a list of formatted image names for html templates to use
+     *
      * @param allJobs all the jobs belonging to a renovation
      * @return the map of jobs and job path names
      */
@@ -267,7 +270,7 @@ public class JobService {
      * @param name name of the tag
      */
     public Tag createTag(String name) {
-        return new Tag(name.toLowerCase(), new ArrayList<>());
+        return new Tag(name.toLowerCase());
     }
 
     /**
@@ -296,8 +299,8 @@ public class JobService {
      * Deletes a job's tag association
      * Adapted to work with job instead of reno record
      *
-     * @param jobId        uniquely identifies a job
-     * @param tagId        uniquely identifies a tag
+     * @param jobId uniquely identifies a job
+     * @param tagId uniquely identifies a tag
      * @throws IllegalStateException if no tag association was deleted or
      * @throws RuntimeException      if an unexpected error occurs during deletion.
      */

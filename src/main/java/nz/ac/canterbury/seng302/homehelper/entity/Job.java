@@ -43,7 +43,7 @@ public class Job {
     @JoinColumn(name = "location_id")
     private Location location;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private List<Tag> tags;
 
@@ -69,12 +69,13 @@ public class Job {
      */
     public Job() {
     }
-    public void setJobId(Long jobId) {
-        this.jobId = jobId;
-    }
 
     public Long getJobId() {
         return jobId;
+    }
+
+    public void setJobId(Long jobId) {
+        this.jobId = jobId;
     }
 
     public LocalDate getDueDate() {
@@ -144,6 +145,7 @@ public class Job {
     public void removeImageFilename(String filename) {
         this.imageFilenames.remove(filename);
     }
+
     public List<Tag> getTags() {
         return tags;
     }
@@ -156,7 +158,7 @@ public class Job {
     public void addTag(Tag tag) {
         if (tag != null && !this.tags.contains(tag)) {
             this.tags.add(tag);
-            tag.getJobs().add(this); // maintain bidirectional consistency
+            //tag.getJobs().add(this); // maintain bidirectional consistency
         }
     }
 }
