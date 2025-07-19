@@ -16,13 +16,19 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.text.ParseException;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
 
 @Service
 public class JobService {
     public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
+    private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
     private final TagRepository tagRepository;
@@ -55,7 +61,7 @@ public class JobService {
      */
 
     public Job createJob(String jobName, String jobDescription, List<Room> jobRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
-        LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
+        LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
         job.setRoomsList(jobRooms);
         return jobRepository.save(job);
@@ -85,7 +91,7 @@ public class JobService {
                                    List<Room> jobRooms, String dueDate,
                                    RenovationRecord renovationRecord,
                                    List<String> imagePath) throws ParseException {
-        LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
+        LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
         job.setRoomsList(jobRooms);
         job.setImageFilenames(imagePath);
@@ -314,5 +320,82 @@ public class JobService {
         } catch (Exception e) {
             throw new RuntimeException("Error deleting tag", e);
         }
+    }
+
+    /**
+     * Returns a list of tags that the job has
+     *
+     * @param jobId the Long job id
+     * @return list of tags, if none are present, returns an empty list
+     */
+    public List<Tag> getAllTagFromJob(Long jobId) {
+        return tagRepository.findAllTagsByJob(jobId).orElse(new ArrayList<>());
+    }
+
+    /**
+     * Checks to see if the tag is already assigned to the job
+     *
+     * @param job Job entity to add the tag to
+     * @return true if the tag already is assigned to the job
+     */
+    public boolean isAlreadyAssignedTo(Job job, Tag tag) {
+        List<Tag> jobCurrentTags = getAllTagFromJob(job.getJobId());
+        for (Tag currentTag : jobCurrentTags) {
+            if (currentTag.getName().equals(tag.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Attempts to match various little endian date formats such as DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY
+     * as well as converting double-digit years and treating them as four digits. Eg 2/2/25 == 2/2/2025
+     * the leap year edge case is checked for by LocalDate.of(year, month, day)
+     * Any errors in the format will result in a null being returned to be handled by the validate function
+     *
+     * @param dateInput raw string input of date string
+     * @return valid LocalDate or null if not.
+     */
+    public LocalDate returnFormattedLocalDate(String dateInput) {
+        for (Pattern pattern : DATE_PATTERNS) {
+            Matcher matcher = pattern.matcher(dateInput);
+            if (!matcher.matches()) continue;
+
+            return parseDateFromMatcher(matcher);
+        }
+        return null;
+    }
+
+
+    /**
+     * Returns a locale date object for the given the Matcher for that date
+     *
+     * @param matcher The Matcher to extract the date format from
+     * @return {@link LocalDate} object
+     */
+    private LocalDate parseDateFromMatcher(Matcher matcher) {
+        try {
+            int day = Integer.parseInt(matcher.group(1));
+            int month = Integer.parseInt(matcher.group(2));
+            int year = Integer.parseInt(matcher.group(3));
+
+            if (!isValidYear(year)) return null;
+            if (year < 100) year += 2000;
+
+            return LocalDate.of(year, month, day);
+        } catch (DateTimeException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns true if the year is a valid year
+     *
+     * @param year integer year to validate
+     * @return true if the year is >= 1000
+     */
+    private boolean isValidYear(int year) {
+        return !(year <= 0 || (year >= 100 && year < 1000));
     }
 }

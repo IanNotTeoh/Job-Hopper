@@ -158,7 +158,6 @@ public class Job {
     public void addTag(Tag tag) {
         if (tag != null && !this.tags.contains(tag)) {
             this.tags.add(tag);
-            //tag.getJobs().add(this); // maintain bidirectional consistency
         }
     }
 }

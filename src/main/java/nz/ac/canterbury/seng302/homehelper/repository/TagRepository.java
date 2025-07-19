@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -49,17 +50,17 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      * @param jobId Long jobId to uniquely identify a job
      * @return all Tags currently saved in persistence
      */
-    @Query("SELECT f FROM Tag f JOIN f.jobs r WHERE r.jobId = :jobId")
+    @Query("SELECT f FROM Tag f JOIN f.job r WHERE r.jobId = :jobId")
     Optional<List<Tag>> findAllTagsByJob(@Param("jobId") Long jobId);
 
     /**
      * Gets a tag for a job
      *
-     * @param tagId        Long tag_id to uniquely identify a tag
+     * @param tagId Long tag_id to uniquely identify a tag
      * @param jobId Long jobId to uniquely identify a job
      * @return all Tags currently saved in persistence
      */
-    @Query("SELECT f FROM Tag f JOIN f.jobs r WHERE f.tagId = :tag_id AND r.jobId = :jobId")
+    @Query("SELECT f FROM Tag f JOIN f.job r WHERE f.tagId = :tag_id AND r.jobId = :jobId")
     Optional<Tag> findTagByTagAndJobIds(@Param("tag_id") Long tagId, @Param("jobId") Long jobId);
 
 
@@ -83,4 +84,5 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
     @Query(value = "DELETE FROM tags WHERE jobId = :jobId AND tag_id = :tagId", nativeQuery = true)
     int deleteTagAssociationsByJobId(@Param("jobId") Long jobId, @Param("tagId") Long tagId);
 
+    Long job(Job job);
 }

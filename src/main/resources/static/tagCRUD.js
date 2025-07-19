@@ -23,7 +23,7 @@ function tagAutoComplete(containerElement, callback) {
     tagInputField.addEventListener("input", function () {
         const currentEnteredTagString = this.value;
         const userId = tagInputField.dataset.userId;
-        const recordId = tagInputField.dataset.recordId;
+        const jobId = tagInputField.dataset.jobId;
 
         if (currentTimeout) {
             clearTimeout(currentTimeout);
@@ -44,7 +44,7 @@ function tagAutoComplete(containerElement, callback) {
         currentTimeout = setTimeout(() => {
             closeTagDropDownList();
             currentTimeout = null;
-            const url = `${urlPrefix}/renovation/${userId}/${recordId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
+            const url = `${urlPrefix}/job/${userId}/${jobId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
 
             /* Create a new promise and send geocoding request */
             const promise = new Promise((resolve, reject) => {
@@ -133,8 +133,8 @@ function submitTagForm(event) {
     const input = document.getElementById("tagInput");
     const name = input.value.trim();
     const userId = input.getAttribute("data-user-id");
-    const recordId = input.getAttribute("data-record-id");
-    const url = `${urlPrefix}/renovation/${userId}/tag/${recordId}`;
+    const jobId = input.getAttribute("data-record-id");
+    const url = `${urlPrefix}/job/add-tag/${userId}/${jobId}`;
     console.log("submitting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
@@ -213,9 +213,9 @@ function submitTagForm(event) {
 function removeTag(button) {
     const urlPrefix = document.head.getAttribute('data-context-path') || "";
     const tagId = button.getAttribute("data-tag-id");
-    const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
+    const jobId = document.getElementById("tagInput").getAttribute("data-record-id");
 
-    const url = `${urlPrefix}/renovation/tag/delete/${recordId}`;
+    const url = `${urlPrefix}/job/delete-tag/${jobId}`;
     console.log("deleting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');

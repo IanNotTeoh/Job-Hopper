@@ -1,16 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +42,7 @@ public class RenovationJobController {
     private final JobService jobService;
     private final LocationService locationService;
     private final LocationValidator locationValidator;
+    private final JobValidator jobValidator;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -51,7 +51,7 @@ public class RenovationJobController {
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
-                            FileUploadValidator fileUploadValidator, LocationService locationService, LocationValidator locationValidator) {
+                            FileUploadValidator fileUploadValidator, LocationService locationService, LocationValidator locationValidator, JobValidator jobValidator) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -60,6 +60,7 @@ public class RenovationJobController {
         this.fileUploadValidator = fileUploadValidator;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
+        this.jobValidator = jobValidator;
     }
 
     /**
@@ -129,7 +130,7 @@ public class RenovationJobController {
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             jobName = jobName.trim();
             jobDescription = jobDescription.trim();
-            Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+            Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
             if (jobImagesUploaded) {
                 fileUploadValidator.validateJobImage(jobImages, errors);
@@ -264,7 +265,7 @@ public class RenovationJobController {
 
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
-            Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
+            Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
 
             boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
             if (shouldCheckJobLocation) {
@@ -378,7 +379,7 @@ public class RenovationJobController {
         job.setName(name);
         job.setDescription(description);
         job.setRoomsList(rooms);
-        job.setDate(renovationService.returnFormattedLocalDate(date));
+        job.setDate(jobService.returnFormattedLocalDate(date));
         updateImages(previousImagesRemaining, newImages, job, areNewImages);
         jobService.updateJob(job);
     }

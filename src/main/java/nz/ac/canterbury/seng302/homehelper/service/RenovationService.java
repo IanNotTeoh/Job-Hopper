@@ -16,17 +16,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -34,7 +28,6 @@ import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.
  */
 @Service
 public class RenovationService {
-    private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final JobRepository jobRepository;
@@ -216,58 +209,7 @@ public class RenovationService {
             roomRepository.save(room);
         }
     }
-
-    /**
-     * Attempts to match various little endian date formats such as DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY
-     * as well as converting double-digit years and treating them as four digits. Eg 2/2/25 == 2/2/2025
-     * the leap year edge case is checked for by LocalDate.of(year, month, day)
-     * Any errors in the format will result in a null being returned to be handled by the validate function
-     *
-     * @param dateInput raw string input of date string
-     * @return valid LocalDate or null if not.
-     */
-    public LocalDate returnFormattedLocalDate(String dateInput) {
-        for (Pattern pattern : DATE_PATTERNS) {
-            Matcher matcher = pattern.matcher(dateInput);
-            if (!matcher.matches()) continue;
-
-            return parseDateFromMatcher(matcher);
-        }
-        return null;
-    }
-
-    /**
-     * Returns a locale date object for the given the Matcher for that date
-     *
-     * @param matcher The Matcher to extract the date format from
-     * @return {@link LocalDate} object
-     */
-    private LocalDate parseDateFromMatcher(Matcher matcher) {
-        try {
-            int day = Integer.parseInt(matcher.group(1));
-            int month = Integer.parseInt(matcher.group(2));
-            int year = Integer.parseInt(matcher.group(3));
-
-            if (!isValidYear(year)) return null;
-            if (year < 100) year += 2000;
-
-            return LocalDate.of(year, month, day);
-        } catch (DateTimeException | IllegalArgumentException e) {
-            return null;
-        }
-    }
-
-    /**
-     * Returns true if the year is a valid year
-     *
-     * @param year integer year to validate
-     * @return true if the year is >= 1000
-     */
-    private boolean isValidYear(int year) {
-        return !(year <= 0 || (year >= 100 && year < 1000));
-    }
-
-
+    
     /**
      * Gets all rooms for a given renovation.
      *

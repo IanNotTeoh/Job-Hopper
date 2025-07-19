@@ -1,10 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
-import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.slf4j.Logger;
@@ -12,11 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -40,24 +34,13 @@ public class RenovationValidator {
      * Regex for job name, reno name and room name
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
-    /**
-     * Defines the max number of tags a job can have
-     */
-    private static final int MAX_TAG_PER_JOB = 5;
-    /**
-     * Defines the max length of tag name character limit
-     */
-    private static final int MAX_TAG_NAME_LENGTH = 35;
 
     private final RenovationService recordService;
-    private final ProfanityService profanityService;
     Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
 
-
     @Autowired
-    public RenovationValidator(RenovationService recordService, ProfanityService profanityService) {
+    public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
-        this.profanityService = profanityService;
     }
 
     /**
@@ -103,26 +86,6 @@ public class RenovationValidator {
         }
         InputNormalisation.checkTextLengthLimit(description, errors, RENOVATION_DESC_ERROR_ATTRIBUTE, INVALID_RENOVATION_DESCRIPTION_LENGTH, 512);
 
-        return errors;
-    }
-
-    /**
-     * Validates the job input fields: name, description, rooms, and date.
-     * Adds appropriate error messages to the returned HashMap if any validation fails.
-     *
-     * @param jobName        the renovation job name to validate
-     * @param jobDescription the renovation description to validate
-     * @param date           the job date to validate; must be in the future and correctly formatted
-     * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
-     */
-    public Map<String, String> validateJob(String jobName, String jobDescription, String date) {
-        HashMap<String, String> errors = new HashMap<>();
-        validateJobName(jobName, errors);
-
-        checkJobDescription(jobDescription, errors);
-        if (!Objects.equals(date, "")) {
-            validateDate(date, errors);
-        }
         return errors;
     }
 
@@ -172,21 +135,6 @@ public class RenovationValidator {
         }
     }
 
-    /**
-     * Checks that the input date is valid, in the correct format, and in the future
-     *
-     * @param dateInput the date input from the user on the job add or edit form
-     * @param errors    Map<String, String> of errors
-     */
-    public void validateDate(String dateInput, Map<String, String> errors) {
-        LocalDate validatedLocalDate = recordService.returnFormattedLocalDate(dateInput);
-        if (validatedLocalDate == null) {
-            addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-        } else if (validatedLocalDate.isBefore(LocalDate.now())) {
-            addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
-        }
-    }
-
 
     /**
      * checks the user inputted record name to renovation records to see if there is already a record with that name
@@ -200,76 +148,5 @@ public class RenovationValidator {
         if (renovationRecord != null) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
         }
-    }
-
-
-    /**
-     * Validates that the provided renovation job description does not exceed the length limit of 512 characters.
-     * This method delegates the actual validation to a helper method that checks the character count using grapheme clusters
-     * and adds an error to the map if the description is too long.
-     *
-     * @param renovationJobDescription the text description of the renovation job to validate
-     * @param errors                   the map to which a validation message will be added if the description exceeds the length limit
-     */
-    public void checkJobDescription(String renovationJobDescription, Map<String, String> errors) {
-        validateJobDescription(renovationJobDescription, errors);
-        InputNormalisation.checkTextLengthLimit(renovationJobDescription, errors, JOB_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_JOB_DESCRIPTION_LENGTH, 512);
-    }
-
-    /**
-     * validates job name string to make sure no empty white space, and no non--alphanumeric characters
-     *
-     * @param jobName the given string to run validation on
-     * @param errors  Map<String, String> of errors
-     */
-    public void validateJobName(String jobName, Map<String, String> errors) {
-        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(jobName).matches() || jobName.trim().isEmpty()) {
-            addErrorsToMap(errors, JOB_NAME_ERROR_ATTRIBUTE, INVALID_JOB_NAME_FORMAT);
-        }
-        InputNormalisation.checkTextLengthLimit(jobName, errors, JOB_NAME_ERROR_ATTRIBUTE, INVALID_JOB_NAME_LENGTH, 55);
-    }
-
-    /**
-     * Validates job description to make sure it isn't empty
-     *
-     * @param jobDescription the given string to run validation on
-     * @param errors         Map<String, String> of errors
-     */
-    public void validateJobDescription(String jobDescription, Map<String, String> errors) {
-        if (jobDescription.trim().isEmpty()) {
-            addErrorsToMap(errors, JOB_DESCRIPTION_ERROR_ATTRIBUTE, JOB_DESCRIPTION_EMPTY);
-        }
-    }
-
-    /**
-     * Validates tag name by making sure it contains a letter
-     * and validates if exceeding 5 tags per job
-     * and validates length of tag name <= 35 characters
-     *
-     * @param tag the tag being validated
-     * @param job the job of the tag to validate
-     */
-    public Map<String, String> validateTag(Tag tag, Job job) {
-        Map<String, String> errors = new HashMap<>();
-        if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
-        }
-        if (job.getTags().size() >= MAX_TAG_PER_JOB) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_TAGS_EXCEEDED);
-        }
-        InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);
-
-        if (errors.isEmpty()) {
-            try {
-                if (profanityService.containsProfanity(tag.getName())) {
-                    addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, CONTAINS_PROFANITY);
-                }
-            } catch (RateLimitExceededException e) {
-                addErrorsToMap(errors,
-                        TAG_ERROR_ATTRIBUTE,
-                        "Profanity-check rate limit reached; please try again in a moment.");
-            }
-        }
-        return errors;
     }
 }

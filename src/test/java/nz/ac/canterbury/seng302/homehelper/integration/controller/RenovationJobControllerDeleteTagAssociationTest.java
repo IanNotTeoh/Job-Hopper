@@ -1,13 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,12 +25,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.text.ParseException;
 import java.util.List;
-
-import static org.mockito.Mockito.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -84,12 +80,11 @@ class RenovationJobControllerDeleteTagAssociationTest {
         record1.setRoomsList(rooms);
         renovationService.newRenovationRecord(record1);
         renovationService.newRenovationRecord(record1);
-        jobService.createJob("jobName","jobDescription", rooms, "03/09/2025", record1);
+        jobService.createJob("jobName", "jobDescription", rooms, "03/09/2025", record1);
     }
 
-    public void createAndAssignTag(Job job, String tagName) {
+    public void createAndAssignTag(String tagName) {
         Tag tag = jobService.createTag(tagName);
-        tag.addJob(job);
         jobService.saveTag(tag);
     }
 
