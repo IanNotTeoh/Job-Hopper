@@ -256,6 +256,30 @@ span.requiredText {
     white-space: normal;
 }
 
+/* images */
+.carouselImg {
+    height: 18vw;
+    overflow: hidden;
+}
+
+.profileImage{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: white;
+}
+
+.profile-image-container {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #ffffff;
+}
+
 /*tabs*/
 .nav-link {
     color: #001A59;

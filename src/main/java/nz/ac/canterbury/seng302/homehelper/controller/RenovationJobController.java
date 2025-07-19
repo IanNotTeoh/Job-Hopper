@@ -9,9 +9,11 @@ import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.h2.engine.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +32,16 @@ import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
 @Controller
 public class RenovationJobController {
     private final ObjectMapper objectMapper;
     public static final String REDIRECT_LOGIN = "redirect:/login";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
+    private static final String REDIRECT_HOME = "redirect:/";
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
@@ -44,6 +49,7 @@ public class RenovationJobController {
     private final RenovationService renovationService;
     private final JobService jobService;
     private final LocationService locationService;
+    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -52,7 +58,8 @@ public class RenovationJobController {
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
-                            FileUploadValidator fileUploadValidator, LocationService locationService, ObjectMapper objectMapper) {
+                            FileUploadValidator fileUploadValidator,
+            UserService userService, LocationService locationService, ObjectMapper objectMapper) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -60,6 +67,7 @@ public class RenovationJobController {
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
         this.objectMapper = objectMapper;
+        this.userService = userService;
         this.locationService = locationService;
     }
 
@@ -69,7 +77,7 @@ public class RenovationJobController {
      * @param userId   the id of the logged-in user
      * @param recordId the record id of the renovation record
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the next html page to load
+     * @return the next HTML page to load
      */
     @GetMapping("/renovation/{id}/job/new/{recordId}")
     public String displayNewJob(@PathVariable("id") Long userId,
@@ -79,7 +87,7 @@ public class RenovationJobController {
                                 Model model) {
         logger.info("GET /renovation/{id}/job/new/{recordId}");
 
-        String redirect = checkAuthenticatedUser(userId, recordId);
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
@@ -88,7 +96,7 @@ public class RenovationJobController {
             if (selectedRoomIds != null) {
                 model.addAttribute("jobRooms", selectedRoomIds);
             }
-            return "addJob.html";
+            return "addJob";
         }
         return REDIRECT_REDIRECT_ALL_RENOVATIONS;
     }
@@ -112,15 +120,14 @@ public class RenovationJobController {
                                @RequestParam String jobName,
                                @RequestParam String jobDescription,
                                @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
-                               @RequestParam(value = "jobDate", required =
-                                       false)
+                               @RequestParam(value = "jobDate", required = false)
                                @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
                                @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                                @RequestParam(name = "city", required = false) String city,
                                @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                                Model model) {
 
-        String redirect = checkAuthenticatedUser(userId, recordId);
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
 
@@ -149,13 +156,13 @@ public class RenovationJobController {
                 }
                 return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
-                // Re populate model attributes
+                // Repopulate model attributes
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
             }
         }
-        return "addJob.html";
+        return "addJob";
     }
 
     /**
@@ -181,10 +188,10 @@ public class RenovationJobController {
      * @param userId   the id of the logged-in user
      * @param jobId    the id of the job for this renovation record
      * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
-     * @return the next html page to load
+     * @return the next HTML page to load
      */
     @GetMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
-    public String displayEditRecord(@PathVariable int recordId,
+    public String displayEditJob(@PathVariable int recordId,
                                     @PathVariable("id") Long userId,
                                     @PathVariable int jobId,
                                     Model model) {
@@ -248,7 +255,8 @@ public class RenovationJobController {
                                   required = false) List<String> existingImages,
                           @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                           Model model)  {
-        String redirect = checkAuthenticatedUser(userId, recordId);
+
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
 
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
@@ -288,7 +296,38 @@ public class RenovationJobController {
 
             }
         }
-        return "editJob.html";
+        return "editJob";
+    }
+
+    /**
+     * Redirect the user if they are not logged in or are not allowed to view this renovation
+     *
+     * @param userId   user id of the logged-in user
+     * @param recordId renovation record id of the renovation in question
+     * @return string of the redirect path, null if the user is authenticated
+     */
+    private String checkAuthenticatedUserWithRecordId(Long userId, Long recordId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info("GET /login");
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            logger.info("GET /redirect-all-renovations");
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+        }
+        return null;
+    }
+
+    private String checkAuthenticatedUserWithJobId(Long userId, Long jobId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info("GET /login");
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            logger.info("GET /");
+            return REDIRECT_HOME;
+        }
+        return null;
     }
 
     /**
@@ -353,7 +392,7 @@ public class RenovationJobController {
      * @param job         Job, The job to be updated.
      * @param name        String, The new name of the job.
      * @param description String, The new description of the job.
-     * @param rooms       List<Room>, The jobs's new list of rooms.
+     * @param rooms       List<Room>, The jobs' new list of rooms.
      * @param date        String, The new date for the job.
      * @param newImages                A list of  MultipartFile objects representing new images to be added.
      * @param previousImagesRemaining A list of image file paths (as strings) that should remain after editing.
@@ -373,9 +412,52 @@ public class RenovationJobController {
         updateImages(previousImagesRemaining,newImages,job,areNewImages);
         jobService.updateJob(job);
     }
+
+    /**
+     * Retrieves and displays details for a specific renovation job
+     *
+     * @param userId          Long, the ID of the user attempting to view the job.
+     * @param jobId           Long, the ID of the job to display.
+     * @param selectedRoomIds List<Long>, optional list of room IDs selected in the UI (e.g., filters).
+     * @param model           Model, the Spring MVC model to which attributes are added for rendering.
+     *
+     * @return jobDetails page
+     */
+    @GetMapping("/renovationjob/{userId}/{jobId}")
+    public String displayJobDetails(@PathVariable Long userId,
+                                    @PathVariable Long jobId,
+                                    @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                    Model model) {
+        logger.info("GET /renovationjob/{userId}/{jobId}");
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
+
+        if (displayJob.isPresent()) {
+            Job job = displayJob.get();
+            List<Room> allRooms = job.getRooms();
+            String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
+
+            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
+            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+
+            boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
+            if (!userOwnsThisJob) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
+            } else {
+                model.addAttribute("userOwnsJob", true);
+            }
+
+            return "jobDetails";
+        }
+        return REDIRECT_HOME;
+    }
+
     /**
      * Updates the image list of the given job by combining the kept existing images and newly uploaded images.
-
      * This method performs two main tasks:
      *   <li>It matches the filenames from keptImageFileNames with the full
      *   paths stored in the job's existing image filenames. Matching images
