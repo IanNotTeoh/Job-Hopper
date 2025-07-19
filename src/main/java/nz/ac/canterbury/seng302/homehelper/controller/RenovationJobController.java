@@ -586,7 +586,7 @@ public class RenovationJobController {
      * @param numWorkers      the number of workers required for the job
      * @param selectedRoomIds an optional list of room IDs included in the job
      * @param suburb          the optional suburb where the job is located, default value is an empty string
-     * @param city            the optional city where the job is located
+     * @param city            the city where the job is located
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */
@@ -594,8 +594,8 @@ public class RenovationJobController {
     public String postJob(@PathVariable Long userId,
                           @PathVariable Long recordId,
                           @PathVariable Long jobId,
-                          @RequestParam String jobPoints,
-                          @RequestParam String numWorkers,
+                          @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                          @RequestParam(name = "numWorkers", required = false) String numWorkers,
                           @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                           @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                           @RequestParam(name = "city", required = false) String city,
