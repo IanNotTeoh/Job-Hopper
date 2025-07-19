@@ -1,8 +1,8 @@
 <div th:fragment="postJobModal">
-    <script th:src="@{/imagePreview.js}"></script>
     <div aria-hidden="true" class="modal fade" id="PostJob" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
-            <form class="modal-content" method="post" th:action="@{/jobs/post}">
+            <form class="modal-content" method="post"
+                  th:action="@{/job/post/{id}/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
                 <div class="modal-header flex-column align-items-start">
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1">
@@ -24,32 +24,40 @@
 
                         <!-- Job Points -->
                         <div class="col-12 col-md-6 mb-3 mb-md-0">
-                            <label class="form-label h5 fw-semibold" for="jobPoints">Job Points <span class="requiredText">*</span></label>
+                            <label class="form-label h5 fw-semibold" for="jobPoints">Job Points <span
+                                    class="requiredText">*</span></label>
                             <input
-                                    type="text"
                                     autocomplete="off"
                                     class="form-control"
                                     id="jobPoints"
+                                    name="jobPoints"
                                     placeholder="Enter job points"
+                                    required
+                                    type="text"
                             >
                             <div class="alert alert-danger mt-2"
-                                 role="alert" th:if="${pointsErrorMessage != null and #strings.trim(pointsErrorMessage) != ''}">
+                                 role="alert"
+                                 th:if="${pointsErrorMessage != null and #strings.trim(pointsErrorMessage) != ''}">
                                 <span th:utext="${pointsErrorMessage}"></span>
                             </div>
                         </div>
 
                         <!-- Number of workers -->
                         <div class="col-12 col-md-6">
-                            <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers <span class="requiredText">*</span></label>
+                            <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers <span
+                                    class="requiredText">*</span></label>
                             <input
-                                    type="text"
                                     autocomplete="off"
                                     class="form-control"
                                     id="numWorkers"
+                                    name="numWorkers"
                                     placeholder="Enter number of workers"
+                                    required
+                                    type="text"
                             >
                             <div class="alert alert-danger mt-2"
-                                 role="alert" th:if="${numWorkersErrorMessage != null and #strings.trim(numWorkersErrorMessage) != ''}">
+                                 role="alert"
+                                 th:if="${numWorkersErrorMessage != null and #strings.trim(numWorkersErrorMessage) != ''}">
                                 <span th:utext="${numWorkersErrorMessage}"></span>
                             </div>
                         </div>
@@ -62,11 +70,12 @@
                 </div>
 
                 <!--Form Buttons-->
-                <div class="mt-4 mb-3 d-flex justify-content-around gap-1 register-buttons" >
-                    <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6" id ="primary" type="submit">
-                            Submit
+                <div class="mt-4 mb-3 d-flex justify-content-around gap-1 register-buttons">
+                    <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6" id="primary">
+                        Next
                     </button>
-                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary" data-bs-dismiss="modal" type="button">
+                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" data-bs-dismiss="modal"
+                       id="secondary" type="button">
                         Cancel
                     </a>
                 </div>
