@@ -4,16 +4,20 @@
             <form class="modal-content" method="post" th:action="@{/jobs/post}">
                 <div class="modal-header flex-column align-items-start">
                     <!-- Job Title name -->
-                    <h3 class="modal-title mb-1">
-                        <span class="fw-normal">
-                            <strong>Confirm Job Posting</strong>
-                        </span>
-                    </h3>
+                    <h1 class="modal-title mb-1">
+                        Confirm Post Job -
+                        <span class="fw-normal" th:text="${job.getName}"></span>
+                    </h1>
+                    <!-- Job Renovation -->
+                    <p class="card-text text-muted small mt-1 mb-2">
+                        <strong>Renovation: </strong>
+                        <span th:text="${job.getRenovationRecord.getName}"></span>
+                    </p>
                 </div>
 
-                <div class="modal-body">
-                    <div class="d-flex justify-content-center" id="jobCardContainer">
-                        <div class="card d-flex flex-column w-75 object-fit-contain" id="jobCard">
+                <div class="modal-body d-flex justify-content-center">
+                    <div id="jobCardContainer">
+                        <div class="card object-fit-contain" id="jobCard" style="width: 340px; max-width: 90vw;">
                             <div class="position-relative">
                                 <div class="position-absolute top-0 start-0 p-2 z-3"
                                      th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
@@ -33,7 +37,7 @@
                             <a class="d-flex flex-fill text-decoration-none" style="color: inherit;"
                                th:href="@{/notImplementedPath} ">
                                 <div class="card-body d-flex flex-column">
-                                    <div class="mt-2 d-flex align-items-center text-muted small ms-auto">
+                                    <div class="mt-1 d-flex align-items-center text-muted small ms-auto">
                                         <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
                                              height="16" th:if="${job.getLocation() != null}"
                                              viewBox="0 0 16 16"
@@ -41,14 +45,14 @@
                                             <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10z"/>
                                             <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                         </svg>
-                                        <span th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() != null}"
-                                              th:text="${job.getLocation().getSuburb() + ', ' + job.getLocation().getCity()}">
+                                        <span th:if="${suburb != null}"
+                                              th:text="${suburb + ', ' + city}">
                                             </span>
-                                        <span th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() == null}"
-                                              th:text="${job.getLocation().getCity()}">
+                                        <span th:if="${suburb == null}"
+                                              th:text="${city}">
                                             </span>
                                     </div>
-                                    <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
+                                    <h5 class="card-title mb-2 mt-2" style="max-width: 100%; word-break: break-word">
                                         <span th:text="${job.getName()}"></span>
                                     </h5>
                                     <div class="d-flex gap-4 align-items-center mb-3 mt-auto">
@@ -88,7 +92,12 @@
 
                 <!--Form Buttons-->
                 <div class="mt-4 mb-3 d-flex justify-content-around gap-1 register-buttons">
-                    <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6" id="primary" type="submit">
+                    <button class="btn btn-lg btn-primary px-4 px-md-5 px-lg-6 d-flex align-items-center gap-2"
+                            id="primary" type="submit">
+                        <svg class="bi bi-send" fill="currentColor" height="18" viewBox="0 0 16 16"
+                             width="18" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
+                        </svg>
                         Post Job
                     </button>
                     <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" data-bs-dismiss="modal"

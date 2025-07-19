@@ -532,7 +532,21 @@ public class RenovationJobController {
         return null;
     }
 
-
+    /**
+     * Handles the HTTP POST request for posting a job associated with a specific user, record, and job ID.
+     * The method performs validation, prepares the model attributes, and returns the appropriate view.
+     *
+     * @param userId          the ID of the user posting the job
+     * @param recordId        the ID of the record associated with the job
+     * @param jobId           the ID of the job being posted
+     * @param jobPoints       the points associated with the job
+     * @param numWorkers      the number of workers required for the job
+     * @param selectedRoomIds an optional list of room IDs included in the job
+     * @param suburb          the optional suburb where the job is located, default value is an empty string
+     * @param city            the optional city where the job is located
+     * @param model           the Model object used to pass attributes to the view
+     * @return the logical view name string
+     */
     @PostMapping("/job/post/{userId}/{recordId}/{jobId}")
     public String postJob(@PathVariable Long userId,
                           @PathVariable Long recordId,
@@ -544,29 +558,31 @@ public class RenovationJobController {
                           @RequestParam(name = "city", required = false) String city,
                           Model model) {
 
-
-        //todo: handle validation
-        //todo: store posted job in database
         logger.info("POST /job/post/{userId}/{recordId}/{jobId}");
-
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
-
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
+            //todo: handle validation
+
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
-
-            // attributes for popup
-            model.addAttribute("renovation", renovationService.getOneRenovationRecord(recordId.intValue()).get());
+            //todo: replace hard coded with real data
             model.addAttribute("numPoints", "45");
             model.addAttribute("numWorkers", "4");
-            model.addAttribute("displayConfirmation", true);  // only true if Validation passes
+            model.addAttribute("suburb", "Sumner");
+            model.addAttribute("city", "Christchurch");
 
+            // both start with false, flag repopulateFields on validation fail with displayConfirmation false,
+            // only flag displayConfirmation if validation passes
+            model.addAttribute("repopulateFields", true);  // controls input popup
+            model.addAttribute("displayConfirmation", false);  // controls confirmation popup
+
+            //todo: store posted job in database
 
             boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
             if (!userOwnsThisJob) {
