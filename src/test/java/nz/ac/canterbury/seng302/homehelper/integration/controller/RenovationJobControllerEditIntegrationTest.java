@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
@@ -10,8 +9,8 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,18 +48,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class RenovationJobControllerEditIntegrationTest {
-    private final byte[] lessThanFiveMb = new byte[1];
-    private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
     public static final String ROOM_1 = "room1";
     public static final String ROOM_2 = "room2";
+    private final byte[] lessThanFiveMb = new byte[1];
+    private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
     private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
-    private MockMvc mockMvc;
-    private final ObjectMapper objectMapper= new ObjectMapper();
     String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
+    private MockMvc mockMvc;
     @Value("${app.job-image-path-directory}")
     private String jobImagePathDirectory;
     @Value("${app.image-path-directory}")
@@ -87,6 +85,7 @@ public class RenovationJobControllerEditIntegrationTest {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
     }
+
     @AfterEach
     void cleanupAfterTest() throws IOException {
         deleteDirectoryRecursively(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory));
@@ -222,20 +221,20 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
         String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
-                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+                List.of(), dueDate, savedRenovation, new ArrayList<>(List.of(fullPath1, fullPath2)));
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
                         validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
-                .file(file1)
-                .file(file2)
-                .param("jobName", "Job 1")
-                .param("jobDescription", "Limpiar cocina")
-                .param("jobDate",
-                        futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
-                                "/yyyy")))
-                .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaetestEditJob_WithImages_bigFile()bf498843.png")
-                .param("existingImages", "2_7b95acc9-89a1-49b1-9b5a" +
-                        "-9603cb47beff.png"))
+                        .file(file1)
+                        .file(file2)
+                        .param("jobName", "Job 1")
+                        .param("jobDescription", "Limpiar cocina")
+                        .param("jobDate",
+                                futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
+                                        "/yyyy")))
+                        .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaetestEditJob_WithImages_bigFile()bf498843.png")
+                        .param("existingImages", "2_7b95acc9-89a1-49b1-9b5a" +
+                                "-9603cb47beff.png"))
                 .andExpect(view().name(
                         "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, JOB_IMAGE_COUNT_LIMIT_EXCEEDED));
     }
@@ -251,19 +250,19 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
         String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
-                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+                List.of(), dueDate, savedRenovation, new ArrayList<>(List.of(fullPath1, fullPath2)));
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
-                validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
-                .file(file2)
-                .param("jobName", "Job 1")
-                .param("jobDescription", "Limpiar cocina")
-                .param("jobDate",
-                        futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
-                                "/yyyy")))
-                .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png"))
+                        validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
+                        .file(file2)
+                        .param("jobName", "Job 1")
+                        .param("jobDescription", "Limpiar cocina")
+                        .param("jobDate",
+                                futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
+                                        "/yyyy")))
+                        .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png"))
                 .andExpect(view().name(
-                "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
+                        "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_JOB_IMAGE_SIZE));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
 
@@ -279,19 +278,19 @@ public class RenovationJobControllerEditIntegrationTest {
         String fullPath1 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_9275863e-a007-4d3d-b407-dfaebf498843.png").toString();
         String fullPath2 = Paths.get(currentDir, imagePathDirectory, jobImagePathDirectory, "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png").toString();
         Job job = jobService.createJobWithImages("job1", "this is a job",
-                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+                List.of(), dueDate, savedRenovation, new ArrayList<>(List.of(fullPath1, fullPath2)));
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
-                validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
-                .file(file2)
-                .param("jobName", "Job 1")
-                .param("jobDescription", "Limpiar cocina")
-                .param("jobDate",
-                        futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
-                                "/yyyy")))
-                .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png"))
+                        validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
+                        .file(file2)
+                        .param("jobName", "Job 1")
+                        .param("jobDescription", "Limpiar cocina")
+                        .param("jobDate",
+                                futureDate.format(DateTimeFormatter.ofPattern("dd/MM" +
+                                        "/yyyy")))
+                        .param("existingImages", "2_9275863e-a007-4d3d-b407-dfaebf498843.png"))
                 .andExpect(view().name(
-                "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
+                        "editJob")).andExpect(model().attribute(FILE_ERROR_ATTRIBUTE, INVALID_IMAGE_TYPE));
         assertFalse(Files.exists(Path.of(currentDir + imagePathDirectory + jobImagePathDirectory)));
     }
 
@@ -309,7 +308,7 @@ public class RenovationJobControllerEditIntegrationTest {
         LocalDate futureDate = LocalDate.now().plusDays(5);
         String dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         Job job = jobService.createJobWithImages("job1", "this is a job",
-                List.of(), dueDate, savedRenovation,new ArrayList<>(List.of(fullPath1, fullPath2)));
+                List.of(), dueDate, savedRenovation, new ArrayList<>(List.of(fullPath1, fullPath2)));
 
         mockMvc.perform(multipart("/renovation/{id}/job/edit/{recordId}/{jobId}",
                         validUser.getUid(), savedRenovation.getRenovationId(), job.getJobId())
@@ -333,6 +332,7 @@ public class RenovationJobControllerEditIntegrationTest {
         assertFalse(storedImagePaths.stream().anyMatch(p -> p.contains(
                 "2_7b95acc9-89a1-49b1-9b5a-9603cb47beff.png")));
     }
+
     @Test
     void testGetJobImages_ReturnsRealImageList_SaveInJob() throws Exception {
         saveUser();
@@ -360,7 +360,6 @@ public class RenovationJobControllerEditIntegrationTest {
     }
 
 
-
     /**
      * Deletes each file inside the given directory. Provided by ChatGPT
      *
@@ -380,7 +379,6 @@ public class RenovationJobControllerEditIntegrationTest {
                     });
         }
     }
-
 
 
     @Test
@@ -425,5 +423,77 @@ public class RenovationJobControllerEditIntegrationTest {
         Location location = testJob.get().getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testSuburb", location.getSuburb());
+    }
+
+    @Test
+    void TestEditJob_EmptyCityInput_ReturnsError() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 5")
+                        .param("jobDescription", "Description")
+                        .param("city", "")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void TestEditJob_InvalidCityInput_ReturnsError() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 5000")
+                        .param("jobDescription", "Description")
+                        .param("city", "!!!!")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5000", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void TestEditJob_InvalidSuburbInput_ReturnsError() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        String dueDate = "10/11/2101";
+
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "Job 7")
+                        .param("jobDescription", "Description 2")
+                        .param("city", "testCity")
+                        .param("suburb", "oh no!")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editJob"))
+                .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 7", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
     }
 }

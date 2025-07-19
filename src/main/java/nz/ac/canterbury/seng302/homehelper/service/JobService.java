@@ -20,10 +20,9 @@ import java.util.*;
 
 @Service
 public class JobService {
+    public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
     private final JobRepository jobRepository;
     private final RenovationService renovationService;
-    public static final String JOB_NOT_FOUND_MESSAGE = "Job not found";
-
     @Value("${app.image-path-directory}")
     private String imagePathDirectory;
 
@@ -46,18 +45,18 @@ public class JobService {
      * @param jobRooms         A list of {@link Room} entities that this job is associated with.
      * @param dueDate          A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
      * @param renovationRecord The {@link RenovationRecord} that this job is linked to.
-     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
+     * @return the saved Job Entity
      */
 
-    public Job createJob(String jobName, String jobDescription, List<Room> jobRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
+    public Job createJob(String jobName, String jobDescription, List<Room> jobRooms, String dueDate, RenovationRecord renovationRecord) {
         LocalDate dateWithoutTime = renovationService.returnFormattedLocalDate(dueDate);
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
         job.getRooms().clear();
         job.getRooms().addAll(jobRooms);
         renovationService.updateRenovationRecord(renovationRecord);
-        Job savedJob = jobRepository.save(job);
-        return savedJob;
+        return jobRepository.save(job);
     }
+
     /**
      * Creates and saves a Job with the provided details and associated image
      * paths.
@@ -65,8 +64,8 @@ public class JobService {
      * and persists it to the database.
      *
      * <p><strong>Mostly used for:</strong></p>
-     *     Seeding data into the database during testing.
-     *     Programmatically adding jobs to the database in setup methods.
+     * Seeding data into the database during testing.
+     * Programmatically adding jobs to the database in setup methods.
      *
      * @param jobName          the name of the job
      * @param jobDescription   the description of the job
@@ -175,7 +174,7 @@ public class JobService {
         return job.getImageFilenames().stream()
                 .map(fullPath -> {
                     String filename = new File(fullPath).getName();
-                    return ("/jobImage/" + filename).replace("//","/");
+                    return ("/jobImage/" + filename).replace("//", "/");
                 })
                 .toList();
     }
@@ -187,7 +186,7 @@ public class JobService {
      * @param jobId the ID of the job whose image files are being retrieved
      * @return a list of File objects representing the job's images
      * @throws EntityNotFoundException if no job exists with the given ID
-     * @throws RuntimeException if any image file does not exist or cannot be loaded
+     * @throws RuntimeException        if any image file does not exist or cannot be loaded
      */
     public List<File> getJobImageFiles(Long jobId) {
         Optional<Job> job = jobRepository.findJobByJobId(jobId);
@@ -203,6 +202,7 @@ public class JobService {
             throw new EntityNotFoundException(JOB_NOT_FOUND_MESSAGE);
         }
     }
+
     /**
      * Retrieves an image file given its absolute path or full filename.
      * <p>
@@ -213,7 +213,7 @@ public class JobService {
      * @return the File object pointing to the specified job image
      * @throws RuntimeException if the file does not exist or is not a regular file
      */
-    public File getJobImage(String jobFilename ) {
+    public File getJobImage(String jobFilename) {
         File file = new File(jobFilename);
         if (!file.exists() || !file.isFile()) {
             throw new RuntimeException("Job image not found: " + jobFilename);
@@ -223,6 +223,7 @@ public class JobService {
 
     /**
      * Maps each job with a list of formatted image names for html templates to use
+     *
      * @param allJobs all the jobs belonging to a renovation
      * @return the map of jobs and job path names
      */

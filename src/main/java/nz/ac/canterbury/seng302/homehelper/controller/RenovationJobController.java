@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
@@ -8,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
@@ -35,9 +35,9 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.REC
 @Controller
 public class RenovationJobController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String GET_LOGIN = "GET /login";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private static final String REDIRECT_HOME = "redirect:/";
-    private final ObjectMapper objectMapper;
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
@@ -45,6 +45,7 @@ public class RenovationJobController {
     private final RenovationService renovationService;
     private final JobService jobService;
     private final LocationService locationService;
+    private final LocationValidator locationValidator;
     private final UserService userService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
@@ -55,16 +56,16 @@ public class RenovationJobController {
                             JobService jobService,
                             FileUploadService fileUploadService,
                             FileUploadValidator fileUploadValidator,
-                            UserService userService, LocationService locationService, ObjectMapper objectMapper) {
+                            UserService userService, LocationService locationService, LocationValidator locationValidator) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
-        this.objectMapper = objectMapper;
         this.userService = userService;
         this.locationService = locationService;
+        this.locationValidator = locationValidator;
     }
 
     /**
@@ -138,21 +139,27 @@ public class RenovationJobController {
             if (jobImagesUploaded) {
                 fileUploadValidator.validateJobImage(jobImages, errors);
             }
+            boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
+            if (shouldCheckJobLocation) {
+                locationValidator.validFormatJobLocation(suburb, city, errors);
+            }
             if (errors.isEmpty()) {
                 try {
                     Job createdJob = jobService.createJob(jobName, jobDescription, selectedRooms, date, renovationRecord);
                     if (jobImagesUploaded) {
                         uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
-                    Location location = locationService.updateOrAddJobLocationById(suburb, city, createdJob.getJobId());
-                    createdJob.setLocation(location);
+                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation);
                     jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
                 return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
-                // Repopulate model attributes
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
+                addJobLocationAttributes(suburb, city, model);
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
@@ -249,7 +256,6 @@ public class RenovationJobController {
                                   required = false) List<String> existingImages,
                           @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
                           Model model) {
-
         String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
         if (redirect != null) return redirect;
 
@@ -265,16 +271,19 @@ public class RenovationJobController {
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             Map<String, String> errors = renovationValidator.validateJob(jobName, jobDescription, date);
 
+            boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
+            if (shouldCheckJobLocation) {
+                locationValidator.validFormatJobLocation(suburb, city, errors);
+            }
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
             if (jobImagesUploaded) {
-                existingImages = checkExistignFile(existingImages);
+                existingImages = checkExistingFile(existingImages);
                 fileUploadValidator.validateJobImageEdit(jobImages, errors,
                         existingImages.size());
             }
             if (errors.isEmpty()) {
                 try {
-                    Location location = locationService.updateOrAddJobLocationById(suburb, city, editJob.getJobId());
-                    editJob.setLocation(location);
+                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation);
                     jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(),
                             selectedRooms, date, jobImages, existingImages, jobImagesUploaded);
@@ -283,6 +292,10 @@ public class RenovationJobController {
                 }
                 return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute("hasLocationError", true);
+                }
+                addJobLocationAttributes(suburb, city, model);
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName.trim(), jobDescription.trim(), allRooms, jobRooms, date);
@@ -302,7 +315,7 @@ public class RenovationJobController {
      */
     private String checkAuthenticatedUserWithRecordId(Long userId, Long recordId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
-            logger.info("GET /login");
+            logger.info(GET_LOGIN);
             return REDIRECT_LOGIN;
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
@@ -312,9 +325,19 @@ public class RenovationJobController {
         return null;
     }
 
+    /**
+     * Checks to see if the user viewing the job is allowed to view in.
+     * This checks to see if the user is logged in or not, as well if the user owns the job or not.
+     * <p>
+     * If the user isn't logged in, they are redirected to the login page. Else, they are redirected to home.
+     *
+     * @param userId userId
+     * @param jobId  the id of the job
+     * @return login/main page depending on the failed checks.
+     */
     private String checkAuthenticatedUserWithJobId(Long userId, Long jobId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
-            logger.info("GET /login");
+            logger.info(GET_LOGIN);
             return REDIRECT_LOGIN;
         }
         if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
@@ -386,7 +409,7 @@ public class RenovationJobController {
      * @param job                     Job, The job to be updated.
      * @param name                    String, The new name of the job.
      * @param description             String, The new description of the job.
-     * @param rooms                   List<Room>, The jobs' new list of rooms.
+     * @param rooms                   List<Room>, The jobs's new list of rooms.
      * @param date                    String, The new date for the job.
      * @param newImages               A list of  MultipartFile objects representing new images to be added.
      * @param previousImagesRemaining A list of image file paths (as strings) that should remain after editing.
@@ -415,12 +438,12 @@ public class RenovationJobController {
      * @param model           Model, the Spring MVC model to which attributes are added for rendering.
      * @return jobDetails page
      */
-    @GetMapping("/renovationjob/{userId}/{jobId}")
+    @GetMapping("/renovation/{userId}/job/{jobId}")
     public String displayJobDetails(@PathVariable Long userId,
                                     @PathVariable Long jobId,
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     Model model) {
-        logger.info("GET /renovationjob/{userId}/{jobId}");
+        logger.info("GET /renovation/{userId}/job/{userId}/{jobId}");
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
 
@@ -450,6 +473,7 @@ public class RenovationJobController {
 
     /**
      * Updates the image list of the given job by combining the kept existing images and newly uploaded images.
+     * <p>
      * This method performs two main tasks:
      * <li>It matches the filenames from keptImageFileNames with the full
      * paths stored in the job's existing image filenames. Matching images
@@ -505,7 +529,7 @@ public class RenovationJobController {
      *                       may be null or empty
      * @return the original list if non-null and non-empty, otherwise a new empty list
      */
-    private List<String> checkExistignFile(List<String> existingImages) {
+    private List<String> checkExistingFile(List<String> existingImages) {
         if (existingImages != null && !existingImages.isEmpty()) {
             return existingImages;
         } else {
@@ -522,7 +546,7 @@ public class RenovationJobController {
      */
     private String checkAuthenticatedUser(Long userId, Long recordId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
-            logger.info("GET /login");
+            logger.info(GET_LOGIN);
             return REDIRECT_LOGIN;
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
@@ -530,6 +554,25 @@ public class RenovationJobController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
+    }
+
+    /**
+     * Checks whether the location fields on the form are empty - if not, then updates the relevant location
+     * object and links it to that Job
+     *
+     * @param job                 The job that is being added or edited with the current form
+     * @param suburb              The input for the 'suburb' field on the form
+     * @param city                The input for the 'city' field on the same form
+     * @param shouldCheckLocation A boolean check for whether both suburb and city fields are empty - if so, this is true
+     */
+    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation) {
+        if (shouldCheckLocation) {
+            Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
+            job.setLocation(location);
+        } else if (job.getLocation() != null) {
+            locationService.deleteLocationByLocationId(job.getLocation().getId());
+            job.setLocation(null);
+        }
     }
 
     /**

@@ -26,6 +26,7 @@ import org.springframework.web.context.WebApplicationContext;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -112,8 +113,8 @@ public class U6003_view_job_details {
     public void i_am_on_the_job_details_page() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovationjob/" + currentUser.getUid() +
-                                "/" + currentRenovation.getJobs().getFirst().getJobId())
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
+                                "/job/" + currentRenovation.getJobs().getFirst().getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -134,7 +135,7 @@ public class U6003_view_job_details {
         assertThat(content, containsString(currentJob.getName() + " Details"));
         assertThat(content, containsString("suburbTest"));
         assertThat(content, containsString("cityTest"));
-        assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()) );
+        assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()));
         assertThat(content, containsString(currentJob.getDueDate().toString()));
         assertThat(content, containsString("default_profile.png"));
     }
@@ -147,7 +148,7 @@ public class U6003_view_job_details {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
-                        "/job/edit/" + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
+                                "/job/edit/" + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -166,7 +167,7 @@ public class U6003_view_job_details {
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(currentJob.getName()));
         assertThat(content, containsString("default_profile.png"));
-        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"))));
+        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
         assertThat(content, containsString("bi-hammer"));
     }
 }
