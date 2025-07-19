@@ -93,28 +93,30 @@
                     <label class="form-label h5 fw-semibold" for="jobDate">Job Due Date</label>
                     <div class="input-group">
                         <input autofocus
-                               id="jobDate"
                                class="form-control"
-                               placeholder="dd/mm/yyyy"
-                               pattern=".*"
+                               id="jobDate"
                                name="jobDate"
+                               pattern=".*"
+                               placeholder="dd/mm/yyyy"
                                th:value="${jobDate}" type="text"/>
                         <button class="btn btn-outline-primary fw-semibold rounded-lg"
-                                type="button"
                                 id="addInput"
-                                onclick="document.getElementById('hiddenDate').showPicker()">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-fill" viewBox="0 0 16 16">
+                                onclick="document.getElementById('hiddenDate').showPicker()"
+                                type="button">
+                            <svg class="bi bi-calendar-fill" fill="currentColor" height="16" viewBox="0 0 16 16"
+                                 width="16" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5h16V4H0V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5"/>
                             </svg>
                         </button>
-                        <input type="date" id="hiddenDate"
-                               style="position:absolute; opacity:0; pointer-events:none;">
+                        <input id="hiddenDate" style="position:absolute; opacity:0; pointer-events:none;"
+                               type="date">
                     </div>
                 </div>
 
                 <!--Job Location dropdown-->
                 <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
-                   data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
+                   data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle"
+                   onclick="toggleArrow()">
                     <label class="form-label h4 fw-semibold"
                            id="locationToggleText">Edit
                         Location</label>
@@ -123,6 +125,8 @@
                 <div class="collapse" id="locationSection">
                     <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
                 </div>
+                <input autofocus id="locationHasError"
+                       th:if="${hasLocationError}" type="hidden" value="true"/>
 
                 <div class="alert alert-danger mt-2"
                      role="alert"
