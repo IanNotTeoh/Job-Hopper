@@ -73,6 +73,22 @@ public class LocationValidator {
     }
 
     /**
+     * Checks to see that all required fields for location are provided
+     *
+     * @param city   user entered city
+     * @param errors map of errorAttribute : errorMessage. Empty if no errors
+     * @return true if all required fields are not null
+     */
+    public boolean checkRequiredJobFieldsNotNull(String city, Map<String, String> errors) {
+        boolean isValid = true;
+        if (city == null || city.trim().isEmpty()) {
+            addErrorsToMap(errors, CITY_ERROR_ATTRIBUTE, CITY_EMPTY);
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    /**
      * Checks the input country to see that it contains no special characters except
      * letters, hyphen, apostrophe and a single space
      * <br><br>
@@ -129,6 +145,21 @@ public class LocationValidator {
     }
 
     /**
+     * Checks the input city to see that it contains no special characters except
+     * letters, hyphen, apostrophe, number, space and dot
+     * <p>
+     * This is identical to the Street Address format, and will be used for the city inputs for the Job locations.
+     * In future, this style of regex checking will be applied to all city inputs.
+     *
+     * @param city the input string city
+     * @return true if city matches the regex
+     */
+    private boolean isValidCityFormatWithNumbers(String city) {
+        String regexPatternCity = "^[\\p{L}\\p{M}\\p{Lo}\\s'\\-་\\p{N}.]+$";
+        return Pattern.compile(regexPatternCity).matcher(city).matches();
+    }
+
+    /**
      * Checks the input street address to see that it contains no special characters except
      * letters, hyphen, apostrophe, number, space and dot
      * <br><br>
@@ -155,6 +186,19 @@ public class LocationValidator {
      */
     public boolean shouldCheckLocation(String streetAddress, String suburb, String city, String postcode, String country) {
         List<String> fields = Arrays.asList(streetAddress, suburb, city, postcode, country);
+        return fields.stream().anyMatch(f -> f != null && !f.trim().isEmpty());
+    }
+
+    /**
+     * Checks to see if even one of the location field is provided. If so, it is assumed the user
+     * wants to submit a location and validation should occur
+     *
+     * @param suburb suburb string
+     * @param city   city string
+     * @return true if at least one field is present
+     */
+    public boolean shouldCheckJobLocation(String suburb, String city) {
+        List<String> fields = Arrays.asList(suburb, city);
         return fields.stream().anyMatch(f -> f != null && !f.trim().isEmpty());
     }
 
@@ -241,6 +285,32 @@ public class LocationValidator {
 
         if (!validateField(country, errors, COUNTRY_ERROR_ATTRIBUTE, INVALID_COUNTRY_NAME,
                 COUNTRY_MAX_CHAR_EXCEEDED, COUNTRY_MAX_CHAR_LIMIT, this::isValidCountryFormat)) {
+            isValid = false;
+        }
+
+        if (!validateField(suburb, errors, SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME,
+                SUBURB_MAX_CHAR_EXCEEDED, SUBURB_MAX_CHAR_LIMIT, this::isValidSuburbFormat)) {
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    /**
+     * Checks the location inputs to make sure all of their formatting and length is correct
+     * Before method is called, checks that all fields are not empty
+     * Checks only the required fields are not null
+     * Then checks within each field that they are not null
+     *
+     * @param suburb user entered suburb
+     * @param city   user entered city
+     * @param errors map of errorAttribute : errorMessage. Empty if no errors
+     * @return returns true if each location attribute format and length is valid,  false if not
+     */
+    public boolean validFormatJobLocation(String suburb, String city, Map<String, String> errors) {
+        boolean isValid = true;
+        isValid = checkRequiredJobFieldsNotNull(city, errors);
+        if (!validateField(city, errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME,
+                CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormatWithNumbers)) {
             isValid = false;
         }
 
