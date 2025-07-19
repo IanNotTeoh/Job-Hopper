@@ -7,11 +7,6 @@ import jakarta.persistence.*;
  */
 @Entity
 public class Tag {
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "tags", nullable = false)
-    private Job job;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "tag_id", nullable = false)

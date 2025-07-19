@@ -1,15 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.controller.TagController;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,26 +19,30 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.text.ParseException;
 import java.util.List;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class RenovationJobControllerDeleteTagAssociationTest {
+class TagControllerDeleteTagAssociationTest {
 
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
-
     private Long userId;
 
     @MockBean
     private JavaMailSender javaMailSender;
 
-    @MockBean
+    @Autowired
     private TagRepository tagRepository;
 
     @Autowired
@@ -51,14 +54,15 @@ class RenovationJobControllerDeleteTagAssociationTest {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    @MockBean
+    @Autowired
     private RenovationService renovationService;
 
-    @MockBean
+    @Autowired
     private JobService jobService;
 
     @Autowired
-    private RenovationRecordController renovationRecordController;
+    private TagController tagController;
+    private Job createdJob;
 
 
     private UserProfile saveUser() {
@@ -80,59 +84,47 @@ class RenovationJobControllerDeleteTagAssociationTest {
         record1.setRoomsList(rooms);
         renovationService.newRenovationRecord(record1);
         renovationService.newRenovationRecord(record1);
-        jobService.createJob("jobName", "jobDescription", rooms, "03/09/2025", record1);
-    }
-
-    public void createAndAssignTag(String tagName) {
-        Tag tag = jobService.createTag(tagName);
-        jobService.saveTag(tag);
+        createdJob = jobService.createJob("jobName", "jobDescription", rooms, "03/09/2025", record1);
     }
 
     @BeforeEach
     void setup() throws ParseException {
         SecurityContextHolder.clearContext();
-        saveRecords(saveUser());
-        ReflectionTestUtils.setField(jobService, "tagRepository", tagRepository);
+        mockMvc = MockMvcBuilders.standaloneSetup(tagController).build();
     }
 
-    // TODO: add paths
-
-    /*@Test
+    @Test
     void deleteTagAssociationSuccess() throws Exception {
-        doNothing().when(jobService).deleteTagRecordAssociation(1L, 1L);
+        saveRecords(saveUser());
+        Tag tag = jobService.createTag("tag with id 1");
+        Tag newlyAddedTag = jobService.saveTag(tag);
+        jobService.addTagToJob(newlyAddedTag, createdJob);
 
-        mockMvc.perform(post("/notImplementedPath")
+        mockMvc.perform(post("/job/delete-tag/{id}/{jobId}", userId, createdJob.getJobId())
                         .param("tagId", "1")
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Tag association deleted successfully."));
-    }*/
+        Job reloadedJob = jobService.getOneJob(createdJob.getJobId()).orElseThrow();
+        Assertions.assertTrue(reloadedJob.getTags().isEmpty());
+    }
 
 
-
-    /*@Test
+    @Test
     void deleteTagAssociationNotFound() throws Exception {
-        doThrow(new IllegalStateException("No tag was found for deletion"))
-                .when(jobService).deleteTagRecordAssociation(1L, 1L);
-
-        mockMvc.perform(post("/notImplementedPath")
-                        .param("tagId", "1")
+        saveRecords(saveUser());
+        Tag tag = jobService.createTag("tag with id 1");
+        Tag newlyAddedTag = jobService.saveTag(tag);
+        jobService.addTagToJob(newlyAddedTag, createdJob);
+        String incorrectTagId = "2";
+        mockMvc.perform(post("/job/delete-tag/{id}/{jobId}", userId, createdJob.getJobId())
+                        .param("tagId", incorrectTagId)
                         .with(csrf()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("No tag was found for " +
                         "deletion"));
-    }*/
-    /*@Test
-    void deleteTagServerError() throws Exception {
-        doThrow(new RuntimeException("Error deleting tag"))
-                .when(jobService).deleteTagRecordAssociation(1L, 1L);
-
-        mockMvc.perform(post("/notImplementedPath")
-                        .param("tagId", "1")
-                        .with(csrf()))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.error").value("Failed to delete tag association. Please try again later."));
-    }*/
+        Assertions.assertFalse(jobService.getAllTagFromJob(createdJob.getJobId()).isEmpty());
+    }
 }
 
 

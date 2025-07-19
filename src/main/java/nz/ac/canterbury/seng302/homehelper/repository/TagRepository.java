@@ -42,27 +42,7 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      * @return all Tags currently saved in persistence
      */
     List<Tag> findAll();
-
-    /**
-     * Gets all tags by their associated job
-     *
-     * @param jobId Long jobId to uniquely identify a job
-     * @return all Tags currently saved in persistence
-     */
-    @Query("SELECT f FROM Tag f JOIN f.job r WHERE r.jobId = :jobId")
-    Optional<List<Tag>> findAllTagsByJob(@Param("jobId") Long jobId);
-
-    /**
-     * Gets a tag for a job
-     *
-     * @param tagId Long tag_id to uniquely identify a tag
-     * @param jobId Long jobId to uniquely identify a job
-     * @return all Tags currently saved in persistence
-     */
-    @Query("SELECT f FROM Tag f JOIN f.job r WHERE f.tagId = :tag_id AND r.jobId = :jobId")
-    Optional<Tag> findTagByTagAndJobIds(@Param("tag_id") Long tagId, @Param("jobId") Long jobId);
-
-
+    
     /**
      * Finds tags whose names contain the specified query string (case-insensitive).
      *

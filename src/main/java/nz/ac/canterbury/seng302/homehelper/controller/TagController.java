@@ -65,7 +65,7 @@ public class TagController {
      * @param query  the partial input from the user used to filter tag names
      * @return a list of matching tag names, or an empty list if the user is not authorized
      */
-    @GetMapping("/job/${id}/${jobId}")
+    @GetMapping("/job/{id}/{jobId}")
     @ResponseBody
     public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
                                             @PathVariable("jobId") Long jobId,
@@ -85,7 +85,7 @@ public class TagController {
      * @param name   the name of the tag
      * @return a message regarding if the action was completed
      */
-    @PostMapping("/job/add-tag/${id}/${jobId}")
+    @PostMapping("/job/add-tag/{id}/{jobId}")
     @ResponseBody
     public ResponseEntity<?> addTag(@PathVariable("id") Long userId,
                                     @PathVariable("jobId") Long jobId,
@@ -151,7 +151,7 @@ public class TagController {
      * a 404 NOT FOUND if no association was deleted,
      * or a 500 INTERNAL SERVER ERROR for unexpected issues.
      */
-    @PostMapping("/job/delete-tag/${id}/${jobId}")
+    @PostMapping("/job/delete-tag/{id}/{jobId}")
     @ResponseBody
     public ResponseEntity<?> deleteTagJobAssociation(@PathVariable("jobId") Long jobId,
                                                      @PathVariable("id") Long userId,

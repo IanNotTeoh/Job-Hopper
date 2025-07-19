@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
+import nz.ac.canterbury.seng302.homehelper.controller.TagController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -41,11 +41,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class RenovationJobControllerAddTagTest {
-
+public class TagControllerAddTagIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
-
     private Long userId;
 
     @MockBean
@@ -70,10 +68,9 @@ class RenovationJobControllerAddTagTest {
     private RenovationService renovationService;
 
     @Autowired
-    private RenovationRecordController renovationRecordController;
+    private TagController tagController;
 
-    RenovationJobControllerAddTagTest() {
-    }
+    private Job createdJob;
 
     private UserProfile saveUser() {
         UserProfile savedUser = userService.addUser(validUser);
@@ -94,58 +91,51 @@ class RenovationJobControllerAddTagTest {
         record1.setRoomsList(rooms);
 
         renovationService.newRenovationRecord(record1);
-        jobService.createJob("jobName","jobDescription", rooms, "03/09/2025", record1);
+        createdJob = jobService.createJob("jobName", "jobDescription", rooms, "03/09/2025", record1);
     }
 
     @BeforeEach
     void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(tagController).build();
         SecurityContextHolder.clearContext();
     }
 
-    // TODO: add paths
-
-    /*@Test
+    @Test
     void testAutocomplete_withRealData() throws Exception {
-        mockMvc.perform(get("/notImplementedPath")
+        saveRecords(saveUser());
+        mockMvc.perform(get("/job/{id}/{jobId}", userId, createdJob.getJobId())
                         .param("q", "ho"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON));
-    }*/
+    }
 
-    /*
+
     @ParameterizedTest
     @ValueSource(strings = {"exampleTagName", "AnotherTag$%&*&*4654784", "lowercase", "123Tag", "TAG-UPPER", "爱猫"})
     @WithMockUser
     void TagNameSubmitted_ValidInput_PersistedToDatabase(String tagName) throws Exception {
         saveRecords(saveUser());
-        RenovationRecord mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        Job mockJob = mockRecord.getJobs().get(0);
-        // how
-        mockMvc.perform(post("/notImplementedPath", userId, mockRecord.getRenovationId())
+        mockMvc.perform(post("/job/add-tag/{id}/{jobId}", userId, createdJob.getJobId())
                         .param("name", tagName)
                         .with(csrf()))
                 .andExpect(status().isOk());
-    }*/
+        Assertions.assertTrue(tagRepository.findByName(tagName.toLowerCase()).isPresent());
+    }
 
-    /*
+
     @ParameterizedTest
     @ValueSource(strings = {"12345", "!!!@@@", "     ", "000", "-_-", "\uD83D\uDE00"})
     @WithMockUser
     void TagNameSubmitted_InvalidInput_NotPersistedToDatabase(String invalidTag) throws Exception {
         saveRecords(saveUser());
         RenovationRecord renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        Job job = renovationRecord.getJobs().get(0);
-
-        mockMvc.perform(post("/notImplementedPath", userId, renovationRecord.getRenovationId())
+        mockMvc.perform(post("/job/add-tag/{id}/{jobId}", userId, renovationRecord.getRenovationId())
                         .param("name", invalidTag)
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
 
         renovationRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        job = renovationRecord.getJobs().get(0);
+        Job job = renovationRecord.getJobs().get(0);
         Assertions.assertTrue(job.getTags().isEmpty());
-    }*/
-
+    }
 }
-

@@ -321,7 +321,9 @@ public class JobService {
                     "deletion");
         }
         try {
-            job.removeTag(tag);
+            List<Tag> tags = job.getTags();
+            tags.removeIf(jt -> jt.getName().equals(tag.getName()));
+            job.setTags(tags);
             jobRepository.save(job);
         } catch (Exception e) {
             throw new RuntimeException("Error deleting tag", e);

@@ -43,7 +43,7 @@ public class Job {
     @JoinColumn(name = "location_id")
     private Location location;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private List<Tag> tags;
 
@@ -150,6 +150,10 @@ public class Job {
         return tags;
     }
 
+    public void setTags(List<Tag> tags) {
+        this.tags = tags;
+    }
+
     /**
      * Adds the specified tag to this renovation record if it is not already associated.
      *
@@ -158,12 +162,6 @@ public class Job {
     public void addTag(Tag tag) {
         if (tag != null && !this.tags.contains(tag)) {
             this.tags.add(tag);
-        }
-    }
-
-    public void removeTag(Tag tag) {
-        if (tag != null) {
-            this.tags.remove(tag);
         }
     }
 }
