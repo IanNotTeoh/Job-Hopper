@@ -30,7 +30,7 @@ public class JobPosting {
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_workers",
             joinColumns = @JoinColumn(name = "job_posting_id"),
