@@ -9,11 +9,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -23,13 +24,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
-import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6002_add_location_to_job_step_defs {
@@ -39,7 +38,8 @@ public class U6002_add_location_to_job_step_defs {
     private UserRepository userRepository;
     @Autowired
     private JobService jobService;
-    private MvcResult mvcResult;
+    @Autowired
+    private RenovationService renovationService;
     private MvcResult addJobPage;
     private MockMvc mockMvc;
     @Autowired
@@ -111,10 +111,12 @@ public class U6002_add_location_to_job_step_defs {
         Assertions.assertEquals(jobLocation.getSuburb(), this.suburb);
     }
 
-    @Given("I create a renovation record with a location")
-    public void i_create_a_renovation_record_with_a_location() {
-        Location jobLocation = new Location();
-        //TODO: WIP wait until T2 merged before finishing this
+    @Given("I add valid location with suburb {string} and city {string}")
+    public void i_add_valid_location_with_suburb_and_city(String suburb, String city) {
+        Location newLocation= new Location("testAddress", suburb, city,
+                "testPostCode", "testCountry");
+        cucumberTestContext.currentRenovation.setLocation(newLocation);
+        renovationService.updateRenovationRecord(cucumberTestContext.currentRenovation);
     }
 
     @When("I navigate to the add job form")
@@ -127,15 +129,14 @@ public class U6002_add_location_to_job_step_defs {
                 .andReturn();
     }
 
-    @Then("the job contains the suburb and the city of the job’s renovation record by default.")
-    public void the_job_contains_the_suburb_and_the_city_of_the_job_s_renovation_record_by_default() {
+    @Then("the job contains the suburb {string} and the city {string} of the job’s renovation record by default.")
+    public void the_job_contains_the_and_the_of_the_job_s_renovation_record_by_default(String suburb, String city) {
         ModelAndView modelAndView = addJobPage.getModelAndView();
         Assertions.assertNotNull(modelAndView); // safety check
 
         Map<String, Object> model = modelAndView.getModel();
-        Location renovationLocation = cucumberTestContext.currentRenovation.getLocation();
 
-        Assertions.assertEquals(model.get("suburb"), renovationLocation.getSuburb());
-        Assertions.assertEquals(model.get("city"), renovationLocation.getCity());
+        Assertions.assertEquals(model.get("suburb"), suburb);
+        Assertions.assertEquals(model.get("city"), city);
     }
 }

@@ -38,7 +38,6 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 public class RenovationJobController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
-    private final ObjectMapper objectMapper;
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
@@ -62,7 +61,6 @@ public class RenovationJobController {
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;
         this.fileUploadValidator = fileUploadValidator;
-        this.objectMapper = objectMapper;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
     }
@@ -88,8 +86,11 @@ public class RenovationJobController {
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
             RenovationRecord renovationRecord = displayRecord.get();
+            Location renoRecordLocation = renovationRecord.getLocation();
+            if (renoRecordLocation != null) {
+                addJobLocationAttributes(renoRecordLocation.getSuburb(), renoRecordLocation.getCity(), model);
+            }
             rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
-            prepopulateJobLocation(renovationRecord.getLocation(), model);
             if (selectedRoomIds != null) {
                 model.addAttribute("jobRooms", selectedRoomIds);
             }
@@ -131,7 +132,6 @@ public class RenovationJobController {
 
         if (recordToUpdate.isPresent()) {
             RenovationRecord renovationRecord = recordToUpdate.get();
-            prepopulateJobLocation(renovationRecord.getLocation(), model);
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             jobName = jobName.trim();
@@ -170,7 +170,7 @@ public class RenovationJobController {
                 // Re populate model attributes
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
-                addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+                addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date );
             }
         }
         return "addJob.html";
@@ -224,7 +224,6 @@ public class RenovationJobController {
             }
             if (jobLocation != null) {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
-                prepopulateJobLocation(jobLocation, model);
             }
             addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
             model.addAttribute("name", thisRecord.getName());
@@ -285,7 +284,7 @@ public class RenovationJobController {
             }
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
             if (jobImagesUploaded) {
-                existingImages = checkExistignFile(existingImages);
+                existingImages = checkExistingFile(existingImages);
                 fileUploadValidator.validateJobImageEdit(jobImages, errors,
                         existingImages.size());
             }
@@ -311,7 +310,6 @@ public class RenovationJobController {
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName.trim(), jobDescription.trim(), allRooms, jobRooms, date);
                 model.addAttribute("jobId", jobId);
-                addJobLocationAttributes(suburb, city, model);
             }
         }
         return "editJob.html";
@@ -457,7 +455,7 @@ public class RenovationJobController {
      *                       may be null or empty
      * @return the original list if non-null and non-empty, otherwise a new empty list
      */
-    private List<String> checkExistignFile(List<String> existingImages) {
+    private List<String> checkExistingFile(List<String> existingImages) {
         if (existingImages != null && !existingImages.isEmpty()) {
             return existingImages;
         } else {
@@ -482,19 +480,5 @@ public class RenovationJobController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
-    }
-
-    /**
-     * Helper function to retrieve the required attributes to prepopulate job location fields
-     *
-     * @param jobLocation location of the job
-     * @param model The model used to pass attributes to the Thymeleaf view
-     */
-    private void prepopulateJobLocation(Location jobLocation, Model model) {
-        if (jobLocation != null) {
-            String suburb = jobLocation.getSuburb();
-            String city = jobLocation.getCity();
-            addJobLocationAttributes(suburb,city, model);
-        }
     }
 }
