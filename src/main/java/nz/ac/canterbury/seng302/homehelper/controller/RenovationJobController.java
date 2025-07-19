@@ -149,10 +149,7 @@ public class RenovationJobController {
                     if (jobImagesUploaded) {
                         uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
-                    if (shouldCheckJobLocation) {
-                        Location location = locationService.updateOrAddJobLocationById(suburb, city, createdJob.getJobId());
-                        createdJob.setLocation(location);
-                    }
+                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation);
                     jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
@@ -162,10 +159,7 @@ public class RenovationJobController {
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
                     model.addAttribute("hasLocationError", true);
                 }
-                if (suburb != null || city != null) {
-                    addJobLocationAttributes(suburb, city, model);
-                }
-                // Re populate model attributes
+                addJobLocationAttributes(suburb, city, model);
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
@@ -283,14 +277,13 @@ public class RenovationJobController {
             }
             boolean jobImagesUploaded = jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
             if (jobImagesUploaded) {
-                existingImages = checkExistignFile(existingImages);
+                existingImages = checkExistingFile(existingImages);
                 fileUploadValidator.validateJobImageEdit(jobImages, errors,
                         existingImages.size());
             }
             if (errors.isEmpty()) {
                 try {
-                    Location location = locationService.updateOrAddJobLocationById(suburb, city, editJob.getJobId());
-                    editJob.setLocation(location);
+                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation);
                     jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(),
                             selectedRooms, date, jobImages, existingImages, jobImagesUploaded);
@@ -302,9 +295,7 @@ public class RenovationJobController {
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
                     model.addAttribute("hasLocationError", true);
                 }
-                if (suburb != null || city != null) {
-                    addJobLocationAttributes(suburb, city, model);
-                }
+                addJobLocationAttributes(suburb, city, model);
                 addErrorFields(model, errors);
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName.trim(), jobDescription.trim(), allRooms, jobRooms, date);
@@ -455,7 +446,7 @@ public class RenovationJobController {
      *                       may be null or empty
      * @return the original list if non-null and non-empty, otherwise a new empty list
      */
-    private List<String> checkExistignFile(List<String> existingImages) {
+    private List<String> checkExistingFile(List<String> existingImages) {
         if (existingImages != null && !existingImages.isEmpty()) {
             return existingImages;
         } else {
@@ -480,5 +471,24 @@ public class RenovationJobController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
+    }
+
+    /**
+     * Checks whether the location fields on the form are empty - if not, then updates the relevant location
+     * object and links it to that Job
+     *
+     * @param job                 The job that is being added or edited with the current form
+     * @param suburb              The input for the 'suburb' field on the form
+     * @param city                The input for the 'city' field on the same form
+     * @param shouldCheckLocation A boolean check for whether both suburb and city fields are empty - if so, this is true
+     */
+    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation) {
+        if (shouldCheckLocation) {
+            Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
+            job.setLocation(location);
+        } else if (job.getLocation() != null) {
+            locationService.deleteLocationByLocationId(job.getLocation().getId());
+            job.setLocation(null);
+        }
     }
 }
