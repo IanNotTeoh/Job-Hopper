@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -73,7 +72,7 @@ public class SessionValidator {
      * @return true if the user owns the requested Job
      */
     public boolean doesUserOwnThisJob(Long uid, Long jid) {
-        Job requestedJob = jobService.getOneJob((long) Math.toIntExact(jid)).orElse(null);
+        Job requestedJob = jobService.getOneJob(jid).orElse(null);
         if (requestedJob != null) {
             return Objects.equals(requestedJob.getRenovationRecord().getUserProfile().getUid(), uid);
         }

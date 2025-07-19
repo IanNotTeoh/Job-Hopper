@@ -112,8 +112,8 @@ public class U6003_view_job_details {
     public void i_am_on_the_job_details_page() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovationjob/" + currentUser.getUid() +
-                                "/" + currentRenovation.getJobs().getFirst().getJobId())
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
+                                "/job/" + currentRenovation.getJobs().getFirst().getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -134,7 +134,7 @@ public class U6003_view_job_details {
         assertThat(content, containsString(currentJob.getName() + " Details"));
         assertThat(content, containsString("suburbTest"));
         assertThat(content, containsString("cityTest"));
-        assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()) );
+        assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()));
         assertThat(content, containsString(currentJob.getDueDate().toString()));
         assertThat(content, containsString("default_profile.png"));
     }
@@ -147,7 +147,7 @@ public class U6003_view_job_details {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
         mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
-                        "/job/edit/" + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
+                                "/job/edit/" + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
