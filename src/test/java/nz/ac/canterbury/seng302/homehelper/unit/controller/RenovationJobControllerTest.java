@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Test;
@@ -56,6 +57,8 @@ public class RenovationJobControllerTest {
     private FileUploadValidator fileUploadValidator;
     @MockBean
     private LocationService locationService;
+    @MockBean
+    private LocationValidator locationValidator;
 
 
     @Test

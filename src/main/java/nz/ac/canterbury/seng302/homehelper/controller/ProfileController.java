@@ -253,6 +253,9 @@ public class ProfileController {
                 if (shouldCheckLocation) {
                     Location location = locationService.updateOrAddUserLocationById(streetAddress, suburb, city, postcode, country, user.getUid());
                     user.setLocation(location);
+                } else if (user.getLocation() != null) {
+                    locationService.deleteLocationByLocationId(user.getLocation().getId());
+                    user.setLocation(null);
                 }
                 this.userService.updateUser(user);
                 updateHttpSecurityContext(email, request);
