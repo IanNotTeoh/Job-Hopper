@@ -1,13 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.ui.Model;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class AddAttributes {
 
@@ -136,11 +141,45 @@ public class AddAttributes {
      * @param date                the date chosen by the user for the renovation job
      */
     public static void addJobModelAttributes(Model model, String jobName,
-                                             String jobDescription,
-                                             List<Room> allRooms, List<Long> selectedJobRoomsIds, String date) {
+                                             String jobDescription, List<Room> allRooms,
+                                             List<Long> selectedJobRoomsIds, String date) {
         model.addAttribute("jobName", jobName);
         model.addAttribute("jobDescription", jobDescription);
         model.addAttribute(ROOMS, allRooms);
+
+        if (selectedJobRoomsIds == null) {
+            selectedJobRoomsIds = new ArrayList<>();
+        }
         model.addAttribute("jobRoomsIds", selectedJobRoomsIds);
-        model.addAttribute(JOB_DATE,date);}
+
+        if (date == null) {
+            date = "";
+        }
+        model.addAttribute(JOB_DATE, date);
+    }
+
+    /**
+     * Populates the Spring MVC model with attributes required for displaying the job details page.
+     *
+     * @param model       the Spring MVC {@link Model} to which attributes are added
+     * @param jobService  the {@link JobService} used to retrieve job-related data such as image paths
+     * @param userService the {@link UserService} used to fetch the owner's profile image path
+     * @param displayJob  an {@link Optional} containing the {@link Job} to be displayed
+     * @param jobId       the ID of the job being displayed, used for fetching associated data
+     */
+    public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService, Optional<Job> displayJob, Long jobId) {
+        List<String> images = jobService.getJobImagePaths(jobId);
+        if (images == null || images.isEmpty()) {
+            images = List.of("/css/images/default_job.png");
+        }
+
+        model.addAttribute("images", images);
+        model.addAttribute("recordId", displayJob.get().getRenovationRecord().getRenovationId());
+        model.addAttribute("ownerFirstName", displayJob.get().getRenovationRecord().getUserProfile().getFirstName());
+        model.addAttribute("ownerLastName", displayJob.get().getRenovationRecord().getUserProfile().getLastName());
+        model.addAttribute("iconClass", displayJob.get().getIconClass());
+        model.addAttribute("job", displayJob.get());
+        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.get().getRenovationRecord().getUserProfile()));
+        model.addAttribute("price", ""); // TODO: integrate actual price/points
+    }
 }

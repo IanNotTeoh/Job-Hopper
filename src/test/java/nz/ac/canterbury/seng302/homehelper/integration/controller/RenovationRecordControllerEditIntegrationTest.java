@@ -89,7 +89,7 @@ class RenovationRecordControllerEditIntegrationTest {
     }
 
     @Test
-    void testSubmitRecord_SuccessfulCreation_RedirectsToView() throws Exception {
+    void testEditRecord_EditCreation_RedirectsToView() throws Exception {
         saveUser();
         // Update renovation record
         renovationRecord.setName("Update name");

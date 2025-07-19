@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,11 +24,13 @@ import java.util.Optional;
 public class SessionValidator {
     private final UserService userService;
     private final RenovationService renovationService;
+    private final JobService jobService;
 
     @Autowired
-    public SessionValidator(UserService userService, RenovationService renovationService) {
+    public SessionValidator(UserService userService, RenovationService renovationService, JobService jobService) {
         this.userService = userService;
         this.renovationService = renovationService;
+        this.jobService = jobService;
     }
 
     /**
@@ -56,6 +60,21 @@ public class SessionValidator {
         RenovationRecord requestedRecord = renovationService.getOneRenovationRecord(Math.toIntExact(rid)).orElse(null);
         if (requestedRecord != null) {
             return Objects.equals(requestedRecord.getUserProfile().getUid(), uid);
+        }
+        return false;
+    }
+
+    /**
+     * Checks to see if the provided user owns the provided Job
+     *
+     * @param uid the uid of the user
+     * @param jid the renovation id of the requested Job
+     * @return true if the user owns the requested Job
+     */
+    public boolean doesUserOwnThisJob(Long uid, Long jid) {
+        Job requestedJob = jobService.getOneJob(jid).orElse(null);
+        if (requestedJob != null) {
+            return Objects.equals(requestedJob.getRenovationRecord().getUserProfile().getUid(), uid);
         }
         return false;
     }
