@@ -623,7 +623,7 @@ public class RenovationJobController {
         }
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
-        if (errors != null) {
+        if (errors != null && !errors.isEmpty()) {
             addErrorFields(model, errors);
             model.addAttribute("repopulateFields", true); // reopen popup
             model.addAttribute("displayConfirmation", false);
@@ -634,7 +634,8 @@ public class RenovationJobController {
 
         // TODO: Store posted job in the database here
 
-        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, job.getDueDate() != null ? job.getDueDate().toString() : "");
+        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                job.getDueDate() != null ? job.getDueDate().toString() : "");
         addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
 
         model.addAttribute("jobPoints", jobPoints);
