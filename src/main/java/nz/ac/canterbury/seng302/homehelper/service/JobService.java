@@ -57,13 +57,15 @@ public class JobService {
      * @param jobRooms         A list of {@link Room} entities that this job is associated with.
      * @param dueDate          A string representing the due date in "dd/MM/yyyy" format; if empty or blank, no date is set.
      * @param renovationRecord The {@link RenovationRecord} that this job is linked to.
-     * @throws ParseException If the dueDate string is provided but cannot be parsed into a valid date.
+     * @return the saved Job Entity
      */
 
-    public Job createJob(String jobName, String jobDescription, List<Room> jobRooms, String dueDate, RenovationRecord renovationRecord) throws ParseException {
+    public Job createJob(String jobName, String jobDescription, List<Room> jobRooms, String dueDate, RenovationRecord renovationRecord) {
         LocalDate dateWithoutTime = returnFormattedLocalDate(dueDate);
         Job job = new Job(jobName, jobDescription, dateWithoutTime, renovationRecord);
-        job.setRoomsList(jobRooms);
+        job.getRooms().clear();
+        job.getRooms().addAll(jobRooms);
+        renovationService.updateRenovationRecord(renovationRecord);
         return jobRepository.save(job);
     }
 
