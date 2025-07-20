@@ -106,4 +106,15 @@ public class ValidationMessages {
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");
     }
+    /**
+     * Job errors
+     */
+    public static final String INVALID_POINTS_FORMAT = "Number of points contains invalid characters.";
+    public static final String POINTS_OUT_OF_BOUNDS = "Number of points must be between 1 and 100.";
+    public static final String POINTS_EMPTY_ERROR = "Number of points cannot be empty.";
+    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people contains invalid characters.";
+    public static final String NUM_WORKERS_OUT_OF_BOUNDS = "Number of people must be between 1 and 100.";
+    public static final String NUM_WORKERS_EMPTY_ERROR = "Number of people cannot be empty.";
+    public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
+    public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
 }

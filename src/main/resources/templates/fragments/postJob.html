@@ -31,6 +31,7 @@
                                     name="jobPoints"
                                     placeholder="Enter job points"
                                     type="text"
+                                    th:value="${jobPoints != null and pointsErrorMessage == null ? jobPoints : ''}"
                             >
                             <div class="alert alert-danger mt-2"
                                  role="alert"
@@ -50,6 +51,7 @@
                                     name="numWorkers"
                                     placeholder="Enter number of workers"
                                     type="text"
+                                    th:value="${numWorkers != null and numWorkersErrorMessage == null ? numWorkers : ''}"
                             >
                             <div class="alert alert-danger mt-2"
                                  role="alert"
