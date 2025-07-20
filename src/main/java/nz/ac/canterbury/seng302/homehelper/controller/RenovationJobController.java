@@ -455,7 +455,7 @@ public class RenovationJobController {
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+            addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
 
             boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
             if (!userOwnsThisJob) {
@@ -629,7 +629,7 @@ public class RenovationJobController {
         addJobPostingAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
-        addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+        addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
 
         return "jobDetails";
     }
@@ -682,7 +682,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+            addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
             return "jobDetails";
         } else {
             logger.info(errors.toString());
@@ -741,12 +741,5 @@ public class RenovationJobController {
         model.addAttribute("numWorkers", numWorkers);
         model.addAttribute("suburb", suburb);
         model.addAttribute("city", city);
-    }
-
-    /**
-     *
-     */
-    private void readJobPostingAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
-
     }
 }

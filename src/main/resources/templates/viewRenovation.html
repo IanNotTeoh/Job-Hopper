@@ -176,7 +176,7 @@
                                    th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${job.getJobId()})}">
                                     <div class="overflow-hidden"
                                          id="jobImageCardContainer">
-                                        <img alt="Room Image"
+                                        <img alt="Job Image"
                                              class="img-fluid w-100 h-100 object-fit-cover"
                                              th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
                                              ? allJobPicPaths[job.jobId][0]

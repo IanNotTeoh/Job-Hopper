@@ -77,4 +77,13 @@ public class JobPostingService {
     public List<JobPosting> getRenovationJob(Long renovationId) {
         return jobPostingRepository.findAllJobPostingsByRecord(renovationId).orElse(new ArrayList<>());
     }
+
+    /**
+     * check if a given job is posted
+     * @param jobId the identifier of the job
+     * @return true if job is posted
+     */
+    public boolean isJobPosted(Long jobId) {
+        return jobPostingRepository.findJobPostingByJobId(jobId).isPresent();
+    }
 }
