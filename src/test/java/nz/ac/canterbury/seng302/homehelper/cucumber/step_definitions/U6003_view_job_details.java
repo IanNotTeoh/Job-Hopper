@@ -136,7 +136,7 @@ public class U6003_view_job_details {
         assertThat(content, containsString("suburbTest"));
         assertThat(content, containsString("cityTest"));
         assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()));
-        assertThat(content, containsString(currentJob.getDueDate().toString()));
+        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
         assertThat(content, containsString("default_profile.png"));
     }
 
