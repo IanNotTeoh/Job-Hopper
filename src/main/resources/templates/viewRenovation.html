@@ -197,7 +197,7 @@
                                             <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                         </svg>
                                         <span th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() != null}"
-                                              th:text="${job.getLocation().getSuburb() + ', ' + job.getLocation().getCity()}">
+                                              th:text="${#strings.abbreviate(job.getLocation().getSuburb(),35) + ', ' + #strings.abbreviate(job.getLocation().getCity(),35)}">
                                         </span>
                                         <span th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() == null}"
                                               th:text="${job.getLocation().getCity()}">
