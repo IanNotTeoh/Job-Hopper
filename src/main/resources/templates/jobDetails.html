@@ -96,10 +96,10 @@
         </div>
         <div class="card mt-2 mb-2 pt-5 pb-5">
             <!-- Images -->
-            <section class="mb-3">
+            <section>
                 <!-- Carousel -->
-                <div class="w-50 mx-auto">
-                    <div class="carousel slide mb-4" data-bs-ride="carousel" id="jobImagesCarousel">
+                <div class="w-100 w-md-75 w-lg-50 mx-auto position-relative border-bottom border-1 border-secondary-subtle">
+                    <div class="carousel slide" data-bs-ride="carousel" id="jobImagesCarousel">
                         <div class="carousel-inner">
                             <div style="max-height:400px;  "
                                  th:class="'carousel-item carouselImg rounded h-25' + (${iterStat.index} == 0 ? ' active' : '') "
@@ -115,23 +115,19 @@
 
                         <!-- Prev -->
                         <button class="carousel-control-prev" data-bs-slide="prev" data-bs-target="#jobImagesCarousel"
+                                th:if="${images.size() > 1}"
                                 type="button">
-                            <svg class="bi bi-chevron-left" fill="black" height="32" viewBox="0 0 16 16"
-                                 width="32" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M11.354 1.646a.5.5 0 0 1 0 .708L6.707 7l4.647 4.646a.5.5 0 0 1-.708.708l-5-5a.5.5 0 0 1 0-.708l5-5a.5.5 0 0 1 .708 0z"
-                                      fill-rule="evenodd"/>
-                            </svg>
+                            <span aria-hidden="true"
+                                  class="carousel-control-prev-icon bg-dark rounded-circle p-2 opacity-75"></span>
                             <span class="visually-hidden">Previous</span>
                         </button>
 
                         <!-- Next -->
                         <button class="carousel-control-next" data-bs-slide="next" data-bs-target="#jobImagesCarousel"
+                                th:if="${images.size() > 1}"
                                 type="button">
-                            <svg class="bi bi-chevron-right" fill="black" height="32" viewBox="0 0 16 16"
-                                 width="32" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M4.646 1.646a.5.5 0 0 1 .708 0l5 5a.5.5 0 0 1 0 .708l-5 5a.5.5 0 0 1-.708-.708L9.293 7 4.646 2.354a.5.5 0 0 1 0-.708z"
-                                      fill-rule="evenodd"/>
-                            </svg>
+                            <span aria-hidden="true"
+                                  class="carousel-control-next-icon bg-dark rounded-circle p-2 opacity-75"></span>
                             <span class="visually-hidden">Next</span>
                         </button>
                     </div>
@@ -186,7 +182,7 @@
                 <!-- Sidebar (right) -->
                 <aside class="col-12 col-md-4 border-start ps-md-4 pt-md-0">
                     <!-- Due date -->
-                    <section class="mb-4">
+                    <section class="mb-4 pt-3">
                         <h3 class="h5 text-start">Due Date</h3>
                         <p class="mb-0" th:text="${jobDate}"></p>
                     </section>
