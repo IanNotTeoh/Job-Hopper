@@ -27,6 +27,7 @@ import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
 @Controller
@@ -576,7 +577,8 @@ public class RenovationJobController {
 
     /**
      * Handles the HTTP POST request for posting a job associated with a specific user, record, and job ID.
-     * The method performs validation, prepares the model attributes, and returns the appropriate view.
+     * Specifically, this method performs validation and prepares the model attributes, before passing them to
+     * the confirmation modal in the following request.
      *
      * @param userId          the ID of the user posting the job
      * @param recordId        the ID of the record associated with the job
@@ -590,15 +592,15 @@ public class RenovationJobController {
      * @return the logical view name string
      */
     @PostMapping("/job/post/{userId}/{recordId}/{jobId}")
-    public String postJob(@PathVariable Long userId,
-                          @PathVariable Long recordId,
-                          @PathVariable Long jobId,
-                          @RequestParam(name = "jobPoints", required = false) String jobPoints,
-                          @RequestParam(name = "numWorkers", required = false) String numWorkers,
-                          @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
-                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
-                          @RequestParam(name = "city", required = false) String city,
-                          Model model) {
+    public String checkJobPostingValidity(@PathVariable Long userId,
+                                          @PathVariable Long recordId,
+                                          @PathVariable Long jobId,
+                                          @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                                          @RequestParam(name = "numWorkers", required = false) String numWorkers,
+                                          @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                          @RequestParam(name = "city", required = false) String city,
+                                          Model model) {
 
         logger.info("POST /job/post/{userId}/{recordId}/{jobId}");
 
@@ -609,52 +611,144 @@ public class RenovationJobController {
         if (displayJob.isEmpty()) {
             return REDIRECT_HOME;
         }
-
+        model.addAttribute("userOwnsJob", true);
         Job job = displayJob.get();
-
-        // TODO: allow user to view this if posted
-        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
-            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
-            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
-            return LOGGED_IN_ERROR;
-        } else {
-            model.addAttribute("userOwnsJob", true);
-        }
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
         if (errors.isEmpty()) {
-            try {
-                Location location = locationService.createJobLocation(suburb, city);
-                int jobWorkers = Integer.parseInt(numWorkers.trim());
-                int pointValue = Integer.parseInt(jobPoints.trim());
-                JobPosting createdJobPosting = jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
-
-            } catch (Exception e) {
-                logger.error(e.getMessage());
-            }
-            model.addAttribute("repopulateFields", false); // controls input popup
-            model.addAttribute("displayConfirmation", true); // controls information popup
-            //return "renovation/" + userId + "/job/" + jobId;
+            postJobActionShowConfirmation(true, model); //Show confirmation modal
         } else {
             if (locationValidator.hasLocationErrors(errors.keySet())) {
                 model.addAttribute("hasLocationError", true);
             }
             addJobLocationAttributes(suburb, city, model);
             addErrorFields(model, errors);
-            model.addAttribute("jobPoints", jobPoints);
-            model.addAttribute("numWorkers", numWorkers);
-            model.addAttribute("suburb", suburb);
-            model.addAttribute("city", city);
-            model.addAttribute("repopulateFields", true); // reopen popup
-            model.addAttribute("displayConfirmation", false);
+            postJobActionShowConfirmation(false, model); //Reload post form
         }
 
-        // TODO: Store posted job in the database here
-
+        addJobPostingAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
         addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
 
         return "jobDetails";
+    }
+
+    /**
+     * Handles the second HTTP POST request for posting a job, taking in the attributes from the initial form and
+     * creating a jobPosting when the user presses 'confirm' on the confirmation popup.
+     * This method silently re-performs validation as a stopgap measure against curling attempts,
+     * prepares the model attributes, and returns the appropriate view after the posting is created.
+     *
+     * @param userId          the ID of the user posting the job
+     * @param jobId           the ID of the job being posted
+     * @param jobPoints       the points associated with the job
+     * @param numWorkers      the number of workers required for the job
+     * @param selectedRoomIds an optional list of room IDs included in the job
+     * @param suburb          the optional suburb where the job is located, default value is an empty string
+     * @param city            the city where the job is located
+     * @param model           the Model object used to pass attributes to the view
+     * @return the logical view name string
+     */
+    @PostMapping("/job/post/{userId}/{jobId}/confirm")
+    public String postJobPosting(@PathVariable Long userId,
+                                 @PathVariable Long jobId,
+                                 @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                                 @RequestParam(name = "numWorkers", required = false) String numWorkers,
+                                 @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                 @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                 @RequestParam(name = "city", required = false) String city,
+                                 Model model) {
+
+        logger.info("POST /job/post/{userId}/{jobId}/confirm");
+
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty()) {
+            return REDIRECT_HOME;
+        }
+
+        logger.info(model.getAttribute("jobPoints").toString());
+
+        model.addAttribute("userOwnsJob", true);
+        Job job = displayJob.get();
+
+        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        if (errors.isEmpty()) {
+            try {
+                createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
+            } catch (Exception e) {
+                logger.error(e.getMessage());
+            }
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+            return "jobDetails";
+        } else {
+            logger.info(errors.toString());
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
+    }
+
+    /**
+     * Helper function for handling the creation of the job posting object
+     *
+     * @param job        The job that is being posted
+     * @param numWorkers The number of requested workers for the job, verified to be in integral format through
+     *                   previous validation despite being a String object
+     * @param jobPoints  The number of points set for the job, verified to be integral as above
+     * @param suburb     The suburb of the job's location
+     * @param city       The city of the job's location
+     */
+    private void createJobPostingObject(Job job, String numWorkers, String jobPoints, String suburb, String city) {
+        Location location = locationService.createJobLocation(suburb, city);
+        int jobWorkers = Integer.parseInt(numWorkers.trim());
+        int pointValue = Integer.parseInt(jobPoints.trim());
+        JobPosting createdJobPosting = jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
+    }
+
+    /**
+     * Helper function for setting model attributes determining whether the post job form is reloaded, or if the
+     * confirmation modal is shown.
+     *
+     * @param showConfirmation Whether the confirmation modal should be shown - if true, the element is prompted in the
+     *                         HTML, and if false, the fields of the input form are instead repopulated
+     * @param model            The model for which the attributes are set
+     */
+    private void postJobActionShowConfirmation(boolean showConfirmation, Model model) {
+        if (showConfirmation) {
+            model.addAttribute("repopulateFields", false);
+            model.addAttribute("displayConfirmation", true);
+        } else {
+            model.addAttribute("repopulateFields", true);
+            model.addAttribute("displayConfirmation", false);
+        }
+    }
+
+    /**
+     * Basic helper function for repopulating the fields of the job posting
+     *
+     * @param numWorkers The number of requested workers for the job
+     * @param jobPoints  The number of points set for the job, verified to be integral as above
+     * @param suburb     The suburb of the job's location
+     * @param city       The city of the job's location
+     * @param model      The model for which the attributes are set
+     */
+    private void addJobPostingAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
+        model.addAttribute("jobPoints", jobPoints);
+        model.addAttribute("numWorkers", numWorkers);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+    }
+
+    /**
+     *
+     */
+    private void readJobPostingAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
+
     }
 }
