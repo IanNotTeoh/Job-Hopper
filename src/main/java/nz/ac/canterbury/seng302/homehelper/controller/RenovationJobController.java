@@ -596,45 +596,53 @@ public class RenovationJobController {
                           @PathVariable Long jobId,
                           @RequestParam(name = "jobPoints", required = false) String jobPoints,
                           @RequestParam(name = "numWorkers", required = false) String numWorkers,
-                          @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                          @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
                           @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                           @RequestParam(name = "city", required = false) String city,
                           Model model) {
 
         logger.info("POST /job/post/{userId}/{recordId}/{jobId}");
+
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
-        Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
-        if (displayJob.isPresent()) {
-            Job job = displayJob.get();
-            List<Room> allRooms = job.getRooms();
-            String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
-            //todo: handle validation, update model booleans to display correct popup
-
-            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
-            //todo: replace hard coded with real data
-            model.addAttribute("numPoints", jobPoints);
-            model.addAttribute("numWorkers", numWorkers);
-            model.addAttribute("suburb", suburb);
-            model.addAttribute("city", city);
-            model.addAttribute("repopulateFields", false);  // controls input popup
-            model.addAttribute("displayConfirmation", true);  // controls confirmation popup
-
-            //todo: store posted job in database
-
-            boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
-            if (!userOwnsThisJob) {
-                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
-                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
-                return LOGGED_IN_ERROR;
-            } else {
-                model.addAttribute("userOwnsJob", true);
-            }
-
-            return "jobDetails";
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty()) {
+            return REDIRECT_HOME;
         }
-        return REDIRECT_HOME;
+
+        Job job = displayJob.get();
+
+        // TODO: allow user to view this if posted
+        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            return LOGGED_IN_ERROR;
+        } else {
+            model.addAttribute("userOwnsJob", true);
+        }
+
+        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        if (errors != null && !errors.isEmpty()) {
+            addErrorFields(model, errors);
+            model.addAttribute("repopulateFields", true); // reopen popup
+            model.addAttribute("displayConfirmation", false);
+        } else {
+            model.addAttribute("repopulateFields", false); // controls input popup
+            model.addAttribute("displayConfirmation", true); // controls information popup
+        }
+
+        // TODO: Store posted job in the database here
+
+        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                job.getDueDate() != null ? job.getDueDate().toString() : "");
+        addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+
+        model.addAttribute("jobPoints", jobPoints);
+        model.addAttribute("numWorkers", numWorkers);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+
+        return "jobDetails";
     }
 }
