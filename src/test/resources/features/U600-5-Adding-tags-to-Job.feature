@@ -35,7 +35,7 @@ Feature: Add Tags To Job
 
   Scenario: AC4 - Add Tags to job
     When I see the autocomplete suggestions and click the suggestion "tag 1"
-    Then I can see that the job has the tags "tag1"
+    Then I can see that the job has the tags "tag 1"
 
   Scenario: AC5 - Job cannot have more than 5 tags
     And the job already has five tags

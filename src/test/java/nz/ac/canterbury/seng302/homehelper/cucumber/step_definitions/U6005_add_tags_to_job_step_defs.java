@@ -84,11 +84,17 @@ public class U6005_add_tags_to_job_step_defs {
     @When("I want to add the tag {string}")
     public void i_want_to_add_the_tag(String tagToAdd) throws Exception {
         cucumberTestContext.currentMvcResult = performAddTagRequest(tagToAdd);
+        updateJobContext();
+    }
+
+    private void updateJobContext() {
+        cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
     }
 
     @When("I see the autocomplete suggestions and click the suggestion {string}")
     public void i_click_the_autocomplete_suggestion(String tagAutoCompleteSuggestion) throws Exception {
         performAddTagRequest(tagAutoCompleteSuggestion);
+        updateJobContext();
     }
 
     @When("I click on a little x next to the tag {string}")
@@ -99,6 +105,7 @@ public class U6005_add_tags_to_job_step_defs {
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Tag association deleted successfully."));
+        updateJobContext();
     }
 
     @Then("then there is auto completion showing the existing tags {string} that match my input.")

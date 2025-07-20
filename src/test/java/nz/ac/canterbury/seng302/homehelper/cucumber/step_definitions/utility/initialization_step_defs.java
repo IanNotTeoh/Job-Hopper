@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 import io.cucumber.java.en.Given;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -74,13 +75,18 @@ public class initialization_step_defs {
         for (String tag : tags) {
             jobService.saveTag(jobService.createTag(tag));
         }
+        cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
     }
 
     @Given("the job already has five tags")
     public void theJobAlreadyHasFiveTags() {
         List<String> tags = List.of("plumbing", "electrical", "kitchen", "painting", "flooring");
         for (String tag : tags) {
-            jobService.saveTag(jobService.createTag(tag));
+            Tag savedTag = jobService.saveTag(jobService.createTag(tag));
+            if (!cucumberTestContext.currentJob.getTags().contains(savedTag)) {
+                jobService.addTagToJob(savedTag, cucumberTestContext.currentJob);
+            }
         }
+        cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
     }
 }

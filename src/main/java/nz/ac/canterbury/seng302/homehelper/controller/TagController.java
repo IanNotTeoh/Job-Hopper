@@ -122,6 +122,7 @@ public class TagController {
         } else {
             // Tag doesn't exist in DB
             tag = jobService.createTag(name);
+            System.out.println("here" + job.getTags());
             Map<String, String> errors = jobValidator.validateTag(tag, job);
 
             if (errors.isEmpty()) {
