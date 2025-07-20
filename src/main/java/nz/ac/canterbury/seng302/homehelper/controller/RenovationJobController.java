@@ -153,7 +153,7 @@ public class RenovationJobController {
                     if (jobImagesUploaded) {
                         uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
-                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation);
+                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation, renovationRecord);
                     jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
@@ -286,7 +286,7 @@ public class RenovationJobController {
             }
             if (errors.isEmpty()) {
                 try {
-                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation);
+                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
                     jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(),
                             selectedRooms, date, jobImages, existingImages, jobImagesUploaded);
@@ -567,10 +567,16 @@ public class RenovationJobController {
      * @param city                The input for the 'city' field on the same form
      * @param shouldCheckLocation A boolean check for whether both suburb and city fields are empty - if so, this is true
      */
-    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation) {
+    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation,
+                                   RenovationRecord renoRecord) {
         if (shouldCheckLocation) {
             Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
             job.setLocation(location);
+        } else if (suburb.trim().isEmpty() && city.trim().isEmpty()) {
+            Location renoLocation = renoRecord.getLocation();
+            Location jobLocation = locationService.updateOrAddJobLocationById(renoLocation.getSuburb(),
+                    renoLocation.getSuburb(), job.getJobId());
+            job.setLocation(jobLocation);
         } else if (job.getLocation() != null) {
             locationService.deleteLocationByLocationId(job.getLocation().getId());
             job.setLocation(null);
