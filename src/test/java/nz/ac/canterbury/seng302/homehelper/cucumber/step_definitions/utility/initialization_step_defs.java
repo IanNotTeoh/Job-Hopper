@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -20,6 +19,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.StepUtils.parseCsv;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class initialization_step_defs {
@@ -67,8 +68,19 @@ public class initialization_step_defs {
         cucumberTestContext.currentJob = jobService.createJob(jobName, jobDescription, roomsList, dueDate, cucumberTestContext.currentRenovation);
     }
 
-    @And("I have a job")
-    public void iHaveAJob() {
-        System.out.println(cucumberTestContext.currentJob);
+    @Given("the tags {string} exists")
+    public void the_tags_exists(String csvTags) {
+        List<String> tags = parseCsv(csvTags);
+        for (String tag : tags) {
+            jobService.saveTag(jobService.createTag(tag));
+        }
+    }
+
+    @Given("the job already has five tags")
+    public void theJobAlreadyHasFiveTags() {
+        List<String> tags = List.of("plumbing", "electrical", "kitchen", "painting", "flooring");
+        for (String tag : tags) {
+            jobService.saveTag(jobService.createTag(tag));
+        }
     }
 }
