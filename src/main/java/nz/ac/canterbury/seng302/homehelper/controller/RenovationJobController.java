@@ -615,10 +615,10 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
             //todo: replace hard coded with real data
-            model.addAttribute("numPoints", "45");
-            model.addAttribute("numWorkers", "4");
-            model.addAttribute("suburb", "Sumner");
-            model.addAttribute("city", "Christchurch");
+            model.addAttribute("numPoints", jobPoints);
+            model.addAttribute("numWorkers", numWorkers);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
             model.addAttribute("repopulateFields", false);  // controls input popup
             model.addAttribute("displayConfirmation", true);  // controls confirmation popup
 

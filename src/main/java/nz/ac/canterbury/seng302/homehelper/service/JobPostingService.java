@@ -1,0 +1,80 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+
+@Service
+public class JobPostingService {
+    private final JobPostingRepository jobPostingRepository;
+    private final JobService jobService;
+
+    @Autowired
+    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService) {
+        this.jobPostingRepository = jobPostingRepository;
+        this.jobService = jobService;
+    }
+
+    /**
+     * Creates a JobPosting with its relevant associated attributes
+     *
+     * @param job      The associated job that is being posted
+     * @param people   The requested number of people for the job
+     * @param value    The assigned point value for the job
+     * @param location The location of the job posting
+     * @return The saved JobPosting entity
+     */
+
+    public JobPosting createJobPosting(Job job, int people, int value, Location location) {
+        JobPosting jobPosting = new JobPosting(job, people, value, location);
+        jobService.updateJob(job);
+        return jobPostingRepository.save(jobPosting);
+    }
+
+    /**
+     * Finds the job posting with the specified ID
+     *
+     * @param jobPostingId The supposed ID of the requested job posting.
+     * @return The job posting with this ID if it exists, otherwise an empty Optional.
+     */
+    public Optional<JobPosting> getJobPostingById(Long jobPostingId) {
+        return jobPostingRepository.findJobPostingByPostingId(jobPostingId);
+    }
+
+    /**
+     * Finds a job posting connected to a Job with a specified ID
+     *
+     * @param jobId The ID of the job
+     * @return The job posting connected to this Job if it exists, otherwise an empty Optional.
+     */
+    public Optional<JobPosting> getJobPostingByJobId(Long jobId) {
+        return jobPostingRepository.findJobPostingByJobId(jobId);
+    }
+
+    /**
+     * Updates the information of the job posting in the repository
+     *
+     * @param jobPosting The job posting being updated
+     */
+    public JobPosting updateJobPosting(JobPosting jobPosting) throws IllegalArgumentException {
+        return jobPostingRepository.save(jobPosting);
+    }
+
+    /**
+     * Finds all the job postings belonging to the renovation with the specified id.
+     *
+     * @param renovationId The renovation ID to search for
+     * @return List of job postings, which will be empty if there are none for this renovation record
+     */
+    public List<JobPosting> getRenovationJob(Long renovationId) {
+        return jobPostingRepository.findAllJobPostingsByRecord(renovationId).orElse(new ArrayList<>());
+    }
+}
