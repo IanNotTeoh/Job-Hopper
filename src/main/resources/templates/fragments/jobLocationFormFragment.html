@@ -8,7 +8,13 @@
             <label class="form-label h5 fw-semibold" for="suburb">Suburb (Optional)</label>
             <input autocomplete="off" autofocus class="form-control" data-cy="suburb" id="suburb"
                    placeholder="e.g., Ranoa"
-                   th:name="suburb" th:value="${suburb}" type="text">
+                   type = "text"
+                   th:name="suburb"
+                   th:value="${job != null and
+                   job.getLocation() != null and
+                   job.getLocation().getSuburb() != null
+                   ? job.getLocation().getSuburb() : ''}"
+            />
         </div>
         <div class="alert alert-danger mt-2"
              role="alert" th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}">
@@ -19,7 +25,13 @@
         <div class="mb-3">
             <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
             <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
-                   th:name="city" th:value="${city}" type="text">
+                   type = "text"
+                   th:name="city"
+                   th:value="${job != null and
+                   job.getLocation() != null and
+                   job.getLocation().getCity() != null
+                   ? job.getLocation().getCity() : ''}"
+            />
         </div>
         <div class="alert alert-danger mt-2"
              role="alert" th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}">
