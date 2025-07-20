@@ -29,7 +29,6 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
-    private final LocationRepository locationRepository;
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
@@ -37,7 +36,6 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
         this.sendEmailService = sendEmailService;
         this.scheduledExecutorService = scheduledExecutorService;
-        this.locationRepository = locationRepository;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
@@ -105,13 +103,11 @@ public class UserService {
      *
      * @param user     to upload profile pic of
      * @param filePath string of where to upload image to
-     * @return filepath of where pic was saved
      * @throws IOException if file upload fails
      */
-    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
+    public void uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
         user.setProfilePicFilePath(filePath);
         userRepository.save(user);
-        return null;
     }
 
     /**

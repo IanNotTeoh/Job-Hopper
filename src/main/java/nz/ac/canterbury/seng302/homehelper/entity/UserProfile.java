@@ -99,6 +99,7 @@ public class UserProfile {
         this.password = password;
         this.profilePicFilePath = null;
         this.createdTimestamp = createdTimestamp;
+        this.renovationRecords = new ArrayList<>();
     }
 
     /**
@@ -115,6 +116,7 @@ public class UserProfile {
         this.email = email;
         this.password = password;
         this.profilePicFilePath = null;
+        this.renovationRecords = new ArrayList<>();
     }
 
     /**

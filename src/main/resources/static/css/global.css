@@ -11,6 +11,12 @@ body {
     max-width: 1000px;
 }
 
+.break-long-text {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
 /*Text*/
 h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title {
     font-weight: bold;
@@ -207,6 +213,7 @@ span.requiredText {
     color: white;
     transform: scale(1.1);
 }
+
 [id^="room-"]:hover {
     transform: scale(1.1);
 }
@@ -256,6 +263,30 @@ span.requiredText {
     white-space: normal;
 }
 
+/* images */
+.carouselImg {
+    height: 18vw;
+    overflow: hidden;
+}
+
+.profileImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: white;
+}
+
+.profile-image-container {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #ffffff;
+}
+
 /*tabs*/
 .nav-link {
     color: #001A59;
@@ -279,9 +310,10 @@ span.requiredText {
 }
 
 @media (max-width: 466px) {
-    .page-link{
+    .page-link {
         font-size: 0.8rem;
     }
+
     .image-preview-box {
         width: 80px;
         height: 80px;

@@ -301,7 +301,6 @@ public class RenovationRecordController {
                     return NOT_FOUND;
                 }
                 model.addAttribute("publicity", renovationRecord.getPublicity());
-                logger.info(String.valueOf(isPublicRecord));
                 addRenovationJobAttributes(model, allJobs, jobService.getAllJobPicPaths(allJobs));
                 model.addAttribute("userOwnsRecord", true);
                 addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
