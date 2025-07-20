@@ -125,7 +125,7 @@ public class U6002_add_location_to_job_step_defs {
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentRenovation.getRenovationId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andReturn();
     }
 

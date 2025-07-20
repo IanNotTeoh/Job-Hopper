@@ -332,7 +332,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(get("/renovation/{id}/job/new/{recordId}",
                         validUser.getUid(), renovationRecord.getRenovationId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("addJob.html"))
+                .andExpect(view().name("addJob"))
                 .andExpect(model().attribute("suburb", "testSuburb"))
                 .andExpect(model().attribute("city", "testCity"));
     }
