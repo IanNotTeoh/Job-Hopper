@@ -39,16 +39,16 @@ public class TagController {
     /**
      * Redirect the user if they are not logged in or are not allowed to view this renovation
      *
-     * @param userId   user id of the logged-in user
-     * @param recordId renovation record id of the renovation in question
+     * @param userId user id of the logged-in user
+     * @param jobId  the job id of the job in question
      * @return string of the redirect path, null if the user is authenticated
      */
-    private String checkAuthenticatedUser(Long userId, Long recordId) {
+    private String checkAuthenticatedUser(Long userId, Long jobId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             logger.info("GET /login");
             return REDIRECT_LOGIN;
         }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             logger.info("GET /redirect-all-renovations");
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
@@ -70,6 +70,7 @@ public class TagController {
     public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
                                             @PathVariable("jobId") Long jobId,
                                             @RequestParam("q") String query) {
+        logger.info("GET /job/{}/{}/tags", userId, jobId);
         String redirect = checkAuthenticatedUser(userId, jobId);
         if (redirect != null) return Collections.emptyList(); // Don't return a String!
 
@@ -122,7 +123,6 @@ public class TagController {
         } else {
             // Tag doesn't exist in DB
             tag = jobService.createTag(name);
-            System.out.println("here" + job.getTags());
             Map<String, String> errors = jobValidator.validateTag(tag, job);
 
             if (errors.isEmpty()) {
