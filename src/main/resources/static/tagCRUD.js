@@ -133,7 +133,7 @@ function submitTagForm(event) {
     const input = document.getElementById("tagInput");
     const name = input.value.trim();
     const userId = input.getAttribute("data-user-id");
-    const jobId = input.getAttribute("data-record-id");
+    const jobId = input.getAttribute("data-job-id");
     const url = `${urlPrefix}/job/add-tag/${userId}/${jobId}`;
     console.log("submitting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
@@ -213,9 +213,10 @@ function submitTagForm(event) {
 function removeTag(button) {
     const urlPrefix = document.head.getAttribute('data-context-path') || "";
     const tagId = button.getAttribute("data-tag-id");
-    const jobId = document.getElementById("tagInput").getAttribute("data-record-id");
+    const jobId = document.getElementById("tagInput").getAttribute("data-job-id");
+    const userId = document.getElementById("tagInput").getAttribute("data-user-id");
 
-    const url = `${urlPrefix}/job/delete-tag/${jobId}`;
+    const url = `${urlPrefix}/job/delete-tag/${userId}/${jobId}`;
     console.log("deleting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');

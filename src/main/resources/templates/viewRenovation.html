@@ -74,51 +74,6 @@
                     </svg>
                     Edit
                 </a>
-                <!--tags renovations -->
-                <div class="d-flex flex-wrap align-items-center gap-2" th:if="${userOwnsRecord}">
-                    <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
-                          onsubmit="submitTagForm(event)">
-                        <div class="input-group h-25 mt-1">
-                            <div class="autocomplete-container position-relative"
-                                 id="tag-autocomplete-container">
-                                <div class="input-group">
-                                    <input autofocus class="form-control" id="tagInput"
-                                           maxlength="254"
-                                           name="name"
-                                           placeholder="Enter a tag name..."
-                                           th:data-record-id="${recordId}"
-                                           th:data-user-id="${userId}"
-                                           type="text">
-                                    <button class="btn btn-outline-primary fw-semibold"
-                                            id="addInput"
-                                            type="submit">
-                                        Add Tag
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-            <div class="mt-2 w-100" id="tagMessageArea"></div>
-            <div class="mt-2 w-100" id="tagList">
-                <th:block th:each="tag : ${tags}">
-        <span
-                class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
-                id="custom-tag-badge">
-            <span th:text="${tag.name}"></span>
-            <button class="btn-close custom-tag-close ms-2 ext-white"
-                    id="tagX"
-                    onclick="removeTag(this)"
-                    th:attr="data-tag-name=${tag.name}"
-                    th:data-tag-id="${tag.tagId}"
-                    th:if="${userOwnsRecord}"
-                    type="button">
-    &times;
-</button>
-        </span>
-                </th:block>
-            </div>
             <!--            tabs Description , Jobs , Rooms-->
             <ul class="nav nav-tabs mt-4" id="recordTabs" role="tablist">
                 <li class="nav-item" role="presentation">

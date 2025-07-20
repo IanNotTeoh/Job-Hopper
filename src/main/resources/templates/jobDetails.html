@@ -4,11 +4,14 @@
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Job Details</title>
 
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
+    <link rel="stylesheet" th:href="@{/css/tagDisplay.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
+    <script defer th:src="@{/tagCRUD.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.js}"></script>
 </head>
@@ -40,8 +43,8 @@
             </a>
         </div>
         <!-- Title -->
-        <div class="d-flex justify-content-between align-items-center mx-lg-5  mx-3 mx-md-3 mx-sm-2">
-            <h1 class="mx-md-4 my-2 my-md-0 text-center"
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="my-2 my-md-0 text-center"
                 style="word-break: break-word; overflow-wrap: break-word; max-width: 100%;">
                 <span th:text="${jobName + ' Details'}">Job Details</span>
             </h1>
@@ -49,6 +52,48 @@
             <div class="ms-2 mt-2 z-3"
                  th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
             </div>
+        </div>
+        <!--            TODO: Make this option dissapear when user isnt the owner, to be implemented in future stories-->
+        <div class="d-flex flex-wrap align-items-center gap-2 row">
+            <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
+                  onsubmit="submitTagForm(event)">
+                <div class="input-group h-25 mt-1">
+                    <div class="autocomplete-container position-relative"
+                         id="tag-autocomplete-container">
+                        <div class="input-group">
+                            <input autofocus class="form-control" id="tagInput"
+                                   maxlength="254"
+                                   name="name"
+                                   placeholder="Enter a tag name..."
+                                   th:data-job-id="${jobId}"
+                                   th:data-user-id="${userId}"
+                                   type="text">
+                            <button class="btn btn-outline-primary fw-semibold"
+                                    id="addInput"
+                                    type="submit">
+                                Add Tag
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="mt-2 w-100" id="tagList">
+                <th:block th:each="tag : ${tags}">
+                <span class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
+                      id="custom-tag-badge">
+                    <span th:text="${tag.name}"></span>
+                    <button class="btn-close custom-tag-close ms-2 ext-white"
+                            id="tagX"
+                            onclick="removeTag(this)"
+                            th:attr="data-tag-name=${tag.name}"
+                            th:data-tag-id="${tag.tagId}"
+                            th:if="${userOwnsJob}"
+                            type="button">
+            &times;       </button>
+                </span>
+                </th:block>
+            </div>
+            <div class="mt-2 w-100" id="tagMessageArea"></div>
         </div>
         <div class="card mt-3 mb-3  pt-5 pb-5">
             <!-- Images -->
@@ -93,7 +138,6 @@
                     </div>
                 </div>
             </section>
-
             <div class="row px-5">
                 <!-- Main content (left) -->
                 <main class="col-md-8">
@@ -101,17 +145,17 @@
                         <div>
                             <h3 class="h5 text-start">Owner</h3>
                             <p th:text="${ownerFirstName + ownerLastName}"></p>
-                        </div>
 
-                        <div class="profile-image-container justify-content-center ms-5">
-                            <img alt=""
-                                 class="rounded-circle shadow-sm profileImage"
-                                 th:src="@{${ownerProfileImage}}">
+                            <div class="profile-image-container justify-content-center ms-5">
+                                <img alt=""
+                                     class="rounded-circle shadow-sm profileImage"
+                                     th:src="@{${ownerProfileImage}}">
+                            </div>
                         </div>
                     </div>
                     <h3 class="h5 text-start">Price</h3>
                     <!-- TODO: replace placeholder when price/points added -->
-                    <p th:text="${price}">x Points</p>
+                    <p th:text="${price} + 'x Points'"></p>
                     <h3 class="h5 text-start pt-3">Description</h3>
                     <p class="break-long-text " th:text="${jobDescription}"></p>
                     <h3 class="h5 text-start pt-3" th:if="${job.getLocation() != null}">Location

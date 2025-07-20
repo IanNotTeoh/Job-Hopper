@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,9 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@Controller
+@RestController
 public class TagController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String RESPONSE_ERROR_MESSAGE = "error";
+    public static final String RESPONSE_MESSAGE = "message";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private final SessionValidator sessionValidator;
     private final JobService jobService;
@@ -65,8 +66,7 @@ public class TagController {
      * @param query  the partial input from the user used to filter tag names
      * @return a list of matching tag names, or an empty list if the user is not authorized
      */
-    @GetMapping("/job/{id}/{jobId}")
-    @ResponseBody
+    @GetMapping("/job/{id}/{jobId}/tags")
     public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
                                             @PathVariable("jobId") Long jobId,
                                             @RequestParam("q") String query) {
@@ -86,7 +86,6 @@ public class TagController {
      * @return a message regarding if the action was completed
      */
     @PostMapping("/job/add-tag/{id}/{jobId}")
-    @ResponseBody
     public ResponseEntity<?> addTag(@PathVariable("id") Long userId,
                                     @PathVariable("jobId") Long jobId,
                                     @RequestParam String name,
@@ -94,11 +93,11 @@ public class TagController {
 
         String redirect = checkAuthenticatedUser(userId, jobId);
         if (redirect != null)
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(RESPONSE_ERROR_MESSAGE, "Unauthorized access."));
 
         Optional<Job> jobOpt = jobService.getOneJob(jobId);
         if (jobOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Job not found."));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(RESPONSE_ERROR_MESSAGE, "Job not found."));
         }
         Job job = jobOpt.get();
         Tag tag = jobService.getTagByName(name.toLowerCase());
@@ -111,14 +110,14 @@ public class TagController {
                 if (errors.isEmpty()) {
                     jobService.addTagToJob(tag, job);
                     return ResponseEntity.ok(Map.of(
-                            "message", "Tag added successfully.",
+                            RESPONSE_MESSAGE, "Tag added successfully.",
                             "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
                     ));
                 } else {
                     return ResponseEntity.badRequest().body(errors);
                 }
             } else {
-                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to job."));
+                return ResponseEntity.badRequest().body(Map.of(RESPONSE_ERROR_MESSAGE, "Tag already assigned to job."));
             }
         } else {
             // Tag doesn't exist in DB
@@ -129,7 +128,7 @@ public class TagController {
                 Tag newlyAddedTag = jobService.saveTag(tag);
                 jobService.addTagToJob(newlyAddedTag, job);
                 return ResponseEntity.ok(Map.of(
-                        "message", "Tag added successfully.",
+                        RESPONSE_MESSAGE, "Tag added successfully.",
                         "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
                 ));
 
@@ -152,7 +151,6 @@ public class TagController {
      * or a 500 INTERNAL SERVER ERROR for unexpected issues.
      */
     @PostMapping("/job/delete-tag/{id}/{jobId}")
-    @ResponseBody
     public ResponseEntity<?> deleteTagJobAssociation(@PathVariable("jobId") Long jobId,
                                                      @PathVariable("id") Long userId,
                                                      @RequestParam Long tagId,
@@ -160,17 +158,17 @@ public class TagController {
 
         String redirect = checkAuthenticatedUser(userId, jobId);
         if (redirect != null)
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(RESPONSE_ERROR_MESSAGE, "Unauthorized access."));
 
         try {
             jobService.deleteTagJobAssociation(jobId, tagId);
-            return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
+            return ResponseEntity.ok(Map.of(RESPONSE_MESSAGE, "Tag association deleted successfully."));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
+                    .body(Map.of(RESPONSE_ERROR_MESSAGE, e.getMessage()));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Failed to delete tag association. Please try again later."));
+                    .body(Map.of(RESPONSE_ERROR_MESSAGE, "Failed to delete tag association. Please try again later."));
         }
     }
 

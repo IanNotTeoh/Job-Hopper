@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -56,7 +57,7 @@ public class initialization_step_defs {
     }
 
     @Given("the renovation record has a job")
-    public void the_renovation_record_has_a_job() throws Exception {
+    public void the_renovation_record_has_a_job() {
         List<Room> roomsList = new ArrayList<>();
 
         String jobName = "Test Job";
@@ -64,5 +65,10 @@ public class initialization_step_defs {
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
         cucumberTestContext.currentJob = jobService.createJob(jobName, jobDescription, roomsList, dueDate, cucumberTestContext.currentRenovation);
+    }
+
+    @And("I have a job")
+    public void iHaveAJob() {
+        System.out.println(cucumberTestContext.currentJob);
     }
 }
