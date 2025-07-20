@@ -47,7 +47,6 @@ class RenovationJobControllerNewIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
-    private final RenovationRecord renovationRecordWithLocation = new RenovationRecord("Name", "Description", validUser);
     String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
     private MockMvc mockMvc;
     @Value("${app.job-image-path-directory}")
@@ -347,9 +346,10 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobName", "JobNoLocation")
                         .param("jobDescription", "Description 2")
                         .param("city", "")
-                        .param("suburb", ""))
-                .andExpect(status().isOk())
-                .andExpect(view().name("addJob"));
+                        .param("suburb", "")
+                        .param("jobDate", "03/09/2125"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("JobNoLocation", renovationRecord.getRenovationId());
         Assertions.assertTrue(testJob.isPresent());
         Location jobLocation = testJob.get().getLocation();

@@ -572,11 +572,15 @@ public class RenovationJobController {
         if (shouldCheckLocation) {
             Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
             job.setLocation(location);
-        } else if (job.getLocation() != null) {
+        } else {
             Location renoLocation = renoRecord.getLocation();
-            Location jobLocation = locationService.updateOrAddJobLocationById(renoLocation.getSuburb(),
-                    renoLocation.getCity(), job.getJobId());
-            job.setLocation(jobLocation);
+            if (renoLocation != null) {
+                Location jobLocation = locationService.updateOrAddJobLocationById(
+                        renoLocation.getSuburb(),
+                        renoLocation.getCity(),
+                        job.getJobId());
+                job.setLocation(jobLocation);
+            }
         }
     }
 
