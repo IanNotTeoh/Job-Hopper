@@ -519,4 +519,35 @@ public class RenovationJobControllerEditIntegrationTest {
                 .andExpect(model().attribute("suburb", "NEWSUBURB"))
                 .andExpect(model().attribute("city", "NEWCITY"));
     }
+
+    @Test
+    void TestEditJob_NoLocationEntered_RenovationLocationPrepopulated() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        Location testLocation = new Location("testAddress", "testSuburb", "testCity", "testPost", "testCountry");
+        renovationRecord.setLocation(testLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        String dueDate = "10/11/2101";
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job.setLocation(validLocation);
+        jobService.updateJob(user1Job);
+
+        mockMvc.perform(post("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(), user1Record.getRenovationId(), user1Job.getJobId())
+                        .param("jobName", "JobNoLocation")
+                        .param("jobDescription", "Description 2")
+                        .param("city", "")
+                        .param("suburb", "")
+                        .param("jobDate", "03/1/2125"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("JobNoLocation", renovationRecord.getRenovationId());
+        Assertions.assertTrue(testJob.isPresent());
+
+        Location jobLocation = testJob.get().getLocation();
+        Location renoLocation = renovationRecord.getLocation();
+        Assertions.assertEquals(jobLocation.getCity(), renoLocation.getCity());
+        Assertions.assertEquals(jobLocation.getSuburb(), renoLocation.getSuburb());
+    }
 }

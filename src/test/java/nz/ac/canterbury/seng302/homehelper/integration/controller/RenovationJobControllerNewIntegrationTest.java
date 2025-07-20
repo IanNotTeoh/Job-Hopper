@@ -337,6 +337,28 @@ class RenovationJobControllerNewIntegrationTest {
                 .andExpect(model().attribute("city", "testCity"));
     }
 
+    @Test
+    void TestCreateJob_NoLocationEntered_RenovationLocationPrepopulated() throws Exception {
+        saveUser();
+        Location testLocation = new Location("testAddress", "testSuburb", "testCity", "testPost", "testCountry");
+        renovationRecord.setLocation(testLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "JobNoLocation")
+                        .param("jobDescription", "Description 2")
+                        .param("city", "")
+                        .param("suburb", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob"));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("JobNoLocation", renovationRecord.getRenovationId());
+        Assertions.assertTrue(testJob.isPresent());
+        Location jobLocation = testJob.get().getLocation();
+        Location renoLocation = renovationRecord.getLocation();
+        Assertions.assertEquals(jobLocation.getCity(), renoLocation.getCity());
+        Assertions.assertEquals(jobLocation.getSuburb(), renoLocation.getSuburb());
+
+    }
+
     /**
      * Deletes each file inside the given directory. Provided by ChatGPT
      *

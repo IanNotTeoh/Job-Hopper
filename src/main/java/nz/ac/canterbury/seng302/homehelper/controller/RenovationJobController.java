@@ -575,7 +575,7 @@ public class RenovationJobController {
         } else if (job.getLocation() != null) {
             Location renoLocation = renoRecord.getLocation();
             Location jobLocation = locationService.updateOrAddJobLocationById(renoLocation.getSuburb(),
-                    renoLocation.getSuburb(), job.getJobId());
+                    renoLocation.getCity(), job.getJobId());
             job.setLocation(jobLocation);
         }
     }
