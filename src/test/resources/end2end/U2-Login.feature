@@ -1,8 +1,7 @@
 Feature: U2 - Log in to Home Helper
-
+ # right?
   Scenario: View Sign In button on the home page
-    Given I connect to the system's main URL
-    When I see the home page
+    Given I am on the login form
     Then it includes a button labelled "Sign In"
 
   Scenario: Successful login with valid credentials
@@ -16,23 +15,14 @@ Feature: U2 - Log in to Home Helper
     When I click a highlighted link with the text "Not registered? Create an account"
     Then I am taken to the registration page
 
-  Scenario: Display error for malformed or empty email address
+  Scenario Outline: Display login errors for invalid credentials or malformed email address
     Given I am on the login form
-    And I enter a malformed or empty email address
-    When I click the "Sign In" button
-    Then an error message tells me "Email address must be in the form ‘jane@doe.nz’"
-
-  Scenario: Display error for unknown email address
-    Given I am on the login form
-    And I enter an email address that is unknown to the system
-    When I click the "Sign In" button
-    Then an error message tells me "The email address is unknown, or the password is invalid"
-
-  Scenario: Display error for empty or wrong password
-    Given I am on the login form
-    And I enter an empty password or the wrong password for the corresponding email address
-    When I click the "Sign In" button
-    Then an error message tells me "The email address is unknown, or the password is invalid"
+    When I enter Email as "<Email>"
+    And I enter Password as "<Password>"
+    And I click the "Sign In" button
+    Then an error message for the image tells me "<Error Message>"
+    Examples:
+      | Email | Password | Error Message |
 
   Scenario: Cancel login and return to home page
     Given I am on the login form

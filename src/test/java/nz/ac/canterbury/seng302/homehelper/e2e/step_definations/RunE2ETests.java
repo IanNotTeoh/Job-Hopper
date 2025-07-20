@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.e2e;
+package nz.ac.canterbury.seng302.homehelper.e2e.step_definations;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
