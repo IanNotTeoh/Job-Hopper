@@ -618,7 +618,7 @@ public class RenovationJobController {
             //todo: handle validation, update model booleans to display correct popup
 
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
+            addJobDetailsAttributes(model, jobService, userService, job, jobId);
             //todo: replace hard coded with real data
             model.addAttribute("numPoints", "45");
             model.addAttribute("numWorkers", "4");
