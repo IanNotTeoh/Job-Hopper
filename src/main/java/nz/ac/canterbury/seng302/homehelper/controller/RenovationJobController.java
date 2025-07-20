@@ -670,8 +670,6 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
 
-        logger.info(model.getAttribute("jobPoints").toString());
-
         model.addAttribute("userOwnsJob", true);
         Job job = displayJob.get();
 
