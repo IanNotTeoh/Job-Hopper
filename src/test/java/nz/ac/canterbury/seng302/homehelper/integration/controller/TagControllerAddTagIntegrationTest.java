@@ -29,7 +29,6 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.text.ParseException;
 import java.util.List;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -41,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class TagControllerAddTagIntegrationTest {
+class TagControllerAddTagIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
     private Long userId;
@@ -81,7 +80,7 @@ public class TagControllerAddTagIntegrationTest {
         return savedUser;
     }
 
-    public void saveRecords(UserProfile userProfile) throws ParseException {
+    public void saveRecords(UserProfile userProfile) {
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
         Room room1 = new Room("room1", record1);
         Room room2 = new Room("room2", record1);
@@ -103,7 +102,7 @@ public class TagControllerAddTagIntegrationTest {
     @Test
     void testAutocomplete_withRealData() throws Exception {
         saveRecords(saveUser());
-        mockMvc.perform(get("/job/{id}/{jobId}", userId, createdJob.getJobId())
+        mockMvc.perform(get("/job/{id}/{jobId}/tags", userId, createdJob.getJobId())
                         .param("q", "ho"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON));
