@@ -308,12 +308,18 @@ public class RenovationJobController {
                 rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
                 addJobModelAttributes(model, jobName.trim(), jobDescription.trim(), allRooms, jobRooms, date);
                 model.addAttribute("jobId", jobId);
-
             }
         }
         return "editJob";
     }
 
+    /**
+     * Checks to see if there is a location error to display, if so, adds the boolean to the model so that
+     * the location dropdown is opened on reload
+     *
+     * @param model  Model, the Spring MVC model for pages that has the location dropdown
+     * @param errors Map of errors to display on page refresh
+     */
     private void addLocationErrorIfNeeded(Model model, Map<String, String> errors) {
         if (locationValidator.hasLocationErrors(errors.keySet())) {
             model.addAttribute("hasLocationError", true);

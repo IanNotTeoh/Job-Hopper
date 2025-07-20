@@ -131,7 +131,6 @@ public class TagController {
                         RESPONSE_MESSAGE, "Tag added successfully.",
                         "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
                 ));
-
             } else {
                 return ResponseEntity.badRequest().body(errors);
             }
