@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
@@ -47,6 +44,7 @@ public class RenovationJobController {
     private final LocationService locationService;
     private final LocationValidator locationValidator;
     private final UserService userService;
+    private final JobPostingService jobPostingService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -56,7 +54,7 @@ public class RenovationJobController {
                             JobService jobService,
                             FileUploadService fileUploadService,
                             FileUploadValidator fileUploadValidator,
-                            UserService userService, LocationService locationService, LocationValidator locationValidator) {
+                            UserService userService, LocationService locationService, LocationValidator locationValidator, JobPostingService jobPostingService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -66,6 +64,7 @@ public class RenovationJobController {
         this.userService = userService;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
+        this.jobPostingService = jobPostingService;
     }
 
     /**
@@ -623,13 +622,31 @@ public class RenovationJobController {
         }
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
-        if (errors != null && !errors.isEmpty()) {
-            addErrorFields(model, errors);
-            model.addAttribute("repopulateFields", true); // reopen popup
-            model.addAttribute("displayConfirmation", false);
-        } else {
+        if (errors.isEmpty()) {
+            try {
+                Location location = locationService.createJobLocation(suburb, city);
+                int jobWorkers = Integer.parseInt(numWorkers.trim());
+                int pointValue = Integer.parseInt(jobPoints.trim());
+                JobPosting createdJobPosting = jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
+
+            } catch (Exception e) {
+                logger.error(e.getMessage());
+            }
             model.addAttribute("repopulateFields", false); // controls input popup
             model.addAttribute("displayConfirmation", true); // controls information popup
+            //return "renovation/" + userId + "/job/" + jobId;
+        } else {
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute("hasLocationError", true);
+            }
+            addJobLocationAttributes(suburb, city, model);
+            addErrorFields(model, errors);
+            model.addAttribute("jobPoints", jobPoints);
+            model.addAttribute("numWorkers", numWorkers);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
+            model.addAttribute("repopulateFields", true); // reopen popup
+            model.addAttribute("displayConfirmation", false);
         }
 
         // TODO: Store posted job in the database here
@@ -637,11 +654,6 @@ public class RenovationJobController {
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
         addJobDetailsAttributes(model, jobService, userService, displayJob, jobId);
-
-        model.addAttribute("jobPoints", jobPoints);
-        model.addAttribute("numWorkers", numWorkers);
-        model.addAttribute("suburb", suburb);
-        model.addAttribute("city", city);
 
         return "jobDetails";
     }

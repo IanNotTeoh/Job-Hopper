@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
@@ -136,7 +135,8 @@ public class RenovationValidator {
         return errors;
     }
 
-    private void validateJobPoints(String pointsStr, Map<String, String> errors) {
+    private void
+    validateJobPoints(String pointsStr, Map<String, String> errors) {
         if (pointsStr == null || pointsStr.isEmpty()) {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_EMPTY_ERROR);
             return;
@@ -160,7 +160,7 @@ public class RenovationValidator {
         }
 
         if (!numWorkersStr.matches("\\d+")) {
-            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE , INVALID_NUM_PEOPLE_FORMAT);
+            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT);
             return;
         }
 
