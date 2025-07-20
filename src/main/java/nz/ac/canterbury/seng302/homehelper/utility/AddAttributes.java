@@ -151,7 +151,7 @@ public class AddAttributes {
         model.addAttribute("jobRoomsIds", selectedJobRoomsIds);
 
         if (date == null) {
-            date = "";
+            date = "No Due Date";
         }
         model.addAttribute(JOB_DATE, date);
     }

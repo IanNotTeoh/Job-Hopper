@@ -13,7 +13,6 @@
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
     <script defer th:src="@{/tagCRUD.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.js}"></script>
 </head>
 
 <body id="pageWithNavbar">
@@ -95,7 +94,7 @@
             </div>
             <div class="mt-2 w-100" id="tagMessageArea"></div>
         </div>
-        <div class="card mt-3 mb-3  pt-5 pb-5">
+        <div class="card mt-2 mb-2 pt-5 pb-5">
             <!-- Images -->
             <section class="mb-3">
                 <!-- Carousel -->
@@ -138,27 +137,26 @@
                     </div>
                 </div>
             </section>
-            <div class="row px-5">
+            <div class="row px-2">
                 <!-- Main content (left) -->
                 <main class="col-md-8">
-                    <div class="d-flex">
-                        <div>
-                            <h3 class="h5 text-start">Owner</h3>
-                            <p th:text="${ownerFirstName + ownerLastName}"></p>
-
-                            <div class="profile-image-container justify-content-center ms-5">
-                                <img alt=""
+                    <h3 class="h5 text-start pt-3">Owner</h3>
+                    <ul class="list-unstyled mb-0 text-start">
+                        <li class="d-flex justify-content-between align-items-center">
+                            <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
+                            <div class="profile-image-container justify-content-center">
+                                <img alt="Owner Profile"
                                      class="rounded-circle shadow-sm profileImage"
                                      th:src="@{${ownerProfileImage}}">
                             </div>
-                        </div>
-                    </div>
+                        </li>
+                    </ul>
                     <h3 class="h5 text-start">Price</h3>
                     <!-- TODO: replace placeholder when price/points added -->
                     <p th:text="${price} + 'x Points'"></p>
-                    <h3 class="h5 text-start pt-3">Description</h3>
+                    <h3 class="h5 text-start">Description</h3>
                     <p class="break-long-text " th:text="${jobDescription}"></p>
-                    <h3 class="h5 text-start pt-3" th:if="${job.getLocation() != null}">Location
+                    <h3 class="h5 text-start">Location
                         <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
                              height="16"
                              viewBox="0 0 16 16"
@@ -167,13 +165,16 @@
                             <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                         </svg>
                     </h3>
+                    <p th:if="${job.getLocation() == null}" th:text="'No location provided'"></p>
                     <p th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() != null}"
                        th:text="${job.getLocation().getSuburb() + ', ' + job.getLocation().getCity()}">
                     </p>
                     <p th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() == null}"
                        th:text="${job.getLocation().getCity()}"></p>
                     <h3 class="h5 text-start pt3">Rooms</h3>
+
                     <ul class="list-unstyled">
+                        <p th:if="${rooms.isEmpty()}" th:text="'Job has no rooms'"></p>
                         <li
                                 class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
                                 id="roomBadge"
@@ -183,7 +184,7 @@
                 </main>
 
                 <!-- Sidebar (right) -->
-                <aside class="col-12 col-md-4 border-start ps-md-4 pt-4 pt-md-0">
+                <aside class="col-12 col-md-4 border-start ps-md-4 pt-md-0">
                     <!-- Due date -->
                     <section class="mb-4">
                         <h3 class="h5 text-start">Due Date</h3>
@@ -194,7 +195,7 @@
                     <section class="mb-4">
                         <h3 class="h5 text-start">People Involved</h3>
                         <ul class="list-unstyled mb-0 text-start">
-                            <li class="d-flex justify-content-between align-items-center p-3">
+                            <li class="d-flex justify-content-between align-items-center">
                                 Jane Doe
                                 <div class="profile-image-container justify-content-center">
                                     <img alt=""
@@ -202,7 +203,7 @@
                                          th:src="@{/css/images/default_profile.png}">
                                 </div>
                             </li>
-                            <li class="d-flex justify-content-between align-items-center p-3">
+                            <li class="d-flex justify-content-between align-items-center">
                                 John Smith
                                 <div class="profile-image-container justify-content-center">
                                     <img alt=""

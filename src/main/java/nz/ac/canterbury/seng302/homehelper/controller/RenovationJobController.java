@@ -465,7 +465,7 @@ public class RenovationJobController {
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
             List<Room> allRooms = job.getRooms();
-            String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
+            String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
 
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, job, jobId);
