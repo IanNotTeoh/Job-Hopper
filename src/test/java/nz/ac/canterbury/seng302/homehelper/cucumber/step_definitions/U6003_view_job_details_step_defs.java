@@ -4,7 +4,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -18,7 +18,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -37,7 +36,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-public class U6003_view_job_details {
+public class U6003_view_job_details_step_defs {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -53,11 +52,9 @@ public class U6003_view_job_details {
     private AuthenticationManager authenticationManager;
     @Autowired
     private SessionValidator sessionValidator;
-    private UserProfile currentUser;
-    private Job currentJob;
-    private RenovationRecord currentRenovation;
-    private MvcResult mvcResult;
     private MockMvc mockMvc;
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
 
     @Before
     public void setupMockMvc() {
@@ -73,26 +70,26 @@ public class U6003_view_job_details {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
         UserProfile validUser = new UserProfile("John", "Cucumber", "test@gmail.com", "1234Test!");
-        this.currentUser = userService.addUser(validUser);
+        cucumberTestContext.currentUser = userService.addUser(validUser);
         SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken("test@gmail.com", "1234Test!")));
 
-        currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", currentUser);
-        RenovationRecord savedRenovation = renovationService.newRenovationRecord(currentRenovation);
+        cucumberTestContext.currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser);
+        RenovationRecord savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
 
         renovationService.updateRoomsSafely(savedRenovation, List.of("room1"));
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         String dueDate = LocalDate.now().plusDays(1).format(formatter);
-        currentJob = jobService.createJob("jobName", "description", savedRenovation.getRooms(), dueDate, savedRenovation);
-        currentJob.setLocation(new Location(null, "suburbTest", "cityTest", null, null));
-        jobService.updateJob(currentJob);
+        cucumberTestContext.currentJob = jobService.createJob("jobName", "description", savedRenovation.getRooms(), dueDate, savedRenovation);
+        cucumberTestContext.currentJob.setLocation(new Location(null, "suburbTest", "cityTest", null, null));
+        jobService.updateJob(cucumberTestContext.currentJob);
 
-        currentRenovation = renovationService.getAllRenovationRecords(currentUser.getUid().intValue()).getFirst();
+        cucumberTestContext.currentRenovation = renovationService.getAllRenovationRecords(cucumberTestContext.currentUser.getUid().intValue()).getFirst();
     }
 
     @Given("I am on the jobs tab of my renovation")
     public void i_am_on_the_jobs_tab_of_my_renovation() throws Exception {
 
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() + "/view/" + currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -100,7 +97,7 @@ public class U6003_view_job_details {
 
     @Given("the renovation has at least one job")
     public void the_renovation_has_at_least_one_job() throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("aria-labelledby=\"jobs-tab\""));
         assertThat(content, containsString("id=\"jobCard\""));
 
@@ -113,8 +110,8 @@ public class U6003_view_job_details {
     public void i_am_on_the_job_details_page() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
-                                "/job/" + currentRenovation.getJobs().getFirst().getJobId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+                                "/job/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -122,33 +119,33 @@ public class U6003_view_job_details {
 
     @Then("I am taken to the details page of that job")
     public void i_am_taken_to_the_details_page_of_that_job() throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("<title>Job Details</title>"));
     }
 
     @Then("I can see the job name, job rooms, icon, due date, location and optionally an image, if supplied")
     public void then_i_can_see_the_job_name_job_rooms_icon_due_date_location_and_optionally_an_image_if_supplied() throws Exception {
         System.out.println();
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(currentJob.getName() + " Details"));
-        assertThat(content, containsString(currentJob.getRooms().getFirst().getName()));
-        assertThat(content, containsString(currentJob.getName() + " Details"));
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(cucumberTestContext.currentJob.getName() + " Details"));
+        assertThat(content, containsString(cucumberTestContext.currentJob.getRooms().getFirst().getName()));
+        assertThat(content, containsString(cucumberTestContext.currentJob.getName() + " Details"));
         assertThat(content, containsString("suburbTest"));
         assertThat(content, containsString("cityTest"));
-        assertThat(content, containsString((currentJob.getIconClass() == null) ? "hammer" : currentJob.getIconClass()));
-        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
+        assertThat(content, containsString((cucumberTestContext.currentJob.getIconClass() == null) ? "hammer" : cucumberTestContext.currentJob.getIconClass()));
+        assertThat(content, containsString(cucumberTestContext.currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
         assertThat(content, containsString("default_profile.png"));
     }
 
     @Then("I can see an ‘Edit’ button that brings me to a form for editing the job")
     public void i_can_see_an_edit_button_that_brings_me_to_a_form_for_editing_the_job() throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("Edit job"));
 
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + currentUser.getUid() +
-                                "/job/edit/" + currentRenovation.getRenovationId() + "/" + currentJob.getJobId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+                                "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -156,18 +153,18 @@ public class U6003_view_job_details {
 
     @Then("I can see the name and the icon of the user who the job belongs to")
     public void i_can_see_the_name_and_the_icon_of_the_user_who_the_job_belongs_to() throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("bi-hammer"));
-        assertThat(content, containsString(currentUser.getFirstName()));
-        assertThat(content, containsString(currentUser.getLastName()));
+        assertThat(content, containsString(cucumberTestContext.currentUser.getFirstName()));
+        assertThat(content, containsString(cucumberTestContext.currentUser.getLastName()));
     }
 
     @Then("I can see a list of my jobs each showing an image \\(or a default one if missing), the job name, due date, and an icon")
     public void i_can_see_a_list_of_my_jobs_each_showing_an_image_or_a_default_one_if_missing_the_job_name_due_date_and_an_icon() throws Exception {
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString(currentJob.getName()));
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(cucumberTestContext.currentJob.getName()));
         assertThat(content, containsString("default_profile.png"));
-        assertThat(content, containsString(currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
+        assertThat(content, containsString(cucumberTestContext.currentJob.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH))));
         assertThat(content, containsString("bi-hammer"));
     }
 }

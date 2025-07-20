@@ -165,7 +165,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", lessThanFiveMb
         );
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(validFile)
@@ -186,7 +186,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", lessThanFiveMb
         );
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(validFile)
@@ -201,7 +201,7 @@ public class U6001_add_image_to_job_step_defs {
 
     @Then("No error message is shown")
     public void no_error_message_is_shown() {
-        var modelAndView = cucumberTestContext.mvcResult.getModelAndView();
+        var modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertTrue(modelAndView == null || !modelAndView.getModel().containsKey("fileErrorMessage"));
     }
 
@@ -224,7 +224,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", largerThanFiveMb
         );
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
@@ -242,7 +242,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.gif", "image/gif", lessThanFiveMb
         );
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
@@ -265,7 +265,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_an_invalid_file() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", lessThanFiveMb);
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -279,7 +279,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_a_file_that_is_larger_than_5MB() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", largerThanFiveMb);
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -296,7 +296,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.png", "image/png", lessThanFiveMb);
         MockMultipartFile file4 = new MockMultipartFile("jobImages", "img4.png", "image/png", lessThanFiveMb);
 
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -314,7 +314,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.svg", "image/svg+xml", lessThanFiveMb);
-        cucumberTestContext.mvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -329,7 +329,7 @@ public class U6001_add_image_to_job_step_defs {
 
     @Then("an error message for the image tells me {string}")
     public void error_message_for_invalid_image_type(String errorMessage) {
-        var modelAndView = cucumberTestContext.mvcResult.getModelAndView();
+        var modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assert modelAndView != null;
 
         String content = modelAndView.getModel().get("fileErrorMessage").toString();
