@@ -43,9 +43,9 @@ public class initialization_step_defs {
     private CucumberTestContext cucumberTestContext;
 
     @Given("I am logged in as a user")
-    public void i_am_logged_in_as_a_user() throws Exception {
+    public void i_am_logged_in_as_a_user() {
         cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
-        userService.addUser(cucumberTestContext.currentUser);
+        cucumberTestContext.currentUser = userService.addUser(cucumberTestContext.currentUser);
 
         var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
         var authentication = authenticationManager.authenticate(authToken);
@@ -53,9 +53,8 @@ public class initialization_step_defs {
     }
 
     @Given("I have a renovation record")
-    public void i_have_a_renovation_record() throws Exception {
-        cucumberTestContext.currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser);
-        renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
+    public void i_have_a_renovation_record() {
+        cucumberTestContext.currentRenovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser));
     }
 
     @Given("the renovation record has a job")
