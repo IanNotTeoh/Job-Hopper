@@ -43,7 +43,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-public class U600_4_post_job {
+public class U6004_post_job_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
     @Autowired
@@ -76,7 +76,7 @@ public class U600_4_post_job {
     @Autowired
     private LocationRepository locationRepository;
 
-    @Before
+    @Before("@post-job")
     public void setupMockMvc() {
         jobRepository.deleteAll();
         jobPostingRepository.deleteAll();
@@ -86,7 +86,7 @@ public class U600_4_post_job {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }
 
-    @After
+    @After("@post-job")
     public void cleanUpJobEntities() {
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();

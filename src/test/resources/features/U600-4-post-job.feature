@@ -1,3 +1,4 @@
+@post-job
 Feature: Post job
 
   Background:
@@ -5,16 +6,16 @@ Feature: Post job
     And I have a renovation record
     And the renovation record has a job
 
-Scenario: AC2
-  Given I created a job and I am viewing its profile
-  When  I click on the “Post Job” button
-  Then I am asked to provide the number of people wanted for the job,the point value of the job,location
+  Scenario: AC2
+    Given I created a job and I am viewing its profile
+    When  I click on the “Post Job” button
+    Then I am asked to provide the number of people wanted for the job,the point value of the job,location
 
   Scenario: AC3
     Given I created a job and I am viewing its profile
     When  I click on the “Post Job” button
     And complete the form with correct values and click next and post job
-   Then the job should be successfully marked as "Posted"
+    Then the job should be successfully marked as "Posted"
 
   Scenario Outline: AC5
     Given I have supplied a <Suburb> for a job location
@@ -23,7 +24,7 @@ Scenario: AC2
 
     Examples:
       | Suburb      |
-      | "@Sdelwyn"   |
+      | "@Sdelwyn"  |
       | "(&^%^(&^%" |
       | "$elwyn"    |
 
@@ -33,11 +34,11 @@ Scenario: AC2
     Then an error message tells me that "Number of people contains invalid characters." and the form is not saved
 
     Examples:
-    | Number of workers |
-    | "one"             |
-    | "*^%&(^"          |
-    | "[]"              |
-    | "1.5"             |
+      | Number of workers |
+      | "one"             |
+      | "*^%&(^"          |
+      | "[]"              |
+      | "1.5"             |
 
   Scenario Outline: AC7
     Given I have supplied <Number of workers> people wanted for the job
@@ -77,8 +78,8 @@ Scenario: AC2
     When I navigate to the job posting form
     Then the job posting location will be defaulted and prefilled to the job's city <City> and suburb <Suburb>
     Examples:
-      | City | Suburb |
-      | "Christchurch" | "Ilam" |
-      |"blah blach wah" | "slay" |
-      |"BeachCity" | "Water" |
-      |"PurplePlaza" | "JE" |
+      | City             | Suburb  |
+      | "Christchurch"   | "Ilam"  |
+      | "blah blach wah" | "slay"  |
+      | "BeachCity"      | "Water" |
+      | "PurplePlaza"    | "JE"    |
