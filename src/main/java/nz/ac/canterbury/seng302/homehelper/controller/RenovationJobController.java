@@ -3,10 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -485,7 +482,7 @@ public class RenovationJobController {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, jobPostingService, userService, job, jobId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
 
             boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
             if (!userOwnsThisJob) {
@@ -579,25 +576,6 @@ public class RenovationJobController {
     }
 
     /**
-     * Redirect the user if they are not logged in or are not allowed to view this renovation
-     *
-     * @param userId   user id of the logged-in user
-     * @param recordId renovation record id of the renovation in question
-     * @return string of the redirect path, null if the user is authenticated
-     */
-    private String checkAuthenticatedUser(Long userId, Long recordId) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            logger.info(GET_LOGIN);
-            return REDIRECT_LOGIN;
-        }
-        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
-            logger.info("GET /redirect-all-renovations");
-            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
-        }
-        return null;
-    }
-
-    /**
      * Checks whether the location fields on the form are empty - if not, then updates the relevant location
      * object and links it to that Job
      *
@@ -611,6 +589,7 @@ public class RenovationJobController {
         if (shouldCheckLocation) {
             Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
             job.setLocation(location);
+            jobService.updateJob(job);
         } else {
             Location renoLocation = renoRecord.getLocation();
             if (renoLocation != null) {
@@ -619,6 +598,7 @@ public class RenovationJobController {
                         renoLocation.getCity(),
                         job.getJobId());
                 job.setLocation(jobLocation);
+                jobService.updateJob(job);
             }
         }
     }
@@ -677,7 +657,7 @@ public class RenovationJobController {
         addJobPostingAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
-        addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
+        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
 
         return "jobDetails";
     }
@@ -730,7 +710,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             return "redirect:/renovation/" + userId + "/job/" + jobId;
         } else {
             logger.info(errors.toString());
@@ -805,7 +785,6 @@ public class RenovationJobController {
                                    @PathVariable Long jobId,
                                    Model model) {
         logger.info("/job/post/delete/" + userId + "/" + jobId);
-
         try {
             if (!sessionValidator.isUserLoggedIn(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
                 model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);

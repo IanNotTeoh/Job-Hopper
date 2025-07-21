@@ -7,8 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,8 +30,6 @@ public class RenovationService {
     private final RoomRepository roomRepository;
     private final JobRepository jobRepository;
     private final EntityManager entityManager;
-    Logger logger = LoggerFactory.getLogger(RenovationService.class);
-
 
     @Autowired
     public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, JobRepository jobRepository, EntityManager entityManager) {
@@ -127,7 +123,6 @@ public class RenovationService {
             }
         }
     }
-
 
     /**
      * Gets one specific RenovationRecord from persistence
