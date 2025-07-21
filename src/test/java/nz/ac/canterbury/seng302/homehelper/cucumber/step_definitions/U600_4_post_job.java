@@ -5,6 +5,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
@@ -16,12 +18,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.util.HashMap;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -42,7 +46,9 @@ public class U600_4_post_job {
     private RenovationValidator renovationValidator;
     @Autowired
     private LocationValidator locationValidator;
+    private final Location validJobLocation = new Location(null, "Hongyuan", "The City", null, null);
 
+    private MvcResult mvcResult;
     private MockMvc mockMvc;
     private String suburb;
 
@@ -80,5 +86,32 @@ public class U600_4_post_job {
         String content = mvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("Suburb contains invalid characters."));
         Assertions.assertNull(cucumberTestContext.currentJob.getLocation());
+    }
+
+    @Given("the job to post already has a city {string} and suburb {string}")
+    public void the_job_to_post_already_has_a_city_and_suburb(String city, String suburb) {
+        cucumberTestContext.currentJob.setLocation(new Location(null, suburb, city, null, null));
+        jobService.updateJob(cucumberTestContext.currentJob);
+    }
+
+    @When("I navigate to the job posting form")
+    public void i_navigate_to_the_job_posting_form() throws Exception {
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" +
+                                cucumberTestContext.currentUser.getUid() + "/job/" +
+                                cucumberTestContext.currentJob.getJobId())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+    }
+
+    @Then("the job posting location will be defaulted and prefilled to the job's city {string} and suburb {string}")
+    public void the_job_posting_location_will_be_defaulted_and_prefilled_to_the_job_s_city_and_suburb(String city, String suburb) {
+        ModelMap modelMap = mvcResult.getModelAndView().getModelMap();
+
+        String actualCity = (String) modelMap.get("city");
+        String actualSuburb = (String) modelMap.get("suburb");
+        assertEquals(city, actualCity);
+        assertEquals(suburb, actualSuburb);
     }
 }

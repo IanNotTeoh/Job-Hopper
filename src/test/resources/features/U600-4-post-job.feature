@@ -16,3 +16,14 @@ Feature: Post job
       | "@Selwyn"   |
       | "(&^%^(&^%" |
       | "$elwyn"    |
+
+  Scenario Outline: AC13 - job posting location defaults to job location
+    Given the job to post already has a city <city> and suburb <suburb>
+    When I navigate to the job posting form
+    Then the job posting location will be defaulted and prefilled to the job's city <city> and suburb <suburb>
+    Examples:
+      | city | suburb |
+      | "Christchurch" | "Ilam" |
+      |"blah blach wah" | "slay" |
+      |"BeachCity" | "Water" |
+      |"PurplePlaza" | "JE" |
