@@ -112,27 +112,12 @@
                                type="date">
                     </div>
                 </div>
-
-                <!--Job Location dropdown-->
-                <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
-                   data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle"
-                   onclick="toggleArrow()">
-                    <label class="form-label h4 fw-semibold"
-                           id="locationToggleText">Edit
-                        Location</label>
-                    <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
-                </p>
-                <div class="collapse" id="locationSection">
-                    <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
-                </div>
-                <input autofocus id="locationHasError"
-                       th:if="${hasLocationError}" type="hidden" value="true"/>
-
                 <div class="alert alert-danger mt-2"
                      role="alert"
                      th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
                     <span th:utext="${renovationJobDateErrorMessage}"></span>
                 </div>
+
 
                 <!-- Job images upload area-->
                 <div class="mb-3 position-relative">
@@ -158,6 +143,20 @@
                      role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
                     <span th:utext="${roomErrorMessage}"></span>
                 </div>
+
+                <!--Job Location dropdown-->
+                <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
+                   data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle"
+                   onclick="toggleArrow()">
+                    <label class="form-label h4 fw-semibold"
+                           id="locationToggleText">Location (Optional)</label>
+                    <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
+                </p>
+                <div class="collapse" id="locationSection">
+                    <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
+                </div>
+                <input autofocus id="locationHasError"
+                       th:if="${hasLocationError}" type="hidden" value="true"/>
 
                 <!-- Form buttons -->
                 <div class="mt-4 d-flex justify-content-around gap-1">
