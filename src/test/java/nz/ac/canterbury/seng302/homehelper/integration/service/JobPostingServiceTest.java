@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -33,11 +34,13 @@ class JobPostingServiceTest {
     private Job postableJob2;
     private Location validLocation;
     @Autowired
+    private LocationService locationService;
+    @Autowired
     private JobService jobService;
     @Autowired
     private JobPostingService jobPostingService;
     @Autowired
-    private LocationService locationService;
+    private LocationRepository locationRepository;
 
     @BeforeEach
     void setup() {
