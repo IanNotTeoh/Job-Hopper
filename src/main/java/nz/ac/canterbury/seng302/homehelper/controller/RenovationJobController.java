@@ -101,6 +101,10 @@ public class RenovationJobController {
         Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
         if (displayRecord.isPresent()) {
             RenovationRecord renovationRecord = displayRecord.get();
+            Location renoRecordLocation = renovationRecord.getLocation();
+            if (renoRecordLocation != null) {
+                addJobLocationAttributes(renoRecordLocation.getSuburb(), renoRecordLocation.getCity(), model);
+            }
             rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
             if (selectedRoomIds != null) {
                 model.addAttribute("jobRooms", selectedRoomIds);
@@ -161,7 +165,7 @@ public class RenovationJobController {
                     if (jobImagesUploaded) {
                         uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
                     }
-                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation);
+                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation, renovationRecord);
                     jobService.updateJob(createdJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
@@ -293,7 +297,7 @@ public class RenovationJobController {
             }
             if (errors.isEmpty()) {
                 try {
-                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation);
+                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
                     jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(), selectedRooms, date);
                     updateImages(existingImages, jobImages, editJob, jobImagesUploaded);
@@ -570,13 +574,20 @@ public class RenovationJobController {
      * @param city                The input for the 'city' field on the same form
      * @param shouldCheckLocation A boolean check for whether both suburb and city fields are empty - if so, this is true
      */
-    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation) {
+    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation,
+                                   RenovationRecord renoRecord) {
         if (shouldCheckLocation) {
             Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
             job.setLocation(location);
-        } else if (job.getLocation() != null) {
-            locationService.deleteLocationByLocationId(job.getLocation().getId());
-            job.setLocation(null);
+        } else {
+            Location renoLocation = renoRecord.getLocation();
+            if (renoLocation != null) {
+                Location jobLocation = locationService.updateOrAddJobLocationById(
+                        renoLocation.getSuburb(),
+                        renoLocation.getCity(),
+                        job.getJobId());
+                job.setLocation(jobLocation);
+            }
         }
     }
 

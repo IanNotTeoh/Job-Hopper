@@ -16,6 +16,17 @@ Feature: Add Location to Job
       | "Hongwoon"  | "Seoul"         |
       | "Kolok"     | "Petaling Jaya" |
 
+  Scenario Outline: AC4 - prepopulating job location fields from the renovation record location
+    And I add valid location with suburb <Suburb> and city <City>
+    When I navigate to the add job form
+    Then the job contains the suburb <Suburb> and the city <City> of the job’s renovation record by default.
+    Examples:
+      | Suburb      | City            |
+      | "Riccarton" | "Christchurch"  |
+      | "Holmewood" | "Pingle"   |
+      | "Popland"   | "Tobiko"         |
+      | "Popeyes"   | "Gurty" |
+
   Scenario Outline: AC5 - Raising error when suburb is supplied but not city
     Given I try to create a job
     When I supply a valid suburb <Suburb> but no city
