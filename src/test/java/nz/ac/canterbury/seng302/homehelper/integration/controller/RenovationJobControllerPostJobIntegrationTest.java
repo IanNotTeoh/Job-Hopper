@@ -35,7 +35,6 @@ class RenovationJobControllerPostJobIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
-    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;
