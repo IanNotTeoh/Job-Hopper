@@ -31,10 +31,9 @@ public class JobPostingService {
      * @param location The location of the job posting
      * @return The saved JobPosting entity
      */
-
     public JobPosting createJobPosting(Job job, int people, int value, Location location) {
-        JobPosting jobPosting = new JobPosting(job, people, value, location);
-        jobService.updateJob(job);
+        JobPosting jobPosting = new JobPosting(job, people, value);
+        jobPosting.setLocation(location);
         return jobPostingRepository.save(jobPosting);
     }
 

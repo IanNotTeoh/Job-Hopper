@@ -42,12 +42,11 @@ public class JobPosting {
     /**
      * Creates a new job posting with the provided attributes
      *
-     * @param job      Associated job to be posted
-     * @param people   Requested number of people
-     * @param points   Assigned number of points
-     * @param location Posting location
+     * @param job    Associated job to be posted
+     * @param people Requested number of people
+     * @param points Assigned number of points
      */
-    public JobPosting(Job job, int people, int points, Location location) {
+    public JobPosting(Job job, int people, int points) {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
