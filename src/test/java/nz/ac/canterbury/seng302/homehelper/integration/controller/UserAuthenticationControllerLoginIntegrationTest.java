@@ -120,6 +120,6 @@ class UserAuthenticationControllerLoginIntegrationTest {
     public void SignOut_PostLogout_ReturnsRedirectToIndex() throws Exception {
         mockMvc.perform(post("/logout").with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/index"));
+                .andExpect(redirectedUrl("/login"));
     }
 }

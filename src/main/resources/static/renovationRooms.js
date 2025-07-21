@@ -16,7 +16,7 @@ function addRoom() {
         return false;
     } else if (roomName.length > 55){
         errorDiv.style.display = "block";
-        errorField.innerHTML = "Room name cannot be over 55 characters long"
+        errorField.innerHTML = "Room name cannot be longer than 55 characters"
         return false;
     }
 

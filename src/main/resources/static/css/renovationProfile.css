@@ -122,6 +122,9 @@ input:checked + .slider::before {
     transform 0.2s ease,
     border 0.3s ease-in-out;
 }
+#tagX:hover {
+    color:white;
+}
 
 .nav-link:hover {
     color: #FD3735;
