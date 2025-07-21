@@ -85,6 +85,22 @@ class RenovationJobControllerPostJobIntegrationTest {
     }
 
     @Test
+    void testSubmitPostConfirmation_WithValidInput_ConfirmationPopup() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        Room room = new Room("cocina", renovationRecord);
+        renovationRecord.setRoomsList(List.of(room));
+        renovationService.updateRenovationRecord(renovationRecord);
+
+        mockMvc.perform(post("/renovation/{id}/job/{jobId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "limpiar")
+                        .param("jobDescription", "Limpiar cocina")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+    }
+
+    @Test
     void testSubmitPostJobForm_WithInvalidInput_FormErrors() throws Exception {
         saveUser();
         renovationService.newRenovationRecord(renovationRecord);
@@ -100,7 +116,7 @@ class RenovationJobControllerPostJobIntegrationTest {
     }
 
     @Test
-    void testSubmitPostJobForm_WithInvalidNameLength_ReturnsFormWithErrors() throws Exception {
+    void testSubmitPostJobForm_WithInvalidNumberOfPeople_ReturnsFormWithErrors() throws Exception {
         saveUser();
         LocalDate today = LocalDate.now();
         renovationService.newRenovationRecord(renovationRecord);
@@ -116,7 +132,23 @@ class RenovationJobControllerPostJobIntegrationTest {
     }
 
     @Test
-    void testSubmitPostJobForm_ValidLocation_JobLocationIsAdded() throws Exception {
+    void testSubmitPostJobForm_WithInvalidPointValueReturnsFormWithErrors() throws Exception {
+        saveUser();
+        LocalDate today = LocalDate.now();
+        renovationService.newRenovationRecord(renovationRecord);
+        Room room = new Room("cocina", renovationRecord);
+        renovationRecord.setRoomsList(List.of(room));
+        renovationService.updateRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "H".repeat(56))
+                        .param("jobDescription", "Limpiar cocina")
+                        .param("jobDate", today.plusDays(1).toString()))
+                .andExpect(view().name("addJob"))
+                .andExpect(model().attributeExists(JOB_NAME_ERROR_ATTRIBUTE));
+    }
+
+    @Test
+    void testSubmitPostJobForm_ValidLocation_LocationIsAddedToDatabase() throws Exception {
         saveUser();
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
@@ -136,6 +168,23 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_EmptyCityInput_ReturnsError() throws Exception {
+        saveUser();
+        renovationService.newRenovationRecord(renovationRecord);
+        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
+                        .param("jobName", "Job 5")
+                        .param("jobDescription", "Description")
+                        .param("city", "")
+                        .param("suburb", "testSuburb")
+                        .param("jobDate", "03/09/2025"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob"))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
+        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5", renovationRecord.getRenovationId());
+        Assertions.assertFalse(testJob.isPresent());
+    }
+
+    @Test
+    void testSubmitPostJobForm_EmptyLocationFields_ReturnsError() throws Exception {
         saveUser();
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
