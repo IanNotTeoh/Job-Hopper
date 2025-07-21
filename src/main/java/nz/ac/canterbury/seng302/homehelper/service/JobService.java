@@ -299,8 +299,23 @@ public class JobService {
      **/
     public List<String> getTagFromQuery(String q) {
         Pageable limitFive = PageRequest.of(0, 5);
-        List<Tag> response = tagRepository.findTagsByQuery(q, limitFive);
+        List<Tag> response = tagRepository.findTagsByQuery(escapeSpecialCharacters(q), limitFive);
         return response.stream().map(Tag::getName).distinct().toList();
+    }
+
+    /**
+     * Adds a \\ in front of special sql characters like _ (match one case), % (match any case)
+     * to sanitize input for the 'LIKE' queries done by tag
+     *
+     * @param input string input
+     * @return escaped special characters string
+     */
+    private String escapeSpecialCharacters(String input) {
+        if (input == null) return null;
+        return input
+                .replace("\\", "\\\\")
+                .replace("_", "\\_")
+                .replace("%", "\\%");
     }
 
     /**

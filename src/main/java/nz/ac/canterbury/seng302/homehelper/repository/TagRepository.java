@@ -42,14 +42,14 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
      * @return all Tags currently saved in persistence
      */
     List<Tag> findAll();
-    
+
     /**
      * Finds tags whose names contain the specified query string (case-insensitive).
      *
      * @param q the partial tag name to search for
      * @return a list of matching tags
      */
-    @Query("SELECT f FROM Tag f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    @Query("SELECT f FROM Tag f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '\\'")
     List<Tag> findTagsByQuery(@Param("query") String q, Pageable pageable);
 
 
