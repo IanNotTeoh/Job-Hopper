@@ -717,7 +717,7 @@ public class RenovationJobController {
         Job job = displayJob.get();
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
-        if (errors.isEmpty() || jobPostingService.isJobPosted(jobId)) {
+        if (errors.isEmpty() || !jobPostingService.isJobPosted(jobId)) {
             try {
                 createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
             } catch (Exception e) {
