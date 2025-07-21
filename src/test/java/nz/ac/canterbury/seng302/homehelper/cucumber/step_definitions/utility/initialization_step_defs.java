@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 import io.cucumber.java.en.Given;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -19,6 +20,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.StepUtils.parseCsv;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class initialization_step_defs {
@@ -40,9 +43,9 @@ public class initialization_step_defs {
     private CucumberTestContext cucumberTestContext;
 
     @Given("I am logged in as a user")
-    public void i_am_logged_in_as_a_user() throws Exception {
+    public void i_am_logged_in_as_a_user() {
         cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
-        userService.addUser(cucumberTestContext.currentUser);
+        cucumberTestContext.currentUser = userService.addUser(cucumberTestContext.currentUser);
 
         var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
         var authentication = authenticationManager.authenticate(authToken);
@@ -50,13 +53,12 @@ public class initialization_step_defs {
     }
 
     @Given("I have a renovation record")
-    public void i_have_a_renovation_record() throws Exception {
-        cucumberTestContext.currentRenovation = new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser);
-        renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
+    public void i_have_a_renovation_record() {
+        cucumberTestContext.currentRenovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.currentUser));
     }
 
     @Given("the renovation record has a job")
-    public void the_renovation_record_has_a_job() throws Exception {
+    public void the_renovation_record_has_a_job() {
         List<Room> roomsList = new ArrayList<>();
 
         String jobName = "Test Job";
@@ -64,5 +66,26 @@ public class initialization_step_defs {
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
         cucumberTestContext.currentJob = jobService.createJob(jobName, jobDescription, roomsList, dueDate, cucumberTestContext.currentRenovation);
+    }
+
+    @Given("the tags {string} exists")
+    public void the_tags_exists(String csvTags) {
+        List<String> tags = parseCsv(csvTags);
+        for (String tag : tags) {
+            jobService.saveTag(jobService.createTag(tag));
+        }
+        cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
+    }
+
+    @Given("the job already has five tags")
+    public void theJobAlreadyHasFiveTags() {
+        List<String> tags = List.of("plumbing", "electrical", "kitchen", "painting", "flooring");
+        for (String tag : tags) {
+            Tag savedTag = jobService.saveTag(jobService.createTag(tag));
+            if (!cucumberTestContext.currentJob.getTags().contains(savedTag)) {
+                jobService.addTagToJob(savedTag, cucumberTestContext.currentJob);
+            }
+        }
+        cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
     }
 }

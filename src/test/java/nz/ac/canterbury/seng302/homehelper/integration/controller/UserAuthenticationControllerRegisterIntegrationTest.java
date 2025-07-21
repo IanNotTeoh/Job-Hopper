@@ -69,18 +69,18 @@ public class UserAuthenticationControllerRegisterIntegrationTest {
         mockMvc.perform(post("/register")
                         .param("firstName", "Jane")
                         .param("lastName", "Doe")
-                        .param("email", "janedoe@gmail.com")
+                        .param("email", "janedoe67@gmail.com")
                         .param("password", "Pa$$word1")
                         .param("rePassword", "Pa$$word1")
                         .param("errorMessage", ""))
                 .andExpect(status().is(302))
                 .andExpect(view().name("redirect:/sign-up-code"));
 
-        TempUser newlyAddedTempUser = tempUserService.getTempUserByEmail("janedoe@gmail.com");
+        TempUser newlyAddedTempUser = tempUserService.getTempUserByEmail("janedoe67@gmail.com");
         Assertions.assertNotNull(newlyAddedTempUser);
         Assertions.assertEquals("Jane", newlyAddedTempUser.getFirstName());
         Assertions.assertEquals("Doe", newlyAddedTempUser.getLastName());
-        Assertions.assertEquals("janedoe@gmail.com", newlyAddedTempUser.getEmail());
+        Assertions.assertEquals("janedoe67@gmail.com", newlyAddedTempUser.getEmail());
         Assertions.assertNotNull(newlyAddedTempUser.getPassword());
         Assertions.assertNotEquals("Pa$$w0rd", newlyAddedTempUser.getPassword());
         Assertions.assertNotNull(newlyAddedTempUser.getCreatedDate());

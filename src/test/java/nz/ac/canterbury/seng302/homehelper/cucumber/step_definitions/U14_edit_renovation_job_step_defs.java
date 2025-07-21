@@ -65,7 +65,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I view the renovation record details page")
     public void i_view_the_renovation_record_details_page() throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("pageNo", "0")
                         .param("pageSize", "6"))
@@ -75,7 +75,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @Then("I see the list of jobs with name, default image due date")
     public void i_see_jobs_with_correct_details() throws Exception {
-        String content = cucumberTestContext.mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(cucumberTestContext.currentJob.getName()));
         assertThat(content, containsString("css/images/default_profile.png"));
 
@@ -86,7 +86,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @Then("I see the edit job form pre-filled with current job name and description")
     public void i_see_edit_job_form_prefilled() throws Exception {
-        String content = cucumberTestContext.mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(cucumberTestContext.currentJob.getName()));
         assertThat(content, containsString(cucumberTestContext.currentJob.getDescription()));
     }
@@ -94,7 +94,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I click the Edit job button for the job")
     public void i_click_edit_job_button() throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                         + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId()))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("jobName", cucumberTestContext.currentJob.getName()))
@@ -104,7 +104,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with valid data name {string}, description {string}, and due date {string}")
     public void i_submit_edit_job_form_valid(String name, String description, String dueDate) throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", description)
@@ -121,7 +121,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with invalid name {string}")
     public void i_submit_edit_job_form_invalid_name(String invalidName) throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", invalidName)
                         .param("jobDescription", "Valid description")
@@ -131,7 +131,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with description {string}")
     public void i_submit_edit_job_form_invalid_description(String description) throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", description)
@@ -141,7 +141,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with due date {string}")
     public void i_submit_edit_job_form_invalid_due_date(String date) throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", "Valid Description")
@@ -152,7 +152,7 @@ public class U14_edit_renovation_job_step_defs {
     @When("I submit the edit job form with name {string}, description of 513 characters, and due date {string}")
     public void i_submit_edit_form_with_long_description(String name, String dueDate) throws Exception {
         String longDescription = "a".repeat(513);
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", longDescription)
@@ -162,20 +162,20 @@ public class U14_edit_renovation_job_step_defs {
 
     @Then("I see an error message {string}")
     public void i_see_error_message(String errorMessage) throws Exception {
-        String content = cucumberTestContext.mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(errorMessage));
     }
 
     @Then("I see a description character counter")
     public void i_see_description_character_counter() throws Exception {
-        String content = cucumberTestContext.mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("id=\"counter\""));
         assertThat(content, containsString("/ 512"));
     }
 
     @Then("I see only the rooms related to the renovation")
     public void i_see_only_renovation_rooms() throws Exception {
-        String content = cucumberTestContext.mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         for (Room room : cucumberTestContext.currentRenovation.getRooms()) {
             assertThat(content, containsString(room.getName()));
         }
@@ -183,7 +183,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I click Cancel button")
     public void i_click_cancel_button() throws Exception {
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf()))
                 .andReturn();
     }
