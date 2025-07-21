@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
@@ -8,20 +9,26 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6002_add_location_to_job_step_defs {
@@ -31,6 +38,9 @@ public class U6002_add_location_to_job_step_defs {
     private UserRepository userRepository;
     @Autowired
     private JobService jobService;
+    @Autowired
+    private RenovationService renovationService;
+    private MvcResult addJobPage;
     private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
@@ -99,5 +109,34 @@ public class U6002_add_location_to_job_step_defs {
         Assertions.assertNotNull(jobLocation);
         Assertions.assertEquals(jobLocation.getCity(), this.city);
         Assertions.assertEquals(jobLocation.getSuburb(), this.suburb);
+    }
+
+    @Given("I add valid location with suburb {string} and city {string}")
+    public void i_add_valid_location_with_suburb_and_city(String suburb, String city) {
+        Location newLocation= new Location("testAddress", suburb, city,
+                "testPostCode", "testCountry");
+        cucumberTestContext.currentRenovation.setLocation(newLocation);
+        renovationService.updateRenovationRecord(cucumberTestContext.currentRenovation);
+    }
+
+    @When("I navigate to the add job form")
+    public void i_navigate_to_the_add_job_form() throws Exception {
+        addJobPage = mockMvc.perform(get("/renovation/{id}/job/new/{recordId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.currentRenovation.getRenovationId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("addJob"))
+                .andReturn();
+    }
+
+    @Then("the job contains the suburb {string} and the city {string} of the job’s renovation record by default.")
+    public void the_job_contains_the_and_the_of_the_job_s_renovation_record_by_default(String suburb, String city) {
+        ModelAndView modelAndView = addJobPage.getModelAndView();
+        Assertions.assertNotNull(modelAndView); // safety check
+
+        Map<String, Object> model = modelAndView.getModel();
+
+        Assertions.assertEquals(model.get("suburb"), suburb);
+        Assertions.assertEquals(model.get("city"), city);
     }
 }
