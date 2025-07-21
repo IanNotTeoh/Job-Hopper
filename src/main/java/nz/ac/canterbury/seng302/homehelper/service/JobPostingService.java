@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
 @Service
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
@@ -80,10 +79,20 @@ public class JobPostingService {
 
     /**
      * check if a given job is posted
+     *
      * @param jobId the identifier of the job
      * @return true if job is posted
      */
     public boolean isJobPosted(Long jobId) {
         return jobPostingRepository.findJobPostingByJobId(jobId).isPresent();
+    }
+
+    /**
+     * Delete a posted job by job posting id
+     *
+     * @param jobPostingId the id of the posting to remove
+     */
+    public void deleteJobPosting(Long jobPostingId) {
+        jobPostingRepository.deleteById(jobPostingId);
     }
 }

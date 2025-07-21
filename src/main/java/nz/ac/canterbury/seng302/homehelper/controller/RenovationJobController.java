@@ -608,7 +608,7 @@ public class RenovationJobController {
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob(jobId);
-        if (displayJob.isEmpty()) {
+        if (displayJob.isEmpty() || jobPostingService.isJobPosted(jobId)) {
             return REDIRECT_HOME;
         }
         model.addAttribute("userOwnsJob", true);
@@ -674,7 +674,7 @@ public class RenovationJobController {
         Job job = displayJob.get();
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
-        if (errors.isEmpty()) {
+        if (errors.isEmpty() || jobPostingService.isJobPosted(jobId)) {
             try {
                 createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
             } catch (Exception e) {
@@ -683,7 +683,7 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
-            return "jobDetails";
+            return "redirect:/renovation/" + userId + "/job/" + jobId;
         } else {
             logger.info(errors.toString());
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
@@ -741,5 +741,38 @@ public class RenovationJobController {
         model.addAttribute("numWorkers", numWorkers);
         model.addAttribute("suburb", suburb);
         model.addAttribute("city", city);
+    }
+
+    /**
+     * delete a job posting (doesn't delete the real job) and redirects to job details page
+     * returns error page when user is not authenticated or is not the owner of the job.
+     *
+     * @param userId id of the user
+     * @param jobId  id of the job
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the redirect path to job details page
+     */
+    @PostMapping("/job/post/delete/{userId}/{jobId}")
+    public String deleteJobPosting(@PathVariable Long userId,
+                                   @PathVariable Long jobId,
+                                   Model model) {
+        logger.info("/job/post/delete/" + userId + "/" + jobId);
+
+        try {
+            if (!sessionValidator.isUserLoggedIn(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
+            }
+            Optional<JobPosting> jobPosting = jobPostingService.getJobPostingByJobId(jobId);
+            jobPosting.ifPresent(posting -> jobPostingService.deleteJobPosting(posting.getJobPostingId()));
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
+        logger.info("redirect:/renovation/{userId}/job/{jobId}");
+        return "redirect:/renovation/" + userId + "/job/" + jobId;
     }
 }
