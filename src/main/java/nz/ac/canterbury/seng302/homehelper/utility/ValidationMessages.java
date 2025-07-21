@@ -32,7 +32,7 @@ public class ValidationMessages {
     public static final String SIGNUP_CODE_ERROR_ATTRIBUTE = "signUpCodeErrorMessage";
     public static final String RESET_PASSWORD_EXPIRED_ATTRIBUTE = "resetPasswordLinkExpired";
     public static final String INVALID_ROOM_NAME_FORMAT = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
-    public static final String INVALID_ROOM_NAME_LENGTH = "Room name cannot be over 55 characters long";
+    public static final String INVALID_ROOM_NAME_LENGTH = "Room name cannot be longer than 55 characters";
     public static final String INVALID_LOGIN_CREDENTIALS = "The email address is unknown, or the password is invalid";
     public static final String PASSWORD_MISMATCH = "Passwords do not match";
     public static final String PREEXISTING_EMAIL = "This email address is already in use.";
@@ -54,7 +54,7 @@ public class ValidationMessages {
     public static final String USER_NOT_FOUND = "User not found";
     public static final String INVALID_RENOVATION_NAME_FORMAT = "Renovation record name must only include letters," +
             "numbers, spaces, dots, hyphens or apostrophes";
-    public static final String INVALID_RENOVATION_NAME_LENGTH = "Renovation name cannot be over 55 characters long";
+    public static final String INVALID_RENOVATION_NAME_LENGTH = "Renovation name cannot be longer than 55 characters";
     public static final String PREEXISTING_RENOVATION_NAME = "Renovation record name already in use";
     public static final String RENOVATION_NAME_EMPTY = "Renovation name cannot be empty";
     public static final String INVALID_RENOVATION_DESCRIPTION_LENGTH = "Renovation record description must be 512 characters or less";
@@ -69,7 +69,7 @@ public class ValidationMessages {
     public static final String EXPIRED_PASSWORD_RESET_LINK = "Reset password link has expired";
     public static final String INVALID_CREDENTIALS = "Invalid credentials.";
     public static final String USER_NOT_REGISTERED = "User not registered, please try again";
-    public static final String INVALID_DATE_FORMAT = "Date is not in valid format, DD/MM/YYYY";
+    public static final String INVALID_DATE_FORMAT = "Date is not in valid format (DD/MM/YYYY)";
     public static final String RENOVATION_JOB_DATE_ERROR_ATTRIBUTE = "renovationJobDateErrorMessage";
     public static final String DATE_IN_PAST_ERROR = "Due date must be in the future";
     public static final String INVALID_JOB_NAME_FORMAT = "Job name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
