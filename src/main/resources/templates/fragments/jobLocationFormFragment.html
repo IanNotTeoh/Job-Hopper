@@ -10,11 +10,7 @@
                    placeholder="e.g., Ranoa"
                    type = "text"
                    th:name="suburb"
-                   th:value="${job != null and
-                   job.getLocation() != null and
-                   job.getLocation().getSuburb() != null
-                   ? job.getLocation().getSuburb() : ''}"
-            />
+                   th:value="${suburb}"/>
         </div>
         <div class="alert alert-danger mt-2"
              role="alert" th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}">
@@ -27,10 +23,7 @@
             <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
                    type = "text"
                    th:name="city"
-                   th:value="${job != null and
-                   job.getLocation() != null and
-                   job.getLocation().getCity() != null
-                   ? job.getLocation().getCity() : ''}"
+                   th:value="${city}"
             />
         </div>
         <div class="alert alert-danger mt-2"
