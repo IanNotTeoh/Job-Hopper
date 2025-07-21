@@ -626,7 +626,6 @@ public class RenovationJobController {
      * the confirmation modal in the following request.
      *
      * @param userId          the ID of the user posting the job
-     * @param recordId        the ID of the record associated with the job
      * @param jobId           the ID of the job being posted
      * @param jobPoints       the points associated with the job
      * @param numWorkers      the number of workers required for the job
@@ -636,9 +635,8 @@ public class RenovationJobController {
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */
-    @PostMapping("/job/post/{userId}/{recordId}/{jobId}")
+    @PostMapping("/job/post/{userId}/{jobId}")
     public String checkJobPostingValidity(@PathVariable Long userId,
-                                          @PathVariable Long recordId,
                                           @PathVariable Long jobId,
                                           @RequestParam(name = "jobPoints", required = false) String jobPoints,
                                           @RequestParam(name = "numWorkers", required = false) String numWorkers,
@@ -647,7 +645,7 @@ public class RenovationJobController {
                                           @RequestParam(name = "city", required = false) String city,
                                           Model model) {
 
-        logger.info("POST /job/post/{userId}/{recordId}/{jobId}");
+        logger.info("POST /job/post/{}/{}", userId, jobId);
 
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;

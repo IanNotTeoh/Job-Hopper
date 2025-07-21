@@ -2,7 +2,7 @@
     <div aria-hidden="true" class="modal fade" id="PostJob" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <form class="modal-content m-3 p-3" method="post"
-                  th:action="@{/job/post/{id}/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
+                  th:action="@{/job/post/{id}/{jobId} (id=${userId}, jobId=${jobId})}">
                 <div class="modal-header flex-column align-items-start break-long-text">
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1">
@@ -30,8 +30,8 @@
                                     id="jobPoints"
                                     name="jobPoints"
                                     placeholder="Enter job points"
-                                    type="text"
                                     th:value="${jobPoints != null and pointsErrorMessage == null ? jobPoints : ''}"
+                                    type="text"
                             >
                             <div class="alert alert-danger mt-2"
                                  role="alert"
@@ -50,8 +50,8 @@
                                     id="numWorkers"
                                     name="numWorkers"
                                     placeholder="Enter number of workers"
-                                    type="text"
                                     th:value="${numWorkers != null and numWorkersErrorMessage == null ? numWorkers : ''}"
+                                    type="text"
                             >
                             <div class="alert alert-danger mt-2"
                                  role="alert"

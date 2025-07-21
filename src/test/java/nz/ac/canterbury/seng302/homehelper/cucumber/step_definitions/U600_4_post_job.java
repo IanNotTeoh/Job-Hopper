@@ -38,8 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -87,11 +85,13 @@ public class U600_4_post_job {
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }
+
     @After
     public void cleanUpJobEntities() {
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
     }
+
     @Given("I created a job and I am viewing its profile")
     public void iAmViewingMyOwnJob() throws Exception {
         savedRenovation = renovationService.newRenovationRecord(cucumberTestContext.currentRenovation);
@@ -119,9 +119,8 @@ public class U600_4_post_job {
 
     @Then("I am asked to provide the number of people wanted for the job,the point value of the job,location")
     public void iShouldBePromptedToProvideRequiredFields() throws Exception {
-        mockMvc.perform(post("/job/post/{userId}/{recordId}/{jobId}",
+        mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        savedRenovation.getRenovationId(),
                         job.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
@@ -144,9 +143,8 @@ public class U600_4_post_job {
 
     @Then("an error message \"Suburb contains invalid characters.\" displays and the form is not saved")
     public void an_error_message_displays_and_form_is_not_saved() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(post("/job/post/{userId}/{recordId}/{jobId}",
+        mvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        cucumberTestContext.currentRenovation.getRenovationId(),
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("suburb", suburb))
@@ -165,15 +163,14 @@ public class U600_4_post_job {
     }
 
     @When("{string} contains non-valid characters")
-    public void my_input_contains_non_valid_characters (String numWorkers) {
+    public void my_input_contains_non_valid_characters(String numWorkers) {
         Assertions.assertNotNull(renovationValidator.validateJobPost(null, numWorkers, null, null));
     }
 
     @Then("an error message tells me that \"Number of people contains invalid characters.\" and the form is not saved")
-    public void error_message_says_num_people_contains_invalid_chars_and_form_is_not_saved () throws Exception {
-        MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+    public void error_message_says_num_people_contains_invalid_chars_and_form_is_not_saved() throws Exception {
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentRenovation.getRenovationId() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("numWorkers", numWorkers))
@@ -193,9 +190,8 @@ public class U600_4_post_job {
 
     @Then("an error message tells me that \"Number of people must be between 1 and 100.\" and the form is not saved")
     public void error_message_says_num_people_must_be_between_1_and_100_and_form_not_saved() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentRenovation.getRenovationId() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("numWorkers", numWorkers))
@@ -220,9 +216,8 @@ public class U600_4_post_job {
 
     @Then("an error message tells me that \"Number of points contains invalid characters.\" and the form is not saved")
     public void error_message_says_points_contains_invalid_chars_and_form_not_saved() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentRenovation.getRenovationId() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("jobPoints", pointNumber))
@@ -242,9 +237,8 @@ public class U600_4_post_job {
 
     @Then("an error message tells me that \"Number of points must be between 1 and 100.\" and the form is not saved")
     public void error_message_says_points_must_be_between_1_and_100_and_form_not_saved() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentRenovation.getRenovationId() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("jobPoints", pointNumber))
