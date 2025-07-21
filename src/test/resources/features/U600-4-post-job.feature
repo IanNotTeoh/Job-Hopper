@@ -5,6 +5,17 @@ Feature: Post job
     And I have a renovation record
     And the renovation record has a job
 
+Scenario: AC2
+  Given I created a job and I am viewing its profile
+  When  I click on the “Post Job” button
+  Then I am asked to provide the number of people wanted for the job,the point value of the job,location
+
+  Scenario: AC3
+    Given I created a job and I am viewing its profile
+    When  I click on the “Post Job” button
+    And complete the form with correct values and click next and post job
+   Then the job should be successfully marked as "Posted"
+
 
   Scenario Outline: AC4
   Given I have supplied a <Suburb> for a job location
@@ -13,7 +24,7 @@ Feature: Post job
 
     Examples:
       | Suburb      |
-      | "@Selwyn"   |
+      | "@Sdelwyn"   |
       | "(&^%^(&^%" |
       | "$elwyn"    |
 
