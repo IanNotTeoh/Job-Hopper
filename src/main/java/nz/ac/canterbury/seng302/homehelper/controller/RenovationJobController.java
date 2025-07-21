@@ -453,7 +453,10 @@ public class RenovationJobController {
             Job job = displayJob.get();
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
-
+            if (job.getLocation() != null) {
+                Location jobLocation = job.getLocation();
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, jobPostingService, userService, displayJob, jobId);
 
@@ -706,7 +709,7 @@ public class RenovationJobController {
         Location location = locationService.createJobLocation(suburb, city);
         int jobWorkers = Integer.parseInt(numWorkers.trim());
         int pointValue = Integer.parseInt(jobPoints.trim());
-        JobPosting createdJobPosting = jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
     }
 
     /**

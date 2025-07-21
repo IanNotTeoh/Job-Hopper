@@ -43,10 +43,10 @@
                                         <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                     </svg>
                                     <span th:if="${suburb != null}"
-                                          th:text="${suburb + ', ' + city}">
+                                          th:text="${#strings.abbreviate(suburb,20) + ', ' + #strings.abbreviate(city,20)}">
                                         </span>
                                     <span th:if="${suburb == null}"
-                                          th:text="${city}">
+                                          th:text="${#strings.abbreviate(city,25)}">
                                         </span>
                                     <input type="hidden" name="suburb" th:value="${suburb}" />
                                     <input type="hidden" name="city" th:value="${city}" />
