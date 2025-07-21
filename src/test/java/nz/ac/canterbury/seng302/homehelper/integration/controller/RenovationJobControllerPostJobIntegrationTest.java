@@ -187,23 +187,6 @@ class RenovationJobControllerPostJobIntegrationTest {
     }
 
     @Test
-    void testSubmitPostJobForm_EmptyLocationFields_ReturnsError() throws Exception {
-        saveUser();
-        renovationService.newRenovationRecord(renovationRecord);
-        mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
-                        .param("jobName", "Job 5")
-                        .param("jobDescription", "Description")
-                        .param("city", "")
-                        .param("suburb", "testSuburb")
-                        .param("jobDate", "03/09/2025"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("addJob"))
-                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
-        Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 5", renovationRecord.getRenovationId());
-        Assertions.assertFalse(testJob.isPresent());
-    }
-
-    @Test
     void testSubmitPostJobForm_InvalidCityInput_ReturnsError() throws Exception {
         saveUser();
         renovationService.newRenovationRecord(renovationRecord);

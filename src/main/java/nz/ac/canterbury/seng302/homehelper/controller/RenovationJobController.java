@@ -307,7 +307,7 @@ public class RenovationJobController {
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return REDIRECT_RENOVATION + userId + "/view/" + renovationRecord.getRenovationId();
+                return REDIRECT_RENOVATION + userId + "/job/" + jobId;
             } else {
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
                     model.addAttribute(HAS_LOCATION_ERROR, true);
