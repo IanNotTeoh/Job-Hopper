@@ -1,9 +1,9 @@
 <div th:fragment="postJobModal">
     <div aria-hidden="true" class="modal fade" id="PostJob" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
-            <form class="modal-content" method="post"
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <form class="modal-content m-3 p-3" method="post"
                   th:action="@{/job/post/{id}/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
-                <div class="modal-header flex-column align-items-start">
+                <div class="modal-header flex-column align-items-start break-long-text">
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1">
                         Post Job -
