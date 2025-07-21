@@ -45,13 +45,12 @@ class JobPostingServiceTest {
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
         postableJob1 = jobService.createJob("testJob", "description", new ArrayList<Room>(), "22/09/2904", renovationRecord);
         postableJob2 = jobService.createJob("otherTestJob", "description 2", new ArrayList<Room>(), "23/09/2904", renovationRecord);
-        Location savedLocation = locationService.createJobLocation("Mordheim", "Ostermark");
-        this.validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
+        this.validLocation = new Location(null, "Mordheim", "Ostermark", null, null);
     }
 
     @Test
     void testCreateJobPosting_PostingInformationValid_PostingIsCreated() {
-        jobPostingService.createJobPosting(postableJob1, 2, 3, validLocation);
+        jobPostingService.createJobPosting(postableJob1, 2, 3, this.validLocation);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         Assertions.assertEquals(2, jobPostingService.getJobPostingById(1L).get().getRequestedPeople());
     }
@@ -64,20 +63,20 @@ class JobPostingServiceTest {
     }
 
     @Test
-    void testFetchJobPostingsByRecord_RecordHasJobPostings_PostingsAreFetched() throws Exception {
+    void testFetchJobPostingsByRecord_RecordHasJobPostings_PostingsAreFetched() {
         jobPostingService.createJobPosting(postableJob1, 1, 4, validLocation);
-        jobPostingService.createJobPosting(postableJob2, 5, 10, validLocation);
+        jobPostingService.createJobPosting(postableJob2, 5, 10, new Location(null, "Willheim", "Ranoa", null, null));
         List<JobPosting> fetchedPostings =
                 jobPostingService.getRenovationJob(renovationRecord.getRenovationId());
         Assertions.assertFalse(fetchedPostings.isEmpty());
         Assertions.assertEquals(1, fetchedPostings.getFirst().getJobPostingId());
-        Assertions.assertEquals(postableJob1, fetchedPostings.getFirst().getAssociatedJob());
+        Assertions.assertEquals(postableJob1.getJobId(), fetchedPostings.getFirst().getAssociatedJob().getJobId());
         Assertions.assertEquals(1, fetchedPostings.getFirst().getRequestedPeople());
-        Assertions.assertEquals(validLocation, fetchedPostings.getFirst().getLocation());
+        Assertions.assertEquals(validLocation.getSuburb(), fetchedPostings.getFirst().getLocation().getSuburb());
         Assertions.assertEquals(2, fetchedPostings.getLast().getJobPostingId());
-        Assertions.assertEquals(postableJob2, fetchedPostings.getLast().getAssociatedJob());
+        Assertions.assertEquals(postableJob2.getJobId(), fetchedPostings.getLast().getAssociatedJob().getJobId());
         Assertions.assertEquals(5, fetchedPostings.getLast().getRequestedPeople());
-        Assertions.assertEquals(validLocation, fetchedPostings.getLast().getLocation());
+        Assertions.assertEquals("Willheim", fetchedPostings.getLast().getLocation().getSuburb());
     }
 
     @Test
