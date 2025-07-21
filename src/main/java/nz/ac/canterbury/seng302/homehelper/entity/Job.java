@@ -43,6 +43,10 @@ public class Job {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private List<Tag> tags;
+
     /**
      * Creates a new job
      *
@@ -57,6 +61,7 @@ public class Job {
         this.renovationRecord = renovationRecord;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
+        this.tags = new ArrayList<>();
     }
 
     /**
@@ -64,12 +69,13 @@ public class Job {
      */
     public Job() {
     }
-    public void setJobId(Long jobId) {
-        this.jobId = jobId;
-    }
 
     public Long getJobId() {
         return jobId;
+    }
+
+    public void setJobId(Long jobId) {
+        this.jobId = jobId;
     }
 
     public LocalDate getDueDate() {
@@ -138,5 +144,24 @@ public class Job {
 
     public void removeImageFilename(String filename) {
         this.imageFilenames.remove(filename);
+    }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<Tag> tags) {
+        this.tags = tags;
+    }
+
+    /**
+     * Adds the specified tag to this renovation record if it is not already associated.
+     *
+     * @param tag the tag entity to add
+     */
+    public void addTag(Tag tag) {
+        if (tag != null && !this.tags.contains(tag)) {
+            this.tags.add(tag);
+        }
     }
 }

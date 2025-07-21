@@ -53,7 +53,6 @@ public class RenovationValidator {
     private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
 
-
     @Autowired
     public RenovationValidator(RenovationService recordService, ProfanityService profanityService) {
         this.recordService = recordService;

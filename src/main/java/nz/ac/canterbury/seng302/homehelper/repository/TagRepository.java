@@ -44,43 +44,22 @@ public interface TagRepository extends CrudRepository<Tag, Long> {
     List<Tag> findAll();
 
     /**
-     * Gets all tags by their associated renovation
-     *
-     * @param renovationId Long renovation_id to uniquely identify a renovation
-     * @return all Tags currently saved in persistence
-     */
-    @Query("SELECT f FROM Tag f JOIN f.renovationRecords r WHERE r.renovationId = :renovationId")
-    Optional<List<Tag>> findAllTagsByRecord(@Param("renovationId") Long renovationId);
-
-    /**
-     * Gets a tag for a renovation record
-     *
-     * @param tagId        Long tag_id to uniquely identify a tag
-     * @param renovationId Long renovation_id to uniquely identify a renovation
-     * @return all Tags currently saved in persistence
-     */
-    @Query("SELECT f FROM Tag f JOIN f.renovationRecords r WHERE f.tagId = :tag_id AND r.renovationId = :renovationId")
-    Optional<Tag> findTagByTagAndRenovationIds(@Param("tag_id") Long tagId, @Param("renovationId") Long renovationId);
-
-
-    /**
      * Finds tags whose names contain the specified query string (case-insensitive).
      *
      * @param q the partial tag name to search for
      * @return a list of matching tags
      */
-    @Query("SELECT f FROM Tag f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    @Query("SELECT f FROM Tag f WHERE LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '\\'")
     List<Tag> findTagsByQuery(@Param("query") String q, Pageable pageable);
 
 
     /**
-     * Deletes renovation record association to a tag
+     * Deletes job association to a tag
      *
-     * @param renovationId uniquely identifies a renovation
+     * @param jobId uniquely identifies a job
      */
     @Modifying
     @Transactional
-    @Query(value = "DELETE FROM tags WHERE renovation_id = :renovationId AND tag_id = :tagId", nativeQuery = true)
-    int deleteTagAssociationsByRenovationId(@Param("renovationId") Long renovationId, @Param("tagId") Long tagId);
-
+    @Query(value = "DELETE FROM tags WHERE jobId = :jobId AND tag_id = :tagId", nativeQuery = true)
+    int deleteTagAssociationsByJobId(@Param("jobId") Long jobId, @Param("tagId") Long tagId);
 }

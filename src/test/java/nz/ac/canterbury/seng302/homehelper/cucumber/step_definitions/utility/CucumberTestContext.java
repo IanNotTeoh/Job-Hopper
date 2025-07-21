@@ -13,5 +13,5 @@ public class CucumberTestContext {
     public UserProfile currentUser;
     public RenovationRecord currentRenovation;
     public Job currentJob;
-    public MvcResult mvcResult;
+    public MvcResult currentMvcResult;
 }

@@ -4,10 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -59,7 +56,8 @@ public class RenovationJobControllerTest {
     private LocationService locationService;
     @MockBean
     private LocationValidator locationValidator;
-
+    @MockBean
+    private JobValidator jobValidator;
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {

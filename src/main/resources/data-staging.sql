@@ -750,7 +750,7 @@ WHERE NOT EXISTS (SELECT 1 FROM renovation_record WHERE user_id = 3 AND name = '
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Full Renovation Record',
-       'This renovation record has 10 pages of jobs, 5 rooms, and 5 tags',
+       'This renovation record has 10 pages of jobs, 5 rooms',
        '2025-03-23 03:10:24',
        3,
        true,
@@ -829,72 +829,72 @@ WHERE NOT EXISTS (SELECT 1
                   WHERE name = 'Hallway'
                     AND renovation_id = 101);
 
-INSERT INTO tag (name)
-SELECT 'Electrical'
-WHERE NOT EXISTS (SELECT 1
-                  FROM tag
-                  WHERE name = 'Electrical');
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 101, tag_id
-FROM tag
-WHERE name = 'Electrical'
-  AND NOT EXISTS (SELECT 1 FROM tags t WHERE t.renovation_id = 101 AND t.tag_id = tag.tag_id);
-
-INSERT INTO tag (name)
-SELECT 'Plumbing'
-WHERE NOT EXISTS (SELECT 1
-                  FROM tag
-                  WHERE name = 'Plumbing');
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 101, tag_id
-FROM tag
-WHERE name = 'Plumbing'
-  AND NOT EXISTS (SELECT 1 FROM tags t WHERE t.renovation_id = 101 AND t.tag_id = tag.tag_id);
-
-INSERT INTO tag (name)
-SELECT 'Painting'
-WHERE NOT EXISTS (SELECT 1
-                  FROM tag
-                  WHERE name = 'Painting');
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 101, tag_id
-FROM tag
-WHERE name = 'Painting'
-  AND NOT EXISTS (SELECT 1 FROM tags t WHERE t.renovation_id = 101 AND t.tag_id = tag.tag_id);
-
-INSERT INTO tag (name)
-SELECT 'Flooring'
-WHERE NOT EXISTS (SELECT 1
-                  FROM tag
-                  WHERE name = 'Flooring');
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 101, tag_id
-FROM tag
-WHERE name = 'Flooring'
-  AND NOT EXISTS (SELECT 1 FROM tags t WHERE t.renovation_id = 101 AND t.tag_id = tag.tag_id);
-
-INSERT INTO tag (name)
-SELECT 'Demolition'
-WHERE NOT EXISTS (SELECT 1
-                  FROM tag
-                  WHERE name = 'Demolition');
-
-INSERT INTO tags (renovation_id, tag_id)
-SELECT 101, tag_id
-FROM tag
-WHERE name = 'Demolition'
-  AND NOT EXISTS (SELECT 1 FROM tags t WHERE t.renovation_id = 101 AND t.tag_id = tag.tag_id);
-
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Job 1', 'Description for job 1', 'bi-screwdriver', '2025-06-20', 101
+SELECT 'Job with tags', 'Description for job 1', 'bi-screwdriver', '2025-06-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1'
                     AND renovation_id = 101);
+
+INSERT INTO tag (name)
+SELECT 'Electrical'
+    WHERE NOT EXISTS (SELECT 1
+                  FROM tag
+                  WHERE name = 'Electrical');
+
+INSERT INTO job_tag (job_id, tag_id)
+SELECT 1, tag_id
+FROM tag
+WHERE name = 'Electrical'
+  AND NOT EXISTS (SELECT 1 FROM job_tag t WHERE t.job_id = 1 AND t.tag_id = tag.tag_id);
+
+INSERT INTO tag (name)
+SELECT 'Plumbing'
+    WHERE NOT EXISTS (SELECT 1
+                  FROM tag
+                  WHERE name = 'Plumbing');
+
+INSERT INTO job_tag (job_id, tag_id)
+SELECT 1, tag_id
+FROM tag
+WHERE name = 'Plumbing'
+  AND NOT EXISTS (SELECT 1 FROM job_tag t WHERE t.job_id = 1 AND t.tag_id = tag.tag_id);
+
+INSERT INTO tag (name)
+SELECT 'Painting'
+    WHERE NOT EXISTS (SELECT 1
+                  FROM tag
+                  WHERE name = 'Painting');
+
+INSERT INTO job_tag (job_id, tag_id)
+SELECT 1, tag_id
+FROM tag
+WHERE name = 'Painting'
+  AND NOT EXISTS (SELECT 1 FROM job_tag t WHERE t.job_id = 1 AND t.tag_id = tag.tag_id);
+
+INSERT INTO tag (name)
+SELECT 'Flooring'
+    WHERE NOT EXISTS (SELECT 1
+                  FROM tag
+                  WHERE name = 'Flooring');
+
+INSERT INTO job_tag (job_id, tag_id)
+SELECT 1, tag_id
+FROM tag
+WHERE name = 'Flooring'
+  AND NOT EXISTS (SELECT 1 FROM job_tag t WHERE t.job_id = 1 AND t.tag_id = tag.tag_id);
+
+INSERT INTO tag (name)
+SELECT 'Demolition'
+    WHERE NOT EXISTS (SELECT 1
+                  FROM tag
+                  WHERE name = 'Demolition');
+
+INSERT INTO job_tag (job_id, tag_id)
+SELECT 1, tag_id
+FROM tag
+WHERE name = 'Demolition'
+  AND NOT EXISTS (SELECT 1 FROM job_tag t WHERE t.job_id = 1 AND t.tag_id = tag.tag_id);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
 SELECT 'Job 2', 'Description for job 2', 'bi-screwdriver', '2025-07-01', 101
