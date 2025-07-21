@@ -48,7 +48,7 @@ Feature: Edit Renovation Job
 
   Scenario Outline: AC9 - Submit job form with invalid due date format
     When I submit the edit job form with due date "<Due date>"
-    Then I see an error message "Date is not in valid format, DD/MM/YYYY"
+    Then I see an error message "Date is not in valid format (DD/MM/YYYY)"
 
     Examples:
       | Due date     |
