@@ -111,20 +111,6 @@
                     </div>
                 </div>
 
-                <!--Job Location dropdown-->
-                <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
-                   data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle"
-                   onclick="toggleArrow()">
-                    <label class="form-label h4 fw-semibold"
-                           id="locationToggleText">Edit
-                        Location</label>
-                    <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
-                </p>
-                <div class="collapse" id="locationSection">
-                    <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
-                </div>
-                <input autofocus id="locationHasError"
-                       th:if="${hasLocationError}" type="hidden" value="true"/>
 
                 <div class="alert alert-danger mt-2"
                      role="alert"
@@ -151,6 +137,22 @@
                 <div class="alert alert-danger mt-2 d-none" id="clientSideFileUploadError" role="alert">
                     <span id="clientSideFileUploadErrorMessage"></span>
                 </div>
+
+                <!--Job Location dropdown-->
+                <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
+                   data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle"
+                   onclick="toggleArrow()">
+                    <label class="form-label h4 fw-semibold"
+                           id="locationToggleText">Edit
+                        Location</label>
+                    <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
+                </p>
+                <div class="collapse" id="locationSection">
+                    <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
+                </div>
+                <input autofocus id="locationHasError"
+                       th:if="${hasLocationError}" type="hidden" value="true"/>
+
 
                 <div class="alert alert-danger mt-2"
                      role="alert"
