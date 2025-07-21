@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -33,11 +34,13 @@ class JobPostingServiceTest {
     private Job postableJob2;
     private Location validLocation;
     @Autowired
+    private LocationService locationService;
+    @Autowired
     private JobService jobService;
     @Autowired
     private JobPostingService jobPostingService;
     @Autowired
-    private LocationService locationService;
+    private LocationRepository locationRepository;
 
     @BeforeEach
     void setup() {
@@ -45,12 +48,14 @@ class JobPostingServiceTest {
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
         postableJob1 = jobService.createJob("testJob", "description", new ArrayList<Room>(), "22/09/2904", renovationRecord);
         postableJob2 = jobService.createJob("otherTestJob", "description 2", new ArrayList<Room>(), "23/09/2904", renovationRecord);
-        Location savedLocation = locationService.createJobLocation("Mordheim", "Ostermark");
-        this.validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
+        validLocation = locationService.updateOrAddJobLocationById("Mordheim", "Ostermark", postableJob1.getJobId());
+        locationRepository.save(validLocation);
     }
 
     @Test
     void testCreateJobPosting_PostingInformationValid_PostingIsCreated() {
+        locationRepository.save(validLocation);
+        locationRepository.save(this.validLocation);
         jobPostingService.createJobPosting(postableJob1, 2, 3, validLocation);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         Assertions.assertEquals(2, jobPostingService.getJobPostingById(1L).get().getRequestedPeople());
@@ -58,6 +63,7 @@ class JobPostingServiceTest {
 
     @Test
     void testFetchJobPostingOfJob_JobHasPosting_PostingIsFetched() {
+        Location validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
         jobPostingService.createJobPosting(postableJob1, 9, 11, validLocation);
         Assertions.assertFalse(jobPostingService.getJobPostingByJobId(postableJob1.getJobId()).isEmpty());
         Assertions.assertEquals(9, jobPostingService.getJobPostingByJobId(postableJob1.getJobId()).get().getRequestedPeople());
@@ -65,6 +71,7 @@ class JobPostingServiceTest {
 
     @Test
     void testFetchJobPostingsByRecord_RecordHasJobPostings_PostingsAreFetched() throws Exception {
+        Location validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
         jobPostingService.createJobPosting(postableJob1, 1, 4, validLocation);
         jobPostingService.createJobPosting(postableJob2, 5, 10, validLocation);
         List<JobPosting> fetchedPostings =
@@ -89,6 +96,7 @@ class JobPostingServiceTest {
 
     @Test
     void testFindingIfJobIsPosted_JobHasPosting_ReturnsTrue() {
+        Location validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
         jobPostingService.createJobPosting(postableJob1, 12, 23, validLocation);
         Assertions.assertTrue(jobPostingService.isJobPosted(postableJob1.getJobId()));
     }
@@ -100,6 +108,7 @@ class JobPostingServiceTest {
 
     @Test
     void testUpdateJobPosting_PostingInformationIsValid_JobPostingIsUpdated() {
+        Location validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
         jobPostingService.createJobPosting(postableJob1, 16, 9, validLocation);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         JobPosting testPosting = jobPostingService.getJobPostingById(1L).get();
@@ -111,6 +120,7 @@ class JobPostingServiceTest {
 
     @Test
     void testDeleteJobPosting_PostingInformationIsValid_JobPostingIsUpdated() {
+        Location validLocation = locationService.createJobLocation("Mordheim", "Ostermark");
         jobPostingService.createJobPosting(postableJob1, 35, 99, validLocation);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         JobPosting testPosting = jobPostingService.getJobPostingById(1L).get();
