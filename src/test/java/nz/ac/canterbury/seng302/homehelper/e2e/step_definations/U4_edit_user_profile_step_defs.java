@@ -6,14 +6,44 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
-import javax.xml.crypto.Data;
 import java.util.Map;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
+@SpringBootTest
 public class U4_edit_user_profile_step_defs {
+    private final String validUserPassword_1 = "Password123!";
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", "testImage.jpg", validUserPassword_1);
+
+    @Autowired
+    private final AuthenticationManager authenticationManager;
+    @Autowired
+    private UserService userService;
+
+    public U4_edit_user_profile_step_defs(AuthenticationManager authenticationManager) {
+        this.authenticationManager = authenticationManager;
+    }
+
+    @PostConstruct
+    private void setup() {
+        UserProfile user = userService.addUser(validUser_1);
+        Authentication key = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
+                        validUserPassword_1));
+
+        SecurityContextHolder.getContext().setAuthentication(key);
+    }
 
     @Given("I am on my user profile page")
     public void iAmOnMyUserProfilePage() {
@@ -36,10 +66,10 @@ public class U4_edit_user_profile_step_defs {
         assertThat(RunE2ETests.page.locator("#email")).hasText(email);
     }
 
-   //hmmm
+
     @And("my password field is empty")
     public void myPasswordFieldIsEmpty() {
-
+        assertThat(RunE2ETests.page.locator("#secondaryFull2")).isEmpty();
     }
 
     @Given("I am on the edit profile form")
@@ -75,40 +105,41 @@ public class U4_edit_user_profile_step_defs {
     }
 
     @When("I enter {string} as {string}")
-    public void iEnterAs(String Name, String Value) {
-        if(Name.equals("First Name")) {
-            RunE2ETests.page.locator("#firstName").fill(Value);
-        } else if (Name.equals("Last Name")) {
-            RunE2ETests.page.locator("#lastName").fill(Value);
+    public void iEnterAs(String name, String value) {
+        if (name.equals("First Name")) {
+            RunE2ETests.page.locator("#firstName").fill(value);
+        } else if (name.equals("Last Name")) {
+            RunE2ETests.page.locator("#lastName").fill(value);
         }
     }
 
-    @Then("The error message tells {string}")
+    @Then("An error message tells {string}")
     public void anErrorMessageTells(String errorMessage) {
         assertThat(RunE2ETests.page.getByRole(AriaRole.ALERT)).hasText(errorMessage);
     }
 
     @And("no changes are saved")
     public void noChangesAreSaved() {
-        //how
+        Assertions.assertTrue(validUser_1.getFirstName() == "Jane" && validUser_1.getLastName() == "Doe" && validUser_1.getEmail() == "jane.doe@example.com");
     }
 
     @When("I enter Email as {string}")
-    public void iEnterEmailAs(String arg0) {
-        
+    public void iEnterEmailAs(String email) {
+        RunE2ETests.page.locator("#email").fill(email);
     }
 
     @And("another user exists with the email {string}")
-    public void anotherUserExistsWithTheEmail(String arg0) {
-        
+    public void anotherUserExistsWithTheEmail(String email) {
+
     }
 
     @Then("I see the error message “This email address is already in use”")
     public void iSeeTheErrorMessageThisEmailAddressIsAlreadyInUse() {
-        
+        assertThat(RunE2ETests.page.getByRole(AriaRole.ALERT)).hasText("This email address is already in use");
     }
 
     @And("no changes have been made to my profile")
     public void noChangesHaveBeenMadeToMyProfile() {
+        //How
     }
 }

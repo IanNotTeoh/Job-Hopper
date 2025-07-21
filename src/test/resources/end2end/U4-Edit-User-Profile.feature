@@ -2,22 +2,22 @@ Feature:  Edit User Profile
 
   Scenario: View Edit Profile
     Given I am on my user profile page
-    When I click the “Edit” button
+    When I click the "Edit" button
     Then I see the edit profile form with the following details prepopulated
-      | Field      | Value                 |
-      | First name | Jane                  |
-      | Last name  | Doe                   |
-      | Email      | jane.doe@example.com  |
+      | Field      | Value                |
+      | First name | Jane                 |
+      | Last name  | Doe                  |
+      | Email      | jane.doe@example.com |
     And my password field is empty
 
-
+#may be wrong
   Scenario: Correctly save edited details and redirect to profile page
     Given I am on the edit profile form
     When I enter valid values for my first name, last name, and email address
-      | Field      | Value                 |
-      | First name | Jane                  |
-      | Last name  | Doe                   |
-      | Email      | jane.doe@example.com  |
+      | Field      | Value                |
+      | First name | Jane                 |
+      | Last name  | Doe                  |
+      | Email      | jane.doe@example.com |
     And I click the "Submit" button
     Then My new details are saved
     And I am taken back to my profile page
@@ -26,7 +26,7 @@ Feature:  Edit User Profile
     Given I am on the edit profile form
     When I enter "<Name>" as "<Value>"
     And I click the "Submit" button
-    Then The error message tells "<Error Message>"
+    Then An error message tells "<Error Message>"
     And no changes are saved
 
     Examples:
@@ -44,7 +44,7 @@ Feature:  Edit User Profile
     And no changes are saved
 
     Examples:
-      | Name       | Value | Error Message                                                                                             |
+      | Name       | Value                                                             | Error Message                                 |
       | First Name | Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | First name must be 64 characters long or less |
       | Last Name  | Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | Last name must be 64 characters long or less  |
 

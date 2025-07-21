@@ -1,7 +1,7 @@
 Feature: U2 - Log in to Home Helper
  # right?
   Scenario: View Sign In button on the home page
-    Given I am on the login form
+    Given I am on the home page
     Then it includes a button labelled "Sign In"
 
   Scenario: Successful login with valid credentials
@@ -22,7 +22,16 @@ Feature: U2 - Log in to Home Helper
     And I click the "Sign In" button
     Then an error message for the image tells me "<Error Message>"
     Examples:
-      | Email | Password | Error Message |
+      | Email             | Password | Error Message                                            |
+      |                   | P@ssw0rd | Email address must be in the form 'jane@doe.nz'          |
+      | user@             | P@ssw0rd | Email address must be in the form 'jane@doe.nz'          |
+      | @domain.com       | P@ssw0rd | Email address must be in the form 'jane@doe.nz'          |
+      | user@@domain.com  | P@ssw0rd | Email address must be in the form 'jane@doe.nz'          |
+      | user @domain.com  | P@ssw0rd | Email address must be in the form 'jane@doe.nz'          |
+      | user@domain       | P@ssw0rd | Email address must be in the form 'jane@doe.nz'          |
+      | janedoe@gmail.com | P@ssw0rd | The email address is unknown, or the password is invalid |
+      | janedoe@gmail.com |          | The email address is unknown, or the password is invalid |
+      | johndoe@gmail.com | P@ssw0rd | The email address is unknown, or the password is invalid |
 
   Scenario: Cancel login and return to home page
     Given I am on the login form
