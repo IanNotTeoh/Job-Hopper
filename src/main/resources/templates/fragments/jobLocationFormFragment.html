@@ -10,8 +10,7 @@
                    placeholder="e.g., Ranoa"
                    type = "text"
                    th:name="suburb"
-                   th:value="${suburb != null and suburbErrorMessage == null ? suburb : ''}"
-            />
+                   th:value="${suburb}"/>
         </div>
         <div class="alert alert-danger mt-2"
              role="alert" th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}">
@@ -24,7 +23,7 @@
             <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
                    type = "text"
                    th:name="city"
-                   th:value="${city != null and suburbErrorMessage == null ? city : ''}"
+                   th:value="${city}"
             />
         </div>
         <div class="alert alert-danger mt-2"
