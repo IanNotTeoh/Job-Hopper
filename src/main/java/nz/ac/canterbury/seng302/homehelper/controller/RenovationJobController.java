@@ -31,6 +31,9 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.REC
 public class RenovationJobController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
     public static final String GET_LOGIN = "GET /login";
+    public static final String REDIRECT_RENOVATION = "redirect:/renovation/";
+    public static final String HAS_LOCATION_ERROR = "hasLocationError";
+    public static final String USER_OWNS_JOB = "userOwnsJob";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private static final String REDIRECT_HOME = "redirect:/";
     private final SessionValidator sessionValidator;
@@ -174,7 +177,7 @@ public class RenovationJobController {
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+                return REDIRECT_RENOVATION + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
                 addLocationErrorIfNeeded(model, errors);
                 addJobLocationAttributes(suburb, city, model);
@@ -294,24 +297,20 @@ public class RenovationJobController {
                 locationValidator.validFormatJobLocation(suburb, city, errors);
             }
             boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
-            if (jobImagesUploaded) {
-                existingImages = checkExistingFile(existingImages);
-                fileUploadValidator.validateJobImageEdit(jobImages, errors,
-                        existingImages.size());
-            }
+            existingImages = getExistingImagesAndValidate(existingImages, jobImages, jobImagesUploaded, errors);
             if (errors.isEmpty()) {
                 try {
                     updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
-                    jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(), selectedRooms, date);
                     updateImages(existingImages, jobImages, editJob, jobImagesUploaded);
+                    jobService.updateJob(editJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+                return REDIRECT_RENOVATION + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
                 if (locationValidator.hasLocationErrors(errors.keySet())) {
-                    model.addAttribute("hasLocationError", true);
+                    model.addAttribute(HAS_LOCATION_ERROR, true);
                 }
                 addLocationErrorIfNeeded(model, errors);
                 addJobLocationAttributes(suburb, city, model);
@@ -325,6 +324,24 @@ public class RenovationJobController {
     }
 
     /**
+     * Returns the existing images and validates job image edit
+     *
+     * @param existingImages    the job's pre-existing images
+     * @param jobImages         the newly uploaded images for the job
+     * @param jobImagesUploaded a boolean to see if jobImages is present
+     * @param errors            error hashmap
+     * @return existing images filenames
+     */
+    private List<String> getExistingImagesAndValidate(List<String> existingImages, List<MultipartFile> jobImages, boolean jobImagesUploaded, Map<String, String> errors) {
+        if (jobImagesUploaded) {
+            existingImages = checkExistingFile(existingImages);
+            fileUploadValidator.validateJobImageEdit(jobImages, errors,
+                    existingImages.size());
+        }
+        return existingImages;
+    }
+
+    /**
      * Checks to see if there is a location error to display, if so, adds the boolean to the model so that
      * the location dropdown is opened on reload
      *
@@ -333,7 +350,7 @@ public class RenovationJobController {
      */
     private void addLocationErrorIfNeeded(Model model, Map<String, String> errors) {
         if (locationValidator.hasLocationErrors(errors.keySet())) {
-            model.addAttribute("hasLocationError", true);
+            model.addAttribute(HAS_LOCATION_ERROR, true);
         }
     }
 
@@ -490,7 +507,7 @@ public class RenovationJobController {
                 model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
                 return LOGGED_IN_ERROR;
             } else {
-                model.addAttribute("userOwnsJob", true);
+                model.addAttribute(USER_OWNS_JOB, true);
             }
 
             return "jobDetails";
@@ -639,7 +656,7 @@ public class RenovationJobController {
         if (displayJob.isEmpty() || jobPostingService.isJobPosted(jobId)) {
             return REDIRECT_HOME;
         }
-        model.addAttribute("userOwnsJob", true);
+        model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
@@ -647,7 +664,7 @@ public class RenovationJobController {
             postJobActionShowConfirmation(true, model); //Show confirmation modal
         } else {
             if (locationValidator.hasLocationErrors(errors.keySet())) {
-                model.addAttribute("hasLocationError", true);
+                model.addAttribute(HAS_LOCATION_ERROR, true);
             }
             addJobLocationAttributes(suburb, city, model);
             addErrorFields(model, errors);
@@ -698,7 +715,7 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
 
-        model.addAttribute("userOwnsJob", true);
+        model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
@@ -711,9 +728,8 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
-            return "redirect:/renovation/" + userId + "/job/" + jobId;
+            return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
-            logger.info(errors.toString());
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
             model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
             return LOGGED_IN_ERROR;
@@ -784,7 +800,7 @@ public class RenovationJobController {
     public String deleteJobPosting(@PathVariable Long userId,
                                    @PathVariable Long jobId,
                                    Model model) {
-        logger.info("/job/post/delete/" + userId + "/" + jobId);
+        logger.info("/job/post/delete/{}/{}", userId, jobId);
         try {
             if (!sessionValidator.isUserLoggedIn(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
                 model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
@@ -800,6 +816,6 @@ public class RenovationJobController {
             return LOGGED_IN_ERROR;
         }
         logger.info("redirect:/renovation/{userId}/job/{jobId}");
-        return "redirect:/renovation/" + userId + "/job/" + jobId;
+        return REDIRECT_RENOVATION + userId + "/job/" + jobId;
     }
 }
