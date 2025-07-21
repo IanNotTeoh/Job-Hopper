@@ -21,16 +21,15 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -68,7 +67,6 @@ public class U6004_post_job_step_defs {
     private RenovationRecord savedRenovation;
     private String dueDate;
     private Job job;
-    private MvcResult mvcResult;
     private MockMvc mockMvc;
     private String suburb;
     private String numWorkers;
@@ -137,13 +135,8 @@ public class U6004_post_job_step_defs {
     }
 
     @When("the {string} contains non-valid characters")
-    public void the_suburb_contains_non_valid_characters(String suburb) {
-        locationValidator.validFormatLocation(null, suburb, null, null, null, new HashMap<>());
-    }
-
-    @Then("an error message \"Suburb contains invalid characters.\" displays and the form is not saved")
-    public void an_error_message_displays_and_form_is_not_saved() throws Exception {
-        mvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}",
+    public void the_suburb_contains_non_valid_characters(String suburb) throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -151,9 +144,11 @@ public class U6004_post_job_step_defs {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andReturn();
+    }
 
-        String content = mvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("Suburb contains invalid characters."));
+    @Then("an error message \"Suburb contains invalid characters.\" displays and the form is not saved")
+    public void an_error_message_displays_and_form_is_not_saved() throws UnsupportedEncodingException {
+        assertThat(cucumberTestContext.currentMvcResult.getResponse().getContentAsString(), containsString("Suburb contains invalid characters."));
     }
 
     // AC 6
@@ -169,7 +164,7 @@ public class U6004_post_job_step_defs {
 
     @Then("an error message tells me that \"Number of people contains invalid characters.\" and the form is not saved")
     public void error_message_says_num_people_contains_invalid_chars_and_form_is_not_saved() throws Exception {
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -178,7 +173,7 @@ public class U6004_post_job_step_defs {
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andReturn();
 
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("Number of people contains invalid characters."));
     }
 
@@ -190,7 +185,7 @@ public class U6004_post_job_step_defs {
 
     @Then("an error message tells me that \"Number of people must be between 1 and 100.\" and the form is not saved")
     public void error_message_says_num_people_must_be_between_1_and_100_and_form_not_saved() throws Exception {
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -199,7 +194,7 @@ public class U6004_post_job_step_defs {
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andReturn();
 
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("Number of people must be between 1 and 100."));
     }
 
@@ -216,7 +211,7 @@ public class U6004_post_job_step_defs {
 
     @Then("an error message tells me that \"Number of points contains invalid characters.\" and the form is not saved")
     public void error_message_says_points_contains_invalid_chars_and_form_not_saved() throws Exception {
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -225,7 +220,7 @@ public class U6004_post_job_step_defs {
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andReturn();
 
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("Number of points contains invalid characters."));
     }
 
@@ -237,7 +232,7 @@ public class U6004_post_job_step_defs {
 
     @Then("an error message tells me that \"Number of points must be between 1 and 100.\" and the form is not saved")
     public void error_message_says_points_must_be_between_1_and_100_and_form_not_saved() throws Exception {
-        mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -246,7 +241,7 @@ public class U6004_post_job_step_defs {
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andReturn();
 
-        String content = mvcResult.getResponse().getContentAsString();
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString("Number of points must be between 1 and 100."));
     }
 
@@ -283,7 +278,7 @@ public class U6004_post_job_step_defs {
 
     @When("I navigate to the job posting form")
     public void i_navigate_to_the_job_posting_form() throws Exception {
-        mvcResult = mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
@@ -293,7 +288,7 @@ public class U6004_post_job_step_defs {
 
     @Then("the job posting location will be defaulted and prefilled to the job's city {string} and suburb {string}")
     public void the_job_posting_location_will_be_defaulted_and_prefilled_to_the_job_s_city_and_suburb(String city, String suburb) {
-        ModelMap modelMap = mvcResult.getModelAndView().getModelMap();
+        ModelMap modelMap = cucumberTestContext.currentMvcResult.getModelAndView().getModelMap();
         assertEquals(city, modelMap.get("city"));
         assertEquals(suburb, modelMap.get("suburb"));
     }
