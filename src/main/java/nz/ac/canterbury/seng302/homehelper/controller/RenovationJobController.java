@@ -281,6 +281,7 @@ public class RenovationJobController {
 
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId).orElse(null);
 
         boolean validIds = displayJob.isPresent() && recordToUpdate.isPresent();
         if (validIds) {
@@ -304,6 +305,12 @@ public class RenovationJobController {
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(), selectedRooms, date);
                     updateImages(existingImages, jobImages, editJob, jobImagesUploaded);
                     jobService.updateJob(editJob);
+//                    if we change teh location of edit job we will also change teh location of the posted job
+                    if (jobPosting != null) {
+                        Location jobLocation = editJob.getLocation();
+                        jobPosting.setLocation(jobLocation);
+                        jobPostingService.updateJobPosting(jobPosting);
+                    }
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -489,6 +496,11 @@ public class RenovationJobController {
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
+        if (jobPosting != null ) {
+            model.addAttribute("jobPoints", jobPosting.getPointValue());
+
+        }
 
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
@@ -496,6 +508,12 @@ public class RenovationJobController {
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
             if (job.getLocation() != null) {
                 Location jobLocation = job.getLocation();
+                logger.info(jobLocation.getSuburb());
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
+            if(jobPosting != null ){
+                logger.info(jobPosting.getLocation().getSuburb());
+                Location jobLocation = jobPosting.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
@@ -720,6 +738,9 @@ public class RenovationJobController {
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
+                Location location =  new Location(null, suburb, city, null, null);
+                job.setLocation(location);
+                jobService.updateJob(job);
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }

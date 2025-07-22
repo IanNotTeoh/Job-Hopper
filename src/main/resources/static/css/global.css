@@ -32,8 +32,8 @@ span.requiredText {
     color: #FD3735
 }
 
-#labelProfile,
-#labelProfile2 {
+[id*="labelProfile"],
+[id*="labelJobProfile"] {
     color: #001A59;
     font-weight: bold;
 }
@@ -260,6 +260,13 @@ span.requiredText {
     font-size: 13px;
     max-width: fit-content;
     white-space: normal;
+}
+#isPosted{
+    max-width: 9rem;
+    color: #0d6efd;
+    background: transparent !important;
+    border: 3px solid #0d6efd;
+
 }
 /*#post cart ui*/
 

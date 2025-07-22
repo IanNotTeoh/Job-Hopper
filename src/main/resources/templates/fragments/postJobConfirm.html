@@ -36,19 +36,20 @@
 
                             <div class="card-body d-flex flex-column">
                                 <div class="mt-1 d-flex align-items-center text-muted small ms-auto">
+                                    <!-- Location Icon shown only if city exists -->
                                     <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
-                                         height="16" th:if="${job.getLocation() != null}"
-                                         viewBox="0 0 16 16"
-                                         width="16" xmlns="http://www.w3.org/2000/svg">
+                                         th:if="${city != null and !city.isEmpty()}"
+                                         height="16" width="16" viewBox="0 0 16 16"
+                                         xmlns="http://www.w3.org/2000/svg">
                                         <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10z"/>
                                         <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                     </svg>
-                                    <span th:if="${suburb != null}"
-                                          th:text="${#strings.abbreviate(suburb,20) + ', ' + #strings.abbreviate(city,20)}">
-                                        </span>
-                                    <span th:if="${suburb == null}"
-                                          th:text="${#strings.abbreviate(city,25)}">
-                                        </span>
+                                    <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
+                                          th:text="${#strings.abbreviate(suburb, 20) + ', ' + #strings.abbreviate(city, 20)}"></span>
+
+                                    <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
+                                          th:text="${#strings.abbreviate(city, 25)}"></span>
+
                                     <input type="hidden" name="suburb" th:value="${suburb}" />
                                     <input type="hidden" name="city" th:value="${city}" />
                                 </div>
@@ -101,8 +102,9 @@
                         </svg>
                         Post Job
                     </button>
-                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" data-bs-dismiss="modal"
-                       id="secondary" type="button">
+                    <a class="btn btn-lg btn-outline-primary px-4 px-md-5 px-lg-6"
+                       th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobId})}"
+                       id="secondary">
                         Cancel
                     </a>
                 </div>
