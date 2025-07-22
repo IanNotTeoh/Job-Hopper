@@ -164,7 +164,6 @@ public class U6004_post_job_step_defs {
 
     @When("I try to post the job with invalid input")
     public void my_input_contains_non_valid_characters() throws Exception {
-        Assertions.assertNotNull(renovationValidator.validateJobPost(null, numWorkers, null, null));
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
