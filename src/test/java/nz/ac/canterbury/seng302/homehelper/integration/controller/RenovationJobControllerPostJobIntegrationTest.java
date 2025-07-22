@@ -3,8 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.Assertions;
@@ -35,6 +38,7 @@ class RenovationJobControllerPostJobIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
+    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;
@@ -48,11 +52,19 @@ class RenovationJobControllerPostJobIntegrationTest {
     private JavaMailSender javaMailSender;
     @Autowired
     private JobRepository jobRepository;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private RenovationRepository renovationRepository;
 
     @BeforeEach
     void resetRepository() {
         userRepository.deleteAll();
         jobRepository.deleteAll();
+        renovationRepository.deleteAll();
+        jobPostingRepository.deleteAll();
         SecurityContextHolder.clearContext();
     }
 
@@ -61,51 +73,59 @@ class RenovationJobControllerPostJobIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationJobController).build();
     }
 
-    private void saveUser() {
+    private void saveUser(UserProfile user) {
         // Register a user in the repository
-        userRepository.save(validUser);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));
+        userRepository.save(user);
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
 
     @Test
     void testSubmitPostJobForm_WithValidInput_ConfirmationPopup() throws Exception {
-        //        TODO: IMPLEMENT FUNCTIONALITY
-//        throw new io.cucumber.java.PendingException("Step not implemented yet");
-//        saveUser();
-//        renovationService.newRenovationRecord(renovationRecord);
-//        Room room = new Room("cocina", renovationRecord);
-//        renovationRecord.setRoomsList(List.of(room));
-//        renovationService.updateRenovationRecord(renovationRecord);
-//
-//        mockMvc.perform(post("/renovation/{id}/job/{jobId}", validUser.getUid(), renovationRecord.getRenovationId())
-//                        .param("jobName", "limpiar")
-//                        .param("jobDescription", "Limpiar cocina")
-//                        .param("jobDate", "03/09/2025"))
-//                .andExpect(status().is3xxRedirection())
-//                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "1";
+        String testWorkers = "2";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", false))
+                .andExpect(model().attribute("displayConfirmation", true))
+                .andExpect(model().attribute("jobPoints", testPoints))
+                .andExpect(model().attribute("numWorkers", testWorkers))
+                .andExpect(model().attribute("isPosted", false));
     }
 
     @Test
-    void testSubmitPostConfirmation_WithValidInput_ConfirmationPopup() throws Exception {
-//        TODO: IMPLEMENT FUNCTIONALITY
-//        throw new io.cucumber.java.PendingException("Step not implemented yet");
-//        saveUser();
-//        renovationService.newRenovationRecord(renovationRecord);
-//        Room room = new Room("cocina", renovationRecord);
-//        renovationRecord.setRoomsList(List.of(room));
-//        renovationService.updateRenovationRecord(renovationRecord);
-//
-//        mockMvc.perform(post("/renovation/{id}/job/{jobId}", validUser.getUid(), renovationRecord.getRenovationId())
-//                        .param("jobName", "limpiar")
-//                        .param("jobDescription", "Limpiar cocina")
-//                        .param("jobDate", "03/09/2025"))
-//                .andExpect(status().is3xxRedirection())
-//                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+    void testSubmitPostConfirmation_WithValidInput_JobIsPosted() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "3";
+        String testWorkers = "5";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+//                .andExpect(model().attribute("isPosted", true));
+        Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertNotNull(testJobPosting);
+        Assertions.assertEquals(testJobPosting.get().getPointValue(), Integer.parseInt(testPoints));
+        Assertions.assertEquals(testJobPosting.get().getRequestedPeople(), Integer.parseInt(testWorkers));
     }
 
     @Test
     void testSubmitPostJobForm_WithInvalidInput_FormErrors() throws Exception {
-        saveUser();
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         Room room = new Room("cocina", renovationRecord);
         renovationRecord.setRoomsList(List.of(room));
@@ -120,7 +140,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_WithInvalidNumberOfPeople_ReturnsFormWithErrors() throws Exception {
-        saveUser();
+        saveUser(validUser);
         LocalDate today = LocalDate.now();
         renovationService.newRenovationRecord(renovationRecord);
         Room room = new Room("cocina", renovationRecord);
@@ -136,7 +156,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_WithInvalidPointValueReturnsFormWithErrors() throws Exception {
-        saveUser();
+        saveUser(validUser);
         LocalDate today = LocalDate.now();
         renovationService.newRenovationRecord(renovationRecord);
         Room room = new Room("cocina", renovationRecord);
@@ -152,7 +172,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_ValidLocation_LocationIsAddedToDatabase() throws Exception {
-        saveUser();
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "Job 3")
@@ -171,7 +191,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_EmptyCityInput_ReturnsError() throws Exception {
-        saveUser();
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "Job 5")
@@ -188,7 +208,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_InvalidCityInput_ReturnsError() throws Exception {
-        saveUser();
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "Job 5000")
@@ -205,7 +225,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testSubmitPostJobForm_InvalidSuburbInput_ReturnsError() throws Exception {
-        saveUser();
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "Job 7")
@@ -222,7 +242,7 @@ class RenovationJobControllerPostJobIntegrationTest {
 
     @Test
     void testOpenPostJobForm_JobHasLocation_LocationFieldsPrepopulated() throws Exception {
-        saveUser();
+        saveUser(validUser);
         Location testLocation = new Location("testAddress", "testSuburb", "testCity", "testPost", "testCountry");
         renovationRecord.setLocation(testLocation);
         renovationService.newRenovationRecord(renovationRecord);

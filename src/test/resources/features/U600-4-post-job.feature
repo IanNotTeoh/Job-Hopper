@@ -8,18 +8,18 @@ Feature: Post job
 
   Scenario: AC2
     Given I created a job and I am viewing its profile
-    When  I click on the “Post Job” button
+    When  I navigate to the job posting form
     Then I am asked to provide the number of people wanted for the job,the point value of the job,location
 
   Scenario: AC3
     Given I created a job and I am viewing its profile
-    When  I click on the “Post Job” button
-    And complete the form with correct values and click next and post job
+    When  I navigate to the job posting form
+    And I enter valid inputs and try to post the job
     Then the job should be successfully marked as "Posted"
 
   Scenario Outline: AC5
     Given I have supplied a <Suburb> for a job location
-    When the <Suburb> contains non-valid characters
+    When the suburb contains non-valid characters
     Then an error message "Suburb contains invalid characters." displays and the form is not saved
 
     Examples:
@@ -29,8 +29,8 @@ Feature: Post job
       | "$elwyn"    |
 
   Scenario Outline: AC6
-    Given I have supplied <Number of workers> people wanted for the job
-    When <Number of workers> contains non-valid characters
+    Given I have supplied an invalid input for <Number of workers> number of workers for a job
+    When I try to post the job with invalid input
     Then an error message tells me that "Number of people contains invalid characters." and the form is not saved
 
     Examples:
@@ -41,8 +41,8 @@ Feature: Post job
       | "1.5"             |
 
   Scenario Outline: AC7
-    Given I have supplied <Number of workers> people wanted for the job
-    When number of workers <Number of workers> is not between 1 and 100
+    Given I have supplied an invalid input for <Number of workers> number of workers for a job
+    When I try to post the job with invalid input
     Then an error message tells me that "Number of people must be between 1 and 100." and the form is not saved
 
     Examples:
@@ -51,9 +51,9 @@ Feature: Post job
       | "101"             |
       | "500"             |
 
-  Scenario Outline: AC8
-    Given I supply <Point number> as the number of points
-    When point value <Point number> contains non-valid characters
+  Scenario Outline: AC8 - I cannot submit invalid input for point number
+    Given I supply an invalid input <Point number> as the number of points
+    When I try to post the job with invalid points
     Then an error message tells me that "Number of points contains invalid characters." and the form is not saved
 
     Examples:
@@ -62,9 +62,9 @@ Feature: Post job
       | "&^%$"       |
       | "1.5"        |
 
-  Scenario Outline: AC9
-    Given I supply <Point number> as the number of points
-    When point value <Point number> is not between 1 and 100
+  Scenario Outline: AC9 - I cannot submit out of bound input for point number
+    Given I supply an invalid input <Point number> as the number of points
+    When I try to post the job with invalid points
     Then an error message tells me that "Number of points must be between 1 and 100." and the form is not saved
 
     Examples:

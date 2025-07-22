@@ -717,7 +717,7 @@ public class RenovationJobController {
         Job job = displayJob.get();
 
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
-        if (errors.isEmpty() || !jobPostingService.isJobPosted(jobId)) {
+        if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
             } catch (Exception e) {
@@ -745,7 +745,7 @@ public class RenovationJobController {
      * @param city       The city of the job's location
      */
     private void createJobPostingObject(Job job, String numWorkers, String jobPoints, String suburb, String city) {
-        Location location = locationService.createJobLocation(suburb, city);
+        Location location = new Location(null, suburb, city, null, null);
         int jobWorkers = Integer.parseInt(numWorkers.trim());
         int pointValue = Integer.parseInt(jobPoints.trim());
         jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
