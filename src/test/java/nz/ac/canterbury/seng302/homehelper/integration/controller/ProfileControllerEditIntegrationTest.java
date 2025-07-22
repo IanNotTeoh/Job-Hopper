@@ -25,6 +25,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.EMAIL_ERROR_ATTRIBUTE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_EMAIL_FORMAT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -155,7 +158,6 @@ public class ProfileControllerEditIntegrationTest {
         SecurityContextHolder.clearContext();
         saveUser1();
         mockMvc.perform(multipart("/profile/1/edit-profile")
-                        .file(file)
                         .param("firstName", "IanWasHere")
                         .param("lastName", "Teo")
                         .param("email", "ianteo@gmail.com"))
@@ -254,6 +256,7 @@ public class ProfileControllerEditIntegrationTest {
         Assertions.assertEquals("Jane", user.getFirstName());
         Assertions.assertEquals("Doe", user.getLastName());
         Assertions.assertTrue(user.getProfilePicFilePath().contains("testImage.jpg"));
+        Files.deleteIfExists(Path.of(user.getProfilePicFilePath()));
     }
 
     @Test
@@ -281,7 +284,6 @@ public class ProfileControllerEditIntegrationTest {
         saveUser1();
 
         mockMvc.perform(multipart("/profile/1/edit-profile")
-                        .file(file)
                         .param("firstName", "IanWasHere")
                         .param("lastName", "Teo")
                         .param("email", "ianteo@gmail.com"))

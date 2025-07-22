@@ -1,15 +1,29 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.ui.Model;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class AddAttributes {
+
+    public static final String JOB_DATE = "jobDate";
+    public static final String ROOMS = "rooms";
+
+    /**
+     * Empty constructor to prevent compiler from creating one
+     */
+    private AddAttributes() {
+
+    }
 
     /**
      * Sets the firstName, lastName, email
@@ -54,6 +68,18 @@ public class AddAttributes {
     }
 
     /**
+     * Add attributes to the model for the location of a job
+     *
+     * @param suburb the suburb
+     * @param city   the city
+     * @param model  representation of relevant registration values set to parameters
+     */
+    public static void addJobLocationAttributes(String suburb, String city, Model model) {
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+    }
+
+    /**
      * Adds the error messages to the respective error attribute fields
      *
      * @param model  the model to set the fields to
@@ -84,7 +110,7 @@ public class AddAttributes {
         model.addAttribute("name", name.trim());
         model.addAttribute("description", description.trim());
         model.addAttribute("userId", userId);
-        model.addAttribute("rooms", rooms);
+        model.addAttribute(ROOMS, rooms);
     }
 
     /**
@@ -97,7 +123,7 @@ public class AddAttributes {
     public static void rePopulateExistingRenovationFormFields(Model model, RenovationRecord renovationRecord, Integer userId) {
         model.addAttribute("name", renovationRecord.getName());
         model.addAttribute("description", renovationRecord.getDescription());
-        model.addAttribute("rooms", renovationRecord.getRooms());
+        model.addAttribute(ROOMS, renovationRecord.getRooms());
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
     }
@@ -106,34 +132,55 @@ public class AddAttributes {
      * Populates the model with the user’s input so that form fields retain their values
      * after validation errors.
      *
-     * @param model            the Spring MVC Model to which attributes are added
-     * @param taskName         the name of the task entered by the user
-     * @param taskDescription  the description of the task entered by the user
+     * @param model               the Spring MVC Model to which attributes are added
+     * @param jobName             the name of the job entered by the user
+     * @param jobDescription      the description of the job entered by the user
      * @param allRooms            all rooms in the renovation
-     * @param selectedTaskRoomsIds        the list of room names selected for this task
-     * @param date             the date chosen by the user for the renovation task
+     * @param selectedJobRoomsIds the list of room names selected for this job
+     * @param date                the date chosen by the user for the renovation job
      */
-    public static void addTaskModelAttributes(Model model, String taskName,
-                                              String taskDescription,
-                                              List<Room> allRooms, List<Long> selectedTaskRoomsIds, String date) {
-        model.addAttribute("taskName", taskName);
-        model.addAttribute("taskDescription", taskDescription);
-        model.addAttribute("rooms", allRooms);
-        model.addAttribute("taskRoomsIds", selectedTaskRoomsIds);
-        if (date != null && !date.isEmpty()) {
-            try {
-                DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                DateTimeFormatter isoFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    public static void addJobModelAttributes(Model model, String jobName,
+                                             String jobDescription, List<Room> allRooms,
+                                             List<Long> selectedJobRoomsIds, String date) {
+        model.addAttribute("jobName", jobName);
+        model.addAttribute("jobDescription", jobDescription);
+        model.addAttribute(ROOMS, allRooms);
 
-                LocalDate parsedDate = LocalDate.parse(date, inputFormatter);
-                String isoDate = parsedDate.format(isoFormatter);
-                model.addAttribute("taskDate", isoDate);
-            } catch (Exception e) {
-                model.addAttribute("taskDate", null);
-            }
-        } else {
-            model.addAttribute("taskDate", null);
+        if (selectedJobRoomsIds == null) {
+            selectedJobRoomsIds = new ArrayList<>();
         }
+        model.addAttribute("jobRoomsIds", selectedJobRoomsIds);
 
+        if (date == null) {
+            date = "";
+        }
+        model.addAttribute(JOB_DATE, date);
+    }
+
+    /**
+     * Populates the Spring MVC model with attributes required for displaying the job details page.
+     *
+     * @param model       the Spring MVC {@link Model} to which attributes are added
+     * @param jobService  the {@link JobService} used to retrieve job-related data such as image paths
+     * @param userService the {@link UserService} used to fetch the owner's profile image path
+     * @param displayJob  an {@link Optional} containing the {@link Job} to be displayed
+     * @param jobId       the ID of the job being displayed, used for fetching associated data
+     */
+    public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
+                                               JobPostingService jobPostingService, Job displayJob, Long jobId) {
+        List<String> images = jobService.getJobImagePaths(jobId);
+        if (images == null || images.isEmpty()) {
+            images = List.of("/css/images/default_job.png");
+        }
+        model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
+        model.addAttribute("images", images);
+        model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
+        model.addAttribute("ownerFirstName", displayJob.getRenovationRecord().getUserProfile().getFirstName());
+        model.addAttribute("ownerLastName", displayJob.getRenovationRecord().getUserProfile().getLastName());
+        model.addAttribute("iconClass", displayJob.getIconClass());
+        model.addAttribute("job", displayJob);
+        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
+        model.addAttribute("price", ""); // TODO: integrate actual price/points
+        model.addAttribute("tags", displayJob.getTags());
     }
 }

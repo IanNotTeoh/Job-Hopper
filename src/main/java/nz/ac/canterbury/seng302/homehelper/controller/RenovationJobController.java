@@ -1,0 +1,840 @@
+package nz.ac.canterbury.seng302.homehelper.controller;
+
+import jakarta.persistence.EntityNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.validator.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
+
+@Controller
+public class RenovationJobController {
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String GET_LOGIN = "GET /login";
+    public static final String REDIRECT_RENOVATION = "redirect:/renovation/";
+    public static final String HAS_LOCATION_ERROR = "hasLocationError";
+    public static final String USER_OWNS_JOB = "userOwnsJob";
+    private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
+    private static final String REDIRECT_HOME = "redirect:/";
+    private final SessionValidator sessionValidator;
+    private final RenovationValidator renovationValidator;
+    private final FileUploadService fileUploadService;
+    private final FileUploadValidator fileUploadValidator;
+    private final RenovationService renovationService;
+    private final JobService jobService;
+    private final LocationService locationService;
+    private final LocationValidator locationValidator;
+    private final JobValidator jobValidator;
+    private final UserService userService;
+    private final JobPostingService jobPostingService;
+    Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
+
+    @Autowired
+    RenovationJobController(SessionValidator sessionValidator,
+                            RenovationValidator renovationValidator,
+                            RenovationService renovationService,
+                            JobService jobService,
+                            FileUploadService fileUploadService,
+                            FileUploadValidator fileUploadValidator,
+                            UserService userService,
+                            JobValidator jobValidator,
+                            LocationService locationService,
+                            LocationValidator locationValidator,
+                            JobPostingService jobPostingService) {
+        this.sessionValidator = sessionValidator;
+        this.renovationValidator = renovationValidator;
+        this.renovationService = renovationService;
+        this.jobService = jobService;
+        this.fileUploadService = fileUploadService;
+        this.fileUploadValidator = fileUploadValidator;
+        this.userService = userService;
+        this.locationService = locationService;
+        this.locationValidator = locationValidator;
+        this.jobPostingService = jobPostingService;
+        this.jobValidator = jobValidator;
+    }
+
+    private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
+        return jobImages != null && jobImages.stream().anyMatch(image -> !image.isEmpty());
+    }
+
+    private static boolean keepPreExistingFiles(String keptFileName, String existingPath, List<String> finalImages) {
+        String existingFileName = Paths.get(existingPath).getFileName().toString();
+        if (existingFileName.equals(keptFileName)) {
+            finalImages.add(existingPath);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Displays and populates data for adding renovation job page
+     *
+     * @param userId   the id of the logged-in user
+     * @param recordId the record id of the renovation record
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next HTML page to load
+     */
+    @GetMapping("/renovation/{id}/job/new/{recordId}")
+    public String displayNewJob(@PathVariable("id") Long userId,
+                                @PathVariable("recordId") Long recordId,
+                                @RequestParam(value = "jobRooms", required
+                                        = false) List<Room> selectedRoomIds,
+                                Model model) {
+        logger.info("GET /renovation/{id}/job/new/{recordId}");
+
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> displayRecord = renovationService.getOneRenovationRecord(recordId.intValue());
+        if (displayRecord.isPresent()) {
+            RenovationRecord renovationRecord = displayRecord.get();
+            Location renoRecordLocation = renovationRecord.getLocation();
+            if (renoRecordLocation != null) {
+                addJobLocationAttributes(renoRecordLocation.getSuburb(), renoRecordLocation.getCity(), model);
+            }
+            rePopulateExistingRenovationFormFields(model, renovationRecord, userId.intValue());
+            if (selectedRoomIds != null) {
+                model.addAttribute("jobRooms", selectedRoomIds);
+            }
+            return "addJob";
+        }
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+    }
+
+    /**
+     * Handles the submission of the "Add Renovation Job" form. It processes and displays
+     * relevant data for creating a new job related to a specific renovation record.
+     *
+     * @param userId         the ID of the logged-in user
+     * @param recordId       the ID of the renovation record to which the job is being added
+     * @param jobName        the name of the new job
+     * @param jobDescription a textual description of the job
+     * @param jobRooms       the list of selected room names for this job (optional)
+     * @param date           the date of the job, formatted as "dd/MM/yyyy" (optional)
+     * @param model          the model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next
+     */
+    @PostMapping("/renovation/{id}/job/new/{recordId}")
+    public String createNewJob(@PathVariable("id") Long userId,
+                               @PathVariable("recordId") Long recordId,
+                               @RequestParam String jobName,
+                               @RequestParam String jobDescription,
+                               @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
+                               @RequestParam(value = "jobDate", required = false)
+                               @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                               @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                               @RequestParam(name = "city", required = false) String city,
+                               @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
+                               Model model) {
+
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
+        if (redirect != null) return redirect;
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+
+        if (recordToUpdate.isPresent()) {
+            RenovationRecord renovationRecord = recordToUpdate.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
+            List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
+            jobName = jobName.trim();
+            jobDescription = jobDescription.trim();
+            Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
+            boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
+            if (jobImagesUploaded) {
+                fileUploadValidator.validateJobImage(jobImages, errors);
+            }
+            boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
+            if (shouldCheckJobLocation) {
+                locationValidator.validFormatJobLocation(suburb, city, errors);
+            }
+            if (errors.isEmpty()) {
+                try {
+                    Job createdJob = jobService.createJob(jobName, jobDescription, selectedRooms, date, renovationRecord);
+                    if (jobImagesUploaded) {
+                        uploadAndAddJobImagesToCreatedJob(jobImages, createdJob);
+                    }
+                    updateJobLocation(createdJob, suburb, city, shouldCheckJobLocation, renovationRecord);
+                    jobService.updateJob(createdJob);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
+                return REDIRECT_RENOVATION + userId + "/view/" + renovationRecord.getRenovationId();
+            } else {
+                addLocationErrorIfNeeded(model, errors);
+                addJobLocationAttributes(suburb, city, model);
+                addErrorFields(model, errors);
+                rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
+                addJobModelAttributes(model, jobName, jobDescription, allRooms, jobRooms, date);
+            }
+        }
+        return "addJob";
+    }
+
+    /**
+     * Helper method to upload job images when creating a job.
+     *
+     * @param jobImages  List of image files to upload
+     * @param createdJob the job to add the image to
+     * @throws IOException when image uploading fails
+     */
+    private void uploadAndAddJobImagesToCreatedJob(List<MultipartFile> jobImages, Job createdJob) throws IOException {
+        List<String> jobImagesFileNames = new ArrayList<>();
+        for (MultipartFile image : jobImages) {
+            jobImagesFileNames.add(fileUploadService.uploadJobImage(image, createdJob.getJobId()));
+        }
+        createdJob.setImageFilenames(jobImagesFileNames);
+        jobService.updateJob(createdJob);
+    }
+
+    /**
+     * Displays and populates data for the edit job page.
+     *
+     * @param recordId the id of the renovation record
+     * @param userId   the id of the logged-in user
+     * @param jobId    the id of the job for this renovation record
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the next HTML page to load
+     */
+    @GetMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
+    public String displayEditJob(@PathVariable int recordId,
+                                 @PathVariable("id") Long userId,
+                                 @PathVariable int jobId,
+                                 Model model) {
+        String redirect = checkAuthenticatedUserWithRecordId(userId, (long) recordId);
+        if (redirect != null) return redirect;
+        Optional<Job> displayJob = jobService.getOneJob((long) jobId);
+        Optional<RenovationRecord> owningRecord = renovationService.getOneRenovationRecord(recordId);
+
+        if (displayJob.isPresent() && owningRecord.isPresent()) {
+            Job editJob = displayJob.get();
+            RenovationRecord thisRecord = owningRecord.get();
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(thisRecord.getRenovationId()).get();
+            List<Long> jobRooms = renovationService.getRoomIds((long) recordId, editJob.getRooms());
+            Location jobLocation = editJob.getLocation();
+            String localDate = null;
+
+            if (editJob.getDueDate() != null) {
+                localDate = editJob.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            }
+            if (jobLocation != null) {
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
+            addJobModelAttributes(model, editJob.getName(), editJob.getDescription(), allRooms, jobRooms, localDate);
+            model.addAttribute("name", thisRecord.getName());
+            return "editJob.html";
+        }
+        model.addAttribute("loggedIn", false);
+        return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+    }
+
+    /**
+     * Handles the submission of the "Edit Renovation Job" form, processing and displaying
+     * relevant data for editing an existing job specified by an ID.
+     *
+     * @param userId         The ID of the logged-in user
+     * @param recordId       The ID of the renovation record to which the job belongs
+     * @param jobId          The ID of the job that is being edited
+     * @param jobName        The updated name of the job
+     * @param jobDescription The updated textual description of the job
+     * @param jobRooms       The updated list of selected room names for this job (optional)
+     * @param date           The updated date of the job, formatted as "dd/MM/yyyy" (optional)
+     * @param model          The model used to pass attributes to the Thymeleaf view
+     * @return the name of the HTML template (view) to render next, either editJob.html if the submitted information was
+     * invalid, or the view page for the job's associated renovation record.
+     */
+    @PostMapping("/renovation/{id}/job/edit/{recordId}/{jobId}")
+    public String editJob(@PathVariable("id") Long userId,
+                          @PathVariable("recordId") Long recordId,
+                          @PathVariable Long jobId,
+                          @RequestParam String jobName,
+                          @RequestParam String jobDescription,
+                          @RequestParam(name = "jobRooms", required = false) List<Long> jobRooms,
+                          @RequestParam(value = "jobDate", required = false)
+                          @DateTimeFormat(pattern = "dd/MM/yyyy") String date,
+                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                          @RequestParam(name = "city", required = false) String city,
+                          @RequestParam(value = "existingImages",
+                                  required = false) List<String> existingImages,
+                          @RequestParam(value = "jobImages", required = false) List<MultipartFile> jobImages,
+                          Model model) {
+        String redirect = checkAuthenticatedUserWithRecordId(userId, recordId);
+        if (redirect != null) return redirect;
+
+        Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId).orElse(null);
+
+        boolean validIds = displayJob.isPresent() && recordToUpdate.isPresent();
+        if (validIds) {
+
+            Job editJob = displayJob.get();
+            RenovationRecord renovationRecord = recordToUpdate.get();
+
+            List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
+            List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
+            Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
+
+            boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
+            if (shouldCheckJobLocation) {
+                locationValidator.validFormatJobLocation(suburb, city, errors);
+            }
+            boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
+            existingImages = getExistingImagesAndValidate(existingImages, jobImages, jobImagesUploaded, errors);
+            if (errors.isEmpty()) {
+                try {
+                    updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
+                    updateJobEntity(editJob, jobName.trim(), jobDescription.trim(), selectedRooms, date);
+                    updateImages(existingImages, jobImages, editJob, jobImagesUploaded);
+                    jobService.updateJob(editJob);
+//                    if we change teh location of edit job we will also change teh location of the posted job
+                    if (jobPosting != null) {
+                        Location jobLocation = editJob.getLocation();
+                        jobPosting.setLocation(jobLocation);
+                        jobPostingService.updateJobPosting(jobPosting);
+                    }
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                }
+                return REDIRECT_RENOVATION + userId + "/job/" + jobId;
+            } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute(HAS_LOCATION_ERROR, true);
+                }
+                addLocationErrorIfNeeded(model, errors);
+                addJobLocationAttributes(suburb, city, model);
+                addErrorFields(model, errors);
+                rePopulateExistingRenovationFormFields(model, recordToUpdate.get(), userId.intValue());
+                addJobModelAttributes(model, jobName.trim(), jobDescription.trim(), allRooms, jobRooms, date);
+                model.addAttribute("jobId", jobId);
+            }
+        }
+        return "editJob";
+    }
+
+    /**
+     * Returns the existing images and validates job image edit
+     *
+     * @param existingImages    the job's pre-existing images
+     * @param jobImages         the newly uploaded images for the job
+     * @param jobImagesUploaded a boolean to see if jobImages is present
+     * @param errors            error hashmap
+     * @return existing images filenames
+     */
+    private List<String> getExistingImagesAndValidate(List<String> existingImages, List<MultipartFile> jobImages, boolean jobImagesUploaded, Map<String, String> errors) {
+        if (jobImagesUploaded) {
+            existingImages = checkExistingFile(existingImages);
+            fileUploadValidator.validateJobImageEdit(jobImages, errors,
+                    existingImages.size());
+        }
+        return existingImages;
+    }
+
+    /**
+     * Checks to see if there is a location error to display, if so, adds the boolean to the model so that
+     * the location dropdown is opened on reload
+     *
+     * @param model  Model, the Spring MVC model for pages that has the location dropdown
+     * @param errors Map of errors to display on page refresh
+     */
+    private void addLocationErrorIfNeeded(Model model, Map<String, String> errors) {
+        if (locationValidator.hasLocationErrors(errors.keySet())) {
+            model.addAttribute(HAS_LOCATION_ERROR, true);
+        }
+    }
+
+    /**
+     * Redirect the user if they are not logged in or are not allowed to view this renovation
+     *
+     * @param userId   user id of the logged-in user
+     * @param recordId renovation record id of the renovation in question
+     * @return string of the redirect path, null if the user is authenticated
+     */
+    private String checkAuthenticatedUserWithRecordId(Long userId, Long recordId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info(GET_LOGIN);
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
+            logger.info("GET /redirect-all-renovations");
+            return REDIRECT_REDIRECT_ALL_RENOVATIONS;
+        }
+        return null;
+    }
+
+    /**
+     * Checks to see if the user viewing the job is allowed to view in.
+     * This checks to see if the user is logged in or not, as well if the user owns the job or not.
+     * <p>
+     * If the user isn't logged in, they are redirected to the login page. Else, they are redirected to home.
+     *
+     * @param userId userId
+     * @param jobId  the id of the job
+     * @return login/main page depending on the failed checks.
+     */
+    private String checkAuthenticatedUserWithJobId(Long userId, Long jobId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info(GET_LOGIN);
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            logger.info("GET /");
+            return REDIRECT_HOME;
+        }
+        return null;
+    }
+
+    /**
+     * Updates the icon of a renovation's job.
+     *
+     * @param jobId     the ID of the job
+     * @param iconClass the CSS class representing the new icon for the job
+     * @param recordId  the ID of the renovation record
+     * @return ResponseEntity containing a status code and message:
+     * 200 OK if the update is successful
+     * 404 Not Found if the job is not found
+     * 500 Internal Server Error for other unexpected errors
+     */
+    @PostMapping("/renovation/{id}/job/icon/update/{recordId}")
+    @ResponseBody // this is used to return a plain text not a view
+    public ResponseEntity<String> updateJobIcon(@RequestParam Long jobId,
+                                                @RequestParam String iconClass,
+                                                @PathVariable("id") Long id,
+                                                @PathVariable("recordId") Long recordId) {
+        try {
+            jobService.updateIcon(jobId, iconClass);
+            logger.info("POST /renovation/{id}/job/icon/update/{recordId}");
+            return ResponseEntity.ok().body("OK");
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Job not found");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error");
+        }
+    }
+
+    /**
+     * Retrieves the image files associated with a given job ID, converts them into base64-encoded
+     * data URLs, and returns them as a list of filename-dataUrl pairs.
+     * This endpoint is typically used by the frontend to preview existing images for a job.
+     *
+     * @param jobId the ID of the job whose images are to be retrieved
+     * @return a 200 OK response containing a list of maps with "filename" and "dataUrl" keys
+     * @throws IOException if an I/O error occurs while reading image files
+     */
+    @GetMapping("/get-job-images")
+    public ResponseEntity<List<Map<String, String>>> getJobImages(@RequestParam("jobId") Long jobId) throws IOException {
+
+        List<File> imageFiles = jobService.getJobImageFiles(jobId);
+        List<Map<String, String>> images = new ArrayList<>();
+
+        for (File file : imageFiles) {
+            byte[] fileBytes = Files.readAllBytes(file.toPath());
+            String mimeType = Files.probeContentType(file.toPath());
+            String base64 = Base64.getEncoder().encodeToString(fileBytes);
+            String dataUrl = "data:" + mimeType + ";base64," + base64;
+            images.add(Map.of(
+                    "filename", file.getName(),
+                    "dataUrl", dataUrl
+            ));
+        }
+        return ResponseEntity.ok(images);
+    }
+
+    /**
+     * Updates a Job entity in the database with the supplied information. Helper function.
+     *
+     * @param job         Job, The job to be updated.
+     * @param name        String, The new name of the job.
+     * @param description String, The new description of the job.
+     * @param rooms       List<Room>, The jobs's new list of rooms.
+     * @param date        String, The new date for the job.
+     */
+    private void updateJobEntity(Job job, String name, String description,
+                                 List<Room> rooms, String date) {
+        job.setName(name);
+        job.setDescription(description);
+        job.setRoomsList(rooms);
+        job.setDate(jobService.returnFormattedLocalDate(date));
+
+        jobService.updateJob(job);
+    }
+
+    /**
+     * Retrieves and displays details for a specific renovation job
+     *
+     * @param userId          Long, the ID of the user attempting to view the job.
+     * @param jobId           Long, the ID of the job to display.
+     * @param selectedRoomIds List<Long>, optional list of room IDs selected in the UI (e.g., filters).
+     * @param model           Model, the Spring MVC model to which attributes are added for rendering.
+     * @return jobDetails page
+     */
+    @GetMapping("/renovation/{userId}/job/{jobId}")
+    public String displayJobDetails(@PathVariable Long userId,
+                                    @PathVariable Long jobId,
+                                    @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                    Model model) {
+        logger.info("GET /renovation/{userId}/job/{jobId}");
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
+        if (jobPosting != null ) {
+            model.addAttribute("jobPoints", jobPosting.getPointValue());
+
+        }
+
+        if (displayJob.isPresent()) {
+            Job job = displayJob.get();
+            List<Room> allRooms = job.getRooms();
+            String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
+            if (job.getLocation() != null) {
+                Location jobLocation = job.getLocation();
+                logger.info(jobLocation.getSuburb());
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
+            if(jobPosting != null ){
+                logger.info(jobPosting.getLocation().getSuburb());
+                Location jobLocation = jobPosting.getLocation();
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
+            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+
+            boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
+            if (!userOwnsThisJob) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
+            } else {
+                model.addAttribute(USER_OWNS_JOB, true);
+            }
+
+            return "jobDetails";
+        }
+        return REDIRECT_HOME;
+    }
+
+    /**
+     * Updates the image list of the given job by combining the kept existing images and newly uploaded images.
+     * <p>
+     * This method performs two main tasks:
+     * <li>It matches the filenames from keptImageFileNames with the full
+     * paths stored in the job's existing image filenames. Matching images
+     * are retained.</li>
+     * <li>If includeNewImages is true, it uploads the new images using the
+     * fileUploadService and appends the uploaded file paths to the final
+     * image list.</li>
+     * </ul>
+     * The final result is saved into the job entity via job.setImageFilenames(...).
+     *
+     * @param keptImageFileNames List of filenames the user chose to keep (without full paths), submitted from the form.
+     * @param newJobImages       List of newly uploaded image files from the form input.
+     * @param job                The Job entity being updated.
+     * @param includeNewImages   Flag indicating whether new images should be processed and added.
+     * @throws IOException if an error occurs while uploading the new images.
+     */
+
+    private void updateImages(List<String> keptImageFileNames,
+                              List<MultipartFile> newJobImages,
+                              Job job,
+                              boolean includeNewImages) throws IOException {
+
+        List<String> finalImages = new ArrayList<>();
+        boolean imagesAreKept = keptImageFileNames != null && !keptImageFileNames.isEmpty();
+        if (imagesAreKept) {
+            for (String keptFileName : keptImageFileNames) {
+                for (String existingPath : job.getImageFilenames()) {
+                    if (keepPreExistingFiles(keptFileName, existingPath, finalImages)) break;
+                }
+            }
+        }
+        boolean newImagesAdded = includeNewImages && newJobImages != null;
+        if (newImagesAdded) {
+            uploadAndAddNewImages(newJobImages, job, finalImages);
+        }
+        job.setImageFilenames(finalImages);
+    }
+
+    /**
+     * Takes in a list of files and uploads them. After uploaded, adds the stored path to the list of paths
+     * to be set for the job
+     *
+     * @param newJobImages list of files to upload
+     * @param job          the job to upload the files to
+     * @param finalImages  a list of file paths for files belonging to the job
+     * @throws IOException when file upload fails
+     */
+    private void uploadAndAddNewImages(List<MultipartFile> newJobImages, Job job, List<String> finalImages) throws IOException {
+        for (MultipartFile image : newJobImages) {
+            if (!image.isEmpty()) {
+                String storedPath = fileUploadService.uploadJobImage(image, job.getJobId());
+                finalImages.add(storedPath);
+            }
+        }
+    }
+
+    /**
+     * Checks if the provided list of existing image filenames is non-null and not empty.
+     * If the list is valid, it is returned as-is. Otherwise, an empty list is returned.
+     * This method ensures safe handling of potentially null or empty lists when processing
+     * existing images submitted from the client side (e.g., in form submissions).
+     *
+     * @param existingImages the list of existing image filenames submitted from the form;
+     *                       may be null or empty
+     * @return the original list if non-null and non-empty, otherwise a new empty list
+     */
+    private List<String> checkExistingFile(List<String> existingImages) {
+        if (existingImages != null && !existingImages.isEmpty()) {
+            return existingImages;
+        } else {
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * Checks whether the location fields on the form are empty - if not, then updates the relevant location
+     * object and links it to that Job
+     *
+     * @param job                 The job that is being added or edited with the current form
+     * @param suburb              The input for the 'suburb' field on the form
+     * @param city                The input for the 'city' field on the same form
+     * @param shouldCheckLocation A boolean check for whether both suburb and city fields are empty - if so, this is true
+     */
+    private void updateJobLocation(Job job, String suburb, String city, boolean shouldCheckLocation,
+                                   RenovationRecord renoRecord) {
+        if (shouldCheckLocation) {
+            Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
+            job.setLocation(location);
+            jobService.updateJob(job);
+        } else {
+            Location renoLocation = renoRecord.getLocation();
+            if (renoLocation != null) {
+                Location jobLocation = locationService.updateOrAddJobLocationById(
+                        renoLocation.getSuburb(),
+                        renoLocation.getCity(),
+                        job.getJobId());
+                job.setLocation(jobLocation);
+                jobService.updateJob(job);
+            }
+        }
+    }
+
+    /**
+     * Handles the HTTP POST request for posting a job associated with a specific user, record, and job ID.
+     * Specifically, this method performs validation and prepares the model attributes, before passing them to
+     * the confirmation modal in the following request.
+     *
+     * @param userId          the ID of the user posting the job
+     * @param jobId           the ID of the job being posted
+     * @param jobPoints       the points associated with the job
+     * @param numWorkers      the number of workers required for the job
+     * @param selectedRoomIds an optional list of room IDs included in the job
+     * @param suburb          the optional suburb where the job is located, default value is an empty string
+     * @param city            the city where the job is located
+     * @param model           the Model object used to pass attributes to the view
+     * @return the logical view name string
+     */
+    @PostMapping("/job/post/{userId}/{jobId}")
+    public String checkJobPostingValidity(@PathVariable Long userId,
+                                          @PathVariable Long jobId,
+                                          @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                                          @RequestParam(name = "numWorkers", required = false) String numWorkers,
+                                          @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                          @RequestParam(name = "city", required = false) String city,
+                                          Model model) {
+
+        logger.info("POST /job/post/{}/{}", userId, jobId);
+
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty() || jobPostingService.isJobPosted(jobId)) {
+            return REDIRECT_HOME;
+        }
+        model.addAttribute(USER_OWNS_JOB, true);
+        Job job = displayJob.get();
+
+        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        if (errors.isEmpty()) {
+            postJobActionShowConfirmation(true, model); //Show confirmation modal
+        } else {
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute(HAS_LOCATION_ERROR, true);
+            }
+            addJobLocationAttributes(suburb, city, model);
+            addErrorFields(model, errors);
+            postJobActionShowConfirmation(false, model); //Reload post form
+        }
+
+        addJobPostingAttributes(numWorkers, jobPoints, suburb, city, model);
+        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                job.getDueDate() != null ? job.getDueDate().toString() : "");
+        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+
+        return "jobDetails";
+    }
+
+    /**
+     * Handles the second HTTP POST request for posting a job, taking in the attributes from the initial form and
+     * creating a jobPosting when the user presses 'confirm' on the confirmation popup.
+     * This method silently re-performs validation as a stopgap measure against curling attempts,
+     * prepares the model attributes, and returns the appropriate view after the posting is created.
+     *
+     * @param userId          the ID of the user posting the job
+     * @param jobId           the ID of the job being posted
+     * @param jobPoints       the points associated with the job
+     * @param numWorkers      the number of workers required for the job
+     * @param selectedRoomIds an optional list of room IDs included in the job
+     * @param suburb          the optional suburb where the job is located, default value is an empty string
+     * @param city            the city where the job is located
+     * @param model           the Model object used to pass attributes to the view
+     * @return the logical view name string
+     */
+    @PostMapping("/job/post/{userId}/{jobId}/confirm")
+    public String postJobPosting(@PathVariable Long userId,
+                                 @PathVariable Long jobId,
+                                 @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                                 @RequestParam(name = "numWorkers", required = false) String numWorkers,
+                                 @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                 @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                 @RequestParam(name = "city", required = false) String city,
+                                 Model model) {
+
+        logger.info("POST /job/post/{userId}/{jobId}/confirm");
+
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty()) {
+            return REDIRECT_HOME;
+        }
+
+        model.addAttribute(USER_OWNS_JOB, true);
+        Job job = displayJob.get();
+
+        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
+            try {
+                createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
+                Location location =  new Location(null, suburb, city, null, null);
+                job.setLocation(location);
+                jobService.updateJob(job);
+            } catch (Exception e) {
+                logger.error(e.getMessage());
+            }
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            return REDIRECT_RENOVATION + userId + "/job/" + jobId;
+        } else {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
+    }
+
+    /**
+     * Helper function for handling the creation of the job posting object
+     *
+     * @param job        The job that is being posted
+     * @param numWorkers The number of requested workers for the job, verified to be in integral format through
+     *                   previous validation despite being a String object
+     * @param jobPoints  The number of points set for the job, verified to be integral as above
+     * @param suburb     The suburb of the job's location
+     * @param city       The city of the job's location
+     */
+    private void createJobPostingObject(Job job, String numWorkers, String jobPoints, String suburb, String city) {
+        Location location = new Location(null, suburb, city, null, null);
+        int jobWorkers = Integer.parseInt(numWorkers.trim());
+        int pointValue = Integer.parseInt(jobPoints.trim());
+        jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
+    }
+
+    /**
+     * Helper function for setting model attributes determining whether the post job form is reloaded, or if the
+     * confirmation modal is shown.
+     *
+     * @param showConfirmation Whether the confirmation modal should be shown - if true, the element is prompted in the
+     *                         HTML, and if false, the fields of the input form are instead repopulated
+     * @param model            The model for which the attributes are set
+     */
+    private void postJobActionShowConfirmation(boolean showConfirmation, Model model) {
+        if (showConfirmation) {
+            model.addAttribute("repopulateFields", false);
+            model.addAttribute("displayConfirmation", true);
+        } else {
+            model.addAttribute("repopulateFields", true);
+            model.addAttribute("displayConfirmation", false);
+        }
+    }
+
+    /**
+     * Basic helper function for repopulating the fields of the job posting
+     *
+     * @param numWorkers The number of requested workers for the job
+     * @param jobPoints  The number of points set for the job, verified to be integral as above
+     * @param suburb     The suburb of the job's location
+     * @param city       The city of the job's location
+     * @param model      The model for which the attributes are set
+     */
+    private void addJobPostingAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
+        model.addAttribute("jobPoints", jobPoints);
+        model.addAttribute("numWorkers", numWorkers);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+    }
+
+    /**
+     * delete a job posting (doesn't delete the real job) and redirects to job details page
+     * returns error page when user is not authenticated or is not the owner of the job.
+     *
+     * @param userId id of the user
+     * @param jobId  id of the job
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the redirect path to job details page
+     */
+    @PostMapping("/job/post/delete/{userId}/{jobId}")
+    public String deleteJobPosting(@PathVariable Long userId,
+                                   @PathVariable Long jobId,
+                                   Model model) {
+        logger.info("/job/post/delete/{}/{}", userId, jobId);
+        try {
+            if (!sessionValidator.isUserLoggedIn(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
+                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+                return LOGGED_IN_ERROR;
+            }
+            Optional<JobPosting> jobPosting = jobPostingService.getJobPostingByJobId(jobId);
+            jobPosting.ifPresent(posting -> jobPostingService.deleteJobPosting(posting.getJobPostingId()));
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
+        logger.info("redirect:/renovation/{userId}/job/{jobId}");
+        return REDIRECT_RENOVATION + userId + "/job/" + jobId;
+    }
+}

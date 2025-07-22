@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="jobLocationFields">
+    <div class="location-section-body">
+        <!-- Suburb -->
+        <div class="mb-3">
+            <label class="form-label h5 fw-semibold" for="suburb">Suburb (Optional)</label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="suburb" id="suburb"
+                   placeholder="e.g., Ranoa"
+                   type = "text"
+                   th:name="suburb"
+                   th:value="${suburb}"/>
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert" th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}">
+            <span th:utext="${suburbErrorMessage}"></span>
+        </div>
+
+        <!-- City -->
+        <div class="mb-3">
+            <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
+            <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
+                   type = "text"
+                   th:name="city"
+                   th:value="${city}"
+            />
+        </div>
+        <div class="alert alert-danger mt-2"
+             role="alert" th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}">
+            <span th:utext="${cityErrorMessage}"></span>
+        </div>
+        <div class="alert alert-danger mt-2 d-none" id="clientSideCityErrorBox" role="alert">
+            <span id="clientSideCityErrorMessage"></span>
+        </div>
+    </div>
+    <script th:src="@{/locationAutocomplete.js}"></script>
+
+</div>
+</body>
+</html>

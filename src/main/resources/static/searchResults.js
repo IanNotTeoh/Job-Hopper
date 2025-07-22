@@ -33,16 +33,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const input = document.getElementById('pageInput');
     const button = document.getElementById('goButton');
 
-    input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-            handlePageJumpValidation();
-        }
-    });
+    if (input) {
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                handlePageJumpValidation();
+            }
+        });
+    }
 
-    button.addEventListener('click', function () {
-        handlePageJumpValidation();
-    });
+    if (button) {
+        button.addEventListener('click', function () {
+            handlePageJumpValidation();
+        });
+    }
 });
+
 
 // Function to get the total height of the given elements
 // param: components we want to know the height of
@@ -85,7 +90,7 @@ function recalcPageSize() {
         // the tabs and their content wrapper
         '.nav.nav-tabs',                                      // the tab buttons
         '#recordTabsContent',                                 // the tab-content container
-        '#tasks',
+        '#jobs',
     ];
 
     // Gets the total height of the fixed elements on the screen - elements above

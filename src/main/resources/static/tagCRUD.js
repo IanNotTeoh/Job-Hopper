@@ -13,7 +13,7 @@ function tagAutoComplete(containerElement, callback) {
     const inputContainerElement = containerElement;
 
     const MIN_TAG_LENGTH = 1
-    const DEBOUNCE_DELAY = 500;
+    const DEBOUNCE_DELAY = 300;
 
     let currentTimeout;
     let currentPromiseReject;
@@ -23,7 +23,7 @@ function tagAutoComplete(containerElement, callback) {
     tagInputField.addEventListener("input", function () {
         const currentEnteredTagString = this.value;
         const userId = tagInputField.dataset.userId;
-        const recordId = tagInputField.dataset.recordId;
+        const jobId = tagInputField.dataset.jobId;
 
         if (currentTimeout) {
             clearTimeout(currentTimeout);
@@ -44,7 +44,7 @@ function tagAutoComplete(containerElement, callback) {
         currentTimeout = setTimeout(() => {
             closeTagDropDownList();
             currentTimeout = null;
-            const url = `${urlPrefix}/renovation/${userId}/task/edit/${recordId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
+            const url = `${urlPrefix}/job/${userId}/${jobId}/tags?q=${encodeURIComponent(currentEnteredTagString)}`;
 
             /* Create a new promise and send geocoding request */
             const promise = new Promise((resolve, reject) => {
@@ -64,11 +64,14 @@ function tagAutoComplete(containerElement, callback) {
             promise.then((data) => {
                 suggestedTags = data;
                 const autocompleteTagElement = document.createElement("div");
-                autocompleteTagElement.setAttribute("class", "autocomplete-items");
+                autocompleteTagElement.setAttribute("class", "autocomplete-items position-absolute start-0 end-0 bg-white border border-top-0 overflow-auto shadow");
                 inputContainerElement.appendChild(autocompleteTagElement);
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
                     itemElement.innerHTML = "No matching tags";
+                    itemElement.style.background = '#f0f0f0'
+                    itemElement.style.pointerEvents = 'none';
+                    itemElement.style.cursor = 'default';
                     autocompleteTagElement.appendChild(itemElement);
                 } else {
                     /* For each tag in the results */
@@ -113,18 +116,25 @@ function tagAutoComplete(containerElement, callback) {
     });
 }
 
+let canSubmitTag = true;
+
 function submitTagForm(event) {
     if (event && typeof event.preventDefault === 'function') {
         event.preventDefault();
     }
-    const urlPrefix = document.head.getAttribute('data-context-path') || "";
+    if (!canSubmitTag) return;
 
+    const btn = document.getElementById("addInput");
+    btn.disabled = true;
+    btn.classList.add("disabled");
+
+    const urlPrefix = document.head.getAttribute('data-context-path') || "";
 
     const input = document.getElementById("tagInput");
     const name = input.value.trim();
     const userId = input.getAttribute("data-user-id");
-    const recordId = input.getAttribute("data-record-id");
-    const url = `${urlPrefix}/renovation/${userId}/tag/${recordId}`;
+    const jobId = input.getAttribute("data-job-id");
+    const url = `${urlPrefix}/job/add-tag/${userId}/${jobId}`;
     console.log("submitting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
@@ -159,8 +169,8 @@ function submitTagForm(event) {
                     tagBadge.style.overflowWrap = "break-word";
                     tagBadge.style.whiteSpace = "normal";
                     tagBadge.textContent = tag.name;
+                    tagBadge.style.fontWeight = "500"
                     tagBadge.style.setProperty('--bs-badge-padding-y', '0.53em');
-                    tagBadge.style.setProperty('--bs-badge-padding-x', '0.6em');
 
                     const closeBtn = document.createElement("button");
                     closeBtn.type = "button";
@@ -183,6 +193,15 @@ function submitTagForm(event) {
                     messageArea.innerHTML += `<div class="alert alert-danger w-100 ">${message}</div>`;
                 }
             }
+            canSubmitTag = false;
+            btn.disabled = true;
+            btn.classList.add("disabled");
+
+            setTimeout(() => {
+                canSubmitTag = true;
+                btn.disabled = false;
+                btn.classList.remove("disabled");
+            }, 1000);
         })
         .catch(err => {
             console.error(err);
@@ -194,9 +213,10 @@ function submitTagForm(event) {
 function removeTag(button) {
     const urlPrefix = document.head.getAttribute('data-context-path') || "";
     const tagId = button.getAttribute("data-tag-id");
-    const recordId = document.getElementById("tagInput").getAttribute("data-record-id");
+    const jobId = document.getElementById("tagInput").getAttribute("data-job-id");
+    const userId = document.getElementById("tagInput").getAttribute("data-user-id");
 
-    const url = `${urlPrefix}/renovation/tag/delete/${recordId}`;
+    const url = `${urlPrefix}/job/delete-tag/${userId}/${jobId}`;
     console.log("deleting tag url" + url);
     const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');

@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "locations")
 public class Location {
+
     /**
      * Used to uniquely identify a location. Locations may have the same value, but a different
      * id means it belongs to different records/users.
@@ -18,18 +19,18 @@ public class Location {
     @Column(name = "location_id", nullable = false)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private String streetAddress;
 
     private String suburb;
 
-    @Column(nullable = false)
+    @Column
     private String city;
 
-    @Column(nullable = false)
+    @Column
     private String postcode;
 
-    @Column(nullable = false)
+    @Column
     private String country;
 
     // No-arg constructor (required by JPA)

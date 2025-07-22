@@ -17,9 +17,23 @@ public class RateLimiterConfig {
      *
      * @return a rate-limiting {@link Bucket} with a daily limit.
      */
-    @Bean
+    @Bean("geoapifyBucket")
     public Bucket geoapifyRateLimiter() {
         Bandwidth limit = Bandwidth.classic(3000, Refill.greedy(3000, Duration.ofDays(1L)));
+        return Bucket.builder()
+                .addLimit(limit)
+                .build();
+    }
+
+    /**
+     * Creates a rate limiter bucket for Perspectvie API usage.
+     * Allows 1 request per second
+     *
+     * @return a rate-limiting {@link Bucket} with a daily limit.
+     */
+    @Bean("perspectiveBucket")
+    public Bucket perspectiveRateLimiter() {
+        Bandwidth limit = Bandwidth.classic(1, Refill.greedy(1, Duration.ofSeconds(1L)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();

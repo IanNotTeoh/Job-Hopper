@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.controller.RenovationTaskController.REDIRECT_LOGIN;
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController.REDIRECT_LOGIN;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
@@ -42,7 +42,7 @@ public class RenovationRecordController {
     private final RenovationValidator renovationValidator;
     private final SessionValidator sessionValidator;
     private final UserService userService;
-    private final TaskService taskService;
+    private final JobService jobService;
     private final LocationValidator locationValidator;
     private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(RenovationRecordController.class);
@@ -51,28 +51,29 @@ public class RenovationRecordController {
     public RenovationRecordController(RenovationService renovationService,
                                       RenovationValidator renovationValidator,
                                       SessionValidator sessionValidator,
-                                      UserService userService, TaskService taskService, LocationValidator locationValidator, LocationService locationService) {
+                                      UserService userService, JobService jobService, LocationValidator locationValidator, LocationService locationService) {
         this.renovationService = renovationService;
         this.renovationValidator = renovationValidator;
         this.sessionValidator = sessionValidator;
         this.userService = userService;
-        this.taskService = taskService;
+        this.jobService = jobService;
         this.locationValidator = locationValidator;
         this.locationService = locationService;
     }
 
     /**
-     * Adds the model attributes needed for task pagination
+     * Adds the model attributes needed for job pagination
      *
-     * @param model    the model of the page
-     * @param allTasks Page of tasks to display
+     * @param model   the model of the page
+     * @param allJobs Page of jobs to display
      */
-    private static void addRenovationTaskAttributes(Model model, Page<Task> allTasks) {
-        model.addAttribute("renovationTasks", allTasks);
-        model.addAttribute("pageNo", allTasks.getNumber());
-        model.addAttribute("pageSize", allTasks.getSize());
-        model.addAttribute("totalNumPages", allTasks.getTotalPages());
-        model.addAttribute("maxPage", allTasks.getTotalPages() - 1);
+    private static void addRenovationJobAttributes(Model model, Page<Job> allJobs, Map<Long, List<String>> allJobPicPaths) {
+        model.addAttribute("allJobPicPaths", allJobPicPaths);
+        model.addAttribute("renovationJobs", allJobs);
+        model.addAttribute("pageNo", allJobs.getNumber());
+        model.addAttribute("pageSize", allJobs.getSize());
+        model.addAttribute("totalNumPages", allJobs.getTotalPages());
+        model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
     }
 
     /**
@@ -227,12 +228,8 @@ public class RenovationRecordController {
             if (errors.isEmpty()) {
                 displayRecord.setName(name);
                 displayRecord.setDescription(description);
-//                List<Room> roomList = renovationService.createRooms(rooms,
-//                        displayRecord);
                 renovationService.updateRoomsSafely(displayRecord, rooms);
-//                displayRecord.setRoomsList(roomList);
                 renovationService.updateRenovationRecord(displayRecord);
-
                 addRecordModelAttributes(model, displayRecord, userIdAsInt);
                 if (shouldCheckLocation) {
                     Location location = locationService.updateOrAddRecordLocationById(streetAddress, suburb, city, postcode, country, displayRecord.getRenovationId());
@@ -265,8 +262,8 @@ public class RenovationRecordController {
      * @param browsePageNo   the page number of the search result, only present if the view record is called from the
      *                       search result page. Allows the record to know which page to return to when clicking "back to search results"
      * @param browsePageSize the page size of the search result page
-     * @param pageNo         the page number for the task pagination
-     * @param pageSize       the page size for the tasks
+     * @param pageNo         the page number for the job pagination
+     * @param pageSize       the page size for the jobs
      * @param searchString   the search string for the search result, same logic as browsePageNo
      * @return the viewRenovation.html page if the owner of the record is currently logged in, otherwise returns a loggedInError
      */
@@ -299,25 +296,24 @@ public class RenovationRecordController {
                 return LOGGED_IN_ERROR;
             } else if (userOwnsThisRecord) {
                 addRecordModelAttributes(model, renovationRecord, userId);
-                Page<Task> allTasks = taskService.getAllTasksPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
-                if (pageNo > allTasks.getTotalPages()) {
+                Page<Job> allJobs = jobService.getAllJobsPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+                if (pageNo > allJobs.getTotalPages()) {
                     return NOT_FOUND;
                 }
                 model.addAttribute("publicity", renovationRecord.getPublicity());
-                logger.info(String.valueOf(isPublicRecord));
-                addRenovationTaskAttributes(model, allTasks);
+                addRenovationJobAttributes(model, allJobs, jobService.getAllJobPicPaths(allJobs));
                 model.addAttribute("userOwnsRecord", true);
                 addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
                 return VIEW_RENOVATION;
             }
             // userOwnsThisRecord is always false here, but isPublicRecord is always true
             addRecordModelAttributes(model, renovationRecord, userId);
-            Page<Task> allTasks = taskService.getAllTasksPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
-            if (pageNo > allTasks.getTotalPages()) {
+            Page<Job> allJobs = jobService.getAllJobsPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+            if (pageNo > allJobs.getTotalPages()) {
                 return NOT_FOUND;
             }
             model.addAttribute("userOwnsRecord", false);
-            addRenovationTaskAttributes(model, allTasks);
+            addRenovationJobAttributes(model, allJobs, jobService.getAllJobPicPaths(allJobs));
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             return VIEW_RENOVATION;
 
@@ -431,7 +427,6 @@ public class RenovationRecordController {
         if (user.isEmpty()) {
             return "redirect:/login";
         }
-
         name = name.trim();
         description = description.trim();
         Map<String, String> errors = renovationValidator.validateRecord(name, description, userIdAsInt, rooms, true);
@@ -479,7 +474,6 @@ public class RenovationRecordController {
         model.addAttribute("userId", userId);
         model.addAttribute("recordId", renovationRecord.getRenovationId());
         model.addAttribute("publicity", renovationRecord.getPublicity());
-        model.addAttribute("tags", renovationRecord.getTags());
     }
 
     /**
@@ -579,116 +573,5 @@ public class RenovationRecordController {
             return REDIRECT_REDIRECT_ALL_RENOVATIONS;
         }
         return null;
-    }
-
-    /**
-     * Handles AJAX autocomplete requests for tag names associated with a renovation task.
-     * This endpoint is triggered via jQuery UI autocomplete and returns a list of tag names
-     * that partially match the query string provided by the user.
-     *
-     * @param userId   the ID of the authenticated user
-     * @param recordId the ID of the renovation record being edited
-     * @param query    the partial input from the user used to filter tag names
-     * @return a list of matching tag names, or an empty list if the user is not authorized
-     */
-    @GetMapping("/renovation/{id}/task/edit/{recordId}/tags")
-    @ResponseBody
-    public List<String> getAutocompleteTags(@PathVariable("id") Long userId,
-                                            @PathVariable("recordId") Long recordId,
-                                            @RequestParam("q") String query) {
-        logger.info("GET /renovation/{id}/task/edit/{recordId}/tags");
-        String redirect = checkAuthenticatedUser(userId, recordId);
-        if (redirect != null) return Collections.emptyList(); // Don't return a String!
-
-        return renovationService.getTagFromQuery(query); // should return List<String>
-    }
-
-    /**
-     * Adds a tag to a renovation record on add tag button click
-     *
-     * @param userId   uniquely identifies the user
-     * @param recordId uniquely identifies a record
-     * @param name     the name of the tag
-     * @return a message regarding if the action was completed
-     */
-    @PostMapping("/renovation/{id}/tag/{recordId}")
-    @ResponseBody
-    public ResponseEntity<?> addTag(@PathVariable("id") Long userId,
-                                    @PathVariable("recordId") Long recordId,
-                                    @RequestParam String name,
-                                    Model model) {
-
-        String redirect = checkAuthenticatedUser(userId, recordId);
-        if (redirect != null)
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized access."));
-
-        Optional<RenovationRecord> renovationRecordOpt = renovationService.getOneRenovationRecord(Math.toIntExact(recordId));
-        if (renovationRecordOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Record not found."));
-        }
-
-        RenovationRecord renovationRecord = renovationRecordOpt.get();
-        Tag tag = renovationService.getTagByName(name.toLowerCase());
-
-        if (tag != null) {
-            if (!tag.isAlreadyAssignedTo(renovationRecord)) {
-                Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
-
-                if (errors.isEmpty()) {
-                    tag.addRenovationRecord(renovationRecord);
-                    renovationService.saveTag(tag);
-                    return ResponseEntity.ok(Map.of(
-                            "message", "Tag added successfully.",
-                            "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
-                    ));
-                } else {
-                    return ResponseEntity.badRequest().body(errors);
-                }
-            } else {
-                return ResponseEntity.badRequest().body(Map.of("error", "Tag already assigned to record."));
-            }
-        } else {
-            tag = renovationService.createTag(name);
-            Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
-
-            if (errors.isEmpty()) {
-                tag.addRenovationRecord(renovationRecord);
-                renovationService.saveTag(tag);
-                return ResponseEntity.ok(Map.of(
-                        "message", "Tag added successfully.",
-                        "tag", Map.of("id", tag.getTagId(), "name", tag.getName())
-                ));
-
-            } else {
-                return ResponseEntity.badRequest().body(errors);
-            }
-        }
-    }
-
-    /**
-     * Handles the deletion of a tag association from a renovation record.
-     *
-     * @param recordId The ID of the renovation record.
-     * @param tagId    The ID of the tag to be disassociated.
-     * @param model    Spring's Model object (not used in this method but injected by framework).
-     * @return A ResponseEntity containing a success message if the operation was successful,
-     * a 404 NOT FOUND if no association was deleted,
-     * or a 500 INTERNAL SERVER ERROR for unexpected issues.
-     */
-    @PostMapping("/renovation/tag/delete/{recordId}")
-    @ResponseBody
-    public ResponseEntity<?> deleteTagRenovationAssociation(@PathVariable("recordId") Long recordId,
-                                                            @RequestParam Long tagId,
-                                                            Model model) {
-        try {
-            renovationService.deleteTagRecordAssociation(recordId, tagId);
-            return ResponseEntity.ok(Map.of("message", "Tag association deleted successfully."));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Failed to delete tag association. Please try again later."));
-        }
     }
 }

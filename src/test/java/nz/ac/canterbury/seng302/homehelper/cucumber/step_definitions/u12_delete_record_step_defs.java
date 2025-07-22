@@ -12,13 +12,8 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,11 +33,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-@SpringBootTest
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class u12_delete_record_step_defs {
-    Logger logger = LoggerFactory.getLogger(u12_delete_record_step_defs.class);
-    @MockBean
+
     private MockMvc mockMvc;
     @Autowired
     private UserService userService;
@@ -52,9 +45,6 @@ public class u12_delete_record_step_defs {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
-
-    @MockBean
-    private JavaMailSender javaMailSender;
 
     @Autowired
     private RenovationService renovationService;
@@ -87,14 +77,6 @@ public class u12_delete_record_step_defs {
         RenovationRecord validRecord = new RenovationRecord("My Record", "My Test Record", savedUser);
         savedRecord = renovationService.newRenovationRecord(validRecord);
     }
-
-//    @Given("My account has at least one renovation record")
-//    public void accountHasAtLeastOneRecord() {
-//        RenovationRecord validRecord = new RenovationRecord("My Record", "My Test Record", savedUser);
-//        savedRecord = renovationService.newRenovationRecord(validRecord);
-//        logger.info(savedRecord.getName());
-//        logger.info(savedRecord.getUserProfile().getUid().toString());
-//    }
 
     @Given("I see a confirmation prompt asking Are you sure you want to delete this renovation record?")
     public void renovationRecordDeletionPromptOnScreen() throws Exception {

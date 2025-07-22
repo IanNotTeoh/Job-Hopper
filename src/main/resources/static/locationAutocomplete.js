@@ -12,7 +12,7 @@ function addressAutocomplete(containerElement, callback) {
 
     const MIN_ADDRESS_LENGTH = 3;
     // this here is the delay before sending another API request
-    const DEBOUNCE_DELAY = 500;
+    const DEBOUNCE_DELAY = 300;
 
     let currentTimeout;
     let currentPromiseReject;
@@ -115,16 +115,16 @@ function addressAutocomplete(containerElement, callback) {
         const cityInputField = document.getElementById("city");
         const postcodeInputField = document.getElementById("postcode");
         const countryInputField = document.getElementById("country");
-        if (address.country != null) {
+        if (address.country != null && countryInputField != null) {
             countryInputField.value = address.country;
         }
-        if (address.postcode != null) {
+        if (address.postcode != null && postcodeInputField != null) {
             postcodeInputField.value = address.postcode;
         }
-        if (address.city != null) {
+        if (address.city != null && cityInputField != null) {
             cityInputField.value = address.city;
         }
-        if (address.suburb != null) {
+        if (address.suburb != null && suburbInputField != null) {
             suburbInputField.value = address.suburb;
         } else {
             suburbInputField.value = null;

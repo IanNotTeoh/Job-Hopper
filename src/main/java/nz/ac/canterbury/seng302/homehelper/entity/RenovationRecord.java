@@ -15,6 +15,7 @@ public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_id", nullable = false)
+
     private Long renovationId;  // Used to uniquely identify a renovation record
 
     @Column(nullable = false)
@@ -30,11 +31,8 @@ public class RenovationRecord {
     @JoinColumn(name = "user_id")
     private UserProfile userProfile;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinTable(name = "tags", joinColumns = @JoinColumn(name = "renovation_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
-    private List<Tag> tags;
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Task> tasks;
+    private List<Job> jobs;
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER,
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Room> rooms;
@@ -59,9 +57,8 @@ public class RenovationRecord {
         this.description = description;
         this.userProfile = userProfile;
         this.rooms = new ArrayList<>();
-        this.tasks = new ArrayList<>();
+        this.jobs = new ArrayList<>();
         this.isPublic = false;
-        this.tags = new ArrayList<>();
     }
 
     /**
@@ -102,16 +99,12 @@ public class RenovationRecord {
         return userProfile;
     }
 
-    public void addTask(Task task) {
-        this.tasks.add(task);
+    public void addJob(Job job) {
+        this.jobs.add(job);
     }
 
-    public List<Task> getTasks() {
-        return tasks;
-    }
-
-    public List<Tag> getTags() {
-        return tags;
+    public List<Job> getJobs() {
+        return jobs;
     }
 
     public void addRoom(Room room) {
@@ -143,18 +136,6 @@ public class RenovationRecord {
         this.rooms.clear();
         if (rooms != null) {
             this.rooms.addAll(rooms);
-        }
-    }
-
-    /**
-     * Adds the specified tag to this renovation record if it is not already associated.
-     *
-     * @param tag the tag entity to add
-     */
-    public void addTag(Tag tag) {
-        if (tag != null && !this.tags.contains(tag)) {
-            this.tags.add(tag);
-            tag.getRenovationRecords().add(this); // maintain bidirectional consistency
         }
     }
 

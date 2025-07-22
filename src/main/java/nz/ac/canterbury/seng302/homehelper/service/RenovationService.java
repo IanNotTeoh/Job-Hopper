@@ -1,16 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityManager;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,17 +14,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.*;
 
 /**
  * Service class for RenovationRecord, defined by the @link{Service} annotation.
@@ -36,21 +26,16 @@ import static nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator.
  */
 @Service
 public class RenovationService {
-    private static final Pattern[] DATE_PATTERNS = new Pattern[]{dateRegexWithDash, dateRegexWithSlash, dateRegexWithDot};
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
-    private final TagRepository tagRepository;
-    private final TaskRepository taskRepository;
+    private final JobRepository jobRepository;
     private final EntityManager entityManager;
-    Logger logger = LoggerFactory.getLogger(RenovationService.class);
-
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TagRepository tagRepository, TaskRepository taskRepository, EntityManager entityManager) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, JobRepository jobRepository, EntityManager entityManager) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
-        this.tagRepository = tagRepository;
-        this.taskRepository = taskRepository;
+        this.jobRepository = jobRepository;
         this.entityManager = entityManager;
     }
 
@@ -96,19 +81,19 @@ public class RenovationService {
         RenovationRecord renovationRecord = renovationRepository.findById(recordId).orElse(null);
         if (renovationRecord == null) return;
 
-        for (Task task : renovationRecord.getTasks()) {
-            task.getRooms().clear();
-            taskRepository.save(task);
+        for (Job job : renovationRecord.getJobs()) {
+            job.getRooms().clear();
+            jobRepository.save(job);
         }
         entityManager.flush();
-        renovationRecord.getTasks().clear();
+        renovationRecord.getJobs().clear();
         renovationRecord.getRooms().clear();
         entityManager.flush();
         renovationRepository.deleteRecordByUid(recordId);
     }
 
     /**
-     * Made by ChaGPT, safely removes the rooms from tasks if needs to be deleted
+     * Made by ChaGPT, safely removes the rooms from jobs if they need to be deleted
      *
      * @param renovationRecord the record being edited
      * @param incomingRooms    the list of string/room object
@@ -120,9 +105,9 @@ public class RenovationService {
         List<Room> toRemove = new ArrayList<>();
         for (Room existing : renovationRecord.getRooms()) {
             if (newRoomList.stream().noneMatch(r -> Objects.equals(r.getId(), existing.getId()))) {
-                // Room is not in the new list — disconnect it from tasks
-                for (Task task : renovationRecord.getTasks()) {
-                    task.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
+                // Job is not in the new list — disconnect it from jobs
+                for (Job job : renovationRecord.getJobs()) {
+                    job.getRooms().removeIf(r -> Objects.equals(r.getId(), existing.getId()));
                 }
                 toRemove.add(existing);
             }
@@ -138,7 +123,6 @@ public class RenovationService {
             }
         }
     }
-
 
     /**
      * Gets one specific RenovationRecord from persistence
@@ -162,7 +146,7 @@ public class RenovationService {
     }
 
     /**
-     * Updates the name and description of the renovation record (not task or date)
+     * Updates the name and description of the renovation record (not job or date)
      *
      * @param renovationRecord the record being updated
      */
@@ -220,41 +204,7 @@ public class RenovationService {
             roomRepository.save(room);
         }
     }
-
-    /**
-     * Attempts to match various little endian date formats such as DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY
-     * as well as converting double-digit years and treating them as four digits. Eg 2/2/25 == 2/2/2025
-     * the leap year edge case is checked for by LocalDate.of(year, month, day)
-     * Any errors in the format will result in a null being returned to be handled by the validate function
-     *
-     * @param dateInput raw string input of date string
-     * @return valid LocalDate or null if not.
-     */
-    public LocalDate returnFormattedLocalDate(String dateInput) {
-        for (Pattern datePattern : DATE_PATTERNS) {
-            if (datePattern.matcher(dateInput).matches()) {
-                Matcher matcher = datePattern.matcher(dateInput);
-                if (matcher.matches()) {
-                    try {
-                        int day = Integer.parseInt(matcher.group(1));
-                        int month = Integer.parseInt(matcher.group(2));
-                        int year = Integer.parseInt(matcher.group(3));
-                        if (year <= 0 || year >= 100 && year < 1000) {
-                            return null;
-                        }
-                        if (year < 100 && year > 0) {
-                            year += 2000;
-                        }
-                        return LocalDate.of(year, month, day);
-                    } catch (DateTimeException | IllegalArgumentException exception) {
-                        return null;
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
+    
     /**
      * Gets all rooms for a given renovation.
      *
@@ -269,16 +219,16 @@ public class RenovationService {
      * Filters the rooms for a renovation by a list of room IDs.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRoomIds  the list of room IDs to include
-     * @return a list of rooms whose IDs match the given taskRoomIds
+     * @param jobRoomIds   the list of room IDs to include
+     * @return a list of rooms whose IDs match the given jobRoomIds
      */
-    public List<Room> getSelectedRooms(Long renovationId, List<Long> taskRoomIds) {
+    public List<Room> getSelectedRooms(Long renovationId, List<Long> jobRoomIds) {
         List<Room> filteredRooms = new ArrayList<>();
-        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
-        if (taskRoomIds != null) {
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).orElse(null);
+        if (jobRoomIds != null && allRooms != null) {
             for (Room room : allRooms) {
                 Long roomId = room.getId();
-                if (taskRoomIds.contains(roomId)) {
+                if (jobRoomIds.contains(roomId)) {
                     filteredRooms.add(room);
                 }
             }
@@ -287,19 +237,19 @@ public class RenovationService {
     }
 
     /**
-     * Finds the IDs for each room associated to a task in a list, and returns them. This is used for the purpose of
-     * being able to display the rooms in the way mandated by the add/edit task forms.
+     * Finds the IDs for each room associated to a job in a list, and returns them. This is used for the purpose of
+     * being able to display the rooms in the way mandated by the add/edit job forms.
      *
      * @param renovationId the ID of the renovation
-     * @param taskRooms    the list of rooms associated with the task
+     * @param jobRooms     the list of rooms associated with the job
      * @return a list of Long IDs of the rooms
      */
-    public List<Long> getRoomIds(Long renovationId, List<Room> taskRooms) {
+    public List<Long> getRoomIds(Long renovationId, List<Room> jobRooms) {
         List<Long> roomIds = new ArrayList<>();
-        List<Room> allRooms = getRoomsByRenovationId(renovationId).get();
-        if (taskRooms != null) {
+        List<Room> allRooms = getRoomsByRenovationId(renovationId).orElse(null);
+        if (jobRooms != null && allRooms != null) {
             for (Room room : allRooms) {
-                if (taskRooms.contains(room)) {
+                if (jobRooms.contains(room)) {
                     roomIds.add(room.getId());
                 }
             }
@@ -322,59 +272,6 @@ public class RenovationService {
     }
 
     /**
-     * Gets a tag by id
-     *
-     * @param tagId uniquely identifies a tag
-     * @return the tag if id is valid
-     */
-    public Tag getTag(int tagId) {
-        Optional<Tag> tag = tagRepository.findById(tagId);
-        return tag.orElse(null);
-    }
-
-    /**
-     * Gets a tag by it name
-     *
-     * @param tagName uniquely identifies a tag name
-     * @return the tag it exists
-     */
-    public Tag getTagByName(String tagName) {
-        Optional<Tag> tag = tagRepository.findByName(tagName);
-        return tag.orElse(null);
-    }
-
-
-    /**
-     * Creates a tag object and saves it to the tag repository
-     *
-     * @param name name of the tag
-     */
-    public Tag createTag(String name) {
-        return new Tag(name.toLowerCase(), new ArrayList<>());
-    }
-
-    /**
-     * Saves/Updates a tag in the repository
-     *
-     * @param tag the tag being updated
-     */
-    public void saveTag(Tag tag) {
-        tagRepository.save(tag);
-    }
-
-    /**
-     * gets all the tags that contain string q
-     * returns a list of strings with the name of tags
-     *
-     * @param q the string we want to match to tag name
-     **/
-    public List<String> getTagFromQuery(String q) {
-        Pageable limitFive = PageRequest.of(0, 5);
-        List<Tag> response = tagRepository.findTagsByQuery(q, limitFive);
-        return response.stream().map(Tag::getName).distinct().toList();
-    }
-
-    /**
      * Gets a list of records to paginate
      *
      * @param userId   the user id of the signed-in user
@@ -385,25 +282,5 @@ public class RenovationService {
     public Page<RenovationRecord> getAllRenovationRecordsPaged(Long userId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
         return renovationRepository.findAllRecordByUserId(userId, pageable);
-    }
-
-    /**
-     * Deletes a renovation record's tag association
-     *
-     * @param renovationId uniquely identifies a renovation
-     * @param tagId        uniquely identifies a tag
-     * @throws IllegalStateException if no tag association was deleted or
-     * @throws RuntimeException      if an unexpected error occurs during deletion.
-     */
-    public void deleteTagRecordAssociation(Long renovationId, Long tagId) {
-        try {
-            int wasDeleted = tagRepository.deleteTagAssociationsByRenovationId(renovationId, tagId);
-            if (wasDeleted == 0) {
-                throw new IllegalStateException("No tag was found for " +
-                        "deletion");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Error deleting tag", e);
-        }
     }
 }

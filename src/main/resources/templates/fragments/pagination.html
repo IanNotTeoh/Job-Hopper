@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<div th:fragment="pager">
+    <div class="container-fluid overflow-hidden"
+         th:classappend="${totalNumPages > 1} ? ' mb-1 mt-5' : ' mb-0 mt-0'">
+        <div class="d-flex justify-content-center align-items-center flex-wrap"
+             th:classappend="${totalNumPages > 10}">
+            <nav class="d-flex flex-wrap justify-content-center" th:if="${totalNumPages > 1}">
+
+                <!-- Pagination: 1–10 pages -->
+                <ul class="pagination justify-content-center flex-wrap mb-3"
+                    th:if="${totalNumPages <= 10}" >
+                    <!-- Prev -->
+                    <li class="page-item"
+                        th:classappend="${pageNo <= 0} ? ' disabled'">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:href="@{${paginationBaseUrl}(pageNo=${(pageNo - 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            Prev
+                        </a>
+                    </li>
+
+                    <!-- Page Numbers -->
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, maxPage)}"
+                        th:if="${totalNumPages <= 10}">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:classappend="${pageNo == i} ? ' active'"
+                           th:href="@{${paginationBaseUrl}(pageNo=${i}, pageSize=${pageSize}, searchString=${param.searchString})}"
+                           th:text="${i + 1}">
+                        </a>
+                    </li>
+
+                    <!-- Next -->
+                    <li class="page-item" th:classappend="${pageNo >= maxPage} ? ' disabled'">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:href="@{${paginationBaseUrl}(pageNo=${(pageNo + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Pagination: more than 10 pages -->
+                <ul class="pagination justify-content-center mb-3" th:if="${totalNumPages > 10}">
+                    <!-- First -->
+                    <li class="page-item">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:classappend="${pageNo <= 0} ? ' disabled'"
+                           th:href="@{${paginationBaseUrl}(pageNo=${0}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            <<
+                        </a>
+                    </li>
+                    <li class="page-item" th:classappend="${pageNo <= 0} ? ' disabled'">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:href="@{${paginationBaseUrl}(pageNo=${(pageNo - 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            Prev
+                        </a>
+                    </li>
+
+                    <!-- Dynamic page numbers around current -->
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence((pageNo > 1 ? pageNo - 2 : 0), (pageNo + 2 < maxPage ? pageNo + 2 : maxPage))}">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:classappend="${pageNo == i} ? ' active'"
+                           th:href="@{${paginationBaseUrl}(pageNo=${i}, pageSize=${pageSize}, searchString=${param.searchString})}"
+                           th:text="${i + 1}">
+                        </a>
+                    </li>
+
+                <!-- Last -->
+                    <li class="page-item" th:classappend="${pageNo >= maxPage} ? ' disabled'">
+                        <a
+                                class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                           th:href="@{${paginationBaseUrl}(pageNo=${(pageNo + 1)}, pageSize=${pageSize}, searchString=${param.searchString})}">
+                            Next
+                        </a>
+                    </li>
+                <li class="page-item">
+                    <a
+                            class="page-link ps-sm-1 pe-sm-1 ps-md-3 pe-md-3 ps-lg-3 pe-lg-3 ps-2 pe-2"
+                       th:classappend="${pageNo >= maxPage} ? ' disabled'"
+                       th:href="@{${paginationBaseUrl}(pageNo=${maxPage}, pageSize=${pageSize},searchString=${param.searchString})}">
+                        >>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="d-flex justify-content-center mb-5" th:if="${totalNumPages > 10}">
+        <div class="input-group w-auto">
+            <input class="form-control" id="pageInput"
+                   min="0"
+                   placeholder="Go to..."
+                   th:attr="
+                          max=${maxPage},
+                          data-user-id=${userId},
+                          data-record-id=${recordId}"
+                   th:data-search-string="${searchString}">
+            <button class="btn btn-outline-primary fw-semibold" id="goButton" type="button">Go</button>
+        </div>
+    </div>
+
+    <div aria-hidden="true" class="modal fade" data-bs-backdrop="static" id="errorPageJumpModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmPageModalLabel">Confirm Page Jump</h5>
+                </div>
+                <div class="modal-body">
+                    <div> The page number is outside the range of available pages <span id="modalBodyText"> </span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
+                            data-bs-dismiss="modal"
+                            id="secondary" type="button">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

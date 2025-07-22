@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.slf4j.Logger;
@@ -9,11 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -34,25 +31,18 @@ public class RenovationValidator {
      */
     public static final Pattern dateRegexWithDot = Pattern.compile("^(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})$");
     /**
-     * Regex for task name, reno name and room name
+     * Regex for job name, reno name and room name
      */
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
-    /**
-     * Defines the max number of tags a renovation can have
-     */
-    private static final int MAX_TAG_PER_RENOVATION_RECORD = 5;
-    /**
-     * Defines the max length of tag name character limit
-     */
-    private static final int MAX_TAG_NAME_LENGTH = 35;
 
     private final RenovationService recordService;
+    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
-
 
     @Autowired
     public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
+        this.locationValidator = new LocationValidator();
     }
 
     /**
@@ -101,24 +91,45 @@ public class RenovationValidator {
         return errors;
     }
 
-    /**
-     * Validates the task input fields: name, description, rooms, and date.
-     * Adds appropriate error messages to the returned HashMap if any validation fails.
-     *
-     * @param taskName        the renovation task name to validate
-     * @param taskDescription the renovation description to validate
-     * @param date            the task date to validate; must be in the future and correctly formatted
-     * @return HashMap<String, String> of errors; if there are no errors, returns an empty HashMap
-     */
-    public HashMap<String, String> validateTask(String taskName, String taskDescription, String date) {
+    public Map<String, String> validateJobPost(String jobPoints, String numWorkers, String suburb, String city) {
         HashMap<String, String> errors = new HashMap<>();
-        validateTaskName(taskName, errors);
-
-        checkTaskDescription(taskDescription, errors);
-        if (!Objects.equals(date, "")) {
-            validateDate(date, errors);
-        }
+        locationValidator.validFormatJobLocation(suburb, city, errors);
+        validateJobPoints(jobPoints, errors);
+        validateNumWorkers(numWorkers, errors);
         return errors;
+    }
+
+    private void validateJobPoints(String pointsStr, Map<String, String> errors) {
+        if (pointsStr == null || pointsStr.isEmpty()) {
+            addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_EMPTY_ERROR);
+            return;
+        }
+
+        if (!pointsStr.matches("\\d+")) {
+            addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT);
+            return;
+        }
+
+        int points = Integer.parseInt(pointsStr);
+        if (points < 1 || points > 100) {
+            addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
+        }
+    }
+
+    private void validateNumWorkers(String numWorkersStr, Map<String, String> errors) {
+        if (numWorkersStr == null || numWorkersStr.isEmpty()) {
+            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_EMPTY_ERROR);
+            return;
+        }
+
+        if (!numWorkersStr.matches("\\d+")) {
+            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT);
+            return;
+        }
+
+        if (Integer.parseInt(numWorkersStr) < 1 || Integer.parseInt(numWorkersStr) > 100) {
+            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS);
+        }
     }
 
     private boolean containsEmoji(String input) {
@@ -168,22 +179,6 @@ public class RenovationValidator {
     }
 
     /**
-     * Checks that the input date is valid, in the correct format, and in the future
-     *
-     * @param dateInput the date input from the user on the task add or edit form
-     * @param errors    Map<String, String> of errors
-     */
-    public void validateDate(String dateInput, Map<String, String> errors) {
-        LocalDate validatedLocalDate = recordService.returnFormattedLocalDate(dateInput);
-        if (validatedLocalDate == null) {
-            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-        } else if (validatedLocalDate.isBefore(LocalDate.now())) {
-            addErrorsToMap(errors, RENOVATION_TASK_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
-        }
-    }
-
-
-    /**
      * checks the user inputted record name to renovation records to see if there is already a record with that name
      *
      * @param renovationRecordName the name the user is wanting to call their renovation record
@@ -195,64 +190,5 @@ public class RenovationValidator {
         if (renovationRecord != null) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
         }
-    }
-
-
-    /**
-     * Validates that the provided renovation task description does not exceed the length limit of 512 characters.
-     * This method delegates the actual validation to a helper method that checks the character count using grapheme clusters
-     * and adds an error to the map if the description is too long.
-     *
-     * @param renovationTaskDescription the text description of the renovation task to validate
-     * @param errors                    the map to which a validation message will be added if the description exceeds the length limit
-     */
-    public void checkTaskDescription(String renovationTaskDescription, Map<String, String> errors) {
-        validateTaskDescription(renovationTaskDescription, errors);
-        InputNormalisation.checkTextLengthLimit(renovationTaskDescription, errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, INVALID_TASK_DESCRIPTION_LENGTH, 512);
-    }
-
-    /**
-     * validates task name string to make sure no empty white space, and no non--alphanumeric characters
-     *
-     * @param taskName the given string to run validation on
-     * @param errors   Map<String, String> of errors
-     */
-    public void validateTaskName(String taskName, Map<String, String> errors) {
-        if (!Pattern.compile(REGEX_PATTERN_FOR_NAME).matcher(taskName).matches() || taskName.trim().isEmpty()) {
-            addErrorsToMap(errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_FORMAT);
-        }
-        InputNormalisation.checkTextLengthLimit(taskName, errors, TASK_NAME_ERROR_ATTRIBUTE, INVALID_TASK_NAME_LENGTH, 55);
-    }
-
-    /**
-     * Validates task description to make sure it isn't empty
-     *
-     * @param taskDescription the given string to run validation on
-     * @param errors          Map<String, String> of errors
-     */
-    public void validateTaskDescription(String taskDescription, Map<String, String> errors) {
-        if (taskDescription.trim().isEmpty()) {
-            addErrorsToMap(errors, TASK_DESCRIPTION_ERROR_ATTRIBUTE, TASK_DESCRIPTION_EMPTY);
-        }
-    }
-
-    /**
-     * Validates tag name by making sure it contains a letter
-     * and validates if exceeding 5 tags per record
-     * and validates length of tag name <= 35 characters
-     *
-     * @param tag              the tag being validated
-     * @param renovationRecord the renovation record of the tag to validate
-     */
-    public Map<String, String> validateTag(Tag tag, RenovationRecord renovationRecord) {
-        Map<String, String> errors = new HashMap<>();
-        if (!tag.getName().matches(".*\\p{L}.*")) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, NO_CHARACTERS_ERROR);
-        }
-        if (renovationRecord.getTags().size() >= MAX_TAG_PER_RENOVATION_RECORD) {
-            addErrorsToMap(errors, TAG_ERROR_ATTRIBUTE, MAX_ASSIGNED_RECORDS_EXCEEDED);
-        }
-        InputNormalisation.checkTextLengthLimit(tag.getName(), errors, TAG_ERROR_ATTRIBUTE, INVALID_TAG_NAME_LENGTH, MAX_TAG_NAME_LENGTH);
-        return errors;
     }
 }

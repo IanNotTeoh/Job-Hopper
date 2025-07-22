@@ -72,6 +72,27 @@ public class LocationValidatorTest {
         );
     }
 
+    static Stream<Arguments> invalidJobLocations() {
+        final String validSuburb = "Northwood";
+        final String validCity = "Christchurch";
+
+        // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
+        return Stream.of(
+                Arguments.of("Suburb.", validCity),
+                Arguments.of("Suburb!", validCity),
+                Arguments.of("Suburb_Ville", validCity),
+                Arguments.of("Suburb, Central", validCity),
+
+                Arguments.of(validSuburb, "City~"),
+                Arguments.of(validSuburb, "City:"),
+                Arguments.of(validSuburb, "City!"),
+                Arguments.of(validSuburb, "Old_Town"),
+                Arguments.of(validSuburb, "Future City+CA"),
+                Arguments.of(validSuburb, "Los Angeles\\ CA"),
+                Arguments.of(validSuburb, null)
+        );
+    }
+
     // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
     static Stream<Arguments> validLocations() {
         return Stream.of(
@@ -100,43 +121,12 @@ public class LocationValidatorTest {
         );
     }
 
-
-    // Gemini made and looked over to make sure each is right, just more efficient as not hard at all
-    static Stream<Arguments> validLocationsLessSuburb() {
+    static Stream<Arguments> validJobLocations() {
         return Stream.of(
-                Arguments.of("Main Street", "Christchurch", "8052", "New Zealand"),
-                Arguments.of("123 High Street", "Wellington", "SW1A 1AA", "United Kingdom"),
-                Arguments.of("O'Connell Street", "O'Fallon", "WC2H 7LT", "Cote d'Ivoire"),
-                Arguments.of("Route 66", "Lower Hutt", "90210", "Germany"),
-                Arguments.of("Park Avenue West", "Palmerston North", "12345", "Timor-Leste"),
-                Arguments.of("Apt. 5B", "Saint Asaph", "ABC 123", "Oman"),
-                Arguments.of("First.Street", "New-York", "1A2 B3C", "New Zealand"),
-                Arguments.of("Street O'Malley's Way", "San Francisco", "K1A0B1", "United Kingdom"),
-                Arguments.of("t", "Christchurch", "8052", "Germany"),
-                Arguments.of("1-2 Some Place", "Wellington", "90210", "Cote d'Ivoire"),
-
-                Arguments.of("Lot 7 Block C", "Christchurch", "SW1A 1AA", "United Kingdom"),
-                Arguments.of("NumberTen Street", "Wellington", "WC2H 7LT", "Germany"),
-                Arguments.of("One Two Three Street", "Palmerston North", "12345", "New Zealand"),
-                Arguments.of("A-B-C Street", "Lower Hutt", "8052", "Timor-Leste"),
-                Arguments.of("Main Street West", "San Francisco", "90210", "Oman"),
-                Arguments.of("High Street North", "Saint Asaph", "ABC 123", "Cote d'Ivoire"),
-                Arguments.of("Route 1", "O'Fallon", "1A2 B3C", "Germany"),
-                Arguments.of("Elm Street", "New-York", "K1A0B1", "United Kingdom"),
-                Arguments.of("Oak Avenue", "Christchurch", "8052", "New Zealand"),
-                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
-                Arguments.of("Pine Lane", "Wellington", "SW1A 1AA", "Timor-Leste"),
-
-                // Check invalid field length 1 over limits: 95, 51, 51, 17, 58
-                Arguments.of("94 charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-                        "50characterssssssssssssssssssssssssssssssssssssssss",
-                        "50characterssssssssssssssssssssssssssssssssssssssss", "16charactersssssss",
-                        "57charactersssssssssssssssssssssssssssssssssssssssssssssss"),
-                // Largely over limits
-                Arguments.of("94 charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-                        "50charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-                        "50charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "16charactersssssssssssssssssssssssssssssssssssssssss",
-                        "57charactersssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss")
+                Arguments.of("Northwood", "Christchurch"),
+                Arguments.of("O'Malley's Creek", "O'Fallon"),
+                Arguments.of("Riccarton 1", "Lower Hutt"),
+                Arguments.of(null, "Wellington")
         );
     }
 
@@ -166,11 +156,27 @@ public class LocationValidatorTest {
         );
     }
 
+    static Stream<Arguments> shouldCheckJobTestCases() {
+        return Stream.of(
+                Arguments.of("Suburbia", null, false),
+                Arguments.of(null, "Christchurch", false),
+                Arguments.of("Suburbia", "City", false)
+        );
+    }
+
     static Stream<Arguments> shouldNotCheckTestCases() {
         return Stream.of(
                 Arguments.of(null, null, null, null, null, true),
                 Arguments.of("", "", "", "", "", true),
                 Arguments.of("   ", "   ", "   ", "   ", "   ", true)
+        );
+    }
+
+    static Stream<Arguments> shouldNotCheckJobTestCases() {
+        return Stream.of(
+                Arguments.of(null, null, true),
+                Arguments.of("", "", true),
+                Arguments.of("   ", "   ", true)
         );
     }
 
@@ -213,6 +219,34 @@ public class LocationValidatorTest {
     @MethodSource({"shouldNotCheckTestCases"})
     void CheckIfShouldCheckLocation_NoFieldIsPresent_ShouldCheckIsFalse(String streetName, String suburb, String cityName, String postcode, String countryName) {
         assertFalse(locationValidator.shouldCheckLocation(streetName, suburb, cityName, postcode, countryName));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"invalidJobLocations"})
+    void CheckJobLocationAttributeFormats_InvalidInputs_ErrorsAdded(String suburbName, String cityName) {
+        HashMap<String, String> errors = new HashMap<>();
+        locationValidator.validFormatJobLocation(suburbName, cityName, errors);
+        assertFalse(errors.isEmpty(), "invalid names should produce validation errors: " + errors);
+    }
+
+    @ParameterizedTest
+    @MethodSource({"validJobLocations"})
+    void CheckJobLocationAttributeFormats_ValidInputs_NoErrorsAdded(String suburbName, String cityName) {
+        HashMap<String, String> errors = new HashMap<>();
+        locationValidator.validFormatJobLocation(suburbName, cityName, errors);
+        assertTrue(errors.isEmpty(), "valid names should not produce validation errors: " + errors);
+    }
+
+    @ParameterizedTest
+    @MethodSource({"shouldCheckJobTestCases"})
+    void CheckIfShouldCheckJobLocation_AtLeastOneFieldIsPresent_ShouldCheckIsTrue(String suburb, String cityName) {
+        assertTrue(locationValidator.shouldCheckJobLocation(suburb, cityName));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"shouldNotCheckJobTestCases"})
+    void CheckIfShouldCheckJobLocation_NoFieldIsPresent_ShouldCheckIsFalse(String suburb, String cityName) {
+        assertFalse(locationValidator.shouldCheckJobLocation(suburb, cityName));
     }
 }
 

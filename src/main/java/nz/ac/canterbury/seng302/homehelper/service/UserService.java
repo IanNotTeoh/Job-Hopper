@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -30,7 +29,6 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
-    private final LocationRepository locationRepository;
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
@@ -38,7 +36,6 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
         this.sendEmailService = sendEmailService;
         this.scheduledExecutorService = scheduledExecutorService;
-        this.locationRepository = locationRepository;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
@@ -55,6 +52,12 @@ public class UserService {
      * @param id        {@link Long} uid
      */
     public void updateUserById(String firstName, String lastName, String email, Long id) {
+        UserProfile user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setEmail(email);
         this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
@@ -100,26 +103,11 @@ public class UserService {
      *
      * @param user     to upload profile pic of
      * @param filePath string of where to upload image to
-     * @return filepath of where pic was saved
      * @throws IOException if file upload fails
      */
-    public String uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
+    public void uploadProfilePicToFileSystem(UserProfile user, String filePath) throws IOException {
         user.setProfilePicFilePath(filePath);
         userRepository.save(user);
-        return null;
-    }
-
-    /**
-     * Retrieves the profile picture name from a filepath
-     * the replace method overrides windows storage method of \ forward slashes
-     * rather than / forward slashes on linux
-     *
-     * @param filePath containing the profile pic name
-     * @return string of the profile pic name
-     */
-    public String getProfilePicFileName(String filePath) {
-        filePath = filePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
-        return filePath.substring(filePath.lastIndexOf("/") + 1);
     }
 
     /**
@@ -136,7 +124,8 @@ public class UserService {
         }
         String userFilePath = user.getProfilePicFilePath();
         if (userFilePath != null) {
-            return "/profilePic/" + getProfilePicFileName(userFilePath);
+            String filePath = userFilePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
+            return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
         } else {
             return "/css/images/default_profile.png";
         }

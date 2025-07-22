@@ -27,9 +27,17 @@ documentation/resources for the big one:
 
 ## How to run
 
-### 1 - Running the project
+### 1 - Obtaining API Key
 
-In the terminal from the root directory ...
+Before running the project locally, be sure to create an env.properties and set the GEOAPIFY_KEY to your own API key.
+
+You can obtain the API key [here](To test out the implementation, be sure to obtain a Geoapify API key here
+
+### 2 - Running the project
+
+Visit our deployed production server (https://csse-seng302-team600.canterbury.ac.nz/prod/index)
+
+Or, in the terminal from the root directory ...
 
 On Linux & Windows:
 
@@ -39,16 +47,26 @@ On Linux & Windows:
 
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
-### 2 - Using the application
+###  3 - Using the application
 
 Default users (use to login for testing purposes):
 | Email | Password |
 | ----- | -------- |
 | john@example.com | P4$$word |
 | jane@example.com | P4$$word |
-| testemail@gmail.com | 1234Test!|
 
 Home page link: http://localhost:8080/index
+
+## External APIs
+
+#### GeoAPIFY
+- This is used for location autocomplete and IP Geolocation
+
+#### Bucket4j 7.6.0 External API
+- This is to implement the limit on daily usage for the GEOAPIFY API key
+
+#### Perspective API
+- This is used for tag moderation to prevent profanity.
 
 ## How to run tests
 
@@ -82,3 +100,10 @@ Home page link: http://localhost:8080/index
 - [Registration email](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Registration-Email-Spike-1)
 - [Location Autocomplete API](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Location%20Autocomplete%20API)
 - [API Rate Limiter](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/API%20Rate%20Limiter%20Spike)
+
+#### Licensing
+
+This project bundles the Google Comment Analyzer (Perspective) Java client library as part of Perspective API:
+- **Library:** `google-api-services-commentanalyzer` v1alpha1-rev20200813-1.31.0
+- **License:** Apache 2.0 (see [LICENSE](./LICENSE))
+- **Service Terms:** Google APIs Terms of Service ([developers.google.com/terms](https://developers.google.com/terms))
