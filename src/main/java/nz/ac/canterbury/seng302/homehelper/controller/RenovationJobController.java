@@ -489,6 +489,11 @@ public class RenovationJobController {
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
+        if (jobPosting != null ) {
+            model.addAttribute("jobPoints", jobPosting.getPointValue());
+
+        }
 
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
@@ -496,6 +501,11 @@ public class RenovationJobController {
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
             if (job.getLocation() != null) {
                 Location jobLocation = job.getLocation();
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
+            if(jobPosting != null ){
+                logger.info(jobPosting.getLocation().getCity());
+                Location jobLocation = jobPosting.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
