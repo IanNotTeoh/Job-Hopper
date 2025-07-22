@@ -30,6 +30,9 @@
              role="alert" th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}">
             <span th:utext="${cityErrorMessage}"></span>
         </div>
+        <div class="alert alert-danger mt-2 d-none" id="clientSideCityErrorBox" role="alert">
+            <span id="clientSideCityErrorMessage"></span>
+        </div>
     </div>
     <script th:src="@{/locationAutocomplete.js}"></script>
 
