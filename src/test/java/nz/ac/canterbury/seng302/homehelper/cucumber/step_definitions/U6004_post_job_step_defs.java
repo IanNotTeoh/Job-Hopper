@@ -21,10 +21,13 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
@@ -69,6 +72,7 @@ public class U6004_post_job_step_defs {
     private Job job;
     private MockMvc mockMvc;
     private String suburb;
+    private String redirectUrl;
     private String numWorkers;
     private String pointNumber;
     @Autowired
@@ -76,8 +80,9 @@ public class U6004_post_job_step_defs {
 
     @Before("@post-job")
     public void setupMockMvc() {
-        jobRepository.deleteAll();
         jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
@@ -134,8 +139,8 @@ public class U6004_post_job_step_defs {
         this.suburb = suburb;
     }
 
-    @When("the {string} contains non-valid characters")
-    public void the_suburb_contains_non_valid_characters(String suburb) throws Exception {
+    @When("the suburb contains non-valid characters")
+    public void the_suburb_contains_non_valid_characters() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentJob.getJobId())
@@ -152,122 +157,93 @@ public class U6004_post_job_step_defs {
     }
 
     // AC 6
-    @Given("I have supplied {string} people wanted for the job")
+    @Given("I have supplied an invalid input for {string} number of workers for a job")
     public void i_have_supplied_the_number_of_people_wanted_for_the_job(String numWorkers) {
         this.numWorkers = numWorkers;
     }
 
-    @When("{string} contains non-valid characters")
-    public void my_input_contains_non_valid_characters(String numWorkers) {
-        Assertions.assertNotNull(renovationValidator.validateJobPost(null, numWorkers, null, null));
+    @When("I try to post the job with invalid input")
+    public void my_input_contains_non_valid_characters() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+                                cucumberTestContext.currentUser.getUid() + "/" +
+                                cucumberTestContext.currentJob.getJobId())
+                        .with(csrf())
+                        .param("numWorkers", numWorkers))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andReturn();
     }
 
     @Then("an error message tells me that \"Number of people contains invalid characters.\" and the form is not saved")
     public void error_message_says_num_people_contains_invalid_chars_and_form_is_not_saved() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
-                                cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentJob.getJobId())
-                        .with(csrf())
-                        .param("numWorkers", numWorkers))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("displayConfirmation", false))
-                .andReturn();
-
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("Number of people contains invalid characters."));
+        assertThat(content, containsString(INVALID_NUM_PEOPLE_FORMAT));
     }
 
     // AC7 – Number of workers out of range
-    @When("number of workers {string} is not between 1 and 100")
-    public void number_of_workers_is_not_between_1_and_100(String numWorkers) {
-        Assertions.assertNotNull(renovationValidator.validateJobPost(null, numWorkers, null, null));
-    }
-
     @Then("an error message tells me that \"Number of people must be between 1 and 100.\" and the form is not saved")
     public void error_message_says_num_people_must_be_between_1_and_100_and_form_not_saved() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
-                                cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentJob.getJobId())
-                        .with(csrf())
-                        .param("numWorkers", numWorkers))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("displayConfirmation", false))
-                .andReturn();
-
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("Number of people must be between 1 and 100."));
+        assertThat(content, containsString(NUM_WORKERS_OUT_OF_BOUNDS));
     }
 
     // AC8 – Point number contains non-valid characters
-    @Given("I supply {string} as the number of points")
+    @Given("I supply an invalid input {string} as the number of points")
     public void i_supply_point_number(String pointNumber) {
         this.pointNumber = pointNumber;
     }
 
-    @When("point value {string} contains non-valid characters")
-    public void point_value_contains_non_valid_characters(String pointNumber) {
-        Assertions.assertNotNull(renovationValidator.validateJobPost(null, null, pointNumber, null));
+    @When("I try to post the job with invalid points")
+    public void point_value_contains_non_valid_characters() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+                                cucumberTestContext.currentUser.getUid() + "/" +
+                                cucumberTestContext.currentJob.getJobId())
+                        .with(csrf())
+                        .param("jobPoints", pointNumber))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andReturn();
     }
 
     @Then("an error message tells me that \"Number of points contains invalid characters.\" and the form is not saved")
     public void error_message_says_points_contains_invalid_chars_and_form_not_saved() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
-                                cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentJob.getJobId())
-                        .with(csrf())
-                        .param("jobPoints", pointNumber))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("displayConfirmation", false))
-                .andReturn();
-
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("Number of points contains invalid characters."));
+        assertThat(content, containsString(INVALID_POINTS_FORMAT));
     }
 
     // AC9 – Point number out of range
-    @When("point value {string} is not between 1 and 100")
-    public void point_value_is_not_between_1_and_100(String pointNumber) {
-        Assertions.assertNotNull(renovationValidator.validateJobPost(null, null, pointNumber, null));
-    }
-
     @Then("an error message tells me that \"Number of points must be between 1 and 100.\" and the form is not saved")
-    public void error_message_says_points_must_be_between_1_and_100_and_form_not_saved() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
-                                cucumberTestContext.currentUser.getUid() + "/" +
-                                cucumberTestContext.currentJob.getJobId())
-                        .with(csrf())
-                        .param("jobPoints", pointNumber))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("displayConfirmation", false))
-                .andReturn();
-
+    public void error_message_says_points_must_be_between_1_and_100_and_form_not_saved() throws UnsupportedEncodingException {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("Number of points must be between 1 and 100."));
+        assertThat(content, containsString(POINTS_OUT_OF_BOUNDS));
     }
 
+    @When("I enter valid inputs and try to post the job")
+    public void i_enter_valid_inputs_and_try_to_post_the_job() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
+                cucumberTestContext.currentUser.getUid(),
+                job.getJobId())
+                .with(csrf())
+                .param("jobPoints", "10")
+                .param("numWorkers", "45")
+                .param("suburb", "suburb")
+                .param("city", "city"))
+                .andExpect(status().is3xxRedirection()).andReturn();
 
-    @Given("complete the form with correct values and click next and post job")
-    public void completeFormWithCorrectValuesAndPostJob() throws Exception {
-        String url = "/job/post/" + cucumberTestContext.currentUser.getUid() + "/" + job.getJobId() + "/confirm";
-
-        mockMvc.perform(post(url)
-                        .with(csrf())
-                        .param("jobPoints", "3")
-                        .param("numWorkers", "2")
-                        .param("city", "christchurch"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/" + job.getJobId()));
+        redirectUrl = cucumberTestContext.currentMvcResult.getResponse().getRedirectedUrl();
     }
-
 
     @Then("the job should be successfully marked as {string}")
     public void theJobShouldBeSuccessfullyMarkedAs(String expectedStatus) throws Exception {
-        mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
-                        cucumberTestContext.currentUser.getUid(),
-                        job.getJobId())
-                        .with(csrf()))
+        MvcResult getResult = mockMvc.perform(get(redirectUrl).with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("isPosted", expectedStatus.equals("Posted")));
+                .andReturn();
+
+        String content = getResult.getResponse().getContentAsString();
+        ModelMap modelMap = getResult.getModelAndView().getModelMap();
+
+        assertThat(content, containsString(expectedStatus));
+        assertEquals(true, modelMap.getAttribute("isPosted"));
     }
 
     @Given("the job to post already has a city {string} and suburb {string}")
