@@ -508,10 +508,11 @@ public class RenovationJobController {
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
             if (job.getLocation() != null) {
                 Location jobLocation = job.getLocation();
+                logger.info(jobLocation.getSuburb());
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             if(jobPosting != null ){
-                logger.info(jobPosting.getLocation().getCity());
+                logger.info(jobPosting.getLocation().getSuburb());
                 Location jobLocation = jobPosting.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
