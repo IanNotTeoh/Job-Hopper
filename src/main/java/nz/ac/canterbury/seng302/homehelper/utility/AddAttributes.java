@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.ui.Model;
 
@@ -165,12 +166,13 @@ public class AddAttributes {
      * @param displayJob  an {@link Optional} containing the {@link Job} to be displayed
      * @param jobId       the ID of the job being displayed, used for fetching associated data
      */
-    public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService, Job displayJob, Long jobId) {
+    public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
+                                               JobPostingService jobPostingService, Job displayJob, Long jobId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
             images = List.of("/css/images/default_job.png");
         }
-
+        model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
         model.addAttribute("ownerFirstName", displayJob.getRenovationRecord().getUserProfile().getFirstName());

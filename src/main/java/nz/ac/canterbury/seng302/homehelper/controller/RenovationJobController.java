@@ -1,15 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,15 +24,20 @@ import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
 
 @Controller
 public class RenovationJobController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
     public static final String GET_LOGIN = "GET /login";
+    public static final String REDIRECT_RENOVATION = "redirect:/renovation/";
+    public static final String HAS_LOCATION_ERROR = "hasLocationError";
+    public static final String USER_OWNS_JOB = "userOwnsJob";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private static final String REDIRECT_HOME = "redirect:/";
     private final SessionValidator sessionValidator;
+    private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
     private final FileUploadValidator fileUploadValidator;
     private final RenovationService renovationService;
@@ -47,16 +46,23 @@ public class RenovationJobController {
     private final LocationValidator locationValidator;
     private final JobValidator jobValidator;
     private final UserService userService;
+    private final JobPostingService jobPostingService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
     RenovationJobController(SessionValidator sessionValidator,
+                            RenovationValidator renovationValidator,
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
                             FileUploadValidator fileUploadValidator,
-                            UserService userService, JobValidator jobValidator, LocationService locationService, LocationValidator locationValidator) {
+                            UserService userService,
+                            JobValidator jobValidator,
+                            LocationService locationService,
+                            LocationValidator locationValidator,
+                            JobPostingService jobPostingService) {
         this.sessionValidator = sessionValidator;
+        this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;
@@ -64,6 +70,7 @@ public class RenovationJobController {
         this.userService = userService;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
+        this.jobPostingService = jobPostingService;
         this.jobValidator = jobValidator;
     }
 
@@ -170,7 +177,7 @@ public class RenovationJobController {
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+                return REDIRECT_RENOVATION + userId + "/view/" + renovationRecord.getRenovationId();
             } else {
                 addLocationErrorIfNeeded(model, errors);
                 addJobLocationAttributes(suburb, city, model);
@@ -290,22 +297,21 @@ public class RenovationJobController {
                 locationValidator.validFormatJobLocation(suburb, city, errors);
             }
             boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
-            if (jobImagesUploaded) {
-                existingImages = checkExistingFile(existingImages);
-                fileUploadValidator.validateJobImageEdit(jobImages, errors,
-                        existingImages.size());
-            }
+            existingImages = getExistingImagesAndValidate(existingImages, jobImages, jobImagesUploaded, errors);
             if (errors.isEmpty()) {
                 try {
                     updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
-                    jobService.updateJob(editJob);
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(), selectedRooms, date);
                     updateImages(existingImages, jobImages, editJob, jobImagesUploaded);
+                    jobService.updateJob(editJob);
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
-                return "redirect:/renovation/" + userId + "/view/" + renovationRecord.getRenovationId();
+                return REDIRECT_RENOVATION + userId + "/job/" + jobId;
             } else {
+                if (locationValidator.hasLocationErrors(errors.keySet())) {
+                    model.addAttribute(HAS_LOCATION_ERROR, true);
+                }
                 addLocationErrorIfNeeded(model, errors);
                 addJobLocationAttributes(suburb, city, model);
                 addErrorFields(model, errors);
@@ -318,6 +324,24 @@ public class RenovationJobController {
     }
 
     /**
+     * Returns the existing images and validates job image edit
+     *
+     * @param existingImages    the job's pre-existing images
+     * @param jobImages         the newly uploaded images for the job
+     * @param jobImagesUploaded a boolean to see if jobImages is present
+     * @param errors            error hashmap
+     * @return existing images filenames
+     */
+    private List<String> getExistingImagesAndValidate(List<String> existingImages, List<MultipartFile> jobImages, boolean jobImagesUploaded, Map<String, String> errors) {
+        if (jobImagesUploaded) {
+            existingImages = checkExistingFile(existingImages);
+            fileUploadValidator.validateJobImageEdit(jobImages, errors,
+                    existingImages.size());
+        }
+        return existingImages;
+    }
+
+    /**
      * Checks to see if there is a location error to display, if so, adds the boolean to the model so that
      * the location dropdown is opened on reload
      *
@@ -326,7 +350,7 @@ public class RenovationJobController {
      */
     private void addLocationErrorIfNeeded(Model model, Map<String, String> errors) {
         if (locationValidator.hasLocationErrors(errors.keySet())) {
-            model.addAttribute("hasLocationError", true);
+            model.addAttribute(HAS_LOCATION_ERROR, true);
         }
     }
 
@@ -470,9 +494,12 @@ public class RenovationJobController {
             Job job = displayJob.get();
             List<Room> allRooms = job.getRooms();
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
-
+            if (job.getLocation() != null) {
+                Location jobLocation = job.getLocation();
+                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
+            }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, job, jobId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
 
             boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
             if (!userOwnsThisJob) {
@@ -480,7 +507,7 @@ public class RenovationJobController {
                 model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
                 return LOGGED_IN_ERROR;
             } else {
-                model.addAttribute("userOwnsJob", true);
+                model.addAttribute(USER_OWNS_JOB, true);
             }
 
             return "jobDetails";
@@ -579,6 +606,7 @@ public class RenovationJobController {
         if (shouldCheckLocation) {
             Location location = locationService.updateOrAddJobLocationById(suburb, city, job.getJobId());
             job.setLocation(location);
+            jobService.updateJob(job);
         } else {
             Location renoLocation = renoRecord.getLocation();
             if (renoLocation != null) {
@@ -587,16 +615,17 @@ public class RenovationJobController {
                         renoLocation.getCity(),
                         job.getJobId());
                 job.setLocation(jobLocation);
+                jobService.updateJob(job);
             }
         }
     }
 
     /**
      * Handles the HTTP POST request for posting a job associated with a specific user, record, and job ID.
-     * The method performs validation, prepares the model attributes, and returns the appropriate view.
+     * Specifically, this method performs validation and prepares the model attributes, before passing them to
+     * the confirmation modal in the following request.
      *
      * @param userId          the ID of the user posting the job
-     * @param recordId        the ID of the record associated with the job
      * @param jobId           the ID of the job being posted
      * @param jobPoints       the points associated with the job
      * @param numWorkers      the number of workers required for the job
@@ -606,51 +635,185 @@ public class RenovationJobController {
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */
-    @PostMapping("/job/post/{userId}/{recordId}/{jobId}")
-    public String postJob(@PathVariable Long userId,
-                          @PathVariable Long recordId,
-                          @PathVariable Long jobId,
-                          @RequestParam(name = "jobPoints", required = false) String jobPoints,
-                          @RequestParam(name = "numWorkers", required = false) String numWorkers,
-                          @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
-                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
-                          @RequestParam(name = "city", required = false) String city,
-                          Model model) {
+    @PostMapping("/job/post/{userId}/{jobId}")
+    public String checkJobPostingValidity(@PathVariable Long userId,
+                                          @PathVariable Long jobId,
+                                          @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                                          @RequestParam(name = "numWorkers", required = false) String numWorkers,
+                                          @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                          @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                          @RequestParam(name = "city", required = false) String city,
+                                          Model model) {
 
-        logger.info("POST /job/post/{userId}/{recordId}/{jobId}");
+        logger.info("POST /job/post/{}/{}", userId, jobId);
+
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
-        Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
-        if (displayJob.isPresent()) {
-            Job job = displayJob.get();
-            List<Room> allRooms = job.getRooms();
-            String dueDate = (job.getDueDate() != null) ? job.getDueDate().toString() : "";
 
-            //todo: handle validation, update model booleans to display correct popup
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty() || jobPostingService.isJobPosted(jobId)) {
+            return REDIRECT_HOME;
+        }
+        model.addAttribute(USER_OWNS_JOB, true);
+        Job job = displayJob.get();
 
-            addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, job, jobId);
-            //todo: replace hard coded with real data
-            model.addAttribute("numPoints", "45");
-            model.addAttribute("numWorkers", "4");
-            model.addAttribute("suburb", "Sumner");
-            model.addAttribute("city", "Christchurch");
-            model.addAttribute("repopulateFields", false);  // controls input popup
-            model.addAttribute("displayConfirmation", true);  // controls confirmation popup
+        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        if (errors.isEmpty()) {
+            postJobActionShowConfirmation(true, model); //Show confirmation modal
+        } else {
+            if (locationValidator.hasLocationErrors(errors.keySet())) {
+                model.addAttribute(HAS_LOCATION_ERROR, true);
+            }
+            addJobLocationAttributes(suburb, city, model);
+            addErrorFields(model, errors);
+            postJobActionShowConfirmation(false, model); //Reload post form
+        }
 
-            //todo: store posted job in database
+        addJobPostingAttributes(numWorkers, jobPoints, suburb, city, model);
+        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                job.getDueDate() != null ? job.getDueDate().toString() : "");
+        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
 
-            boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
-            if (!userOwnsThisJob) {
+        return "jobDetails";
+    }
+
+    /**
+     * Handles the second HTTP POST request for posting a job, taking in the attributes from the initial form and
+     * creating a jobPosting when the user presses 'confirm' on the confirmation popup.
+     * This method silently re-performs validation as a stopgap measure against curling attempts,
+     * prepares the model attributes, and returns the appropriate view after the posting is created.
+     *
+     * @param userId          the ID of the user posting the job
+     * @param jobId           the ID of the job being posted
+     * @param jobPoints       the points associated with the job
+     * @param numWorkers      the number of workers required for the job
+     * @param selectedRoomIds an optional list of room IDs included in the job
+     * @param suburb          the optional suburb where the job is located, default value is an empty string
+     * @param city            the city where the job is located
+     * @param model           the Model object used to pass attributes to the view
+     * @return the logical view name string
+     */
+    @PostMapping("/job/post/{userId}/{jobId}/confirm")
+    public String postJobPosting(@PathVariable Long userId,
+                                 @PathVariable Long jobId,
+                                 @RequestParam(name = "jobPoints", required = false) String jobPoints,
+                                 @RequestParam(name = "numWorkers", required = false) String numWorkers,
+                                 @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                 @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
+                                 @RequestParam(name = "city", required = false) String city,
+                                 Model model) {
+
+        logger.info("POST /job/post/{userId}/{jobId}/confirm");
+
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty()) {
+            return REDIRECT_HOME;
+        }
+
+        model.addAttribute(USER_OWNS_JOB, true);
+        Job job = displayJob.get();
+
+        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
+            try {
+                createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
+            } catch (Exception e) {
+                logger.error(e.getMessage());
+            }
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            return REDIRECT_RENOVATION + userId + "/job/" + jobId;
+        } else {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
+    }
+
+    /**
+     * Helper function for handling the creation of the job posting object
+     *
+     * @param job        The job that is being posted
+     * @param numWorkers The number of requested workers for the job, verified to be in integral format through
+     *                   previous validation despite being a String object
+     * @param jobPoints  The number of points set for the job, verified to be integral as above
+     * @param suburb     The suburb of the job's location
+     * @param city       The city of the job's location
+     */
+    private void createJobPostingObject(Job job, String numWorkers, String jobPoints, String suburb, String city) {
+        Location location = new Location(null, suburb, city, null, null);
+        int jobWorkers = Integer.parseInt(numWorkers.trim());
+        int pointValue = Integer.parseInt(jobPoints.trim());
+        jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
+    }
+
+    /**
+     * Helper function for setting model attributes determining whether the post job form is reloaded, or if the
+     * confirmation modal is shown.
+     *
+     * @param showConfirmation Whether the confirmation modal should be shown - if true, the element is prompted in the
+     *                         HTML, and if false, the fields of the input form are instead repopulated
+     * @param model            The model for which the attributes are set
+     */
+    private void postJobActionShowConfirmation(boolean showConfirmation, Model model) {
+        if (showConfirmation) {
+            model.addAttribute("repopulateFields", false);
+            model.addAttribute("displayConfirmation", true);
+        } else {
+            model.addAttribute("repopulateFields", true);
+            model.addAttribute("displayConfirmation", false);
+        }
+    }
+
+    /**
+     * Basic helper function for repopulating the fields of the job posting
+     *
+     * @param numWorkers The number of requested workers for the job
+     * @param jobPoints  The number of points set for the job, verified to be integral as above
+     * @param suburb     The suburb of the job's location
+     * @param city       The city of the job's location
+     * @param model      The model for which the attributes are set
+     */
+    private void addJobPostingAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
+        model.addAttribute("jobPoints", jobPoints);
+        model.addAttribute("numWorkers", numWorkers);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
+    }
+
+    /**
+     * delete a job posting (doesn't delete the real job) and redirects to job details page
+     * returns error page when user is not authenticated or is not the owner of the job.
+     *
+     * @param userId id of the user
+     * @param jobId  id of the job
+     * @param model  (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return the redirect path to job details page
+     */
+    @PostMapping("/job/post/delete/{userId}/{jobId}")
+    public String deleteJobPosting(@PathVariable Long userId,
+                                   @PathVariable Long jobId,
+                                   Model model) {
+        logger.info("/job/post/delete/{}/{}", userId, jobId);
+        try {
+            if (!sessionValidator.isUserLoggedIn(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
                 model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
                 model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
                 return LOGGED_IN_ERROR;
-            } else {
-                model.addAttribute("userOwnsJob", true);
             }
-
-            return "jobDetails";
+            Optional<JobPosting> jobPosting = jobPostingService.getJobPostingByJobId(jobId);
+            jobPosting.ifPresent(posting -> jobPostingService.deleteJobPosting(posting.getJobPostingId()));
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
         }
-        return REDIRECT_HOME;
+        logger.info("redirect:/renovation/{userId}/job/{jobId}");
+        return REDIRECT_RENOVATION + userId + "/job/" + jobId;
     }
 }

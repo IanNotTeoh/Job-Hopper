@@ -186,7 +186,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("jobDescription", "Overhauling the Kitchen")
                         .param("jobDate", "03/09/2125"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + user1Record.getRenovationId()));
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + user1Record.getRenovationId()));
     }
 
     //POST job WHEN INPUT INVALID
@@ -321,7 +321,7 @@ public class RenovationJobControllerEditIntegrationTest {
 
                 )
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + savedRenovation.getRenovationId()));
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + job.getJobId()));
 
         Optional<Job> updated = jobService.getOneJob(job.getJobId());
 
@@ -417,7 +417,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("suburb", "testSuburb")
                         .param("jobDate", "03/09/2025"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + user1Job.getJobId()));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 4", renovationRecord.getRenovationId());
         Assertions.assertNotNull(testJob);
         Location location = testJob.get().getLocation();
@@ -506,10 +506,10 @@ public class RenovationJobControllerEditIntegrationTest {
         renovationRecord.setLocation(testLocation);
         renovationService.newRenovationRecord(renovationRecord);
         String dueDate = "10/11/2101";
-        Location validLocation = new Location("testAddress", "NEWSUBURB", "NEWCITY", "testPost", "testCountry");
+        Location newValidLocation = new Location("testAddress", "NEWSUBURB", "NEWCITY", "testPost", "testCountry");
         Job user1Job = jobService.createJob(renovationJob.getName(),
                 renovationJob.getDescription(), List.of(), dueDate, user1Record);
-        user1Job.setLocation(validLocation);
+        user1Job.setLocation(newValidLocation);
         jobService.updateJob(user1Job);
 
         mockMvc.perform(get("/renovation/{id}/job/edit/{recordId}/{jobId}", validUser.getUid(),
@@ -541,7 +541,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("suburb", "")
                         .param("jobDate", "03/1/2125"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + user1Job.getJobId()));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("JobNoLocation", renovationRecord.getRenovationId());
         Assertions.assertTrue(testJob.isPresent());
 

@@ -47,6 +47,8 @@ public class RenovationJobControllerTest {
     @MockBean
     private JobService jobService;
     @MockBean
+    private JobPostingService jobPostingService;
+    @MockBean
     private FileUploadService fileUploadService;
     @MockBean
     private FileUploadValidator fileUploadValidator;
