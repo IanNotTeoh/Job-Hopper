@@ -15,9 +15,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import java.util.Optional;
-
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addBrowseJobsAttributes;
 
 /**
@@ -65,6 +63,10 @@ public class MainController {
             return REDIRECT_LOGIN;
         }
         if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
         Long id = userService.getUserByEmail(userEmail).get().getUid();

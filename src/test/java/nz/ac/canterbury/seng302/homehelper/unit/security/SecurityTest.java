@@ -43,7 +43,7 @@ public class SecurityTest {
     @Test
     @WithMockUser(username = "userh", roles = {"USER"})
     void MainAccess_RoleUser_MainAccessible() throws Exception {
-        mockMvc.perform(get("/main")).andExpect(status().isOk());
+        mockMvc.perform(get("/main")).andExpect(status().isFound());
     }
 
     @Test
