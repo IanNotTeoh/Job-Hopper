@@ -2,7 +2,8 @@
 
 ## Reviewee Section
 
-*(Complete this on MR ***creation***)*
+*(Complete this on MR ***creation***)*\
+[Manual Test Sheet](https://docs.google.com/spreadsheets/d/10N4wdILCv5dmO2HaJQqMtleB0woVYTJiVPc6kBNo--w/edit?gid=1581647771#gid=1581647771)
 
 - [ ] My pipline passes [SELF]
 - [ ] Manual tested for bugs and regression checked [SELF]
