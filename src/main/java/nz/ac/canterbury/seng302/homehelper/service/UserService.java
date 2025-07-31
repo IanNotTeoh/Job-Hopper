@@ -120,14 +120,14 @@ public class UserService {
      */
     public String getUserProfilePicPath(UserProfile user) {
         if (user == null) {
-            return "/images/default_profile.png";
+            return "/css/images/default_profile.png";
         }
         String userFilePath = user.getProfilePicFilePath();
         if (userFilePath != null) {
             String filePath = userFilePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
             return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
         } else {
-            return "/images/default_profile.png";
+            return "/css/images/default_profile.png";
         }
     }
 

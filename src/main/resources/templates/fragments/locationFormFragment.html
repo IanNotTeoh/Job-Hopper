@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<script th:src="@{/javascript/inputForm.js}"></script>
+<script th:src="@{/inputForm.js}"></script>
 <body>
 <div th:fragment="locationFields">
     <div class="location-section-body">
@@ -19,7 +19,7 @@
                 </small>
             </div>
         </div>
-        <script th:src="@{/javascript/locationAutocomplete.js}"></script>
+        <script th:src="@{/locationAutocomplete.js}"></script>
         <div class="alert alert-danger mt-2"
              role="alert"
              th:if="${streetAddressErrorMessage != null and #strings.trim(streetAddressErrorMessage) != ''}">

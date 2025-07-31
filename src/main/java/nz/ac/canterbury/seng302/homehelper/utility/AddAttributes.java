@@ -170,7 +170,7 @@ public class AddAttributes {
                                                JobPostingService jobPostingService, Job displayJob, Long jobId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
-            images = List.of("/images/default_job.png");
+            images = List.of("/css/images/default_job.png");
         }
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
