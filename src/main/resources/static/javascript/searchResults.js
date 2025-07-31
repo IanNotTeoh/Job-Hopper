@@ -23,6 +23,8 @@ function handlePageJumpValidation() {
             window.location.href = `${urlPrefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else if (document.getElementById("viewRenovations")) {
             window.location.href = `${urlPrefix}/renovation/${userId}/view/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+        }else if (document.getElementById("mainPage")) {
+            window.location.href = `${urlPrefix}/main?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else {
             window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }

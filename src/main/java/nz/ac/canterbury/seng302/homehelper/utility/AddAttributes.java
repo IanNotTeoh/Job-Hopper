@@ -190,11 +190,15 @@ public class AddAttributes {
      * Add the model attributes for the jobs that are pageable on the browse page
      *
      * @param model       the Spring MVC {@link Model} to which attributes are added
-     * @param allJobs     to display on the main page
-     * @param jobPicPaths the image filepaths of the job images
+     * @param allJobs     to display on the page
+     * @param jobPicPaths the image file paths of the job images
      */
     public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths) {
         model.addAttribute("allJobPostings", allJobs);
         model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("pageNo", allJobs.getNumber());
+        model.addAttribute("pageSize", allJobs.getSize());
+        model.addAttribute("totalNumPages", allJobs.getTotalPages());
+        model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
     }
 }

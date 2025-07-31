@@ -14,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Optional;
 
@@ -52,7 +53,9 @@ public class MainController {
      * @return Pathing back to fragment occurrence
      */
     @GetMapping("/main")
-    public String getMainPage(Model model) {
+    public String getMainPage(Model model,
+                              @RequestParam(defaultValue = "0") int pageNo,
+                              @RequestParam(defaultValue = "6") int pageSize) {
         logger.info("GET /main");
         String userEmail;
         try {
@@ -69,7 +72,7 @@ public class MainController {
         if (user.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0, 3);  //todo: these are hardcoded pagination values
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
 
