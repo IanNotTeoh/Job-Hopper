@@ -16,10 +16,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const updateLabel = () => {
         if (checkbox.checked) {
             label.textContent = 'Public';
-            label.style.color = '#001A59';
+            label.style.color = '#02360a';
         } else {
             label.textContent = 'Private';
-            label.style.color = '#FD3735';
+            label.style.color = '#d1bb9d';
         }
     };
     checkbox.addEventListener("change", function () {

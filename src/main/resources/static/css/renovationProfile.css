@@ -10,7 +10,7 @@
 }
 
 .slider {
-    background-color: #FD3735;
+    background-color: #d1bb9d;
     border-radius: 25px;
     transition: background-color 0.4s;
 }
@@ -52,7 +52,7 @@
 }
 
 input:checked + .slider {
-    background-color: #001A59;
+    background-color: #02360a;
 }
 
 input:checked + .slider::before {
@@ -64,11 +64,11 @@ input:checked + .slider::before {
 }
 
 .switch-label.public {
-    color: #001A59;
+    color: #02360a;
 }
 
 .switch-label.private {
-    color: #FD3735;
+    color: #d1bb9d;
 }
 
 /* tabs in renovation links*/
@@ -85,14 +85,14 @@ input:checked + .slider::before {
 }
 
 .nav-link:hover {
-    color: #FD3735;
+    color: #02360a;
     background-color: #f8f9fa; /* Optional subtle background */
 }
 
 .nav-link.active {
-    color: #FD3735 !important;
+    color: #02360a !important;
     font-weight: 700;
-    border-bottom: 3px solid #FD3735; /* Custom underline */
+    border-bottom: 3px solid #02360a; /* Custom underline */
     background-color: #fff; /* Optional: keep background white */
 }
 
@@ -106,7 +106,7 @@ input:checked + .slider::before {
 
 /*pagination active page */
 .page-link.active {
-    color: #FD3735;
+    color: #02360a;
     background-color: #cacaca;
     border-color: #b6b6b6;
 }

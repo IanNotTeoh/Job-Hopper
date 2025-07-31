@@ -7,10 +7,6 @@
             color 0.3s ease-in-out,
             transform 0.2s ease,
             border 0.3s ease-in-out;
-
-
-
-
 }
 #secondary:hover {
     background-color: #001A59;
@@ -18,18 +14,15 @@
     color: white;
     transform: scale(1.1);
 }
+
 #primary {
     border: 0;
-    background-color: #FD3735;
+    background-color: #02360a;
     transition:
-            background-color 0.3s ease-in-out,
-            color 0.3s ease-in-out,
-            transform 0.2s ease,
-            border 0.3s ease-in-out;
-
-
-
-
+        background-color 0.3s ease-in-out,
+        color 0.3s ease-in-out,
+        transform 0.2s ease,
+        border 0.3s ease-in-out;
 }
 #primary:hover {
     background-color: #001A59;

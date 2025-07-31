@@ -44,6 +44,13 @@ span.requiredText {
     border: none;
 }
 
+input.form-control:focus,
+textarea.form-control:focus,
+select.form-control:focus {
+    border-color: #48c778;
+    box-shadow: 0 0 0 0.25rem rgba(72, 199, 120, 0.25);
+}
+
 /*Location*/
 #locationToggleArrow,
 #locationToggleText {
@@ -56,7 +63,7 @@ span.requiredText {
 
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
-    color: #FD3735;
+    color: #02360a;
 }
 
 .dropdown-arrow {
@@ -155,13 +162,13 @@ span.requiredText {
 
 #goButton:hover {
     transform: scale(1.05);
-    color: #FD3735;
+    color: #02360a;
     background: #f6f6f6;
 }
 
 #outlinePrimary {
-    color: #FD3735;
-    border: 2px solid #FD3735;
+    color: #d1bb9d;
+    border: 2px solid #d1bb9d;
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -170,15 +177,15 @@ span.requiredText {
 }
 
 #outlinePrimary:hover {
-    background-color: #001A59;
+    background-color: #827563;
     color: white;
-    border: 2px solid #001A59;
+    border: 2px solid #827563;
     transform: scale(1.1);
 }
 
 #primary, #delete_confirm {
     border: 0;
-    background-color: #FD3735;
+    background-color: #79c986;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease,
@@ -187,7 +194,7 @@ span.requiredText {
 }
 
 #primary:hover, #delete_confirm:hover {
-    background-color: #001A59;
+    background-color: #64c474;
     color: white;
     transform: scale(1.1);
 }
@@ -195,8 +202,8 @@ span.requiredText {
 [id^="reset-"],
 #secondary,
 #secondary2 {
-    color: #5699e3;
-    border: 2px solid #5699e3;
+    color: #d1bb9d;
+    border: 2px solid #d1bb9d;
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -207,8 +214,8 @@ span.requiredText {
 [id^="reset-"]:hover,
 #secondary:hover,
 #secondary2:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
+    background-color: #827563;
+    border: 2px solid #827563;
     color: white;
     transform: scale(1.1);
 }
@@ -246,7 +253,7 @@ span.requiredText {
 
 .page-link:hover {
     transform: scale(1.05);
-    color: #FD3735;
+    color: #02360a;
 }
 
 #pageInput {
@@ -316,12 +323,12 @@ span.requiredText {
 }
 
 .nav-link:hover {
-    color: #FD3735;
-    background-color: #f8f9fa;
+    color: #02360a;
+    background-color: transparent;
 }
 
 .nav-link.active {
-    color: #FD3735 !important;
+    color: #02360a !important;
     font-weight: 700;
     background-color: #fff !important;
 }
