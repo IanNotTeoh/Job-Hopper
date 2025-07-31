@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -8,15 +9,15 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addBrowseJobsAttributes;
 
 /**
  * Controller for the main page of the application - currently underdeveloped, but this will change in time.
@@ -68,9 +69,10 @@ public class MainController {
         if (user.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-        addRenovationJobAttributes(model, jobPostingService.getAllJobPostings(), jobService.getAllJobPicPaths(jobPostingService.getAllJobPostings()));
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0, 3);  //todo: these are hardcoded pagination values
+        Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
+        addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
 
         return "main.html";
     }
-
 }

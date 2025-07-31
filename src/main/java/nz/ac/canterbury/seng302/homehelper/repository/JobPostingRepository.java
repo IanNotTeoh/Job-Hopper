@@ -1,7 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -51,11 +52,11 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<JobPosting> findJobPostingByJobId(@Param("job_id") Long jobId);
 
     /**
-     * Retrieves all jobs that have been posted.
+     * Gets all job postings in paginated format.
      *
-     * @return A list of all jobs associated with job postings.
+     * @param pageable Pagination information (page number, size, sort)
+     * @return A page of job postings
      */
-    @Query("SELECT jp.associatedJob FROM JobPosting jp")
-    List<Job> findAllPostedJobs();
-
+    @Query("SELECT jp FROM JobPosting jp")
+    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
 }

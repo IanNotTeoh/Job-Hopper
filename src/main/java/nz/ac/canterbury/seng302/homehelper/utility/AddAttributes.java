@@ -1,11 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
 
 import java.util.ArrayList;
@@ -182,5 +184,17 @@ public class AddAttributes {
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
         model.addAttribute("price", ""); // TODO: integrate actual price/points
         model.addAttribute("tags", displayJob.getTags());
+    }
+
+    /**
+     * Add the model attributes for the jobs that are pageable on the browse page
+     *
+     * @param model       the Spring MVC {@link Model} to which attributes are added
+     * @param allJobs     to display on the main page
+     * @param jobPicPaths the image filepaths of the job images
+     */
+    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("allJobPostings", allJobs);
+        model.addAttribute("allJobPicPaths", jobPicPaths);
     }
 }

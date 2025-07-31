@@ -5,6 +5,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -100,9 +104,22 @@ public class JobPostingService {
      *
      * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
      */
-    public List<Job> getAllJobPostings() {
-        return jobPostingRepository.findAllPostedJobs();
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return jobPostingRepository.findAllPagedJobPostings(pageable);
     }
 
-
+    /**
+     * Converts a page of job postings into a page of associated jobs.
+     *
+     * @param jobPostings A paginated collection of JobPosting objects from which associated jobs will be extracted.
+     * @return A paginated collection of Job objects corresponding to the associated jobs in the provided job postings.
+     */
+    public Page<Job> getAllPostedJobs(Page<JobPosting> jobPostings) {
+        List<Job> jobs = jobPostings
+                .stream()
+                .map(JobPosting::getAssociatedJob)
+                .toList();
+        return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
+    }
 }
