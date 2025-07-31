@@ -94,4 +94,15 @@ public class JobPostingService {
     public void deleteJobPosting(Long jobPostingId) {
         jobPostingRepository.deleteById(jobPostingId);
     }
+
+    /**
+     * Retrieves all job postings available in the repository.
+     *
+     * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
+     */
+    public List<Job> getAllJobPostings() {
+        return jobPostingRepository.findAllPostedJobs();
+    }
+
+
 }

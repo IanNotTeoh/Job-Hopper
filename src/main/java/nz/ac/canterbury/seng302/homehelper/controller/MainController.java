@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +12,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 
 /**
  * Controller for the main page of the application - currently underdeveloped, but this will change in time.
@@ -19,14 +27,19 @@ import org.springframework.web.bind.annotation.GetMapping;
  */
 @Controller
 public class MainController {
-    private final RenovationService renovationService;
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String UNABLE_TO_OBTAIN_USER_EMAIL = "Unable to obtain user email";
+    public static final String ANONYMOUS_USER = "anonymousUser";
+    private final JobService jobService;
     private final UserService userService;
+    private final JobPostingService jobPostingService;
     Logger logger = LoggerFactory.getLogger(MainController.class);
 
     @Autowired
-    public MainController(RenovationService renovationService, UserService userService) {
+    public MainController(JobService jobService, UserService userService, JobPostingService jobPostingService) {
         this.userService = userService;
-        this.renovationService = renovationService;
+        this.jobService = jobService;
+        this.jobPostingService = jobPostingService;
     }
 
     /**
@@ -40,12 +53,24 @@ public class MainController {
     @GetMapping("/main")
     public String getMainPage(Model model) {
         logger.info("GET /main");
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated() || authentication.getName().equals("anonymousUser")) {
-            logger.error("Email invalid");
-            model.addAttribute("loggedIn", false);
-            return "redirect:/login";
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
         }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Long id = userService.getUserByEmail(userEmail).get().getUid();
+        Optional<UserProfile> user = userService.getUserById(id);
+        if (user.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        addRenovationJobAttributes(model, jobPostingService.getAllJobPostings(), jobService.getAllJobPicPaths(jobPostingService.getAllJobPostings()));
+
         return "main.html";
     }
+
 }
