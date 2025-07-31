@@ -92,7 +92,7 @@ public class ValidationMessages {
      */
     public static final String NO_CHARACTERS_ERROR = "tags must contain letters";
     public static final String TAG_ERROR_ATTRIBUTE = "tagErrorMessage";
-    public static final String MAX_ASSIGNED_RECORDS_EXCEEDED = "Cannot add over 5 tags to a renovation";
+    public static final String MAX_ASSIGNED_TAGS_EXCEEDED = "Cannot add over 5 tags to a job";
     public static final String INVALID_TAG_NAME_LENGTH = "Tag name cannot be longer than 35 characters";
     public static final String CONTAINS_PROFANITY = "Tag name contains profanity.";
     /**
@@ -106,4 +106,15 @@ public class ValidationMessages {
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");
     }
+    /**
+     * Job errors
+     */
+    public static final String INVALID_POINTS_FORMAT = "Number of points contains invalid characters.";
+    public static final String POINTS_OUT_OF_BOUNDS = "Number of points must be between 1 and 100 (inclusive).";
+    public static final String POINTS_EMPTY_ERROR = "Number of points cannot be empty.";
+    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people contains invalid characters.";
+    public static final String NUM_WORKERS_OUT_OF_BOUNDS = "Number of people must be between 1 and 100 (inclusive).";
+    public static final String NUM_WORKERS_EMPTY_ERROR = "Number of people cannot be empty.";
+    public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
+    public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
 }

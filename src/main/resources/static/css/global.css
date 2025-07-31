@@ -32,8 +32,8 @@ span.requiredText {
     color: #FD3735
 }
 
-#labelProfile,
-#labelProfile2 {
+[id*="labelProfile"],
+[id*="labelJobProfile"] {
     color: #001A59;
     font-weight: bold;
 }
@@ -261,6 +261,13 @@ span.requiredText {
     max-width: fit-content;
     white-space: normal;
 }
+#isPosted{
+    max-width: 9rem;
+    color: #0d6efd;
+    background: transparent !important;
+    border: 3px solid #0d6efd;
+
+}
 /*#post cart ui*/
 
 #jobCardPost {
@@ -317,6 +324,20 @@ span.requiredText {
     color: #FD3735 !important;
     font-weight: 700;
     background-color: #fff !important;
+}
+
+@media (min-width: 992px) {
+    .custom-navbar .profile-image-container {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+@media screen and (max-width: 990px) and (max-height: 932px) {
+    .profile-image-container {
+        width: 40px;
+        height: 40px;
+    }
 }
 
 @media (max-width: 466px) {

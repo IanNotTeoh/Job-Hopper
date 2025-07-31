@@ -1,0 +1,387 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.Map;
+import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+class RenovationJobControllerPostJobIntegrationTest {
+    private final String validUserPassword = "Password123!";
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
+    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword);
+    private MockMvc mockMvc;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private RenovationJobController renovationJobController;
+    @Autowired
+    private RenovationService renovationService;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private RenovationRepository renovationRepository;
+
+    @BeforeEach
+    void resetRepository() {
+        userRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRepository.deleteAll();
+        jobPostingRepository.deleteAll();
+        SecurityContextHolder.clearContext();
+    }
+
+    @PostConstruct
+    public void setup() {
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationJobController).build();
+    }
+
+    private void saveUser(UserProfile user) {
+        // Register a user in the repository
+        userRepository.save(user);
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithValidInput_ConfirmationPopup() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "1";
+        String testWorkers = "2";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", false))
+                .andExpect(model().attribute("displayConfirmation", true))
+                .andExpect(model().attribute("jobPoints", testPoints))
+                .andExpect(model().attribute("numWorkers", testWorkers))
+                .andExpect(model().attribute("isPosted", false));
+    }
+
+    @Test
+    void testSubmitPostConfirmation_WithValidInput_JobIsPosted() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "3";
+        String testWorkers = "5";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+        Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertNotNull(testJobPosting);
+        Assertions.assertEquals(testJobPosting.get().getPointValue(), Integer.parseInt(testPoints));
+        Assertions.assertEquals(testJobPosting.get().getRequestedPeople(), Integer.parseInt(testWorkers));
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithEmptyInput_FormErrors() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "";
+        String testWorkers = "";
+
+        MvcResult mvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "")
+                        .param("city", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andReturn();
+        Assertions.assertNotNull(mvcResult.getModelAndView().getModel());
+        Map<String, Object> modelResult = mvcResult.getModelAndView().getModel();
+        Assertions.assertTrue(modelResult.containsKey(CITY_ERROR_ATTRIBUTE) &&
+                modelResult.containsKey(JOB_POINTS_ERROR_ATTRIBUTE) &&
+                modelResult.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithInvalidNumberOfPeopleValue_ReturnsFormWithErrors() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "7";
+        String testWorkers = "invalid";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT));
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithOutOfBoundsNumberOfPeopleValue_ReturnsFormWithErrors() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "11";
+        String testWorkers = "8000";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS));
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithInvalidPointValueReturnsFormWithErrors() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "invalid";
+        String testWorkers = "13";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT));
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithOutOfBoundsPointValueReturnsFormWithErrors() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "8002";
+        String testWorkers = "17";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS));
+    }
+
+    @Test
+    void testSubmitPostJobForm_ValidLocation_LocationIsAddedToDatabase() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "19";
+        String testWorkers = "23";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+        Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertNotNull(testJobPosting);
+        Location location = testJobPosting.get().getLocation();
+        Assertions.assertEquals("Somewhere in Nevada", location.getSuburb());
+        Assertions.assertEquals("Nevada Central", location.getCity());
+    }
+
+    @Test
+    void testSubmitPostJobForm_EmptyCityInput_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "29";
+        String testWorkers = "31";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Nowhere in Nevada")
+                        .param("city", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
+    }
+
+    @Test
+    void testSubmitPostJobForm_InvalidCityInput_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "37";
+        String testWorkers = "41";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Nowhere in Nevada")
+                        .param("city", "Nexu$ Core"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
+    }
+
+    @Test
+    void testSubmitPostJobForm_InvalidSuburbInput_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "43";
+        String testWorkers = "47";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Bad Suburb!")
+                        .param("city", "Nevada North"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
+    }
+
+    @Test
+    void testDeleteJobPosting_UserOwnsJob_PostingRemoved() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "49";
+        String testWorkers = "53";
+
+        Location location = new Location(null, "suburb", "city", null, null);
+        int jobWorkers = Integer.parseInt(testWorkers.trim());
+        int pointValue = Integer.parseInt(testPoints.trim());
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+
+        Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertNotNull(presentJobPosting);
+
+        mockMvc.perform(post("/job/post/delete/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+        Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertTrue(deletedJobPosting.isEmpty());
+    }
+
+    @Test
+    void testDeleteJobPosting_UserDoesNotOwnJob_ReturnsError() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "49";
+        String testWorkers = "53";
+
+        Location location = new Location(null, "suburb", "city", null, null);
+        int jobWorkers = Integer.parseInt(testWorkers.trim());
+        int pointValue = Integer.parseInt(testPoints.trim());
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+
+        Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertNotNull(presentJobPosting);
+
+        saveUser(otherUser);
+
+        mockMvc.perform(post("/job/post/delete/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("loggedInError"));
+        Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertTrue(deletedJobPosting.isPresent());
+    }
+
+    @Test
+    void testDeleteJobPosting_UserNotLoggedIn_ReturnsError() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "49";
+        String testWorkers = "53";
+
+        Location location = new Location(null, "suburb", "city", null, null);
+        int jobWorkers = Integer.parseInt(testWorkers.trim());
+        int pointValue = Integer.parseInt(testPoints.trim());
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+
+        Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertNotNull(presentJobPosting);
+
+        mockMvc.perform(post("/job/post/delete/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("loggedInError"));
+        Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertTrue(deletedJobPosting.isPresent());
+    }
+}

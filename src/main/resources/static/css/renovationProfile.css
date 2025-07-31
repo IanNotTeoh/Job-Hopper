@@ -71,48 +71,6 @@ input:checked + .slider::before {
     color: #FD3735;
 }
 
-/*Renovation Tags*/
-
-.autocomplete-items {
-    top: 100%;
-    z-index: 99;
-    max-width: 12.5rem;
-    max-height: 200px;
-}
-
-.autocomplete-items div {
-    padding: 0.3rem;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    border-bottom: 1px solid #eee;
-}
-
-.autocomplete-items div:last-child {
-    border-bottom: none;
-}
-
-.autocomplete-items div:hover {
-    background-color: #f0f0f0;
-}
-
-#custom-tag-badge {
-    font-size: medium;
-    background-color: #001A59;
-    overflow-wrap: break-word;
-    white-space: normal;
-    font-weight: 500;
-}
-
-.custom-tag-close {
-    margin-left: 0.5rem;
-    border: none;
-    background: transparent;
-    color: white;
-    font-size: 1rem;
-    cursor: pointer;
-    opacity: 1 !important;
-}
-
 /* tabs in renovation links*/
 .nav-link {
     color: #001A59;

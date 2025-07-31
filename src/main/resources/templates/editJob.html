@@ -6,11 +6,11 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Edit Job</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <script th:src="@{/jobRooms.js}"></script>
-    <script th:src="@{/inputForm.js}"></script>
-    <script th:src="@{/imagePreview.js}"></script>
-    <script th:src="@{/jobDateFormatter.js}"></script>
-    <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/javascript/jobRooms.js}"></script>
+    <script th:src="@{/javascript/inputForm.js}"></script>
+    <script th:src="@{/javascript/imagePreview.js}"></script>
+    <script th:src="@{/javascript/jobDateFormatter.js}"></script>
+    <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
 </head>
@@ -31,9 +31,9 @@
 
             <!--Edit job form-->
             <h3 class="card-title mt-1" id="h5Title">Edit Job:</h3>
-            <form id="jobForm"
+            <form enctype="multipart/form-data"
+                  id="jobForm"
                   method="post"
-                  enctype="multipart/form-data"
                   th:action="@{/renovation/{id}/job/edit/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
                 <!--Job name input-->
                 <div class="mb-3">
@@ -124,7 +124,6 @@
                     <input accept="image/*" class="form-control"
                            id="jobImageUpload" multiple name="jobImages"
                            type="file">
-<!--                    <input type="hidden" id="allImagesInput" name="allImagesData" />-->
                     <div class="d-flex flex-wrap gap-2 mt-3"
                          id="imagePreviewContainer"
                          th:attr="jobId=${jobId}">
@@ -172,7 +171,7 @@
                             id="primary" type="submit">Submit
                     </button>
                     <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
-                       id="secondary" th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
+                       id="secondary" th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobId})}">Cancel</a>
                 </div>
             </form>
         </div>

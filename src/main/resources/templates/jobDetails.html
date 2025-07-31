@@ -4,18 +4,22 @@
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Job Details</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
+    <link rel="stylesheet" th:href="@{/css/tagDisplay.css}">
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
+    <script defer th:src="@{/javascript/tagCRUD.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
-    <script th:src="@{/jobPopup.js}"></script>
+    <script th:src="@{/javascript/jobPopup.js}"></script>
+    <script th:src="@{/javascript/postJobValidation.js}"></script>
 </head>
 
 <body id="pageWithNavbar"
       th:data-display-confirmation="${displayConfirmation}"
-      th:data-repopulate-fields   ="${repopulateFields}">
+      th:data-repopulate-fields="${repopulateFields}">
 
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div th:insert="~{fragments/postJob :: postJobModal}"></div>
@@ -27,14 +31,15 @@
         <div class="mb-3 border-bottom pb-2
             d-flex flex-column flex-sm-row
             justify-content-start justify-content-sm-between
-            align-items-start align-items-sm-center
-            mx-lg-5 mx-3 mx-md-3 mx-sm-2">
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary" th:href="@{/main}">
-                &lt; Return to main
+            align-items-start align-items-sm-center">
+            <a class="btn btn-md btn-outline-primary" id="outlinePrimary"
+               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}" tabindex="0">
+                &lt; Return to Renovation
             </a>
             <div class="d-flex flex-row flex-sm-row  gap-2 mt-2 mt-sm-0">
                 <a class="btn btn-md btn-outline-primary"
                    id="secondary"
+                   tabindex="0"
                    th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
                    th:if="${userOwnsJob}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
@@ -48,9 +53,11 @@
                 <a class="btn btn-md btn-primary d-flex align-items-center gap-2"
                    data-bs-target="#PostJob"
                    data-bs-toggle="modal"
-                   id="secondaryFull">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor"
-                         class="bi bi-send" viewBox="0 0 16 16">
+                   id="primary"
+                   tabindex="0"
+                   th:if="${!isPosted}">
+                    <svg class="bi bi-send" fill="currentColor" height="18" viewBox="0 0 16 16"
+                         width="18" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
                     </svg>
                     Post Job
@@ -58,8 +65,8 @@
             </div>
         </div>
 
-            <!-- Title -->
-        <div class="d-flex justify-content-between align-items-center mx-lg-5  mx-3 mx-md-3 mx-sm-2">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center">
             <h1 class="mx-md-4 my-2 my-md-0 text-center"
                 style="word-break: break-word; overflow-wrap: break-word; max-width: 100%;">
                 <span th:text="${jobName + ' Details'}">Job Details</span>
@@ -68,12 +75,64 @@
                  th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
             </div>
         </div>
+        <!--            TODO: Make this option dissapear when user isnt the owner, to be implemented in future stories-->
+        <div class="d-flex flex-wrap align-items-center gap-2 row">
+            <form class="d-flex flex-wrap align-items-center gap-2" id="submitTag" method="post"
+                  onsubmit="submitTagForm(event)">
+                <div class="input-group h-25 mt-1">
+                    <div class="autocomplete-container position-relative"
+                         id="tag-autocomplete-container">
+                        <div class="input-group">
+                            <input autofocus class="form-control" id="tagInput"
+                                   maxlength="254"
+                                   name="name"
+                                   autocomplete="off"
+                                   placeholder="Enter a tag name..."
+                                   th:data-job-id="${jobId}"
+                                   th:data-user-id="${userId}"
+                                   type="text">
+                            <button class="btn btn-outline-primary fw-semibold"
+                                    id="addInput"
+                                    type="submit">
+                                Add Tag
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="mt-2 w-100" id="tagList">
+                <th:block th:each="tag : ${tags}">
+                <span class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
+                      id="custom-tag-badge">
+                    <span th:text="${tag.name}"></span>
+                    <button class="btn-close custom-tag-close ms-2 ext-white"
+                            id="tagX"
+                            onclick="removeTag(this)"
+                            th:attr="data-tag-name=${tag.name}"
+                            th:data-tag-id="${tag.tagId}"
+                            th:if="${userOwnsJob}"
+                            type="button">
+            &times;       </button>
+                </span>
+                </th:block>
+            </div>
+            <div class="mt-2 w-100" id="tagMessageArea"></div>
+        </div>
         <div class="card mt-3 mb-3  pt-5 pb-5">
+            <div class="d-flex justify-content-end align-items-center gap-2 mt-2 me-5" th:if="${isPosted}">
+    <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isPosted">
+        <svg class="bi bi-check-square-fill" fill="#0d6efd" height="18" viewBox="0 0 16 16"
+             width="18" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
+        </svg>
+        <span class="h6 fw-semibold m-0">Job Posted</span>
+    </span>
+            </div>
             <!-- Images -->
-            <section class="mb-3">
+            <section>
                 <!-- Carousel -->
-                <div class="w-50 mx-auto">
-                    <div class="carousel slide mb-4" data-bs-ride="carousel" id="jobImagesCarousel">
+                <div class="w-100 w-md-75 w-lg-50 mx-auto position-relative border-bottom border-1 border-secondary-subtle">
+                    <div class="carousel slide" data-bs-ride="carousel" id="jobImagesCarousel">
                         <div class="carousel-inner">
                             <div style="max-height:400px;  "
                                  th:class="'carousel-item carouselImg rounded h-25' + (${iterStat.index} == 0 ? ' active' : '') "
@@ -89,65 +148,71 @@
 
                         <!-- Prev -->
                         <button class="carousel-control-prev" data-bs-slide="prev" data-bs-target="#jobImagesCarousel"
+                                th:if="${images.size() > 1}"
                                 type="button">
-                            <svg class="bi bi-chevron-left" fill="black" height="32" viewBox="0 0 16 16"
-                                 width="32" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M11.354 1.646a.5.5 0 0 1 0 .708L6.707 7l4.647 4.646a.5.5 0 0 1-.708.708l-5-5a.5.5 0 0 1 0-.708l5-5a.5.5 0 0 1 .708 0z"
-                                      fill-rule="evenodd"/>
-                            </svg>
+                            <span aria-hidden="true"
+                                  class="carousel-control-prev-icon bg-dark rounded-circle p-2 opacity-75"></span>
                             <span class="visually-hidden">Previous</span>
                         </button>
 
                         <!-- Next -->
                         <button class="carousel-control-next" data-bs-slide="next" data-bs-target="#jobImagesCarousel"
+                                th:if="${images.size() > 1}"
                                 type="button">
-                            <svg class="bi bi-chevron-right" fill="black" height="32" viewBox="0 0 16 16"
-                                 width="32" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M4.646 1.646a.5.5 0 0 1 .708 0l5 5a.5.5 0 0 1 0 .708l-5 5a.5.5 0 0 1-.708-.708L9.293 7 4.646 2.354a.5.5 0 0 1 0-.708z"
-                                      fill-rule="evenodd"/>
-                            </svg>
+                            <span aria-hidden="true"
+                                  class="carousel-control-next-icon bg-dark rounded-circle p-2 opacity-75"></span>
                             <span class="visually-hidden">Next</span>
                         </button>
                     </div>
                 </div>
             </section>
-
-            <div class="row px-5">
+            <div class="row px-3 px-lg-5 px-md-5 px-sm-3">
                 <!-- Main content (left) -->
                 <main class="col-md-8">
-                    <div class="d-flex">
-                        <div>
-                            <h3 class="h5 text-start">Owner</h3>
-                            <p th:text="${ownerFirstName + ownerLastName}"></p>
-                        </div>
-
-                        <div class="profile-image-container justify-content-center ms-5">
-                            <img alt=""
+                    <h3 class="h5 text-start pt-3" id="labelJobProfile-1">Owner</h3>
+                    <ul class="list-unstyled mb-0 text-start">
+                        <li class="d-flex justify-content-start align-items-center gap-2 mb-2">
+                            <div class="profile-image-container justify-content-center">
+                            <img alt="Owner Profile"
                                  class="rounded-circle shadow-sm profileImage"
                                  th:src="@{${ownerProfileImage}}">
                         </div>
-                    </div>
-                    <h3 class="h5 text-start">Price</h3>
-                    <!-- TODO: replace placeholder when price/points added -->
-                    <p th:text="${price}">x Points</p>
-                    <h3 class="h5 text-start pt-3">Description</h3>
+                            <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
+
+                        </li>
+                    </ul>
+                    <h3 class="h5 text-start"  id="labelJobProfile-2">Price <svg class="bi bi-coin me-2" fill="#001A59" height="20"
+                                                                                 viewBox="0 0 16 16"
+                                                                                 width="20" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                        <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                    </svg> </h3>
+                    <p th:if="${jobPoints != null}" th:text="${jobPoints + ' Points'}"></p>
+                    <p th:if="${jobPoints == null}" th:text="'No points have been assigned'"></p>
+                    <h3 class="h5 text-start" id="labelJobProfile-6">Description</h3>
                     <p class="break-long-text " th:text="${jobDescription}"></p>
-                    <h3 class="h5 text-start pt-3" th:if="${job.getLocation() != null}">Location
-                        <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
-                             height="16"
-                             viewBox="0 0 16 16"
-                             width="16" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10z"/>
-                            <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                    <h3 class="h5 text-start" id="labelJobProfile-8">Location
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#001A59" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">
+                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
                         </svg>
                     </h3>
-                    <p th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() != null}"
-                       th:text="${job.getLocation().getSuburb() + ', ' + job.getLocation().getCity()}">
+                    <p th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
+                       th:text="${suburb + ', ' + city}">
                     </p>
-                    <p th:if="${job.getLocation() != null and job.getLocation().getCity() != null and job.getLocation().getSuburb() == null}"
-                       th:text="${job.getLocation().getCity()}"></p>
-                    <h3 class="h5 text-start pt3">Rooms</h3>
+
+                    <p th:if="${(city != null and !city.isEmpty()) and (suburb == null or suburb.isEmpty())}"
+                       th:text="${city}">
+                    </p>
+
+                    <p th:if="${(suburb == null or suburb.isEmpty()) and (city == null or city.isEmpty())}"
+                       th:text="'Job has no location'">
+                    </p>
+
+                    <h3 class="h5 text-start pt3" id="labelJobProfile-7">Rooms</h3>
+
                     <ul class="list-unstyled">
+                        <p th:if="${rooms.isEmpty()}" th:text="'Job has no rooms'"></p>
                         <li
                                 class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
                                 id="roomBadge"
@@ -157,32 +222,34 @@
                 </main>
 
                 <!-- Sidebar (right) -->
-                <aside class="col-12 col-md-4 border-start ps-md-4 pt-4 pt-md-0">
+                <aside class="col-12 col-md-4 border-start ps-md-4 pt-md-0">
                     <!-- Due date -->
-                    <section class="mb-4">
-                        <h3 class="h5 text-start">Due Date</h3>
+                    <section class="mb-4 pt-3">
+                        <h3 class="h5 text-start"  id="labelJobProfile-4">Due Date</h3>
                         <p class="mb-0" th:text="${jobDate}"></p>
                     </section>
 
                     <!-- People -->
                     <section class="mb-4">
-                        <h3 class="h5 text-start">People Involved</h3>
+                        <h3 class="h5 text-start"  id="labelJobProfile-5">People Involved</h3>
                         <ul class="list-unstyled mb-0 text-start">
-                            <li class="d-flex justify-content-between align-items-center p-3">
+                            <li class="d-flex justify-content-start align-items-center gap-2">
+                                <div class="profile-image-container justify-content-center">
+                                <img alt=""
+                                     class="rounded-circle shadow-sm profileImage"
+                                     th:src="@{/images/default_profile.png}">
+                            </div>
                                 Jane Doe
-                                <div class="profile-image-container justify-content-center">
-                                    <img alt=""
-                                         class="rounded-circle shadow-sm profileImage"
-                                         th:src="@{/css/images/default_profile.png}">
-                                </div>
+
                             </li>
-                            <li class="d-flex justify-content-between align-items-center p-3">
-                                John Smith
+                            <li class="d-flex justify-content-start align-items-center gap-2">
                                 <div class="profile-image-container justify-content-center">
-                                    <img alt=""
-                                         class="rounded-circle shadow-sm profileImage"
-                                         th:src="@{/css/images/default_profile.png}">
-                                </div>
+                                <img alt=""
+                                     class="rounded-circle shadow-sm profileImage"
+                                     th:src="@{/images/default_profile.png}">
+                            </div>
+                                John Smith
+
                             </li>
                         </ul>
                     </section>

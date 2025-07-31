@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber;
 import io.cucumber.junit.platform.engine.Constants;
 import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
+import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.platform.suite.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,4 +30,6 @@ public class RunCucumberTest {
     private SessionValidator sessionValidator;
     @MockBean
     private JavaMailSender javaMailSender;
+    @MockBean
+    private ProfanityService profanityService;
 }

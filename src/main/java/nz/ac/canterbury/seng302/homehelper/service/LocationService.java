@@ -40,7 +40,7 @@ public class LocationService {
     private String apiKey;
 
     @Autowired
-    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, @Qualifier("geoapifyBucket")  Bucket rateLimiter, UserRepository userRepository, JobRepository jobRepository, RenovationRepository renovationRepository) {
+    public LocationService(LocationRepository locationRepository, RestTemplate restTemplate, @Qualifier("geoapifyBucket") Bucket rateLimiter, UserRepository userRepository, JobRepository jobRepository, RenovationRepository renovationRepository) {
         this.locationRepository = locationRepository;
         this.userRepository = userRepository;
         this.jobRepository = jobRepository;
@@ -142,6 +142,18 @@ public class LocationService {
             jobLocation = null;
         }
         return updateOrSaveJobLocation(suburb, city, job != null, jobLocation);
+    }
+
+    /**
+     * Creates an unassigned location for a job
+     *
+     * @param suburb string suburb street address field
+     * @param city   string suburb city address field
+     * @return the newly created job location
+     */
+    public Location createJobLocation(String suburb, String city) {
+        Location location = new Location(null, suburb, city, null, null);
+        return locationRepository.save(location);
     }
 
     /**

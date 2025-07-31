@@ -1,14 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -21,11 +17,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -52,6 +47,8 @@ public class RenovationJobControllerTest {
     @MockBean
     private JobService jobService;
     @MockBean
+    private JobPostingService jobPostingService;
+    @MockBean
     private FileUploadService fileUploadService;
     @MockBean
     private FileUploadValidator fileUploadValidator;
@@ -59,7 +56,8 @@ public class RenovationJobControllerTest {
     private LocationService locationService;
     @MockBean
     private LocationValidator locationValidator;
-
+    @MockBean
+    private JobValidator jobValidator;
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {
@@ -74,6 +72,7 @@ public class RenovationJobControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("editJob.html"));
     }
+
     @Test
     void displayEditRecord_invalidInputs_returnsEditJobHtml() throws Exception {
         when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
@@ -86,6 +85,7 @@ public class RenovationJobControllerTest {
         mockMvc.perform(get("/renovation/1/job/edit/1/1"))
                 .andExpect(status().is3xxRedirection());
     }
+
     @Test
     void updateImages_keepsSpecifiedImagesAndAddsNewImage() throws Exception {
         List<String> existingImages = List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
@@ -112,15 +112,15 @@ public class RenovationJobControllerTest {
 
     @Test
     void updateImages_pastImages_noNewImages_imagesAreUpdates() throws NoSuchMethodException, IOException, InvocationTargetException, IllegalAccessException {
-        List<String> allImages= List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
-        List<String> keptImage = List.of("1.png","3.png");
+        List<String> allImages = List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
+        List<String> keptImage = List.of("1.png", "3.png");
         List<MultipartFile> newImages = List.of();
-        boolean areNewImages=false;
+        boolean areNewImages = false;
         Job job = new Job();
         job.setJobId(1L);
         job.setImageFilenames(allImages);
 
-        when(fileUploadService.uploadJobImage(null,1L)).thenReturn(
+        when(fileUploadService.uploadJobImage(null, 1L)).thenReturn(
                 "/jobImage/image1.png");
 
         Method method = RenovationJobController.class.getDeclaredMethod(
@@ -135,7 +135,7 @@ public class RenovationJobControllerTest {
 
     @Test
     void updateImages_noPastImages_newImages_imagesAreUpdates() throws NoSuchMethodException, IOException, InvocationTargetException, IllegalAccessException {
-        List<String> allImages= List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
+        List<String> allImages = List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
         List<String> keptImage = List.of();
         MultipartFile mockImage = new MockMultipartFile(
                 "jobImageUpload",
@@ -144,14 +144,14 @@ public class RenovationJobControllerTest {
                 "Dummy image content".getBytes()
         );
         List<MultipartFile> newImages = List.of(mockImage);
-        boolean areNewImages=true;
+        boolean areNewImages = true;
 
 
         Job job = new Job();
         job.setJobId(1L);
         job.setImageFilenames(allImages);
 
-        when(fileUploadService.uploadJobImage(mockImage,1L)).thenReturn(
+        when(fileUploadService.uploadJobImage(mockImage, 1L)).thenReturn(
                 "/jobImage/image1.png");
 
         Method method = RenovationJobController.class.getDeclaredMethod(
@@ -163,20 +163,21 @@ public class RenovationJobControllerTest {
         List<String> expected = List.of("/jobImage/image1.png");
         assertEquals(expected, job.getImageFilenames());
     }
+
     @Test
     void updateImages_noPastImages_noNewImages_imagesAreUpdates() throws NoSuchMethodException, IOException, InvocationTargetException, IllegalAccessException {
-        List<String> allImages= List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
+        List<String> allImages = List.of("/jobImage/1.png", "/jobImage/2.png", "/jobImage/3.png");
         List<String> keptImage = List.of();
 
         List<MultipartFile> newImages = List.of();
-        boolean areNewImages=true;
+        boolean areNewImages = true;
 
 
         Job job = new Job();
         job.setJobId(1L);
         job.setImageFilenames(allImages);
 
-        when(fileUploadService.uploadJobImage(null,1L)).thenReturn(
+        when(fileUploadService.uploadJobImage(null, 1L)).thenReturn(
                 "/jobImage/image1.png");
 
         Method method = RenovationJobController.class.getDeclaredMethod(

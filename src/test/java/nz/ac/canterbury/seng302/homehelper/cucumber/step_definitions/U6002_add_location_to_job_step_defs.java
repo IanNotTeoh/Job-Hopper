@@ -64,8 +64,7 @@ public class U6002_add_location_to_job_step_defs {
 
     @When("I supply a valid suburb {string} and valid city {string}")
     public void iSupplyAValidSuburbAndValidCity(String suburb, String city) {
-        this.city = city;
-        this.suburb = suburb;
+        supplySuburbAndCity(suburb, city);
     }
 
     @When("I click create")
@@ -73,7 +72,7 @@ public class U6002_add_location_to_job_step_defs {
         jobName = "test job name";
         jobDescription = "test job description";
         dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        cucumberTestContext.mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
@@ -85,18 +84,20 @@ public class U6002_add_location_to_job_step_defs {
 
     @When("I supply a valid suburb {string} but no city")
     public void iSupplyAValidSuburbSuburbButNoCity(String suburb) {
-        this.city = null;
-        this.suburb = suburb;
+        supplySuburbAndCity(suburb, null);
     }
 
     @When("I supply an invalid suburb {string} and a valid city {string}")
-    public void iSupplyAnInvalidSuburbSuburbAndAValidCityCity(String suburb, String city) {
-        this.city = city;
-        this.suburb = suburb;
+    public void iSupplyAnInvalidSuburbAndAValidCity(String suburb, String city) {
+        supplySuburbAndCity(suburb, city);
     }
 
     @When("I supply a valid suburb {string} and an invalid city {string}")
-    public void iSupplyAValidSuburbSuburbAndAnInvalidCityCity(String suburb, String city) {
+    public void iSupplyAValidSuburbAndAnInvalidCity(String suburb, String city) {
+        supplySuburbAndCity(suburb, city);
+    }
+
+    private void supplySuburbAndCity(String suburb, String city) {
         this.city = city;
         this.suburb = suburb;
     }

@@ -1,14 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
 import jakarta.persistence.EntityManager;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,17 +29,18 @@ import static org.mockito.Mockito.mock;
 
 @Import(RenovationValidator.class)
 class TagValidatorTest {
-    private RenovationValidator renovationValidator;
-    private RenovationRecord renovationRecord;
-
+    private JobValidator jobValidator;
+    private Job job;
     @Mock
     private RenovationRepository renovationRepository;
     @Mock
+    private JobRepository jobRepository;
+    @Mock
     private RoomRepository roomRepository;
     @Mock
-    private TagRepository tagRepository;
-    @Mock
     private ProfanityService profanityService;
+    @Mock
+    private TagRepository tagRepository;
 
     // Generated with ChaGPT, manually verified
     static Stream<Arguments> provideValidTagNames() {
@@ -147,11 +150,11 @@ class TagValidatorTest {
 
     @BeforeEach
     public void setUp() {
-        renovationRecord = mock(RenovationRecord.class);
-
+        job = mock(Job.class);
         profanityService = mock(ProfanityService.class);
-        RenovationService recordService = new RenovationService(renovationRepository, roomRepository, tagRepository, mock(JobRepository.class), mock(EntityManager.class));
-        renovationValidator = new RenovationValidator(recordService, profanityService);
+        RenovationService renovationService = new RenovationService(renovationRepository, roomRepository, mock(JobRepository.class), mock(EntityManager.class));
+        JobService jobService = new JobService(jobRepository, renovationService, tagRepository);
+        jobValidator = new JobValidator(jobService, profanityService);
     }
 
     @ParameterizedTest
@@ -160,7 +163,7 @@ class TagValidatorTest {
     void CheckTagName_InvalidInput_ErrorsAdded(String invalidTagName) {
         Tag tag = new Tag();
         tag.setName(invalidTagName);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        Map<String, String> errors = jobValidator.validateTag(tag, job);
         assertFalse(errors.isEmpty());
     }
 
@@ -170,7 +173,7 @@ class TagValidatorTest {
     void CheckTagName_ValidInput_NoErrorsAdded(String invalidTagName) {
         Tag tag = new Tag();
         tag.setName(invalidTagName);
-        Map<String, String> errors = renovationValidator.validateTag(tag, renovationRecord);
+        Map<String, String> errors = jobValidator.validateTag(tag, job);
         assertTrue(errors.isEmpty());
     }
 }

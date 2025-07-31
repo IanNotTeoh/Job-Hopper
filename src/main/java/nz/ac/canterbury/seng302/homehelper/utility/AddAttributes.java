@@ -4,11 +4,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.ui.Model;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -167,19 +166,21 @@ public class AddAttributes {
      * @param displayJob  an {@link Optional} containing the {@link Job} to be displayed
      * @param jobId       the ID of the job being displayed, used for fetching associated data
      */
-    public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService, Optional<Job> displayJob, Long jobId) {
+    public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
+                                               JobPostingService jobPostingService, Job displayJob, Long jobId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
-            images = List.of("/css/images/default_job.png");
+            images = List.of("/images/default_job.png");
         }
-
+        model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
-        model.addAttribute("recordId", displayJob.get().getRenovationRecord().getRenovationId());
-        model.addAttribute("ownerFirstName", displayJob.get().getRenovationRecord().getUserProfile().getFirstName());
-        model.addAttribute("ownerLastName", displayJob.get().getRenovationRecord().getUserProfile().getLastName());
-        model.addAttribute("iconClass", displayJob.get().getIconClass());
-        model.addAttribute("job", displayJob.get());
-        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.get().getRenovationRecord().getUserProfile()));
+        model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
+        model.addAttribute("ownerFirstName", displayJob.getRenovationRecord().getUserProfile().getFirstName());
+        model.addAttribute("ownerLastName", displayJob.getRenovationRecord().getUserProfile().getLastName());
+        model.addAttribute("iconClass", displayJob.getIconClass());
+        model.addAttribute("job", displayJob);
+        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
         model.addAttribute("price", ""); // TODO: integrate actual price/points
+        model.addAttribute("tags", displayJob.getTags());
     }
 }
