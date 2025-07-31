@@ -1,7 +1,8 @@
-># Merge Request Review
-> > ## [Manual Test Sheet](https://docs.google.com/spreadsheets/d/10N4wdILCv5dmO2HaJQqMtleB0woVYTJiVPc6kBNo--w/edit?gid=1581647771#gid=1581647771) | [Sprint Board](https://scrumboard.csse.canterbury.ac.nz/project/34/board)
->
->
+# Merge Review!!
+## [Manual Test Sheet](https://docs.google.com/spreadsheets/d/10N4wdILCv5dmO2HaJQqMtleB0woVYTJiVPc6kBNo--w/edit?gid=1581647771#gid=1581647771) | [Sprint Board](https://scrumboard.csse.canterbury.ac.nz/project/34/board)
+
+
+
 
 > ## Reviewee Section
 >
@@ -38,8 +39,7 @@
 > - [ ] NFR 3. Product is both user-friendly and fool-proof:
     >     - [ ] a. Users must be supported in their tasks by explicitly highlighting all errors or fields that are invalid.
 >     - [ ] b. Input mistakes entries/work-done must not be cleared (except for passwords).
-> - [ ] NFR 4. Product accepts all valid characters, included accentuated letters such as macrons (e.g., Māori,
-    >   Müller, ...).
+> - [ ] NFR 4. Product accepts all valid characters, included accentuated letters such as macrons (e.g., Māori, Müller, ...).
 > - [ ] NFR 5. Appropriate interaction with any highlightable element on the page (e.g., text fields, button)
     >     - [ ] a. Pressing tab must move the user to the next element in an ordered manner.
 
@@ -71,4 +71,4 @@
 > - [ ] Reviewers have logged their time for 'review' and 'manual testing' [SELF]
 > - [ ] Moved my own scrumboard job to done [SELF]
 > - [ ] The branch is up to date with target branch [SELF]
-> - Merged my owned MR into target branch
+> - Merge my own MR into target branch
