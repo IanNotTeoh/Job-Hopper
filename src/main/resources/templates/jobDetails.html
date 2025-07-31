@@ -11,6 +11,8 @@
     <link rel="stylesheet" th:href="@{/css/tagDisplay.css}">
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
+    <script th:src="@{/inputForm.js}"></script>
+    <script th:src="@{/jobApplicationForm.js}"></script>
     <script defer th:src="@{/tagCRUD.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/jobPopup.js}"></script>
@@ -63,6 +65,9 @@
                     </svg>
                     Remove Posting
                 </a>
+                <button type="button" class="btn btn-primary"
+                        data-bs-toggle="modal" data-bs-target="#ApplicationModal"
+                        data-bs-whatever="@mdo">Apply</button>
                 <a class="btn btn-md btn-primary d-flex align-items-center gap-2"
                    data-bs-target="#PostJob"
                    data-bs-toggle="modal"
@@ -303,5 +308,51 @@
         </div>
     </div>
 </div>
+<!--Modal APPLY !!-->
+<div class="modal fade" id="ApplicationModal" tabindex="-1"
+     aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Application</h1>
+<!--                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>-->
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="description"
+                               class="col-form-label">Send a message
+                            (optional)</label>
+                        <textarea class="form-control" data-cy="description"
+                                  id="description" maxlength="500"
+                                  oninput="descriptionCount(150);
+                                  checkInput(this, 'description-required')"
+                                  placeholder="Leave a message for the person who posted this job..."
+                                  th:name="messageApplication"
+                                  th:text="${messageApplication}"
+                                  type="text"
+                                  style="min-height:150px; "></textarea>
+                        <small id="maxValue"><span id="counter">0</span> / 150
+                            characters</small>
+                        <div class="alert alert-danger mt-2 d-none"
+                             id="clientSideApplicationError" role="alert">
+                            <span id="jobApplicationMessageError"></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submitApplicationBtn"
+                        th:data-job-id="${jobId}"
+                        th:data-user-id="${userId}">Submit
+                    application </button>
+            </div>
+        </div>
+    </div>
+<!--END MODAL -->
+</div>
 </body>
 </html>
+

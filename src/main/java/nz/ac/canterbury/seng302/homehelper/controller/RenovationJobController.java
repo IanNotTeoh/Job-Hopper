@@ -846,6 +846,7 @@ public class RenovationJobController {
                                  @PathVariable Long jobId,
                                  @RequestParam(name = "messageApplication",
                                          required = false) String messageApplication) {
+        logger.info(messageApplication);
         Map<String, Object> response = new HashMap<>();
         String userLoggedIn=checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
@@ -865,12 +866,12 @@ public class RenovationJobController {
         }
         jobApplicationService.createApplication(jobId,messageApplication,
                 userId);
-        response.put("sucess",true);
+        response.put("success",true);
         return response;
     }
 
     public String checkJobIsPosted(long JobId){
-        if (jobPostingService.getJobPostingByJobId(JobId).orElse(null) != null){
+        if (jobPostingService.getJobPostingByJobId(JobId).orElse(null) == null){
             return REDIRECT_HOME;
         }
         return null;

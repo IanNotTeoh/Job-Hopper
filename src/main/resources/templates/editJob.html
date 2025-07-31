@@ -55,7 +55,8 @@
                         <span class="requiredText" id="description-required">*</span></label>
                     <textarea class="form-control" data-cy="description" id="description"
                               maxlength="1000"
-                              oninput="descriptionCount(); checkInput(this, 'description-required')"
+                              oninput="descriptionCount(512); checkInput(this,
+                              'description-required')"
                               placeholder="Edit job description..."
                               style="height: 200px;"
                               th:name="jobDescription"
