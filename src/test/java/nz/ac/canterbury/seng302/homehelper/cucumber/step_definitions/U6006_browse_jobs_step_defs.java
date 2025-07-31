@@ -3,15 +3,32 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.*;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.graalvm.nativeimage.RuntimeOptions.get;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6006_browse_jobs_step_defs {
@@ -22,6 +39,8 @@ public class U6006_browse_jobs_step_defs {
     private WebApplicationContext webApplicationContext;
     @Autowired
     private CucumberTestContext cucumberTestContext;
+    @MockBean
+    private JobPostingService jobPostingService;
 
     @Before
     public void setupMockMvc() {
@@ -31,14 +50,18 @@ public class U6006_browse_jobs_step_defs {
 
     // AC1
     @Given("I am on the main page")
-    public void i_am_on_the_main_page() {
-        assertTrue(true);
+    public void i_am_on_the_main_page() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andReturn();
     }
 
     // AC1
     @Then("I can see a list of jobs that have been posted")
     public void i_can_see_a_list_of_jobs_that_have_been_posted() {
-        assertTrue(true);
+        ModelMap modelMap = cucumberTestContext.currentMvcResult.getModelAndView().getModelMap();
+        assertTrue(modelMap.containsAttribute("allJobPostings"));
     }
 
     // AC2
@@ -66,33 +89,66 @@ public class U6006_browse_jobs_step_defs {
     }
 
     // AC4
-    @When("there are more than 10 pages")
-    public void there_are_more_than_10_pages() {
+    @Given("that I see the paginated list of jobs")
+    public void thatISeeThePaginatedListOfJobs() {
         assertTrue(true);
+    }
+
+    // AC4
+    @When("there are more than 10 pages")
+    public void there_are_more_than_10_pages() throws Exception {
+        List<JobPosting> jobPostingList = new ArrayList<>();
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        for (int i = 1; i <= 50; i++) {
+            Job job = new Job("Job " + i, "Description" + i, null, renovation);
+            JobPosting jobPosting = new JobPosting(job, i * 2, i * 10);
+            jobPostingList.add(jobPosting);
+        }
+        Page<JobPosting> jobPostingPaged = new PageImpl<>(jobPostingList, PageRequest.of(0, 3), jobPostingList.size());
+        when(jobPostingService.getAllJobPostings(10, 6)).thenReturn(jobPostingPaged);
+
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+                        .param("pageNo", "10")
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(model().attribute("allJobPostings", jobPostingPaged))
+                .andExpect(view().name("main.html"))
+                .andReturn();
     }
 
     // AC4
     @Then("I see a button for accessing the first page")
-    public void i_see_button_for_first_page() {
-        assertTrue(true);
+    public void i_see_button_for_first_page() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("value=\"10\""));
+        assertThat(content, containsString("value=\"<<\""));
     }
 
     // AC4
     @Then("a button for accessing the last page")
-    public void i_see_button_for_last_page() {
-        assertTrue(true);
+    public void i_see_button_for_last_page() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("value=\"10\""));
+        assertThat(content, containsString("value=\">>\""));
     }
 
     // AC4
     @Then("buttons for accessing at most 2 pages before the page I am currently on")
-    public void i_see_buttons_for_two_pages_before() {
-        assertTrue(true);
+    public void i_see_buttons_for_two_pages_before() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("value=\"8\""));
+        assertThat(content, containsString("value=\"9\""));
+        assertThat(content, containsString("value=\"10\""));
     }
 
     // AC4
     @Then("buttons for accessing at most 2 pages after the page I am currently on")
-    public void i_see_buttons_for_two_pages_after() {
-        assertTrue(true);
+    public void i_see_buttons_for_two_pages_after() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("value=\"10\""));
+        assertThat(content, containsString("value=\"11\""));
+        assertThat(content, containsString("value=\"12\""));
     }
 
     // AC5

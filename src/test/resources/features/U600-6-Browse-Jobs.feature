@@ -43,7 +43,7 @@ Feature: Browse Jobs
       | 10         |
 
   Scenario Outline: AC6 - Given I see the paginated list of job, and there are more than 10 pages, when I input a page number that is outside of the range of available pages, and I confirm that I want to go to that page, then an error message tells me that “The page number is outside the range of available pages”, and I stay on the page I am currently on.
-    Given I see the paginated list of job
+    Given that I see the paginated list of jobs
     And there are more than 10 pages
     When I input a page number "<invalidPage>" that is outside of the range of available pages
     And I confirm that I want to go to that page
@@ -57,7 +57,7 @@ Feature: Browse Jobs
       | 999         |
 
   Scenario: AC7 - Given that I am logged in, when I am on the Main page, then I can see a search bar for the along with a search button. The search bar for the job postings can only be viewed on the Main page.
-    Given that I am logged in
+    Given I am logged in as a user
     When I am on the Main page
     Then I can see a search bar for the along with a search button
     And the search bar for the job postings can only be viewed on the Main page
