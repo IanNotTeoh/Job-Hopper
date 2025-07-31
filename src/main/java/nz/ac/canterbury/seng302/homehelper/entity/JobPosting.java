@@ -30,13 +30,11 @@ public class JobPosting {
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "job_workers",
-            joinColumns = @JoinColumn(name = "job_posting_id"),
-            inverseJoinColumns = @JoinColumn(name = "user_id")
-    )
-    private List<UserProfile> jobWorkers = new ArrayList<>();
+    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true)
+    @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
+    private List<JobApplication> jobApplications = new ArrayList<>();
+
+
 
 
     /**
@@ -50,7 +48,6 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
-        this.location = location;
     }
 
     /**
@@ -99,11 +96,18 @@ public class JobPosting {
         this.location = location;
     }
 
-    public List<UserProfile> getJobWorkers() {
-        return jobWorkers;
+    public List<JobApplication> getJobApplications() {
+        return jobApplications;
     }
 
-    public void setJobWorkers(List<UserProfile> jobWorkers) {
-        this.jobWorkers = jobWorkers;
+    public void setJobApplications(List<JobApplication> jobWorkers) {
+        this.jobApplications = jobWorkers;
+    }
+    public void addJobApplication(JobApplication jobApplication) {
+        this.jobApplications.add(jobApplication);
+
+    }
+    public void removeJobApplication(JobApplication jobApplication) {
+        this.jobApplications.remove(jobApplication);
     }
 }
