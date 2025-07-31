@@ -99,6 +99,7 @@
                             <input autofocus class="form-control" id="tagInput"
                                    maxlength="254"
                                    name="name"
+                                   autocomplete="off"
                                    placeholder="Enter a tag name..."
                                    th:data-job-id="${jobId}"
                                    th:data-user-id="${userId}"
@@ -220,8 +221,6 @@
                     <p th:if="${(suburb == null or suburb.isEmpty()) and (city == null or city.isEmpty())}"
                        th:text="'Job has no location'">
                     </p>
-
-
 
                     <h3 class="h5 text-start pt3" id="labelJobProfile-7">Rooms</h3>
 

@@ -77,7 +77,7 @@ public class U14_edit_renovation_job_step_defs {
     public void i_see_jobs_with_correct_details() throws Exception {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(cucumberTestContext.currentJob.getName()));
-        assertThat(content, containsString("css/images/default_profile.png"));
+        assertThat(content, containsString("images/default_profile.png"));
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH);
         String expectedDate = cucumberTestContext.currentJob.getDueDate().format(formatter);
