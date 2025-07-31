@@ -907,7 +907,6 @@ public class RenovationJobController {
         }
         return null;
     }
-
     /**
      * Checks if a user is currently logged in.
      * <p>
