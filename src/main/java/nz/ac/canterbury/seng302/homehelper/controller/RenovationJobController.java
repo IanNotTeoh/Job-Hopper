@@ -88,6 +88,22 @@ public class RenovationJobController {
     }
 
     /**
+     * Used in the job posting form. It will lock the form for location if the job already has one.
+     *
+     * @param model the Model object for post job
+     * @param job   The job currently being posted
+     */
+    private static void prepopulateAndLockJobPostLocationForm(Model model, Job job) {
+        if (job.getLocation() != null) {
+            model.addAttribute("suburb", job.getLocation().getSuburb());
+            model.addAttribute("city", job.getLocation().getCity());
+            model.addAttribute("editable", false);
+        } else {
+            model.addAttribute("editable", true);
+        }
+    }
+
+    /**
      * Displays and populates data for adding renovation job page
      *
      * @param userId   the id of the logged-in user
@@ -281,7 +297,7 @@ public class RenovationJobController {
 
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);
-        JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId).orElse(null);
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
 
         boolean validIds = displayJob.isPresent() && recordToUpdate.isPresent();
         if (validIds) {
@@ -305,12 +321,6 @@ public class RenovationJobController {
                     updateJobEntity(editJob, jobName.trim(), jobDescription.trim(), selectedRooms, date);
                     updateImages(existingImages, jobImages, editJob, jobImagesUploaded);
                     jobService.updateJob(editJob);
-//                    if we change teh location of edit job we will also change teh location of the posted job
-                    if (jobPosting != null) {
-                        Location jobLocation = editJob.getLocation();
-                        jobPosting.setLocation(jobLocation);
-                        jobPostingService.updateJobPosting(jobPosting);
-                    }
                 } catch (Exception e) {
                     logger.error(e.getMessage());
                 }
@@ -664,7 +674,9 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
         Job job = potentialJob.get();
-
+        prepopulateAndLockJobPostLocationForm(model, job);
+        model.addAttribute("job", job);
+        return "postJob"; // contains the job location form fragment
     }
 
     /**
@@ -712,15 +724,14 @@ public class RenovationJobController {
                 model.addAttribute(HAS_LOCATION_ERROR, true);
             }
             addErrorFields(model, errors);
-            postJobActionShowConfirmation(false, model); //Reload post form
         }
-
+        prepopulateAndLockJobPostLocationForm(model, job);
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
         addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
 
-        return "jobDetails";
+        return "postJob";
     }
 
     /**
@@ -794,10 +805,9 @@ public class RenovationJobController {
      * @param city       The city of the job's location
      */
     private void createJobPostingObject(Job job, String numWorkers, String jobPoints, String suburb, String city) {
-        Location location = new Location(null, suburb, city, null, null);
         int jobWorkers = Integer.parseInt(numWorkers.trim());
         int pointValue = Integer.parseInt(jobPoints.trim());
-        jobPostingService.createJobPosting(job, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(job, jobWorkers, pointValue);
     }
 
     /**

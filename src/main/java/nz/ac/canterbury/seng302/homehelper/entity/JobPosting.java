@@ -34,6 +34,11 @@ public class JobPosting {
     )
     private List<UserProfile> jobWorkers = new ArrayList<>();
 
+    /**
+     * JPA required no-args constructor
+     */
+    public JobPosting() {
+    }
 
     /**
      * Creates a new job posting with the provided attributes
@@ -46,12 +51,6 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
-    }
-
-    /**
-     * JPA required no-args constructor
-     */
-    public JobPosting() {
     }
 
     public Long getJobPostingId() {

@@ -14,12 +14,9 @@
     <script defer th:src="@{/javascript/tagCRUD.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/javascript/jobPopup.js}"></script>
-    <script th:src="@{/javascript/postJobValidation.js}"></script>
 </head>
 
-<body id="pageWithNavbar"
-      th:data-display-confirmation="${displayConfirmation}"
-      th:data-repopulate-fields="${repopulateFields}">
+<body id="pageWithNavbar">
 
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start w-100" id="viewRenovations">
@@ -61,10 +58,9 @@
                     Remove Posting
                 </a>
                 <a class="btn btn-md btn-primary d-flex align-items-center gap-2"
-                   data-bs-target="#PostJob"
-                   data-bs-toggle="modal"
                    id="primary"
                    tabindex="0"
+                   th:href="@{/job/post/{userId}/{jobId}(userId=${userId}, jobId=${jobId})}"
                    th:if="${!isPosted}">
                     <svg class="bi bi-send" fill="currentColor" height="18" viewBox="0 0 16 16"
                          width="18" xmlns="http://www.w3.org/2000/svg">

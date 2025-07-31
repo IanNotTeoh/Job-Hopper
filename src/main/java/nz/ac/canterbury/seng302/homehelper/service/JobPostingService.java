@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,15 +24,13 @@ public class JobPostingService {
     /**
      * Creates a JobPosting with its relevant associated attributes
      *
-     * @param job      The associated job that is being posted
-     * @param people   The requested number of people for the job
-     * @param value    The assigned point value for the job
-     * @param location The location of the job posting
+     * @param job    The associated job that is being posted
+     * @param people The requested number of people for the job
+     * @param value  The assigned point value for the job
      * @return The saved JobPosting entity
      */
-    public JobPosting createJobPosting(Job job, int people, int value, Location location) {
+    public JobPosting createJobPosting(Job job, int people, int value) {
         JobPosting jobPosting = new JobPosting(job, people, value);
-        jobPosting.setLocation(location);
         return jobPostingRepository.save(jobPosting);
     }
 
