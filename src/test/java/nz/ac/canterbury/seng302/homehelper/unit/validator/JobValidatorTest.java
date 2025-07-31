@@ -16,10 +16,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Stream;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_NAME_ERROR_ATTRIBUTE;
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RENOVATION_JOB_DATE_ERROR_ATTRIBUTE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -27,7 +27,13 @@ import static org.mockito.Mockito.mock;
 public class JobValidatorTest {
     private JobValidator jobValidator;
     private JobService jobService;
+    private static String padTo150Chars(String base) {
+        int length = base.codePointCount(0, base.length());
+        if (length >= 150) return base;
 
+        int needed = 150 - length;
+        return base + "x".repeat(needed);
+    }
     static Stream<Arguments> invalidDateInputs() {
         int futureYear = LocalDate.now().plusYears(2).getYear();
         return Stream.of(
@@ -197,6 +203,90 @@ public class JobValidatorTest {
         );
     }
 
+    static Stream<Arguments> validMessage() {
+        return Stream.of(
+                Arguments.of(padTo150Chars("")),
+                Arguments.of(padTo150Chars("   ")),
+                Arguments.of(padTo150Chars("Hello@World")),
+                Arguments.of(padTo150Chars("Test#String")),
+                Arguments.of(padTo150Chars("Dollar$ign")),
+                Arguments.of(padTo150Chars("Percent%Value")),
+                Arguments.of(padTo150Chars("Ampersand&Test")),
+                Arguments.of(padTo150Chars("Fix@bug")),
+                Arguments.of(padTo150Chars("Price#update")),
+                Arguments.of(padTo150Chars("50% Complete")),
+                Arguments.of(padTo150Chars("Dev & QA")),
+                Arguments.of(padTo150Chars("Urgent!")),
+                Arguments.of(padTo150Chars("To-do*now")),
+                Arguments.of(padTo150Chars("How? When?")),
+                Arguments.of(padTo150Chars("Review=Today")),
+                Arguments.of(padTo150Chars("Run_this_now")),
+                Arguments.of(padTo150Chars("Start/stop")),
+                Arguments.of(padTo150Chars("Back\\up")),
+                Arguments.of(padTo150Chars("Pipe | symbol")),
+                Arguments.of(padTo150Chars("Check <this>")),
+                Arguments.of(padTo150Chars("**Bold Task**")),
+                Arguments.of(padTo150Chars("1234^5678")),
+                Arguments.of(padTo150Chars("🚀 Launch")),
+                Arguments.of(padTo150Chars("Fix 💡 Issue")),
+                Arguments.of(padTo150Chars("📊 Data")),
+                Arguments.of(padTo150Chars("مهمة جديدة!")),
+                Arguments.of(padTo150Chars("测试@任务")),
+                Arguments.of(padTo150Chars("デバッグ#タスク")),
+                Arguments.of(padTo150Chars("Задача_тест")),
+                Arguments.of(padTo150Chars("Prüfung@Heute")),
+                Arguments.of(padTo150Chars("Révision – test!")),
+                Arguments.of(padTo150Chars("Étape $1")),
+                Arguments.of(padTo150Chars("ファイル名<>")),
+                Arguments.of(padTo150Chars("नया_कार्य")),
+                Arguments.of(padTo150Chars("⛔ Important")),
+                Arguments.of(padTo150Chars("⚠️ Review needed")),
+                Arguments.of(padTo150Chars("⬆️⬇️")),
+                Arguments.of(padTo150Chars("版本更新✓")),
+                Arguments.of(padTo150Chars("ལས་ཀ།✅")),
+                Arguments.of(padTo150Chars("L'école – update ✅")),
+                Arguments.of(padTo150Chars("١٢٣٤٥٦٧٨٩٪")),
+                Arguments.of(padTo150Chars("Changement = confirmé")),
+                Arguments.of(padTo150Chars("完成了吗？")),
+                Arguments.of(padTo150Chars("Hello! I am very interested in this job, I have experience in cleaning & organizing. Could you please consider my application?")),
+                Arguments.of(padTo150Chars("I am reliable 🚀 and hard-working. Please consider my application for the job.")),
+                Arguments.of(padTo150Chars("Bonjour! Je suis intéressé par ce poste. 🌟 Merci de prendre en compte ma candidature.")),
+                Arguments.of(padTo150Chars("您好，我非常适合这个职位，并且期待加入您的团队。谢谢！")),
+                Arguments.of(padTo150Chars("Hola! I can start mañana, also flexible on weekends. Please contact me at email@example.com")),
+                Arguments.of(padTo150Chars("Available Monday-Friday: 9am-5pm. Experienced in home maintenance, gardening, and light carpentry. #reliable #punctual")),
+                Arguments.of(padTo150Chars("I ❤️ cleaning & organizing! 🏡💼 Looking forward to working with you.")),
+                Arguments.of(padTo150Chars("!@#$%^&*()_+[]{}|;:'\",.<>?/`~ Repeat edge cases to see if validator flags something correctly.")),
+                Arguments.of(padTo150Chars("Thank you for your time and " +
+                        "consideration. I am confident that I can contribute to this job and would be thrilled to join your team.")),
+                Arguments.of(
+                        "Line1\nLine2\nLine3\nLine4\nLine5\nLine6\nLine7\nLine8\nLine9\nLine10\nLine11\nLine12\nLine13\nLine14\nLine15"
+                )
+        );
+
+    }
+    static Stream<Arguments> invalidMessage() {
+        return Stream.of(
+                Arguments.of("x".repeat(160)),
+                Arguments.of("!@#$%^&*()_+".repeat(15)),
+                Arguments.of("This is a very long message that exceeds the " +
+                        "allowed 150 characters. \n"
+                        + "It includes punctuation!!! and should trigger the " +
+                        "validator for being too long. \n"),
+                Arguments.of("I ❤️ cleaning & organizing! 🏡💼 ".repeat(10)),
+                Arguments.of("Line1\\nLine2\\nLine3\\nLine4\\nLine5\\nLine6" +
+                        "\\nLine7\\nLine8\\nLine9\\nLine10\\nLine11\\nLine12" +
+                        "\\nLine13\\nLine14\\nLine15\\nLine6\\nLine16\\nLine17Line18\\n\\nEXTRA_LINE"
+                ),
+                Arguments.of("测试@任务🚀🔥💡! ".repeat(20)),
+                Arguments.of("<<This>> message is definitely longer than 150 chars because we are adding a lot of repeated sequences like <abc> to force it past the limit. <abc>".repeat(3)),
+                Arguments.of("   ! ! !   ".repeat(20)),
+                Arguments.of("Supercalifragilisticexpialidocious".repeat(5)),
+                Arguments.of("مرحبا世界Привет".repeat(20))
+        );
+    }
+
+
+
     /**
      * Gets the next leap year
      *
@@ -279,5 +369,23 @@ public class JobValidatorTest {
         String description = "     ";
         jobValidator.validateJobDescription(description, errors);
         assertFalse(errors.isEmpty(), "Invalid description should produce validation error: " + errors);
+    }
+
+    @ParameterizedTest
+    @MethodSource("validMessage")
+    void CheckApplicationMessage_ValidInputs_NoErrorsAdded(String message) {
+        Map<String, String> errors =
+                jobValidator.validateApplication(message);
+        assertTrue(errors.isEmpty(), "Valid message should not produce " +
+                "validation " +
+                "errors: " + errors.get(JOB_APPLICATION_MESSAGE_ERROR));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidMessage")
+    void CheckApplicationMessage_InValidInputs_ErrorsAdded(String message) {
+        Map<String, String> errors =
+                jobValidator.validateApplication(message);
+        assertFalse(errors.isEmpty(), "invalid message should produce validation errors: " + errors.size());
     }
 }

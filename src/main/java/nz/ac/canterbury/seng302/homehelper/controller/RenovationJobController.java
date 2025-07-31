@@ -839,7 +839,29 @@ public class RenovationJobController {
         logger.info("redirect:/renovation/{userId}/job/{jobId}");
         return REDIRECT_RENOVATION + userId + "/job/" + jobId;
     }
-
+    /**
+     * Handles a POST request to submit a job application for a specific job posting and user.
+     * <p>
+     * This method:
+     * <ul>
+     *   <li>Checks if the user is logged in; if not, returns a redirect to the login page.</li>
+     *   <li>Checks if the job posting exists; if not, returns a redirect to the home page.</li>
+     *   <li>Validates the application message using {@code JobValidator}; returns errors if validation fails.</li>
+     *   <li>If valid, creates a new {@code JobApplication} and associates it with the job posting.</li>
+     *   <li>Returns a JSON response containing either a success flag, validation errors, or a redirect path.</li>
+     * </ul>
+     *
+     * @param userId             the ID of the user submitting the application
+     * @param jobId              the ID of the job posting being applied to
+     * @param messageApplication the optional application message; may be null or blank
+     * @return a map representing the JSON response:
+     * <ul>
+     *   <li>{@code {"redirect": "/login"}} if the user is not logged in</li>
+     *   <li>{@code {"redirect": "/home"}} if the job posting does not exist</li>
+     *   <li>{@code {"errors": {...}}} if validation errors are found</li>
+     *   <li>{@code {"success": true}} if the application was successfully submitted</li>
+     * </ul>
+     */
     @PostMapping("/job/{jobId}/application/{userId}")
     @ResponseBody
     public Map<String, Object> postJobApplication(@PathVariable Long userId,
@@ -869,7 +891,16 @@ public class RenovationJobController {
         response.put("success",true);
         return response;
     }
-
+    /**
+     * Checks if the specified job posting exists.
+     * <p>
+     * This method queries the {@code JobPostingService} for a job posting by its job ID.
+     * If the posting does not exist, it indicates that the user should be redirected
+     * to the home page.
+     *
+     * @param JobId the ID of the job to verify
+     * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
+     */
     public String checkJobIsPosted(long JobId){
         if (jobPostingService.getJobPostingByJobId(JobId).orElse(null) == null){
             return REDIRECT_HOME;
@@ -877,6 +908,16 @@ public class RenovationJobController {
         return null;
     }
 
+    /**
+     * Checks if a user is currently logged in.
+     * <p>
+     * This method uses the {@code SessionValidator} to determine if the given user
+     * ID corresponds to an active logged-in session. If not, it indicates that the user
+     * should be redirected to the login page.
+     *
+     * @param userId the ID of the user to check
+     * @return {@code REDIRECT_LOGIN} if the user is not logged in, otherwise {@code null}
+     */
      public String checkUserIsLoggedIn(Long userId){
          if(!sessionValidator.isUserLoggedIn(userId)){
              return REDIRECT_LOGIN;
