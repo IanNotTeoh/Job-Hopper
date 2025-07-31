@@ -403,6 +403,28 @@ public class RenovationJobController {
     }
 
     /**
+     * Checks to see if the user trying to post the job is allowed to post it.
+     * This checks to see if the user is logged in or not, as well if the user owns the job or not.
+     * <p>
+     * If the user isn't logged in, they are redirected to the login page. Else, they are redirected to home.
+     *
+     * @param userId userId
+     * @param jobId  the id of the job
+     * @return login/main page depending on the failed checks.
+     */
+    private String checkAuthenticatedUserWithJobIdForPosting(Long userId, Long jobId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            logger.info(GET_LOGIN);
+            return REDIRECT_LOGIN;
+        }
+        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            logger.info("GET /");
+            return REDIRECT_HOME;
+        }
+        return null;
+    }
+
+    /**
      * Updates the icon of a renovation's job.
      *
      * @param jobId     the ID of the job
@@ -497,9 +519,8 @@ public class RenovationJobController {
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
         JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
-        if (jobPosting != null ) {
+        if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
-
         }
 
         if (displayJob.isPresent()) {
@@ -508,12 +529,6 @@ public class RenovationJobController {
             String dueDate = (job.getDueDate() != null) ? job.getDueDate().format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)) : "No Due Date";
             if (job.getLocation() != null) {
                 Location jobLocation = job.getLocation();
-                logger.info(jobLocation.getSuburb());
-                addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
-            }
-            if(jobPosting != null ){
-                logger.info(jobPosting.getLocation().getSuburb());
-                Location jobLocation = jobPosting.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
@@ -638,6 +653,20 @@ public class RenovationJobController {
         }
     }
 
+    @GetMapping("/job/post/{userId}/{jobId}")
+    public String getPostJobForm(@PathVariable Long userId, @PathVariable Long jobId, Model model) {
+        logger.info("GET /job/post/{}/{}", userId, jobId);
+        String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> potentialJob = jobService.getOneJob(jobId);
+        if (potentialJob.isEmpty() || jobPostingService.isJobPosted(jobId)) {
+            return REDIRECT_HOME;
+        }
+        Job job = potentialJob.get();
+
+    }
+
     /**
      * Handles the HTTP POST request for posting a job associated with a specific user, record, and job ID.
      * Specifically, this method performs validation and prepares the model attributes, before passing them to
@@ -682,12 +711,11 @@ public class RenovationJobController {
             if (locationValidator.hasLocationErrors(errors.keySet())) {
                 model.addAttribute(HAS_LOCATION_ERROR, true);
             }
-            addJobLocationAttributes(suburb, city, model);
             addErrorFields(model, errors);
             postJobActionShowConfirmation(false, model); //Reload post form
         }
 
-        addJobPostingAttributes(numWorkers, jobPoints, suburb, city, model);
+        addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
         addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
@@ -738,7 +766,7 @@ public class RenovationJobController {
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
-                Location location =  new Location(null, suburb, city, null, null);
+                Location location = new Location(null, suburb, city, null, null);
                 job.setLocation(location);
                 jobService.updateJob(job);
             } catch (Exception e) {
@@ -791,7 +819,8 @@ public class RenovationJobController {
     }
 
     /**
-     * Basic helper function for repopulating the fields of the job posting
+     * Basic helper function for repopulating the fields of the job posting forms. This includes the form itself and
+     * the confirmation modal. NOT the job details page itself
      *
      * @param numWorkers The number of requested workers for the job
      * @param jobPoints  The number of points set for the job, verified to be integral as above
@@ -799,7 +828,7 @@ public class RenovationJobController {
      * @param city       The city of the job's location
      * @param model      The model for which the attributes are set
      */
-    private void addJobPostingAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
+    private void addJobPostingFormAttributes(String numWorkers, String jobPoints, String suburb, String city, Model model) {
         model.addAttribute("jobPoints", jobPoints);
         model.addAttribute("numWorkers", numWorkers);
         model.addAttribute("suburb", suburb);

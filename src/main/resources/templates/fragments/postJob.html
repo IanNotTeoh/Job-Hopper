@@ -1,91 +1,115 @@
-<div th:fragment="postJobModal">
-    <div aria-hidden="true" class="modal fade" id="PostJob" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <form class="modal-content m-3 p-3" method="post" id="post-job-form"
-                  th:action="@{/job/post/{id}/{jobId} (id=${userId}, jobId=${jobId})}">
-                <div class="modal-header flex-column align-items-start break-long-text">
-                    <!-- Job Title name -->
-                    <h1 class="modal-title mb-1">
-                        Post Job -
-                        <span class="fw-normal" th:text="${job.getName}"></span>
-                    </h1>
-                    <!-- Job Renovation -->
-                    <p class="card-text text-muted small mt-1 mb-2">
-                        <strong>Renovation: </strong>
-                        <span th:text="${job.getRenovationRecord.getName}"></span>
-                    </p>
-                    <button aria-label="Close" class="btn-close position-absolute end-0 top-0 m-3"
-                            data-bs-dismiss="modal" type="button"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row mt-4 mb-3">
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Job Details</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}"/>
+    <link rel="stylesheet" th:href="@{/css/tagDisplay.css}">
+    <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
+    <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
+    <script defer th:src="@{/javascript/tagCRUD.js}"></script>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script th:src="@{/javascript/jobPopup.js}"></script>
+    <script th:src="@{/javascript/postJobValidation.js}"></script>
+</head>
 
-                        <!-- Job Points -->
-                        <div class="col-12 col-md-6 mb-3 mb-md-0">
-                            <label class="form-label h5 fw-semibold" for="jobPoints">Job Points <span
-                                    class="requiredText">*</span></label>
-                            <input
-                                    autocomplete="off"
-                                    class="form-control"
-                                    id="jobPoints"
-                                    name="jobPoints"
-                                    placeholder="Enter job points"
-                                    th:value="${jobPoints != null and pointsErrorMessage == null ? jobPoints : ''}"
-                                    type="text"
-                            >
-                            <div class="alert alert-danger mt-2"
-                                 role="alert"
-                                 th:if="${pointsErrorMessage != null and #strings.trim(pointsErrorMessage) != ''}">
-                                <span th:utext="${pointsErrorMessage}"></span>
-                            </div>
-                            <div class="alert alert-danger mt-2 d-none" id="clientSidePointErrorBox" role="alert">
+<body id="pageWithNavbar"
+      th:data-display-confirmation="${displayConfirmation}"
+      th:data-repopulate-fields="${repopulateFields}">
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div th:insert="~{fragments/postJobConfirm :: postJobConfirmModal}"></div>
+
+<div aria-hidden="true" class="modal fade" id="PostJob" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content m-3 p-3" id="post-job-form" method="post"
+              th:action="@{/job/post/{id}/{jobId} (id=${userId}, jobId=${jobId})}">
+            <div class="modal-header flex-column align-items-start break-long-text">
+                <!-- Job Title name -->
+                <h1 class="modal-title mb-1">
+                    Post Job -
+                    <span class="fw-normal" th:text="${job.getName}"></span>
+                </h1>
+                <!-- Job Renovation -->
+                <p class="card-text text-muted small mt-1 mb-2">
+                    <strong>Renovation: </strong>
+                    <span th:text="${job.getRenovationRecord.getName}"></span>
+                </p>
+                <button aria-label="Close" class="btn-close position-absolute end-0 top-0 m-3"
+                        data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mt-4 mb-3">
+
+                    <!-- Job Points -->
+                    <div class="col-12 col-md-6 mb-3 mb-md-0">
+                        <label class="form-label h5 fw-semibold" for="jobPoints">Job Points <span
+                                class="requiredText">*</span></label>
+                        <input
+                                autocomplete="off"
+                                class="form-control"
+                                id="jobPoints"
+                                name="jobPoints"
+                                placeholder="Enter job points"
+                                th:value="${jobPointsPreview != null and pointsErrorMessage == null ? jobPointsPreview : ''}"
+                                type="text"
+                        >
+                        <div class="alert alert-danger mt-2"
+                             role="alert"
+                             th:if="${pointsErrorMessage != null and #strings.trim(pointsErrorMessage) != ''}">
+                            <span th:utext="${pointsErrorMessage}"></span>
+                        </div>
+                        <div class="alert alert-danger mt-2 d-none" id="clientSidePointErrorBox" role="alert">
                             <span id="clientSidePointsErrorMessage"></span>
                         </div>
-                        </div>
-
-                        <!-- Number of workers -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers <span
-                                    class="requiredText">*</span></label>
-                            <input
-                                    autocomplete="off"
-                                    class="form-control"
-                                    id="numWorkers"
-                                    name="numWorkers"
-                                    placeholder="Enter number of workers"
-                                    th:value="${numWorkers != null and numWorkersErrorMessage == null ? numWorkers : ''}"
-                                    type="text"
-                            >
-                            <div class="alert alert-danger mt-2"
-                                 role="alert"
-                                 th:if="${numWorkersErrorMessage != null and #strings.trim(numWorkersErrorMessage) != ''}">
-                                <span th:utext="${numWorkersErrorMessage}"></span>
-                            </div>
-                            <div class="alert alert-danger mt-2 d-none" id="clientSideWorkerErrorBox" role="alert">
-                                <span id="clientSideWorkerErrorMessage"></span>
-                            </div>
-                        </div>
                     </div>
 
-                    <!--Job Location-->
-                    <div>
-                        <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
+                    <!-- Number of workers -->
+                    <div class="col-12 col-md-6">
+                        <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers <span
+                                class="requiredText">*</span></label>
+                        <input
+                                autocomplete="off"
+                                class="form-control"
+                                id="numWorkers"
+                                name="numWorkers"
+                                placeholder="Enter number of workers"
+                                th:value="${numWorkersPreview != null and numWorkersErrorMessage == null ? numWorkersPreview : ''}"
+                                type="text"
+                        >
+                        <div class="alert alert-danger mt-2"
+                             role="alert"
+                             th:if="${numWorkersErrorMessage != null and #strings.trim(numWorkersErrorMessage) != ''}">
+                            <span th:utext="${numWorkersErrorMessage}"></span>
+                        </div>
+                        <div class="alert alert-danger mt-2 d-none" id="clientSideWorkerErrorBox" role="alert">
+                            <span id="clientSideWorkerErrorMessage"></span>
+                        </div>
                     </div>
                 </div>
 
-                <!--Form Buttons-->
-                <div class="mt-4 mb-5 d-flex justify-content-end gap-1 register-buttons me-5">
-                    <button class="btn btn-md btn-primary px-4 px-md-5 px-lg-6 d-flex align-items-center gap-2" type="submit"
-                            id="secondaryFull">
-                        Next
-                        <svg class="bi bi-arrow-right" fill="currentColor" height="18" viewBox="0 0 16 16"
-                             width="18" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"
-                                  fill-rule="evenodd"/>
-                        </svg>
-                    </button>
+                <!--Job Location-->
+                <div>
+                    <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
                 </div>
-            </form>
-        </div>
+            </div>
+
+            <!--Form Buttons-->
+            <div class="mt-4 mb-5 d-flex justify-content-end gap-1 register-buttons me-5">
+                <button class="btn btn-md btn-primary px-4 px-md-5 px-lg-6 d-flex align-items-center gap-2"
+                        id="secondaryFull"
+                        type="submit">
+                    Next
+                    <svg class="bi bi-arrow-right" fill="currentColor" height="18" viewBox="0 0 16 16"
+                         width="18" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"
+                              fill-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
     </div>
 </div>

@@ -26,10 +26,6 @@ public class JobPosting {
     @Column(nullable = false)
     private int pointValue;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "location_id", nullable = false)
-    private Location location;
-
     @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_workers",
@@ -50,7 +46,6 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
-        this.location = location;
     }
 
     /**
@@ -89,14 +84,6 @@ public class JobPosting {
 
     public void setPointValue(int points) {
         this.pointValue = points;
-    }
-
-    public Location getLocation() {
-        return location;
-    }
-
-    public void setLocation(Location location) {
-        this.location = location;
     }
 
     public List<UserProfile> getJobWorkers() {
