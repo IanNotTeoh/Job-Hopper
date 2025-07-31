@@ -786,7 +786,7 @@ public class RenovationJobController {
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
-                createJobPostingObject(job, numWorkers, jobPoints, suburb, city);
+                createJobPostingObject(job, numWorkers, jobPoints);
                 Location location = new Location(null, suburb, city, null, null);
                 job.setLocation(location);
                 jobService.updateJob(job);
