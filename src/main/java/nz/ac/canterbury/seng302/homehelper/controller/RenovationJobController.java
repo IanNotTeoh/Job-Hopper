@@ -297,7 +297,6 @@ public class RenovationJobController {
 
         Optional<RenovationRecord> recordToUpdate = this.renovationService.getOneRenovationRecord(recordId.intValue());
         Optional<Job> displayJob = jobService.getOneJob(jobId);
-        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
 
         boolean validIds = displayJob.isPresent() && recordToUpdate.isPresent();
         if (validIds) {
@@ -637,7 +636,7 @@ public class RenovationJobController {
 
     /**
      * Checks whether the location fields on the form are empty - if not, then updates the relevant location
-     * object and links it to that Job
+     * object and links it to that Job.
      *
      * @param job                 The job that is being added or edited with the current form
      * @param suburb              The input for the 'suburb' field on the form
@@ -659,6 +658,12 @@ public class RenovationJobController {
                         job.getJobId());
                 job.setLocation(jobLocation);
                 jobService.updateJob(job);
+            } else {
+                if (job.getLocation() != null) {
+                    locationService.deleteLocationByLocationId(job.getLocation().getId());
+                    job.setLocation(null);
+                    jobService.updateJob(job);
+                }
             }
         }
     }
@@ -676,6 +681,11 @@ public class RenovationJobController {
         Job job = potentialJob.get();
         prepopulateAndLockJobPostLocationForm(model, job);
         model.addAttribute("job", job);
+        List<String> images = jobService.getJobImagePaths(jobId);
+        if (images == null || images.isEmpty()) {
+            images = List.of("/images/default_job.png");
+        }
+        model.addAttribute("images", images);
         return "postJob"; // contains the job location form fragment
     }
 
@@ -760,7 +770,7 @@ public class RenovationJobController {
                                  @RequestParam(name = "city", required = false) String city,
                                  Model model) {
 
-        logger.info("POST /job/post/{userId}/{jobId}/confirm");
+        logger.info("POST /job/post/{}/{}/confirm", userId, jobId);
 
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
         if (redirect != null) return redirect;
@@ -801,10 +811,8 @@ public class RenovationJobController {
      * @param numWorkers The number of requested workers for the job, verified to be in integral format through
      *                   previous validation despite being a String object
      * @param jobPoints  The number of points set for the job, verified to be integral as above
-     * @param suburb     The suburb of the job's location
-     * @param city       The city of the job's location
      */
-    private void createJobPostingObject(Job job, String numWorkers, String jobPoints, String suburb, String city) {
+    private void createJobPostingObject(Job job, String numWorkers, String jobPoints) {
         int jobWorkers = Integer.parseInt(numWorkers.trim());
         int pointValue = Integer.parseInt(jobPoints.trim());
         jobPostingService.createJobPosting(job, jobWorkers, pointValue);

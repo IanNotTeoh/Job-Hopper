@@ -3,8 +3,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
             <form class="modal-content m-3" method="post"
                   th:action="@{/job/post/{id}/{jobId}/confirm (id=${userId}, jobId=${jobId})}">
-                <div class="modal-header flex-column align-items-start jobPosting.setLocation(location);
-">
+                <div class="modal-header flex-column align-items-start">
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1 p-3">
                         Confirm Post Job -
@@ -26,8 +25,8 @@
                                 </div>
                                 <div class="overflow-hidden"
                                      id="jobImageCardContainer"
-                                     th:with="imagePath=${(job.getImageFilenames != null and !job.getImageFilenames.isEmpty()) ? job.getImageFilenames[0] : '/images/default_job.png'}"
-                                    <img alt="Room Image"
+                                     th:with="imagePath=${(images != null and !images.isEmpty()) ? images[0] : '/images/default_job.png'}">
+                                    <img alt="Room"
                                          class="img-fluid w-100 h-100 object-fit-cover"
                                          th:src="@{${imagePath}}">
                                 </div>
