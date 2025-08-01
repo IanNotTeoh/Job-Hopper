@@ -103,18 +103,18 @@ public class ValidationMessages {
     public static final String CITY_MAX_CHAR_EXCEEDED = "City cannot be longer than 50 characters";
     public static final String POSTCODE_MAX_CHAR_EXCEEDED = "Postcode cannot be longer than 16 characters";
     public static final String COUNTRY_MAX_CHAR_EXCEEDED = "Country cannot be longer than 57 characters";
-    private ValidationMessages() {
-        throw new IllegalStateException("Utility class");
-    }
     /**
      * Job errors
      */
     public static final String INVALID_POINTS_FORMAT = "Number of points contains invalid characters.";
     public static final String POINTS_OUT_OF_BOUNDS = "Number of points must be between 1 and 100 (inclusive).";
     public static final String POINTS_EMPTY_ERROR = "Number of points cannot be empty.";
-    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people contains invalid characters.";
+    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people must be an integer.";
     public static final String NUM_WORKERS_OUT_OF_BOUNDS = "Number of people must be between 1 and 100 (inclusive).";
     public static final String NUM_WORKERS_EMPTY_ERROR = "Number of people cannot be empty.";
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
+    private ValidationMessages() {
+        throw new IllegalStateException("Utility class");
+    }
 }
