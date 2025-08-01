@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
@@ -9,6 +10,9 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.Cuc
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -21,7 +25,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
-
 import java.io.UnsupportedEncodingException;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -47,11 +50,28 @@ public class U6006_browse_jobs_step_defs {
     private JobService jobService;
     @Autowired
     private RenovationService renovationService;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private RenovationRepository renovationRepository;
+    private String currentPage;
 
-    @Before
+    @Before("@browse-job")
     public void setupMockMvc() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRepository.deleteAll();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+    }
+
+    @After("@browse-job")
+    public void cleanDatabase() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRepository.deleteAll();
     }
 
     // AC1
@@ -102,11 +122,10 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertNotNull(model);
         Assertions.assertNotNull(model.getModel().get("totalNumPages"));
         Assertions.assertTrue((int) model.getModel().get("totalNumPages") > 10);
-
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         Assertions.assertNotNull(content);
 
-        //These string content assertions are secondary validation for the labels; while they are not strong proof,
+        // These string content assertions are secondary validation for the labels; while they are not strong proof,
         // the totalNumPages attribute is more important of a check.
         assertThat(content, containsString("pageNo=3"));
         assertThat(content, containsString("pageNo=4"));
@@ -119,20 +138,24 @@ public class U6006_browse_jobs_step_defs {
 
     // AC5
     @When("I input a page number {string} that is within the range of available pages")
-    public void i_input_valid_page_number(String pageNumber) {
-        assertTrue(Integer.parseInt(pageNumber) > 0);
-    }
-
-    // AC5
-    @And("I confirm that I want to go to that page")
-    public void i_confirm_page_navigation() {
-        assertTrue(true);
+    public void i_input_valid_page_number(String pageNumber) throws Exception {
+        currentPage = pageNumber;
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+                        .param("pageNo", currentPage)
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
     }
 
     // AC5
     @Then("I see the list of jobs corresponding to that page")
     public void i_see_jobs_for_that_page() {
-        assertTrue(true);
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertNotNull(model.getModel().get("pageNo"));
+        Assertions.assertEquals((model.getModel().get("pageNo").toString()), currentPage);
     }
 
     // AC6
