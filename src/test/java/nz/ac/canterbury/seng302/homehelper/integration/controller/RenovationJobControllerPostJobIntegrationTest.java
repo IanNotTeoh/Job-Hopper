@@ -90,8 +90,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", false))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", true))
                 .andExpect(model().attribute("jobPoints", testPoints))
                 .andExpect(model().attribute("numWorkers", testWorkers))
@@ -133,8 +132,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "")
                         .param("city", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andReturn();
@@ -159,8 +157,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT));
@@ -180,8 +177,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS));
@@ -201,8 +197,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT));
@@ -222,8 +217,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS));
@@ -245,8 +239,8 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
-        Assertions.assertNotNull(testJobPosting);
-        Location location = testJobPosting.get().getLocation();
+        Assertions.assertTrue(testJobPosting.isPresent());
+        Location location = testJobPosting.get().getAssociatedJob().getLocation();
         Assertions.assertEquals("Somewhere in Nevada", location.getSuburb());
         Assertions.assertEquals("Nevada Central", location.getCity());
     }
@@ -265,8 +259,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Nowhere in Nevada")
                         .param("city", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
@@ -286,8 +279,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Nowhere in Nevada")
                         .param("city", "Nexu$ Core"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
@@ -307,8 +299,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Bad Suburb!")
                         .param("city", "Nevada North"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
@@ -322,10 +313,9 @@ class RenovationJobControllerPostJobIntegrationTest {
         String testPoints = "49";
         String testWorkers = "53";
 
-        Location location = new Location(null, "suburb", "city", null, null);
         int jobWorkers = Integer.parseInt(testWorkers.trim());
         int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -345,10 +335,9 @@ class RenovationJobControllerPostJobIntegrationTest {
         String testPoints = "49";
         String testWorkers = "53";
 
-        Location location = new Location(null, "suburb", "city", null, null);
         int jobWorkers = Integer.parseInt(testWorkers.trim());
         int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -370,10 +359,9 @@ class RenovationJobControllerPostJobIntegrationTest {
         String testPoints = "49";
         String testWorkers = "53";
 
-        Location location = new Location(null, "suburb", "city", null, null);
         int jobWorkers = Integer.parseInt(testWorkers.trim());
         int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);

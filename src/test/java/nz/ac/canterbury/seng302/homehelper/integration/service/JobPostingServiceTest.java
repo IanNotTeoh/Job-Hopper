@@ -47,33 +47,35 @@ class JobPostingServiceTest {
 
     @Test
     void testCreateJobPosting_PostingInformationValid_PostingIsCreated() {
-        jobPostingService.createJobPosting(postableJob1, 2, 3, this.validLocation);
+        jobPostingService.createJobPosting(postableJob1, 2, 3);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         Assertions.assertEquals(2, jobPostingService.getJobPostingById(1L).get().getRequestedPeople());
     }
 
     @Test
     void testFetchJobPostingOfJob_JobHasPosting_PostingIsFetched() {
-        jobPostingService.createJobPosting(postableJob1, 9, 11, validLocation);
+        jobPostingService.createJobPosting(postableJob1, 9, 11);
         Assertions.assertFalse(jobPostingService.getJobPostingByJobId(postableJob1.getJobId()).isEmpty());
         Assertions.assertEquals(9, jobPostingService.getJobPostingByJobId(postableJob1.getJobId()).get().getRequestedPeople());
     }
 
     @Test
     void testFetchJobPostingsByRecord_RecordHasJobPostings_PostingsAreFetched() {
-        jobPostingService.createJobPosting(postableJob1, 1, 4, validLocation);
-        jobPostingService.createJobPosting(postableJob2, 5, 10, new Location(null, "Willheim", "Ranoa", null, null));
+        postableJob2.setLocation(validLocation);
+        postableJob2 = jobService.updateJob(postableJob2);
+        jobPostingService.createJobPosting(postableJob1, 1, 4);
+        jobPostingService.createJobPosting(postableJob2, 5, 10);
         List<JobPosting> fetchedPostings =
                 jobPostingService.getRenovationJob(renovationRecord.getRenovationId());
         Assertions.assertFalse(fetchedPostings.isEmpty());
         Assertions.assertEquals(1, fetchedPostings.getFirst().getJobPostingId());
         Assertions.assertEquals(postableJob1.getJobId(), fetchedPostings.getFirst().getAssociatedJob().getJobId());
         Assertions.assertEquals(1, fetchedPostings.getFirst().getRequestedPeople());
-        Assertions.assertEquals(validLocation.getSuburb(), fetchedPostings.getFirst().getLocation().getSuburb());
+        Assertions.assertEquals(postableJob1.getLocation(), fetchedPostings.getFirst().getAssociatedJob().getLocation());
         Assertions.assertEquals(2, fetchedPostings.getLast().getJobPostingId());
         Assertions.assertEquals(postableJob2.getJobId(), fetchedPostings.getLast().getAssociatedJob().getJobId());
         Assertions.assertEquals(5, fetchedPostings.getLast().getRequestedPeople());
-        Assertions.assertEquals("Willheim", fetchedPostings.getLast().getLocation().getSuburb());
+        Assertions.assertEquals(validLocation.getSuburb(), fetchedPostings.getLast().getAssociatedJob().getLocation().getSuburb());
     }
 
     @Test
@@ -85,7 +87,7 @@ class JobPostingServiceTest {
 
     @Test
     void testFindingIfJobIsPosted_JobHasPosting_ReturnsTrue() {
-        jobPostingService.createJobPosting(postableJob1, 12, 23, validLocation);
+        jobPostingService.createJobPosting(postableJob1, 12, 23);
         Assertions.assertTrue(jobPostingService.isJobPosted(postableJob1.getJobId()));
     }
 
@@ -96,7 +98,7 @@ class JobPostingServiceTest {
 
     @Test
     void testUpdateJobPosting_PostingInformationIsValid_JobPostingIsUpdated() {
-        jobPostingService.createJobPosting(postableJob1, 16, 9, validLocation);
+        jobPostingService.createJobPosting(postableJob1, 16, 9);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         JobPosting testPosting = jobPostingService.getJobPostingById(1L).get();
         Assertions.assertEquals(16, testPosting.getRequestedPeople());
@@ -107,7 +109,7 @@ class JobPostingServiceTest {
 
     @Test
     void testDeleteJobPosting_PostingInformationIsValid_JobPostingIsUpdated() {
-        jobPostingService.createJobPosting(postableJob1, 35, 99, validLocation);
+        jobPostingService.createJobPosting(postableJob1, 35, 99);
         Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
         JobPosting testPosting = jobPostingService.getJobPostingById(1L).get();
         jobPostingService.deleteJobPosting(1L);

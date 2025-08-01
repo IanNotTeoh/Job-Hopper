@@ -18,8 +18,7 @@
 
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <body id="pageWithNavbar"
-      th:data-display-confirmation="${displayConfirmation}"
-      th:data-repopulate-fields="${repopulateFields}">
+      th:data-display-confirmation="${displayConfirmation}">
 <div th:insert="~{fragments/postJobConfirm :: postJobConfirmModal}"></div>
 <div class="d-flex justify-content-center align-items-start">
     <div aria-hidden="true" class="card shadow container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="PostJob">

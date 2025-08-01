@@ -18,7 +18,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -27,13 +26,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
-
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -130,7 +128,7 @@ public class U6004_post_job_step_defs {
                 .andExpect(model().attributeExists("cityErrorMessage"))
                 .andExpect(model().attributeExists("pointsErrorMessage"))
                 .andExpect(model().attributeExists("numWorkersErrorMessage"))
-                .andExpect(view().name("jobDetails"));
+                .andExpect(view().name("postJob"));
     }
 
     // AC 5
@@ -221,13 +219,13 @@ public class U6004_post_job_step_defs {
     @When("I enter valid inputs and try to post the job")
     public void i_enter_valid_inputs_and_try_to_post_the_job() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
-                cucumberTestContext.currentUser.getUid(),
-                job.getJobId())
-                .with(csrf())
-                .param("jobPoints", "10")
-                .param("numWorkers", "45")
-                .param("suburb", "suburb")
-                .param("city", "city"))
+                        cucumberTestContext.currentUser.getUid(),
+                        job.getJobId())
+                        .with(csrf())
+                        .param("jobPoints", "10")
+                        .param("numWorkers", "45")
+                        .param("suburb", "suburb")
+                        .param("city", "city"))
                 .andExpect(status().is3xxRedirection()).andReturn();
 
         redirectUrl = cucumberTestContext.currentMvcResult.getResponse().getRedirectedUrl();

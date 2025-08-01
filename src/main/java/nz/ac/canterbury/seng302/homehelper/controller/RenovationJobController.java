@@ -734,6 +734,7 @@ public class RenovationJobController {
                 model.addAttribute(HAS_LOCATION_ERROR, true);
             }
             addErrorFields(model, errors);
+            postJobActionShowConfirmation(false, model);
         }
         prepopulateAndLockJobPostLocationForm(model, job);
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
@@ -827,13 +828,8 @@ public class RenovationJobController {
      * @param model            The model for which the attributes are set
      */
     private void postJobActionShowConfirmation(boolean showConfirmation, Model model) {
-        if (showConfirmation) {
-            model.addAttribute("repopulateFields", false);
-            model.addAttribute("displayConfirmation", true);
-        } else {
-            model.addAttribute("repopulateFields", true);
-            model.addAttribute("displayConfirmation", false);
-        }
+        model.addAttribute("displayConfirmation", showConfirmation);
+        model.addAttribute("displayConfirmation", showConfirmation);
     }
 
     /**
