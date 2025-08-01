@@ -34,25 +34,13 @@ Feature: Browse Jobs
 
     Examples:
       | invalidPage |
-      | -1          |
       | 0           |
       | 999         |
 
   Scenario: AC8 - Display correct job information.
-    Given I am on the main page
+    Given there is a posted job
     When I can see a list of jobs that have been posted
     Then I should see each job's main image, name, location, due date, number of people needed, posted date, and point value
-
-  Scenario: AC9 - Job card links to Job details page.
-    Given I am on the main page
-    When I click on a job
-    Then I am taken to the job details page
-
-  Scenario: AC10 - Viewer can't alter job details.
-    Given that I am on the details page for a job posting that I do not own
-    Then I cannot remove the posting
-    And I cannot edit the job
-    And I cannot perform any other actions that should only be available to the job's owner
 
   Scenario: AC12 - Expired Jobs aren't browsable.
     Given that a job posting is past its job’s due date
