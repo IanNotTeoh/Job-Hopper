@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,7 @@ public class JobApplicationService {
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
 
-/**
+    /**
  * Constructs a new {@code JobApplicationService} with required repositories.
  *
  * @param jobApplicationRepository the repository for persisting job applications
@@ -58,7 +60,7 @@ public class JobApplicationService {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findById(idJobPosting).orElseThrow(()-> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByPostingId(idJobPosting).orElseThrow(()-> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,message);
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);

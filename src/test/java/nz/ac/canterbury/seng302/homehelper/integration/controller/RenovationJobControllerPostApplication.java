@@ -87,9 +87,14 @@ public class RenovationJobControllerPostApplication {
         jobRepository.save(testJob);
         JobPosting posting = new JobPosting();
         posting.setAssociatedJob(testJob);
+
         posting.setRequestedPeople(1);
         posting.setPointValue(10);
-        return jobPostingRepository.save(posting);
+
+        JobPosting jobPost = jobPostingRepository.save(posting);
+        testJob.setJobPosting(jobPost);
+        jobRepository.save(testJob);
+        return jobPost;
     }
 
     @Test
@@ -119,7 +124,7 @@ public class RenovationJobControllerPostApplication {
     @Test
     @Transactional
     void testSubmitApplication_whenJobIsNotPosted() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()));
+        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid())).thenReturn(true);
         mockMvc.perform(post("/job/" + "1" +
                         "/application/" + validUser.getUid())
                         .param("messageApplication", "I want to apply"))

@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 
 import io.cucumber.java.en.Given;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -31,6 +29,10 @@ public class initialization_step_defs {
     private UserRepository userRepository;
     @Autowired
     private RenovationService renovationService;
+
+    @Autowired
+    private JobPostingService jobPostingService;
+
     @Autowired
     private UserService userService;
     @Autowired
@@ -87,5 +89,18 @@ public class initialization_step_defs {
             }
         }
         cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
+    }
+    @Given("there is an existing job posted by another user")
+    public void there_is_an_existing_job_posted_by_another_user() {
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
+        cucumberTestContext.otherUser =userService.addUser(cucumberTestContext.otherUser );
+        RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser ));
+        List<Room> roomsList = new ArrayList<>();
+        String jobName = "OtherJob Job";
+        String jobDescription = "OtherJob description";
+        String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        Job job= jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
+
+        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job,2,3);
     }
 }
