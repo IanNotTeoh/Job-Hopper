@@ -21,7 +21,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @return Every job posting currently saved in persistence
      */
     List<JobPosting> findAll();
-
+    
     /**
      * Gets all the job postings associated with the specified renovation record
      *

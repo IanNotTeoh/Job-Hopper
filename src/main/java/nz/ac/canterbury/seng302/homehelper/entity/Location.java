@@ -49,6 +49,17 @@ public class Location {
         this.country = country;
     }
 
+    /**
+     * Shorter constructor for the purposes of making job posting locations
+     */
+    public Location(String suburb, String city) {
+        this.suburb = suburb;
+        this.city = city;
+        this.postcode = null;
+        this.country = null;
+        this.streetAddress = null;
+    }
+
     // Getters and Setters
     public Long getId() {
         return id;

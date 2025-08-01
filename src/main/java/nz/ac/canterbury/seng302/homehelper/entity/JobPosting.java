@@ -26,6 +26,13 @@ public class JobPosting {
     @Column(nullable = false)
     private int pointValue;
 
+    @OneToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "job_workers",
+            joinColumns = @JoinColumn(name = "job_posting_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private List<UserProfile> jobWorkers = new ArrayList<>();
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
@@ -34,8 +41,11 @@ public class JobPosting {
     @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
     private List<JobApplication> jobApplications = new ArrayList<>();
 
-
-
+    /**
+     * JPA required no-args constructor
+     */
+    public JobPosting() {
+    }
 
     /**
      * Creates a new job posting with the provided attributes
@@ -48,12 +58,6 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
-    }
-
-    /**
-     * JPA required no-args constructor
-     */
-    public JobPosting() {
     }
 
     public Long getJobPostingId() {
@@ -88,13 +92,6 @@ public class JobPosting {
         this.pointValue = points;
     }
 
-    public Location getLocation() {
-        return location;
-    }
-
-    public void setLocation(Location location) {
-        this.location = location;
-    }
 
     public List<JobApplication> getJobApplications() {
         return jobApplications;
@@ -102,6 +99,9 @@ public class JobPosting {
 
     public void setJobApplications(List<JobApplication> jobWorkers) {
         this.jobApplications = jobWorkers;
+    }
+    public List<UserProfile> getJobWorkers() {
+        return jobWorkers;
     }
     public void addJobApplication(JobApplication jobApplication) {
         this.jobApplications.add(jobApplication);
