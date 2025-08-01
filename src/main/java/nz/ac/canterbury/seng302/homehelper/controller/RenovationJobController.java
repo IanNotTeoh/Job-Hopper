@@ -36,6 +36,7 @@ public class RenovationJobController {
     public static final String USER_OWNS_JOB = "userOwnsJob";
     private static final String REDIRECT_REDIRECT_ALL_RENOVATIONS = "redirect:/redirect-all-renovations";
     private static final String REDIRECT_HOME = "redirect:/";
+    private static final String REDIRECT_MAIN = "redirect:/main";
     private final SessionValidator sessionValidator;
     private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
@@ -401,17 +402,24 @@ public class RenovationJobController {
      * @param jobId  the id of the job
      * @return login/main page depending on the failed checks.
      */
-    private String checkAuthenticatedUserWithJobId(Long userId, Long jobId) {
+    private String checkAuthenticatedUserWithJobId(Long userId, Long jobId, Model model) {
         String redirect = checkUserIsLoggedIn(userId);
         if (redirect != null) {
             return redirect;
         }
-        if (!sessionValidator.doesUserOwnThisJob(userId, jobId)) {
-            logger.info("GET /");
-            return REDIRECT_HOME;
+        boolean isPosted = isJobPosted(jobId);
+        if(sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            model.addAttribute(USER_OWNS_JOB, true);
+            model.addAttribute("isPosted", isPosted);
+        } else {
+            model.addAttribute(USER_OWNS_JOB, false);
+            if (!isPosted) {
+                return REDIRECT_MAIN;
+            }
         }
         return null;
     }
+
 
     /**
      * Checks to see if the user trying to post the job is allowed to post it.
@@ -525,7 +533,7 @@ public class RenovationJobController {
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     Model model) {
         logger.info("GET /renovation/{userId}/job/{jobId}");
-        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId,model);
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
@@ -544,16 +552,6 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
-
-            boolean userOwnsThisJob = sessionValidator.doesUserOwnThisJob(userId, jobId);
-            if (!userOwnsThisJob) {
-                model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
-                model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
-                return LOGGED_IN_ERROR;
-            } else {
-                model.addAttribute(USER_OWNS_JOB, true);
-            }
-
             return "jobDetails";
         }
         return REDIRECT_HOME;
@@ -718,7 +716,7 @@ public class RenovationJobController {
 
         logger.info("POST /job/post/{}/{}", userId, jobId);
 
-        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob(jobId);
@@ -775,7 +773,7 @@ public class RenovationJobController {
 
         logger.info("POST /job/post/{}/{}/confirm", userId, jobId);
 
-        String redirect = checkAuthenticatedUserWithJobId(userId, jobId);
+        String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob(jobId);
@@ -911,16 +909,14 @@ public class RenovationJobController {
                                  @PathVariable Long jobId,
                                  @RequestParam(name = "messageApplication",
                                          required = false) String messageApplication) {
-        logger.info(messageApplication);
         Map<String, Object> response = new HashMap<>();
         String userLoggedIn=checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
             response.put("redirect",userLoggedIn);
             return response;
         }
-        String IsJobPosted= checkJobIsPosted(jobId);
-        if (IsJobPosted != null) {
-            response.put("redirect",IsJobPosted);
+        if (!isJobPosted(jobId)) {
+            response.put("redirect",REDIRECT_MAIN);
             return response;
         }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
@@ -944,11 +940,8 @@ public class RenovationJobController {
      * @param JobId the ID of the job to verify
      * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
      */
-    public String checkJobIsPosted(long JobId){
-        if (jobPostingService.getJobPostingByJobId(JobId).orElse(null) == null){
-            return REDIRECT_HOME;
-        }
-        return null;
+    public boolean isJobPosted(long JobId){
+        return jobPostingService.getJobPostingByJobId(JobId).orElse(null) != null;
     }
     /**
      * Checks if a user is currently logged in.
@@ -966,6 +959,4 @@ public class RenovationJobController {
          }
          return null;
      }
-
-
 }
