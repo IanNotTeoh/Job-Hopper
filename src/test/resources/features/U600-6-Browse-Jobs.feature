@@ -1,3 +1,4 @@
+@browse-job
 Feature: Browse Jobs
 
   Background:
@@ -14,9 +15,8 @@ Feature: Browse Jobs
 
   Scenario Outline: AC5 - Jump to page pagination.
     Given I see the paginated list of jobs
-    And there are more than 10 pages
+    And there is more than 10 pages worth of posted jobs
     When I input a page number "<pageNumber>" that is within the range of available pages
-    And I confirm that I want to go to that page
     Then I see the list of jobs corresponding to that page
 
     Examples:
@@ -27,9 +27,8 @@ Feature: Browse Jobs
 
   Scenario Outline: AC6 - Invalid pagination.
     Given I see the paginated list of jobs
-    And there are more than 10 pages
+    And there is more than 10 pages worth of posted jobs
     When I input a page number "<invalidPage>" that is outside of the range of available pages
-    And I confirm that I want to go to that page
     Then an error message tells me that “The page number is outside the range of available pages”
     And I stay on the page I am currently on
 
