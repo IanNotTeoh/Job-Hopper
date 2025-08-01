@@ -5,14 +5,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,21 +43,13 @@ class MainControllerIntegrationTest {
     @Autowired
     private RenovationService renovationService;
     @Autowired
-    private RenovationRepository renovationRepository;
-    @Autowired
     private MockMvc mockMvc;
-    @Autowired
-    private UserService userService;
     @Autowired
     private UserRepository userRepository;
     @Autowired
     private JobService jobService;
     @Autowired
-    private JobRepository jobRepository;
-    @Autowired
     private JobPostingService jobPostingService;
-    @Autowired
-    private JobPostingRepository jobPostingRepository;
     @MockBean
     private JavaMailSender javaMailSender;
 
@@ -69,9 +57,6 @@ class MainControllerIntegrationTest {
     void setUpTest() {
         userRepository.deleteAll();
         mockMvc = MockMvcBuilders.standaloneSetup(mainController).build();
-/*        jobRepository.deleteAll();
-        renovationRepository.deleteAll();
-        jobPostingRepository.deleteAll();*/
         SecurityContextHolder.clearContext();
     }
 
@@ -175,6 +160,7 @@ Currently unimplementable due to the pagination-specific feature not being fully
 
     @Test
     void ViewPageOfJobs_User1HasPostedJob_User2CanSeeIt() throws Exception {
+        userRepository.save(validUser);
         saveUser(validUserImage);
         populateJobPostings();
         MvcResult result = mockMvc.perform(get("/main")
@@ -196,6 +182,8 @@ Currently unimplementable due to the pagination-specific feature not being fully
     @Test
     void ViewPageOfJobs_User1HasNotPostedJob_User2CantSeeIt() throws Exception {
         saveUser(validUserImage);
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(record1);
         Job job = new Job("Private Job", "Description", null, record1);
         jobService.updateJob(job);
         MvcResult result = mockMvc.perform(get("/main")
@@ -217,7 +205,8 @@ Currently unimplementable due to the pagination-specific feature not being fully
     @Test
     void ViewPageOfJobs_User1HasPostedJobPastDueDate_User2CantSeeIt() throws Exception {
         saveUser(validUserImage);
-
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(record1);
         Job job = new Job("Private Job", "Description", jobService.returnFormattedLocalDate("01/01/2000"), record1);
         jobService.updateJob(job);
         Location location = new Location(null, "Suburb", "City", null, null);
