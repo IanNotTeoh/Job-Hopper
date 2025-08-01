@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -30,11 +31,12 @@ import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Objects;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -238,7 +240,7 @@ public class U6004_post_job_step_defs {
                 .andReturn();
 
         String content = getResult.getResponse().getContentAsString();
-        ModelMap modelMap = getResult.getModelAndView().getModelMap();
+        ModelMap modelMap = Objects.requireNonNull(getResult.getModelAndView()).getModelMap();
 
         assertThat(content, containsString(expectedStatus));
         assertEquals(true, modelMap.getAttribute("isPosted"));
@@ -246,13 +248,13 @@ public class U6004_post_job_step_defs {
 
     @Given("the job to post already has a city {string} and suburb {string}")
     public void the_job_to_post_already_has_a_city_and_suburb(String city, String suburb) {
-        cucumberTestContext.currentJob.setLocation(new Location(null, suburb, city, null, null));
+        cucumberTestContext.currentJob.setLocation(new Location(suburb, city));
         jobService.updateJob(cucumberTestContext.currentJob);
     }
 
     @When("I navigate to the job posting form")
     public void i_navigate_to_the_job_posting_form() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
@@ -262,8 +264,16 @@ public class U6004_post_job_step_defs {
 
     @Then("the job posting location will be defaulted and prefilled to the job's city {string} and suburb {string}")
     public void the_job_posting_location_will_be_defaulted_and_prefilled_to_the_job_s_city_and_suburb(String city, String suburb) {
-        ModelMap modelMap = cucumberTestContext.currentMvcResult.getModelAndView().getModelMap();
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
         assertEquals(city, modelMap.get("city"));
         assertEquals(suburb, modelMap.get("suburb"));
+    }
+
+    @And("I am unable to edit the job posting location")
+    public void i_am_unable_to_edit_the_job_posting_location() {
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertSame(Boolean.FALSE, modelMap.get("editable"));
     }
 }

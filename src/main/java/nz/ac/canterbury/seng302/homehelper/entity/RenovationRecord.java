@@ -99,6 +99,10 @@ public class RenovationRecord {
         return userProfile;
     }
 
+    public void setUserProfile(UserProfile userProfile) {
+        this.userProfile = userProfile;
+    }
+
     public void addJob(Job job) {
         this.jobs.add(job);
     }

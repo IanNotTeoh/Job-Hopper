@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -74,6 +75,43 @@ class RenovationJobControllerPostJobIntegrationTest {
         // Register a user in the repository
         userRepository.save(user);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
+    }
+
+    @Test
+    void testGetSubmitPostJobForm_UserNotLoggedIn_RedirectedToLoginPage() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
+    }
+
+    @Test
+    void testGetSubmitPostJobForm_JobNotOwnedByUser_RedirectedToLoginPage() throws Exception {
+        saveUser(validUser);
+        userRepository.save(otherUser);
+        renovationRecord.setUserProfile(otherUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setLocation(new Location("default suburb", "default city"));
+        jobRepository.save(testJob);
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/"));
+    }
+
+    @Test
+    void testGetSubmitPostJobForm_JobHasLocation_LocationFormPrefilledAndLocked() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setLocation(new Location("default suburb", "default city"));
+        jobRepository.save(testJob);
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("editable", false))
+                .andExpect(model().attribute("suburb", "default suburb"))
+                .andExpect(model().attribute("city", "default city"));
     }
 
     @Test
