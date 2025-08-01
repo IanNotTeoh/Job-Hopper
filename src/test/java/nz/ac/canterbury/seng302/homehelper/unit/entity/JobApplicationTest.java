@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class JobApplicationTest {
+class JobApplicationTest {
     @Test
     void testJobApplicationMessage() {
         UserProfile user = new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!");

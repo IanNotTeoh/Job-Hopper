@@ -24,9 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
-public class JobValidatorTest {
+class JobValidatorTest {
     private JobValidator jobValidator;
-    private JobService jobService;
     private static String padTo150Chars(String base) {
         int length = base.codePointCount(0, base.length());
         if (length >= 150) return base;
@@ -256,8 +255,7 @@ public class JobValidatorTest {
                 Arguments.of(padTo150Chars("Available Monday-Friday: 9am-5pm. Experienced in home maintenance, gardening, and light carpentry. #reliable #punctual")),
                 Arguments.of(padTo150Chars("I ❤️ cleaning & organizing! 🏡💼 Looking forward to working with you.")),
                 Arguments.of(padTo150Chars("!@#$%^&*()_+[]{}|;:'\",.<>?/`~ Repeat edge cases to see if validator flags something correctly.")),
-                Arguments.of(padTo150Chars("Thank you for your time and " +
-                        "consideration. I am confident that I can contribute to this job and would be thrilled to join your team.")),
+                Arguments.of(padTo150Chars("Thank you for your time and consideration. I am confident that I can contribute to this job and would be thrilled to join your team.")),
                 Arguments.of(
                         "Line1\nLine2\nLine3\nLine4\nLine5\nLine6\nLine7\nLine8\nLine9\nLine10\nLine11\nLine12\nLine13\nLine14\nLine15"
                 )
@@ -268,10 +266,7 @@ public class JobValidatorTest {
         return Stream.of(
                 Arguments.of("x".repeat(160)),
                 Arguments.of("!@#$%^&*()_+".repeat(15)),
-                Arguments.of("This is a very long message that exceeds the " +
-                        "allowed 150 characters. \n"
-                        + "It includes punctuation!!! and should trigger the " +
-                        "validator for being too long. \n"),
+                Arguments.of("This is a very long message that exceeds the allowed 150 characters. \nIt includes punctuation!!! and should trigger the validator for being too long. \n"),
                 Arguments.of("I ❤️ cleaning & organizing! 🏡💼 ".repeat(10)),
                 Arguments.of("Line1\\nLine2\\nLine3\\nLine4\\nLine5\\nLine6" +
                         "\\nLine7\\nLine8\\nLine9\\nLine10\\nLine11\\nLine12" +

@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.configuration;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -14,8 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import java.text.ParseException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,14 +41,11 @@ public class TestDataLoader {
      * Executes test data loading logic after the application context is initialized.
      */
     @PostConstruct
-    public void init() throws ParseException {
+    public void init(){
         if (!loadTestData) {
             return;
         }
-
         createTestUsers();
-//        createTestRenovations();
-//        createTestTasks();
     }
 
     /**
@@ -68,22 +61,9 @@ public class TestDataLoader {
         for (UserProfile user : usersToAdd) {
             user.grantAuthority("ROLE_USER");
             if (userService.getUserByEmail(user.getEmail()).isEmpty()) {
-                logger.info("Adding intital user: " + user.getEmail());
                 userService.addUser(user);
-            } else {
-                logger.info("Initial user " + user.getEmail() + " already exists");
             }
         }
-        UserProfile user=
-                userService.getUserByEmail("testrecords@gmail.com").get();
-        logger.info("found");
-        RenovationRecord renovationRecord= new RenovationRecord("dfsfd","fsdafsd",user);
-        logger.info("created");
-        renovationService.addRenovationRecord(renovationRecord);
-        logger.info("foundgdfsgsfdgfsd");
-        jobService.createJob("saffdas","fsadfdas",new ArrayList<>(),"",
-                renovationRecord);
-        logger.info("found");
     }
 }
 

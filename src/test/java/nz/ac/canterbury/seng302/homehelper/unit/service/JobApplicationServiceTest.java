@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 
-public class JobApplicationServiceTest {
+class JobApplicationServiceTest {
     JobApplicationRepository jobApplicationRepository=mock(JobApplicationRepository.class);
     JobPostingRepository jobPostingRepository=mock(JobPostingRepository.class);
     UserRepository userRepository=mock(UserRepository.class);

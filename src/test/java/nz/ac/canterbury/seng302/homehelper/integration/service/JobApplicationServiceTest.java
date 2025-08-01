@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
@@ -14,13 +12,11 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class JobApplicationServiceTest {
+class JobApplicationServiceTest {
     @Autowired
     JobApplicationRepository jobApplicationRepository;
     @Autowired
@@ -40,7 +36,6 @@ public class JobApplicationServiceTest {
     private UserProfile userProfile;
     private RenovationRecord renovationRecord;
     private Job postableJob1 ;
-    private Location validLocation;
     private JobPosting postedJob;
     @BeforeEach
     void setup() {
@@ -83,11 +78,11 @@ public class JobApplicationServiceTest {
     @Test
     void createApplication_persistsJobApplicationAndError_JobNotFound() {
         Long nonExistentJobPostingId = 9999L;
+        Long userId = userProfile.getUid();
 
-       Exception exception= assertThrows(RuntimeException.class,() -> jobApplicationService.createApplication(
-               nonExistentJobPostingId,
-               "I am interested",
-               userProfile.getUid()
+       Exception exception= assertThrows(RuntimeException.class,() ->
+                       jobApplicationService.createApplication(nonExistentJobPostingId,
+               "I am interested", userId
        )
        );
        assertTrue(exception.getMessage().contains("JobPosting not found"));
@@ -96,9 +91,10 @@ public class JobApplicationServiceTest {
     @Test
     void createApplication_persistsJobApplicationAndError_UserNotFound() {
         Long nonExistentUserId = 9999L;
+        Long jobPosted=  postedJob.getJobPostingId();
 
         Exception exception= assertThrows(RuntimeException.class,() -> jobApplicationService.createApplication(
-                       postedJob.getJobPostingId(),
+                        jobPosted,
                         "I am interested",
                         nonExistentUserId
                 )

@@ -17,7 +17,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
@@ -149,12 +148,14 @@ class RenovationControllerDeleteIntegrationTest {
     @Transactional
     void deletingRenovationRecord_cascadesToJobsAndApplications() {
         saveUser();
-        RenovationRecord record = new RenovationRecord("Record1", "A record", validUser);
-        record=renovationService.addRenovationRecord(record);
+        RenovationRecord records = new RenovationRecord("Record1", "A record"
+                , validUser);
+        records=renovationService.addRenovationRecord(records);
 
-        Job job = new Job("Job1","This is a description", LocalDate.now().plusDays(1L), record);
-        record.addJob(job);
-        renovationService.updateRenovationRecord(record);
+        Job job = new Job("Job1","This is a description",
+                LocalDate.now().plusDays(1L), records);
+        records.addJob(job);
+        renovationService.updateRenovationRecord(records);
         jobRepository.save(job);
         JobPosting jobPosting =  jobPostingService.createJobPosting(job,2,3);
        jobApplicationService.createApplication(jobPosting.getJobPostingId(),"message",validUser.getUid());
@@ -162,7 +163,7 @@ class RenovationControllerDeleteIntegrationTest {
         assertEquals(1, jobPostingRepository.count());
         assertEquals(1, jobApplicationRepository.count());
 
-        renovationService.deleteRenovationRecord(record.getRenovationId());
+        renovationService.deleteRenovationRecord(records.getRenovationId());
 
         assertEquals(0, renovationRepository.count());
         assertEquals(0, jobRepository.count());
