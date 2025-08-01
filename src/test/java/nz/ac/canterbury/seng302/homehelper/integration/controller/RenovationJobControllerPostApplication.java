@@ -61,7 +61,7 @@ public class RenovationJobControllerPostApplication {
 
 
     @BeforeEach
-    void ALLsetup() {
+    void AllSetup() {
         userRepository.deleteAll();
         jobRepository.deleteAll();
         renovationRepository.deleteAll();
@@ -72,9 +72,6 @@ public class RenovationJobControllerPostApplication {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUser.getPassword())
         );
-
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
-                .thenReturn(true);
     }
 
 
@@ -86,31 +83,20 @@ public class RenovationJobControllerPostApplication {
 
     private JobPosting createJobPosting(UserProfile owner) {
         userRepository.save(owner);
-
-
-        // Save renovation record
         renovationRepository.save(renovationRecord);
-
-        // Save job
         jobRepository.save(testJob);
-
-        // Create location (required for JobPosting)
-        Location location = new Location();
-        location.setStreetAddress("123 Test Street"); // example
-        location.setCity("Christchurch");       // fill required fields
-
-        // Create job posting
         JobPosting posting = new JobPosting();
         posting.setAssociatedJob(testJob);
         posting.setRequestedPeople(1);
         posting.setPointValue(10);
-        posting.setLocation(location);
         return jobPostingRepository.save(posting);
     }
 
     @Test
     @Transactional
     void testSubmitApplication() throws Exception {
+        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
+                .thenReturn(true);
         JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
                         "/application/" + validUser.getUid())
@@ -119,6 +105,49 @@ public class RenovationJobControllerPostApplication {
                 .andExpect(jsonPath("$.success").value(true)).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
     }
 
+    @Test
+    @Transactional
+    void testSubmitApplication_whenUserIsNotLoggedIn() throws Exception {
+        JobPosting posting = createJobPosting(validUser);
+        mockMvc.perform(post("/job/" + posting.getJobPostingId() +
+                        "/application/" + validUser.getUid())
+                        .param("messageApplication", "I want to apply"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.redirect").value("redirect:/login")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+    }
 
+    @Test
+    @Transactional
+    void testSubmitApplication_whenJobIsNotPosted() throws Exception {
+        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()));
+        mockMvc.perform(post("/job/" + "1" +
+                        "/application/" + validUser.getUid())
+                        .param("messageApplication", "I want to apply"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.redirect").value("redirect:/")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+    }
 
+    @Test
+    @Transactional
+    void testSubmitApplication_whenMessageIsNotValid() throws Exception {
+        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
+                .thenReturn(true);
+        JobPosting posting = createJobPosting(validUser);
+        mockMvc.perform(post("/job/" + posting.getJobPostingId() +
+                        "/application/" + validUser.getUid())
+                        .param("messageApplication", "I want to apply".repeat(100)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.errors.jobApplicationMessageError").value("Job application message must not exceed 150 characters.")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+    }
+    @Test
+    @Transactional
+    void testSubmitApplication_noMessage() throws Exception {
+        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
+                .thenReturn(true);
+        JobPosting posting = createJobPosting(validUser);
+        mockMvc.perform(post("/job/" + posting.getJobPostingId() +
+                        "/application/" + validUser.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true)).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+    }
 }

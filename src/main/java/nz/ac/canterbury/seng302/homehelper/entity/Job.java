@@ -47,6 +47,8 @@ public class Job {
     @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private List<Tag> tags;
 
+    @OneToOne(mappedBy = "associatedJob", cascade = CascadeType.ALL, orphanRemoval = true)
+    private JobPosting jobPosting;
     /**
      * Creates a new job
      *
@@ -69,7 +71,6 @@ public class Job {
      */
     public Job() {
     }
-
     public Long getJobId() {
         return jobId;
     }
@@ -146,6 +147,14 @@ public class Job {
         this.imageFilenames.remove(filename);
     }
 
+    public void setJobPosting(JobPosting jobPosting) {
+        this.jobPosting = jobPosting;
+    }
+
+    public JobPosting getJobPosting() {
+        return this.jobPosting;
+    }
+
     public List<Tag> getTags() {
         return tags;
     }
@@ -153,6 +162,8 @@ public class Job {
     public void setTags(List<Tag> tags) {
         this.tags = tags;
     }
+
+
 
     /**
      * Adds the specified tag to this renovation record if it is not already associated.

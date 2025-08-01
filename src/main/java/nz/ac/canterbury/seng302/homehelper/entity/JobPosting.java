@@ -33,9 +33,6 @@ public class JobPosting {
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private List<UserProfile> jobWorkers = new ArrayList<>();
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "location_id", nullable = false)
-    private Location location;
 
     @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true)
     @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )

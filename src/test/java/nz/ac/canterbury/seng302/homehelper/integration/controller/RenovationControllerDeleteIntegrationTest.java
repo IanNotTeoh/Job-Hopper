@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -18,15 +18,19 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -41,6 +45,15 @@ class RenovationControllerDeleteIntegrationTest {
 
     @Autowired
     private final AuthenticationManager authenticationManager;
+
+    @Autowired
+    private RenovationRepository renovationRepository;
+
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
+
 
     @Autowired
     private MockMvc mockMvc;
@@ -60,6 +73,12 @@ class RenovationControllerDeleteIntegrationTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
     private Long userId;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private JobApplicationService jobApplicationService;
 
     @Autowired
     private RenovationControllerDeleteIntegrationTest(AuthenticationManager authenticationManager) {
@@ -76,10 +95,17 @@ class RenovationControllerDeleteIntegrationTest {
     private void saveUser() {
         UserProfile savedUser = userService.addUser(validUser);
         this.userId = savedUser.getUid();
-        Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));
-        SecurityContextHolder.getContext().setAuthentication(key);
+
+        // Skip real provider and just mock authentication
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        savedUser.getEmail(),
+                        validUserPassword,
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                )
+        );
     }
+
 
     public RenovationRecord saveRecords(UserProfile userProfile) {
 
@@ -118,5 +144,29 @@ class RenovationControllerDeleteIntegrationTest {
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNull(modelRecords);
         Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
+    }
+    @Test
+    @Transactional
+    void deletingRenovationRecord_cascadesToJobsAndApplications() {
+        saveUser();
+        RenovationRecord record = new RenovationRecord("Record1", "A record", validUser);
+        record=renovationService.addRenovationRecord(record);
+
+        Job job = new Job("Job1","This is a description", LocalDate.now().plusDays(1L), record);
+        record.addJob(job);
+        renovationService.updateRenovationRecord(record);
+        jobRepository.save(job);
+        JobPosting jobPosting =  jobPostingService.createJobPosting(job,2,3);
+       jobApplicationService.createApplication(jobPosting.getJobPostingId(),"message",validUser.getUid());
+        assertEquals(1, jobRepository.count());
+        assertEquals(1, jobPostingRepository.count());
+        assertEquals(1, jobApplicationRepository.count());
+
+        renovationService.deleteRenovationRecord(record.getRenovationId());
+
+        assertEquals(0, renovationRepository.count());
+        assertEquals(0, jobRepository.count());
+        assertEquals(0, jobPostingRepository.count());
+        assertEquals(0, jobApplicationRepository.count());
     }
 }

@@ -40,7 +40,7 @@ public class JobApplicationServiceTest {
         JobApplication applicationSaved = appCaptor.getValue();
         assertEquals("Hello!", applicationSaved.getApplicationMessage());
         assertEquals(user, applicationSaved.getUser());
-        assertEquals(applicationSaved.getJobPostingId(), id);
+        assertEquals(applicationSaved.getJobApplicationId(), id);
         assertTrue(jobPosted.getJobApplications().contains(applicationSaved));
     }
     @Test

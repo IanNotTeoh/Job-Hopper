@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })
 
 function descriptionCount(maxLimit) {
+    console.log("fgdgs")
     const counter = document.getElementById("counter");
     const description = document.getElementById("description");
     const maxValue = document.getElementById("maxValue");

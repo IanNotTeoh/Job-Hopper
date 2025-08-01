@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.success) {
                 const modal = bootstrap.Modal.getInstance(document.getElementById('ApplicationModal'));
                 if (modal) modal.hide();
-                location.reload(); // optional: refresh to show the new application
+                location.reload();// this refreshes the page
             }
         })
             .catch(err => {

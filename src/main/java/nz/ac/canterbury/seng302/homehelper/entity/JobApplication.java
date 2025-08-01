@@ -44,7 +44,7 @@ public class JobApplication {
      *
      * @return the application ID
      */
-    public Long getJobPostingId() {
+    public Long getJobApplicationId() {
         return jobApplicationId;
     }
     /**
@@ -52,7 +52,7 @@ public class JobApplication {
      *
      * @param jobPostingId the application ID to set
      */
-    public void setJobPostingId(Long jobPostingId) {
+    public void setJobApplicationId(Long jobPostingId) {
         this.jobApplicationId = jobPostingId;
     }
     /**

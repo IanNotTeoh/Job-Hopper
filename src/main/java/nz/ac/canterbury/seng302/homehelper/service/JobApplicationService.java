@@ -9,8 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 /**
  * Service class responsible for managing job applications.
  * <p>
@@ -65,7 +63,7 @@ public class JobApplicationService {
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
-         return jobApplication.getJobPostingId();
+         return jobApplication.getJobApplicationId();
      }
 
 
