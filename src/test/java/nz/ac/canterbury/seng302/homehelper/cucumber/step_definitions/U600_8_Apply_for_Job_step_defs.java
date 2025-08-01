@@ -58,7 +58,7 @@ public class U600_8_Apply_for_Job_step_defs {
     }
 
 
-    @Given("I am on the job posting page")
+    @Given("I navigate to the job posting page")
     public void iAmOnTheJobPostingPage() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
@@ -81,17 +81,16 @@ public class U600_8_Apply_for_Job_step_defs {
                 .andReturn();
     }
 
-    @Then("I see an error message in Json ${String}")
+    @Then("I see an error message in Json {string}")
     public void iSeeAnErrorMessageInJson(String expectedMessage) throws Exception {
 
         String jsonResponse = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree(jsonResponse);
-        JsonNode errorsNode = root.path("errors").path("messageApplication");
+        JsonNode errorsNode = root.path("errors").path("jobApplicationMessageError");
         String actualMessage = errorsNode.asText();
         Assertions.assertEquals(expectedMessage, actualMessage,
                 "Expected error message does not match actual.");
 
     }
-
 }

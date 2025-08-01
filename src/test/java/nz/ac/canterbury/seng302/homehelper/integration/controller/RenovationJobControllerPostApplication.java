@@ -129,7 +129,7 @@ public class RenovationJobControllerPostApplication {
                         "/application/" + validUser.getUid())
                         .param("messageApplication", "I want to apply"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.redirect").value("redirect:/")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+                .andExpect(jsonPath("$.redirect").value("redirect:/main")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
     }
 
     @Test

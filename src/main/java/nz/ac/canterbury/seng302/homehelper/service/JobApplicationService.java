@@ -60,7 +60,7 @@ public class JobApplicationService {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByPostingId(idJobPosting).orElseThrow(()-> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByJobId(idJobPosting).orElseThrow(()-> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,message);
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);

@@ -223,12 +223,11 @@ public class RenovationJobControllerTest {
     @Test
     void postJobApplication_failJobNotPosted_shouldReturnRedirectJson() throws Exception {
         when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
-        when(jobPostingService.getJobPostingByJobId(1L))
-                .thenReturn(Optional.empty());
+        when(jobPostingService.isJobPosted(1L)).thenReturn(false);
         mockMvc.perform(post("/job/{jobId}/application/{userId}", 1L, 1L)
                         .param("messageApplication", "message"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.redirect").value("redirect:/"));
+                .andExpect(jsonPath("$.redirect").value("redirect:/main"));
     }
 
 
