@@ -8,6 +8,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
@@ -19,6 +20,7 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -26,9 +28,11 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 import java.io.UnsupportedEncodingException;
+import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
@@ -155,67 +159,57 @@ public class U6006_browse_jobs_step_defs {
         ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(model);
         Assertions.assertNotNull(model.getModel().get("pageNo"));
-        Assertions.assertEquals((model.getModel().get("pageNo").toString()), currentPage);
+        assertEquals((model.getModel().get("pageNo").toString()), currentPage);
     }
 
     // AC6
     @When("I input a page number {string} that is outside of the range of available pages")
-    public void i_input_invalid_page_number(String pageNumber) {
-        assertTrue(true);
+    public void i_input_invalid_page_number(String pageNumber) throws Exception {
+        currentPage = pageNumber;
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+                        .param("pageNo", currentPage)
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
     }
 
     // AC6
     @Then("an error message tells me that “The page number is outside the range of available pages”")
-    public void i_see_invalid_page_error_message() {
-        assertTrue(true);
+    public void i_see_invalid_page_error_message() throws Exception {
+        String PAGINATION_ERROR_MESSAGE = "The page number is outside the range of available pages";
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertTrue(content.contains(PAGINATION_ERROR_MESSAGE));
     }
 
     // AC6
     @And("I stay on the page I am currently on")
-    public void i_remain_on_current_page() {
-        assertTrue(true);
+    public void i_remain_on_current_page() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertTrue(content.contains("<title>Home Helper Main</title>"));
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertNotNull(model.getModel().get("pageNo"));
+        assertEquals((model.getModel().get("pageNo").toString()), currentPage);
     }
 
     // AC8
     @Then("I should see each job's main image, name, location, due date, number of people needed, posted date, and point value")
     public void i_see_all_job_fields_on_main_page() {
-        assertTrue(true);
-    }
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
 
-    // AC9
-    @When("I click on a job")
-    public void i_click_on_a_job() {
-        assertTrue(true);
-    }
+        List<JobPosting> jobPostings = (List<JobPosting>) model.getModel().get("allJobPostings");
+        JobPosting posted = jobPostings.get(0);
+        Job expectedJob = cucumberTestContext.postedJob.getAssociatedJob();
 
-    // AC9
-    @Then("I am taken to the job details page")
-    public void i_am_taken_to_job_details_page() {
-        assertTrue(true);
-    }
-
-    // AC10
-    @Given("that I am on the details page for a job posting that I do not own")
-    public void i_am_on_job_details_page_as_non_owner() {
-        assertTrue(true);
-    }
-
-    // AC10
-    @Then("I cannot remove the posting")
-    public void i_cannot_remove_posting() {
-        assertTrue(true);
-    }
-
-    // AC10
-    @And("I cannot edit the job")
-    public void i_cannot_edit_job() {
-        assertTrue(true);
-    }
-
-    // AC10
-    @And("I cannot perform any other actions that should only be available to the job's owner")
-    public void i_cannot_do_owner_actions() {
-        assertTrue(true);
+        Assertions.assertEquals(expectedJob.getName(), posted.getAssociatedJob().getName());
+        Assertions.assertEquals(expectedJob.getLocation().getSuburb(), posted.getAssociatedJob().getLocation().getSuburb());
+        Assertions.assertEquals(expectedJob.getLocation().getCity(), posted.getAssociatedJob().getLocation().getCity());
+        Assertions.assertEquals(expectedJob.getDueDate(), posted.getAssociatedJob().getDueDate());
+        Assertions.assertEquals(cucumberTestContext.postedJob.getRequestedPeople(), posted.getRequestedPeople());
+        Assertions.assertEquals(cucumberTestContext.postedJob.getPointValue(), posted.getPointValue());
     }
 
     // AC12

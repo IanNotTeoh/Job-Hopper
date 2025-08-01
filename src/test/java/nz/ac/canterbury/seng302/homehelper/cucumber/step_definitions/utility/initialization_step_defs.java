@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 
 import io.cucumber.java.en.Given;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -35,6 +33,8 @@ public class initialization_step_defs {
     private UserService userService;
     @Autowired
     private JobService jobService;
+    @Autowired
+    private JobPostingService jobPostingService;
     @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
@@ -87,5 +87,15 @@ public class initialization_step_defs {
             }
         }
         cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
+    }
+
+    @Given("there is a posted job")
+    public void thereIsAPostedJob() {
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        Job job = new Job("Job", "Description", LocalDate.of(2030, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        jobService.updateJob(job);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1, location);
     }
 }
