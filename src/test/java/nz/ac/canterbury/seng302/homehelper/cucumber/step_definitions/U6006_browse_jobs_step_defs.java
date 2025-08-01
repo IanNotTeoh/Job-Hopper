@@ -1,33 +1,35 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
-import io.cucumber.java.en.*;
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.web.servlet.ModelAndView;
 
-import static org.graalvm.nativeimage.RuntimeOptions.get;
+import java.io.UnsupportedEncodingException;
+
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -39,8 +41,12 @@ public class U6006_browse_jobs_step_defs {
     private WebApplicationContext webApplicationContext;
     @Autowired
     private CucumberTestContext cucumberTestContext;
-    @MockBean
+    @Autowired
     private JobPostingService jobPostingService;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private RenovationService renovationService;
 
     @Before
     public void setupMockMvc() {
@@ -64,91 +70,51 @@ public class U6006_browse_jobs_step_defs {
         assertTrue(modelMap.containsAttribute("allJobPostings"));
     }
 
-    // AC2
-    @Then("I can see a search bar on the page")
-    public void i_can_see_a_search_bar_on_the_page() {
-        assertTrue(true);
-    }
-
-    // AC3
-    @Given("I enter a search string {string} in the search bar")
-    public void i_enter_a_search_string_in_the_search_bar(String query) {
-        assertNotNull(query);
-    }
-
-    // AC3
-    @When("I click a search button either labelled “search” or with a magnifying glass icon")
-    public void i_click_a_search_button_either_labelled_or_icon() {
-        assertTrue(true);
-    }
-
-    // AC3
-    @Then("I am shown posted jobs whose name or description include my search value")
-    public void i_am_shown_jobs_matching_search() {
-        assertTrue(true);
-    }
-
     // AC4
-    @Given("that I see the paginated list of jobs")
-    public void thatISeeThePaginatedListOfJobs() {
-        assertTrue(true);
-    }
-
-    // AC4
-    @When("there are more than 10 pages")
-    public void there_are_more_than_10_pages() throws Exception {
-        List<JobPosting> jobPostingList = new ArrayList<>();
+    @Given("there is more than 10 pages worth of posted jobs")
+    public void there_are_more_than_10_pages() {
         RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
-        for (int i = 1; i <= 50; i++) {
+        renovationService.updateRenovationRecord(renovation);
+        for (int i = 1; i <= 100; i++) {
             Job job = new Job("Job " + i, "Description" + i, null, renovation);
-            JobPosting jobPosting = new JobPosting(job, i * 2, i * 10);
-            jobPostingList.add(jobPosting);
+            Location location = new Location(null, "Suburb " + i, "City " + i, null, null);
+            jobService.updateJob(job);
+            jobPostingService.createJobPosting(job, i, i, location);
         }
-        Page<JobPosting> jobPostingPaged = new PageImpl<>(jobPostingList, PageRequest.of(0, 3), jobPostingList.size());
-        when(jobPostingService.getAllJobPostings(10, 6)).thenReturn(jobPostingPaged);
+    }
 
+    // AC4
+    @When("I see the paginated list of jobs")
+    public void thatISeeThePaginatedListOfJobs() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
-                        .param("pageNo", "10")
+                        .param("pageNo", "5")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("allJobPostings"))
-                .andExpect(model().attribute("allJobPostings", jobPostingPaged))
                 .andExpect(view().name("main.html"))
                 .andReturn();
     }
 
     // AC4
-    @Then("I see a button for accessing the first page")
+    @Then("I see navigation buttons for accessing pages up to two prior or succeeding the page I am on, as well as the first and last pages")
     public void i_see_button_for_first_page() throws UnsupportedEncodingException {
-        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("value=\"10\""));
-        assertThat(content, containsString("value=\"<<\""));
-    }
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertNotNull(model.getModel().get("totalNumPages"));
+        Assertions.assertTrue((int) model.getModel().get("totalNumPages") > 10);
 
-    // AC4
-    @Then("a button for accessing the last page")
-    public void i_see_button_for_last_page() throws UnsupportedEncodingException {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("value=\"10\""));
-        assertThat(content, containsString("value=\">>\""));
-    }
+        Assertions.assertNotNull(content);
 
-    // AC4
-    @Then("buttons for accessing at most 2 pages before the page I am currently on")
-    public void i_see_buttons_for_two_pages_before() throws UnsupportedEncodingException {
-        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("value=\"8\""));
-        assertThat(content, containsString("value=\"9\""));
-        assertThat(content, containsString("value=\"10\""));
-    }
-
-    // AC4
-    @Then("buttons for accessing at most 2 pages after the page I am currently on")
-    public void i_see_buttons_for_two_pages_after() throws UnsupportedEncodingException {
-        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("value=\"10\""));
-        assertThat(content, containsString("value=\"11\""));
-        assertThat(content, containsString("value=\"12\""));
+        //These string content assertions are secondary validation for the labels; while they are not strong proof,
+        // the totalNumPages attribute is more important of a check.
+        assertThat(content, containsString("pageNo=3"));
+        assertThat(content, containsString("pageNo=4"));
+        assertThat(content, containsString("pageNo=5"));
+        assertThat(content, containsString("pageNo=6"));
+        assertThat(content, containsString("pageNo=7"));
+        assertThat(content, containsString("<<"));
+        assertThat(content, containsString(">>"));
     }
 
     // AC5
@@ -172,7 +138,7 @@ public class U6006_browse_jobs_step_defs {
     // AC6
     @When("I input a page number {string} that is outside of the range of available pages")
     public void i_input_invalid_page_number(String pageNumber) {
-        assertTrue(true); // Always pass for now
+        assertTrue(true);
     }
 
     // AC6
@@ -184,24 +150,6 @@ public class U6006_browse_jobs_step_defs {
     // AC6
     @And("I stay on the page I am currently on")
     public void i_remain_on_current_page() {
-        assertTrue(true);
-    }
-
-    // AC7
-    @When("I am on the Main page")
-    public void i_am_on_the_main_page_capital() {
-        assertTrue(true);
-    }
-
-    // AC7
-    @Then("I can see a search bar for the along with a search button")
-    public void i_can_see_job_search_bar_and_button() {
-        assertTrue(true);
-    }
-
-    // AC7
-    @And("the search bar for the job postings can only be viewed on the Main page")
-    public void job_search_bar_is_main_page_only() {
         assertTrue(true);
     }
 
@@ -244,23 +192,6 @@ public class U6006_browse_jobs_step_defs {
     // AC10
     @And("I cannot perform any other actions that should only be available to the job's owner")
     public void i_cannot_do_owner_actions() {
-        assertTrue(true);
-    }
-    // AC11
-    @Given("I am viewing the Job Details page for a job that I have I found from a search")
-    public void i_view_job_details_after_search() {
-        assertTrue(true);
-    }
-
-    // AC11
-    @When("I click a “Back to search results” button")
-    public void i_click_back_to_search_results() {
-        assertTrue(true);
-    }
-
-    // AC11
-    @Then("I see the list of jobs at the exact same page I was before clicking on that job to see its details")
-    public void i_see_same_page_after_returning() {
         assertTrue(true);
     }
 
