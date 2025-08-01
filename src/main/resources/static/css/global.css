@@ -11,6 +11,10 @@ body {
     max-width: 1000px;
 }
 
+#PostJob {
+    max-width: 1000px;
+}
+
 .break-long-text {
     word-wrap: break-word;
     overflow-wrap: break-word;
@@ -261,13 +265,15 @@ span.requiredText {
     max-width: fit-content;
     white-space: normal;
 }
-#isPosted{
+
+#isPosted {
     max-width: 9rem;
     color: #0d6efd;
     background: transparent !important;
     border: 3px solid #0d6efd;
 
 }
+
 /*#post cart ui*/
 
 #jobCardPost {
@@ -275,11 +281,13 @@ span.requiredText {
     height: 28rem;
     transition: transform 0.3s ease;
 }
+
 #jobCardContainerPost {
     min-width: 18rem;
     max-width: 25rem;
     max-height: 27rem;
 }
+
 /* images */
 .carouselImg {
     height: 18vw;
