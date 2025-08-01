@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+
+    <script src="/webjars/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="/webjars/stomp-websocket/2.3.4/stomp.min.js"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}"></script>
+
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+
+    <title>Notifications</title>
 </head>
 <body>
+    <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
+    <div class="py-5 my-5">
+        <button th:href="@{/notify}" class="btn btn-primary" id="primary">Notify</button>
+        <button class="btn btn-primary" id="secondary">Subscribe</button>
+    </div>
 </body>
 </html>
