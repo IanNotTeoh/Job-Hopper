@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,11 +15,13 @@ import java.util.Optional;
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
+    private final JobRepository jobRepository;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService, JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
+        this.jobRepository = jobRepository;
     }
 
     /**
@@ -27,11 +30,13 @@ public class JobPostingService {
      * @param job    The associated job that is being posted
      * @param people The requested number of people for the job
      * @param value  The assigned point value for the job
-     * @return The saved JobPosting entity
      */
     public JobPosting createJobPosting(Job job, int people, int value) {
-        JobPosting jobPosting = new JobPosting(job, people, value);
-        return jobPostingRepository.save(jobPosting);
+        JobPosting jobPosting = new JobPosting( job, people, value);
+       jobPostingRepository.save(jobPosting);
+        job.setJobPosting(jobPosting);
+        jobRepository.save(job);
+        return jobPosting;
     }
 
     /**

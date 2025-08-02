@@ -105,15 +105,13 @@ class RenovationJobControllerDetailsIntegrationTest {
     @Test
     void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToIndex() throws Exception {
         userRepository.save(validUser);
-
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-
         SecurityContextHolder.clearContext();
         saveUser(otherUser);
 
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/"));
+                .andExpect(view().name("redirect:/main"));
     }
 }

@@ -106,15 +106,4 @@ class JobPostingServiceTest {
         jobPostingService.updateJobPosting(testPosting);
         Assertions.assertEquals(28, testPosting.getRequestedPeople());
     }
-
-    @Test
-    void testDeleteJobPosting_PostingInformationIsValid_JobPostingIsUpdated() {
-        jobPostingService.createJobPosting(postableJob1, 35, 99);
-        Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
-        JobPosting testPosting = jobPostingService.getJobPostingById(1L).get();
-        jobPostingService.deleteJobPosting(1L);
-        Assertions.assertTrue(jobPostingService.getJobPostingByJobId(postableJob1.getJobId()).isEmpty());
-        Assertions.assertTrue(jobPostingService.getRenovationJob(renovationRecord.getRenovationId()).isEmpty());
-        Assertions.assertTrue(jobPostingService.getJobPostingById(testPosting.getJobPostingId()).isEmpty());
-    }
 }

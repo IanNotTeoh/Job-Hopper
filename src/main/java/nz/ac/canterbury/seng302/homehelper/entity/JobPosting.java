@@ -34,6 +34,10 @@ public class JobPosting {
     )
     private List<UserProfile> jobWorkers = new ArrayList<>();
 
+    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true)
+    @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
+    private List<JobApplication> jobApplications = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -85,11 +89,22 @@ public class JobPosting {
         this.pointValue = points;
     }
 
+
+    public List<JobApplication> getJobApplications() {
+        return jobApplications;
+    }
+
+    public void setJobApplications(List<JobApplication> jobWorkers) {
+        this.jobApplications = jobWorkers;
+    }
     public List<UserProfile> getJobWorkers() {
         return jobWorkers;
     }
+    public void addJobApplication(JobApplication jobApplication) {
+        this.jobApplications.add(jobApplication);
 
-    public void setJobWorkers(List<UserProfile> jobWorkers) {
-        this.jobWorkers = jobWorkers;
+    }
+    public void removeJobApplication(JobApplication jobApplication) {
+        this.jobApplications.remove(jobApplication);
     }
 }
