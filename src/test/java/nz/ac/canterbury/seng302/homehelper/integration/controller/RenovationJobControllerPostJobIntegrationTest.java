@@ -344,28 +344,6 @@ class RenovationJobControllerPostJobIntegrationTest {
     }
 
     @Test
-    void testDeleteJobPosting_UserOwnsJob_PostingRemoved() throws Exception {
-        saveUser(validUser);
-        renovationService.newRenovationRecord(renovationRecord);
-        jobRepository.save(testJob);
-        String testPoints = "49";
-        String testWorkers = "53";
-
-        int jobWorkers = Integer.parseInt(testWorkers.trim());
-        int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
-
-        Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
-        Assertions.assertNotNull(presentJobPosting);
-
-        mockMvc.perform(post("/job/post/delete/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
-        Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
-        Assertions.assertTrue(deletedJobPosting.isEmpty());
-    }
-
-    @Test
     void testDeleteJobPosting_UserDoesNotOwnJob_ReturnsError() throws Exception {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);

@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,14 +41,11 @@ public class TestDataLoader {
      * Executes test data loading logic after the application context is initialized.
      */
     @PostConstruct
-    public void init() throws ParseException {
+    public void init(){
         if (!loadTestData) {
             return;
         }
-
         createTestUsers();
-//        createTestRenovations();
-//        createTestTasks();
     }
 
     /**
