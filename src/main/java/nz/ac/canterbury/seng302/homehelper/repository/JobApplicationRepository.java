@@ -11,14 +11,15 @@ import java.util.List;
 
 /**
  * JobApplicationRepository accessor using Spring's @link{CrudRepository}.
- * These (basic) methods are provided for us without the need to write our own implementations
+ * These (basic) methods are provided for us without the need to write our
+ * own implementations
  */
 @Repository
 public interface JobApplicationRepository extends JpaRepository<JobApplication, Long> {
 
     List<JobApplication> findAll();
 
-    @Query("SELECT f FROM JobApplication f WHERE f.jobApplicationId = :jobApplicationId")
+    @Query("SELECT f FROM JobApplication f WHERE f.jobApplicationId = " +
+            ":jobApplicationId")
     JobApplication findByJobApplicationId(@Param("jobApplicationId") Long jobApplicationId);
-
 }

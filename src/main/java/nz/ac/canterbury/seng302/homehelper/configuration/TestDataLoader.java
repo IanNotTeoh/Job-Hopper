@@ -61,7 +61,10 @@ public class TestDataLoader {
         for (UserProfile user : usersToAdd) {
             user.grantAuthority("ROLE_USER");
             if (userService.getUserByEmail(user.getEmail()).isEmpty()) {
+                logger.info("Adding intital user: " + user.getEmail());
                 userService.addUser(user);
+            } else {
+                logger.info("Initial user " + user.getEmail() + " already exists");
             }
         }
     }

@@ -57,7 +57,6 @@ public class U600_8_Apply_for_Job_step_defs {
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 
-
     @Given("I navigate to the job posting page")
     public void iAmOnTheJobPostingPage() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
@@ -77,7 +76,6 @@ public class U600_8_Apply_for_Job_step_defs {
                 ).param("messageApplication", "I want to help with this job!".repeat(150))
                         .with(csrf()))
                 .andExpect(status().isOk())
-                //.andExpect(status().isBadRequest())
                 .andReturn();
     }
 
@@ -91,6 +89,5 @@ public class U600_8_Apply_for_Job_step_defs {
         String actualMessage = errorsNode.asText();
         Assertions.assertEquals(expectedMessage, actualMessage,
                 "Expected error message does not match actual.");
-
     }
 }

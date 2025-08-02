@@ -24,8 +24,7 @@ import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.ERROR_DIRECTION_MESSAGE;
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.RECORD_NOT_FOUND;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Controller
 public class RenovationJobController {
@@ -925,9 +924,14 @@ public class RenovationJobController {
             response.put("errors",error);
             return response;
         }
+        try{
         jobApplicationService.createApplication(jobId,messageApplication,
                 userId);
-        response.put("success",true);
+        response.put("success",true);}
+        catch (RuntimeException e){
+            logger.error(e.getMessage());
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
+        }
         return response;
     }
     /**

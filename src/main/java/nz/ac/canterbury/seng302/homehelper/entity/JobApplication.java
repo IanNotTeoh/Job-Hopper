@@ -8,29 +8,26 @@ public class JobApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_application_id", nullable = false)
     private Long jobApplicationId;
-
-    @Column(length = 300,nullable = true)
+    @Column(length = 300, nullable = true)
     private String applicationMessage;
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private UserProfile user;
 
-
     public JobApplication() {
-
     }
 
     /**
      * Constructs a job application with a user and an application message.
      *
-     * @param user the user submitting the application
+     * @param user               the user submitting the application
      * @param applicationMessage the message accompanying the application
      */
-    public JobApplication(UserProfile user,String applicationMessage) {
+    public JobApplication(UserProfile user, String applicationMessage) {
         this.user = user;
         this.applicationMessage = applicationMessage;
     }
+
     /**
      * Constructs a job application with only the applicant user.
      *
@@ -39,6 +36,7 @@ public class JobApplication {
     public JobApplication(UserProfile user) {
         this.user = user;
     }
+
     /**
      * Gets the ID of the job application.
      *
@@ -47,6 +45,7 @@ public class JobApplication {
     public Long getJobApplicationId() {
         return jobApplicationId;
     }
+
     /**
      * Sets the ID of the job application.
      *
@@ -55,6 +54,7 @@ public class JobApplication {
     public void setJobApplicationId(Long jobPostingId) {
         this.jobApplicationId = jobPostingId;
     }
+
     /**
      * Gets the user's application message.
      *
@@ -63,6 +63,7 @@ public class JobApplication {
     public String getApplicationMessage() {
         return applicationMessage;
     }
+
     /**
      * Sets the user's application message.
      *
@@ -71,13 +72,13 @@ public class JobApplication {
     public void setApplicationMessage(String applicationMessage) {
         this.applicationMessage = applicationMessage;
     }
+
     /**
      * Gets the user who submitted the job application.
      *
      * @return the user who applied
      */
     public UserProfile getUser() {
-
         return user;
     }
 
@@ -87,8 +88,6 @@ public class JobApplication {
      * @param user the user to set
      */
     public void setUser(UserProfile user) {
-
         this.user = user;
     }
-
 }

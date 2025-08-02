@@ -122,7 +122,5 @@ public class ValidationMessages {
     /**
      * Job Application error
      **/
-    public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH =
-            "Job application message must not exceed 150 characters.";
-
+    public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
 }

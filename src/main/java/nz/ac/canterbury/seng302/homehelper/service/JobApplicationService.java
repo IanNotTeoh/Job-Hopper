@@ -12,9 +12,12 @@ import org.springframework.stereotype.Service;
 /**
  * Service class responsible for managing job applications.
  * <p>
- * This service handles the creation of {@link JobApplication} entities and associates them
- * with a {@link JobPosting} and the applying {@link UserProfile}. It performs repository
- * operations and enforces basic validation such as checking if the user and job posting exist.
+ * This service handles the creation of {@link JobApplication} entities and
+ * associates them
+ * with a {@link JobPosting} and the applying {@link UserProfile}. It
+ * performs repository
+ * operations and enforces basic validation such as checking if the user and
+ * job posting exist.
  */
 @Service
 public class JobApplicationService {
@@ -23,17 +26,19 @@ public class JobApplicationService {
     private final UserRepository userRepository;
 
     /**
- * Constructs a new {@code JobApplicationService} with required repositories.
- *
- * @param jobApplicationRepository the repository for persisting job applications
- * @param jobPostingRepository     the repository for accessing job postings
- * @param userRepository           the repository for accessing users
- */
+     * Constructs a new {@code JobApplicationService} with required
+     * repositories.
+     *
+     * @param jobApplicationRepository the repository for persisting job
+     *                                 applications
+     * @param jobPostingRepository     the repository for accessing job postings
+     * @param userRepository           the repository for accessing users
+     */
     @Autowired
     public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository) {
         this.jobApplicationRepository = jobApplicationRepository;
-        this.jobPostingRepository= jobPostingRepository;
-        this.userRepository =userRepository;
+        this.jobPostingRepository = jobPostingRepository;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -41,10 +46,14 @@ public class JobApplicationService {
      * <p>
      * This method performs the following steps:
      * <ol>
-     *     <li>Fetches the {@link UserProfile} by userId or throws a {@link RuntimeException} if not found.</li>
-     *     <li>Fetches the {@link JobPosting} by idJobPosting or throws a {@link RuntimeException} if not found.</li>
-     *     <li>Creates a new {@link JobApplication} and saves it in the repository.</li>
-     *     <li>Associates the new job application with the job posting and persists the updated posting.</li>
+     *     <li>Fetches the {@link UserProfile} by userId or throws a
+     *     {@link RuntimeException} if not found.</li>
+     *     <li>Fetches the {@link JobPosting} by idJobPosting or throws a
+     *     {@link RuntimeException} if not found.</li>
+     *     <li>Creates a new {@link JobApplication} and saves it in the
+     *     repository.</li>
+     *     <li>Associates the new job application with the job posting and
+     *     persists the updated posting.</li>
      * </ol>
      *
      * @param idJobPosting the ID of the job posting to apply for
@@ -53,20 +62,17 @@ public class JobApplicationService {
      * @return the ID of the newly created job application
      * @throws RuntimeException if the user or job posting does not exist
      */
-     public Long createApplication(long idJobPosting, String message,
-                                   long userId) {
+    public Long createApplication(long idJobPosting, String message,
+                                  long userId) {
         UserProfile userProfile =
-                userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
+                userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByJobId(idJobPosting).orElseThrow(()-> new RuntimeException("JobPosting not found"));
-        JobApplication jobApplication = new JobApplication(userProfile,message);
+                jobPostingRepository.findJobPostingByJobId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
+        JobApplication jobApplication = new JobApplication(userProfile,
+                message);
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
-         return jobApplication.getJobApplicationId();
-     }
-
-
-
-
+        return jobApplication.getJobApplicationId();
+    }
 }

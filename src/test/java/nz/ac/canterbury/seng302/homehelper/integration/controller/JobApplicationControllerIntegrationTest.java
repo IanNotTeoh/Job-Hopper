@@ -52,10 +52,8 @@ class JobApplicationControllerIntegrationTest {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private RenovationRepository renovationRepository;
-
     @MockBean
     private SessionValidator sessionValidator;
-
 
     @BeforeEach
     void AllSetup() {
@@ -70,8 +68,6 @@ class JobApplicationControllerIntegrationTest {
                 new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUser.getPassword())
         );
     }
-
-
 
     @PostConstruct
     public void setup() {

@@ -31,7 +31,6 @@ public class JobValidator {
      * Defines the max length of tag name character limit
      */
     private static final int MAX_TAG_NAME_LENGTH = 35;
-
     private static final int MAX_MESSAGE_LENGTH = 150;
     private final ProfanityService profanityService;
     private final JobService jobService;
@@ -186,6 +185,4 @@ public class JobValidator {
         InputNormalisation.checkTextLengthLimit(messageApplication, errors, JOB_APPLICATION_MESSAGE_ERROR, INVALID_JOB_APPLICATION_MESSAGE_LENGTH, MAX_MESSAGE_LENGTH);
         return errors;
     }
-
-
 }
