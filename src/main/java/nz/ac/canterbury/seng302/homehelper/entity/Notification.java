@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 public class Notification {
@@ -15,7 +15,7 @@ public class Notification {
     public String message;
 
     @Column(nullable = false)
-    public LocalDate date;
+    public LocalDateTime date;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "job_posting_id")
@@ -23,20 +23,20 @@ public class Notification {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
-    private UserProfile userProfile;
+    private UserProfile recipient;
 
 
-    public Notification(String message, LocalDate date, JobPosting jobPosting, UserProfile userProfile) {
+    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient) {
         this.message = message;
         this.date = date;
         this.jobPosting = jobPosting;
-        this.userProfile = userProfile;
+        this.recipient = recipient;
     }
 
-    public Notification(String message, LocalDate date, UserProfile userProfile) {
+    public Notification(String message, LocalDateTime date, UserProfile recipient) {
         this.message = message;
         this.date = date;
-        this.userProfile = userProfile;
+        this.recipient = recipient;
     }
 
     /**
@@ -49,10 +49,10 @@ public class Notification {
     public Long getNotificationId() {return notificationId;}
     public void setMessage(String message) {this.message = message;}
     public String getMessage() {return message;}
-    public void setDate(LocalDate date) {this.date = date;}
-    public LocalDate getDate() {return date;}
+    public void setDate(LocalDateTime date) {this.date = date;}
+    public LocalDateTime getDate() {return date;}
     public void setJobPosting(JobPosting jobPosting) {this.jobPosting = jobPosting;}
     public JobPosting getJobPosting() {return jobPosting;}
-    public void setUserProfile(UserProfile userProfile) {this.userProfile = userProfile;}
-    public UserProfile getUserProfile() {return userProfile;}
+    public void setRecipient(UserProfile recipient) {this.recipient = recipient;}
+    public UserProfile getRecipient() {return recipient;}
 }

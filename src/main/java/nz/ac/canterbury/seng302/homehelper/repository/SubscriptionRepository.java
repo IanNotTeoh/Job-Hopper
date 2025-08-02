@@ -2,6 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
+
+    @Query("SELECT s FROM Subscription s WHERE s.jobPosting = :jobPostingId")
+    List<Subscription> findByJobPostingId(@Param("jobPostingId")Long jobPostingId);
 }
