@@ -174,6 +174,10 @@ public class AddAttributes {
         if (images == null || images.isEmpty()) {
             images = List.of("/images/default_job.png");
         }
+        JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
+        if (potentialJobPosting != null) {
+            model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+        }
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
@@ -182,7 +186,6 @@ public class AddAttributes {
         model.addAttribute("iconClass", displayJob.getIconClass());
         model.addAttribute("job", displayJob);
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
-        model.addAttribute("price", ""); // TODO: integrate actual price/points
         model.addAttribute("tags", displayJob.getTags());
     }
 
