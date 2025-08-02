@@ -9,7 +9,6 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -27,8 +26,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
+
 import java.io.UnsupportedEncodingException;
-import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -101,9 +100,8 @@ public class U6006_browse_jobs_step_defs {
         renovationService.updateRenovationRecord(renovation);
         for (int i = 1; i <= 100; i++) {
             Job job = new Job("Job " + i, "Description" + i, null, renovation);
-            Location location = new Location(null, "Suburb " + i, "City " + i, null, null);
             jobService.updateJob(job);
-            jobPostingService.createJobPosting(job, i, i, location);
+            jobPostingService.createJobPosting(job, i, i);
         }
     }
 
@@ -195,13 +193,26 @@ public class U6006_browse_jobs_step_defs {
     }
 
     // AC8
+    @When("I see the list of posted jobs")
+    public void ISeeTheListOfPostedJobs() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    // AC8
     @Then("I should see each job's main image, name, location, due date, number of people needed, posted date, and point value")
     public void i_see_all_job_fields_on_main_page() {
         ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(model);
 
-        List<JobPosting> jobPostings = (List<JobPosting>) model.getModel().get("allJobPostings");
-        JobPosting posted = jobPostings.get(0);
+        Page<JobPosting> jobPostings = (Page<JobPosting>) model.getModel().get("allJobPostings");
+        Assertions.assertFalse(jobPostings.isEmpty());
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+
+        JobPosting posted = jobPostings.getContent().get(0);
         Job expectedJob = cucumberTestContext.postedJob.getAssociatedJob();
 
         Assertions.assertEquals(expectedJob.getName(), posted.getAssociatedJob().getName());

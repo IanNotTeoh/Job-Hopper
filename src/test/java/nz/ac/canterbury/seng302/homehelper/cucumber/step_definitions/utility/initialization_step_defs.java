@@ -95,7 +95,8 @@ public class initialization_step_defs {
         renovationService.updateRenovationRecord(renovation);
         Job job = new Job("Job", "Description", LocalDate.of(2030, 12, 12), renovation);
         Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
         jobService.updateJob(job);
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1, location);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
     }
 }

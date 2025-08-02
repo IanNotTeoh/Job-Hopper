@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.MainController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -70,9 +69,8 @@ class MainControllerIntegrationTest {
         renovationService.newRenovationRecord(record1);
         for (int i = 1; i <= 100; i++) {
             Job job = new Job("Job " + i, "Description" + i, null, record1);
-            Location location = new Location(null, "Suburb " + i, "City " + i, null, null);
             jobService.updateJob(job);
-            jobPostingService.createJobPosting(job, i, i, location);
+            jobPostingService.createJobPosting(job, i, i);
         }
     }
 
@@ -209,8 +207,7 @@ Currently unimplementable due to the pagination-specific feature not being fully
         renovationService.newRenovationRecord(record1);
         Job job = new Job("Private Job", "Description", jobService.returnFormattedLocalDate("01/01/2000"), record1);
         jobService.updateJob(job);
-        Location location = new Location(null, "Suburb", "City", null, null);
-        jobPostingService.createJobPosting(job, 2, 2, location);
+        jobPostingService.createJobPosting(job, 2, 2);
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
                         .param("pageSize", "6"))

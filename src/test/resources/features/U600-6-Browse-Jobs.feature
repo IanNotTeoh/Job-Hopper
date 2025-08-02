@@ -38,8 +38,9 @@ Feature: Browse Jobs
       | 999         |
 
   Scenario: AC8 - Display correct job information.
-    Given there is a posted job
-    When I can see a list of jobs that have been posted
+    Given I am on the main page
+    And there is a posted job
+    When I see the list of posted jobs
     Then I should see each job's main image, name, location, due date, number of people needed, posted date, and point value
 
   Scenario: AC12 - Expired Jobs aren't browsable.
