@@ -196,6 +196,23 @@ span.requiredText {
     transform: scale(1.1);
 }
 
+.cancel-button {
+    color: #5699e3;
+    border: 2px solid #5699e3;
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.cancel-button:hover {
+    background-color: #001A59;
+    border: 2px solid #001A59;
+    color: white;
+    transform: scale(1.1);
+}
+
 [id^="reset-"],
 #secondary,
 #secondary2{
