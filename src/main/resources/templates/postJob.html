@@ -36,8 +36,6 @@
                         <strong>Renovation: </strong>
                         <span th:text="${job.getRenovationRecord.getName}"></span>
                     </p>
-                    <a aria-label="Close" class="btn-close position-absolute end-0 top-0 m-3"
-                       th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${job.getJobId()})} "></a>
                 </div>
                 <div class="row mt-4 mb-3">
 
@@ -95,7 +93,7 @@
                             type="submit">
                         Next
                     </button>
-                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
+                    <a class="btn btn-lg btn-outline-primary cancel-button  px-4 px-md-5 px-lg-6"
                        id="secondary"
                        th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${job.getJobId()})} ">Cancel</a>
                 </div>
