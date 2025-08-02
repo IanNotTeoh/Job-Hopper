@@ -38,8 +38,6 @@ public class initialization_step_defs {
     @Autowired
     private JobService jobService;
     @Autowired
-    private JobPostingService jobPostingService;
-    @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
     private SessionValidator sessionValidator;
@@ -103,17 +101,18 @@ public class initialization_step_defs {
         jobService.updateJob(job);
         cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
     }
+
     @Given("there is an existing job posted by another user")
     public void there_is_an_existing_job_posted_by_another_user() {
         cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
-        cucumberTestContext.otherUser =userService.addUser(cucumberTestContext.otherUser );
-        RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser ));
+        cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
+        RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser));
         List<Room> roomsList = new ArrayList<>();
         String jobName = "OtherJob Job";
         String jobDescription = "OtherJob description";
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        Job job= jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
+        Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
 
-        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job,2,3);
+        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job, 2, 3);
     }
 }
