@@ -45,6 +45,11 @@ Feature: Browse Jobs
 
   Scenario: AC12 - Expired Jobs aren't browsable.
     Given that a job posting is past its job’s due date
-    When a user is viewing posted jobs
+    When I see the list of posted jobs
     Then that job posting is not visible on the page for browsing job postings
-    And that job posting is not visible in search results
+
+  #TODO: Implement this test during the Search Bar task (T1)
+#  Scenario: AC12 - Expired Jobs aren't searchable.
+#    Given that a job posting is past its job’s due date
+#    When a user is searching posted jobs
+#    Then that job posting is not visible in search results

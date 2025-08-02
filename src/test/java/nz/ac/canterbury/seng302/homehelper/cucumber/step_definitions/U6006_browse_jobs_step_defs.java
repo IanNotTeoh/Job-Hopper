@@ -9,6 +9,7 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -28,6 +29,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.time.LocalDate;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -226,24 +228,24 @@ public class U6006_browse_jobs_step_defs {
     // AC12
     @Given("that a job posting is past its job’s due date")
     public void job_posting_is_past_due() {
-        assertTrue(true);
-    }
-
-    // AC12
-    @When("a user is viewing posted jobs")
-    public void user_is_viewing_posted_jobs() {
-        assertTrue(true);
+        RenovationRecord renovation = new RenovationRecord("Late", "Expired", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        Job job = new Job("Expired Job", "Past the due date", LocalDate.of(2020, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
+        jobService.updateJob(job);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
     }
 
     // AC12
     @Then("that job posting is not visible on the page for browsing job postings")
     public void expired_job_not_on_browse_page() {
-        assertTrue(true);
-    }
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
 
-    // AC12
-    @And("that job posting is not visible in search results")
-    public void expired_job_not_in_search_results() {
-        assertTrue(true);
+        Page<JobPosting> jobPostings = (Page<JobPosting>) model.getModel().get("allJobPostings");
+        Assertions.assertFalse(jobPostings.isEmpty());
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+        Assertions.assertFalse(jobPostings.getContent().contains(cucumberTestContext.postedJob));
     }
 }
