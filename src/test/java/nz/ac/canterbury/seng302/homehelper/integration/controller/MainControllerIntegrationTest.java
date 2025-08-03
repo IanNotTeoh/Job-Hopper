@@ -81,7 +81,6 @@ class MainControllerIntegrationTest {
                 .andExpect(view().name("redirect:/login"));
     }
 
-    //TODO: implement below
     @Test
     void ViewAllPostedJobs_PostedJobsExist_AllPostedJobsAreShown() throws Exception {
         saveUser(validUser);
@@ -106,7 +105,6 @@ class MainControllerIntegrationTest {
     @Test
     void ViewAllPostedJobs_NoPostedJobsExist_NoJobsAreShown() throws Exception {
         saveUser(validUser);
-
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
                         .param("pageSize", "6"))
@@ -121,40 +119,6 @@ class MainControllerIntegrationTest {
         Assertions.assertNotNull(modelJobs);
         Assertions.assertTrue(modelJobs.isEmpty());
     }
-
-/*
-
-Currently unimplementable due to the pagination-specific feature not being fully implemented
-
-    @Test
-    void ViewPageOfJobs_PageOutOfRange_NotFoundPage() throws Exception {
-        saveUser(validUser);
-        populateJobPostings();
-
-        mockMvc.perform(get("/main")
-                        .param("pageNo", "35")
-                        .param("pageSize", "6"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("notFound"));
-    }
-*/
-
-    /*
-
-    See above
-
-    @Test
-    void ViewPageOfJobs_InvalidNegativePage_NotFoundPage() throws Exception {
-//        UserProfile savedUserProfile = saveValidUser(validUser1);
-//        populateRecords(savedUserProfile);
-
-        mockMvc.perform(get("/main")
-                        .param("pageNo", "-1")
-                        .param("pageSize", "6"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("notFound")); // Default/fallback or handled as first page
-    }
-*/
 
     @Test
     void ViewPageOfJobs_User1HasPostedJob_User2CanSeeIt() throws Exception {
@@ -224,6 +188,3 @@ Currently unimplementable due to the pagination-specific feature not being fully
         Assertions.assertTrue(modelJobs.isEmpty());
     }
 }
-
-
-
