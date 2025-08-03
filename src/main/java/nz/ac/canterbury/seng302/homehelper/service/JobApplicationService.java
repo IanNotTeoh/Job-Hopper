@@ -82,17 +82,16 @@ public class JobApplicationService {
     }
 
     /**
-     * Sends the registration email to the temporary user identified via their UUID.
-     * Then schedule the deletion of the temporary user after the duration expires.
+     * Sends the job confirmation email to the user who applied to the job identified via their UUID.
      *
      * @param email      the string email to send to
-     * @param uniqueCode the unique code for the registration of the temporary user
-     * @param expiryTime {@link Duration
-    } till the UUID expires
+     * @param jobId      the jobs id
+     * @param jobName    the jobs name
+     * @param userName   the username of the user applying
      */
     @Async
     public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName) {
-        String subject = "Home Helper Application Received";
+        String subject = "Job Application Received";
         String template =
                 "Hi %s,%n%n" +
                         "We've received your application for \"%s\" (ID %d).%n" +
@@ -102,9 +101,43 @@ public class JobApplicationService {
 
         String messageContent = String.format(
                 template,
-                userName,  // %s applicant’s name
-                jobName,   // %s job name
-                jobId      // %d job ID
+                userName,
+                jobName,
+                jobId
+        );
+        sendEmailService.sendEmail(email, subject, messageContent);
+    }
+
+    /**
+     * Sends the worker application received confirmation email to the user who owns the job identified via their UUID.
+     *
+     * @param email              the string email to send to
+     * @param jobId              the jobs id
+     * @param jobName            the jobs name
+     * @param applicantName      the name of the user applying
+     * @param ownerName          the name of the job owner
+     * @param applicationMessage the message the applicant sent in the job application
+     */
+    @Async
+    public void sendEmailOwnerConfirmation(String email, Long jobId, String jobName, String ownerName, String applicantName, String applicationMessage) {
+
+        String subject = "New Application for Your Job Posting";
+
+        String template =
+                "Hi %s,%n%n" +
+                        "%s has applied to your \"%s\" posting (ID %d).%n%n" +
+                        "Message:%n" +
+                        "\"%s\"%n%n" +
+                        "Please log in to HomeHelper to review and respond to this application.%n%n" +
+                        "– The HomeHelper Team";
+
+        String messageContent = String.format(
+                template,
+                ownerName,
+                applicantName,
+                jobName,
+                jobId,
+                applicationMessage
         );
         sendEmailService.sendEmail(email, subject, messageContent);
     }
