@@ -11,6 +11,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -102,13 +103,15 @@ public class JobPostingService {
     }
 
     /**
-     * Retrieves all job postings available in the repository.
+     * Retrieves all job postings available in the repository,
+     * then returns only the jobs that are not expired.
      *
      * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
      */
     public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return jobPostingRepository.findAllPagedJobPostings(pageable);
+        Page<JobPosting> allJobs = jobPostingRepository.findAllPagedJobPostings(pageable);
+        return filterExpiredJobPostings(allJobs);
     }
 
     /**
@@ -123,5 +126,24 @@ public class JobPostingService {
                 .map(JobPosting::getAssociatedJob)
                 .toList();
         return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
+    }
+
+    /**
+     * Removes expired job postings from a paginated list of job postings.
+     * A job posting is considered expired if its associated job's due date is earlier than the current date.
+     *
+     * @param jobPostings A paginated collection of JobPosting objects to be filtered for valid (non-expired) job postings.
+     * @return A paginated collection containing only job postings that are not expired.
+     */
+    public Page<JobPosting> filterExpiredJobPostings(Page<JobPosting> jobPostings) {
+        LocalDate today = LocalDate.now();
+        List<JobPosting> validJobs = jobPostings
+                .stream()
+                .filter(jobPosting -> {
+                    LocalDate dueDate = jobPosting.getAssociatedJob().getDueDate();
+                    return dueDate == null || dueDate.isAfter(today) || dueDate.isEqual(today);
+                })
+                .toList();
+        return new PageImpl<>(validJobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 }

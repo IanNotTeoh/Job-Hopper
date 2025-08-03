@@ -244,8 +244,7 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertNotNull(model);
 
         Page<JobPosting> jobPostings = (Page<JobPosting>) model.getModel().get("allJobPostings");
-        Assertions.assertFalse(jobPostings.isEmpty());
-        Assertions.assertFalse(jobPostings.getContent().isEmpty());
-        Assertions.assertFalse(jobPostings.getContent().contains(cucumberTestContext.postedJob));
+        Assertions.assertTrue(jobPostings.isEmpty());
+        Assertions.assertTrue(jobPostings.getContent().isEmpty());
     }
 }
