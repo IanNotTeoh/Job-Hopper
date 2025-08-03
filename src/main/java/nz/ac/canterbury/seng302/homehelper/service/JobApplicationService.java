@@ -7,7 +7,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+
+import java.time.Duration;
 
 /**
  * Service class responsible for managing job applications.
@@ -24,6 +27,7 @@ public class JobApplicationService {
     private final JobApplicationRepository jobApplicationRepository;
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
+    private final SendEmailService sendEmailService;
 
     /**
      * Constructs a new {@code JobApplicationService} with required
@@ -35,10 +39,11 @@ public class JobApplicationService {
      * @param userRepository           the repository for accessing users
      */
     @Autowired
-    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository) {
+    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository, SendEmailService sendEmailService) {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;
         this.userRepository = userRepository;
+        this.sendEmailService = sendEmailService;
     }
 
     /**
@@ -74,5 +79,33 @@ public class JobApplicationService {
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
         return jobApplication.getJobApplicationId();
+    }
+
+    /**
+     * Sends the registration email to the temporary user identified via their UUID.
+     * Then schedule the deletion of the temporary user after the duration expires.
+     *
+     * @param email      the string email to send to
+     * @param uniqueCode the unique code for the registration of the temporary user
+     * @param expiryTime {@link Duration
+    } till the UUID expires
+     */
+    @Async
+    public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName) {
+        String subject = "Home Helper Application Received";
+        String template =
+                "Hi %s,%n%n" +
+                        "We've received your application for \"%s\" (ID %d).%n" +
+                        "The owner will be in touch soon.%n%n" +
+                        "Thanks for applying!%n%n" +
+                        "– The HomeHelper Team";
+
+        String messageContent = String.format(
+                template,
+                userName,  // %s applicant’s name
+                jobName,   // %s job name
+                jobId      // %d job ID
+        );
+        sendEmailService.sendEmail(email, subject, messageContent);
     }
 }

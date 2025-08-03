@@ -924,10 +924,19 @@ public class RenovationJobController {
             response.put("errors",error);
             return response;
         }
-        try{
-        jobApplicationService.createApplication(jobId,messageApplication,
-                userId);
-        response.put("success",true);}
+        try {
+            jobApplicationService.createApplication(jobId, messageApplication,
+                    userId);
+            response.put("success", true);
+            //email applicant
+            UserProfile applicant = userService.getUserById(userId).get();
+            Job job = jobService.getOneJob(jobId).get();
+            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName());
+            //email owner
+            RenovationRecord record = job.getRenovationRecord();
+            UserProfile owner = record.getUserProfile();
+            jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName());
+        }
         catch (RuntimeException e){
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
