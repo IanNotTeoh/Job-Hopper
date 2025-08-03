@@ -69,11 +69,6 @@ public class MainController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-        Long id = userService.getUserByEmail(userEmail).get().getUid();
-        Optional<UserProfile> user = userService.getUserById(id);
-        if (user.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));

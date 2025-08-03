@@ -4,7 +4,7 @@ Feature: Browse Jobs
   Background:
     Given I am logged in as a user
 
-  Scenario: AC1 - Given I am on the main page then I can see a list of jobs that have been posted.
+  Scenario: AC1 - Main page contains posted jobs.
     Given I am on the main page
     Then I can see a list of jobs that have been posted
 
