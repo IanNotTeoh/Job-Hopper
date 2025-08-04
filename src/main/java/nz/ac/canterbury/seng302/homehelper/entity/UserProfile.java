@@ -77,6 +77,7 @@ public class UserProfile {
      * @param email      the string user email
      * @param profilePic the string file name of the profile picture
      * @param password   the hashed password of the user
+     * @param points     the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password, Long points) {
         this.firstName = firstName;
@@ -95,6 +96,7 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
+     * @param points     the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp, Long points) {
         this.firstName = firstName;
@@ -114,6 +116,7 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
+     * @param points     the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String password, Long points) {
         this.firstName = firstName;

@@ -58,7 +58,7 @@ public class GlobalModelAttributes {
     /**
      * Adds navigation-related attributes to the model if the user is authenticated.
      * <p>
-     * Populates user ID, first name, profile image, and renovation records for display in the navbar.
+     * Populates user ID, first name, profile image, points, and renovation records for display in the navbar.
      * If the user is not logged in, sets attribute loggedIn to false.
      *
      * @param model the model to which attributes are added
