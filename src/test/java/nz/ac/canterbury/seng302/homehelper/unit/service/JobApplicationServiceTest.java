@@ -18,15 +18,15 @@ import static org.mockito.Mockito.*;
 
 
 class JobApplicationServiceTest {
-    JobApplicationRepository jobApplicationRepository=mock(JobApplicationRepository.class);
-    JobPostingRepository jobPostingRepository=mock(JobPostingRepository.class);
-    UserRepository userRepository=mock(UserRepository.class);
+    JobApplicationRepository jobApplicationRepository = mock(JobApplicationRepository.class);
+    JobPostingRepository jobPostingRepository = mock(JobPostingRepository.class);
+    UserRepository userRepository = mock(UserRepository.class);
 
     @Test
     void createApplication_NoError_shouldReturnId() {
-        UserProfile user = new UserProfile("Kat","irish","kir@gamil.com","1234Test!");
+        UserProfile user = new UserProfile("Kat", "irish", "kir@gamil.com", "1234Test!", 50L);
         Job job = new Job();
-        JobPosting jobPosted = new JobPosting(job,3,2);
+        JobPosting jobPosted = new JobPosting(job, 3, 2);
         when(userRepository.findById(2L)).thenReturn(Optional.of(user));
         when(jobPostingRepository.findJobPostingByJobId(1L)).thenReturn(Optional.of(jobPosted));
 
@@ -43,19 +43,21 @@ class JobApplicationServiceTest {
         assertEquals(applicationSaved.getJobApplicationId(), id);
         assertTrue(jobPosted.getJobApplications().contains(applicationSaved));
     }
+
     @Test
     void createApplication_userNotFound_shouldThrowException() {
 
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
-        when(jobPostingRepository.findById(100L)).thenReturn(Optional.of(new JobPosting(new Job(),3,2)));
+        when(jobPostingRepository.findById(100L)).thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
 
         JobApplicationService service = new JobApplicationService(jobApplicationRepository, jobPostingRepository, userRepository);
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.createApplication(100L, "message", 1L));
         assertEquals("User not found", ex.getMessage());
     }
+
     @Test
     void createApplication_jobPostingNotFound_shouldThrowException() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(new UserProfile("Kat","Irish","kat@gmail.com","1234Test!")));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(new UserProfile("Kat", "Irish", "kat@gmail.com", "1234Test!", 50L)));
         when(jobPostingRepository.findById(100L)).thenReturn(Optional.empty());
 
         JobApplicationService service = new JobApplicationService(

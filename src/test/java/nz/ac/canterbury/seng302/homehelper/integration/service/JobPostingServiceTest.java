@@ -38,7 +38,7 @@ class JobPostingServiceTest {
 
     @BeforeEach
     void setup() {
-        validUser = userRepository.save(new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!"));
+        validUser = userRepository.save(new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", 50L));
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
         postableJob1 = jobService.createJob("testJob", "description", new ArrayList<Room>(), "22/09/2904", renovationRecord);
         postableJob2 = jobService.createJob("otherTestJob", "description 2", new ArrayList<Room>(), "23/09/2904", renovationRecord);

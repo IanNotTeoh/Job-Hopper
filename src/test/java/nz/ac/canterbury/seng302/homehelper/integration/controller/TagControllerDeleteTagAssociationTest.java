@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class TagControllerDeleteTagAssociationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, 50L);
     private Long userId;
 
     @MockBean

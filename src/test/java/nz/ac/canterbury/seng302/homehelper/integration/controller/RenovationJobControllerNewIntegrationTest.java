@@ -45,7 +45,7 @@ class RenovationJobControllerNewIntegrationTest {
     private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
     private MockMvc mockMvc;
@@ -114,7 +114,7 @@ class RenovationJobControllerNewIntegrationTest {
     @Test
     void testAddJob_UnownedRecord_ReturnsAddJobPage() throws Exception {
         saveUser();
-        UserProfile userNathan = new UserProfile("Nathan", "Surname", "another@example.com", "1234Test!");
+        UserProfile userNathan = new UserProfile("Nathan", "Surname", "another@example.com", "1234Test!", 50L);
         userRepository.save(userNathan);
         renovationService.newRenovationRecord(new RenovationRecord("Nathan's Renovation", "Mine!", userNathan));
         RenovationRecord nathansRecord = renovationService.getRenovationRecord("Nathan's Renovation", userNathan.getUid().intValue());

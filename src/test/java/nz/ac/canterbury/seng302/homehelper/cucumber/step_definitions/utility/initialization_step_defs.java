@@ -46,7 +46,7 @@ public class initialization_step_defs {
 
     @Given("I am logged in as a user")
     public void i_am_logged_in_as_a_user() {
-        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
+        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!", 50L);
         cucumberTestContext.currentUser = userService.addUser(cucumberTestContext.currentUser);
 
         var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
@@ -104,7 +104,7 @@ public class initialization_step_defs {
 
     @Given("there is an existing job posted by another user")
     public void there_is_an_existing_job_posted_by_another_user() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!", 50L);
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser));
         List<Room> roomsList = new ArrayList<>();

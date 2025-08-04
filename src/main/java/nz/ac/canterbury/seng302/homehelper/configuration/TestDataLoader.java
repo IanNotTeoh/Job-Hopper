@@ -41,7 +41,7 @@ public class TestDataLoader {
      * Executes test data loading logic after the application context is initialized.
      */
     @PostConstruct
-    public void init(){
+    public void init() {
         if (!loadTestData) {
             return;
         }
@@ -53,11 +53,11 @@ public class TestDataLoader {
      */
     private void createTestUsers() {
         List<UserProfile> usersToAdd = new ArrayList<>();
-        usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!"));
-        usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!"));
-        usersToAdd.add(new UserProfile("John", "", "john@example.com", "P4$$word"));
-        usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word"));
-        usersToAdd.add(new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!"));
+        usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!", 50L));
+        usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!", 50L));
+        usersToAdd.add(new UserProfile("John", "", "john@example.com", "P4$$word", 50L));
+        usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word", 50L));
+        usersToAdd.add(new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", 50L));
         for (UserProfile user : usersToAdd) {
             user.grantAuthority("ROLE_USER");
             if (userService.getUserByEmail(user.getEmail()).isEmpty()) {

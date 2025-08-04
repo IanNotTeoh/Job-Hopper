@@ -8,9 +8,9 @@
         <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
         <a
-            class="ps-0 navbar-brand navbar-header fs-1 fw-bold ps-lg-5 ps-md-2 ps-sm-1"
-            id="text-0"
-            th:href="@{/main}">Home Helper</a>
+                class="ps-0 navbar-brand navbar-header fs-1 fw-bold ps-lg-5 ps-md-2 ps-sm-1"
+                id="text-0"
+                th:href="@{/main}">Home Helper</a>
 
         <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
                 class="navbar-toggler"
@@ -61,7 +61,12 @@
                         </a>
                     </div>
                 </li>
-
+                <li>
+                    <span class="nav-link text-white d-flex align-items-center fs-lg-4 fs-md-5 fs-sm-7"
+                          id="text-8"
+                          th:text="'My Points: ' + ${points}">
+                    </span>
+                </li>
                 <!-- Profile dropdown and display -->
                 <li
                         class="nav-item dropdown custom-nav-dropdown fs-lg-4 fs-md-5 fs-sm-7 me-5" th:if="${loggedIn}">

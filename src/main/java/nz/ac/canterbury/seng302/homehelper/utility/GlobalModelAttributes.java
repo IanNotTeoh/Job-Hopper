@@ -81,6 +81,7 @@ public class GlobalModelAttributes {
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
+                model.addAttribute("points", user.getPoints());
 
                 loggedIn = true;
             }
