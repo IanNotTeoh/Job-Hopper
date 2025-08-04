@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,7 +53,8 @@ public class MainController {
      * @return Pathing back to fragment occurrence
      */
     @GetMapping("/main")
-    public String getMainPage(Model model,
+    public String getMainPage(HttpSession session,
+                              Model model,
                               @RequestParam(defaultValue = "0") int pageNo,
                               @RequestParam(defaultValue = "6") int pageSize) {
         logger.info("GET /main");
@@ -72,6 +75,15 @@ public class MainController {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
+
+        // First add it to the model so it's available for the view
+        Object shouldOpenSocket = session.getAttribute("JUST_LOGGED_IN");
+        model.addAttribute("justLoggedIn", shouldOpenSocket != null && (boolean) shouldOpenSocket);
+
+        // Only remove it after the page has been rendered
+        if (shouldOpenSocket != null && (boolean) shouldOpenSocket) {
+            session.setAttribute("JUST_LOGGED_IN", false);  // Set to false instead of removing
+        }
 
         return "main.html";
     }

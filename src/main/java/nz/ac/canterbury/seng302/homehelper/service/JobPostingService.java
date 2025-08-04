@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,12 +22,14 @@ public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
     private final JobRepository jobRepository;
+    private final SubscriptionService subscriptionService;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService, JobRepository jobRepository) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService, JobRepository jobRepository, SubscriptionService subscriptionService) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
+        this.subscriptionService = subscriptionService;
     }
 
     /**
@@ -38,9 +41,13 @@ public class JobPostingService {
      */
     public JobPosting createJobPosting(Job job, int people, int value) {
         JobPosting jobPosting = new JobPosting( job, people, value);
-       jobPostingRepository.save(jobPosting);
+        jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
+
+        Subscription currentJobSubscription = new Subscription("owner", jobPosting, job.getRenovationRecord().getUserProfile());
+        subscriptionService.subscribe(currentJobSubscription);
+
         return jobPosting;
     }
 

@@ -14,9 +14,11 @@ public class NotificationsController {
     private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationsController.class);
 
+
     public NotificationsController(SimpMessagingTemplate messagingTemplate) {
         this.messagingTemplate = messagingTemplate;
     }
+
 
     // When a WebSocket/STOMP client sends a message to /app/notify, this method is triggered.
     // This is like @PostMapping but for STOMP messages over WebSocket.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -12,9 +12,12 @@
     <script th:src="@{/javascript/searchResults.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/webjars/sockjs-client/1.5.1/sockjs.min.js}"></script>
+    <script th:src="@{/webjars/stomp-websocket/2.3.4/stomp.min.js}"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}"></script>
 </head>
 
-<body id="pageWithNavbar" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main/}">
+<body id="pageWithNavbar" th:attr="data-just-logged-in=${justLoggedIn}" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main/}">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
