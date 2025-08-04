@@ -57,6 +57,6 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @param pageable Pagination information (page number, size, sort)
      * @return A page of job postings
      */
-    @Query("SELECT jp FROM JobPosting jp WHERE jp.title or jp.des")
+    @Query(" SELECT jp FROM JobPosting jp JOIN jp.associatedJob j LEFT JOIN j.imageFilenames img WHERE (:search IS NULL OR LOWER(j.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.description) LIKE LOWER(CONCAT('%', :search, '%'))) AND (j.dueDate IS NULL OR j.dueDate >= CURRENT_DATE)")
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, String search);
 }

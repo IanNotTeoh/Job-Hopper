@@ -310,7 +310,7 @@ public class JobService {
      * @param input string input
      * @return escaped special characters string
      */
-    private String escapeSpecialCharacters(String input) {
+    String escapeSpecialCharacters(String input) {
         if (input == null) return null;
         return input
                 .replace("\\", "\\\\")

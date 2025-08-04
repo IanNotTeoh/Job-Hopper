@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -11,12 +10,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.repository.query.Param;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Optional;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addBrowseJobsAttributes;
@@ -79,34 +76,5 @@ public class MainController {
 
         return "main.html";
     }
-//
-//    @GetMapping("/renovation/search/{id}")
-//    public String displayRenovationSearch(@PathVariable("id") int userId,
-//                                          Model model,
-//                                          @RequestParam(defaultValue = "0") int pageNo,
-//                                          @RequestParam(defaultValue = "6") int pageSize,
-//                                          @RequestParam(defaultValue = "") String searchString) {
-//        if (!sessionValidator.isUserLoggedIn((long) userId)) {
-//            logger.info("GET /login");
-//            return "redirect:/login";
-//        }
-//        try {
-//            Page<RenovationRecord> renovations = renovationService.getSimilarRecordNames(searchString, pageNo, pageSize, userId);
-//            if (pageNo > renovations.getTotalPages()) {
-//                return NOT_FOUND;
-//            }
-//            model.addAttribute("renovationRecords", renovations);
-//            model.addAttribute("userId", userId);
-//            model.addAttribute("hasRenovations", !renovations.isEmpty());
-//            model.addAttribute("pageNo", renovations.getNumber());
-//            model.addAttribute("pageSize", renovations.getSize());
-//            model.addAttribute("totalNumPages", renovations.getTotalPages());
-//            model.addAttribute("maxPage", renovations.getTotalPages() - 1);
-//            model.addAttribute("searchString", searchString);
-//            return "searchResults";
-//        } catch (Exception e) {
-//            logger.error(e.getMessage());
-//            return NOT_FOUND;
-//        }
-//    }
+
 }
