@@ -1,0 +1,250 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.junit.jupiter.api.Assertions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDate;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+public class U6006_browse_jobs_step_defs {
+    private MockMvc mockMvc;
+    @Autowired
+    private SessionValidator sessionValidator;
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private RenovationService renovationService;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private RenovationRepository renovationRepository;
+    private String currentPage;
+
+    @Before("@browse-job")
+    public void setupMockMvc() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRepository.deleteAll();
+        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+    }
+
+    @After("@browse-job")
+    public void cleanDatabase() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRepository.deleteAll();
+    }
+
+    // AC1
+    @Given("I am on the main page")
+    public void i_am_on_the_main_page() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    // AC1
+    @Then("I can see a list of jobs that have been posted")
+    public void i_can_see_a_list_of_jobs_that_have_been_posted() {
+        ModelMap modelMap = cucumberTestContext.currentMvcResult.getModelAndView().getModelMap();
+        assertTrue(modelMap.containsAttribute("allJobPostings"));
+    }
+
+    // AC4
+    @Given("there is more than 10 pages worth of posted jobs")
+    public void there_are_more_than_10_pages() {
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        for (int i = 1; i <= 100; i++) {
+            Job job = new Job("Job " + i, "Description" + i, null, renovation);
+            jobService.updateJob(job);
+            jobPostingService.createJobPosting(job, i, i);
+        }
+    }
+
+    // AC4
+    @When("I see the paginated list of jobs")
+    public void thatISeeThePaginatedListOfJobs() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+                        .param("pageNo", "5")
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    // AC4
+    @Then("I see navigation buttons for accessing pages up to two prior or succeeding the page I am on, as well as the first and last pages")
+    public void i_see_button_for_first_page() throws UnsupportedEncodingException {
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertNotNull(model.getModel().get("totalNumPages"));
+        Assertions.assertTrue((int) model.getModel().get("totalNumPages") > 10);
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertNotNull(content);
+
+        // These string content assertions are secondary validation for the labels; while they are not strong proof,
+        // the totalNumPages attribute is more important of a check.
+        assertThat(content, containsString("pageNo=3"));
+        assertThat(content, containsString("pageNo=4"));
+        assertThat(content, containsString("pageNo=5"));
+        assertThat(content, containsString("pageNo=6"));
+        assertThat(content, containsString("pageNo=7"));
+        assertThat(content, containsString("<<"));
+        assertThat(content, containsString(">>"));
+    }
+
+    // AC5
+    @When("I input a page number {string} that is within the range of available pages")
+    public void i_input_valid_page_number(String pageNumber) throws Exception {
+        currentPage = pageNumber;
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+                        .param("pageNo", currentPage)
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    // AC5
+    @Then("I see the list of jobs corresponding to that page")
+    public void i_see_jobs_for_that_page() {
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertNotNull(model.getModel().get("pageNo"));
+        assertEquals((model.getModel().get("pageNo").toString()), currentPage);
+    }
+
+    // AC6
+    @When("I input a page number {string} that is outside of the range of available pages")
+    public void i_input_invalid_page_number(String pageNumber) throws Exception {
+        currentPage = pageNumber;
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+                        .param("pageNo", currentPage)
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    // AC6
+    @Then("an error message tells me that “The page number is outside the range of available pages”")
+    public void i_see_invalid_page_error_message() throws Exception {
+        String PAGINATION_ERROR_MESSAGE = "The page number is outside the range of available pages";
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertTrue(content.contains(PAGINATION_ERROR_MESSAGE));
+    }
+
+    // AC6
+    @And("I stay on the page I am currently on")
+    public void i_remain_on_current_page() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertTrue(content.contains("<title>Home Helper Main</title>"));
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertNotNull(model.getModel().get("pageNo"));
+        assertEquals((model.getModel().get("pageNo").toString()), currentPage);
+    }
+
+    // AC8
+    @When("I see the list of posted jobs")
+    public void ISeeTheListOfPostedJobs() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    // AC8
+    @Then("I should see each job's main image, name, location, due date, number of people needed, posted date, and point value")
+    public void i_see_all_job_fields_on_main_page() {
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+
+        Page<JobPosting> jobPostings = (Page<JobPosting>) model.getModel().get("allJobPostings");
+        Assertions.assertFalse(jobPostings.isEmpty());
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+
+        JobPosting posted = jobPostings.getContent().get(0);
+        Job expectedJob = cucumberTestContext.postedJob.getAssociatedJob();
+
+        Assertions.assertEquals(expectedJob.getName(), posted.getAssociatedJob().getName());
+        Assertions.assertEquals(expectedJob.getLocation().getSuburb(), posted.getAssociatedJob().getLocation().getSuburb());
+        Assertions.assertEquals(expectedJob.getLocation().getCity(), posted.getAssociatedJob().getLocation().getCity());
+        Assertions.assertEquals(expectedJob.getDueDate(), posted.getAssociatedJob().getDueDate());
+        Assertions.assertEquals(cucumberTestContext.postedJob.getRequestedPeople(), posted.getRequestedPeople());
+        Assertions.assertEquals(cucumberTestContext.postedJob.getPointValue(), posted.getPointValue());
+    }
+
+    // AC12
+    @Given("that a job posting is past its job’s due date")
+    public void job_posting_is_past_due() {
+        RenovationRecord renovation = new RenovationRecord("Late", "Expired", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        Job job = new Job("Expired Job", "Past the due date", LocalDate.of(2020, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
+        jobService.updateJob(job);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+    }
+
+    // AC12
+    @Then("that job posting is not visible on the page for browsing job postings")
+    public void expired_job_not_on_browse_page() {
+        ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+
+        Page<JobPosting> jobPostings = (Page<JobPosting>) model.getModel().get("allJobPostings");
+        Assertions.assertTrue(jobPostings.isEmpty());
+        Assertions.assertTrue(jobPostings.getContent().isEmpty());
+    }
+}
