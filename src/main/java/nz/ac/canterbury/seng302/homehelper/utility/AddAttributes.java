@@ -177,6 +177,7 @@ public class AddAttributes {
         JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
         if (potentialJobPosting != null) {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+            model.addAttribute("jobPostingApplicants", potentialJobPosting.getJobApplications());
         }
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
