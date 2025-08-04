@@ -11,13 +11,13 @@ document.addEventListener("DOMContentLoaded", function () {
     descriptionCount();
 })
 
-function descriptionCount() {
+function descriptionCount(maxLimit) {
     const counter = document.getElementById("counter");
     const description = document.getElementById("description");
     const maxValue = document.getElementById("maxValue");
     const numberOfWords = [...description.value.normalize("NFC")].length.toString();
     counter.textContent = [...description.value.normalize("NFC")].length.toString();
-    if (numberOfWords > 512) {
+    if (numberOfWords > maxLimit) {
         counter.style.color = "red";
         maxValue.style.color = "red";
     } else {

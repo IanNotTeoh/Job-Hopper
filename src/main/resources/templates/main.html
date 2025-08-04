@@ -6,13 +6,102 @@
     <title>Home Helper Main</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/jobsCard.css}">
+    <link rel="stylesheet" th:href="@{/css/allRenovations.css}">
+    <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
+    <script th:src="@{/javascript/searchResults.js}"></script>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
-
-
 </head>
-<body id="pageWithNavbar">
+
+<body id="pageWithNavbar" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main/}">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
+<div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
+    <h3 class="card-title">No job postings found!</h3>
+</div>
+<div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 px-3" id="mainPage"
+     th:if="${allJobPostings != null}">
+    <div class="col d-flex justify-content-center" id="jobCardContainer"
+         th:each="jobPosting : ${allJobPostings}">
+        <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
 
+            <div class="position-relative">
+                <div class="position-absolute top-0 start-0 p-2 z-3"
+                     th:insert="~{fragments/icon-selector :: iconSelector(job=${jobPosting.getAssociatedJob}, userId=${userId}, _csrf=${_csrf})}">
+                </div>
+                <a class="text-decoration-none d-block w-100"
+                   th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()})}">
+                    <div class="overflow-hidden" id="jobImageCardContainer">
+                        <img alt="Job Image" class="img-fluid w-100 h-100 object-fit-cover"
+                             th:src="@{${(allJobPicPaths[jobPosting.getAssociatedJob.jobId] != null and #lists.size(allJobPicPaths[jobPosting.getAssociatedJob.jobId]) > 0)
+                                     ? allJobPicPaths[jobPosting.getAssociatedJob.jobId][0]
+                                     : '/images/default_job.png'}}"
+                        >
+                    </div>
+                </a>
+            </div>
+
+            <a class="d-flex flex-fill text-decoration-none" style="color: inherit;"
+               th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()})} ">
+                <div class="card-body d-flex flex-column">
+                    <div class="mt-2 d-flex align-items-center text-muted small ms-auto">
+                        <!-- Job Location -->
+                        <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
+                             height="16" th:if="${jobPosting.getAssociatedJob.getLocation() != null}"
+                             viewBox="0 0 16 16"
+                             width="16" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10z"/>
+                            <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                        </svg>
+                        <span th:if="${jobPosting.getAssociatedJob.getLocation() != null and jobPosting.getAssociatedJob.getLocation().getSuburb() != null and !jobPosting.getAssociatedJob.getLocation().getSuburb().isEmpty() and jobPosting.getAssociatedJob.getLocation().getCity() != null and !jobPosting.getAssociatedJob.getLocation().getCity().isEmpty()}"
+                              th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getSuburb(), 20) + ', ' + #strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 20)}"></span>
+
+                        <span th:if="${jobPosting.getAssociatedJob.getLocation() != null and jobPosting.getAssociatedJob.getLocation().getCity() != null and !jobPosting.getAssociatedJob.getLocation().getCity().isEmpty() and (jobPosting.getAssociatedJob.getLocation().getSuburb() == null or jobPosting.getAssociatedJob.getLocation().getSuburb().isEmpty())}"
+                              th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 25)}"></span>
+
+                        <p th:if="${(jobPosting.getAssociatedJob.getLocation() == null)}"
+                           th:text="'Job has no location'">
+                        </p>
+                    </div>
+                    <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
+                        <span th:text="${jobPosting.getAssociatedJob.getName()}"></span>
+                    </h5>
+                    <div class="d-flex gap-4 align-items-center mb-3 mt-auto">
+                        <!-- Job Points -->
+                        <span class="card-text text-muted small d-flex align-items-center">
+                                    <svg class="bi bi-coin me-2" fill="currentColor" height="20"
+                                         viewBox="0 0 16 16"
+                                         width="20" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                        <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                    </svg>
+                                    <span th:text="${jobPosting.getPointValue}">0</span>&nbsp;Points
+                                    <input name="jobPoints" th:value="${jobPosting.getPointValue}" type="hidden"/>
+                                </span>
+                        <!-- Job Workers -->
+                        <span class="card-text text-muted small d-flex align-items-center">
+                                    <svg class="bi bi-person-arms-up me-2" fill="currentColor" height="20"
+                                         viewBox="0 0 16 16"
+                                         width="20" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M8 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
+                                        <path d="m5.93 6.704-.846 8.451a.768.768 0 0 0 1.523.203l.81-4.865a.59.59 0 0 1 1.165 0l.81 4.865a.768.768 0 0 0 1.523-.203l-.845-8.451A1.5 1.5 0 0 1 10.5 5.5L13 2.284a.796.796 0 0 0-1.239-.998L9.634 3.84a.7.7 0 0 1-.33.235c-.23.074-.665.176-1.304.176-.64 0-1.074-.102-1.305-.176a.7.7 0 0 1-.329-.235L4.239 1.286a.796.796 0 0 0-1.24.998l2.5 3.216c.317.316.475.758.43 1.204Z"/>
+                                    </svg>
+                                    <span th:text="${jobPosting.getRequestedPeople}">0</span>&nbsp;Workers
+                                    <input name="numWorkers" th:value="${jobPosting.getRequestedPeople}" type="hidden"/>
+                                </span>
+                    </div>
+                    <!-- Job Date -->
+                    <p class="card-text text-muted small mb-3 mt-auto">
+                        <strong>Due Date:</strong>
+                        <span th:text="${jobPosting.getAssociatedJob.dueDate != null ? #temporals.format(jobPosting.getAssociatedJob.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
+                    </p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<div th:insert="~{fragments/pagination :: pager}"></div>
 </body>
 </html>

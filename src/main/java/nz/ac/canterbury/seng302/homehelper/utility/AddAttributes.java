@@ -1,11 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
 
 import java.util.ArrayList;
@@ -172,6 +174,10 @@ public class AddAttributes {
         if (images == null || images.isEmpty()) {
             images = List.of("/images/default_job.png");
         }
+        JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
+        if (potentialJobPosting != null) {
+            model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+        }
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
@@ -180,7 +186,22 @@ public class AddAttributes {
         model.addAttribute("iconClass", displayJob.getIconClass());
         model.addAttribute("job", displayJob);
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
-        model.addAttribute("price", ""); // TODO: integrate actual price/points
         model.addAttribute("tags", displayJob.getTags());
+    }
+
+    /**
+     * Add the model attributes for the jobs that are pageable on the browse page
+     *
+     * @param model       the Spring MVC {@link Model} to which attributes are added
+     * @param allJobs     to display on the page
+     * @param jobPicPaths the image file paths of the job images
+     */
+    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("allJobPostings", allJobs);
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("pageNo", allJobs.getNumber());
+        model.addAttribute("pageSize", allJobs.getSize());
+        model.addAttribute("totalNumPages", allJobs.getTotalPages());
+        model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
     }
 }

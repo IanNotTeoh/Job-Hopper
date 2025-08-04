@@ -77,6 +77,7 @@ Feature: Post job
     Given the job to post already has a city <City> and suburb <Suburb>
     When I navigate to the job posting form
     Then the job posting location will be defaulted and prefilled to the job's city <City> and suburb <Suburb>
+    And I am unable to edit the job posting location
     Examples:
       | City             | Suburb  |
       | "Christchurch"   | "Ilam"  |

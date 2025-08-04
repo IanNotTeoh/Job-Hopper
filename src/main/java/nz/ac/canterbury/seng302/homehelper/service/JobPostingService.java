@@ -2,11 +2,16 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,26 +20,28 @@ import java.util.Optional;
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
+    private final JobRepository jobRepository;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService, JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
+        this.jobRepository = jobRepository;
     }
 
     /**
      * Creates a JobPosting with its relevant associated attributes
      *
-     * @param job      The associated job that is being posted
-     * @param people   The requested number of people for the job
-     * @param value    The assigned point value for the job
-     * @param location The location of the job posting
-     * @return The saved JobPosting entity
+     * @param job    The associated job that is being posted
+     * @param people The requested number of people for the job
+     * @param value  The assigned point value for the job
      */
-    public JobPosting createJobPosting(Job job, int people, int value, Location location) {
-        JobPosting jobPosting = new JobPosting(job, people, value);
-        jobPosting.setLocation(location);
-        return jobPostingRepository.save(jobPosting);
+    public JobPosting createJobPosting(Job job, int people, int value) {
+        JobPosting jobPosting = new JobPosting( job, people, value);
+       jobPostingRepository.save(jobPosting);
+        job.setJobPosting(jobPosting);
+        jobRepository.save(job);
+        return jobPosting;
     }
 
     /**
@@ -93,5 +100,50 @@ public class JobPostingService {
      */
     public void deleteJobPosting(Long jobPostingId) {
         jobPostingRepository.deleteById(jobPostingId);
+    }
+
+    /**
+     * Retrieves all job postings available in the repository,
+     * then returns only the jobs that are not expired.
+     *
+     * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
+     */
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Page<JobPosting> allJobs = jobPostingRepository.findAllPagedJobPostings(pageable);
+        return filterExpiredJobPostings(allJobs);
+    }
+
+    /**
+     * Converts a page of job postings into a page of associated jobs.
+     *
+     * @param jobPostings A paginated collection of JobPosting objects from which associated jobs will be extracted.
+     * @return A paginated collection of Job objects corresponding to the associated jobs in the provided job postings.
+     */
+    public Page<Job> getAllPostedJobs(Page<JobPosting> jobPostings) {
+        List<Job> jobs = jobPostings
+                .stream()
+                .map(JobPosting::getAssociatedJob)
+                .toList();
+        return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
+    }
+
+    /**
+     * Removes expired job postings from a paginated list of job postings.
+     * A job posting is considered expired if its associated job's due date is earlier than the current date.
+     *
+     * @param jobPostings A paginated collection of JobPosting objects to be filtered for valid (non-expired) job postings.
+     * @return A paginated collection containing only job postings that are not expired.
+     */
+    public Page<JobPosting> filterExpiredJobPostings(Page<JobPosting> jobPostings) {
+        LocalDate today = LocalDate.now();
+        List<JobPosting> validJobs = jobPostings
+                .stream()
+                .filter(jobPosting -> {
+                    LocalDate dueDate = jobPosting.getAssociatedJob().getDueDate();
+                    return dueDate == null || dueDate.isAfter(today) || dueDate.isEqual(today);
+                })
+                .toList();
+        return new PageImpl<>(validJobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 }

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.*;
@@ -17,15 +18,17 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(RenovationJobController.class)
@@ -58,6 +61,8 @@ public class RenovationJobControllerTest {
     private LocationValidator locationValidator;
     @MockBean
     private JobValidator jobValidator;
+    @MockBean
+    private JobApplicationService jobApplicationService;
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {
@@ -171,8 +176,6 @@ public class RenovationJobControllerTest {
 
         List<MultipartFile> newImages = List.of();
         boolean areNewImages = true;
-
-
         Job job = new Job();
         job.setJobId(1L);
         job.setImageFilenames(allImages);
@@ -189,4 +192,43 @@ public class RenovationJobControllerTest {
         List<String> expected = List.of();
         assertEquals(expected, job.getImageFilenames());
     }
+
+    @Test
+    void postJobApplication_success_shouldReturnSuccessJson() throws Exception {
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
+        when(jobPostingService.isJobPosted(1L)).thenReturn(true);
+        when(jobPostingService.getJobPostingByJobId(1L))
+                .thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
+        when(jobValidator.validateApplication(anyString())).thenReturn(Collections.emptyMap());
+        when(jobApplicationService.createApplication(1L, "message", 1L)).thenReturn(1L);
+        mockMvc.perform(post("/job/{jobId}/application/{userId}", 1L, 1L)
+                        .param("messageApplication", "message"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    void postJobApplication_failUserNotLoggedIn_shouldReturnRedirectJson() throws Exception {
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(false);
+        when(jobPostingService.isJobPosted(1L)).thenReturn(true);
+        when(jobPostingService.getJobPostingByJobId(1L))
+                .thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
+        when(jobValidator.validateApplication(anyString())).thenReturn(Collections.emptyMap());
+        when(jobApplicationService.createApplication(1L, "message", 1L)).thenReturn(1L);
+        mockMvc.perform(post("/job/{jobId}/application/{userId}", 1L, 1L)
+                        .param("messageApplication", "message"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.redirect").value("redirect:/login"));
+    }
+    @Test
+    void postJobApplication_failJobNotPosted_shouldReturnRedirectJson() throws Exception {
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
+        when(jobPostingService.isJobPosted(1L)).thenReturn(false);
+        mockMvc.perform(post("/job/{jobId}/application/{userId}", 1L, 1L)
+                        .param("messageApplication", "message"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.redirect").value("redirect:/main"));
+    }
+
+
 }
