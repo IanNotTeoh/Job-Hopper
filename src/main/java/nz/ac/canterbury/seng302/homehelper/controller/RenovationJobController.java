@@ -407,10 +407,14 @@ public class RenovationJobController {
             return redirect;
         }
         boolean isPosted = isJobPosted(jobId);
+        boolean userHasApplied = jobPostingService.hasUserAppliedToPostedJob(jobId, userId);
         if(sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             model.addAttribute(USER_OWNS_JOB, true);
             model.addAttribute("isPosted", isPosted);
+
+            model.addAttribute("userHasApplied", false);
         } else {
+            //TODO: call service check to see if user has applied to job
             model.addAttribute(USER_OWNS_JOB, false);
             if (!isPosted) {
                 return REDIRECT_MAIN;
@@ -916,6 +920,10 @@ public class RenovationJobController {
         }
         if (!isJobPosted(jobId)) {
             response.put("redirect",REDIRECT_MAIN);
+            return response;
+        }
+        if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
+            response.put("errors", "You have already applied to this job");
             return response;
         }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();

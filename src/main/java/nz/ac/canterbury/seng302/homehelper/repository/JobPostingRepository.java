@@ -59,4 +59,12 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      */
     @Query("SELECT jp FROM JobPosting jp")
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
+
+    //TODO: add javadoc
+    @Query("SELECT CASE WHEN COUNT(ja) > 0 THEN true ELSE false END" +
+            " FROM  JobPosting jp " +
+            " JOIN jp.jobApplications ja " +
+            "  WHERE jp.jobPostingId = :jobPostingId\n" +
+            "  AND ja.user.uid = :userUid")
+    Boolean hasUserAppliedForPostedJob(@Param("job_posting_id") Long jobPostingId, @Param("user_id")Long userId);
 }

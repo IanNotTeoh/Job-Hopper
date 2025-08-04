@@ -37,8 +37,8 @@ public class JobPostingService {
      * @param value  The assigned point value for the job
      */
     public JobPosting createJobPosting(Job job, int people, int value) {
-        JobPosting jobPosting = new JobPosting( job, people, value);
-       jobPostingRepository.save(jobPosting);
+        JobPosting jobPosting = new JobPosting(job, people, value);
+        jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
         return jobPosting;
@@ -145,5 +145,15 @@ public class JobPostingService {
                 })
                 .toList();
         return new PageImpl<>(validJobs, jobPostings.getPageable(), jobPostings.getTotalElements());
+    }
+
+    //TODO: add Javadoc
+    public boolean hasUserAppliedToPostedJob(Long jobId, long userId) {
+        Optional<JobPosting> postedJob = jobPostingRepository.findJobPostingByJobId(jobId);
+        if (postedJob.isEmpty()) {
+            return false; //TODO: ADdd/ throw correct error message
+        }
+        Long postedJobId = postedJob.get().getJobPostingId();
+        return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
     }
 }
