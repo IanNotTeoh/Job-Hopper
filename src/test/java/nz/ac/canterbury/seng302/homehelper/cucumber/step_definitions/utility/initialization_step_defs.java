@@ -90,17 +90,29 @@ public class initialization_step_defs {
         }
         cucumberTestContext.currentJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId()).orElseThrow();
     }
+
+    @Given("there is a posted job")
+    public void thereIsAPostedJob() {
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        Job job = new Job("Job", "Description", LocalDate.of(2030, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
+        jobService.updateJob(job);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+    }
+
     @Given("there is an existing job posted by another user")
     public void there_is_an_existing_job_posted_by_another_user() {
         cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
-        cucumberTestContext.otherUser =userService.addUser(cucumberTestContext.otherUser );
-        RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser ));
+        cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
+        RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser));
         List<Room> roomsList = new ArrayList<>();
         String jobName = "OtherJob Job";
         String jobDescription = "OtherJob description";
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        Job job= jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
+        Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
 
-        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job,2,3);
+        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job, 2, 3);
     }
 }

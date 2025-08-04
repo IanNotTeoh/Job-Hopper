@@ -150,8 +150,8 @@ public class RenovationService {
      *
      * @param renovationRecord the record being updated
      */
-    public void updateRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
-        renovationRepository.save(renovationRecord);
+    public RenovationRecord updateRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
+        return renovationRepository.save(renovationRecord);
     }
 
     /**
