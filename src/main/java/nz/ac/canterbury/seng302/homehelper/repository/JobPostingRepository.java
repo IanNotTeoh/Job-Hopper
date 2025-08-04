@@ -57,6 +57,6 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @param pageable Pagination information (page number, size, sort)
      * @return A page of job postings
      */
-    @Query("SELECT jp FROM JobPosting jp")
-    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
+    @Query("SELECT jp FROM JobPosting jp WHERE jp.title or jp.des")
+    Page<JobPosting> findAllPagedJobPostings(Pageable pageable, String search);
 }

@@ -12,11 +12,27 @@
     <script th:src="@{/javascript/searchResults.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/javascript/searchJob.js}"></script>
 </head>
 
 <body id="pageWithNavbar" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main/}">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
+<!-- Search bar -->
+<div class="container">
+<form class="d-flex">
+    <div class="input-group h-15 mt-1 my-3">
+        <input aria-label="Search" class="form-control" id="searchBox" placeholder="Search..."
+               type="search"/>
+        <button class="btn btn-md btn-primary"
+                id="searchButton" onclick="submitSearch()" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+            </svg>
+        </button>
+    </div>
+</form>
+</div>
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
     <h3 class="card-title">No job postings found!</h3>
 </div>

@@ -108,9 +108,9 @@ public class JobPostingService {
      *
      * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
      */
-    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize) {
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize,String search) {
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        Page<JobPosting> allJobs = jobPostingRepository.findAllPagedJobPostings(pageable);
+        Page<JobPosting> allJobs = jobPostingRepository.findAllPagedJobPostings(pageable,search);
         return filterExpiredJobPostings(allJobs);
     }
 

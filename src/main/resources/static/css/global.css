@@ -27,6 +27,12 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title {
     text-align: center;
     color: #001A59;
 }
+#searchBox {
+    background-color: #FFFFFF !important;
+    color: #222222 !important;
+    height: 3rem;
+
+}
 
 label.form-label {
     color: #001A59;
@@ -139,6 +145,20 @@ span.requiredText {
     color 0.3s ease-in-out,
     transform 0.2s ease,
     border 0.3s ease-in-out;
+}
+
+#searchButton {
+    width: 6rem;
+    background-color: #5699e3 !important;
+    transition: color 0.3s ease;
+    border: none;
+    outline: none;
+}
+#searchButton:hover {
+    transform: scale(1.05);
+    background: #001A59 !important;
+
+
 }
 
 #addInput:hover {
