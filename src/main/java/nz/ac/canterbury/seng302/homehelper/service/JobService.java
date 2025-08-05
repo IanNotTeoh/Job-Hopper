@@ -33,7 +33,6 @@ public class JobService {
     private final RenovationService renovationService;
     private final TagRepository tagRepository;
 
-
     @Value("${app.image-path-directory}")
     private String imagePathDirectory;
 
