@@ -6,7 +6,6 @@ window.submitSearch = function () {
     if (searchTerm != null) {
         console.log(searchTerm);
         window.location.href = `${urlPrefix}/main?pageNo=${pageNo}&searchString=${encodeURIComponent(searchTerm)}`;
-
     }
 };
 

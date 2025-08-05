@@ -254,7 +254,6 @@ public class U6006_browse_jobs_step_defs {
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
                 .andReturn();
-
     }
 
     @Then("I should see all posted jobs whose title or description contains that term")
@@ -269,7 +268,6 @@ public class U6006_browse_jobs_step_defs {
                 .map(jp -> jp.getAssociatedJob())
                 .allMatch(job -> job.getName().toLowerCase().contains(searchTerm)
                         || job.getDescription().toLowerCase().contains(searchTerm));
-
         Assertions.assertTrue(allMatch, "Not all returned job postings match the search term");
     }
 }

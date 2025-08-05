@@ -123,14 +123,11 @@ public class initialization_step_defs {
         RenovationRecord renovation = renovationService.newRenovationRecord(
                 new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser)
         );
-
         List<Room> roomsList = new ArrayList<>();
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-
         for (int i = 1; i <= 10; i++) {
             String jobName = "OtherJob Job " + i;
             String jobDescription = "OtherJob description " + i;
-
             Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
             jobPostingService.createJobPosting(job, 2, 3);
         }

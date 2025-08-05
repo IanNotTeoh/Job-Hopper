@@ -119,7 +119,6 @@ class MainControllerIntegrationTest {
                 LocalDate.now().minusDays(1),renovationRecord2);
         jobRepository.save(job5Exp);
         jobPostingService.createJobPosting(job5Exp,1,2);
-
     }
 
     @Test
@@ -259,7 +258,6 @@ class MainControllerIntegrationTest {
                 .andExpect(model().attribute("allJobPostings",
                         hasProperty("content", hasSize(0))));
     }
-
     @Test
     void testMainSearchReturnsJobsMatchingQuery_MoreThanOneMatch() throws Exception {
         saveUser(validUserImage);

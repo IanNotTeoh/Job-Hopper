@@ -8,10 +8,11 @@ Feature: Browse Jobs
     Given I am on the main page
     Then I can see a list of jobs that have been posted
 
-    Scenario: AC3- get PostedJobs Matching Search
-      Given there are many existing jobs posted by another user
-      When I am on the main page and enter a search term and click search
-      Then I should see all posted jobs whose title or description contains that term
+  Scenario: AC3- get PostedJobs Matching Search
+    Given there are many existing jobs posted by another user
+    When I am on the main page and enter a search term and click search
+    Then I should see all posted jobs whose title or description contains that term
+
   Scenario: AC4 - Pagination navigation buttons.
     Given there is more than 10 pages worth of posted jobs
     When I see the paginated list of jobs

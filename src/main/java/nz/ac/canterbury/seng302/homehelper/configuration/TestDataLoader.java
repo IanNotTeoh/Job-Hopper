@@ -81,7 +81,6 @@ public class TestDataLoader {
                      LocalDate.now().plusDays(1),createdRecord);
              jobService.updateJob(jobAdded);
              jobPostingService.createJobPosting(jobAdded,2,3);
-
          }
     }
 }
