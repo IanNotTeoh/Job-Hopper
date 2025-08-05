@@ -42,18 +42,29 @@ public class MainController {
         this.jobPostingService = jobPostingService;
     }
 
-    /**
-     * Checks the current user using the {@link SecurityContextHolder} to see if they exist, and if so,
-     * retrieves their name and id with which to populate the navbar. Then, redirects back to the app's main page.
-     * <br><br>
-     * If any errors occur, no attributes are passed, and the page is routed to accordingly.
-     *
-     * @return Pathing back to fragment occurrence
-     */
+/**
+ * Handles requests to the main page of the application.
+ * <p>
+ * This method:
+ * <ul>
+ *   <li>Retrieves the currently authenticated user's email from the {@link SecurityContextHolder}.</li>
+ *   <li>If the user is valid, fetches their profile and populates the navbar with their name and ID.</li>
+ *   <li>Fetches paginated job postings and related job images to display on the main page.</li>
+ *   <li>Redirects to the login page if the user is not authenticated or their profile cannot be found.</li>
+ * </ul>
+ * </p>
+ *
+ * @param model        Spring MVC model used to pass attributes to the view
+ * @param pageNo       Page number for paginated job listings (default 0)
+ * @param pageSize     Number of job postings per page (default 6)
+ * @param searchString Optional search keyword to filter job postings
+ * @return The main page view ("main.html") or a redirect to the login page if authentication fails
+ * */
     @GetMapping("/main")
     public String getMainPage(Model model,
                               @RequestParam(defaultValue = "0") int pageNo,
-                              @RequestParam(defaultValue = "6") int pageSize) {
+                              @RequestParam(defaultValue = "6") int pageSize,
+                              @RequestParam(defaultValue = "") String searchString) {
         logger.info("GET /main");
         String userEmail;
         try {
@@ -69,10 +80,11 @@ public class MainController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize);
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize,searchString);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
 
         return "main.html";
     }
+
 }
