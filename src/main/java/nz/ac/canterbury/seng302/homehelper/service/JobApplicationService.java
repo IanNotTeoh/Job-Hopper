@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -8,6 +9,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Service class responsible for managing job applications.
@@ -24,6 +28,7 @@ public class JobApplicationService {
     private final JobApplicationRepository jobApplicationRepository;
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
+    private final UserService userService;
 
     /**
      * Constructs a new {@code JobApplicationService} with required
@@ -35,10 +40,11 @@ public class JobApplicationService {
      * @param userRepository           the repository for accessing users
      */
     @Autowired
-    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository) {
+    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository, UserService userService) {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;
         this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     /**
@@ -74,5 +80,20 @@ public class JobApplicationService {
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
         return jobApplication.getJobApplicationId();
+    }
+
+    /**
+     * Service method that takes in a Job's list of application and returns a list of JobApplication DTOs for ease of display
+     * on the front end
+     *
+     * @param applications list of {@link JobApplication}
+     * @return list of {@link JobApplicationDTO}
+     */
+    public List<JobApplicationDTO> getJobApplicationDTOs(List<JobApplication> applications) {
+        List<JobApplicationDTO> jobApplicationDTOs = new ArrayList<>();
+        for (JobApplication jobApplication : applications) {
+            jobApplicationDTOs.add(new JobApplicationDTO(jobApplication, userService.getUserProfilePicPath(jobApplication.getUser())));
+        }
+        return jobApplicationDTOs;
     }
 }

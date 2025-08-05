@@ -19,13 +19,11 @@ import java.util.Optional;
 @Service
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
-    private final JobService jobService;
     private final JobRepository jobRepository;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService, JobRepository jobRepository) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
-        this.jobService = jobService;
         this.jobRepository = jobRepository;
     }
 
@@ -37,8 +35,8 @@ public class JobPostingService {
      * @param value  The assigned point value for the job
      */
     public JobPosting createJobPosting(Job job, int people, int value) {
-        JobPosting jobPosting = new JobPosting( job, people, value);
-       jobPostingRepository.save(jobPosting);
+        JobPosting jobPosting = new JobPosting(job, people, value);
+        jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
         return jobPosting;
