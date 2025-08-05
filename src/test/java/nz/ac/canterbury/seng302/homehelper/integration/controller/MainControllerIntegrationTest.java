@@ -235,7 +235,7 @@ class MainControllerIntegrationTest {
         Assertions.assertTrue(modelJobs.isEmpty());
     }
     @Test
-    void testMainSearchReturnsJobsMatchingQuery() throws Exception {
+    void mainSearch_givenExactQuery_returnsSingleMatchingJob() throws Exception {
         saveUser(validUserImage);
         userRepository.save(validUser);
         populateJobForSearch();
@@ -247,7 +247,7 @@ class MainControllerIntegrationTest {
                         hasProperty("content", hasSize(1))));
     }
     @Test
-    void testMainSearchReturnsJobsMatchingQuery_Expiry() throws Exception {
+    void mainSearch_givenExpiredJobTitle_returnsNoResults() throws Exception {
         saveUser(validUserImage);
         userRepository.save(validUser);
         populateJobForSearch();
@@ -259,7 +259,7 @@ class MainControllerIntegrationTest {
                         hasProperty("content", hasSize(0))));
     }
     @Test
-    void testMainSearchReturnsJobsMatchingQuery_MoreThanOneMatch() throws Exception {
+    void mainSearch_givenPartialQuery_returnsMultipleMatchingJobs() throws Exception {
         saveUser(validUserImage);
         userRepository.save(validUser);
         populateJobForSearch();

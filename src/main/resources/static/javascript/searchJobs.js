@@ -4,7 +4,6 @@ window.submitSearch = function () {
     const urlPrefix = document.head.getAttribute('data-context-path') || "";
 
     if (searchTerm != null) {
-        console.log(searchTerm);
         window.location.href = `${urlPrefix}/main?pageNo=${pageNo}&searchString=${encodeURIComponent(searchTerm)}`;
     }
 };

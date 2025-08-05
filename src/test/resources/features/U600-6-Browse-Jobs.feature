@@ -53,8 +53,9 @@ Feature: Browse Jobs
     When I see the list of posted jobs
     Then that job posting is not visible on the page for browsing job postings
 
-  #TODO: Implement this test during the Search Bar task (T1)
-#  Scenario: AC12 - Expired Jobs aren't searchable.
-#    Given that a job posting is past its job’s due date
-#    When a user is searching posted jobs
-#    Then that job posting is not visible in search results
+
+  Scenario: AC12 - Expired Jobs aren't searchable.
+    Given there are many existing jobs posted by another user
+    And At least one job posting has a date in the past (expired)
+    When I go to the main page, enter the title of the expired job in the search bar, and click Search
+    Then The expired job posting is not displayed in the search results

@@ -146,7 +146,7 @@ class JobPostingServiceTest {
         Assertions.assertEquals(28, testPosting.getRequestedPeople());
     }
     @Test
-    void testSearchResults_OnlyNotExpired_PostedJobs() {
+    void jobPostingSearch_givenNoQuery_returnsOnlyNonExpiredJobs() {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,6,"");
         Assertions.assertFalse(jobPostings.getContent().isEmpty());
         Assertions.assertEquals(4, jobPostings.getTotalElements());
@@ -154,7 +154,7 @@ class JobPostingServiceTest {
     }
 
     @Test
-    void testSearchResults_MatchLoweCase_PostedJobs() {
+    void  jobPostingSearch_givenLowercaseQuery_returnsMatchingJobs() {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
                 6,"kitchen");
         Assertions.assertFalse(jobPostings.getContent().isEmpty());
@@ -163,7 +163,7 @@ class JobPostingServiceTest {
     }
 
     @Test
-    void testSearchResults_MatchUpperCase_PostedJobs() {
+    void jobPostingSearch_givenUppercaseQuery_returnsMatchingJobs() {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
                 6,"CLEAN");
         Assertions.assertFalse(jobPostings.getContent().isEmpty());
@@ -177,7 +177,7 @@ class JobPostingServiceTest {
         );
     }
     @Test
-    void testSearchResults_MatchDescription_PostedJobs() {
+    void jobPostingSearch_givenDescriptionQuery_returnsMatchingJob() {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
                 6,"please clean all toilet");
         Assertions.assertFalse(jobPostings.getContent().isEmpty());
@@ -191,7 +191,7 @@ class JobPostingServiceTest {
 
     }
     @Test
-    void testSearchResults_ExpireJob_EmptyResult() {
+    void jobPostingSearch_givenExpiredJobTitle_returnsNoResults() {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
                 6,"minus 1 day");
         Assertions.assertTrue(jobPostings.getContent().isEmpty());

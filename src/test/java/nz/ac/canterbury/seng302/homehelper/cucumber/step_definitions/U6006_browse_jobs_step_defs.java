@@ -7,10 +7,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -30,6 +27,9 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -274,4 +274,52 @@ public class U6006_browse_jobs_step_defs {
 
         Assertions.assertTrue(allMatch, "Not all returned job postings match the search term");
     }
+
+    @And("At least one job posting has a date in the past \\(expired)")
+    public void atLeastOneJobPostingHasADateInThePastExpired() {
+        RenovationRecord renovation = renovationService.newRenovationRecord(
+                new RenovationRecord("Test Renovation with expiry day",
+                        "A renovation description",
+                        cucumberTestContext.otherUser)
+        );
+
+        List<Room> roomsList = new ArrayList<>();
+        String dueDate = LocalDate.now().minusDays(10)
+                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+        Job job = jobService.createJob(
+                "This job is expired",
+                "This is the description of an expired job",
+                roomsList,
+                dueDate,
+                renovation
+        );
+
+        jobPostingService.createJobPosting(job, 2, 3);
+    }
+
+    @When("I go to the main page, enter the title of the expired job in the search bar, and click Search")
+    public void iGoToTheMainPageEnterTheTitleOfTheExpiredJobInTheSearchBarAndClickSearch() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main")
+                        .param("searchString", "This job is expired"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    @Then("The expired job posting is not displayed in the search results")
+    public void theExpiredJobPostingIsNotDisplayedInTheSearchResults() {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView, "ModelAndView should not be null");
+
+        Page<JobPosting> jobPostings = (Page<JobPosting>) modelAndView.getModel().get("allJobPostings");
+        Assertions.assertNotNull(jobPostings, "Job postings page should be in the model");
+
+        boolean containsExpiredJob = jobPostings.getContent().stream()
+                .anyMatch(jobPosting -> jobPosting.getAssociatedJob().getName().equals(
+                        "This job is expired"));
+
+        Assertions.assertFalse(containsExpiredJob, "Expired job should not appear in search results");
+    }
+
 }
