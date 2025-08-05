@@ -76,8 +76,6 @@ public class JobApplicationService {
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
-        Subscription currentJobSubscription = new Subscription("applicant", jobPosting, userProfile);
-        subscriptionService.subscribe(currentJobSubscription);
         return jobApplication.getJobApplicationId();
     }
 }

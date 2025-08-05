@@ -45,9 +45,6 @@ public class JobPostingService {
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
 
-        Subscription currentJobSubscription = new Subscription("owner", jobPosting, job.getRenovationRecord().getUserProfile());
-        subscriptionService.subscribe(currentJobSubscription);
-
         return jobPosting;
     }
 

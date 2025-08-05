@@ -24,7 +24,7 @@ public class SubscriptionService {
         messagingTemplate.convertAndSend("/topic/job/" + subscription.getJobPosting().getJobPostingId() + "/type/" + subscription.getUserProfile().getUid() , message);
     }
 
-    public Subscription getSubscriptionBySubscriberAndJobId(Long userId, Long jobId) {
-        return subscriptionRepository.findBySubscriberAndJobPosting(userId, jobId);
+    public Subscription getSubscriptionBySubscriberAndJobId(Long userId, Long jobPostingId) {
+        return subscriptionRepository.findBySubscriberAndJobPosting(userId, jobPostingId);
     }
 }

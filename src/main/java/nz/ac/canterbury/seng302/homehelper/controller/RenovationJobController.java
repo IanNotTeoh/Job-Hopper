@@ -935,14 +935,13 @@ public class RenovationJobController {
         try {
             jobApplicationService.createApplication(jobId, messageApplication, userId);
 
-            Subscription newApplicantSubscription = new Subscription("applicant", jobPostingService.getJobPostingByJobId(jobId).get(), userService.getUserById(userId).get());
+            JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
+            Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, userService.getUserById(userId).get());
             subscriptionService.subscribe(newApplicantSubscription);
 
             UserProfile jobOwner = jobService.getOneJob(jobId).get().getRenovationRecord().getUserProfile();
-            Subscription existingOwnerSubscription = subscriptionService.getSubscriptionBySubscriberAndJobId(jobOwner.getUid(), jobId);
+            Subscription existingOwnerSubscription = subscriptionService.getSubscriptionBySubscriberAndJobId(jobOwner.getUid(), jobPosting.getJobPostingId());
             subscriptionService.sendJobNotification(existingOwnerSubscription, "Does this work");
-
-            logger.info("HELLO IT RAN");
 
             response.put("success",true);
         } catch (RuntimeException e) {
