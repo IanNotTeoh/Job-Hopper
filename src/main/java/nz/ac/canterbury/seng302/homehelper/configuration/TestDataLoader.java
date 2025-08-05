@@ -74,13 +74,15 @@ public class TestDataLoader {
                 userService.updateUser(user);
             }
         }
-        RenovationRecord createdRecord = new RenovationRecord("renovation", "i need to get some work done", usersToAdd.get(4));
-        renovationService.addRenovationRecord(createdRecord);
-        for (int i = 0; i < 100; i++) {
-            Job jobAdded = new Job("job" + i, "this is a job" + i + "yep",
-                    LocalDate.now().plusDays(1), createdRecord);
-            jobService.updateJob(jobAdded);
-            jobPostingService.createJobPosting(jobAdded, 2, 3);
+        if (renovationService.getRenovationRecord("renovation", usersToAdd.get(4).getUid().intValue()) != null) {
+            RenovationRecord createdRecord = new RenovationRecord("renovation", "i need to get some work done", usersToAdd.get(4));
+            renovationService.addRenovationRecord(createdRecord);
+            for (int i = 0; i < 100; i++) {
+                Job jobAdded = new Job("job" + i, "this is a job" + i + "yep",
+                        LocalDate.now().plusDays(1), createdRecord);
+                jobService.updateJob(jobAdded);
+                jobPostingService.createJobPosting(jobAdded, 2, 3);
+            }
         }
     }
 }
