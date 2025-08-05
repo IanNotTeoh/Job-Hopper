@@ -136,7 +136,7 @@ public class JobApplicationService {
         }
 
         String template =
-                "Hi %s,%n" +
+                "Hi %s,%n%n" +
                         "%s has applied to your job posting (%s) posting (ID %d).%n" +
                         "%s%n" +
                         "Please log in to HomeHelper to review and respond to this application.%n%n" +
