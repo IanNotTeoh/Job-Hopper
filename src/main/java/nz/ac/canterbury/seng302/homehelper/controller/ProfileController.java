@@ -99,15 +99,31 @@ public class ProfileController {
     }
 
     /**
-     * Displays the profile of the provided user id. Checks if the given id is the same user as the
-     * current logged in User tracked by {@link SecurityContextHolder}
-     * <br><br>
-     * If the user ids do not match, redirect to the error page
+     * Displays the profile page for the specified user.
+     * <p>
+     * If the user is not logged in, they are redirected to the login page.
+     * If the requested user does not exist, the "notFound.html" page is returned.
+     * </p>
      *
-     * @param userId the user id to display
-     * @param model  representation of relevant user values set to parameters
-     * @return userProfile on success else forward:/error
+     * <p>
+     * Additionally:
+     * <ul>
+     *     <li>Sets the {@code myProfile} attribute to true if the logged-in user
+     *         is viewing their own profile, otherwise false.</li>
+     *     <li>Determines if the request originated from a job posting page (via the Referer header)
+     *         to enable the "Back to Job" button with the Applicants tab
+     *         open.If user is owner of profile back to job will never show</li>
+     * </ul>
+     * </p>
+     *
+     * @param userId  the ID of the user whose profile is being viewed
+     * @param model   the model used to pass profile attributes to the view
+     * @param request the HTTP request, used to retrieve the Referer and URI
+     * @return the "userProfile" view on success,
+     *         "notFound.html" if the user does not exist,
+     *         or a redirect to the login page if the user is not authenticated
      */
+
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
         if (! sessionValidator.isUserLoggedIn()) {

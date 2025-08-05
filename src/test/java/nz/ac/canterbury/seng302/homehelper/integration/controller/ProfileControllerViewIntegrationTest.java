@@ -2,9 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,15 +20,21 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class ProfileControllerViewIntegrationTest {
+ class ProfileControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private UserProfile user2;
+    private Job createdJob;
+    private JobPosting jobPosting;
     @Autowired
     private final AuthenticationManager authenticationManager;
     private MockMvc mockMvc;
@@ -39,6 +46,14 @@ public class ProfileControllerViewIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private ProfileController profileController;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private RenovationService renovationService;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private JobApplicationService jobApplicationService;
 
     @Autowired
     public ProfileControllerViewIntegrationTest(AuthenticationManager authenticationManager) {
@@ -65,15 +80,32 @@ public class ProfileControllerViewIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(key);
     }
 
+    private void saveUser2() {
+         user2 = new UserProfile("Kay","Smith","ksmith@gmail.com",
+                "P4$$word");
+        userService.addUser(user2);
+
+    }
+    private void addRenovstionAndPostedJobToUser1() {
+        RenovationRecord renovationRecord = new RenovationRecord("Home","this" +
+                " is new",validUser);
+        renovationService.addRenovationRecord(renovationRecord);
+        createdJob =jobService.createJob("job1","this is a job",
+                new ArrayList<>(),
+                String.valueOf(LocalDate.now().plusDays(10)),renovationRecord);
+
+        jobPosting =jobPostingService.createJobPosting(createdJob,2,1);
+    }
+
     @Test
-    public void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
+     void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
         mockMvc.perform(get("/redirect-user-profile"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/login"));
     }
 
     @Test
-    public void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
+     void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
         saveUser1();
 
         mockMvc.perform(get("/redirect-user-profile"))
@@ -82,9 +114,7 @@ public class ProfileControllerViewIntegrationTest {
     }
 
     @Test
-    public void TryToViewUserProfile2_UserLoggedInIsNotUser2_RedirectedToErrorPage() throws Exception {
-        saveUser1();
-
+     void TryToViewUserProfile2_UserNotLoggedIn_RedirectedToErrorPage() throws Exception {
         mockMvc.perform(get("/profile/2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/login"));
@@ -92,7 +122,7 @@ public class ProfileControllerViewIntegrationTest {
     }
 
     @Test
-    public void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
+     void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
         saveUser1();
         System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
         mockMvc.perform(get("/profile/1"))
@@ -101,8 +131,62 @@ public class ProfileControllerViewIntegrationTest {
                 .andExpect(model().attribute("firstName", validUser.getFirstName()))
                 .andExpect(model().attribute("lastName", validUser.getLastName()))
                 .andExpect(model().attribute("email", validUser.getEmail()))
-                .andExpect(model().attribute("timeStamp", validUser.getCreatedTimestamp()));
+                .andExpect(model().attribute("timeStamp", validUser.getCreatedTimestamp()))
+                .andExpect(model().attribute("fromJobDetail", false))
+                .andExpect(model().attribute("myProfile", true));
 
+    }
+    @Test
+     void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
+        saveUser1();
+        saveUser2();
+        System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
+        mockMvc.perform(get("/profile/2"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(("userProfile")))
+                .andExpect(model().attribute("firstName", user2.getFirstName()))
+                .andExpect(model().attribute("lastName", user2.getLastName()))
+                .andExpect(model().attribute("email", user2.getEmail()))
+                .andExpect(model().attribute("timeStamp",
+                        user2.getCreatedTimestamp()))
+                .andExpect(model().attribute("myProfile", false)) // no edit
+                .andExpect(model().attribute("fromJobDetail", false)); // not
+        // back to renovation page
+    }
+    @Test
+     void ViewUserProfile_FromJobPosting_UserLoggedIn_ApplicantProfileShownWithBackLink() throws Exception {
+        saveUser1();
+        addRenovstionAndPostedJobToUser1();
+        saveUser2();
+        jobApplicationService.createApplication(jobPosting.getJobPostingId(),
+                "please hire me",user2.getUid());
+        String refererUrl = "/local/renovation/job/" + jobPosting.getJobPostingId();
+
+        mockMvc.perform(get("/profile/" + user2.getUid())
+                        .header("Referer", refererUrl))
+                .andExpect(status().isOk())
+                .andExpect(view().name("userProfile"))
+                .andExpect(model().attribute("myProfile", false))
+                .andExpect(model().attribute("fromJobDetail", true))
+                .andExpect(model().attribute("backLink", refererUrl + "#viewApplicants"));
+
+    }
+    @Test
+     void ViewUserProfile_FromJobPosting_UserLoggedIn_OwnerJobShownWithoutBackLink_() throws Exception {
+        saveUser1();
+        addRenovstionAndPostedJobToUser1();
+        saveUser2();
+        jobApplicationService.createApplication(jobPosting.getJobPostingId(),
+                "please hire me",user2.getUid());
+        String refererUrl = "/local/renovation/job/" + jobPosting.getJobPostingId();
+
+        mockMvc.perform(get("/profile/" + validUser.getUid())
+                        .header("Referer", refererUrl))
+                .andExpect(status().isOk())
+                .andExpect(view().name("userProfile"))
+                .andExpect(model().attribute("myProfile", true))
+                .andExpect(model().attribute("fromJobDetail", false))
+                .andExpect(model().attribute("backLink", refererUrl));
     }
 }
 
