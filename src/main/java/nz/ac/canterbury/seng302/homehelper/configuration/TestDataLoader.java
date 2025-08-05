@@ -1,7 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.configuration;
 
 import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -12,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +41,8 @@ public class TestDataLoader {
     private RenovationService renovationService;
     @Autowired
     private JobService jobService;
+    @Autowired
+    private  JobPostingService jobPostingService;
 
     /**
      * Executes test data loading logic after the application context is initialized.
@@ -67,6 +74,14 @@ public class TestDataLoader {
                 logger.info("Initial user " + user.getEmail() + " already exists");
             }
         }
+        RenovationRecord createdRecord =new RenovationRecord("renovation","i need to get some work done", usersToAdd.get(4));
+        renovationService.addRenovationRecord(createdRecord);
+         for (int i=0 ; i<100;i++){
+             Job jobAdded= new Job("job"+i,"this is a job"+i+"yep",
+                     LocalDate.now().plusDays(1),createdRecord);
+             jobService.updateJob(jobAdded);
+             jobPostingService.createJobPosting(jobAdded,2,3);
+         }
     }
 }
 
