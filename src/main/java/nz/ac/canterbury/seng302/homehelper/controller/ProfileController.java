@@ -110,16 +110,31 @@ public class ProfileController {
      */
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
-        if (sessionValidator.isUserLoggedIn(userId)) {
-            Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
-            if (userToDisplay.isPresent()) {
-                UserProfile user = userToDisplay.get();
-                addProfileFields(model, user, request);
-                return "userProfile";
-            }
+        if (! sessionValidator.isUserLoggedIn()) {
+            return REDIRECT_LOGIN;
         }
-        return REDIRECT_LOGIN;
+        Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
+        if (userToDisplay.isEmpty()) {
+            return "notFound.html";
+        }
+        boolean myProfile=
+                sessionValidator.isUserLoggedInCheckinItsOwnData(userId);
+
+        UserProfile user = userToDisplay.get();
+        String referer = request.getHeader("Referer");
+        boolean fromJobDetail = referer != null
+                && referer.contains("/job")
+                && referer.contains("/local/renovation") && !myProfile ;
+
+        if (fromJobDetail && !referer.contains("#viewApplicants")) {
+            referer+= "#viewApplicants";
+        }
+
+        addProfileFields(model, user, request,myProfile,referer,fromJobDetail);
+        return "userProfile";
+
     }
+
 
     /**
      * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
@@ -236,7 +251,7 @@ public class ProfileController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /edit-profile");
         try {
-            if (!this.sessionValidator.isUserLoggedIn(userId)) {
+            if (!this.sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
                 model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
                 return REDIRECT_LOGIN;
             }
@@ -361,7 +376,7 @@ public class ProfileController {
             return "redirect:";
         }
 
-        if (!sessionValidator.isUserLoggedIn(userId)) {
+        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
             model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
             return REDIRECT_LOGIN;
         }
@@ -466,7 +481,8 @@ public class ProfileController {
      * @param loggedInUser the logged-in UserProfile
      */
     private void addProfileFields(Model model, UserProfile loggedInUser,
-                                  HttpServletRequest request
+                                  HttpServletRequest request,
+                                  boolean myProfile,String referer,boolean fromJobDetail
     ) {
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
@@ -474,5 +490,8 @@ public class ProfileController {
         model.addAttribute("email", loggedInUser.getEmail());
         model.addAttribute("timeStamp", loggedInUser.getCreatedTimestamp());
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("myProfile", myProfile);
+        model.addAttribute("fromJobDetail", fromJobDetail);
+        model.addAttribute("backLink", referer);
     }
 }

@@ -82,7 +82,7 @@ public class U6001_add_image_to_job_step_defs {
         userRepository.deleteAll();
 
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 

@@ -69,7 +69,7 @@ public class U6006_browse_jobs_step_defs {
         jobRepository.deleteAll();
         renovationRepository.deleteAll();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(true);
     }
 
     @After("@browse-job")

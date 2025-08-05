@@ -44,7 +44,7 @@ public class TagController {
      * @return string of the redirect path, null if the user is authenticated
      */
     private String checkAuthenticatedUser(Long userId, Long jobId) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
+        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
             logger.info("GET /login");
             return REDIRECT_LOGIN;
         }

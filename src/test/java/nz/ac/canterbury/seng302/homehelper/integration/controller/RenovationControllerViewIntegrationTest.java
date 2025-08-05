@@ -103,7 +103,7 @@ class RenovationControllerViewIntegrationTest {
     void testViewRecord_ValidUserAndRecord_ReturnsRecordPage() throws Exception {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(savedUser.getUid(), savedRenovation.getRenovationId())).thenReturn(true);
         mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "1")
@@ -120,7 +120,7 @@ class RenovationControllerViewIntegrationTest {
     @Test
     void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
         saveUser();
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(false);
         mockMvc.perform(get("/renovation/1/view/1")).andExpect(view().name("loggedInError"));
     }
 
@@ -128,7 +128,7 @@ class RenovationControllerViewIntegrationTest {
     @Transactional
     void testPagination_PageOutOfRange_NotFoundPage() throws Exception {
         saveUser();
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
                 .thenReturn(true);
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
@@ -143,7 +143,7 @@ class RenovationControllerViewIntegrationTest {
     @Transactional
     void testPagination_InvalidNegativePage_NotFoundPage() throws Exception {
         saveUser();
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(savedUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
                 .thenReturn(true);
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
@@ -159,7 +159,7 @@ class RenovationControllerViewIntegrationTest {
         saveUser();
         RenovationRecord publicRecord1 = new RenovationRecord("user 1 public record", "its public", savedUser);
         publicRecord1.setPublicity(true);
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(savedUser.getUid())).thenReturn(true);
         RenovationRecord savedRenovation = renovationService.addRenovationRecord(publicRecord1);
         mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "0")
@@ -181,7 +181,7 @@ class RenovationControllerViewIntegrationTest {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!"));
-        when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(user2.getUid())).thenReturn(true);
 
         mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "1")

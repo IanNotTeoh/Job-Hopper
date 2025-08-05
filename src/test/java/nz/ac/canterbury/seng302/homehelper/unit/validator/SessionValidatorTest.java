@@ -43,7 +43,7 @@ class SessionValidatorTest {
         saveUser1();
         Mockito.when(userService.getUserByEmail(validUser1.getEmail())).thenReturn(Optional.of(validUser1));
         SessionValidator sessionValidator = new SessionValidator(userService, Mockito.mock(RenovationService.class), jobService);
-        Assertions.assertFalse(sessionValidator.isUserLoggedIn(3213L));
+        Assertions.assertFalse(sessionValidator.isUserLoggedInCheckinItsOwnData(3213L));
     }
 
     @Test
@@ -51,7 +51,7 @@ class SessionValidatorTest {
         saveUser1();
         Mockito.when(userService.getUserByEmail(validUser1.getEmail())).thenReturn(Optional.of(validUser1));
         SessionValidator sessionValidator = new SessionValidator(userService, Mockito.mock(RenovationService.class), jobService);
-        Assertions.assertFalse(sessionValidator.isUserLoggedIn(1L));
+        Assertions.assertFalse(sessionValidator.isUserLoggedInCheckinItsOwnData(1L));
     }
 
     @Test

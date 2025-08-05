@@ -93,7 +93,7 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
+        Mockito.when(sessionValidator.isUserLoggedInCheckinItsOwnData(validUser.getUid()))
                 .thenReturn(true);
         JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
@@ -117,7 +117,7 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication_whenJobIsNotPosted() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid())).thenReturn(true);
+        Mockito.when(sessionValidator.isUserLoggedInCheckinItsOwnData(validUser.getUid())).thenReturn(true);
         mockMvc.perform(post("/job/" + "1" +
                         "/application/" + validUser.getUid())
                         .param("messageApplication", "I want to apply"))
@@ -128,7 +128,7 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication_whenMessageIsNotValid() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
+        Mockito.when(sessionValidator.isUserLoggedInCheckinItsOwnData(validUser.getUid()))
                 .thenReturn(true);
         JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
@@ -140,7 +140,7 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication_noMessage() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
+        Mockito.when(sessionValidator.isUserLoggedInCheckinItsOwnData(validUser.getUid()))
                 .thenReturn(true);
         JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +

@@ -431,7 +431,7 @@ public class RenovationJobController {
      * @return login/main page depending on the failed checks.
      */
     private String checkAuthenticatedUserWithJobIdForPosting(Long userId, Long jobId) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
+        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
             logger.info(GET_LOGIN);
             return REDIRECT_LOGIN;
         }
@@ -866,7 +866,7 @@ public class RenovationJobController {
                                    Model model) {
         logger.info("/job/post/delete/{}/{}", userId, jobId);
         try {
-            if (!sessionValidator.isUserLoggedIn(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+            if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId) || !sessionValidator.doesUserOwnThisJob(userId, jobId)) {
                 model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
                 model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
                 return LOGGED_IN_ERROR;
@@ -964,7 +964,7 @@ public class RenovationJobController {
      * @return {@code REDIRECT_LOGIN} if the user is not logged in, otherwise {@code null}
      */
     public String checkUserIsLoggedIn(Long userId) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
+        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
             return REDIRECT_LOGIN;
         }
         return null;

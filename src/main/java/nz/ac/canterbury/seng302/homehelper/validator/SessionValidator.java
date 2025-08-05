@@ -36,18 +36,45 @@ public class SessionValidator {
     /**
      * Checks to see if the logged-in user's id matches the provided uid
      *
-     * @param uid the uid to compare against the current logged in user
+     * @param uid the uid to compare against the current logged-in user
      * @return true if it matches, false otherwise
      */
-    public boolean isUserLoggedIn(Long uid) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
+    public boolean isUserLoggedInCheckinItsOwnData(Long uid) {
+        String loggedInUserEmail = getLoggedInUserEmail();
+        if (loggedInUserEmail == null) {
             return false;
         }
-        String loggedInUserEmail = authentication.getName();
         Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(loggedInUserEmail);
         return loggedInUser.isPresent() && Objects.equals(loggedInUser.get().getUid(), uid);
     }
+    /**
+     * Retrieves the email of the currently logged-in user.
+     *
+     * @return the email of the logged-in user, or null if not authenticated
+     */
+    public String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return null;
+        }
+        return authentication.getName();
+
+    }
+
+    /**
+     * Checks to see if the logged-in user's id matches the provided uid
+     *
+     * @return true if it matches, false otherwise
+     */
+    public boolean isUserLoggedIn() {
+        String loggedInUserEmail = getLoggedInUserEmail();
+        if (loggedInUserEmail == null) {
+            return false;
+        }
+        Optional<UserProfile> loggedInUser = this.userService.getUserByEmail(loggedInUserEmail);
+        return loggedInUser.isPresent() ;
+    }
+
 
     /**
      * Checks to see if the provided user owns the provided RenovationRecord
