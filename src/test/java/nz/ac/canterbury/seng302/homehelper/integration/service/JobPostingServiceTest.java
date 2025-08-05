@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -11,9 +13,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +32,7 @@ class JobPostingServiceTest {
     private RenovationService renovationService;
     private UserProfile validUser;
     private RenovationRecord renovationRecord;
+    private RenovationRecord renovationRecord2;
     private Job postableJob1;
     private Job postableJob2;
     private Location validLocation;
@@ -35,21 +40,55 @@ class JobPostingServiceTest {
     private JobService jobService;
     @Autowired
     private JobPostingService jobPostingService;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobRepository jobRepository;
 
     @BeforeEach
     void setup() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
         validUser = userRepository.save(new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!"));
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
         postableJob1 = jobService.createJob("testJob", "description", new ArrayList<Room>(), "22/09/2904", renovationRecord);
         postableJob2 = jobService.createJob("otherTestJob", "description 2", new ArrayList<Room>(), "23/09/2904", renovationRecord);
         this.validLocation = new Location(null, "Mordheim", "Ostermark", null, null);
+        renovationRecord2 =
+                renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
+
+        Job job1 = new Job("Cleaning Toilet", "please clean all toilet",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job1);
+        jobPostingService.createJobPosting(job1,1,2);
+
+        Job job2 = new Job("Cleaning KITCHEN", "CLEAN ALL ROOMS",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job2);
+        jobPostingService.createJobPosting(job2,1,2);
+
+        Job job3 = new Job("painting", "Paint all rooms in the house",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job3);
+        jobPostingService.createJobPosting(job3,1,2);
+
+        Job job4 = new Job("Flooring", "Flooring of the house kitchen",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job4);
+        jobPostingService.createJobPosting(job4,1,2);
+
+        Job job5Exp= new Job("Expire job", "minus 1 day",
+                LocalDate.now().minusDays(1),renovationRecord2);
+        jobRepository.save(job5Exp);
+        jobPostingService.createJobPosting(job5Exp,1,2);
     }
 
     @Test
     void testCreateJobPosting_PostingInformationValid_PostingIsCreated() {
-        jobPostingService.createJobPosting(postableJob1, 2, 3);
-        Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
-        Assertions.assertEquals(2, jobPostingService.getJobPostingById(1L).get().getRequestedPeople());
+        JobPosting jobPosting =jobPostingService.createJobPosting(postableJob1
+                , 2, 3);
+        Assertions.assertFalse(jobPostingService.getJobPostingById(jobPosting.getJobPostingId()).isEmpty());
+        Assertions.assertEquals(2, jobPostingService.getJobPostingById(jobPosting.getJobPostingId()).get().getRequestedPeople());
     }
 
     @Test
@@ -68,11 +107,9 @@ class JobPostingServiceTest {
         List<JobPosting> fetchedPostings =
                 jobPostingService.getRenovationJob(renovationRecord.getRenovationId());
         Assertions.assertFalse(fetchedPostings.isEmpty());
-        Assertions.assertEquals(1, fetchedPostings.getFirst().getJobPostingId());
         Assertions.assertEquals(postableJob1.getJobId(), fetchedPostings.getFirst().getAssociatedJob().getJobId());
         Assertions.assertEquals(1, fetchedPostings.getFirst().getRequestedPeople());
         Assertions.assertEquals(postableJob1.getLocation(), fetchedPostings.getFirst().getAssociatedJob().getLocation());
-        Assertions.assertEquals(2, fetchedPostings.getLast().getJobPostingId());
         Assertions.assertEquals(postableJob2.getJobId(), fetchedPostings.getLast().getAssociatedJob().getJobId());
         Assertions.assertEquals(5, fetchedPostings.getLast().getRequestedPeople());
         Assertions.assertEquals(validLocation.getSuburb(), fetchedPostings.getLast().getAssociatedJob().getLocation().getSuburb());
@@ -82,7 +119,8 @@ class JobPostingServiceTest {
     void testFetchJobPostingsByRecord_RecordHasNoPostings_NoPostingsFetched() {
         List<JobPosting> fetchedJobPosting =
                 jobPostingService.getRenovationJob(renovationRecord.getRenovationId());
-        Assertions.assertTrue(fetchedJobPosting.isEmpty());
+       Assertions.assertTrue(fetchedJobPosting.isEmpty(), "Expected no job " +
+               "postings for this renovation"+fetchedJobPosting);
     }
 
     @Test
@@ -98,12 +136,64 @@ class JobPostingServiceTest {
 
     @Test
     void testUpdateJobPosting_PostingInformationIsValid_JobPostingIsUpdated() {
-        jobPostingService.createJobPosting(postableJob1, 16, 9);
-        Assertions.assertFalse(jobPostingService.getJobPostingById(1L).isEmpty());
-        JobPosting testPosting = jobPostingService.getJobPostingById(1L).get();
+        JobPosting jobposting = jobPostingService.createJobPosting(postableJob1,
+                16, 9);
+        Assertions.assertFalse(jobPostingService.getJobPostingById(jobposting.getJobPostingId()).isEmpty());
+        JobPosting testPosting = jobPostingService.getJobPostingById(jobposting.getJobPostingId()).get();
         Assertions.assertEquals(16, testPosting.getRequestedPeople());
         testPosting.setRequestedPeople(28);
         jobPostingService.updateJobPosting(testPosting);
         Assertions.assertEquals(28, testPosting.getRequestedPeople());
+    }
+    @Test
+    void testSearchResults_OnlyNotExpired_PostedJobs() {
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,6,"");
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+        Assertions.assertEquals(4, jobPostings.getTotalElements());
+        Assertions.assertTrue(jobPostings.getContent().stream().map(jobPosting -> jobPosting.getAssociatedJob().getDueDate()).allMatch(dueDate -> dueDate ==null || !dueDate.isBefore(LocalDate.now())));
+    }
+
+    @Test
+    void testSearchResults_MatchLoweCase_PostedJobs() {
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
+                6,"kitchen");
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+        Assertions.assertEquals(2, jobPostings.getTotalElements());
+        Assertions.assertTrue(jobPostings.getContent().stream().map(jobPosting -> jobPosting.getAssociatedJob().getDueDate()).allMatch(dueDate -> dueDate ==null || !dueDate.isBefore(LocalDate.now())));
+    }
+
+    @Test
+    void testSearchResults_MatchUpperCase_PostedJobs() {
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
+                6,"CLEAN");
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+        Assertions.assertEquals(2, jobPostings.getTotalElements());
+        Assertions.assertTrue(jobPostings.getContent().stream().map(jobPosting -> jobPosting.getAssociatedJob().getDueDate()).allMatch(dueDate -> dueDate ==null || !dueDate.isBefore(LocalDate.now())));
+        List<String> jobDescription = jobPostings.getContent().stream()
+                .map(jp -> jp.getAssociatedJob().getDescription())
+                .toList();
+        Assertions.assertTrue(
+                jobDescription.stream().anyMatch(desc -> desc.toLowerCase().contains("clean"))
+        );
+    }
+    @Test
+    void testSearchResults_MatchDescription_PostedJobs() {
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
+                6,"please clean all toilet");
+        Assertions.assertFalse(jobPostings.getContent().isEmpty());
+        Assertions.assertEquals(1, jobPostings.getTotalElements());
+        List<String> jobDescription = jobPostings.getContent().stream()
+                .map(jp -> jp.getAssociatedJob().getDescription())
+                .toList();
+        Assertions.assertTrue(jobDescription.contains("PLEASE CLEAN ALL " +
+                "TOILET") || jobDescription.contains("please clean all " +
+                "toilet"));
+
+    }
+    @Test
+    void testSearchResults_ExpireJob_EmptyResult() {
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0,
+                6,"minus 1 day");
+        Assertions.assertTrue(jobPostings.getContent().isEmpty());
     }
 }

@@ -101,8 +101,8 @@ public class JobPostingService {
     }
 
     /**
-     * Retrieves all job postings available in the repository,
-     * then returns only the jobs that are not expired.
+     * Retrieves all job postings available in the repository, whose date has
+     * not expired.
      *
      * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
      */
@@ -126,22 +126,4 @@ public class JobPostingService {
         return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 
-//    /**
-//     * Removes expired job postings from a paginated list of job postings.
-//     * A job posting is considered expired if its associated job's due date is earlier than the current date.
-//     *
-//     * @param jobPostings A paginated collection of JobPosting objects to be filtered for valid (non-expired) job postings.
-//     * @return A paginated collection containing only job postings that are not expired.
-//     */
-//    public Page<JobPosting> filterExpiredJobPostings(Page<JobPosting> jobPostings) {
-//        LocalDate today = LocalDate.now();
-//        List<JobPosting> validJobs = jobPostings
-//                .stream()
-//                .filter(jobPosting -> {
-//                    LocalDate dueDate = jobPosting.getAssociatedJob().getDueDate();
-//                    return dueDate == null || dueDate.isAfter(today) || dueDate.isEqual(today);
-//                })
-//                .toList();
-//        return new PageImpl<>(validJobs, jobPostings.getPageable(), jobPostings.getTotalElements());
-//    }
 }

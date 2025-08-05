@@ -247,4 +247,29 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertTrue(jobPostings.isEmpty());
         Assertions.assertTrue(jobPostings.getContent().isEmpty());
     }
+
+    @When("I am on the main page and enter a search term and click search")
+    public void iEnterASearchTermAndClickSearch() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main") .param("searchString", "OtherJob"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andReturn();
+
+    }
+
+    @Then("I should see all posted jobs whose title or description contains that term")
+    public void iShouldSeeAllPostedJobsWhoseTitleOrDescriptionContainsThatTerm() {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView, "ModelAndView should not be null");
+        Page<JobPosting> jobPostings = (Page<JobPosting>) modelAndView.getModel().get("allJobPostings");
+        Assertions.assertNotNull(jobPostings, "Job postings page should be in the model");
+        Assertions.assertFalse(jobPostings.isEmpty(), "No job postings were returned for the search term");
+        String searchTerm = "OtherJob".toLowerCase();
+        boolean allMatch = jobPostings.getContent().stream()
+                .map(jp -> jp.getAssociatedJob())
+                .allMatch(job -> job.getName().toLowerCase().contains(searchTerm)
+                        || job.getDescription().toLowerCase().contains(searchTerm));
+
+        Assertions.assertTrue(allMatch, "Not all returned job postings match the search term");
+    }
 }
