@@ -10,8 +10,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,11 +17,13 @@ import java.util.Optional;
 @Service
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
+    private final JobService jobService;
     private final JobRepository jobRepository;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, JobRepository jobRepository) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService, JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
+        this.jobService = jobService;
         this.jobRepository = jobRepository;
     }
 
@@ -101,15 +101,24 @@ public class JobPostingService {
     }
 
     /**
-     * Retrieves all job postings available in the repository,
-     * then returns only the jobs that are not expired.
+     * Retrieves all active job postings in a paginated format, optionally filtered by a search keyword.
+     * <p>
+     * A job posting is considered active if its associated job has no due date
+     * or the due date has not yet passed. The search term is escaped to prevent
+     * special-character issues and performs a case-insensitive match against
+     * the job name or description.
+     * </p>
      *
-     * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
+     * @param pageNo   Zero-based page index for pagination
+     * @param pageSize Number of job postings per page
+     * @param search   Optional search keyword to filter job postings by name or description
+     * @return A {@link Page} containing the filtered and paginated job postings,
+     *         or an empty page if none are found
      */
-    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize) {
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize,String search) {
+        search = jobService.escapeSpecialCharacters(search);
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        Page<JobPosting> allJobs = jobPostingRepository.findAllPagedJobPostings(pageable);
-        return filterExpiredJobPostings(allJobs);
+        return jobPostingRepository.findAllPagedJobPostings(pageable,search);
     }
 
     /**
@@ -124,24 +133,5 @@ public class JobPostingService {
                 .map(JobPosting::getAssociatedJob)
                 .toList();
         return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
-    }
-
-    /**
-     * Removes expired job postings from a paginated list of job postings.
-     * A job posting is considered expired if its associated job's due date is earlier than the current date.
-     *
-     * @param jobPostings A paginated collection of JobPosting objects to be filtered for valid (non-expired) job postings.
-     * @return A paginated collection containing only job postings that are not expired.
-     */
-    public Page<JobPosting> filterExpiredJobPostings(Page<JobPosting> jobPostings) {
-        LocalDate today = LocalDate.now();
-        List<JobPosting> validJobs = jobPostings
-                .stream()
-                .filter(jobPosting -> {
-                    LocalDate dueDate = jobPosting.getAssociatedJob().getDueDate();
-                    return dueDate == null || dueDate.isAfter(today) || dueDate.isEqual(today);
-                })
-                .toList();
-        return new PageImpl<>(validJobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 }
