@@ -288,11 +288,20 @@
                 </div>
                 <!--View Applicants tab-->
                 <div aria-labelledby="viewApplicants-tab"
-                     class="tab-pane fade" id="viewApplicants" role="tabpanel" th:if="${userOwnsJob} and ${isPosted}">
+                     class="tab-pane fade" id="viewApplicants" role="tabpanel"
+                     th:classappend="${!(userOwnsJob and isPosted)} ? 'd-none'">
                     <div class="mb-3 alert alert-dark"
                          th:if="${jobPostingApplicants == null or jobPostingApplicants.isEmpty()}">
                         There are no applicants for this job so far.
                     </div>
+                    <div class="container-fluid px-0">
+                        <div th:each="jobApplication : ${jobPostingApplicants}">
+                            <div class="row mx-0">
+                                <div th:replace="~{fragments/applicantsRow :: applicantsRow(jobApplication=${jobApplication})}"></div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
