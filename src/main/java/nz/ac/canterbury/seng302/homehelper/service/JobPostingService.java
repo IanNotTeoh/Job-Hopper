@@ -101,10 +101,19 @@ public class JobPostingService {
     }
 
     /**
-     * Retrieves all job postings available in the repository, whose date has
-     * not expired.
+     * Retrieves all active job postings in a paginated format, optionally filtered by a search keyword.
+     * <p>
+     * A job posting is considered active if its associated job has no due date
+     * or the due date has not yet passed. The search term is escaped to prevent
+     * special-character issues and performs a case-insensitive match against
+     * the job name or description.
+     * </p>
      *
-     * @return A list containing all job postings currently stored, or an empty list if no job postings exist.
+     * @param pageNo   Zero-based page index for pagination
+     * @param pageSize Number of job postings per page
+     * @param search   Optional search keyword to filter job postings by name or description
+     * @return A {@link Page} containing the filtered and paginated job postings,
+     *         or an empty page if none are found
      */
     public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize,String search) {
         search = jobService.escapeSpecialCharacters(search);
