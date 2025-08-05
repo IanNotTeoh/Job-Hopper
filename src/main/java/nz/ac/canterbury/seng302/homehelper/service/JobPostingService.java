@@ -154,7 +154,13 @@ public class JobPostingService {
         return new PageImpl<>(validJobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 
-    //TODO: add Javadoc
+    /**
+     * Checks if a user has already applied to a job
+     *
+     * @param jobId  the ID of the specified job
+     * @param userId the ID of the user applying for the job
+     * @return True if the user has already applied else False
+     */
     public boolean hasUserAppliedToPostedJob(Long jobId, long userId) {
         Optional<JobPosting> postedJob = jobPostingRepository.findJobPostingByJobId(jobId);
         if (postedJob.isEmpty()) {

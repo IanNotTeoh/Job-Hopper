@@ -23,7 +23,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @return Every job posting currently saved in persistence
      */
     List<JobPosting> findAll();
-    
+
     /**
      * Gets all the job postings associated with the specified renovation record
      *
@@ -67,11 +67,17 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     @Query("SELECT jp FROM JobPosting jp")
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
 
-    //TODO: add javadoc
+    /**
+     * Checks if user has already applied for a job
+     *
+     * @param jobPostingId job posting ID of the specified job
+     * @param userId       the users ID
+     * @return True if user has already applied else False
+     */
     @Query("SELECT CASE WHEN COUNT(ja) > 0 THEN true ELSE false END" +
             " FROM  JobPosting jp " +
             " JOIN jp.jobApplications ja " +
             "  WHERE jp.jobPostingId = :jobPostingId\n" +
-            "  AND ja.user.uid = :userUid")
-    Boolean hasUserAppliedForPostedJob(@Param("job_posting_id") Long jobPostingId, @Param("user_id")Long userId);
+            "  AND ja.user.uid = :userId")
+    Boolean hasUserAppliedForPostedJob(@Param("jobPostingId") Long jobPostingId, @Param("userId") Long userId);
 }

@@ -408,13 +408,15 @@ public class RenovationJobController {
         }
         boolean isPosted = isJobPosted(jobId);
         boolean userHasApplied = jobPostingService.hasUserAppliedToPostedJob(jobId, userId);
-        if(sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+        if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             model.addAttribute(USER_OWNS_JOB, true);
             model.addAttribute("isPosted", isPosted);
 
             model.addAttribute("userHasApplied", false);
         } else {
-            //TODO: call service check to see if user has applied to job
+            if (userHasApplied) {
+                model.addAttribute("userHasApplied", true);
+            }
             model.addAttribute(USER_OWNS_JOB, false);
             if (!isPosted) {
                 return REDIRECT_MAIN;
@@ -913,35 +915,36 @@ public class RenovationJobController {
                                  @RequestParam(name = "messageApplication",
                                          required = false) String messageApplication) {
         Map<String, Object> response = new HashMap<>();
-        String userLoggedIn=checkUserIsLoggedIn(userId);
+        String userLoggedIn = checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
-            response.put("redirect",userLoggedIn);
+            response.put("redirect", userLoggedIn);
             return response;
         }
         if (!isJobPosted(jobId)) {
-            response.put("redirect",REDIRECT_MAIN);
+            response.put("redirect", REDIRECT_MAIN);
             return response;
         }
         if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
-            response.put("errors", "You have already applied to this job");
+            response.put("errors", JOB_ALREADY_APPLIED);
             return response;
         }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
-        Map<String,String> error = jobValidator.validateApplication(messageApplication);
-        if(!error.isEmpty()) {
-            response.put("errors",error);
+        Map<String, String> error = jobValidator.validateApplication(messageApplication);
+        if (!error.isEmpty()) {
+            response.put("errors", error);
             return response;
         }
-        try{
-        jobApplicationService.createApplication(jobId,messageApplication,
-                userId);
-        response.put("success",true);}
-        catch (RuntimeException e){
+        try {
+            jobApplicationService.createApplication(jobId, messageApplication,
+                    userId);
+            response.put("success", true);
+        } catch (RuntimeException e) {
             logger.error(e.getMessage());
-            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }
         return response;
     }
+
     /**
      * Checks if the specified job posting exists.
      * <p>
@@ -952,9 +955,10 @@ public class RenovationJobController {
      * @param JobId the ID of the job to verify
      * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
      */
-    public boolean isJobPosted(long JobId){
+    public boolean isJobPosted(long JobId) {
         return jobPostingService.getJobPostingByJobId(JobId).orElse(null) != null;
     }
+
     /**
      * Checks if a user is currently logged in.
      * <p>
@@ -965,10 +969,10 @@ public class RenovationJobController {
      * @param userId the ID of the user to check
      * @return {@code REDIRECT_LOGIN} if the user is not logged in, otherwise {@code null}
      */
-     public String checkUserIsLoggedIn(Long userId){
-         if(!sessionValidator.isUserLoggedIn(userId)){
-             return REDIRECT_LOGIN;
-         }
-         return null;
-     }
+    public String checkUserIsLoggedIn(Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return REDIRECT_LOGIN;
+        }
+        return null;
+    }
 }
