@@ -10,6 +10,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -113,12 +115,12 @@ public class JobPostingService {
      * @param pageSize Number of job postings per page
      * @param search   Optional search keyword to filter job postings by name or description
      * @return A {@link Page} containing the filtered and paginated job postings,
-     *         or an empty page if none are found
+     * or an empty page if none are found
      */
-    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize,String search) {
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize, String search) {
         search = jobService.escapeSpecialCharacters(search);
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return jobPostingRepository.findAllPagedJobPostings(pageable,search);
+        return jobPostingRepository.findAllPagedJobPostings(pageable, search);
     }
 
     /**
