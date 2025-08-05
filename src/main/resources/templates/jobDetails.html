@@ -295,13 +295,14 @@
                         There are no applicants for this job so far.
                     </div>
                     <div class="container-fluid px-0">
-                        <div th:each="jobApplication : ${jobPostingApplicants}">
-                            <div class="row mx-0">
-                                <div th:replace="~{fragments/applicantsRow :: applicantsRow(jobApplication=${jobApplication})}"></div>
+                        <div style="max-height: 45vh; overflow-y: auto;">
+                            <div th:each="jobApplication : ${jobPostingApplicants}">
+                                <div class="row mx-0">
+                                    <div th:replace="~{fragments/applicantsRow :: applicantsRow(jobApplication=${jobApplication})}"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>

@@ -1,45 +1,35 @@
-<style>
-    .message-preview {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 100%;
-        display: block;
-    }
-
-    @media (max-width: 576px) {
-        .message-preview {
-            white-space: normal;
-            overflow-wrap: break-word;
-        }
-    }
-</style>
-
 <div th:fragment="applicantsRow (jobApplication)">
-    <div class="row g-3 align-items-start border-bottom py-3">
-        <!-- Profile + Name + Message -->
-        <div class="col-12 col-md-8 d-flex align-items-center flex-wrap">
-            <div class="me-3 mb-2">
-                <div class="profile-image-container justify-content-center">
+    <div class="row g-3 py-3 border-bottom align-items-stretch">
+        <!-- Left side: profile + name + message -->
+        <div class="col-12 col-md-8 d-flex flex-column justify-content-start">
+            <!-- Profile Image + Name -->
+            <div class="d-flex align-items-center mb-2">
+                <div class="profile-image-container me-3">
                     <img alt="Owner Profile"
                          class="rounded-circle shadow-sm profileImage"
                          th:src="@{${jobApplication.getUserProfleImagePath()}}">
                 </div>
-            </div>
-            <div class="flex-grow-1">
-                <div class="fw-bold text-wrap text-break" th:text="${jobApplication.getApplicantName()}">Applicant
-                    Name
+                <div class="fw-bold text-wrap text-break"
+                     th:text="${jobApplication.getApplicantName()}">
+                    Applicant Name
                 </div>
+            </div>
+
+            <!-- Message -->
+            <div>
                 <div class="text-muted small text-wrap text-break"
-                     th:text="${jobApplication.getApplicationMessage()}"></div>
+                     th:text="${jobApplication.getApplicationMessage()}">
+                </div>
             </div>
         </div>
 
-        <!-- Buttons (stacked on mobile, inline on desktop) -->
-        <div class="col-12 col-md-4 text-md-end text-start">
-            <button class="btn btn-success btn-sm me-2 mb-2">Approve</button>
-            <button class="btn btn-danger btn-sm mb-2">Reject</button>
+        <!-- Right side: buttons -->
+        <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-start align-items-center">
+            <div>
+                <button class="btn approve-application-button btn-sm me-2 mb-2">Approve</button>
+                <button class="btn cancel-button btn-sm mb-2">Reject</button>
+            </div>
         </div>
     </div>
-
 </div>
+

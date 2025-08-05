@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -84,14 +85,18 @@ public class JobApplicationService {
 
     /**
      * Service method that takes in a Job's list of application and returns a list of JobApplication DTOs for ease of display
-     * on the front end
+     * on the front end. Sorted based on most recent via ID as the job applciation ids are sequential
      *
      * @param applications list of {@link JobApplication}
      * @return list of {@link JobApplicationDTO}
      */
     public List<JobApplicationDTO> getJobApplicationDTOs(List<JobApplication> applications) {
+        List<JobApplication> sortedApplications = applications
+                .stream()
+                .sorted(Comparator.comparing(JobApplication::getJobApplicationId).reversed())
+                .toList();
         List<JobApplicationDTO> jobApplicationDTOs = new ArrayList<>();
-        for (JobApplication jobApplication : applications) {
+        for (JobApplication jobApplication : sortedApplications) {
             jobApplicationDTOs.add(new JobApplicationDTO(jobApplication, userService.getUserProfilePicPath(jobApplication.getUser())));
         }
         return jobApplicationDTOs;

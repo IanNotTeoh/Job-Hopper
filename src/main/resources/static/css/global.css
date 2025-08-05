@@ -180,7 +180,7 @@ span.requiredText {
     transform: scale(1.1);
 }
 
-#primary, #delete_confirm,#submitApplicationBtn  {
+#primary, #delete_confirm, #submitApplicationBtn {
     border: 0;
     background-color: #FD3735;
     transition: background-color 0.3s ease-in-out,
@@ -190,7 +190,7 @@ span.requiredText {
 
 }
 
-#primary:hover, #delete_confirm:hover,#submitApplicationBtn:hover {
+#primary:hover, #delete_confirm:hover, #submitApplicationBtn:hover {
     background-color: #001A59;
     color: white;
     transform: scale(1.1);
@@ -213,9 +213,23 @@ span.requiredText {
     transform: scale(1.1);
 }
 
+.approve-application-button {
+    background-color: #5699e3;
+    color: white;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease;
+}
+
+.approve-application-button:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
+}
+
 [id^="reset-"],
 #secondary,
-#secondary2{
+#secondary2 {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
@@ -227,7 +241,7 @@ span.requiredText {
 
 [id^="reset-"]:hover,
 #secondary:hover,
-#secondary2:hover{
+#secondary2:hover {
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
