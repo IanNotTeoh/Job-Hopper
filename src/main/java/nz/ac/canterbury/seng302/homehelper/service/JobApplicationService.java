@@ -10,8 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-
 /**
  * Service class responsible for managing job applications.
  * <p>
@@ -90,11 +88,19 @@ public class JobApplicationService {
      * @param userName   the username of the user applying
      */
     @Async
-    public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName) {
+    public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName, String jobDesc, String applicationMessage) {
         String subject = "Job Application Received";
+
+        String applicationMessageLine = "";
+        if(applicationMessage != null && !applicationMessage.isEmpty()) {
+            applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
+        }
+
         String template =
                 "Hi %s,%n%n" +
                         "We've received your application for \"%s\" (ID %d).%n" +
+                        "Job Description: \"%s\".%n" +
+                        "%s" +
                         "The owner will be in touch soon.%n%n" +
                         "Thanks for applying!%n%n" +
                         "– The HomeHelper Team";
@@ -103,7 +109,9 @@ public class JobApplicationService {
                 template,
                 userName,
                 jobName,
-                jobId
+                jobId,
+                jobDesc,
+                applicationMessageLine
         );
         sendEmailService.sendEmail(email, subject, messageContent);
     }
@@ -120,14 +128,17 @@ public class JobApplicationService {
      */
     @Async
     public void sendEmailOwnerConfirmation(String email, Long jobId, String jobName, String ownerName, String applicantName, String applicationMessage) {
-
         String subject = "New Application for Your Job Posting";
 
+        String applicationMessageLine = "";
+        if(applicationMessage != null && !applicationMessage.isEmpty()) {
+             applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
+        }
+
         String template =
-                "Hi %s,%n%n" +
-                        "%s has applied to your \"%s\" posting (ID %d).%n%n" +
-                        "Message:%n" +
-                        "\"%s\"%n%n" +
+                "Hi %s,%n" +
+                        "%s has applied to your job posting (%s) posting (ID %d).%n" +
+                        "%s%n" +
                         "Please log in to HomeHelper to review and respond to this application.%n%n" +
                         "– The HomeHelper Team";
 
@@ -137,7 +148,7 @@ public class JobApplicationService {
                 applicantName,
                 jobName,
                 jobId,
-                applicationMessage
+                applicationMessageLine
         );
         sendEmailService.sendEmail(email, subject, messageContent);
     }

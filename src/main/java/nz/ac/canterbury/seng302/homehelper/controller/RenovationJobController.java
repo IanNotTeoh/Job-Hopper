@@ -931,7 +931,7 @@ public class RenovationJobController {
 
             UserProfile applicant = userService.getUserById(userId).get();
             Job job = jobService.getOneJob(jobId).get();
-            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName());
+            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
             RenovationRecord record = job.getRenovationRecord();
             UserProfile owner = record.getUserProfile();
