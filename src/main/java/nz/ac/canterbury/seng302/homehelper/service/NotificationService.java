@@ -1,5 +1,26 @@
-//package nz.ac.canterbury.seng302.homehelper.service;
-//
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+public class NotificationService {
+
+    private final SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    public NotificationService(SimpMessagingTemplate messagingTemplate) {
+        this.messagingTemplate = messagingTemplate;
+    }
+
+//    public void sendJobNotification(Long jobId, String message, String subscriptionType) {
+//        messagingTemplate.convertAndSend("/topic/job/" + jobId + "/type/" + subscriptionType , message);
+//    }
+}
+
+
+
 //import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 //import nz.ac.canterbury.seng302.homehelper.entity.Notification;
 //import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -52,14 +73,14 @@
 //        return notifDTO;
 //    }
 //
-//    // TODO: REMOVE JUST FOR TSTING
+//    // REMOVE JUST FOR TESTING
 //    public void notifyJobEvent(UserProfile owner, Long jobId, String message) {
 //        Optional<JobPosting> optionalJobPosting = jobPostingService.getJobPostingByJobId(2L);
 //        if (optionalJobPosting.isPresent()) {
 //            JobPosting jobPosting = optionalJobPosting.get();
 //            // Notify owner
 //            createAndPublishNotif(owner, jobPosting, message);
-////            // Notify all explicit subscribers
+//            // Notify all explicit subscribers
 //            subscriptionService.getAllSubscribers()  // returns List<UserProfile>
 //                    .forEach(sub -> createAndPublishNotif(sub, jobPosting, message));
 //        }

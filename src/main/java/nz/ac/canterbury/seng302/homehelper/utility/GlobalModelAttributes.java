@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
@@ -81,7 +82,12 @@ public class GlobalModelAttributes {
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
-
+                // TODO: make this not just get the first job posting and renovation
+                try {
+                    model.addAttribute("jobPostingId", user.getRenovationRecords().getFirst().getJobs().getFirst().getJobPosting().getJobPostingId());
+                } catch (NoSuchElementException | NullPointerException e) {
+                    model.addAttribute("jobPostingId", null);
+                }
                 loggedIn = true;
             }
         }

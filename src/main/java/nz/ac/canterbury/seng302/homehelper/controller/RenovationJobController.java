@@ -48,6 +48,8 @@ public class RenovationJobController {
     private final UserService userService;
     private final JobPostingService jobPostingService;
     private final JobApplicationService jobApplicationService;
+    private final SubscriptionService subscriptionService;
+    private final NotificationService notificationService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -61,7 +63,7 @@ public class RenovationJobController {
                             JobValidator jobValidator,
                             LocationService locationService,
                             LocationValidator locationValidator,
-                            JobPostingService jobPostingService, JobApplicationService jobApplicationService) {
+                            JobPostingService jobPostingService, JobApplicationService jobApplicationService, SubscriptionService subscriptionService, NotificationService notificationService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -74,6 +76,8 @@ public class RenovationJobController {
         this.jobPostingService = jobPostingService;
         this.jobValidator = jobValidator;
         this.jobApplicationService = jobApplicationService;
+        this.subscriptionService = subscriptionService;
+        this.notificationService = notificationService;
     }
 
     private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
@@ -786,10 +790,14 @@ public class RenovationJobController {
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
-                createJobPostingObject(job, numWorkers, jobPoints);
+                JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);
                 Location location = new Location(null, suburb, city, null, null);
                 job.setLocation(location);
                 jobService.updateJob(job);
+
+                Subscription jobOwnerSubscription = new Subscription("owner", jobPosting, userService.getUserById(userId).get());
+                subscriptionService.subscribe(jobOwnerSubscription);
+
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
@@ -812,10 +820,10 @@ public class RenovationJobController {
      *                   previous validation despite being a String object
      * @param jobPoints  The number of points set for the job, verified to be integral as above
      */
-    private void createJobPostingObject(Job job, String numWorkers, String jobPoints) {
+    private JobPosting createJobPostingObject(Job job, String numWorkers, String jobPoints) {
         int jobWorkers = Integer.parseInt(numWorkers.trim());
         int pointValue = Integer.parseInt(jobPoints.trim());
-        jobPostingService.createJobPosting(job, jobWorkers, pointValue);
+        return jobPostingService.createJobPosting(job, jobWorkers, pointValue);
     }
 
     /**
@@ -920,18 +928,28 @@ public class RenovationJobController {
         }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
         Map<String,String> error = jobValidator.validateApplication(messageApplication);
-        if(!error.isEmpty()) {
+        if (!error.isEmpty()) {
             response.put("errors",error);
             return response;
         }
-        try{
-        jobApplicationService.createApplication(jobId,messageApplication,
-                userId);
-        response.put("success",true);}
-        catch (RuntimeException e){
+        try {
+            jobApplicationService.createApplication(jobId, messageApplication, userId);
+
+            Subscription newApplicantSubscription = new Subscription("applicant", jobPostingService.getJobPostingByJobId(jobId).get(), userService.getUserById(userId).get());
+            subscriptionService.subscribe(newApplicantSubscription);
+
+            UserProfile jobOwner = jobService.getOneJob(jobId).get().getRenovationRecord().getUserProfile();
+            Subscription existingOwnerSubscription = subscriptionService.getSubscriptionBySubscriberAndJobId(jobOwner.getUid(), jobId);
+            subscriptionService.sendJobNotification(existingOwnerSubscription, "Does this work");
+
+            logger.info("HELLO IT RAN");
+
+            response.put("success",true);
+        } catch (RuntimeException e) {
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
         }
+
         return response;
     }
     /**
