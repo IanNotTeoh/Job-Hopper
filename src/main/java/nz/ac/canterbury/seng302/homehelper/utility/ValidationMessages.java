@@ -5,9 +5,6 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  * This should only be used in the validator classes and sometimes in the controllers.
  */
 public class ValidationMessages {
-    private ValidationMessages() {
-        throw new IllegalStateException("Utility class");
-    }
     public static final String STREET_ADDRESS_ERROR_ATTRIBUTE = "streetAddressErrorMessage";
     public static final String SUBURB_ERROR_ATTRIBUTE = "suburbErrorMessage";
     public static final String CITY_ERROR_ATTRIBUTE = "cityErrorMessage";
@@ -24,7 +21,7 @@ public class ValidationMessages {
     /**
      * This is for errors relating to newPassword
      */
-    public static final String ERROR_DIRECTION_MESSAGE = "To return to the Main Page, please click the HomeHelper logo at the top of the screen.";
+    public static final String ERROR_DIRECTION_MESSAGE = "The requested page could not be found.";
     public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
     public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
     public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";
@@ -80,7 +77,7 @@ public class ValidationMessages {
     public static final String JOB_IMAGE_COUNT_LIMIT_EXCEEDED = "You can upload a maximum of 3 images";
     public static final String JOB_NAME_ERROR_ATTRIBUTE = "jobNameErrorMessage";
     public static final String JOB_DESCRIPTION_ERROR_ATTRIBUTE = "jobDescriptionErrorMessage";
-    public static final String JOB_APPLICATION_MESSAGE_ERROR ="jobApplicationMessageError";
+    public static final String JOB_APPLICATION_MESSAGE_ERROR = "jobApplicationMessageError";
     public static final String INVALID_JOB_NAME_LENGTH = "Job name cannot be longer than 55 characters";
     public static final String INVALID_STREET_ADDRESS_NAME = "Street address contains invalid characters.";
     public static final String INVALID_SUBURB_NAME = "Suburb contains invalid characters.";
@@ -119,4 +116,8 @@ public class ValidationMessages {
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
     public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
+
+    private ValidationMessages() {
+        throw new IllegalStateException("Utility class");
+    }
 }
