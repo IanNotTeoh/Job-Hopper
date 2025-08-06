@@ -3,7 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -32,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class JobApplicationControllerIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
     private MockMvc mockMvc;
@@ -137,6 +140,7 @@ class JobApplicationControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.errors.jobApplicationMessageError").value("Job application message must not exceed 150 characters.")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
     }
+
     @Test
     @Transactional
     void testSubmitApplication_noMessage() throws Exception {

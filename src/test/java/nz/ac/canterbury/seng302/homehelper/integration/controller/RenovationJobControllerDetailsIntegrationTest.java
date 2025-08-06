@@ -33,10 +33,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationJobControllerDetailsIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;

@@ -153,7 +153,7 @@
                                             <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                         </svg>
                                         <span th:if="${job.getLocation() != null and job.getLocation().getSuburb() != null and !job.getLocation().getSuburb().isEmpty() and job.getLocation().getCity() != null and !job.getLocation().getCity().isEmpty()}"
-                                              th:text="${#strings.abbreviate(job.getLocation().getSuburb(), 20) + ', ' + #strings.abbreviate(job.getLocation().getCity(), 20)}">
+                                              th:text="${#strings.abbreviate(job.getLocation().getSuburb(), 15) + ', ' + #strings.abbreviate(job.getLocation().getCity(), 15)}">
                                         </span>
                                         <span th:if="${job.getLocation() != null and job.getLocation().getCity() != null and !job.getLocation().getCity().isEmpty() and (job.getLocation().getSuburb() == null or job.getLocation().getSuburb().isEmpty())}"
                                               th:text="${#strings.abbreviate(job.getLocation().getCity(), 25)}">
@@ -164,7 +164,7 @@
 
                                     </div>
                                     <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
-                                        <span th:text="${job.getName()}"></span>
+                                        <span th:text="${#strings.abbreviate(job.getName(), 25)}"></span>
                                     </h5>
                                     <p class="card-text text-muted small mb-3 mt-auto">
                                         <strong>Due Date:</strong>

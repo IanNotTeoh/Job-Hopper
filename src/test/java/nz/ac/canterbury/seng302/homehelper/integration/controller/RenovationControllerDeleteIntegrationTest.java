@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationControllerDeleteIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, 50L);
 
     @Autowired
     private final AuthenticationManager authenticationManager;
@@ -109,9 +109,9 @@ class RenovationControllerDeleteIntegrationTest {
     public RenovationRecord saveRecords(UserProfile userProfile) {
 
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
-        Room room1    = new Room("room1",record1);
-        Room room2 = new Room("room2",record1);
-        Room room3 = new Room("room3",record1);
+        Room room1 = new Room("room1", record1);
+        Room room2 = new Room("room2", record1);
+        Room room3 = new Room("room3", record1);
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
@@ -144,21 +144,22 @@ class RenovationControllerDeleteIntegrationTest {
         Assertions.assertNull(modelRecords);
         Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
     }
+
     @Test
     @Transactional
     void deletingRenovationRecord_cascadesToJobsAndApplications() {
         saveUser();
         RenovationRecord records = new RenovationRecord("Record1", "A record"
                 , validUser);
-        records=renovationService.addRenovationRecord(records);
+        records = renovationService.addRenovationRecord(records);
 
-        Job job = new Job("Job1","This is a description",
+        Job job = new Job("Job1", "This is a description",
                 LocalDate.now().plusDays(1L), records);
         records.addJob(job);
         renovationService.updateRenovationRecord(records);
         jobRepository.save(job);
-        JobPosting jobPosting =  jobPostingService.createJobPosting(job,2,3);
-       jobApplicationService.createApplication(jobPosting.getJobPostingId(),"message",validUser.getUid());
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, 3);
+        jobApplicationService.createApplication(jobPosting.getJobPostingId(), "message", validUser.getUid());
         assertEquals(1, jobRepository.count());
         assertEquals(1, jobPostingRepository.count());
         assertEquals(1, jobApplicationRepository.count());
