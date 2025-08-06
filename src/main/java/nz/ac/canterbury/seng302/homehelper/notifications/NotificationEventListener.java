@@ -9,44 +9,50 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+/**
+ * Event Listener Class listens for notification-related events and broadcasts messages
+ * over WebSocket topics depending on the specified event.
+ */
 @Component
 public class NotificationEventListener {
 
-    private final SimpMessagingTemplate ws;
+    private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationEventListener.class);
 
-    public NotificationEventListener(SimpMessagingTemplate ws) {
-        this.ws = ws;
+    public NotificationEventListener(SimpMessagingTemplate messagingTemplate) {
+        this.messagingTemplate = messagingTemplate;
     }
 
-    // When someone subscribes  broadcast on their role topic
+    /**
+     * Handles broadcasting of notification of subscription addition when user is added to the
+     * notification system.
+     * @param event the RemovedNotification Event containing the Subscription to remove
+     */
     @EventListener
-    public void onSubscriptionCreated(CreateNotificationEvent ev) {
-        Subscription s = ev.getSubscription();
-        Long jobId     = s.getJobPosting().getJobPostingId();
-        String role    = s.getType(); // e.g. "applicant" or "owner"
-        String msg     = "Subscribed to job " + jobId;
+    public void onSubscriptionCreated(CreateNotificationEvent event) {
+        Subscription subscription = event.getSubscription();
+        Long jobPostingId     = subscription.getJobPosting().getJobPostingId();
+        String role    = subscription.getType(); // e.g. "applicant" or "owner"
+        String msg     = "Subscribed to job " + jobPostingId;
 
-        logger.info("Sending to /topic/job/{}/{} : {}", jobId, role, jobId);
+        logger.info("Sending created subscription to /topic/job/{}/{} : {}", jobPostingId, role);
 
-        ws.convertAndSend(
-                "/topic/job/" + jobId + "/" + role,
-                msg
-        );
+        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, msg);
     }
 
-    // When someone unsubscribes → broadcast on their role topic
+    /**
+     * Handles broadcasting of notification of subscription removal when user is removed from
+     * notification system.
+     * @param event the RemovedNotification Event containing the Subscription to remove
+     */
     @EventListener
-    public void onSubscriptionRemoved(RemoveNotificationEvent ev) {
-        Subscription s = ev.getSubscription();
-        Long jobId     = s.getJobPosting().getJobPostingId();
-        String role    = s.getType();
+    public void onSubscriptionRemoved(RemoveNotificationEvent event) {
+        Subscription subscription = event.getSubscription();
+        Long jobId     = subscription.getJobPosting().getJobPostingId();
+        String type    = subscription.getType();
         String msg     = "Unsubscribed from job " + jobId;
 
-        ws.convertAndSend(
-                "/topic/job/" + jobId + "/" + role,
-                msg
-        );
+        messagingTemplate.convertAndSend("/topic/job/" + jobId + "/" + type, msg);
     }
 
     /**
@@ -56,15 +62,13 @@ public class NotificationEventListener {
      * @param event the JobAppliedEvent containing job and applicant information
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onJobApplied(JobAppliedEvent event) {
+    public void onJobApplied(JobApplicationEvent event) {
         Long jobPostingId       = event.getJobPosting().getJobPostingId();
         String applicantFullName = event.getApplicant().getFirstName() + " " + event.getApplicant().getLastName();
         String baseMsg   = applicantFullName + " applied to job " + jobPostingId;
 
-        // Sends application notification to owner
-        ws.convertAndSend(
-                "/topic/job/" + jobPostingId + "/owner",
-                "[Owner] " + baseMsg
-        );
+        logger.info("Sending application notif to owner /topic/job/{}/'owner : {}", jobPostingId, baseMsg);
+
+        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/owner", "[Owner] " + baseMsg);
     }
 }

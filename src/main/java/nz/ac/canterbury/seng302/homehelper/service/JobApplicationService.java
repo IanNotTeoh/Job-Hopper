@@ -2,9 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.notifications.JobAppliedEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.JobApplicationEvent;
 import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -89,7 +88,7 @@ public class JobApplicationService {
 
         logger.info("Job application created");
 
-        events.publishEvent(new JobAppliedEvent(jobPosting, userProfile));
+        events.publishEvent(new JobApplicationEvent(jobPosting, userProfile));
 
         return jobApplication.getJobApplicationId();
     }

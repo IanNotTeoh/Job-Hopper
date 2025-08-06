@@ -11,5 +11,6 @@ public class RemoveNotificationEvent {
     public RemoveNotificationEvent(Subscription subscription) {
         this.subscription = subscription;
     }
+
     public Subscription getSubscription() { return subscription; }
 }
