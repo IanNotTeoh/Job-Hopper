@@ -973,7 +973,7 @@ public class RenovationJobController {
      * If the posting does not exist, it indicates that the user should be redirected
      * to the home page.
      *
-     * @param JobId the ID of the job to verify
+     * @param jobId the ID of the job to verify
      * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
      */
     public boolean isJobPosted(long jobId) {
