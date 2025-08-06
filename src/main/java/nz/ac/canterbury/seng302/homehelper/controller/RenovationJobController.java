@@ -552,7 +552,7 @@ public class RenovationJobController {
                 Location jobLocation = job.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
-            List<Subscription> subs = subscriptionService.getAllSubsByUserId(userId);
+            List<Subscription> subs = subscriptionService.getAllSubscriptionsByUserId(userId);
             model.addAttribute("subscriptions", subs);
 
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
@@ -898,6 +898,7 @@ public class RenovationJobController {
      *   <li>Checks if the job posting exists; if not, returns a redirect to the home page.</li>
      *   <li>Validates the application message using {@code JobValidator}; returns errors if validation fails.</li>
      *   <li>If valid, creates a new {@code JobApplication} and associates it with the job posting.</li>
+     *   <li>Creates a notification to send to the applicant and user notifying of application</li>
      *   <li>Returns a JSON response containing either a success flag, validation errors, or a redirect path.</li>
      * </ul>
      *
@@ -947,20 +948,7 @@ public class RenovationJobController {
             UserProfile owner = record.getUserProfile();
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
-            JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
-
-            Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
-            subscriptionService.subscribe(newApplicantSubscription);
-
-            Subscription ownerSub = subscriptionService
-                    .getSubscriptionBySubscriberAndJobId(
-                            owner.getUid(),
-                            jobPosting.getJobPostingId()
-                    );
-            subscriptionService.sendJobNotification(
-                    ownerSub,
-                    applicant.getFirstName() + " has applied to your job!"
-            );
+            notifyOwnerAndApplicant(jobId, applicant, owner);
         }
         catch (RuntimeException e){
             logger.error(e.getMessage());
@@ -996,5 +984,31 @@ public class RenovationJobController {
              return REDIRECT_LOGIN;
          }
          return null;
+     }
+
+    /**
+     * Helper function creates a subscription for the applicant and sends an in-app notification to the job owner.
+     * Registers the applicant under the "applicant" topic for the given job.
+     * Sends a notification to the owner indicating that the applicant has applied.
+     *
+     * @param jobId     the ID of the job posting
+     * @param applicant the profile of the user who applied
+     * @param owner     the profile of the job owner to notify
+     */
+     public void notifyOwnerAndApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
+         JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
+
+         Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
+         subscriptionService.subscribe(newApplicantSubscription);
+
+         Subscription ownerSub = subscriptionService
+                 .getSubscriptionByUserIdAndJobId(
+                         owner.getUid(),
+                         jobPosting.getJobPostingId()
+                 );
+         subscriptionService.sendJobNotification(
+                 ownerSub,
+                 applicant.getFirstName() + " has applied to your job!"
+         );
      }
 }

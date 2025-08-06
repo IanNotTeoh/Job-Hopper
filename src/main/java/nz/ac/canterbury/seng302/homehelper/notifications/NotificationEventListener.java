@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.notifications;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
-import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;

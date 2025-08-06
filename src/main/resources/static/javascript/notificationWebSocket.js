@@ -1,10 +1,9 @@
 console.log('justLoggedIn =', document.body.dataset.justLoggedIn);
 
 document.addEventListener('DOMContentLoaded', function() {
-    let shouldConnect = document.body.dataset.justLoggedIn;
     const subs = document.querySelectorAll('[data-job-posting-id][data-role]');
     if (!subs.length) return;
-    // if (shouldConnect === 'true') {
+
     const prefix = document.head.getAttribute("data-context-path") || "";
 
     const socket = new SockJS(`${window.location.origin}`+prefix+`/ws`);
@@ -13,10 +12,10 @@ document.addEventListener('DOMContentLoaded', function() {
     stompClient.connect(
         {},
         frame => {
-            console.log('✅ STOMP connected:', frame);
+            console.log('STOMP connected:', frame);
             subscribeAllTopics(stompClient);
         },
-        err => console.error('❌ STOMP error:', err)
+        err => console.error('STOMP error:', err)
     );
     const jobPostingId = document.querySelector('data-job-posting-id')
     const jobPostingRole = document.querySelector('data-role')
@@ -35,7 +34,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
     }
-
 });
 
 function showNotification(message) {

@@ -153,5 +153,4 @@ public class JobPostingService {
                 .toList();
         return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
-
 }

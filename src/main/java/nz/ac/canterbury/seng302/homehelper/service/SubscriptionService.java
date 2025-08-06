@@ -35,7 +35,6 @@ public class SubscriptionService {
     public void sendJobNotification(Subscription subscription, String message) {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
         String role        = subscription.getType();
-
         // broadcast to everyone in role
         messagingTemplate.convertAndSend(
                 "/topic/job/" + jobPostingId + "/" + role,
@@ -43,6 +42,7 @@ public class SubscriptionService {
         );
     }
 
+    //TODO: implement unsubscribe
     public void unsubscribe(Long id) {
         Subscription s = repo.findById(id)
                 .orElseThrow(() -> new NotFoundException("eergerG"));
@@ -50,15 +50,11 @@ public class SubscriptionService {
         events.publishEvent(new NotificationRemovedEvent(s));
     }
 
-    public Subscription getSubscriptionBySubscriberAndJobId(Long userId, Long jobPostingId) {
-        return repo.findBySubscriberAndJobPosting(userId, jobPostingId);
+    public Subscription getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
+        return repo.findByUserIdAndJobPostingId(userId, jobPostingId);
     }
 
-    public List<Subscription> getAllSubsByUserAndRole(Long userId, String role) {
-        return subscriptionRepository.findByJobAndRole(userId, role);
-    }
-
-    public List<Subscription> getAllSubsByUserId(Long userId) {
+    public List<Subscription> getAllSubscriptionsByUserId(Long userId) {
         return subscriptionRepository.findByUserId(userId);
     }
 }
