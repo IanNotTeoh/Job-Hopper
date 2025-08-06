@@ -38,7 +38,8 @@
     <h3 class="text-center fw-bold mb-4">No job postings found!</h3>
 </div>
 <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 px-3" id="mainPage"
-     th:if="${allJobPostings != null}">
+     th:attr="data-init-pagesize=${pageSize}"
+     th:if="${allJobPostings != null and !allJobPostings.isEmpty()}">
     <div class="col d-flex justify-content-center" id="jobCardContainer"
          th:each="jobPosting : ${allJobPostings}">
         <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
