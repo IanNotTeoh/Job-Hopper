@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.controller.MainController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -25,6 +27,10 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
+
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -49,14 +55,23 @@ class MainControllerIntegrationTest {
     private JobService jobService;
     @Autowired
     private JobPostingService jobPostingService;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+
     @MockBean
     private JavaMailSender javaMailSender;
+    RenovationRecord renovationRecord2;
 
     @BeforeEach
     void setUpTest() {
         userRepository.deleteAll();
         mockMvc = MockMvcBuilders.standaloneSetup(mainController).build();
         SecurityContextHolder.clearContext();
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     private void saveUser(UserProfile user) {
@@ -72,6 +87,38 @@ class MainControllerIntegrationTest {
             jobService.updateJob(job);
             jobPostingService.createJobPosting(job, i, i);
         }
+    }
+
+    private void populateJobForSearch() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRecord2 =
+                renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
+
+        Job job1 = new Job("Cleaning Toilet", "please clean all toilet",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job1);
+        jobPostingService.createJobPosting(job1,1,2);
+
+        Job job2 = new Job("Cleaning KITCHEN", "CLEAN ALL ROOMS",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job2);
+        jobPostingService.createJobPosting(job2,1,2);
+
+        Job job3 = new Job("painting", "Paint all rooms in the house",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job3);
+        jobPostingService.createJobPosting(job3,1,2);
+
+        Job job4 = new Job("Flooring", "Flooring of the house kitchen",
+                LocalDate.now().plusDays(1),renovationRecord2);
+        jobRepository.save(job4);
+        jobPostingService.createJobPosting(job4,1,2);
+
+        Job job5Exp= new Job("Expire job", "minus 1 day",
+                LocalDate.now().minusDays(1),renovationRecord2);
+        jobRepository.save(job5Exp);
+        jobPostingService.createJobPosting(job5Exp,1,2);
     }
 
     @Test
@@ -186,5 +233,41 @@ class MainControllerIntegrationTest {
         Page<RenovationRecord> modelJobs = (Page<RenovationRecord>) modelAndView.getModel().get("allJobPostings");
         Assertions.assertNotNull(modelJobs);
         Assertions.assertTrue(modelJobs.isEmpty());
+    }
+    @Test
+    void mainSearch_givenExactQuery_returnsSingleMatchingJob() throws Exception {
+        saveUser(validUserImage);
+        userRepository.save(validUser);
+        populateJobForSearch();
+        mockMvc.perform(get("/main")
+                        .param("searchString", "painting"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(model().attribute("allJobPostings",
+                        hasProperty("content", hasSize(1))));
+    }
+    @Test
+    void mainSearch_givenExpiredJobTitle_returnsNoResults() throws Exception {
+        saveUser(validUserImage);
+        userRepository.save(validUser);
+        populateJobForSearch();
+        mockMvc.perform(get("/main")
+                        .param("searchString", "minus 1 day"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(model().attribute("allJobPostings",
+                        hasProperty("content", hasSize(0))));
+    }
+    @Test
+    void mainSearch_givenPartialQuery_returnsMultipleMatchingJobs() throws Exception {
+        saveUser(validUserImage);
+        userRepository.save(validUser);
+        populateJobForSearch();
+        mockMvc.perform(get("/main")
+                        .param("searchString", "C"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(model().attribute("allJobPostings",
+                        hasProperty("content", hasSize(3))));
     }
 }

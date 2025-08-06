@@ -12,16 +12,34 @@
     <script th:src="@{/javascript/searchResults.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/javascript/searchJobs.js}"></script>
 </head>
 
 <body id="pageWithNavbar" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main/}">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
+<!-- Search bar -->
+<div class="container">
+    <form class="d-flex">
+        <div class="input-group h-15 mt-1 my-3">
+            <input aria-label="Search" class="form-control" id="searchBox" maxlength="70"
+                   placeholder="Search..." type="search"/>
+            <button class="btn btn-md btn-primary"
+                    id="searchButton" onclick="submitSearch()" type="button">
+                <svg class="bi bi-search" fill="currentColor" height="22" viewBox="0 0 16 16" width="22"
+                     xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
-    <h3 class="card-title">No job postings found!</h3>
+    <h3 class="text-center fw-bold mb-4">No job postings found!</h3>
 </div>
 <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 px-3" id="mainPage"
-     th:if="${allJobPostings != null}">
+     th:attr="data-init-pagesize=${pageSize}"
+     th:if="${allJobPostings != null and !allJobPostings.isEmpty()}">
     <div class="col d-flex justify-content-center" id="jobCardContainer"
          th:each="jobPosting : ${allJobPostings}">
         <div class="card d-flex flex-column w-100 object-fit-contain" id="jobCard">
@@ -55,17 +73,19 @@
                             <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                         </svg>
                         <span th:if="${jobPosting.getAssociatedJob.getLocation() != null and jobPosting.getAssociatedJob.getLocation().getSuburb() != null and !jobPosting.getAssociatedJob.getLocation().getSuburb().isEmpty() and jobPosting.getAssociatedJob.getLocation().getCity() != null and !jobPosting.getAssociatedJob.getLocation().getCity().isEmpty()}"
-                              th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getSuburb(), 20) + ', ' + #strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 20)}"></span>
+                              th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getSuburb(), 15) + ', ' + #strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 15)}"></span>
 
                         <span th:if="${jobPosting.getAssociatedJob.getLocation() != null and jobPosting.getAssociatedJob.getLocation().getCity() != null and !jobPosting.getAssociatedJob.getLocation().getCity().isEmpty() and (jobPosting.getAssociatedJob.getLocation().getSuburb() == null or jobPosting.getAssociatedJob.getLocation().getSuburb().isEmpty())}"
                               th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 25)}"></span>
 
-                        <p th:if="${(jobPosting.getAssociatedJob.getLocation() == null)}"
-                           th:text="'Job has no location'">
+                        <p
+                                class="mb-0"
+                                th:if="${(jobPosting.getAssociatedJob.getLocation() == null)}"
+                                th:text="'Job has no location'">
                         </p>
                     </div>
                     <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
-                        <span th:text="${jobPosting.getAssociatedJob.getName()}"></span>
+                        <span th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getName(), 25)}"></span>
                     </h5>
                     <div class="d-flex gap-4 align-items-center mb-3 mt-auto">
                         <!-- Job Points -->

@@ -23,7 +23,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @return Every job posting currently saved in persistence
      */
     List<JobPosting> findAll();
-    
+
     /**
      * Gets all the job postings associated with the specified renovation record
      *
@@ -52,11 +52,22 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<JobPosting> findJobPostingByJobId(@Param("job_id") Long jobId);
 
     /**
-     * Gets all job postings in paginated format.
+     * Retrieves all job postings in a paginated format, optionally filtered by a search term.
+     * <p>
+     * The search is case-insensitive and matches against the job name or description.
+     * Only jobs that have no due date or a due date on or after today are included.
+     * </p>
      *
-     * @param pageable Pagination information (page number, size, sort)
-     * @return A page of job postings
+     * @param pageable Pagination information including page number, size, and sort order
+     * @param search   Optional search keyword to filter by job name or description (case-insensitive)
+     * @return A paginated list of job postings matching the criteria
      */
-    @Query("SELECT jp FROM JobPosting jp")
-    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
+    @Query("""
+                SELECT jp FROM JobPosting jp
+                WHERE (:search IS NULL OR LOWER(jp.associatedJob.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(jp.associatedJob.description) LIKE LOWER(CONCAT('%', :search, '%')))
+                  AND (jp.associatedJob.dueDate IS NULL OR jp.associatedJob.dueDate >= CURRENT_DATE)
+                ORDER BY jp.jobPostingId DESC
+            """)
+    Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
 }
