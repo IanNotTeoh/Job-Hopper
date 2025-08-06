@@ -4,10 +4,14 @@ import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.notifications.JobAppliedEvent;
 import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,6 +30,8 @@ public class JobApplicationService {
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
     private final SubscriptionService subscriptionService;
+    private final ApplicationEventPublisher events;
+    Logger logger = LoggerFactory.getLogger(JobApplicationService.class);
 
     /**
      * Constructs a new {@code JobApplicationService} with required
@@ -37,11 +43,13 @@ public class JobApplicationService {
      * @param userRepository           the repository for accessing users
      */
     @Autowired
-    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository, SubscriptionService subscriptionService) {
+    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository,
+                                 UserRepository userRepository, SubscriptionService subscriptionService, ApplicationEventPublisher events) {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;
         this.userRepository = userRepository;
         this.subscriptionService = subscriptionService;
+        this.events  = events;
     }
 
     /**
@@ -76,6 +84,11 @@ public class JobApplicationService {
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
+
+        logger.info("Job application created");
+
+        events.publishEvent(new JobAppliedEvent(jobPosting, userProfile));
+
         return jobApplication.getJobApplicationId();
     }
 }

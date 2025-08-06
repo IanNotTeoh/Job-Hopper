@@ -38,12 +38,12 @@ public class NotificationsController {
         logger.info("Notification received: " + message);
     }
 
-    @GetMapping("/notifications")
-    public String getNotificationsPage(Model model, UserProfile user) {
-        List<Subscription> subscriptions = Collections.singletonList(subscriptionService.getSubscriptionBySubscriberAndJobId(user.getUid(), user.getRenovationRecords().getFirst().getJobs().getFirst().getJobId()));
-        model.addAttribute("user", user);
-        model.addAttribute("subscriptions", subscriptions);
-        return "notifications";
-    }
+//    @GetMapping("/notifications")
+//    public String getNotificationsPage(Model model, UserProfile user) {
+//        List<Subscription> subscriptions = Collections.singletonList(subscriptionService.getSubscriptionBySubscriberAndJobId(user.getUid(), user.getRenovationRecords().getFirst().getJobs().getFirst().getJobId()));
+//        model.addAttribute("user", user);
+//        model.addAttribute("subscriptions", subscriptions);
+//        return "notifications";
+//    }
 
 }

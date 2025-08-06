@@ -14,4 +14,12 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     @Query("SELECT s FROM Subscription s WHERE s.userProfile.uid = :subscriberId AND s.jobPosting.jobPostingId = :jobPostingId")
     Subscription findBySubscriberAndJobPosting(@Param("subscriberId") Long subscriberId, @Param("jobPostingId") Long jobPostingId);
+
+    @Query("SELECT s FROM Subscription s WHERE s.jobPosting = :jobPostingId AND s.type = :role")
+    List<Subscription> findByJobAndRole(@Param("jobPostingId") Long jobPostingId, @Param("role") String role);
+
+    @Query("SELECT s FROM Subscription s WHERE s.userProfile.uid  = :userId")
+    List<Subscription> findByUserId(@Param("userId") Long userId);
+
+
 }

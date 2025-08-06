@@ -49,7 +49,6 @@ public class RenovationJobController {
     private final JobPostingService jobPostingService;
     private final JobApplicationService jobApplicationService;
     private final SubscriptionService subscriptionService;
-    private final NotificationService notificationService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -63,7 +62,7 @@ public class RenovationJobController {
                             JobValidator jobValidator,
                             LocationService locationService,
                             LocationValidator locationValidator,
-                            JobPostingService jobPostingService, JobApplicationService jobApplicationService, SubscriptionService subscriptionService, NotificationService notificationService) {
+                            JobPostingService jobPostingService, JobApplicationService jobApplicationService, SubscriptionService subscriptionService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -77,7 +76,6 @@ public class RenovationJobController {
         this.jobValidator = jobValidator;
         this.jobApplicationService = jobApplicationService;
         this.subscriptionService = subscriptionService;
-        this.notificationService = notificationService;
     }
 
     private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
@@ -553,6 +551,9 @@ public class RenovationJobController {
                 Location jobLocation = job.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
+            List<Subscription> subs = subscriptionService.getAllSubsByUserId(userId);
+            model.addAttribute("subscriptions", subs);
+
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             return "jobDetails";
@@ -933,15 +934,27 @@ public class RenovationJobController {
             return response;
         }
         try {
+            logger.info("rgot to here ");
             jobApplicationService.createApplication(jobId, messageApplication, userId);
 
             JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
-            Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, userService.getUserById(userId).get());
+
+            UserProfile userApplicant =  userService.getUserById(userId).get();
+
+            Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, userApplicant);
+
             subscriptionService.subscribe(newApplicantSubscription);
 
             UserProfile jobOwner = jobService.getOneJob(jobId).get().getRenovationRecord().getUserProfile();
-            Subscription existingOwnerSubscription = subscriptionService.getSubscriptionBySubscriberAndJobId(jobOwner.getUid(), jobPosting.getJobPostingId());
-            subscriptionService.sendJobNotification(existingOwnerSubscription, "Does this work");
+            Subscription ownerSub = subscriptionService
+                    .getSubscriptionBySubscriberAndJobId(
+                            jobOwner.getUid(),
+                            jobPosting.getJobPostingId()
+                    );
+            subscriptionService.sendJobNotification(
+                    ownerSub,
+                    userApplicant.getFirstName() + " has applied to your job!"
+            );
 
             response.put("success",true);
         } catch (RuntimeException e) {

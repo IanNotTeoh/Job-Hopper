@@ -3,9 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
+import nz.ac.canterbury.seng302.homehelper.notifications.JobAppliedEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.NewNotificationEvent;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,13 +26,17 @@ public class JobPostingService {
     private final JobService jobService;
     private final JobRepository jobRepository;
     private final SubscriptionService subscriptionService;
+    private final ApplicationEventPublisher events;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService, JobRepository jobRepository, SubscriptionService subscriptionService) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService,
+                             JobService jobService, JobRepository jobRepository, SubscriptionService subscriptionService,
+                             ApplicationEventPublisher events) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
         this.subscriptionService = subscriptionService;
+        this.events = events;
     }
 
     /**
@@ -44,6 +51,14 @@ public class JobPostingService {
         jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
+
+        Subscription ownerSub = new Subscription(
+                "owner",  // or however your enum→string works
+                jobPosting,
+                job.getRenovationRecord().getUserProfile()
+        );
+
+        events.publishEvent(new NewNotificationEvent(ownerSub));
 
         return jobPosting;
     }

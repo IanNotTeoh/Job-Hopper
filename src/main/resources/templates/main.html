@@ -14,12 +14,11 @@
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/webjars/sockjs-client/1.5.1/sockjs.min.js}"></script>
     <script th:src="@{/webjars/stomp-websocket/2.3.4/stomp.min.js}"></script>
-    <script th:src="@{/javascript/notificationWebSocket.js}"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}" defer></script>
 </head>
 
 <body id="pageWithNavbar" th:attr="data-just-logged-in=${justLoggedIn}" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main}">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
     <h3 class="card-title">No job postings found!</h3>
 </div>
