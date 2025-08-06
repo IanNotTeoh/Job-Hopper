@@ -31,7 +31,6 @@ public class JobApplicationService {
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
     private final SendEmailService sendEmailService;
-    private final SubscriptionService subscriptionService;
     private final ApplicationEventPublisher events;
     Logger logger = LoggerFactory.getLogger(JobApplicationService.class);
 
@@ -47,11 +46,10 @@ public class JobApplicationService {
     @Autowired
     public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository,
                                  UserRepository userRepository, SendEmailService sendEmailService,
-                                 SubscriptionService subscriptionService, ApplicationEventPublisher events) {
+                                 ApplicationEventPublisher events) {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;
         this.userRepository = userRepository;
-        this.subscriptionService = subscriptionService;
         this.events  = events;
         this.sendEmailService = sendEmailService;
     }

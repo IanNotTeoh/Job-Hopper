@@ -22,17 +22,14 @@ public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
     private final JobRepository jobRepository;
-    private final SubscriptionService subscriptionService;
     private final ApplicationEventPublisher events;
 
     @Autowired
     public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService,
-                             JobRepository jobRepository, SubscriptionService subscriptionService,
-                             ApplicationEventPublisher events) {
+                             JobRepository jobRepository, ApplicationEventPublisher events) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
-        this.subscriptionService = subscriptionService;
         this.events = events;
     }
 
@@ -50,7 +47,7 @@ public class JobPostingService {
         jobRepository.save(job);
 
         Subscription ownerSub = new Subscription(
-                "owner",  // or however your enum→string works
+                "owner",  // or however, your enum→string works
                 jobPosting,
                 job.getRenovationRecord().getUserProfile()
         );
@@ -103,7 +100,7 @@ public class JobPostingService {
      * check if a given job is posted
      *
      * @param jobId the identifier of the job
-     * @return true if job is posted
+     * @return true if the job is posted
      */
     public boolean isJobPosted(Long jobId) {
         return jobPostingRepository.findJobPostingByJobId(jobId).isPresent();

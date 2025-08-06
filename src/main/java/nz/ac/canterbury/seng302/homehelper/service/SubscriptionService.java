@@ -11,49 +11,94 @@ import org.webjars.NotFoundException;
 
 import java.util.List;
 
+/**
+ * Service class responsible for managing subscriptions.
+ * <p>
+ * Provides methods to create, delete, retrieve, and notify about subscriptions.
+ * Interacts with the {@link SubscriptionRepository} for database operations
+ * and publishes events for subscription creation and removal notifications.
+ */
 @Service
 public class SubscriptionService {
+
     private final SubscriptionRepository repo;
     private final ApplicationEventPublisher events;
     private final SimpMessagingTemplate messagingTemplate;
     private final SubscriptionRepository subscriptionRepository;
 
+
     public SubscriptionService(SubscriptionRepository repo,
-                               ApplicationEventPublisher events, SimpMessagingTemplate messagingTemplate, SubscriptionRepository subscriptionRepository) {
+                               ApplicationEventPublisher events, SimpMessagingTemplate messagingTemplate,
+                               SubscriptionRepository subscriptionRepository) {
         this.repo   = repo;
         this.events = events;
         this.messagingTemplate = messagingTemplate;
         this.subscriptionRepository = subscriptionRepository;
     }
 
+
+    /**
+     * Creates a new subscription and saves it to the repository.
+     * Also publishes a {@link CreateNotificationEvent} for the newly created subscription.
+     *
+     * @param s the subscription to create
+     * @return the saved subscription instance
+     */
     public Subscription subscribe(Subscription s) {
         Subscription saved = repo.save(s);
         events.publishEvent(new CreateNotificationEvent(saved));
         return saved;
     }
 
+
+    /**
+     * Sends a job notification message to all subscribers of a particular job and role.
+     * The message is broadcast on a topic formatted as "/topic/job/{jobPostingId}/{role}".
+     *
+     * @param subscription the subscription containing job and role information
+     * @param message the notification message to send
+     */
     public void sendJobNotification(Subscription subscription, String message) {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
         String role        = subscription.getType();
-        // broadcast to everyone in role
-        messagingTemplate.convertAndSend(
-                "/topic/job/" + jobPostingId + "/" + role,
-                message
-        );
+        // broadcast to everyone in a role
+        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, message);
     }
 
-    //TODO: implement unsubscribe
+
+    /**
+     * Removes a subscription by its ID.
+     * Throws a {@link NotFoundException} if no subscription with the given ID exists.
+     * Publishes a {@link RemoveNotificationEvent} after successful deletion.
+     *
+     * @param id the ID of the subscription to remove
+     * @throws NotFoundException if the subscription is not found
+     */
     public void unsubscribe(Long id) {
-        Subscription s = repo.findById(id)
-                .orElseThrow(() -> new NotFoundException("eergerG"));
+        Subscription s = repo.findById(id).orElseThrow(() -> new NotFoundException("No subscription found with id: " + id));
         repo.delete(s);
         events.publishEvent(new RemoveNotificationEvent(s));
     }
 
+
+    /**
+     * Retrieves a subscription by user ID and job posting ID.
+     *
+     * @param userId the user ID to filter subscriptions
+     * @param jobPostingId the job posting ID to filter subscriptions
+     * @return the subscription matching the user ID and job posting ID, or null if none found
+     */
     public Subscription getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
         return repo.findByUserIdAndJobPostingId(userId, jobPostingId);
     }
 
+
+    /**
+     * Retrieves all subscriptions associated with a given user ID.
+     *
+     * @param userId the user ID whose subscriptions are to be retrieved
+     * @return a list of subscriptions belonging to the specified user
+     */
     public List<Subscription> getAllSubscriptionsByUserId(Long userId) {
         return subscriptionRepository.findByUserId(userId);
     }
