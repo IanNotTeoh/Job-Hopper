@@ -62,6 +62,12 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @param search   Optional search keyword to filter by job name or description (case-insensitive)
      * @return A paginated list of job postings matching the criteria
      */
-    @Query(" SELECT jp FROM JobPosting jp JOIN jp.associatedJob j LEFT JOIN j.imageFilenames img WHERE (:search IS NULL OR LOWER(j.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.description) LIKE LOWER(CONCAT('%', :search, '%'))) AND (j.dueDate IS NULL OR j.dueDate >= CURRENT_DATE) ORDER BY jp.jobPostingId DESC")
+    @Query("""
+                SELECT jp FROM JobPosting jp
+                WHERE (:search IS NULL OR LOWER(jp.associatedJob.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(jp.associatedJob.description) LIKE LOWER(CONCAT('%', :search, '%')))
+                  AND (jp.associatedJob.dueDate IS NULL OR jp.associatedJob.dueDate >= CURRENT_DATE)
+                ORDER BY jp.jobPostingId DESC
+            """)
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
 }
