@@ -62,7 +62,8 @@ public class RenovationJobController {
                             JobValidator jobValidator,
                             LocationService locationService,
                             LocationValidator locationValidator,
-                            JobPostingService jobPostingService, JobApplicationService jobApplicationService, SubscriptionService subscriptionService) {
+                            JobPostingService jobPostingService, JobApplicationService jobApplicationService,
+                            SubscriptionService subscriptionService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -934,34 +935,37 @@ public class RenovationJobController {
             return response;
         }
         try {
-            logger.info("rgot to here ");
-            jobApplicationService.createApplication(jobId, messageApplication, userId);
+            jobApplicationService.createApplication(jobId, messageApplication,
+                    userId);
+            response.put("success", true);
+
+            UserProfile applicant = userService.getUserById(userId).get();
+            Job job = jobService.getOneJob(jobId).get();
+            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
+
+            RenovationRecord record = job.getRenovationRecord();
+            UserProfile owner = record.getUserProfile();
+            jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
             JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
 
-            UserProfile userApplicant =  userService.getUserById(userId).get();
-
             Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, userApplicant);
-
             subscriptionService.subscribe(newApplicantSubscription);
 
-            UserProfile jobOwner = jobService.getOneJob(jobId).get().getRenovationRecord().getUserProfile();
             Subscription ownerSub = subscriptionService
                     .getSubscriptionBySubscriberAndJobId(
-                            jobOwner.getUid(),
+                            owner.getUid(),
                             jobPosting.getJobPostingId()
                     );
             subscriptionService.sendJobNotification(
                     ownerSub,
-                    userApplicant.getFirstName() + " has applied to your job!"
+                    applicant.getFirstName() + " has applied to your job!"
             );
-
-            response.put("success",true);
-        } catch (RuntimeException e) {
+        }
+        catch (RuntimeException e){
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
         }
-
         return response;
     }
     /**

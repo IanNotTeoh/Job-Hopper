@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.configuration;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -36,12 +37,14 @@ public class TestDataLoader {
     private RenovationService renovationService;
     @Autowired
     private JobService jobService;
+    @Autowired
+    private JobPostingService jobPostingService;
 
     /**
      * Executes test data loading logic after the application context is initialized.
      */
     @PostConstruct
-    public void init(){
+    public void init() {
         if (!loadTestData) {
             return;
         }
