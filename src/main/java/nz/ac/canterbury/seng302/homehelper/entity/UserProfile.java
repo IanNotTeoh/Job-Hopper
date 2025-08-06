@@ -36,6 +36,9 @@ public class UserProfile {
     @Column()
     private UUID resetCode;
 
+    @Column(name = "points", nullable = false)
+    private Long points = 50L;
+
     /**
      * The hashed version of the password
      */
@@ -74,6 +77,26 @@ public class UserProfile {
      * @param email      the string user email
      * @param profilePic the string file name of the profile picture
      * @param password   the hashed password of the user
+     * @param points     the number of points a user has
+     */
+    public UserProfile(String firstName, String lastName, String email, String profilePic, String password, Long points) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.profilePicFilePath = profilePic;
+        this.password = password;
+        this.renovationRecords = new ArrayList<>();
+        this.points = points;
+    }
+
+    /**
+     * Creates a user object
+     *
+     * @param firstName  the string user first name
+     * @param lastName   the string user last name
+     * @param email      the string user email
+     * @param profilePic the string file name of the profile picture
+     * @param password   the hashed password of the user
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
         this.firstName = firstName;
@@ -82,6 +105,7 @@ public class UserProfile {
         this.profilePicFilePath = profilePic;
         this.password = password;
         this.renovationRecords = new ArrayList<>();
+        this.points = 50L;
     }
 
     /**
@@ -91,8 +115,9 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
+     * @param points    the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp) {
+    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp, Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -100,6 +125,7 @@ public class UserProfile {
         this.profilePicFilePath = null;
         this.createdTimestamp = createdTimestamp;
         this.renovationRecords = new ArrayList<>();
+        this.points = points;
     }
 
     /**
@@ -109,14 +135,16 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
+     * @param points    the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String password) {
+    public UserProfile(String firstName, String lastName, String email, String password, Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.profilePicFilePath = null;
         this.renovationRecords = new ArrayList<>();
+        this.points = points;
     }
 
     /**
@@ -222,5 +250,13 @@ public class UserProfile {
 
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
+    }
+
+    public Long getPoints() {
+        return points;
+    }
+
+    public void setPoints(Long points) {
+        this.points = points;
     }
 }

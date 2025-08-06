@@ -23,8 +23,8 @@ class UserValidatorTest {
     static String weirdCharName = "ëëëëëëëëëëëëëëëëëëëëëëëëëëë";
     static String longInvalidEmail = "blah@greaterthanthreehundredandtwentycharactersblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblah.com";
     static String longInvalidPassword = ">120CharactersHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHB";
-    static UserProfile user1 = new UserProfile("John", "Winter", "sammY@gmail.com", "Password123!");
-    static UserProfile user2 = new UserProfile("John", "", "sammY@uclive.ac.nz", "Password123!");
+    static UserProfile user1 = new UserProfile("John", "Winter", "sammY@gmail.com", "Password123!", 50L);
+    static UserProfile user2 = new UserProfile("John", "", "sammY@uclive.ac.nz", "Password123!", 50L);
     TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
     UserRepository userRepository = Mockito.mock(UserRepository.class);
     PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
@@ -44,26 +44,12 @@ class UserValidatorTest {
         );
     }
 
-    @ParameterizedTest
-    @MethodSource("invalidPasswordInputs")
-    void CheckPasswordValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
-        Assertions.assertFalse(errors.isEmpty());
-    }
-
     static Stream<Arguments> invalidLastNameInputs() {
         return Stream.of(
                 Arguments.of("John", "123", "johnwalker@gmail.com", "Password123!"),
                 Arguments.of("John", "W@lker", "johnwalker@gmail.com", "Password123!"),
                 Arguments.of("John", longInvalidLastName, "johnwalker@gmail.com", "Password123!")
         );
-    }
-
-    @ParameterizedTest
-    @MethodSource("invalidLastNameInputs")
-    void CheckLastNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
-        Assertions.assertFalse(errors.isEmpty());
     }
 
     static Stream<Arguments> invalidFirstNameInputs() {
@@ -73,13 +59,6 @@ class UserValidatorTest {
                 Arguments.of("John123", "Walker", "johnwalker@gmail.com", "Password123!"),
                 Arguments.of(longInvalidFirstName, "John", "johnwalker@gmail.com", "Password123!")
         );
-    }
-
-    @ParameterizedTest
-    @MethodSource("invalidFirstNameInputs")
-    void CheckFirstNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
-        Assertions.assertFalse(errors.isEmpty());
     }
 
     static Stream<Arguments> invalidEmailInputs() {
@@ -96,13 +75,6 @@ class UserValidatorTest {
         );
     }
 
-    @ParameterizedTest
-    @MethodSource("invalidEmailInputs")
-    void CheckEmailValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
-        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
-        Assertions.assertFalse(errors.isEmpty());
-    }
-
     static Stream<Arguments> invalidNewPasswordInputs() {
         return Stream.of(
                 Arguments.of("NotJOHN23123!", user1),
@@ -114,14 +86,6 @@ class UserValidatorTest {
         );
     }
 
-    @ParameterizedTest
-    @MethodSource("invalidNewPasswordInputs")
-    void CheckNewPasswordValidity_NewPasswordContainsTextFromOtherFields_ErrorAdded(String newPassword, UserProfile user) {
-        HashMap<String, String> errors = new HashMap<>();
-        userValidator.validatePasswordUnique(newPassword, user, errors);
-        Assertions.assertFalse(errors.isEmpty());
-    }
-
     static Stream<Arguments> validNameInputs() {
         return Stream.of(
                 Arguments.of("Jo-hn", "", "johnwalker@gmail.com", "Password123!"),
@@ -131,13 +95,6 @@ class UserValidatorTest {
                 Arguments.of("名字", "Zoëy", "johnwalker@gmail.com", "Password123!"),
                 Arguments.of("名字", "名字ZSSS", "johnwalker@gmail.com", "Password123!")
         );
-    }
-
-    @ParameterizedTest
-    @MethodSource("validNameInputs")
-    void CheckNameValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
-        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
-        Assertions.assertTrue(errors.isEmpty());
     }
 
     static Stream<Arguments> validEmailInputs() {
@@ -152,13 +109,6 @@ class UserValidatorTest {
         );
     }
 
-    @ParameterizedTest
-    @MethodSource("validEmailInputs")
-    void CheckEmailValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
-        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
-        Assertions.assertTrue(errors.isEmpty());
-    }
-
     static Stream<Arguments> validNewPasswordInputs() {
         return Stream.of(
                 Arguments.of("J1O1H1N!", user1),
@@ -168,6 +118,56 @@ class UserValidatorTest {
                 Arguments.of("gmailSam!2", user1),
                 Arguments.of("ucliveacNZSAM!2", user2)
         );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPasswordInputs")
+    void CheckPasswordValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
+        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
+        Assertions.assertFalse(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidLastNameInputs")
+    void CheckLastNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
+        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
+        Assertions.assertFalse(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidFirstNameInputs")
+    void CheckFirstNameValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
+        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
+        Assertions.assertFalse(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidEmailInputs")
+    void CheckEmailValidity_InvalidInputs_ErrorThrown(String firstName, String lastName, String email, String password) {
+        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
+        Assertions.assertFalse(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidNewPasswordInputs")
+    void CheckNewPasswordValidity_NewPasswordContainsTextFromOtherFields_ErrorAdded(String newPassword, UserProfile user) {
+        HashMap<String, String> errors = new HashMap<>();
+        userValidator.validatePasswordUnique(newPassword, user, errors);
+        Assertions.assertFalse(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("validNameInputs")
+    void CheckNameValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
+        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("validEmailInputs")
+    void CheckEmailValidity_ValidInputs_NoErrorThrown(String firstName, String lastName, String email, String password) {
+        HashMap<String, String> errors = userValidator.validateUser(new TempUser(firstName, lastName, email, password), password);
+        Assertions.assertTrue(errors.isEmpty());
     }
 
     @ParameterizedTest

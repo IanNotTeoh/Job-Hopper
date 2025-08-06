@@ -19,7 +19,7 @@ import java.util.concurrent.ScheduledExecutorService;
 
 @SpringBootTest
 public class UserServiceTest {
-    UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!");
+    UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!", 50L);
     @MockBean
     private SendEmailService sendEmailService;
     @MockBean

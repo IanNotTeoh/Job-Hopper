@@ -46,7 +46,7 @@ public class CustomAuthenticationProviderTest {
     void Authenticate_ValidCredentials_ReturnsAuthentication() {
         String email = "user@example.com";
         String password = "password123";
-        UserProfile mockUser = new UserProfile("First", "Last", email, password);
+        UserProfile mockUser = new UserProfile("First", "Last", email, password, 50L);
         mockUser.grantAuthority("ROLE_USER");
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
@@ -91,7 +91,7 @@ public class CustomAuthenticationProviderTest {
     void Authenticate_WrongPassword_ThrowsException() {
         String email = "user@example.com";
         String password = "wrongPassword";
-        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode("correctPassword"));
+        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode("correctPassword"), 50L);
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));

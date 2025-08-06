@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RenovationControllerAllIntegrationTest {
 
     private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword_1);
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword_1, 50L);
 
     @Autowired
     private final AuthenticationManager authenticationManager;
@@ -130,8 +130,8 @@ public class RenovationControllerAllIntegrationTest {
 
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/" + userId)
-                    .param("pageNo", "4")
-                    .param("pageSize", "6"))
+                        .param("pageNo", "4")
+                        .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"))
                 .andExpect(model().attribute("hasRenovations", true))

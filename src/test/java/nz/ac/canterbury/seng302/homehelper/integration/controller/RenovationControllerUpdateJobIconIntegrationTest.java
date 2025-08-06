@@ -55,7 +55,7 @@ class RenovationControllerUpdateJobIconIntegrationTest {
 
     @BeforeEach
     void setup() {
-        validUser = userRepository.save(new UserProfile("Job", "Tester", "jobtester@example.com", "Password123!"));
+        validUser = userRepository.save(new UserProfile("Job", "Tester", "jobtester@example.com", "Password123!", 50L));
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Test Reno", "Testing job icons", validUser));
 
         job = new Job("Test Job", "", null, renovationRecord);

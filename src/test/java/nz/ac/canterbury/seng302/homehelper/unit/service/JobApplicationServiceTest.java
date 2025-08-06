@@ -26,7 +26,7 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_NoError_shouldReturnId() {
-        UserProfile user = new UserProfile("Kat", "irish", "kir@gamil.com", "1234Test!");
+        UserProfile user = new UserProfile("Kat", "irish", "kir@gamil.com", "1234Test!", 50L);
         Job job = new Job();
         JobPosting jobPosted = new JobPosting(job, 3, 2);
         when(userRepository.findById(2L)).thenReturn(Optional.of(user));
@@ -59,7 +59,7 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_jobPostingNotFound_shouldThrowException() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(new UserProfile("Kat", "Irish", "kat@gmail.com", "1234Test!")));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(new UserProfile("Kat", "Irish", "kat@gmail.com", "1234Test!", 50L)));
         when(jobPostingRepository.findById(100L)).thenReturn(Optional.empty());
 
         JobApplicationService service = new JobApplicationService(

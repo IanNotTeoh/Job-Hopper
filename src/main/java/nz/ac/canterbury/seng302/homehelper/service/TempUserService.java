@@ -64,7 +64,7 @@ public class TempUserService {
     @Transactional
     public void authenticateTestUserByUniqueCode(Integer uniqueCode) {
         TempUser tempUser = getTempUserWithLocation(uniqueCode);
-        UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedDate());
+        UserProfile user = new UserProfile(tempUser.getFirstName(), tempUser.getLastName(), tempUser.getEmail(), tempUser.getPassword(), tempUser.getCreatedDate(), tempUser.getPoints());
         user.grantAuthority("ROLE_USER");
         if (tempUser.getLocation() != null) {
             user.setLocation(tempUser.getLocation());
