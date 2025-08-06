@@ -213,13 +213,12 @@
                             <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
                         </svg>
                     </h3>
-                    <p th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
-                       th:text="${suburb + ', ' + city}">
-                    </p>
-
-                    <p th:if="${(city != null and !city.isEmpty()) and (suburb == null or suburb.isEmpty())}"
-                       th:text="${city}">
-                    </p>
+                    <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
+                          th:text="${#strings.abbreviate(suburb, 22) + ', ' + #strings.abbreviate(city, 22)}">
+                    </span>
+                    <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
+                          th:text="${#strings.abbreviate(city, 45)}">
+                    </span>
 
                     <p th:if="${(suburb == null or suburb.isEmpty()) and (city == null or city.isEmpty())}"
                        th:text="'Job has no location'">

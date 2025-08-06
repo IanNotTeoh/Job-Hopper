@@ -71,7 +71,7 @@
                             <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                         </svg>
                         <span th:if="${jobPosting.getAssociatedJob.getLocation() != null and jobPosting.getAssociatedJob.getLocation().getSuburb() != null and !jobPosting.getAssociatedJob.getLocation().getSuburb().isEmpty() and jobPosting.getAssociatedJob.getLocation().getCity() != null and !jobPosting.getAssociatedJob.getLocation().getCity().isEmpty()}"
-                              th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getSuburb(), 20) + ', ' + #strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 20)}"></span>
+                              th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getSuburb(), 15) + ', ' + #strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 15)}"></span>
 
                         <span th:if="${jobPosting.getAssociatedJob.getLocation() != null and jobPosting.getAssociatedJob.getLocation().getCity() != null and !jobPosting.getAssociatedJob.getLocation().getCity().isEmpty() and (jobPosting.getAssociatedJob.getLocation().getSuburb() == null or jobPosting.getAssociatedJob.getLocation().getSuburb().isEmpty())}"
                               th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 25)}"></span>
@@ -83,7 +83,7 @@
                         </p>
                     </div>
                     <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">
-                        <span th:text="${jobPosting.getAssociatedJob.getName()}"></span>
+                        <span th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getName(), 25)}"></span>
                     </h5>
                     <div class="d-flex gap-4 align-items-center mb-3 mt-auto">
                         <!-- Job Points -->

@@ -7,12 +7,12 @@
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1 p-3">
                         Confirm Post Job -
-                        <span class="fw-normal p-3" th:text="${job.getName}"></span>
+                        <span class="fw-normal p-3 break-long-text" th:text="${#strings.abbreviate(job.getName, 25)}"></span>
                     </h1>
                     <!-- Job Renovation -->
                     <p class="card-text text-muted small mt-1 mb-2 p-3">
                         <strong>Renovation: </strong>
-                        <span th:text="${job.getRenovationRecord.getName}"></span>
+                        <span th:text="${#strings.abbreviate(job.getRenovationRecord.getName, 25)}"></span>
                     </p>
                 </div>
 
@@ -43,7 +43,7 @@
                                         <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                     </svg>
                                     <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
-                                          th:text="${#strings.abbreviate(suburb, 20) + ', ' + #strings.abbreviate(city, 20)}"></span>
+                                          th:text="${#strings.abbreviate(suburb, 15) + ', ' + #strings.abbreviate(city, 15)}"></span>
 
                                     <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
                                           th:text="${#strings.abbreviate(city, 25)}"></span>
@@ -52,7 +52,7 @@
                                     <input name="city" th:value="${city}" type="hidden"/>
                                 </div>
                                 <h5 class="card-title mb-2 mt-2" style="max-width: 100%; word-break: break-word">
-                                    <span th:text="${job.getName()}"></span>
+                                    <span th:text="${#strings.abbreviate(job.getName(), 25)}"></span>
                                 </h5>
                                 <div class="d-flex gap-4 align-items-center mb-3 mt-auto">
                                     <!-- Job Points -->
