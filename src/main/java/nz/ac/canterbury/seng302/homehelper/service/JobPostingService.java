@@ -3,8 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
-import nz.ac.canterbury.seng302.homehelper.notifications.JobAppliedEvent;
-import nz.ac.canterbury.seng302.homehelper.notifications.NewNotificationEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.CreateNotificationEvent;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,7 +55,7 @@ public class JobPostingService {
                 job.getRenovationRecord().getUserProfile()
         );
 
-        events.publishEvent(new NewNotificationEvent(ownerSub));
+        events.publishEvent(new CreateNotificationEvent(ownerSub));
 
         return jobPosting;
     }

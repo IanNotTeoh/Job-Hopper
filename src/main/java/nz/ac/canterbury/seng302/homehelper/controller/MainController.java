@@ -87,15 +87,6 @@ public class MainController {
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
 
-        // First, add it to the model so it's available for the view
-        Object shouldOpenSocket = session.getAttribute("JUST_LOGGED_IN");
-        model.addAttribute("justLoggedIn", shouldOpenSocket != null && (boolean) shouldOpenSocket);
-
-        // Only remove it after the page has been rendered
-        if (shouldOpenSocket != null && (boolean) shouldOpenSocket) {
-            session.setAttribute("JUST_LOGGED_IN", false);  // Set to false instead of removing
-        }
-
         return "main.html";
     }
 

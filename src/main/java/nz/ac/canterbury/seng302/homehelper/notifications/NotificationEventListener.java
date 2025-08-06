@@ -21,7 +21,7 @@ public class NotificationEventListener {
 
     // When someone subscribes  broadcast on their role topic
     @EventListener
-    public void onSubscriptionCreated(NewNotificationEvent ev) {
+    public void onSubscriptionCreated(CreateNotificationEvent ev) {
         Subscription s = ev.getSubscription();
         Long jobId     = s.getJobPosting().getJobPostingId();
         String role    = s.getType(); // e.g. "applicant" or "owner"
@@ -37,7 +37,7 @@ public class NotificationEventListener {
 
     // When someone unsubscribes → broadcast on their role topic
     @EventListener
-    public void onSubscriptionRemoved(NotificationRemovedEvent ev) {
+    public void onSubscriptionRemoved(RemoveNotificationEvent ev) {
         Subscription s = ev.getSubscription();
         Long jobId     = s.getJobPosting().getJobPostingId();
         String role    = s.getType();
@@ -49,26 +49,22 @@ public class NotificationEventListener {
         );
     }
 
-    // When a new application happens → broadcast to both roles
+    /**
+     * Handles job application events by broadcasting application notifications
+     * to the job owner topic after the transaction commits. Transaction means only occurs after methods before
+     * it are fully complete from the function it is called from
+     * @param event the JobAppliedEvent containing job and applicant information
+     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onJobApplied(JobAppliedEvent ev) {
+    public void onJobApplied(JobAppliedEvent event) {
+        Long jobPostingId       = event.getJobPosting().getJobPostingId();
+        String applicantFullName = event.getApplicant().getFirstName() + " " + event.getApplicant().getLastName();
+        String baseMsg   = applicantFullName + " applied to job " + jobPostingId;
 
-
-        Long jobId       = ev.getJob().getJobPostingId();
-        String applicant = ev.getApplicant().getFirstName();
-        String baseMsg   = applicant + " applied to job " + jobId;
-        logger.info("Sending to /topic/job/{}/{} : {}", jobId, applicant, baseMsg);
-
-        // 1) OWNERs listening on /topic/job/{jobId}/owner
+        // Sends application notification to owner
         ws.convertAndSend(
-                "/topic/job/" + jobId + "/owner",
+                "/topic/job/" + jobPostingId + "/owner",
                 "[Owner] " + baseMsg
         );
-
-//        // 2) APPLICANTs (other applicants) listening on /topic/job/{jobId}/applicant
-//        ws.convertAndSend(
-//                "/topic/job/" + jobId + "/applicant",
-//                "[Applicant] " + baseMsg
-//        );
     }
 }

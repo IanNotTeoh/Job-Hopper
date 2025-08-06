@@ -18,7 +18,7 @@
     <script th:src="@{/javascript/searchJobs.js}"></script>
 </head>
 
-<body id="pageWithNavbar" th:attr="data-just-logged-in=${justLoggedIn}" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main}">
+<body id="pageWithNavbar" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main}">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <!-- Search bar -->

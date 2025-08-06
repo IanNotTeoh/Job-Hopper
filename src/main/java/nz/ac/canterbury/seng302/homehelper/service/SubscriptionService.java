@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
-import nz.ac.canterbury.seng302.homehelper.notifications.NewNotificationEvent;
-import nz.ac.canterbury.seng302.homehelper.notifications.NotificationRemovedEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.CreateNotificationEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.RemoveNotificationEvent;
 import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -28,7 +28,7 @@ public class SubscriptionService {
 
     public Subscription subscribe(Subscription s) {
         Subscription saved = repo.save(s);
-        events.publishEvent(new NewNotificationEvent(saved));
+        events.publishEvent(new CreateNotificationEvent(saved));
         return saved;
     }
 
@@ -47,7 +47,7 @@ public class SubscriptionService {
         Subscription s = repo.findById(id)
                 .orElseThrow(() -> new NotFoundException("eergerG"));
         repo.delete(s);
-        events.publishEvent(new NotificationRemovedEvent(s));
+        events.publishEvent(new RemoveNotificationEvent(s));
     }
 
     public Subscription getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {

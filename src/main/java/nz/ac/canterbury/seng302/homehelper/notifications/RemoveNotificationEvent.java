@@ -3,12 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.notifications;
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 
 /**
- * Fired whenever a new NotificationDTO is created and needs to be dispatched.
+ * Event Class to remove a subscription from the notification system.
  */
-public class NewNotificationEvent {
+public class RemoveNotificationEvent {
     private final Subscription subscription;
 
-    public NewNotificationEvent(Subscription subscription) {
+    public RemoveNotificationEvent(Subscription subscription) {
         this.subscription = subscription;
     }
     public Subscription getSubscription() { return subscription; }

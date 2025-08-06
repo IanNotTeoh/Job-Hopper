@@ -1,5 +1,3 @@
-console.log('justLoggedIn =', document.body.dataset.justLoggedIn);
-
 document.addEventListener('DOMContentLoaded', function() {
     const subs = document.querySelectorAll('[data-job-posting-id][data-role]');
     if (!subs.length) return;
