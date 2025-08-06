@@ -560,7 +560,7 @@ public class RenovationJobController {
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
         }
-        boolean fromSearchPage = browsePageSize != null && !searchString.isEmpty();
+        boolean fromSearchPage = browsePageSize != null;
 
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
