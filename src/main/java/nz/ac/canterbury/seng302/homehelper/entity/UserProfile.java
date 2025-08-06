@@ -90,13 +90,32 @@ public class UserProfile {
     }
 
     /**
+     * Creates a user object
+     *
+     * @param firstName  the string user first name
+     * @param lastName   the string user last name
+     * @param email      the string user email
+     * @param profilePic the string file name of the profile picture
+     * @param password   the hashed password of the user
+     */
+    public UserProfile(String firstName, String lastName, String email, String profilePic, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.profilePicFilePath = profilePic;
+        this.password = password;
+        this.renovationRecords = new ArrayList<>();
+        this.points = 50L;
+    }
+
+    /**
      * Creates a user object without a profile picture
      *
      * @param firstName the string user first name
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
-     * @param points     the number of points a user has
+     * @param points    the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp, Long points) {
         this.firstName = firstName;
@@ -116,7 +135,7 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
-     * @param points     the number of points a user has
+     * @param points    the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String password, Long points) {
         this.firstName = firstName;

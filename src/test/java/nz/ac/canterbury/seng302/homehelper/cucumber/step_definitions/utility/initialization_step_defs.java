@@ -115,9 +115,10 @@ public class initialization_step_defs {
 
         cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job, 2, 3);
     }
+
     @Given("there are many existing jobs posted by another user")
     public void there_are_many_existing_jobs_posted_by_another_user() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!", 50L);
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
 
         RenovationRecord renovation = renovationService.newRenovationRecord(
