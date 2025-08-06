@@ -949,7 +949,7 @@ public class RenovationJobController {
 
             JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
 
-            Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, userApplicant);
+            Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
             subscriptionService.subscribe(newApplicantSubscription);
 
             Subscription ownerSub = subscriptionService
