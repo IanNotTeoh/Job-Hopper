@@ -20,18 +20,19 @@
 
 <!-- Search bar -->
 <div class="container">
-<form class="d-flex">
-    <div class="input-group h-15 mt-1 my-3">
-        <input aria-label="Search" class="form-control" id="searchBox" placeholder="Search..."
-               type="search" maxlength="70"/>
-        <button class="btn btn-md btn-primary"
-                id="searchButton" onclick="submitSearch()" type="button">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-            </svg>
-        </button>
-    </div>
-</form>
+    <form class="d-flex">
+        <div class="input-group h-15 mt-1 my-3">
+            <input aria-label="Search" class="form-control" id="searchBox" maxlength="70"
+                   placeholder="Search..." type="search"/>
+            <button class="btn btn-md btn-primary"
+                    id="searchButton" onclick="submitSearch()" type="button">
+                <svg class="bi bi-search" fill="currentColor" height="22" viewBox="0 0 16 16" width="22"
+                     xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                </svg>
+            </button>
+        </div>
+    </form>
 </div>
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
     <h3 class="text-center fw-bold mb-4">No job postings found!</h3>
@@ -47,7 +48,7 @@
                      th:insert="~{fragments/icon-selector :: iconSelector(job=${jobPosting.getAssociatedJob}, userId=${userId}, _csrf=${_csrf})}">
                 </div>
                 <a class="text-decoration-none d-block w-100"
-                   th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()})}">
+                   th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()}, browsePageNo=${pageNo}, browsePageSize=${pageSize}, searchString=${searchString})}">
                     <div class="overflow-hidden" id="jobImageCardContainer">
                         <img alt="Job Image" class="img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{${(allJobPicPaths[jobPosting.getAssociatedJob.jobId] != null and #lists.size(allJobPicPaths[jobPosting.getAssociatedJob.jobId]) > 0)
@@ -77,9 +78,9 @@
                               th:text="${#strings.abbreviate(jobPosting.getAssociatedJob.getLocation().getCity(), 25)}"></span>
 
                         <p
-                         class="mb-0"
-                         th:if="${(jobPosting.getAssociatedJob.getLocation() == null)}"
-                           th:text="'Job has no location'">
+                                class="mb-0"
+                                th:if="${(jobPosting.getAssociatedJob.getLocation() == null)}"
+                                th:text="'Job has no location'">
                         </p>
                     </div>
                     <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word">

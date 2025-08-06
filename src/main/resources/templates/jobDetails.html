@@ -36,7 +36,7 @@
             </a>
             <!--TODO: figure out what to do about this ID-styling conundrum, and change the ID or class or whatever accordingly-->
             <a class="btn btn-md btn-outline-primary cancel-button" id="backToSearch" tabindex="0"
-               th:href="PREVIOUS SEARCH ADDRESS"
+               th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
                th:if="${fromSearch != null and fromSearch}">
                 &lt; Return to Search
             </a>
