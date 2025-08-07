@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Jackpot Animation</title>
+
+    <!-- ✅ Correct anime.js path -->
+    <script src="/webjars/animejs/4.1.2/lib/anime.min.js"></script>
+
+    <style>
+        #jackpotText {
+            font-size: 40px;
+            opacity: 0;
+            transform: scale(0.1);
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+
+<label id="jackpotText">Jackpot!!!</label>
+
+<script>
+    import animate from 'animejs'
+
+    function jackpotAnimation() {
+        jackpotTextIn();
+    }
+
+    function jackpotTextIn() {
+        animate({
+            targets: '#jackpotText',
+            scale: [0.1, 1.5, 1],
+            duration: 500,
+            opacity: [0, 1],
+            easing: 'easeInOutQuad',
+            loop: true
+        });
+    }
+
+    function jackpotTextOut() {
+        animate({
+            targets: '#jackpotText',
+            scale: 0.1,
+            duration: 500,
+            opacity: 0,
+            easing: 'easeInOutQuad'
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', jackpotAnimation);
+</script>
+
+</body>
+</html>
