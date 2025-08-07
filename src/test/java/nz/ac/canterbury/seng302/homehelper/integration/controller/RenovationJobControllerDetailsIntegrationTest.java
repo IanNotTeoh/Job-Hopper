@@ -8,9 +8,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,8 +25,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
@@ -44,8 +42,6 @@ class RenovationJobControllerDetailsIntegrationTest {
     private RenovationJobController renovationJobController;
     @Autowired
     private RenovationService renovationService;
-    @Autowired
-    private JobService jobService;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -53,7 +49,7 @@ class RenovationJobControllerDetailsIntegrationTest {
     @Autowired
     private RenovationRepository renovationRepository;
     @Autowired
-    private UserService userService;
+    private JobPostingService jobPostingService;
 
     @BeforeEach
     void resetRepository() {
@@ -113,5 +109,35 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/main"));
+    }
+
+    @Test
+    void testDetailsPage_JobIsPosted_ReturnsJobDetailsPage() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        SecurityContextHolder.clearContext();
+        saveUser(otherUser);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"));
+    }
+
+    @Test
+    void viewPostedJob_UserDoesNotOwnThisJob_CannotEditJob() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        SecurityContextHolder.clearContext();
+        saveUser(otherUser);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attributeExists("userOwnsJob"))
+                .andExpect(model().attribute("userOwnsJob", false));
     }
 }
