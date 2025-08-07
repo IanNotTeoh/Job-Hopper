@@ -177,7 +177,6 @@ public class AddAttributes {
         }
         UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
-        model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, displayUser.getUid()));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
         model.addAttribute("ownerFirstName", displayUser.getFirstName());
