@@ -172,7 +172,6 @@
                     </div>
                 </div>
             </section>
-            <!--            tabs job details view applicants-->
             <ul class="nav nav-tabs" id="jobTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button aria-controls="jobDetails" aria-selected="false"
@@ -206,32 +205,32 @@
                                     </div>
                                     <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
 
-                        </li>
-                    </ul>
-                    <h3 class="h5 text-start" id="labelJobProfile-2">Price
-                        <svg class="bi bi-coin me-2" fill="#001A59" height="20"
-                             viewBox="0 0 16 16"
-                             width="20" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
-                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                            <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
-                        </svg>
-                    </h3>
-                    <p th:if="${jobPoints != null}" th:text="${jobPoints + ' Points'}"></p>
-                    <p th:if="${jobPoints == null}" th:text="'No points have been assigned'"></p>
-                    <h3 class="h5 text-start" id="labelJobProfile-6">Description</h3>
-                    <p class="break-long-text " th:text="${jobDescription}"></p>
-                    <h3 class="h5 text-start" id="labelJobProfile-8">Location
-                        <svg class="bi bi-geo-alt-fill" fill="#001A59" height="16" viewBox="0 0 16 16"
-                             width="16" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
-                        </svg>
-                    </h3>
-                    <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
-                          th:text="${#strings.abbreviate(suburb, 22) + ', ' + #strings.abbreviate(city, 22)}">
+                                </li>
+                            </ul>
+                            <h3 class="h5 text-start" id="labelJobProfile-2">Price
+                                <svg class="bi bi-coin me-2" fill="#001A59" height="20"
+                                     viewBox="0 0 16 16"
+                                     width="20" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                </svg>
+                            </h3>
+                            <p th:if="${jobPoints != null}" th:text="${jobPoints + ' Points'}"></p>
+                            <p th:if="${jobPoints == null}" th:text="'No points have been assigned'"></p>
+                            <h3 class="h5 text-start" id="labelJobProfile-6">Description</h3>
+                            <p class="break-long-text " th:text="${jobDescription}"></p>
+                            <h3 class="h5 text-start" id="labelJobProfile-8">Location
+                                <svg class="bi bi-geo-alt-fill" fill="#001A59" height="16" viewBox="0 0 16 16"
+                                     width="16" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+                                </svg>
+                            </h3>
+                            <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
+                                  th:text="${#strings.abbreviate(suburb, 22) + ', ' + #strings.abbreviate(city, 22)}">
                     </span>
-                    <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
-                          th:text="${#strings.abbreviate(city, 45)}">
+                            <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
+                                  th:text="${#strings.abbreviate(city, 45)}">
                     </span>
 
                             <p th:if="${(suburb == null or suburb.isEmpty()) and (city == null or city.isEmpty())}"
@@ -285,7 +284,6 @@
                         </aside>
                     </div>
                 </div>
-                <!--View Applicants tab-->
                 <div aria-labelledby="viewApplicants-tab"
                      class="tab-pane fade" id="viewApplicants" role="tabpanel"
                      th:classappend="${!(userOwnsJob and isPosted)} ? 'd-none'">

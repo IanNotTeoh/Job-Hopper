@@ -108,8 +108,6 @@ public class U6003_view_job_details_step_defs {
 
     @When("I am on the job details page")
     public void i_am_on_the_job_details_page() throws Exception {
-        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
-
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
                                 "/job/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
