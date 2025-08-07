@@ -559,6 +559,9 @@ public class RenovationJobController {
         JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
+            if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute("jobPostingApplicants", jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications()));
+            }
         }
         boolean fromSearchPage = browsePageSize != null;
 

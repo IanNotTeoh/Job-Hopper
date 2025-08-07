@@ -2,12 +2,16 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
+import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.Assertions;
@@ -23,6 +27,9 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.List;
+import java.util.Objects;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -49,12 +56,18 @@ class RenovationJobControllerDetailsIntegrationTest {
     @Autowired
     private RenovationRepository renovationRepository;
     @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
     private JobPostingService jobPostingService;
+    @Autowired
+    private JobApplicationService jobApplicationService;
+
 
     @BeforeEach
     void resetRepository() {
         userRepository.deleteAll();
         jobRepository.deleteAll();
+        jobPostingRepository.deleteAll();
         renovationRepository.deleteAll();
         SecurityContextHolder.clearContext();
     }
@@ -68,6 +81,10 @@ class RenovationJobControllerDetailsIntegrationTest {
         // Register a user in the repository
         userRepository.save(user);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
+    }
+
+    private Long applyForJob(UserProfile user, JobPosting jobPosting, String message) {
+        return jobApplicationService.createApplication(jobPosting.getJobPostingId(), message, user.getUid());
     }
 
     @Test
@@ -110,6 +127,95 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/main"));
     }
+
+    @Test
+    void TestViewApplicants_JobNotPosted_ViewApplicantsTabIsNotShown() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("userOwnsJob", true))
+                .andExpect(model().attribute("isPosted", false));
+    }
+
+    @Test
+    void TestViewApplicants_UserDoesNotOwnPostedJob_ViewApplicantsTabIsNotShown() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+
+        saveUser(otherUser);
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("userOwnsJob", false))
+                .andExpect(model().attribute("isPosted", true));
+    }
+
+    @Test
+    void TestViewApplicants_UserDoesOwnPostedJob_ViewApplicantsTabIsShown() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attribute("userOwnsJob", true))
+                .andExpect(model().attribute("isPosted", true));
+    }
+
+    @Test
+    void TestViewApplicants_UserDoesOwnPostedJobAndHasApplicants_ApplicantDetailsShown() throws Exception {
+        saveUser(validUser);
+        userRepository.save(otherUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        JobPosting jobPosting = jobPostingService.createJobPosting(testJob, 1, 1);
+
+        applyForJob(otherUser, jobPosting, "I applied for this job");
+
+        MvcResult mvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andReturn();
+        List<JobApplicationDTO> jobApplicationDTOS = (List<JobApplicationDTO>) Objects.requireNonNull(mvcResult.getModelAndView()).getModel().get("jobPostingApplicants");
+        Assertions.assertNotNull(jobApplicationDTOS);
+        JobApplicationDTO jobApplicationDTO = jobApplicationDTOS.getFirst();
+        Assertions.assertEquals(otherUser.getUid(), jobApplicationDTO.getApplicant().getUid());
+        Assertions.assertEquals("I applied for this job", jobApplicationDTO.getApplicationMessage());
+    }
+
+    @Test
+    void TestViewApplicants_UserDoesOwnPostedJobAndHasApplicants_ApplicantsSortedByMostRecent() throws Exception {
+        saveUser(validUser);
+        userRepository.save(otherUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        UserProfile thirdUser = new UserProfile("Third", "User", "third@gmail.com", validUserPassword, 50L);
+        userRepository.save(thirdUser);
+        JobPosting jobPosting = jobPostingService.createJobPosting(testJob, 1, 1);
+
+        applyForJob(otherUser, jobPosting, "I applied for this job first");
+        applyForJob(thirdUser, jobPosting, "I applied for this job last");
+
+        MvcResult mvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andReturn();
+        List<JobApplicationDTO> jobApplicationDTOS = (List<JobApplicationDTO>) Objects.requireNonNull(mvcResult.getModelAndView()).getModel().get("jobPostingApplicants");
+        Assertions.assertNotNull(jobApplicationDTOS);
+        JobApplicationDTO jobApplicationDTO = jobApplicationDTOS.getFirst();
+        Assertions.assertEquals(thirdUser.getUid(), jobApplicationDTO.getApplicant().getUid());
+        Assertions.assertEquals("I applied for this job last", jobApplicationDTO.getApplicationMessage());
+    }
+
 
     @Test
     void testDetailsPage_JobIsPosted_ReturnsJobDetailsPage() throws Exception {

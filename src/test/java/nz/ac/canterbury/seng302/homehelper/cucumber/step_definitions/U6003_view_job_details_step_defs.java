@@ -108,8 +108,6 @@ public class U6003_view_job_details_step_defs {
 
     @When("I am on the job details page")
     public void i_am_on_the_job_details_page() throws Exception {
-        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
-
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
                                 "/job/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
@@ -125,7 +123,6 @@ public class U6003_view_job_details_step_defs {
 
     @Then("I can see the job name, job rooms, icon, due date, location and optionally an image, if supplied")
     public void then_i_can_see_the_job_name_job_rooms_icon_due_date_location_and_optionally_an_image_if_supplied() throws Exception {
-        System.out.println();
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertThat(content, containsString(cucumberTestContext.currentJob.getName() + " Details"));
         assertThat(content, containsString(cucumberTestContext.currentJob.getRooms().getFirst().getName()));

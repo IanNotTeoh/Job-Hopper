@@ -35,8 +35,8 @@ public class JobPostingService {
      * @param value  The assigned point value for the job
      */
     public JobPosting createJobPosting(Job job, int people, int value) {
-        JobPosting jobPosting = new JobPosting( job, people, value);
-       jobPostingRepository.save(jobPosting);
+        JobPosting jobPosting = new JobPosting(job, people, value);
+        jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
         return jobPosting;
@@ -134,5 +134,4 @@ public class JobPostingService {
                 .toList();
         return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
-
 }
