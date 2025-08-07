@@ -939,6 +939,20 @@ public class RenovationJobController {
                     userId);
             response.put("success", true);
         } catch (RuntimeException e) {
+        try {
+            jobApplicationService.createApplication(jobId, messageApplication,
+                    userId);
+            response.put("success", true);
+
+            UserProfile applicant = userService.getUserById(userId).get();
+            Job job = jobService.getOneJob(jobId).get();
+            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
+
+            RenovationRecord record = job.getRenovationRecord();
+            UserProfile owner = record.getUserProfile();
+            jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
+        }
+        catch (RuntimeException e){
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }

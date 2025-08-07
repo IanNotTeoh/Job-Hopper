@@ -12,6 +12,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -35,12 +36,13 @@ class JobApplicationServiceTest {
 
     private UserProfile userProfile;
     private RenovationRecord renovationRecord;
-    private Job postableJob1 ;
+    private Job postableJob1;
     private JobPosting postedJob;
+
     @BeforeEach
     void setup() {
         userProfile = userRepository.save(
-                new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!")
+                new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", 50L)
         );
         renovationRecord = new RenovationRecord("Kitchen Upgrade", "New cabinets", userProfile);
         renovationRecord = renovationRepository.save(renovationRecord);
@@ -53,7 +55,8 @@ class JobApplicationServiceTest {
         postedJob.setPointValue(10);
         postedJob = jobPostingRepository.save(postedJob);
     }
-@Test
+
+    @Test
     void createApplication_persistsJobApplicationAndLinksEntities() {
         Long applicationId = jobApplicationService.createApplication(
                 postedJob.getJobPostingId(),
@@ -68,11 +71,11 @@ class JobApplicationServiceTest {
         JobPosting refreshedPosting = jobPostingRepository.findById(postedJob.getJobPostingId())
                 .orElseThrow(() -> new AssertionError("JobPosting not found"));
 
-    assertTrue(
-            refreshedPosting.getJobApplications().stream()
-                    .anyMatch(apply -> apply.getJobApplicationId().equals(application.getJobApplicationId())),
-            "JobPosting should contain the new application"
-    );
+        assertTrue(
+                refreshedPosting.getJobApplications().stream()
+                        .anyMatch(apply -> apply.getJobApplicationId().equals(application.getJobApplicationId())),
+                "JobPosting should contain the new application"
+        );
     }
 
     @Test
@@ -80,20 +83,20 @@ class JobApplicationServiceTest {
         Long nonExistentJobPostingId = 9999L;
         Long userId = userProfile.getUid();
 
-       Exception exception= assertThrows(RuntimeException.class,() ->
-                       jobApplicationService.createApplication(nonExistentJobPostingId,
-               "I am interested", userId
-       )
-       );
-       assertTrue(exception.getMessage().contains("JobPosting not found"));
+        Exception exception = assertThrows(RuntimeException.class, () ->
+                jobApplicationService.createApplication(nonExistentJobPostingId,
+                        "I am interested", userId
+                )
+        );
+        assertTrue(exception.getMessage().contains("JobPosting not found"));
     }
 
     @Test
     void createApplication_persistsJobApplicationAndError_UserNotFound() {
         Long nonExistentUserId = 9999L;
-        Long jobPosted=  postedJob.getJobPostingId();
+        Long jobPosted = postedJob.getJobPostingId();
 
-        Exception exception= assertThrows(RuntimeException.class,() -> jobApplicationService.createApplication(
+        Exception exception = assertThrows(RuntimeException.class, () -> jobApplicationService.createApplication(
                         jobPosted,
                         "I am interested",
                         nonExistentUserId
