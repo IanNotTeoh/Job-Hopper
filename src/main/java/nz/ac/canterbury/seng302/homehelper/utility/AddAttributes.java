@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -178,14 +175,16 @@ public class AddAttributes {
         if (potentialJobPosting != null) {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
         }
+        UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
+        model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, displayUser.getUid()));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
-        model.addAttribute("ownerFirstName", displayJob.getRenovationRecord().getUserProfile().getFirstName());
-        model.addAttribute("ownerLastName", displayJob.getRenovationRecord().getUserProfile().getLastName());
+        model.addAttribute("ownerFirstName", displayUser.getFirstName());
+        model.addAttribute("ownerLastName", displayUser.getLastName());
         model.addAttribute("iconClass", displayJob.getIconClass());
         model.addAttribute("job", displayJob);
-        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
+        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));
         model.addAttribute("tags", displayJob.getTags());
     }
 

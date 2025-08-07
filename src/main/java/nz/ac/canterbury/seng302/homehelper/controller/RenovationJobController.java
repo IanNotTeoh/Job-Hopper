@@ -408,6 +408,7 @@ public class RenovationJobController {
         }
         boolean isPosted = isJobPosted(jobId);
         boolean userHasApplied = jobPostingService.hasUserAppliedToPostedJob(jobId, userId);
+        logger.info(userHasApplied + " has applied to posted job");
         if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             model.addAttribute(USER_OWNS_JOB, true);
             model.addAttribute("isPosted", isPosted);
@@ -925,7 +926,7 @@ public class RenovationJobController {
             return response;
         }
         if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
-            response.put("errors", JOB_ALREADY_APPLIED);
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
         }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
@@ -939,22 +940,22 @@ public class RenovationJobController {
                     userId);
             response.put("success", true);
         } catch (RuntimeException e) {
-        try {
-            jobApplicationService.createApplication(jobId, messageApplication,
-                    userId);
-            response.put("success", true);
+            try {
+                jobApplicationService.createApplication(jobId, messageApplication,
+                        userId);
+                response.put("success", true);
 
-            UserProfile applicant = userService.getUserById(userId).get();
-            Job job = jobService.getOneJob(jobId).get();
-            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
+                UserProfile applicant = userService.getUserById(userId).get();
+                Job job = jobService.getOneJob(jobId).get();
+                jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
-            RenovationRecord record = job.getRenovationRecord();
-            UserProfile owner = record.getUserProfile();
-            jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
-        }
-        catch (RuntimeException e){
-            logger.error(e.getMessage());
-            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
+                RenovationRecord record = job.getRenovationRecord();
+                UserProfile owner = record.getUserProfile();
+                jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
+            } catch (RuntimeException exception) {
+                logger.error(exception.getMessage());
+                response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, exception.getMessage()));
+            }
         }
         return response;
     }
