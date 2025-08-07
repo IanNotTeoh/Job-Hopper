@@ -343,10 +343,12 @@ public class U6006_browse_jobs_step_defs {
 
     @Then("I am not able to see or interact with any elements for changing the posting, such as editing the job")
     public void cannotInteractWithJobPosting() throws Exception {
+        assertEquals("jobDetails", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
+
         ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
         assertNotNull(modelMap);
         assertNotNull(modelMap.get("userOwnsJob"));
-        assertFalse((boolean) modelMap.get("userOwnsJob"));
+        assertEquals(false, modelMap.get("userOwnsJob"));
 
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertFalse(content.contains("Edit Job"));
@@ -360,39 +362,76 @@ public class U6006_browse_jobs_step_defs {
         ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
         assertNotNull(modelMap);
         assertNotNull(modelMap.get("fromSearch"));
-        assertTrue((boolean) modelMap.get("fromSearch"));
+        assertEquals(true, modelMap.get("fromSearch"));
 
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertTrue(content.contains("Return to Posted Jobs"));
     }
 
-//    @Given("I am on the job details page after clicking on a browsed job on the main page")
-//    public void onJobDetailsPageAfterBrowse() throws Exception {
-//        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
-//                        cucumberTestContext.currentUser.getUid(),
-//                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
-//                        .with(csrf())
-//                        .param("browsePageNo", ))
-//                .andExpect(status().isOk())
-//                .andExpect(view().name("jobDetails.html"))
-//                .andReturn();
-//    }
+    @Given("I am on the job details page after clicking on a browsed job on the main page")
+    public void onJobDetailsPageAfterBrowse() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+                        .with(csrf())
+                        .param("browsePageNo", "1")
+                        .param("searchString", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails.html"))
+                .andReturn();
+    }
 
     @When("I click on the button that says 'Return to Posted Jobs'")
-    public void returnToJobsButtonClicked() {
+    public void returnToJobsButtonClicked() throws Exception {
+        cucumberTestContext.previousMvcResult = cucumberTestContext.currentMvcResult;
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.previousMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("browsePageNo"));
+        assertNotNull(modelMap.get("searchString"));
 
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main",
+                        cucumberTestContext.otherUser.getUid(),
+                        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
+                        .with(csrf())
+                        .param("pageNo", modelMap.get("browsePageNo").toString())
+                        .param("searchString", modelMap.get("searcbString").toString()))
+                .andReturn();
     }
 
     @Given("I am on the job details page after clicking on a searched job on the main page")
-    public void onJobDetailsPageAfterSearch() {
-
+    public void onJobDetailsPageAfterSearch() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+                        .with(csrf())
+                        .param("browsePageNo", "1")
+                        .param("searchString", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails.html"))
+                .andReturn();
     }
 
     @Then("I am returned back to the main page on the same page that I was browsing")
     public void takenBackToSameBrowsePage() {
+        assertEquals("main.html", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
+
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("pageNo"));
+        assertEquals("1", modelMap.get("pageNo").toString());
+        assertNotNull(modelMap.get("searchString"));
+        assertEquals("", modelMap.get("searchString").toString());
     }
 
     @Then("I am returned back to the main page on the same page that I was browsing, and with the same search parameters")
     public void takenBackToSameBrowsePageWithSearchParams() {
+        assertEquals("main.html", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
+
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("pageNo"));
+        assertEquals("1", modelMap.get("pageNo").toString());
+        assertNotNull(modelMap.get("searchString"));
+        assertEquals("1", modelMap.get("searchString").toString());
     }
 }

@@ -67,17 +67,18 @@ Feature: Browse Jobs
     Then I am taken to the details page of that job
     And I see a button that says 'Return to Posted Jobs'
 
-#  Scenario: AC11 - Return to jobs button on details page after browsing
-#    Given I am on the job details page after clicking on a browsed job on the main page
-#    And I see a button that says 'Return to Posted Jobs'
-#    When I click on the button that says 'Return to Posted Jobs'
-#    Then I am returned back to the main page on the same page that I was browsing
-#
-#  Scenario: AC11 - Return to jobs button on details page after searching
-#    Given I am on the job details page after clicking on a searched job on the main page
-#    And I see a button that says 'Return to Posted Jobs'
-#    When I click on the button that says 'Return to Posted Jobs'
-#    Then I am returned back to the main page on the same page that I was browsing, and with the same search parameters
+  Scenario: AC11 - Return to jobs button on details page after browsing
+    Given there are many existing jobs posted by another user
+    And I am on the job details page after clicking on a browsed job on the main page
+    And I see a button that says 'Return to Posted Jobs'
+    When I click on the button that says 'Return to Posted Jobs'
+    Then I am returned back to the main page on the same page that I was browsing
+
+  Scenario: AC11 - Return to jobs button on details page after searching
+    Given I am on the job details page after clicking on a searched job on the main page
+    And I see a button that says 'Return to Posted Jobs'
+    When I click on the button that says 'Return to Posted Jobs'
+    Then I am returned back to the main page on the same page that I was browsing, and with the same search parameters
 
   Scenario: AC12 - Expired Jobs aren't browsable.
     Given that a job posting is past its job’s due date
