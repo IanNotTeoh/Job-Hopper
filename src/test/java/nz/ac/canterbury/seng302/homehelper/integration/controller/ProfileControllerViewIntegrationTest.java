@@ -160,7 +160,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         saveUser2();
         jobApplicationService.createApplication(jobPosting.getJobPostingId(),
                 "please hire me",user2.getUid());
-        String refererUrl = "/local/renovation/job/" + jobPosting.getJobPostingId();
+        String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
 
         mockMvc.perform(get("/profile/" + user2.getUid())
                         .header("Referer", refererUrl))
@@ -178,7 +178,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         saveUser2();
         jobApplicationService.createApplication(jobPosting.getJobPostingId(),
                 "please hire me",user2.getUid());
-        String refererUrl = "/local/renovation/job/" + jobPosting.getJobPostingId();
+        String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
 
         mockMvc.perform(get("/profile/" + validUser.getUid())
                         .header("Referer", refererUrl))

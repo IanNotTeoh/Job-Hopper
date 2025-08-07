@@ -126,7 +126,7 @@ public class ProfileController {
 
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
-        if (! sessionValidator.isUserLoggedIn()) {
+        if (!sessionValidator.isUserLoggedIn()) {
             return REDIRECT_LOGIN;
         }
         Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
