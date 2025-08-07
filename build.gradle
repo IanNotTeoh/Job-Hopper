@@ -53,7 +53,7 @@ dependencies {
     // Playwright
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
 
-    //Anime.js
+    // GSAP
     implementation "org.webjars.npm:gsap:3.12.7"
 }
 
