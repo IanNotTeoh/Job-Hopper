@@ -551,7 +551,6 @@ public class RenovationJobController {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            logger.info("applied" + jobPostingService.hasUserAppliedToPostedJob(jobId, userId));
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             return "jobDetails";
         }
@@ -909,7 +908,7 @@ public class RenovationJobController {
     public Map<String, Object> postJobApplication(@PathVariable Long userId,
                                  @PathVariable Long jobId,
                                  @RequestParam(name = "messageApplication",
-                                         required = false) String messageApplication, Model model) {
+                                         required = false) String messageApplication) {
         Map<String, Object> response = new HashMap<>();
         String userLoggedIn = checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
@@ -920,7 +919,6 @@ public class RenovationJobController {
             response.put("redirect", REDIRECT_MAIN);
             return response;
         }
-
         if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
@@ -935,23 +933,18 @@ public class RenovationJobController {
             jobApplicationService.createApplication(jobId, messageApplication,
                     userId);
             response.put("success", true);
-        } catch (RuntimeException e) {
-            try {
-                jobApplicationService.createApplication(jobId, messageApplication,
-                        userId);
-                response.put("success", true);
 
-                UserProfile applicant = userService.getUserById(userId).get();
-                Job job = jobService.getOneJob(jobId).get();
-                jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
+            UserProfile applicant = userService.getUserById(userId).get();
+            Job job = jobService.getOneJob(jobId).get();
+            jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
-                RenovationRecord record = job.getRenovationRecord();
-                UserProfile owner = record.getUserProfile();
-                jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
-            } catch (RuntimeException exception) {
-                logger.error(exception.getMessage());
-                response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, exception.getMessage()));
-            }
+            RenovationRecord record = job.getRenovationRecord();
+            UserProfile owner = record.getUserProfile();
+            jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
+        }
+        catch (RuntimeException e){
+            logger.error(e.getMessage());
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
         }
         return response;
     }
