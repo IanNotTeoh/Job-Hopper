@@ -37,6 +37,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -326,7 +327,17 @@ public class U6006_browse_jobs_step_defs {
     public void postedJobClicked() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        cucumberTestContext.postedJob.getAssociatedJob().getJobId()))
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+                        .with(csrf()))
+                .andReturn();
+    }
+
+    @When("I click on that other user's posted job")
+    public void otherUsersPostedJobClicked() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.otherUser.getUid(),
+                        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
+                        .with(csrf()))
                 .andReturn();
     }
 
@@ -335,7 +346,7 @@ public class U6006_browse_jobs_step_defs {
         ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
         assertNotNull(modelMap);
         assertNotNull(modelMap.get("userOwnsJob"));
-        assertFalse((boolean) modelMap.get("city"));
+        assertFalse((boolean) modelMap.get("userOwnsJob"));
 
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertFalse(content.contains("Edit Job"));
@@ -355,15 +366,17 @@ public class U6006_browse_jobs_step_defs {
         assertTrue(content.contains("Return to Posted Jobs"));
     }
 
-    @Given("I am on the job details page after clicking on a browsed job on the main page")
-    public void onJobDetailsPageAfterBrowse() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
-                        cucumberTestContext.currentUser.getUid(),
-                        cucumberTestContext.postedJob.getAssociatedJob().getJobId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails.html"))
-                .andReturn();
-    }
+//    @Given("I am on the job details page after clicking on a browsed job on the main page")
+//    public void onJobDetailsPageAfterBrowse() throws Exception {
+//        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+//                        cucumberTestContext.currentUser.getUid(),
+//                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+//                        .with(csrf())
+//                        .param("browsePageNo", ))
+//                .andExpect(status().isOk())
+//                .andExpect(view().name("jobDetails.html"))
+//                .andReturn();
+//    }
 
     @When("I click on the button that says 'Return to Posted Jobs'")
     public void returnToJobsButtonClicked() {

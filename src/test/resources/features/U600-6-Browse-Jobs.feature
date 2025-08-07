@@ -56,8 +56,8 @@ Feature: Browse Jobs
 
   Scenario: AC10 - Non-owners cannot alter the job from the details page
     Given I am on the main page
-    And there is a posted job
-    When I click on a posted job
+    And there is an existing job posted by another user
+    When I click on that other user's posted job
     Then I am not able to see or interact with any elements for changing the posting, such as editing the job
 
   Scenario: AC11 - Return to jobs button exists
