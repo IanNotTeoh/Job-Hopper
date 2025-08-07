@@ -26,12 +26,10 @@ public class initialization_step_defs {
     private UserRepository userRepository;
     @Autowired
     private RenovationService renovationService;
-
     @Autowired
     private JobPostingService jobPostingService;
     @Autowired
     private JobApplicationService jobApplicationService;
-
     @Autowired
     private UserService userService;
     @Autowired

@@ -35,7 +35,6 @@ Feature: Add Tags To Job
     And I click on the applicant’s information
     Then I am taken to the applicant’s profile page with a button to return to the job’s “View Applicants” section
 
-
   Scenario: AC5 - Fallback message for no applicants is displayed
     Given the job is posted
     When there are no applicants for my job
