@@ -70,7 +70,7 @@ public class u12_delete_record_step_defs {
     public void loggedInWithEmailAndPassword(String email, String password) {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
-        UserProfile validUser = new UserProfile("John", "Cucumber", email, password);
+        UserProfile validUser = new UserProfile("John", "Cucumber", email, password, 50L);
         savedUser = userService.addUser(validUser);
         SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, password)));
 

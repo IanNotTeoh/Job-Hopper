@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
 public class SendEmailServiceTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Blah", "Test", "blah@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Blah", "Test", "blah@gmail.com", validUserPassword, 50L);
     @Value("${spring.mail.username}")
     private String email;
     @Autowired

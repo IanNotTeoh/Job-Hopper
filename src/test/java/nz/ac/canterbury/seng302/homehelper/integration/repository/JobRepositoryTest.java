@@ -37,7 +37,7 @@ public class JobRepositoryTest {
 
     @BeforeEach
     void setup() {
-        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!");
+        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", 50L);
         validUser = userRepository.save(validUser);
         renovationRecord1 = new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser);
         renovationRecord2 = new RenovationRecord("Bathroom Renovation", "Replaced sink", validUser);

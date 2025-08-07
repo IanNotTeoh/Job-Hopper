@@ -7,7 +7,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
@@ -69,7 +68,6 @@ public class U6004_post_job_step_defs {
 
     private RenovationRecord savedRenovation;
     private String dueDate;
-    private Job job;
     private MockMvc mockMvc;
     private String suburb;
     private String redirectUrl;
@@ -103,11 +101,11 @@ public class U6004_post_job_step_defs {
         LocalDate futureDate = LocalDate.now().plusDays(5);
         dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-        job = jobService.createJob("job1", "jobDetails", new ArrayList<>(), dueDate, savedRenovation);
+        cucumberTestContext.currentJob = jobService.createJob("job1", "jobDetails", new ArrayList<>(), dueDate, savedRenovation);
 
         mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        job.getJobId())
+                        cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("jobDetails"))
@@ -124,7 +122,7 @@ public class U6004_post_job_step_defs {
     public void iShouldBePromptedToProvideRequiredFields() throws Exception {
         mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        job.getJobId())
+                        cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("cityErrorMessage"))
@@ -222,7 +220,7 @@ public class U6004_post_job_step_defs {
     public void i_enter_valid_inputs_and_try_to_post_the_job() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
                         cucumberTestContext.currentUser.getUid(),
-                        job.getJobId())
+                        cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("jobPoints", "10")
                         .param("numWorkers", "45")

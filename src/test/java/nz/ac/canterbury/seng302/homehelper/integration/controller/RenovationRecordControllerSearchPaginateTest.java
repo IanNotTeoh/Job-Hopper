@@ -32,8 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationRecordControllerSearchPaginateTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser1 = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
-    private final UserProfile validUser2 = new UserProfile("Orsted", "", "orsted@gmail.com", validUserPassword);
+    private final UserProfile validUser1 = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser2 = new UserProfile("Orsted", "", "orsted@gmail.com", validUserPassword, 50L);
 
 
     private MockMvc mockMvc;

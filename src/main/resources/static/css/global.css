@@ -327,20 +327,6 @@ span.requiredText {
 
 }
 
-/*#post cart ui*/
-
-#jobCardPost {
-    width: 25rem;
-    height: 28rem;
-    transition: transform 0.3s ease;
-}
-
-#jobCardContainerPost {
-    min-width: 18rem;
-    max-width: 25rem;
-    max-height: 27rem;
-}
-
 /* images */
 .carouselImg {
     height: 18vw;

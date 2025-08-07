@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public class JobApplicationService {
     private final JobApplicationRepository jobApplicationRepository;
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
+    private final SendEmailService sendEmailService;
     private final UserService userService;
 
     /**
@@ -41,10 +43,11 @@ public class JobApplicationService {
      * @param userRepository           the repository for accessing users
      */
     @Autowired
-    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository, UserService userService) {
+    public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository, UserRepository userRepository, UserService userService, SendEmailService sendEmailService) {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;
         this.userRepository = userRepository;
+        this.sendEmailService = sendEmailService;
         this.userService = userService;
     }
 
@@ -74,7 +77,7 @@ public class JobApplicationService {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByJobId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByPostingId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,
                 message);
         jobApplicationRepository.save(jobApplication);
@@ -82,6 +85,7 @@ public class JobApplicationService {
         jobPostingRepository.save(jobPosting);
         return jobApplication.getJobApplicationId();
     }
+
 
     /**
      * Service method that takes in a Job's list of application and returns a list of JobApplication DTOs for ease of display
@@ -100,5 +104,80 @@ public class JobApplicationService {
             jobApplicationDTOs.add(new JobApplicationDTO(jobApplication, userService.getUserProfilePicPath(jobApplication.getUser())));
         }
         return jobApplicationDTOs;
+    }
+
+
+    /**
+     * Sends the job confirmation email to the user who applied to the job identified via their UUID.
+     *
+     * @param email    the string email to send to
+     * @param jobId    the jobs id
+     * @param jobName  the jobs name
+     * @param userName the username of the user applying
+     */
+    @Async
+    public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName, String jobDesc, String applicationMessage) {
+        String subject = "Job Application Received";
+
+        String applicationMessageLine = "";
+        if (applicationMessage != null && !applicationMessage.isEmpty()) {
+            applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
+        }
+
+        String template =
+                "Hi %s,%n%n" +
+                        "We've received your application for \"%s\" (ID %d).%n" +
+                        "Job Description: \"%s\".%n" +
+                        "%s" +
+                        "The owner will be in touch soon.%n%n" +
+                        "Thanks for applying!%n%n" +
+                        "– The HomeHelper Team";
+
+        String messageContent = String.format(
+                template,
+                userName,
+                jobName,
+                jobId,
+                jobDesc,
+                applicationMessageLine
+        );
+        sendEmailService.sendEmail(email, subject, messageContent);
+    }
+
+    /**
+     * Sends the worker application received confirmation email to the user who owns the job identified via their UUID.
+     *
+     * @param email              the string email to send to
+     * @param jobId              the jobs id
+     * @param jobName            the jobs name
+     * @param applicantName      the name of the user applying
+     * @param ownerName          the name of the job owner
+     * @param applicationMessage the message the applicant sent in the job application
+     */
+    @Async
+    public void sendEmailOwnerConfirmation(String email, Long jobId, String jobName, String ownerName, String applicantName, String applicationMessage) {
+        String subject = "New Application for Your Job Posting";
+
+        String applicationMessageLine = "";
+        if (applicationMessage != null && !applicationMessage.isEmpty()) {
+            applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
+        }
+
+        String template =
+                "Hi %s,%n%n" +
+                        "%s has applied to your job posting (%s) posting (ID %d).%n" +
+                        "%s%n" +
+                        "Please log in to HomeHelper to review and respond to this application.%n%n" +
+                        "– The HomeHelper Team";
+
+        String messageContent = String.format(
+                template,
+                ownerName,
+                applicantName,
+                jobName,
+                jobId,
+                applicationMessageLine
+        );
+        sendEmailService.sendEmail(email, subject, messageContent);
     }
 }
