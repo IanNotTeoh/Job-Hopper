@@ -4,15 +4,14 @@
     <meta charset="UTF-8">
     <title>Jackpot Animation</title>
 
-    <!-- ✅ Correct anime.js path -->
-    <script src="/webjars/animejs/4.1.2/lib/anime.min.js"></script>
-
+    <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
     <style>
         #jackpotText {
+            display: inline-block;
             font-size: 40px;
+            /* keep these so GSAP picks them up as the “from” values */
             opacity: 0;
             transform: scale(0.1);
-            transition: all 0.2s ease;
         }
     </style>
 </head>
@@ -21,32 +20,24 @@
 <label id="jackpotText">Jackpot!!!</label>
 
 <script>
-    import animate from 'animejs'
+
 
     function jackpotAnimation() {
         jackpotTextIn();
     }
 
     function jackpotTextIn() {
-        animate({
-            targets: '#jackpotText',
-            scale: [0.1, 1.5, 1],
-            duration: 500,
-            opacity: [0, 1],
-            easing: 'easeInOutQuad',
-            loop: true
-        });
+        gsap.fromTo(
+            "#jackpotText",
+            {scale: 0.1, opacity: 0},   // start values
+            {
+                scale: 1, opacity: 1,      // end values
+                duration: 0.8,
+                ease: "power1.inOut"
+            }
+        );
     }
 
-    function jackpotTextOut() {
-        animate({
-            targets: '#jackpotText',
-            scale: 0.1,
-            duration: 500,
-            opacity: 0,
-            easing: 'easeInOutQuad'
-        });
-    }
 
     window.addEventListener('DOMContentLoaded', jackpotAnimation);
 </script>
