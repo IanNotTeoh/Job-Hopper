@@ -77,7 +77,7 @@ public class JobApplicationService {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByJobId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByPostingId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,
                 message);
         jobApplicationRepository.save(jobApplication);
@@ -110,17 +110,17 @@ public class JobApplicationService {
     /**
      * Sends the job confirmation email to the user who applied to the job identified via their UUID.
      *
-     * @param email      the string email to send to
-     * @param jobId      the jobs id
-     * @param jobName    the jobs name
-     * @param userName   the username of the user applying
+     * @param email    the string email to send to
+     * @param jobId    the jobs id
+     * @param jobName  the jobs name
+     * @param userName the username of the user applying
      */
     @Async
     public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName, String jobDesc, String applicationMessage) {
         String subject = "Job Application Received";
 
         String applicationMessageLine = "";
-        if(applicationMessage != null && !applicationMessage.isEmpty()) {
+        if (applicationMessage != null && !applicationMessage.isEmpty()) {
             applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
         }
 
@@ -159,8 +159,8 @@ public class JobApplicationService {
         String subject = "New Application for Your Job Posting";
 
         String applicationMessageLine = "";
-        if(applicationMessage != null && !applicationMessage.isEmpty()) {
-             applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
+        if (applicationMessage != null && !applicationMessage.isEmpty()) {
+            applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
         }
 
         String template =
