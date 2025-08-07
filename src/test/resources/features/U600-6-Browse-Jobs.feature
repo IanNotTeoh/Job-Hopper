@@ -59,11 +59,11 @@ Feature: Browse Jobs
     And there is an existing job posted by another user
     When I click on that other user's posted job
     Then I am not able to see or interact with any elements for changing the posting, such as editing the job
-
+#
   Scenario: AC11 - Return to jobs button exists
     Given I am on the main page
-    And there is a posted job
-    When I click on a posted job
+    And there is an existing job posted by another user
+    When I click on that other user's posted job
     Then I am taken to the details page of that job
     And I see a button that says 'Return to Posted Jobs'
 
@@ -75,7 +75,8 @@ Feature: Browse Jobs
     Then I am returned back to the main page on the same page that I was browsing
 
   Scenario: AC11 - Return to jobs button on details page after searching
-    Given I am on the job details page after clicking on a searched job on the main page
+    Given there are many existing jobs posted by another user
+    And I am on the job details page after clicking on a browsed job on the main page
     And I see a button that says 'Return to Posted Jobs'
     When I click on the button that says 'Return to Posted Jobs'
     Then I am returned back to the main page on the same page that I was browsing, and with the same search parameters

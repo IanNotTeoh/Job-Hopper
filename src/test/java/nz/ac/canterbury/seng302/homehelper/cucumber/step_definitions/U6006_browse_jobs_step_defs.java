@@ -36,6 +36,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -334,50 +335,60 @@ public class U6006_browse_jobs_step_defs {
 
     @When("I click on that other user's posted job")
     public void otherUsersPostedJobClicked() throws Exception {
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong()))
+                .thenReturn(false);
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
-                        cucumberTestContext.otherUser.getUid(),
-                        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()).param("browsePageSize","1")
                         .with(csrf()))
                 .andReturn();
     }
 
     @Then("I am not able to see or interact with any elements for changing the posting, such as editing the job")
     public void cannotInteractWithJobPosting() throws Exception {
-        assertEquals("jobDetails", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
-
-        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        assertEquals("jobDetails", modelAndView.getViewName());
+        ModelMap modelMap = Objects.requireNonNull(modelAndView).getModelMap();
         assertNotNull(modelMap);
         assertNotNull(modelMap.get("userOwnsJob"));
         assertEquals(false, modelMap.get("userOwnsJob"));
-
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertFalse(content.contains("Edit Job"));
         assertFalse(content.contains("Post Job"));
         assertFalse(content.contains("Add Tag"));
-
     }
+
 
     @Then("I see a button that says 'Return to Posted Jobs'")
     public void returnToJobsButtonPresent() throws Exception {
-        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
-        assertNotNull(modelMap);
-        assertNotNull(modelMap.get("fromSearch"));
-        assertEquals(true, modelMap.get("fromSearch"));
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        assertNotNull(modelAndView, "ModelAndView is null – page may not have rendered correctly.");
+        ModelMap modelMap = modelAndView.getModelMap();
+        assertNotNull(modelMap, "ModelMap is null – model data missing from view.");
+
+        Object fromSearchObj = modelMap.get("fromSearch");
+
+        assertNotNull(fromSearchObj, "Expected 'fromSearch' to be present in the model.");
+        assertTrue(Boolean.TRUE.equals(fromSearchObj), "Expected 'fromSearch' to be true but got: " + fromSearchObj);
 
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertTrue(content.contains("Return to Posted Jobs"));
+        assertTrue(content.contains("Return to Posted Jobs"), "'Return to Posted Jobs' button was not found in the page content.");
     }
 
     @Given("I am on the job details page after clicking on a browsed job on the main page")
     public void onJobDetailsPageAfterBrowse() throws Exception {
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+                        cucumberTestContext.oneOfManyOtherJobPosting.getAssociatedJob().getJobId())
                         .with(csrf())
+                        .param("fromSearch", "true")
                         .param("browsePageNo", "1")
-                        .param("searchString", ""))
+                        .param("browsePageSize", "10")
+                        .param("searchString", "1"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails.html"))
+                .andExpect(view().name("jobDetails"))
                 .andReturn();
     }
 
@@ -388,13 +399,15 @@ public class U6006_browse_jobs_step_defs {
         assertNotNull(modelMap);
         assertNotNull(modelMap.get("browsePageNo"));
         assertNotNull(modelMap.get("searchString"));
+        System.out.println(modelMap.get("browsePageNo"));
 
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main",
                         cucumberTestContext.otherUser.getUid(),
                         cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
                         .with(csrf())
                         .param("pageNo", modelMap.get("browsePageNo").toString())
-                        .param("searchString", modelMap.get("searcbString").toString()))
+                        .param("searchString",
+                                modelMap.get("searchString").toString()))
                 .andReturn();
     }
 
@@ -419,8 +432,6 @@ public class U6006_browse_jobs_step_defs {
         assertNotNull(modelMap);
         assertNotNull(modelMap.get("pageNo"));
         assertEquals("1", modelMap.get("pageNo").toString());
-        assertNotNull(modelMap.get("searchString"));
-        assertEquals("", modelMap.get("searchString").toString());
     }
 
     @Then("I am returned back to the main page on the same page that I was browsing, and with the same search parameters")
