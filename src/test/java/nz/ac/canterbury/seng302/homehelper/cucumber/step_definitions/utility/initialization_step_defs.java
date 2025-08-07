@@ -110,17 +110,17 @@ public class initialization_step_defs {
     public void someone_has_applied_for_my_job() {
         cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant@example.com", "Password123!", 50L);
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
-        jobApplicationService.createApplication(cucumberTestContext.postedJob.getJobPostingId(), "I have applied for your job", cucumberTestContext.otherUser.getUid());
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job", cucumberTestContext.otherUser.getUid());
     }
 
     @Given("multiple people have applied for my job")
     public void multiplePeopleHaveAppliedForMyJob() {
         UserProfile earlyUser = userService.addUser(new UserProfile("MrEarly", "Test", "earlyUser@example.com", "Password123!", 50L));
-        jobApplicationService.createApplication(cucumberTestContext.postedJob.getJobPostingId(), "I have applied for your job early", earlyUser.getUid());
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job early", earlyUser.getUid());
 
         cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant@example.com", "Password123!", 50L);
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
-        jobApplicationService.createApplication(cucumberTestContext.postedJob.getJobPostingId(), "I have applied for your job most recently", cucumberTestContext.otherUser.getUid());
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job most recently", cucumberTestContext.otherUser.getUid());
     }
 
     @Given("there is an existing job posted by another user")
