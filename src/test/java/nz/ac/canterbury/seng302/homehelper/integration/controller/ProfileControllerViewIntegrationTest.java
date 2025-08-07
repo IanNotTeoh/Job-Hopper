@@ -82,7 +82,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
     private void saveUser2() {
          user2 = new UserProfile("Kay","Smith","ksmith@gmail.com",
-                "P4$$word");
+                "P4$$word",50L);
         userService.addUser(user2);
 
     }

@@ -27,7 +27,7 @@ public class U6009_view_applicants_step_defs {
 
     @Before
     public void setupMockMvc() {
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 
