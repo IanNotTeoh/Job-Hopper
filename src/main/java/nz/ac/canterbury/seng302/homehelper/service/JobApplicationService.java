@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -94,15 +93,10 @@ public class JobApplicationService {
      * @return list of {@link JobApplicationDTO}
      */
     public List<JobApplicationDTO> getJobApplicationDTOs(List<JobApplication> applications) {
-        List<JobApplication> sortedApplications = applications
-                .stream()
-                .sorted(Comparator.comparing(JobApplication::getJobApplicationId).reversed())
+        return applications.stream().
+                sorted(Comparator.comparing(JobApplication::getJobApplicationId).reversed())
+                .map(application -> new JobApplicationDTO(application, userService.getUserProfilePicPath(application.getUser())))
                 .toList();
-        List<JobApplicationDTO> jobApplicationDTOs = new ArrayList<>();
-        for (JobApplication jobApplication : sortedApplications) {
-            jobApplicationDTOs.add(new JobApplicationDTO(jobApplication, userService.getUserProfilePicPath(jobApplication.getUser())));
-        }
-        return jobApplicationDTOs;
     }
 
     /**
