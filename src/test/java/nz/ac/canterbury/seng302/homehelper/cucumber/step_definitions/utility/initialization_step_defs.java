@@ -3,10 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 import io.cucumber.java.en.Given;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,6 +29,8 @@ public class initialization_step_defs {
 
     @Autowired
     private JobPostingService jobPostingService;
+    @Autowired
+    private JobApplicationService jobApplicationService;
 
     @Autowired
     private UserService userService;
@@ -100,6 +99,28 @@ public class initialization_step_defs {
         job.setLocation(location);
         jobService.updateJob(job);
         cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+    }
+
+    @Given("the job is posted")
+    public void the_job_is_posted() {
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(cucumberTestContext.currentJob, 1, 1);
+    }
+
+    @Given("someone has applied for my job")
+    public void someone_has_applied_for_my_job() {
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job", cucumberTestContext.otherUser.getUid());
+    }
+
+    @Given("multiple people have applied for my job")
+    public void multiplePeopleHaveAppliedForMyJob() {
+        UserProfile earlyUser = userService.addUser(new UserProfile("MrEarly", "Test", "earlyUser@example.com", "Password123!", 50L));
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job early", earlyUser.getUid());
+
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job most recently", cucumberTestContext.otherUser.getUid());
     }
 
     @Given("there is an existing job posted by another user")
