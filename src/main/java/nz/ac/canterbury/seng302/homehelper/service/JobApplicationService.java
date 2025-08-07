@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -58,7 +57,7 @@ public class JobApplicationService {
      * <ol>
      *     <li>Fetches the {@link UserProfile} by userId or throws a
      *     {@link RuntimeException} if not found.</li>
-     *     <li>Fetches the {@link JobPosting} by idJobPosting or throws a
+     *     <li>Fetches the {@link JobPosting} by jobId or throws a
      *     {@link RuntimeException} if not found.</li>
      *     <li>Creates a new {@link JobApplication} and saves it in the
      *     repository.</li>
@@ -66,18 +65,18 @@ public class JobApplicationService {
      *     persists the updated posting.</li>
      * </ol>
      *
-     * @param idJobPosting the ID of the job posting to apply for
-     * @param message      the application message submitted by the user
-     * @param userId       the ID of the user submitting the application
+     * @param jobId   the ID of the job to apply for
+     * @param message the application message submitted by the user
+     * @param userId  the ID of the user submitting the application
      * @return the ID of the newly created job application
      * @throws RuntimeException if the user or job posting does not exist
      */
-    public Long createApplication(long idJobPosting, String message,
+    public Long createApplication(long jobId, String message,
                                   long userId) {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByPostingId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByJobId(jobId).orElseThrow(() -> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,
                 message);
         jobApplicationRepository.save(jobApplication);
@@ -85,7 +84,6 @@ public class JobApplicationService {
         jobPostingRepository.save(jobPosting);
         return jobApplication.getJobApplicationId();
     }
-
 
     /**
      * Service method that takes in a Job's list of application and returns a list of JobApplication DTOs for ease of display
@@ -95,17 +93,11 @@ public class JobApplicationService {
      * @return list of {@link JobApplicationDTO}
      */
     public List<JobApplicationDTO> getJobApplicationDTOs(List<JobApplication> applications) {
-        List<JobApplication> sortedApplications = applications
-                .stream()
-                .sorted(Comparator.comparing(JobApplication::getJobApplicationId).reversed())
+        return applications.stream().
+                sorted(Comparator.comparing(JobApplication::getJobApplicationId).reversed())
+                .map(application -> new JobApplicationDTO(application, userService.getUserProfilePicPath(application.getUser())))
                 .toList();
-        List<JobApplicationDTO> jobApplicationDTOs = new ArrayList<>();
-        for (JobApplication jobApplication : sortedApplications) {
-            jobApplicationDTOs.add(new JobApplicationDTO(jobApplication, userService.getUserProfilePicPath(jobApplication.getUser())));
-        }
-        return jobApplicationDTOs;
     }
-
 
     /**
      * Sends the job confirmation email to the user who applied to the job identified via their UUID.
