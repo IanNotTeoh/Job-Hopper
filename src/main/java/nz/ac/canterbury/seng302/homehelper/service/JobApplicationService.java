@@ -86,7 +86,6 @@ public class JobApplicationService {
         return jobApplication.getJobApplicationId();
     }
 
-
     /**
      * Service method that takes in a Job's list of application and returns a list of JobApplication DTOs for ease of display
      * on the front end. Sorted based on most recent via ID as the job applciation ids are sequential
@@ -105,7 +104,6 @@ public class JobApplicationService {
         }
         return jobApplicationDTOs;
     }
-
 
     /**
      * Sends the job confirmation email to the user who applied to the job identified via their UUID.
