@@ -30,11 +30,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -250,7 +250,7 @@ public class U6006_browse_jobs_step_defs {
 
     @When("I am on the main page and enter a search term and click search")
     public void iEnterASearchTermAndClickSearch() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main") .param("searchString", "OtherJob"))
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main").param("searchString", "OtherJob"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
                 .andReturn();
@@ -322,4 +322,64 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertFalse(containsExpiredJob, "Expired job should not appear in search results");
     }
 
+    @When("I click on a posted job")
+    public void postedJobClicked() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId()))
+                .andReturn();
+    }
+
+    @Then("I am not able to see or interact with any elements for changing the posting, such as editing the job")
+    public void cannotInteractWithJobPosting() throws Exception {
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("userOwnsJob"));
+        assertFalse((boolean) modelMap.get("city"));
+
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertFalse(content.contains("Edit Job"));
+        assertFalse(content.contains("Post Job"));
+        assertFalse(content.contains("Add Tag"));
+
+    }
+
+    @Then("I see a button that says 'Return to Posted Jobs'")
+    public void returnToJobsButtonPresent() throws Exception {
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("fromSearch"));
+        assertTrue((boolean) modelMap.get("fromSearch"));
+
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertTrue(content.contains("Return to Posted Jobs"));
+    }
+
+    @Given("I am on the job details page after clicking on a browsed job on the main page")
+    public void onJobDetailsPageAfterBrowse() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails.html"))
+                .andReturn();
+    }
+
+    @When("I click on the button that says 'Return to Posted Jobs'")
+    public void returnToJobsButtonClicked() {
+
+    }
+
+    @Given("I am on the job details page after clicking on a searched job on the main page")
+    public void onJobDetailsPageAfterSearch() {
+
+    }
+
+    @Then("I am returned back to the main page on the same page that I was browsing")
+    public void takenBackToSameBrowsePage() {
+    }
+
+    @Then("I am returned back to the main page on the same page that I was browsing, and with the same search parameters")
+    public void takenBackToSameBrowsePageWithSearchParams() {
+    }
 }
