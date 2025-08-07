@@ -407,17 +407,11 @@ public class RenovationJobController {
             return redirect;
         }
         boolean isPosted = isJobPosted(jobId);
-        boolean userHasApplied = jobPostingService.hasUserAppliedToPostedJob(jobId, userId);
-        logger.info(userHasApplied + " has applied to posted job");
+        model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, userId));
         if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             model.addAttribute(USER_OWNS_JOB, true);
             model.addAttribute("isPosted", isPosted);
-
-            model.addAttribute("userHasApplied", false);
         } else {
-            if (userHasApplied) {
-                model.addAttribute("userHasApplied", true);
-            }
             model.addAttribute(USER_OWNS_JOB, false);
             if (!isPosted) {
                 return REDIRECT_MAIN;
@@ -557,6 +551,7 @@ public class RenovationJobController {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
+            logger.info("applied" + jobPostingService.hasUserAppliedToPostedJob(jobId, userId));
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             return "jobDetails";
         }
@@ -914,7 +909,7 @@ public class RenovationJobController {
     public Map<String, Object> postJobApplication(@PathVariable Long userId,
                                  @PathVariable Long jobId,
                                  @RequestParam(name = "messageApplication",
-                                         required = false) String messageApplication) {
+                                         required = false) String messageApplication, Model model) {
         Map<String, Object> response = new HashMap<>();
         String userLoggedIn = checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
@@ -925,6 +920,7 @@ public class RenovationJobController {
             response.put("redirect", REDIRECT_MAIN);
             return response;
         }
+
         if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
