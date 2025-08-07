@@ -48,6 +48,38 @@ Feature: Browse Jobs
     When I see the list of posted jobs
     Then I should see each job's main image, name, location, due date, number of people needed, posted date, and point value
 
+  Scenario: AC9 - Displayed job posting leads to details page
+    Given I am on the main page
+    And there is a posted job
+    When I click on a posted job
+    Then I am taken to the details page for the job
+
+  Scenario: AC10 - Non-owners cannot alter the job from the details page
+    Given I am on the main page
+    And there is a posted job
+    When I click on a posted job
+    Then I am not able to see or interact with any elements for changing the posting, such as editing the job
+
+  Scenario: AC11 - Return to jobs button exists
+    Given I am on the main page
+    And there is a posted job
+    When I click on a posted job
+    Then I am taken to the details page for the job
+    And I see a button that says 'Return to Posted Jobs'
+
+  Scenario: AC11 - Return to jobs button on details page after browsing
+    Given I am on the job details page after clicking on a browsed job on the main page
+    And I see a button that says 'Return to Posted Jobs'
+    When I click on the button that says 'Return to Posted Jobs'
+    Then I am returned back to the main page on the same page that I was browsing
+
+
+  Scenario: AC11 - Return to jobs button on details page after searching
+    Given I am on the job details page after clicking on a searched job on the main page
+    And I see a button that says 'Return to Posted Jobs'
+    When I click on the button that says 'Return to Posted Jobs'
+    Then I am returned back to the main page on the same page that I was browsing, and with the same search parameters
+
   Scenario: AC12 - Expired Jobs aren't browsable.
     Given that a job posting is past its job’s due date
     When I see the list of posted jobs
