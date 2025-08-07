@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -34,11 +33,11 @@ class JobApplicationServiceTest {
         Job job = new Job();
         JobPosting jobPosted = new JobPosting(job, 3, 2);
         when(userRepository.findById(2L)).thenReturn(Optional.of(user));
-        when(jobPostingRepository.findJobPostingByJobId(1L)).thenReturn(Optional.of(jobPosted));
+        when(jobPostingRepository.findJobPostingByPostingId(1L)).thenReturn(Optional.of(jobPosted));
 
         ArgumentCaptor<JobApplication> appCaptor = ArgumentCaptor.forClass(JobApplication.class);
         JobApplicationService service = new JobApplicationService(
-                jobApplicationRepository, jobPostingRepository, userRepository, userService,  sendEmailService
+                jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService
         );
         Long id = service.createApplication(1L, "Hello!", 2L);
         verify(jobApplicationRepository).save(appCaptor.capture());
@@ -67,7 +66,7 @@ class JobApplicationServiceTest {
         when(jobPostingRepository.findById(100L)).thenReturn(Optional.empty());
 
         JobApplicationService service = new JobApplicationService(
-                jobApplicationRepository, jobPostingRepository, userRepository,userService, sendEmailService);
+                jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService);
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.createApplication(100L, "message", 1L));
         assertEquals("JobPosting not found", ex.getMessage());
         verify(jobApplicationRepository, never()).save(any());
