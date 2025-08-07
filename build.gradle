@@ -52,6 +52,9 @@ dependencies {
 
     // Playwright
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
+
+    //Anime.js
+    implementation 'org.webjars.npm:animejs:4.1.2'
 }
 
 tasks.named("check") {
