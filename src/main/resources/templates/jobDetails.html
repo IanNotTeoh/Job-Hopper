@@ -65,14 +65,15 @@
                     <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855a.75.75 0 0 0-.124 1.329l4.995 3.178 1.531 2.406a.5.5 0 0 0 .844-.536L6.637 10.07l7.494-7.494-1.895 4.738a.5.5 0 1 0 .928.372zm-2.54 1.183L5.93 9.363 1.591 6.602z"/>
                     <path d="M16 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0m-1.993-1.679a.5.5 0 0 0-.686.172l-1.17 1.95-.547-.547a.5.5 0 0 0-.708.708l.774.773a.75.75 0 0 0 1.174-.144l1.335-2.226a.5.5 0 0 0-.172-.686"/>
                 </svg> Apply</button>
-<!--                TODO: implement this properly. Im thinking, when they apply, the apply button changes to "Applied!"-->
-                <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" th:if="${userHasApplied}">
-                    <svg class="bi bi-check-square-fill" fill="#0d6efd" height="18" viewBox="0 0 16 16"
-                         width="18" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
-                    </svg>
-                    <span class="h6 fw-semibold m-0">Job Posted</span>
-                </span>
+                <div class="d-flex justify-content-end align-items-center " th:if="${userHasApplied}">
+                    <span class="badge d-inline-flex align-items-center gap-2 p-2" id="appliedBadge">
+                        <svg class="bi bi-check-square-fill" fill="#016a27" height="18" viewBox="0 0 16 16"
+                             width="18" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
+                        </svg>
+                        <span class="h6 fw-semibold m-0">Applied!</span>
+                    </span>
+                </div>
             </div>
         </div>
 
@@ -129,16 +130,16 @@
             </div>
             <div class="mt-2 w-100" id="tagMessageArea"></div>
         </div>
+        <div class="d-flex justify-content-end align-items-center " th:if="${userOwnsJob} and ${isPosted}">
+                <span class="badge d-inline-flex align-items-center gap-2 p-2" id="isPosted">
+                    <svg class="bi bi-check-square-fill" fill="#016a27" height="18" viewBox="0 0 16 16"
+                         width="18" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
+                    </svg>
+                    <span class="h6 fw-semibold m-0">Job Posted</span>
+                </span>
+        </div>
         <div class="card mt-3 mb-3  pt-5 pb-5">
-            <div class="d-flex justify-content-end align-items-center gap-2 mt-2 me-5" th:if="${isPosted}">
-    <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isPosted">
-        <svg class="bi bi-check-square-fill" fill="#0d6efd" height="18" viewBox="0 0 16 16"
-             width="18" xmlns="http://www.w3.org/2000/svg">
-            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
-        </svg>
-        <span class="h6 fw-semibold m-0">Job Posted</span>
-    </span>
-            </div>
             <!-- Images -->
             <section>
                 <!-- Carousel -->

@@ -300,12 +300,10 @@ span.requiredText {
     white-space: normal;
 }
 
-#isPosted {
+#isPosted, #appliedBadge {
     max-width: 9rem;
-    color: #0d6efd;
+    color: #016a27;
     background: transparent !important;
-    border: 3px solid #0d6efd;
-
 }
 
 /* images */
