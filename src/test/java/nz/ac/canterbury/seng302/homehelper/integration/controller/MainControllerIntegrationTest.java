@@ -39,10 +39,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class MainControllerIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord record1 = new RenovationRecord("Record1", "A record", validUser);
     private final UserProfile validUserImage = new UserProfile("Test", "User", "testemail@example.com",
-            "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
+            "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!", 50L);
     @Autowired
     private MainController mainController;
     @Autowired

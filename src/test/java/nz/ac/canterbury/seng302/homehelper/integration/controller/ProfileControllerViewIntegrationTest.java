@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class ProfileControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     @Autowired
     private final AuthenticationManager authenticationManager;
     private MockMvc mockMvc;
@@ -102,7 +102,6 @@ public class ProfileControllerViewIntegrationTest {
                 .andExpect(model().attribute("lastName", validUser.getLastName()))
                 .andExpect(model().attribute("email", validUser.getEmail()))
                 .andExpect(model().attribute("timeStamp", validUser.getCreatedTimestamp()));
-
     }
 }
 

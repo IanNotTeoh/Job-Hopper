@@ -69,7 +69,7 @@ public class U6003_view_job_details_step_defs {
     public void i_am_logged_in_as_a_user_with_renovation_that_has_a_job() throws Exception {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
-        UserProfile validUser = new UserProfile("John", "Cucumber", "test@gmail.com", "1234Test!");
+        UserProfile validUser = new UserProfile("John", "Cucumber", "test@gmail.com", "1234Test!", 50L);
         cucumberTestContext.currentUser = userService.addUser(validUser);
         SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken("test@gmail.com", "1234Test!")));
 
