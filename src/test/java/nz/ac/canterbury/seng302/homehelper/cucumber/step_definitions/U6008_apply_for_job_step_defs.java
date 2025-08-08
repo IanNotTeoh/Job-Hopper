@@ -2,12 +2,15 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -17,12 +20,14 @@ import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
+
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_APPLIED;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -36,7 +41,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class U6008_apply_for_job_step_defs {
 
     private MockMvc mockMvc;
-    private JobApplicationRepository jobApplicationRepository;
     @Autowired
     private UserService userService;
 
@@ -48,11 +52,12 @@ public class U6008_apply_for_job_step_defs {
 
     @Autowired
     private RenovationService renovationService;
-
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
     @Autowired
     private SessionValidator sessionValidator;
-
-    private MvcResult result;
     @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
@@ -63,6 +68,16 @@ public class U6008_apply_for_job_step_defs {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
+    }
+
+    @After("@post-application")
+    public void cleanUpApplication() {
+        List<JobPosting> postings = jobPostingRepository.findAll();
+        for (JobPosting posting : postings) {
+            posting.setJobApplications(new ArrayList<>());
+            jobPostingRepository.save(posting);
+        }
+        jobApplicationRepository.deleteAll();
     }
 
     @Given("I navigate to the job posting page")

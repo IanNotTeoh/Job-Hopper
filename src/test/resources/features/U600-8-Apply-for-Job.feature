@@ -1,3 +1,4 @@
+@post-application
 Feature: Apply for Jobs
 
   Background:
