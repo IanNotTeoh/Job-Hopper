@@ -32,13 +32,13 @@
         <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-start align-items-center">
             <div>
                 <button class="btn approve-application-button btn-sm me-2 mb-2"
-                        data-bs-target="#approveModal"
+                        th:attr="data-bs-target='#approveModal-' + ${jobApplication.getId}"
                         data-bs-toggle="modal"
                         data-bs-whatever="@mdo">
                     Approve
                 </button>
                 <button class="btn cancel-button btn-sm mb-2"
-                        data-bs-target="#rejectModal"
+                        th:attr="data-bs-target='#rejectModal-' + ${jobApplication.getId}"
                         data-bs-toggle="modal"
                         data-bs-whatever="@mdo">
                     Reject
@@ -48,7 +48,7 @@
     </div>
 
     <!-- Modal Approve -->
-    <div class="modal" id="approveModal" tabindex="-1">
+    <div class="modal" th:id="'approveModal-' + ${jobApplication.getId}" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -80,7 +80,7 @@
     </div>
 
     <!-- Modal Reject -->
-    <div class="modal" id="rejectModal" tabindex="-1">
+    <div class="modal" th:id="'rejectModal-' + ${jobApplication.getId}" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
