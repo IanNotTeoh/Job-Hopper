@@ -407,7 +407,6 @@ public class RenovationJobController {
             return redirect;
         }
         boolean isPosted = isJobPosted(jobId);
-        model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, userId));
         if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             model.addAttribute(USER_OWNS_JOB, true);
             model.addAttribute("isPosted", isPosted);
@@ -419,7 +418,6 @@ public class RenovationJobController {
         }
         return null;
     }
-
 
     /**
      * Checks to see if the user trying to post the job is allowed to post it.
@@ -534,6 +532,7 @@ public class RenovationJobController {
                                     Model model) {
         logger.info("GET /renovation/{userId}/job/{jobId}");
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
+        updateModelIfAuthUserIsApplicant(userId, jobId, model);
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
@@ -982,5 +981,17 @@ public class RenovationJobController {
             return REDIRECT_LOGIN;
         }
         return null;
+    }
+
+    /**
+     * Updates the model with an attribute indicating whether the authenticated user is ab applicant
+     * for a specific job posting.
+     *
+     * @param applicantId the ID of the applicant (authenticated user)
+     * @param jobId       the ID of the job posting
+     * @param model       the model to be updated with the attribute
+     */
+    public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model){
+        model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
     }
 }
