@@ -972,4 +972,18 @@ public class RenovationJobController {
          }
          return null;
      }
+
+
+     @PostMapping("/job/{jobPostingId}/owner/{ownerId}/accept/applicant/{applicantId}")
+     public String acceptApplicant(@PathVariable Long ownerId,
+                                   @PathVariable Long jobPostingId,
+                                   @PathVariable Long applicantId,
+                                   Model model) {
+         if (!sessionValidator.isUserLoggedIn(ownerId)) {
+             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+             return LOGGED_IN_ERROR;
+         }
+
+         return "";
+     }
 }
