@@ -66,7 +66,7 @@ public class RenovationJobControllerTest {
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(1L)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(1L, 1L)).thenReturn(true);
         when(jobService.getOneJob(1L)).thenReturn(Optional.of(new Job()));
         when(renovationService.getOneRenovationRecord(1)).thenReturn(Optional.of(new RenovationRecord()));
@@ -80,7 +80,7 @@ public class RenovationJobControllerTest {
 
     @Test
     void displayEditRecord_invalidInputs_returnsEditJobHtml() throws Exception {
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(1L)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(1L, 1L)).thenReturn(true);
         when(jobService.getOneJob(1L)).thenReturn(Optional.empty());
         when(renovationService.getOneRenovationRecord(1)).thenReturn(Optional.of(new RenovationRecord()));
@@ -195,7 +195,7 @@ public class RenovationJobControllerTest {
 
     @Test
     void postJobApplication_success_shouldReturnSuccessJson() throws Exception {
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(1L)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
         when(jobPostingService.isJobPosted(1L)).thenReturn(true);
         when(jobPostingService.getJobPostingByJobId(1L))
                 .thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
@@ -209,7 +209,7 @@ public class RenovationJobControllerTest {
 
     @Test
     void postJobApplication_failUserNotLoggedIn_shouldReturnRedirectJson() throws Exception {
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(1L)).thenReturn(false);
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(false);
         when(jobPostingService.isJobPosted(1L)).thenReturn(true);
         when(jobPostingService.getJobPostingByJobId(1L))
                 .thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
@@ -222,7 +222,7 @@ public class RenovationJobControllerTest {
     }
     @Test
     void postJobApplication_failJobNotPosted_shouldReturnRedirectJson() throws Exception {
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(1L)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
         when(jobPostingService.isJobPosted(1L)).thenReturn(false);
         mockMvc.perform(post("/job/{jobId}/application/{userId}", 1L, 1L)
                         .param("messageApplication", "message"))

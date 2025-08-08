@@ -82,7 +82,7 @@ public class U6004_post_job_step_defs {
         jobRepository.deleteAll();
 
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }

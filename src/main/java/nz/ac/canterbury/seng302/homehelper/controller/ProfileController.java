@@ -126,7 +126,7 @@ public class ProfileController {
 
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
-        if (!sessionValidator.isUserLoggedIn()) {
+        if (!sessionValidator.isUserAuthenticated()) {
             return REDIRECT_LOGIN;
         }
         Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
@@ -134,7 +134,7 @@ public class ProfileController {
             return "notFound.html";
         }
         boolean myProfile=
-                sessionValidator.isUserLoggedInCheckinItsOwnData(userId);
+                sessionValidator.isUserLoggedIn(userId);
 
         UserProfile user = userToDisplay.get();
         String referer = request.getHeader("Referer");
@@ -267,7 +267,7 @@ public class ProfileController {
                              Model model, HttpServletRequest request) {
         logger.info("POST /edit-profile");
         try {
-            if (!this.sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
+            if (!this.sessionValidator.isUserLoggedIn(userId)) {
                 model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
                 return REDIRECT_LOGIN;
             }
@@ -392,7 +392,7 @@ public class ProfileController {
             return "redirect:";
         }
 
-        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             model.addAttribute(ERROR_ATTRIBUTE, INVALID_ACCESS);
             return REDIRECT_LOGIN;
         }

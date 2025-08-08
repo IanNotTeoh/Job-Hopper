@@ -39,7 +39,7 @@ public class SessionValidator {
      * @param uid the uid to compare against the current logged-in user
      * @return true if it matches, false otherwise
      */
-    public boolean isUserLoggedInCheckinItsOwnData(Long uid) {
+    public boolean isUserLoggedIn(Long uid) {
         String loggedInUserEmail = getLoggedInUserEmail();
         if (loggedInUserEmail == null) {
             return false;
@@ -65,7 +65,7 @@ public class SessionValidator {
      *
      * @return true if it matches, false otherwise
      */
-    public boolean isUserLoggedIn() {
+    public boolean isUserAuthenticated() {
         String loggedInUserEmail = getLoggedInUserEmail();
         if (loggedInUserEmail == null) {
             return false;

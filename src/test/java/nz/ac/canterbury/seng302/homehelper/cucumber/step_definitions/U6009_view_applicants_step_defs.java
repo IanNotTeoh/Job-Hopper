@@ -6,13 +6,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -48,8 +45,8 @@ public class U6009_view_applicants_step_defs {
     @Before
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(true);
-        when(sessionValidator.isUserLoggedIn()).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
     }
 
     @Then("I see a view applicants tab")
@@ -102,7 +99,7 @@ public class U6009_view_applicants_step_defs {
 
     @And("I click on the applicant’s information")
     public void i_click_on_the_applicant_information() throws Exception {
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(false);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
 
         cucumberTestContext.currentMvcResult = mockMvc.perform(

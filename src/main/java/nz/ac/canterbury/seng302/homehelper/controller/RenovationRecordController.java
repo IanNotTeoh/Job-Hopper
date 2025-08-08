@@ -129,7 +129,7 @@ public class RenovationRecordController {
         Page<RenovationRecord> renovations = renovationService.getAllRenovationRecordsPaged(userId, pageNo, pageSize);
         List<RenovationRecord> allRenovationRecords = renovationService.getAllRenovationRecords(userId.intValue());
         Optional<UserProfile> user = this.userService.getUserById(userId);
-        if (sessionValidator.isUserLoggedInCheckinItsOwnData(userId) && user.isPresent()) {
+        if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
             model.addAttribute("hasRenovations", !allRenovationRecords.isEmpty());
             model.addAttribute("renovationRecords", renovations);
             model.addAttribute("pageNo", renovations.getNumber());
@@ -202,7 +202,7 @@ public class RenovationRecordController {
                                @RequestParam(name = "postcode", required = false) String postcode,
                                @RequestParam(name = "country", required = false) String country,
                                Model model) {
-        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
         if (!sessionValidator.doesUserOwnThisRecord(userId, recordId)) {
@@ -278,7 +278,7 @@ public class RenovationRecordController {
         if (pageNo < 0) {
             return NOT_FOUND;
         }
-        if (sessionValidator.isUserLoggedInCheckinItsOwnData((long) userId)) {
+        if (sessionValidator.isUserLoggedIn((long) userId)) {
             Optional<RenovationRecord> recordToDisplay = this.renovationService.getOneRenovationRecord(recordId);
             RenovationRecord renovationRecord = recordToDisplay.orElse(null);
             if (renovationRecord == null) {
@@ -337,7 +337,7 @@ public class RenovationRecordController {
     public String deleteRecord(@PathVariable("id") int userId,
                                @PathVariable("recordId") int recordId,
                                Model model) {
-        if (sessionValidator.isUserLoggedInCheckinItsOwnData((long) userId)) {
+        if (sessionValidator.isUserLoggedIn((long) userId)) {
             if (!sessionValidator.doesUserOwnThisRecord((long) userId, (long) recordId)) {
                 model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, RECORD_NOT_FOUND);
                 model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
@@ -390,7 +390,7 @@ public class RenovationRecordController {
      */
     @GetMapping("/renovation/new/{id}")
     public String displayNewRecord(@PathVariable("id") Long userId, Model model) {
-        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
         return "newRenovation.html";
@@ -418,7 +418,7 @@ public class RenovationRecordController {
                                @RequestParam(name = "postcode", required = false) String postcode,
                                @RequestParam(name = "country", required = false) String country,
                                Model model) {
-        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
         int userIdAsInt = userId.intValue();
@@ -492,7 +492,7 @@ public class RenovationRecordController {
                                           @RequestParam(defaultValue = "0") int pageNo,
                                           @RequestParam(defaultValue = "6") int pageSize,
                                           @RequestParam(defaultValue = "") String searchString) {
-        if (!sessionValidator.isUserLoggedInCheckinItsOwnData((long) userId)) {
+        if (!sessionValidator.isUserLoggedIn((long) userId)) {
             logger.info("GET /login");
             return "redirect:/login";
         }
@@ -563,7 +563,7 @@ public class RenovationRecordController {
      * @return string of the redirect path, null if the user is authenticated
      */
     private String checkAuthenticatedUser(Long userId, Long recordId) {
-        if (!sessionValidator.isUserLoggedInCheckinItsOwnData(userId)) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
             logger.info("GET /login");
             return REDIRECT_LOGIN;
         }

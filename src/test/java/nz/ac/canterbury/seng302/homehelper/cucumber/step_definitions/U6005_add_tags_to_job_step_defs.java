@@ -54,7 +54,7 @@ public class U6005_add_tags_to_job_step_defs {
         userRepository.deleteAll();
         when(profanityService.containsProfanity(Mockito.anyString())).thenReturn(false);
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }
 
