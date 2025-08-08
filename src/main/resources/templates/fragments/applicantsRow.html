@@ -4,7 +4,7 @@
         <div class="col-12 col-md-8 d-flex flex-column justify-content-start">
             <!-- Profile Image + Name -->
             <div class="d-flex align-items-center mb-2">
-                <a th:href="@{'/profile/' + ${jobApplication.getId}}"
+                <a th:href="@{'/profile/' + ${jobApplication.getApplicant().getUid()}}"
                    class="d-flex align-items-center text-decoration-none"
                    th:id="'candidate-clickable-' + ${jobApplication.getId}">
                 <div class="profile-image-container me-3">
