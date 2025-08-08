@@ -830,7 +830,7 @@ WHERE NOT EXISTS (SELECT 1
                     AND renovation_id = 101);
 
 INSERT INTO job (name, description, icon_class, due_date, renovation_id)
-SELECT 'Job with tags', 'Description for job 1', 'bi-screwdriver', '2025-06-20', 101
+SELECT 'Job with tags', 'Description for job 1', 'bi-screwdriver', '2050-06-20', 101
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1'

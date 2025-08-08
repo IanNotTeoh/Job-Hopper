@@ -533,13 +533,16 @@ public class RenovationJobController {
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     Model model) {
         logger.info("GET /renovation/{userId}/job/{jobId}");
-        String redirect = checkAuthenticatedUserWithJobId(userId, jobId,model);
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
         JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
+            if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute("jobPostingApplicants", jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications()));
+            }
         }
 
         if (displayJob.isPresent()) {
@@ -880,6 +883,7 @@ public class RenovationJobController {
         logger.info("redirect:/renovation/{userId}/job/{jobId}");
         return REDIRECT_RENOVATION + userId + "/job/" + jobId;
     }
+
     /**
      * Handles a POST request to submit a job application for a specific job posting and user.
      * <p>
@@ -906,9 +910,9 @@ public class RenovationJobController {
     @PostMapping("/job/{jobId}/application/{userId}")
     @ResponseBody
     public Map<String, Object> postJobApplication(@PathVariable Long userId,
-                                 @PathVariable Long jobId,
-                                 @RequestParam(name = "messageApplication",
-                                         required = false) String messageApplication) {
+                                                  @PathVariable Long jobId,
+                                                  @RequestParam(name = "messageApplication",
+                                                          required = false) String messageApplication) {
         Map<String, Object> response = new HashMap<>();
         String userLoggedIn = checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
@@ -944,7 +948,7 @@ public class RenovationJobController {
         }
         catch (RuntimeException e ){
             logger.error(e.getMessage());
-            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }
         return response;
     }
@@ -956,11 +960,11 @@ public class RenovationJobController {
      * If the posting does not exist, it indicates that the user should be redirected
      * to the home page.
      *
-     * @param JobId the ID of the job to verify
+     * @param jobId the ID of the job to verify
      * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
      */
-    public boolean isJobPosted(long JobId) {
-        return jobPostingService.getJobPostingByJobId(JobId).orElse(null) != null;
+    public boolean isJobPosted(long jobId) {
+        return jobPostingService.getJobPostingByJobId(jobId).orElse(null) != null;
     }
 
     /**
