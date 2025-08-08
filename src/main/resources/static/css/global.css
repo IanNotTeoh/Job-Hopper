@@ -11,6 +11,10 @@ body {
     max-width: 1000px;
 }
 
+#PostJob {
+    max-width: 1000px;
+}
+
 .break-long-text {
     word-wrap: break-word;
     overflow-wrap: break-word;
@@ -22,6 +26,14 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title {
     font-weight: bold;
     text-align: center;
     color: #001A59;
+}
+[id^="candidate-name"] {
+    color: #001A59;
+}
+#searchBox {
+    background-color: #FFFFFF !important;
+    color: #222222 !important;
+    height: 3rem;
 }
 
 label.form-label {
@@ -137,6 +149,18 @@ span.requiredText {
     border 0.3s ease-in-out;
 }
 
+#searchButton {
+    width: 6rem;
+    background-color: #5699e3 !important;
+    transition: color 0.3s ease;
+    border: none;
+    outline: none;
+}
+#searchButton:hover {
+    transform: scale(1.05);
+    background: #001A59 !important;
+}
+
 #addInput:hover {
     background-color: #5699e3;
     color: white;
@@ -159,7 +183,8 @@ span.requiredText {
     background: #f6f6f6;
 }
 
-#outlinePrimary {
+#outlinePrimary,
+#outlinePrimary2 {
     color: #FD3735;
     border: 2px solid #FD3735;
     background-color: transparent;
@@ -169,14 +194,15 @@ span.requiredText {
     border 0.3s ease-in-out;
 }
 
-#outlinePrimary:hover {
+#outlinePrimary:hover,
+#outlinePrimary2:hover {
     background-color: #001A59;
     color: white;
     border: 2px solid #001A59;
     transform: scale(1.1);
 }
 
-#primary, #delete_confirm {
+#primary, #delete_confirm, #submitApplicationBtn {
     border: 0;
     background-color: #FD3735;
     transition: background-color 0.3s ease-in-out,
@@ -186,7 +212,38 @@ span.requiredText {
 
 }
 
-#primary:hover, #delete_confirm:hover {
+#primary:hover, #delete_confirm:hover, #submitApplicationBtn:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
+}
+
+.cancel-button {
+    color: #5699e3;
+    border: 2px solid #5699e3;
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.cancel-button:hover {
+    background-color: #001A59;
+    border: 2px solid #001A59;
+    color: white;
+    transform: scale(1.1);
+}
+
+.approve-application-button {
+    background-color: #5699e3;
+    color: white;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease;
+}
+
+.approve-application-button:hover {
     background-color: #001A59;
     color: white;
     transform: scale(1.1);
@@ -261,25 +318,15 @@ span.requiredText {
     max-width: fit-content;
     white-space: normal;
 }
-#isPosted{
+
+#isPosted {
     max-width: 9rem;
     color: #0d6efd;
     background: transparent !important;
     border: 3px solid #0d6efd;
 
 }
-/*#post cart ui*/
 
-#jobCardPost {
-    width: 25rem;
-    height: 28rem;
-    transition: transform 0.3s ease;
-}
-#jobCardContainerPost {
-    min-width: 18rem;
-    max-width: 25rem;
-    max-height: 27rem;
-}
 /* images */
 .carouselImg {
     height: 18vw;
@@ -305,6 +352,9 @@ span.requiredText {
 }
 
 /*tabs*/
+[id^="candidate-clickable-"]:hover {
+    transform: scale(1.15);
+}
 .nav-link {
     color: #001A59;
     font-weight: 500;

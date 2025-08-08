@@ -53,7 +53,7 @@ public class RenovationJobControllerEditIntegrationTest {
     private final byte[] lessThanFiveMb = new byte[1];
     private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
     private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
@@ -140,7 +140,7 @@ public class RenovationJobControllerEditIntegrationTest {
     void testEditJob_RecordNotOwnedByUser_RedirectsToAllRenovations() throws Exception {
         saveUser();
         RenovationRecord user1Record = saveRecordForUserWithRooms();
-        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!"));
+        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!", 50L));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user2.getEmail(), "1234Test!"));
         String dueDate = "10/11/2101";
 

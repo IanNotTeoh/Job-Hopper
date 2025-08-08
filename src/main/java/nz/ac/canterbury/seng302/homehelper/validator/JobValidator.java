@@ -31,6 +31,7 @@ public class JobValidator {
      * Defines the max length of tag name character limit
      */
     private static final int MAX_TAG_NAME_LENGTH = 35;
+    private static final int MAX_MESSAGE_LENGTH = 150;
     private final ProfanityService profanityService;
     private final JobService jobService;
 
@@ -160,6 +161,28 @@ public class JobValidator {
                         "Profanity-check rate limit reached; please try again in a moment.");
             }
         }
+        return errors;
+    }
+
+    /**
+     * Validates a job application message to ensure it meets the required constraints.
+     * <p>
+     * This method checks if the provided application message complies with the maximum
+     * length defined for job applications. If the validation fails, an error entry is added
+     * to the returned map, where the key is a descriptive field identifier and the value
+     * is the corresponding error message.
+     *
+     * <p>Validation performed:
+     * <ul>
+     *     <li>Checks the message length against {@code MAX_MESSAGE_LENGTH}</li>
+     * </ul>
+     *
+     * @param messageApplication the application message submitted by the user (may be empty or null)
+     * @return a map of validation errors; empty if no errors are found
+     */
+    public Map<String, String> validateApplication(String messageApplication) {
+        HashMap<String, String> errors = new HashMap<>();
+        InputNormalisation.checkTextLengthLimit(messageApplication, errors, JOB_APPLICATION_MESSAGE_ERROR, INVALID_JOB_APPLICATION_MESSAGE_LENGTH, MAX_MESSAGE_LENGTH);
         return errors;
     }
 }

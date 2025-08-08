@@ -107,7 +107,6 @@ public class TagController {
             // Tag already exists in DB
             if (!jobService.isAlreadyAssignedTo(job, tag)) {
                 Map<String, String> errors = jobValidator.validateTag(tag, job);
-
                 if (errors.isEmpty()) {
                     jobService.addTagToJob(tag, job);
                     return ResponseEntity.ok(Map.of(

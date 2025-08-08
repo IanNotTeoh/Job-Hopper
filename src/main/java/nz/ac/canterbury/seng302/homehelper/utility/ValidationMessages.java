@@ -5,6 +5,9 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  * This should only be used in the validator classes and sometimes in the controllers.
  */
 public class ValidationMessages {
+    private ValidationMessages() {
+        throw new IllegalStateException("Utility class");
+    }
     public static final String STREET_ADDRESS_ERROR_ATTRIBUTE = "streetAddressErrorMessage";
     public static final String SUBURB_ERROR_ATTRIBUTE = "suburbErrorMessage";
     public static final String CITY_ERROR_ATTRIBUTE = "cityErrorMessage";
@@ -77,6 +80,7 @@ public class ValidationMessages {
     public static final String JOB_IMAGE_COUNT_LIMIT_EXCEEDED = "You can upload a maximum of 3 images";
     public static final String JOB_NAME_ERROR_ATTRIBUTE = "jobNameErrorMessage";
     public static final String JOB_DESCRIPTION_ERROR_ATTRIBUTE = "jobDescriptionErrorMessage";
+    public static final String JOB_APPLICATION_MESSAGE_ERROR ="jobApplicationMessageError";
     public static final String INVALID_JOB_NAME_LENGTH = "Job name cannot be longer than 55 characters";
     public static final String INVALID_STREET_ADDRESS_NAME = "Street address contains invalid characters.";
     public static final String INVALID_SUBURB_NAME = "Suburb contains invalid characters.";
@@ -103,18 +107,16 @@ public class ValidationMessages {
     public static final String CITY_MAX_CHAR_EXCEEDED = "City cannot be longer than 50 characters";
     public static final String POSTCODE_MAX_CHAR_EXCEEDED = "Postcode cannot be longer than 16 characters";
     public static final String COUNTRY_MAX_CHAR_EXCEEDED = "Country cannot be longer than 57 characters";
-    private ValidationMessages() {
-        throw new IllegalStateException("Utility class");
-    }
     /**
      * Job errors
      */
     public static final String INVALID_POINTS_FORMAT = "Number of points contains invalid characters.";
     public static final String POINTS_OUT_OF_BOUNDS = "Number of points must be between 1 and 100 (inclusive).";
     public static final String POINTS_EMPTY_ERROR = "Number of points cannot be empty.";
-    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people contains invalid characters.";
+    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people must be an integer.";
     public static final String NUM_WORKERS_OUT_OF_BOUNDS = "Number of people must be between 1 and 100 (inclusive).";
     public static final String NUM_WORKERS_EMPTY_ERROR = "Number of people cannot be empty.";
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
+    public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
 }

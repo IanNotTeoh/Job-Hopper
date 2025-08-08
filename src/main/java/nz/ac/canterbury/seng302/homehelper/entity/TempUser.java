@@ -36,6 +36,9 @@ public class TempUser {
     @Column
     private LocalDateTime creationTimeStamp;
 
+    @Column(name = "points", nullable = false)
+    private Long points = 50L;
+
     /**
      * No cascade as to prevent the location from being deleted when temp user is removed.
      */
@@ -81,12 +84,29 @@ public class TempUser {
         return password;
     }
 
+    /**
+     * Sets the user's password.
+     *
+     * @param hashedPassword the hashed password to be stored.
+     */
+    public void setPassword(String hashedPassword) {
+        password = hashedPassword;
+    }
+
     public Location getLocation() {
         return location;
     }
 
+    public void setLocation(Location location) {
+        this.location = location;
+    }
+
     public LocalDate getCreatedDate() {
         return createdDate;
+    }
+
+    public void setCreatedDate(LocalDate createdDate) {
+        this.createdDate = createdDate;
     }
 
     public LocalDateTime getCreationTimeStamp() {
@@ -97,17 +117,8 @@ public class TempUser {
         this.creationTimeStamp = creationTimeStamp;
     }
 
-    public void setCreatedDate(LocalDate createdDate) {
-        this.createdDate = createdDate;
-    }
-
-    /**
-     * Sets the user's password.
-     *
-     * @param hashedPassword the hashed password to be stored.
-     */
-    public void setPassword(String hashedPassword) {
-        password = hashedPassword;
+    public Integer getUniqueCode() {
+        return uniqueCode;
     }
 
     /**
@@ -120,11 +131,11 @@ public class TempUser {
         this.uniqueCode = code;
     }
 
-    public Integer getUniqueCode() {
-        return uniqueCode;
+    public Long getPoints() {
+        return points;
     }
 
-    public void setLocation(Location location) {
-        this.location = location;
+    public void setPoints(Long points) {
+        this.points = points;
     }
 }

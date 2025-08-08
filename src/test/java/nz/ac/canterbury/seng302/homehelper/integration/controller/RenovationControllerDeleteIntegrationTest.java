@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -17,16 +17,19 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -37,10 +40,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationControllerDeleteIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, 50L);
 
     @Autowired
     private final AuthenticationManager authenticationManager;
+
+    @Autowired
+    private RenovationRepository renovationRepository;
+
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
+
 
     @Autowired
     private MockMvc mockMvc;
@@ -60,6 +72,12 @@ class RenovationControllerDeleteIntegrationTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
     private Long userId;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private JobApplicationService jobApplicationService;
 
     @Autowired
     private RenovationControllerDeleteIntegrationTest(AuthenticationManager authenticationManager) {
@@ -76,17 +94,24 @@ class RenovationControllerDeleteIntegrationTest {
     private void saveUser() {
         UserProfile savedUser = userService.addUser(validUser);
         this.userId = savedUser.getUid();
-        Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));
-        SecurityContextHolder.getContext().setAuthentication(key);
+
+        // Skip real provider and just mock authentication
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        savedUser.getEmail(),
+                        validUserPassword,
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                )
+        );
     }
+
 
     public RenovationRecord saveRecords(UserProfile userProfile) {
 
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
-        Room room1    = new Room("room1",record1);
-        Room room2 = new Room("room2",record1);
-        Room room3 = new Room("room3",record1);
+        Room room1 = new Room("room1", record1);
+        Room room2 = new Room("room2", record1);
+        Room room3 = new Room("room3", record1);
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
@@ -118,5 +143,32 @@ class RenovationControllerDeleteIntegrationTest {
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNull(modelRecords);
         Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
+    }
+
+    @Test
+    @Transactional
+    void deletingRenovationRecord_cascadesToJobsAndApplications() {
+        saveUser();
+        RenovationRecord records = new RenovationRecord("Record1", "A record"
+                , validUser);
+        records = renovationService.addRenovationRecord(records);
+
+        Job job = new Job("Job1", "This is a description",
+                LocalDate.now().plusDays(1L), records);
+        records.addJob(job);
+        renovationService.updateRenovationRecord(records);
+        jobRepository.save(job);
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, 3);
+        jobApplicationService.createApplication(jobPosting.getJobPostingId(), "message", validUser.getUid());
+        assertEquals(1, jobRepository.count());
+        assertEquals(1, jobPostingRepository.count());
+        assertEquals(1, jobApplicationRepository.count());
+
+        renovationService.deleteRenovationRecord(records.getRenovationId());
+
+        assertEquals(0, renovationRepository.count());
+        assertEquals(0, jobRepository.count());
+        assertEquals(0, jobPostingRepository.count());
+        assertEquals(0, jobApplicationRepository.count());
     }
 }

@@ -31,17 +31,17 @@
 > ## Non-Functional Requirements
 >
 > - [ ] NFR 1. Appropriate amount of sensical data
-    >   (including user accounts to show all functionality works)
+>   (including user accounts to show all functionality works)
 > - [ ] NFR 2. Product maintains consistent and accessible look and feel:
-    >     - [ ] a. Colours and fonts are consistent across pages, including colours of buttons.
->     - [ ] b. App is responsive to different screen sizes.
->     - [ ] c. App offers consistent user experience - (menus, buttons, links, input fields... ).
+>   - [ ] a. Colours and fonts are consistent across pages, including colours of buttons.
+>   - [ ] b. App is responsive to different screen sizes.
+>   - [ ] c. App offers consistent user experience - (menus, buttons, links, input fields... ).
 > - [ ] NFR 3. Product is both user-friendly and fool-proof:
-    >     - [ ] a. Users must be supported in their tasks by explicitly highlighting all errors or fields that are invalid.
->     - [ ] b. Input mistakes entries/work-done must not be cleared (except for passwords).
+>   - [ ] a. Users must be supported in their tasks by explicitly highlighting all errors or fields that are invalid.
+>   - [ ] b. Input mistakes entries/work-done must not be cleared (except for passwords).
 > - [ ] NFR 4. Product accepts all valid characters, included accentuated letters such as macrons (e.g., Māori, Müller, ...).
 > - [ ] NFR 5. Appropriate interaction with any highlightable element on the page (e.g., text fields, button)
-    >     - [ ] a. Pressing tab must move the user to the next element in an ordered manner.
+>   - [ ] a. Pressing tab must move the user to the next element in an ordered manner.
 
 > ## Code Smells
 >

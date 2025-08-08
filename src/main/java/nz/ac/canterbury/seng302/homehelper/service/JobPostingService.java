@@ -2,11 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,26 +18,28 @@ import java.util.Optional;
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
+    private final JobRepository jobRepository;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, RenovationService renovationService, JobService jobService) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService, JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
+        this.jobRepository = jobRepository;
     }
 
     /**
      * Creates a JobPosting with its relevant associated attributes
      *
-     * @param job      The associated job that is being posted
-     * @param people   The requested number of people for the job
-     * @param value    The assigned point value for the job
-     * @param location The location of the job posting
-     * @return The saved JobPosting entity
+     * @param job    The associated job that is being posted
+     * @param people The requested number of people for the job
+     * @param value  The assigned point value for the job
      */
-    public JobPosting createJobPosting(Job job, int people, int value, Location location) {
+    public JobPosting createJobPosting(Job job, int people, int value) {
         JobPosting jobPosting = new JobPosting(job, people, value);
-        jobPosting.setLocation(location);
-        return jobPostingRepository.save(jobPosting);
+        jobPostingRepository.save(jobPosting);
+        job.setJobPosting(jobPosting);
+        jobRepository.save(job);
+        return jobPosting;
     }
 
     /**
@@ -93,5 +98,40 @@ public class JobPostingService {
      */
     public void deleteJobPosting(Long jobPostingId) {
         jobPostingRepository.deleteById(jobPostingId);
+    }
+
+    /**
+     * Retrieves all active job postings in a paginated format, optionally filtered by a search keyword.
+     * <p>
+     * A job posting is considered active if its associated job has no due date
+     * or the due date has not yet passed. The search term is escaped to prevent
+     * special-character issues and performs a case-insensitive match against
+     * the job name or description.
+     * </p>
+     *
+     * @param pageNo   Zero-based page index for pagination
+     * @param pageSize Number of job postings per page
+     * @param search   Optional search keyword to filter job postings by name or description
+     * @return A {@link Page} containing the filtered and paginated job postings,
+     *         or an empty page if none are found
+     */
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize,String search) {
+        search = jobService.escapeSpecialCharacters(search);
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return jobPostingRepository.findAllPagedJobPostings(pageable,search);
+    }
+
+    /**
+     * Converts a page of job postings into a page of associated jobs.
+     *
+     * @param jobPostings A paginated collection of JobPosting objects from which associated jobs will be extracted.
+     * @return A paginated collection of Job objects corresponding to the associated jobs in the provided job postings.
+     */
+    public Page<Job> getAllPostedJobs(Page<JobPosting> jobPostings) {
+        List<Job> jobs = jobPostings
+                .stream()
+                .map(JobPosting::getAssociatedJob)
+                .toList();
+        return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 }

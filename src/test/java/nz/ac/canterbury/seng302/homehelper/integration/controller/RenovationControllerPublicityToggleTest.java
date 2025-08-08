@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationControllerPublicityToggleTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, 50L);
 
     private Long userId;
 
@@ -65,7 +65,7 @@ class RenovationControllerPublicityToggleTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
 
-    RenovationControllerPublicityToggleTest () {
+    RenovationControllerPublicityToggleTest() {
     }
 
     private UserProfile saveUser() {
@@ -79,9 +79,9 @@ class RenovationControllerPublicityToggleTest {
 
     public void saveRecords(UserProfile userProfile) {
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
-        Room room1    = new Room("room1",record1);
-        Room room2 = new Room("room2",record1);
-        Room room3 = new Room("room3",record1);
+        Room room1 = new Room("room1", record1);
+        Room room2 = new Room("room2", record1);
+        Room room3 = new Room("room3", record1);
         List<Room> rooms = List.of(room1, room2, room3);
 
         record1.setRoomsList(rooms);
@@ -100,13 +100,13 @@ class RenovationControllerPublicityToggleTest {
     void CheckboxTicked_PublicityToggles_PersistedToDatabase() throws Exception {
         saveRecords(saveUser());
         RenovationRecord mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
-        Assertions.assertEquals(false, mockRecord.getPublicity());
+        Assertions.assertFalse(mockRecord.getPublicity());
         mockMvc.perform(post("/renovation/{userId}/view/{recordId}/publicity", userId, mockRecord.getRenovationId())
                         .with(csrf()))
                 .andExpect(status().isOk());
         mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
         boolean repoPublicity = renovationRepository.findById(mockRecord.getRenovationId()).get().getPublicity();
-        Assertions.assertEquals(true, mockRecord.getPublicity());
+        Assertions.assertTrue(mockRecord.getPublicity());
         Assertions.assertEquals(mockRecord.getPublicity(), repoPublicity);
     }
 }

@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -48,4 +50,24 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      */
     @Query("SELECT f FROM JobPosting f WHERE f.associatedJob.jobId = :job_id")
     Optional<JobPosting> findJobPostingByJobId(@Param("job_id") Long jobId);
+
+    /**
+     * Retrieves all job postings in a paginated format, optionally filtered by a search term.
+     * <p>
+     * The search is case-insensitive and matches against the job name or description.
+     * Only jobs that have no due date or a due date on or after today are included.
+     * </p>
+     *
+     * @param pageable Pagination information including page number, size, and sort order
+     * @param search   Optional search keyword to filter by job name or description (case-insensitive)
+     * @return A paginated list of job postings matching the criteria
+     */
+    @Query("""
+                SELECT jp FROM JobPosting jp
+                WHERE (:search IS NULL OR LOWER(jp.associatedJob.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(jp.associatedJob.description) LIKE LOWER(CONCAT('%', :search, '%')))
+                  AND (jp.associatedJob.dueDate IS NULL OR jp.associatedJob.dueDate >= CURRENT_DATE)
+                ORDER BY jp.jobPostingId DESC
+            """)
+    Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
 }

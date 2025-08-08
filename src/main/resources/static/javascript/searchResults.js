@@ -23,6 +23,8 @@ function handlePageJumpValidation() {
             window.location.href = `${urlPrefix}/renovation/all/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else if (document.getElementById("viewRenovations")) {
             window.location.href = `${urlPrefix}/renovation/${userId}/view/${recordId}?pageNo=${(page - 1)}&pageSize=${pageSize}`;
+        } else if (document.getElementById("mainPage")) {
+            window.location.href = `${urlPrefix}/main?pageNo=${(page - 1)}&pageSize=${pageSize}`;
         } else {
             window.location.href = `${urlPrefix}/renovation/search/${userId}?pageNo=${(page - 1)}&pageSize=${pageSize}&searchString=${encodeURIComponent(searchString)}`;
         }
@@ -121,7 +123,7 @@ function recalcPageSize() {
     const desired = parseInt((rowsThatFit * cols).toString(), 10);
 
     // Adds the pageSize to the url, to be caught from the controller method
-    //      that retrieves x number of renovations to display
+    //      that retrieves x number of cards to display
     const params = new URLSearchParams(window.location.search);
     const current = parseInt(params.get('pageSize') || '0', 10);
     const initial = parseInt(grid.dataset.initPagesize || '0', 10);

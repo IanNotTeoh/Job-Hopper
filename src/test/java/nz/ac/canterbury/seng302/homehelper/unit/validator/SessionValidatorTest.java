@@ -21,7 +21,7 @@ import java.util.Optional;
 @Import(SessionValidator.class)
 class SessionValidatorTest {
     private final String validUserPassword1 = "Password123!";
-    private final UserProfile validUser1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", validUserPassword1);
+    private final UserProfile validUser1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", validUserPassword1, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Kitchen Reno", "Description", validUser1);
     private final Job mockJob = new Job("Kitchen demo", "description", LocalDate.now().plusDays(1), renovationRecord);
 
