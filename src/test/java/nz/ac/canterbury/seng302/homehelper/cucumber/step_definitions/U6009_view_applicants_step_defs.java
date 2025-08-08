@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
@@ -8,6 +9,12 @@ import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 import java.util.Objects;
@@ -17,6 +24,9 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6009_view_applicants_step_defs {
@@ -24,11 +34,19 @@ public class U6009_view_applicants_step_defs {
     private SessionValidator sessionValidator;
     @Autowired
     private CucumberTestContext cucumberTestContext;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+
 
     @Before
     public void setupMockMvc() {
+        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
     }
 
     @Then("I see a view applicants tab")
@@ -77,5 +95,47 @@ public class U6009_view_applicants_step_defs {
         JobApplicationDTO jobApplicationDTO = jobApplicationDTOS.getFirst();
         Assertions.assertEquals(cucumberTestContext.otherUser.getUid(), jobApplicationDTO.getApplicant().getUid());
         Assertions.assertEquals("I have applied for your job most recently", jobApplicationDTO.getApplicationMessage());
+    }
+
+    @And("I click on the applicant’s information")
+    public void i_click_on_the_applicant_information() throws Exception {
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
+        String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
+
+        cucumberTestContext.currentMvcResult = mockMvc.perform(
+                        MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
+                                .with(csrf())
+                                .header("Referer", refererUrl))
+                .andExpect(status().isOk())
+                .andReturn();
+
+    }
+
+
+    @Then("I am taken to the applicant’s profile page without being able to edit it")
+    public void i_am_taken_to_the_applicant_profile_page_without_being_able_to_edit_it() {
+        ModelAndView model =cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertEquals(false, model.getModel().get("myProfile"));
+        Assertions.assertEquals(model.getModel().get("firstName"),cucumberTestContext.otherUser.getFirstName());
+        Assertions.assertEquals(model.getModel().get("lastName"),cucumberTestContext.otherUser.getLastName());
+        Assertions.assertEquals(model.getModel().get("email"),cucumberTestContext.otherUser.getEmail());
+        Assertions.assertEquals(true, model.getModel().get("fromJobDetail"));
+    }
+
+    @Then("I am taken to the applicant’s profile page with a button to return to the job’s “View Applicants” section")
+    public void i_am_taken_to_the_applicant_profile_page_with_button_return_to_job_view_applicants_section() {
+        ModelAndView model =cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertNotNull(model);
+        Assertions.assertEquals(false, model.getModel().get("myProfile"));
+        Assertions.assertEquals(model.getModel().get("firstName"),cucumberTestContext.otherUser.getFirstName());
+        Assertions.assertEquals(model.getModel().get("lastName"),cucumberTestContext.otherUser.getLastName());
+        Assertions.assertEquals(model.getModel().get("email"),cucumberTestContext.otherUser.getEmail());
+        Assertions.assertEquals(true, model.getModel().get("fromJobDetail"));
+        Assertions.assertEquals(
+                "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
+                model.getModel().get("backLink")
+        );
+
     }
 }

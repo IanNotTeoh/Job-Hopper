@@ -27,6 +27,9 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title {
     text-align: center;
     color: #001A59;
 }
+[id^="candidate-name"] {
+    color: #001A59;
+}
 #searchBox {
     background-color: #FFFFFF !important;
     color: #222222 !important;
@@ -180,7 +183,8 @@ span.requiredText {
     background: #f6f6f6;
 }
 
-#outlinePrimary {
+#outlinePrimary,
+#outlinePrimary2 {
     color: #FD3735;
     border: 2px solid #FD3735;
     background-color: transparent;
@@ -190,7 +194,8 @@ span.requiredText {
     border 0.3s ease-in-out;
 }
 
-#outlinePrimary:hover {
+#outlinePrimary:hover,
+#outlinePrimary2:hover {
     background-color: #001A59;
     color: white;
     border: 2px solid #001A59;
@@ -347,6 +352,9 @@ span.requiredText {
 }
 
 /*tabs*/
+[id^="candidate-clickable-"]:hover {
+    transform: scale(1.15);
+}
 .nav-link {
     color: #001A59;
     font-weight: 500;
