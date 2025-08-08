@@ -76,7 +76,7 @@ Feature: Browse Jobs
 
   Scenario: AC11 - Return to jobs button on details page after searching
     Given there are many existing jobs posted by another user
-    And I am on the job details page after clicking on a browsed job on the main page
+    And I am on the job details page after clicking on a searched job on the main page
     And I see a button that says 'Return to Posted Jobs'
     When I click on the button that says 'Return to Posted Jobs'
     Then I am returned back to the main page on the same page that I was browsing, and with the same search parameters
