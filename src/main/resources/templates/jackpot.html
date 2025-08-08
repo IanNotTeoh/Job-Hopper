@@ -6,38 +6,10 @@
     <title>Home Helper Main</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/gambling.css}">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
-    <style>
-        #jackpotContainer {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 9999;
-            pointer-events: none;
-        }
-
-        #jackpotContainer svg {
-            width: 100%;
-            height: auto;
-            max-width: 80vw;
-        }
-
-        #jackpotOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: rgba(0, 0, 0, 0.8); /* semi-transparent black */
-            z-index: 9998; /* must be HIGHER than navbar and jackpotContainer */
-            display: none;
-            opacity: 0;
-            pointer-events: none;
-        }
-    </style>
 </head>
 
 <body id="pageWithNavbar" style="overflow-x: hidden;">
@@ -74,42 +46,7 @@
         </svg>
     </div>
 </div>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const jackpotEl = document.getElementById("jackpotContainer");
-        const overlayEl = document.getElementById("jackpotOverlay");
-
-        const timeline = gsap.timeline({
-            onStart: () => {
-                overlayEl.style.display = "block";
-                gsap.to(overlayEl, {opacity: 1, duration: 0.3, pointerEvents: 'auto'});
-            },
-            onComplete: () => {
-                gsap.to(overlayEl, {opacity: 0, duration: 0.3, pointerEvents: 'none'});
-                overlayEl.style.display = "none";
-            }
-        });
-        timeline.fromTo(jackpotEl,
-            {scale: 0.1, opacity: 0},
-            {
-                scale: 10,
-                opacity: 1,
-                duration: 5,
-                rotation: 720,
-                ease: "elastic.out(1, 0.4)",
-                transformOrigin: "center center"
-            }
-        ).to(jackpotEl, {
-            scale: 0.1,
-            opacity: 0,
-            duration: 2,
-            rotation: 720,
-            ease: "elastic.in(1, 0.4)",
-            transformOrigin: "center center"
-        });
-        // gsap.to(jackpotEl, {opacity: 0, delay: 3, duration: 0.8, ease: "power1.in"});
-    });
-</script>
+<script th:src="@{/javascript/gamblingAnimation.js}"></script>
 
 </body>
 </html>
