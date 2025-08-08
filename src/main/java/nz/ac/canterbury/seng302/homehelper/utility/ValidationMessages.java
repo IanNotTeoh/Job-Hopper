@@ -119,4 +119,6 @@ public class ValidationMessages {
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
     public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
+    public static final String MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR = "The number of people needed for this job has been met.";
+    public static final String PEOPLE_ACCEPTED_ERROR_ATTRIBUTE = "numWorkersAcceptedForJobErrorMessage";
 }

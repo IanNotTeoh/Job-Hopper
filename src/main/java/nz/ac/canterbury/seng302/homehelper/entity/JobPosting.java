@@ -89,21 +89,20 @@ public class JobPosting {
         this.pointValue = points;
     }
 
-
     public List<JobApplication> getJobApplications() {
         return jobApplications;
     }
 
-    public void setJobApplications(List<JobApplication> jobWorkers) {
-        this.jobApplications = jobWorkers;
+    public void setJobWorkers(List<UserProfile> jobWorkers) {
+        this.jobWorkers = jobWorkers;
     }
+
     public List<UserProfile> getJobWorkers() {
         return jobWorkers;
     }
-    public void addJobApplication(JobApplication jobApplication) {
-        this.jobApplications.add(jobApplication);
 
-    }
+    public void addJobApplication(JobApplication jobApplication) {this.jobApplications.add(jobApplication);}
+
     public void removeJobApplication(JobApplication jobApplication) {
         this.jobApplications.remove(jobApplication);
     }

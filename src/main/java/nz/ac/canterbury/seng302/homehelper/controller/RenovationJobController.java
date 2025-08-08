@@ -975,15 +975,26 @@ public class RenovationJobController {
 
 
      @PostMapping("/job/{jobPostingId}/owner/{ownerId}/accept/applicant/{applicantId}")
-     public String acceptApplicant(@PathVariable Long ownerId,
-                                   @PathVariable Long jobPostingId,
-                                   @PathVariable Long applicantId,
-                                   Model model) {
+     public String acceptApplicant( @PathVariable Long ownerId,
+                                    @PathVariable Long jobPostingId,
+                                    @PathVariable Long applicantId,
+                                    Model model ) {
          if (!sessionValidator.isUserLoggedIn(ownerId)) {
              model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
              return LOGGED_IN_ERROR;
          }
 
-         return "";
+         Map<String, String> errors = jobValidator.validateNumWorkers(jobPostingId);
+         JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).get();
+         if (errors == null) {
+             List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
+             assignedWorkers.add(userService.getUserById(applicantId).get());
+             posting.setJobWorkers(assignedWorkers);
+             jobPostingService.updateJobPosting(posting);
+         } else {
+             // Add errors to model?
+         }
+
+         return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
      }
 }
