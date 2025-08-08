@@ -58,12 +58,16 @@
                     </svg>
                     Post Job
                 </a>
-                <button type="button" class="btn btn-primary"
-                        data-bs-toggle="modal" data-bs-target="#ApplicationModal" id="secondaryFull"
-                        data-bs-whatever="@mdo" th:if="${isPosted} and ${!userOwnsJob}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-send-check" viewBox="0 0 16 16">
-                    <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855a.75.75 0 0 0-.124 1.329l4.995 3.178 1.531 2.406a.5.5 0 0 0 .844-.536L6.637 10.07l7.494-7.494-1.895 4.738a.5.5 0 1 0 .928.372zm-2.54 1.183L5.93 9.363 1.591 6.602z"/>
-                    <path d="M16 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0m-1.993-1.679a.5.5 0 0 0-.686.172l-1.17 1.95-.547-.547a.5.5 0 0 0-.708.708l.774.773a.75.75 0 0 0 1.174-.144l1.335-2.226a.5.5 0 0 0-.172-.686"/>
-                </svg> Apply</button>
+                <button class="btn btn-primary" data-bs-target="#ApplicationModal"
+                        data-bs-toggle="modal" data-bs-whatever="@mdo" id="secondaryFull"
+                        th:if="${isPosted} and ${!userOwnsJob}" type="button">
+                    <svg class="bi bi-send-check" fill="currentColor" height="16" viewBox="0 0 16 16"
+                         width="16" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855a.75.75 0 0 0-.124 1.329l4.995 3.178 1.531 2.406a.5.5 0 0 0 .844-.536L6.637 10.07l7.494-7.494-1.895 4.738a.5.5 0 1 0 .928.372zm-2.54 1.183L5.93 9.363 1.591 6.602z"/>
+                        <path d="M16 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0m-1.993-1.679a.5.5 0 0 0-.686.172l-1.17 1.95-.547-.547a.5.5 0 0 0-.708.708l.774.773a.75.75 0 0 0 1.174-.144l1.335-2.226a.5.5 0 0 0-.172-.686"/>
+                    </svg>
+                    Apply
+                </button>
             </div>
         </div>
 
@@ -120,20 +124,20 @@
             </div>
             <div class="mt-2 w-100" id="tagMessageArea"></div>
         </div>
-        <div class="card mt-3 mb-3  pt-5 pb-5">
+        <div class="card mt-3 mb-3 pt-5">
             <div class="d-flex justify-content-end align-items-center gap-2 mt-2 me-5" th:if="${isPosted}">
-    <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isPosted">
-        <svg class="bi bi-check-square-fill" fill="#0d6efd" height="18" viewBox="0 0 16 16"
-             width="18" xmlns="http://www.w3.org/2000/svg">
-            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
-        </svg>
-        <span class="h6 fw-semibold m-0">Job Posted</span>
-    </span>
+                <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isPosted">
+                    <svg class="bi bi-check-square-fill" fill="#0d6efd" height="18" viewBox="0 0 16 16"
+                         width="18" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
+                    </svg>
+                    <span class="h6 fw-semibold m-0">Job Posted</span>
+                </span>
             </div>
             <!-- Images -->
             <section>
                 <!-- Carousel -->
-                <div class="w-100 w-md-75 w-lg-50 mx-auto position-relative border-bottom border-1 border-secondary-subtle">
+                <div class="w-100 w-md-75 w-lg-50 mx-auto position-relative">
                     <div class="carousel slide" data-bs-ride="carousel" id="jobImagesCarousel">
                         <div class="carousel-inner">
                             <div style="max-height:400px;  "
@@ -168,102 +172,142 @@
                     </div>
                 </div>
             </section>
-            <div class="row px-3 px-lg-5 px-md-5 px-sm-3">
-                <!-- Main content (left) -->
-                <main class="col-md-8">
-                    <h3 class="h5 text-start pt-3" id="labelJobProfile-1">Owner</h3>
-                    <ul class="list-unstyled mb-0 text-start">
-                        <li class="d-flex justify-content-start align-items-center gap-2 mb-2">
-                            <div class="profile-image-container justify-content-center">
-                                <img alt="Owner Profile"
-                                     class="rounded-circle shadow-sm profileImage"
-                                     th:src="@{${ownerProfileImage}}">
+            <ul class="nav nav-tabs" id="jobTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button aria-controls="jobDetails" aria-selected="false"
+                            class="nav-link active" data-bs-target="#jobDetails"
+                            data-bs-toggle="tab" id="jobDetails-tab" role="tab" type="button">
+                        Job Details
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" th:if="${userOwnsJob} and ${isPosted}">
+                    <button aria-controls="viewApplicants" aria-selected="true"
+                            class="nav-link" data-bs-target="#viewApplicants"
+                            data-bs-toggle="tab" id="viewApplicants-tab" role="tab" type="button">
+                        View Applicants
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content card w-100 pt-5 pb-5 px-3 px-md-5 px-lg-6" id="jobTabsContent">
+                <!--                job details tab-->
+                <div aria-labelledby="jobDetails-tab"
+                     class="tab-pane fade show active" id="jobDetails" role="tabpanel">
+                    <div class="row px-3 px-lg-5 px-md-5 px-sm-3">
+                        <!-- Main content (left) -->
+                        <main class="col-md-8">
+                            <h3 class="h5 text-start pt-3" id="labelJobProfile-1">Owner</h3>
+                            <ul class="list-unstyled mb-0 text-start">
+                                <li class="d-flex justify-content-start align-items-center gap-2 mb-2">
+                                    <div class="profile-image-container justify-content-center">
+                                        <img alt="Owner Profile"
+                                             class="rounded-circle shadow-sm profileImage"
+                                             th:src="@{${ownerProfileImage}}">
+                                    </div>
+                                    <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
+
+                                </li>
+                            </ul>
+                            <h3 class="h5 text-start" id="labelJobProfile-2">Price
+                                <svg class="bi bi-coin me-2" fill="#001A59" height="20"
+                                     viewBox="0 0 16 16"
+                                     width="20" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                </svg>
+                            </h3>
+                            <p th:if="${jobPoints != null}" th:text="${jobPoints + ' Points'}"></p>
+                            <p th:if="${jobPoints == null}" th:text="'No points have been assigned'"></p>
+                            <h3 class="h5 text-start" id="labelJobProfile-6">Description</h3>
+                            <p class="break-long-text " th:text="${jobDescription}"></p>
+                            <h3 class="h5 text-start" id="labelJobProfile-8">Location
+                                <svg class="bi bi-geo-alt-fill" fill="#001A59" height="16" viewBox="0 0 16 16"
+                                     width="16" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+                                </svg>
+                            </h3>
+                            <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
+                                  th:text="${#strings.abbreviate(suburb, 22) + ', ' + #strings.abbreviate(city, 22)}">
+                    </span>
+                            <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
+                                  th:text="${#strings.abbreviate(city, 45)}">
+                    </span>
+
+                            <p th:if="${(suburb == null or suburb.isEmpty()) and (city == null or city.isEmpty())}"
+                               th:text="'Job has no location'">
+                            </p>
+
+                            <h3 class="h5 text-start pt3" id="labelJobProfile-7">Rooms</h3>
+
+                            <ul class="list-unstyled">
+                                <p th:if="${rooms.isEmpty()}" th:text="'Job has no rooms'"></p>
+                                <li
+                                        class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                                        id="roomBadge"
+                                        th:each="room : ${rooms}"
+                                        th:text="${room.name}"></li>
+                            </ul>
+                        </main>
+
+                        <!-- Sidebar (right) -->
+                        <aside class="col-12 col-md-4 border-start ps-md-4 pt-md-0">
+                            <!-- Due date -->
+                            <section class="mb-4 pt-3">
+                                <h3 class="h5 text-start" id="labelJobProfile-4">Due Date</h3>
+                                <p class="mb-0" th:text="${jobDate}"></p>
+                            </section>
+
+                            <!-- People -->
+                            <section class="mb-4">
+                                <h3 class="h5 text-start" id="labelJobProfile-5">People Involved</h3>
+                                <ul class="list-unstyled mb-0 text-start">
+                                    <li class="d-flex justify-content-start align-items-center gap-2">
+                                        <div class="profile-image-container justify-content-center">
+                                            <img alt=""
+                                                 class="rounded-circle shadow-sm profileImage"
+                                                 th:src="@{/images/default_profile.png}">
+                                        </div>
+                                        Jane Doe
+
+                                    </li>
+                                    <li class="d-flex justify-content-start align-items-center gap-2">
+                                        <div class="profile-image-container justify-content-center">
+                                            <img alt=""
+                                                 class="rounded-circle shadow-sm profileImage"
+                                                 th:src="@{/images/default_profile.png}">
+                                        </div>
+                                        John Smith
+
+                                    </li>
+                                </ul>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+                <div aria-labelledby="viewApplicants-tab"
+                     class="tab-pane fade" id="viewApplicants" role="tabpanel"
+                     th:classappend="${!(userOwnsJob and isPosted)} ? 'd-none'">
+                    <div class="mb-3 alert alert-dark"
+                         th:if="${jobPostingApplicants == null or jobPostingApplicants.isEmpty()}">
+                        There are no applicants for this job so far.
+                    </div>
+                    <div class="container-fluid px-0">
+                        <div style="max-height: 45vh; overflow-y: auto;">
+                            <div th:each="jobApplication : ${jobPostingApplicants}">
+                                <div class="row mx-0">
+                                    <div th:replace="~{fragments/applicantsRow :: applicantsRow(jobApplication=${jobApplication})}"></div>
+                                </div>
                             </div>
-                            <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
-
-                        </li>
-                    </ul>
-                    <h3 class="h5 text-start" id="labelJobProfile-2">Price
-                        <svg class="bi bi-coin me-2" fill="#001A59" height="20"
-                             viewBox="0 0 16 16"
-                             width="20" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
-                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                            <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
-                        </svg>
-                    </h3>
-                    <p th:if="${jobPoints != null}" th:text="${jobPoints + ' Points'}"></p>
-                    <p th:if="${jobPoints == null}" th:text="'No points have been assigned'"></p>
-                    <h3 class="h5 text-start" id="labelJobProfile-6">Description</h3>
-                    <p class="break-long-text " th:text="${jobDescription}"></p>
-                    <h3 class="h5 text-start" id="labelJobProfile-8">Location
-                        <svg class="bi bi-geo-alt-fill" fill="#001A59" height="16" viewBox="0 0 16 16"
-                             width="16" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
-                        </svg>
-                    </h3>
-                    <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
-                          th:text="${#strings.abbreviate(suburb, 22) + ', ' + #strings.abbreviate(city, 22)}">
-                    </span>
-                    <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
-                          th:text="${#strings.abbreviate(city, 45)}">
-                    </span>
-
-                    <p th:if="${(suburb == null or suburb.isEmpty()) and (city == null or city.isEmpty())}"
-                       th:text="'Job has no location'">
-                    </p>
-
-                    <h3 class="h5 text-start pt3" id="labelJobProfile-7">Rooms</h3>
-
-                    <ul class="list-unstyled">
-                        <p th:if="${rooms.isEmpty()}" th:text="'Job has no rooms'"></p>
-                        <li
-                                class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
-                                id="roomBadge"
-                                th:each="room : ${rooms}"
-                                th:text="${room.name}"></li>
-                    </ul>
-                </main>
-
-                <!-- Sidebar (right) -->
-                <aside class="col-12 col-md-4 border-start ps-md-4 pt-md-0">
-                    <!-- Due date -->
-                    <section class="mb-4 pt-3">
-                        <h3 class="h5 text-start" id="labelJobProfile-4">Due Date</h3>
-                        <p class="mb-0" th:text="${jobDate}"></p>
-                    </section>
-
-                    <!-- People -->
-                    <section class="mb-4">
-                        <h3 class="h5 text-start" id="labelJobProfile-5">People Involved</h3>
-                        <ul class="list-unstyled mb-0 text-start">
-                            <li class="d-flex justify-content-start align-items-center gap-2">
-                                <div class="profile-image-container justify-content-center">
-                                    <img alt=""
-                                         class="rounded-circle shadow-sm profileImage"
-                                         th:src="@{/images/default_profile.png}">
-                                </div>
-                                Jane Doe
-
-                            </li>
-                            <li class="d-flex justify-content-start align-items-center gap-2">
-                                <div class="profile-image-container justify-content-center">
-                                    <img alt=""
-                                         class="rounded-circle shadow-sm profileImage"
-                                         th:src="@{/images/default_profile.png}">
-                                </div>
-                                John Smith
-
-                            </li>
-                        </ul>
-                    </section>
-                </aside>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
     <!--Modal APPLY !!-->
-    <div class="modal fade" id="ApplicationModal" tabindex="-1"
-         aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div aria-hidden="true" aria-labelledby="exampleModalLabel" class="modal fade"
+         id="ApplicationModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -272,18 +316,18 @@
                 <div class="modal-body">
                     <form>
                         <div class="mb-3">
-                            <label for="description"
-                                   class="form-label h5 fw-medium">Send a message
+                            <label class="form-label h5 fw-medium"
+                                   for="description">Send a message
                                 (optional)</label>
                             <textarea class="form-control" data-cy="description"
                                       id="description" maxlength="500"
                                       oninput="descriptionCount(150);
                                   checkInput(this, 'description-required')"
                                       placeholder="Leave a message for the person who posted this job..."
+                                      style="min-height:150px; "
                                       th:name="messageApplication"
                                       th:text="${messageApplication}"
-                                      type="text"
-                                      style="min-height:150px; "></textarea>
+                                      type="text"></textarea>
                             <small id="maxValue"><span id="counter">0</span> / 150
                                 characters</small>
                             <div class="alert alert-danger mt-2 d-none"
@@ -294,17 +338,18 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-outline-primary" id="reset-12"
-                            data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary" id="submitApplicationBtn"
-                            th:data-job-id="${jobId}"
-                            th:data-user-id="${userId}">Submit
-                        application </button>
+                    <button class="btn btn-md btn-outline-primary" data-bs-dismiss="modal" id="reset-12"
+                            type="button">Cancel
+                    </button>
+                    <button class="btn btn-primary" id="submitApplicationBtn" th:data-job-id="${jobId}"
+                            th:data-user-id="${userId}"
+                            type="button">Submit
+                        application
+                    </button>
                 </div>
             </div>
         </div>
-        <!--END MODAL -->
-</div>
+    </div>
 </div>
 </body>
 </html>
