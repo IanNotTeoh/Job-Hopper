@@ -1,4 +1,4 @@
-Feature: Add Tags To Job
+Feature: View Applicants
 
   Background:
     Given I am logged in as a user

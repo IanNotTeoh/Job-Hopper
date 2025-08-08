@@ -70,4 +70,20 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
                 ORDER BY jp.jobPostingId DESC
             """)
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
+    @Query("SELECT jp FROM JobPosting jp")
+    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
+
+    /**
+     * Checks if user has already applied for a job
+     *
+     * @param jobPostingId job posting ID of the specified job
+     * @param userId       the users ID
+     * @return True if user has already applied else False
+     */
+    @Query("SELECT CASE WHEN COUNT(ja) > 0 THEN true ELSE false END" +
+            " FROM  JobPosting jp " +
+            " JOIN jp.jobApplications ja " +
+            "  WHERE jp.jobPostingId = :jobPostingId\n" +
+            "  AND ja.user.uid = :userId")
+    Boolean hasUserAppliedForPostedJob(@Param("jobPostingId") Long jobPostingId, @Param("userId") Long userId);
 }

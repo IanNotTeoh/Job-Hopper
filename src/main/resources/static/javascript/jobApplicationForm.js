@@ -7,9 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
 
-
-
-
     submitButton.addEventListener("click", function () {
         const jobId = submitButton.getAttribute('data-job-id');
         const userId = submitButton.getAttribute("data-user-id");
