@@ -58,7 +58,6 @@ public class SessionValidator {
             return null;
         }
         return authentication.getName();
-
     }
 
     /**

@@ -101,7 +101,7 @@ public class U6009_view_applicants_step_defs {
     }
 
     @And("I click on the applicant’s information")
-    public void iClickOnTheApplicantSInformation() throws Exception {
+    public void i_click_on_the_applicant_information() throws Exception {
         when(sessionValidator.isUserLoggedInCheckinItsOwnData(anyLong())).thenReturn(false);
         String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
 
@@ -116,7 +116,7 @@ public class U6009_view_applicants_step_defs {
 
 
     @Then("I am taken to the applicant’s profile page without being able to edit it")
-    public void iAmTakenToTheApplicantSProfilePageWithoutBeingAbleToEditIt() {
+    public void i_am_taken_to_the_applicant_profile_page_without_being_able_to_edit_it() {
         ModelAndView model =cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(model);
         Assertions.assertEquals(false, model.getModel().get("myProfile"));
@@ -127,7 +127,7 @@ public class U6009_view_applicants_step_defs {
     }
 
     @Then("I am taken to the applicant’s profile page with a button to return to the job’s “View Applicants” section")
-    public void iAmTakenToTheApplicantSProfilePageWithAButtonToReturnToTheJobSViewApplicantsSection() {
+    public void i_am_taken_to_the_applicant_profile_page_with_button_return_to_job_view_applicants_section() {
         ModelAndView model =cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(model);
         Assertions.assertEquals(false, model.getModel().get("myProfile"));

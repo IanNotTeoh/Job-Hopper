@@ -33,7 +33,7 @@ class JobApplicationServiceTest {
         Job job = new Job();
         JobPosting jobPosted = new JobPosting(job, 3, 2);
         when(userRepository.findById(2L)).thenReturn(Optional.of(user));
-        when(jobPostingRepository.findJobPostingByPostingId(1L)).thenReturn(Optional.of(jobPosted));
+        when(jobPostingRepository.findJobPostingByJobId(1L)).thenReturn(Optional.of(jobPosted));
 
         ArgumentCaptor<JobApplication> appCaptor = ArgumentCaptor.forClass(JobApplication.class);
         JobApplicationService service = new JobApplicationService(

@@ -57,7 +57,7 @@ public class JobApplicationService {
      * <ol>
      *     <li>Fetches the {@link UserProfile} by userId or throws a
      *     {@link RuntimeException} if not found.</li>
-     *     <li>Fetches the {@link JobPosting} by idJobPosting or throws a
+     *     <li>Fetches the {@link JobPosting} by jobId or throws a
      *     {@link RuntimeException} if not found.</li>
      *     <li>Creates a new {@link JobApplication} and saves it in the
      *     repository.</li>
@@ -65,18 +65,18 @@ public class JobApplicationService {
      *     persists the updated posting.</li>
      * </ol>
      *
-     * @param idJobPosting the ID of the job posting to apply for
-     * @param message      the application message submitted by the user
-     * @param userId       the ID of the user submitting the application
+     * @param jobId   the ID of the job to apply for
+     * @param message the application message submitted by the user
+     * @param userId  the ID of the user submitting the application
      * @return the ID of the newly created job application
      * @throws RuntimeException if the user or job posting does not exist
      */
-    public Long createApplication(long idJobPosting, String message,
+    public Long createApplication(long jobId, String message,
                                   long userId) {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByPostingId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByJobId(jobId).orElseThrow(() -> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,
                 message);
         jobApplicationRepository.save(jobApplication);
