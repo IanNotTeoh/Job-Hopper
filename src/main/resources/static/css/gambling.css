@@ -17,3 +17,17 @@
     font-weight: bold;
     text-shadow: 2px 2px 10px red, 0 0 20px orange;
 }
+
+.jackpot-rabbit {
+    width: 30vw;
+    height: auto;
+    background-image: url("../images/rabbit.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    z-index: 9999;
+    bottom: 5%;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+}
