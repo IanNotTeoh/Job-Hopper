@@ -21,6 +21,20 @@ Feature: Add Tags To Job
     And I click on the view applicants tab
     Then I can see the applicant information and their application message if they provided one
 
+  Scenario: AC3 -view applicants profile
+      Given the job is posted
+      And someone has applied for my job
+      When I am on the job details page
+      And I click on the applicant’s information
+      Then I am taken to the applicant’s profile page without being able to edit it
+
+  Scenario: AC4 -view applicants profile
+    Given the job is posted
+    And someone has applied for my job
+    When I am on the job details page
+    And I click on the applicant’s information
+    Then I am taken to the applicant’s profile page with a button to return to the job’s “View Applicants” section
+
   Scenario: AC5 - Fallback message for no applicants is displayed
     Given the job is posted
     When there are no applicants for my job
