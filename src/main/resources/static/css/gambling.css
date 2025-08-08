@@ -1,0 +1,19 @@
+#jackpot-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.jackpot-text {
+    font-size: 4rem;
+    color: gold;
+    font-weight: bold;
+    text-shadow: 2px 2px 10px red, 0 0 20px orange;
+}

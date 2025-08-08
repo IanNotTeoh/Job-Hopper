@@ -1,45 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Jackpot Animation</title>
-
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Home Helper Main</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
     <style>
-        #jackpotText {
-            display: inline-block;
-            font-size: 40px;
-            /* keep these so GSAP picks them up as the “from” values */
+        #jackpotContainer {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        #jackpotContainer svg {
+            width: 100%;
+            height: auto;
+            max-width: 80vw;
+        }
+
+        #jackpotOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.8); /* semi-transparent black */
+            z-index: 9998; /* must be HIGHER than navbar and jackpotContainer */
+            display: none;
             opacity: 0;
-            transform: scale(0.1);
+            pointer-events: none;
         }
     </style>
 </head>
-<body>
 
-<label id="jackpotText">Jackpot!!!</label>
+<body id="pageWithNavbar" style="overflow-x: hidden;">
 
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div id="jackpotOverlay">
+    <!-- Jackpot SVG Generated with the help of ChatGPT -->
+    <div id="jackpotContainer">
+        <svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 1600 800" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="goldGrad" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#ffd54a"/>
+                    <stop offset="50%" stop-color="#ffb300"/>
+                    <stop offset="100%" stop-color="#ff9800"/>
+                </linearGradient>
+                <linearGradient id="strokeGrad" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0%" stop-color="#ff6a00"/>
+                    <stop offset="100%" stop-color="#c62828"/>
+                </linearGradient>
+                <filter height="200%" id="softShadow" width="200%" x="-50%" y="-50%">
+                    <feDropShadow dx="8" dy="8" flood-color="#4b2200" flood-opacity="0.45" stdDeviation="6"/>
+                </filter>
+            </defs>
+
+            <!-- Gentle horseshoe curve -->
+            <path d="M 200 500 Q 800 200 1400 500" fill="none" id="gentleArc"/>
+
+            <!-- Text following the curve -->
+            <text fill="url(#goldGrad)" filter="url(#softShadow)"
+                  font-family="Impact, Arial Black, sans-serif" font-size="200" paint-order="stroke"
+                  stroke="url(#strokeGrad)" stroke-width="8">
+                <textPath href="#gentleArc" startOffset="50%" text-anchor="middle">JACKPOT</textPath>
+            </text>
+        </svg>
+    </div>
+</div>
 <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const jackpotEl = document.getElementById("jackpotContainer");
+        const overlayEl = document.getElementById("jackpotOverlay");
 
-
-    function jackpotAnimation() {
-        jackpotTextIn();
-    }
-
-    function jackpotTextIn() {
-        gsap.fromTo(
-            "#jackpotText",
-            {scale: 0.1, opacity: 0},   // start values
-            {
-                scale: 1, opacity: 1,      // end values
-                duration: 0.8,
-                ease: "power1.inOut"
+        const timeline = gsap.timeline({
+            onStart: () => {
+                overlayEl.style.display = "block";
+                gsap.to(overlayEl, {opacity: 1, duration: 0.3, pointerEvents: 'auto'});
+            },
+            onComplete: () => {
+                gsap.to(overlayEl, {opacity: 0, duration: 0.3, pointerEvents: 'none'});
+                overlayEl.style.display = "none";
             }
-        );
-    }
-
-
-    window.addEventListener('DOMContentLoaded', jackpotAnimation);
+        });
+        timeline.fromTo(jackpotEl,
+            {scale: 0.1, opacity: 0},
+            {
+                scale: 10,
+                opacity: 1,
+                duration: 5,
+                rotation: 720,
+                ease: "elastic.out(1, 0.4)",
+                transformOrigin: "center center"
+            }
+        ).to(jackpotEl, {
+            scale: 0.1,
+            opacity: 0,
+            duration: 2,
+            rotation: 720,
+            ease: "elastic.in(1, 0.4)",
+            transformOrigin: "center center"
+        });
+        // gsap.to(jackpotEl, {opacity: 0, delay: 3, duration: 0.8, ease: "power1.in"});
+    });
 </script>
 
 </body>
