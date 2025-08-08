@@ -942,7 +942,7 @@ public class RenovationJobController {
             UserProfile owner = record.getUserProfile();
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
         }
-        catch (RuntimeException e){
+        catch (RuntimeException e ){
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
         }

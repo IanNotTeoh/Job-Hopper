@@ -165,10 +165,10 @@ public class JobPostingService {
      */
     public boolean hasUserAppliedToPostedJob(Long jobId, long userId) {
         Optional<JobPosting> postedJob = jobPostingRepository.findJobPostingByJobId(jobId);
-        if (postedJob.isEmpty()) {
-            return false; //TODO: ADdd/ throw correct error message
+        if (postedJob.isPresent()) {
+            Long postedJobId = postedJob.get().getJobPostingId();
+            return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
         }
-        Long postedJobId = postedJob.get().getJobPostingId();
-        return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
+        return false;
     }
 }

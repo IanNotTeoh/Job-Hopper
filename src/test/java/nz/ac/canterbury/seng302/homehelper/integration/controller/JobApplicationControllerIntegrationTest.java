@@ -7,10 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -27,6 +25,8 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_APPLIED;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,6 +62,10 @@ class JobApplicationControllerIntegrationTest {
     private RenovationRepository renovationRepository;
     @MockBean
     private SessionValidator sessionValidator;
+    @Autowired
+    private JobApplicationService jobApplicationService;
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
 
     @BeforeEach
     void AllSetup() {
@@ -171,14 +175,16 @@ class JobApplicationControllerIntegrationTest {
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
                         "/application/" + validUserApplicant.getUid()).with(csrf()))
                 .andExpect(status().isOk());
-
+        assertTrue(jobPostingService.hasUserAppliedToPostedJob(posting.getJobPostingId(), validUserApplicant.getUid()));
+        assertEquals(1, jobApplicationRepository.findAll().size());
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
                         "/application/" + validUserApplicant.getUid())
                         .param("messageApplication", "Second application").with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(result -> {
                     String json = result.getResponse().getContentAsString();
-                    assertTrue(json.contains("You have already applied to this job"));
+                    assertTrue(json.contains(JOB_ALREADY_APPLIED));
                 });
+        assertEquals(1, jobApplicationRepository.findAll().size());
     }
 }
