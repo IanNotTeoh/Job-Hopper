@@ -13,6 +13,7 @@ import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.platform.suite.api.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -40,6 +41,13 @@ public class RunE2ETests {
     @MockBean
     private JavaMailSender javaMailSender;
 
+    @Value("${app.base-url}")
+    private String baseUrlTemplate;
+
+    @Value("${server.servlet.contextPath}")
+    private String contextPath;
+
+
     @LocalServerPort
     private int port;
     static Playwright playwright;
@@ -56,12 +64,11 @@ public class RunE2ETests {
         // The current config runs the tests headlessly - this means that the browser is not displayed.
         // To run the browser headed (you can see the browser GUI as the tests run), switch to the following line:
         // browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
-
     }
 
     @Before
     public void openContext() {
-        baseUrl = "http://localhost:" + port;
+        baseUrl = baseUrlTemplate.replace("8080", String.valueOf(port)) + contextPath;
         browserContext = browser.newContext();
         page = browserContext.newPage();
         page.navigate(baseUrl);

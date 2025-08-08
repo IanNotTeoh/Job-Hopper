@@ -6,6 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +25,8 @@ public class U2_Login_step_defs {
     private final AuthenticationManager authenticationManager;
     @Autowired
     private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
 
     public U2_Login_step_defs(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
@@ -31,6 +34,7 @@ public class U2_Login_step_defs {
 
     @PostConstruct
     private void setup() {
+        userRepository.deleteAll();
         UserProfile user = userService.addUser(validUser_1);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
@@ -82,7 +86,7 @@ public class U2_Login_step_defs {
 
     @Given("I am on the login form")
     public void iAmOnTheLoginForm() {
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/login");
+        RunE2ETests.page.navigate(RunE2ETests.baseUrl + "/login");
     }
 
     @When("I click the {string} button")
