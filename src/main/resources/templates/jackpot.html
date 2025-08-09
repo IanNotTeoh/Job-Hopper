@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -24,6 +24,10 @@
         <img alt="Jackpot" class="jackpot-text" id="jackpotText" th:src="@{/images/jackpotText.svg}">
     </div>
 
+</div>
+<div class="wheel-wrap">
+    <div class="gambling-wheel"></div>
+    <div class="wheel-pointer"></div>
 </div>
 <script th:src="@{/javascript/gamblingAnimation.js}"></script>
 
