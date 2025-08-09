@@ -30,9 +30,15 @@
             d-flex flex-column flex-sm-row
             justify-content-start justify-content-sm-between
             align-items-start align-items-sm-center">
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary"
-               tabindex="0" th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">
+            <a class="btn btn-md btn-outline-primary" id="outlinePrimary" tabindex="0"
+               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
+               th:unless="${fromSearch != null and fromSearch}">
                 &lt; Return to Renovation
+            </a>
+            <a class="btn btn-md outline-primary" id="backToSearch" tabindex="0"
+               th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
+               th:if="${fromSearch != null and fromSearch}">
+                &lt; Return to Posted Jobs
             </a>
             <div class="d-flex flex-row flex-sm-row  gap-2 mt-2 mt-sm-0">
                 <div class="d-flex justify-content-end align-items-center" th:if="${userOwnsJob} and ${isPosted}">
@@ -55,7 +61,7 @@
                         <path d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
                               fill-rule="evenodd"/>
                     </svg>
-                    Edit job
+                    Edit Job
                 </a>
                 <a class="btn btn-md btn-primary d-flex align-items-center gap-2"
                    id="primary"
@@ -314,6 +320,7 @@
             </div>
         </div>
     </div>
+
 
     <!--Modal APPLY !!-->
     <div aria-hidden="true" aria-labelledby="exampleModalLabel" class="modal fade"

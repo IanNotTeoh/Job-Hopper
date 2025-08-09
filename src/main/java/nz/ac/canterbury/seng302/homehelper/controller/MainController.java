@@ -46,24 +46,24 @@ public class MainController {
         this.jobPostingService = jobPostingService;
     }
 
-/**
- * Handles requests to the main page of the application.
- * <p>
- * This method:
- * <ul>
- *   <li>Retrieves the currently authenticated user's email from the {@link SecurityContextHolder}.</li>
- *   <li>If the user is valid, fetches their profile and populates the navbar with their name and ID.</li>
- *   <li>Fetches paginated job postings and related job images to display on the main page.</li>
- *   <li>Redirects to the login page if the user is not authenticated or their profile cannot be found.</li>
- * </ul>
- * </p>
- *
- * @param model        Spring MVC model used to pass attributes to the view
- * @param pageNo       Page number for paginated job listings (default 0)
- * @param pageSize     Number of job postings per page (default 6)
- * @param searchString Optional search keyword to filter job postings
- * @return The main page view ("main.html") or a redirect to the login page if authentication fails
- * */
+    /**
+     * Handles requests to the main page of the application.
+     * <p>
+     * This method:
+     * <ul>
+     *   <li>Retrieves the currently authenticated user's email from the {@link SecurityContextHolder}.</li>
+     *   <li>If the user is valid, fetches their profile and populates the navbar with their name and ID.</li>
+     *   <li>Fetches paginated job postings and related job images to display on the main page.</li>
+     *   <li>Redirects to the login page if the user is not authenticated or their profile cannot be found.</li>
+     * </ul>
+     * </p>
+     *
+     * @param model        Spring MVC model used to pass attributes to the view
+     * @param pageNo       Page number for paginated job listings (default 0)
+     * @param pageSize     Number of job postings per page (default 6)
+     * @param searchString Optional search keyword to filter job postings
+     * @return The main page view ("main.html") or a redirect to the login page if authentication fails
+     */
     @GetMapping("/main")
     public String getMainPage(HttpSession session,
                               Model model,
@@ -85,9 +85,10 @@ public class MainController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize,searchString);
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize, searchString);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
-        addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
+        addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs), searchString);
+
         return "main.html";
     }
 

@@ -149,7 +149,10 @@ public class initialization_step_defs {
             String jobName = "OtherJob Job " + i;
             String jobDescription = "OtherJob description " + i;
             Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
-            jobPostingService.createJobPosting(job, 2, 3);
+            JobPosting posted =jobPostingService.createJobPosting(job, 2, 3);
+            if (i==3){
+                cucumberTestContext.oneOfManyOtherJobPosting=posted;
+            }
         }
     }
 }

@@ -109,6 +109,23 @@ public class RenovationJobController {
     }
 
     /**
+     * Adds the model attributes needed for "back to search result" logic.
+     * This helper function is reused from the RenovationRecordController.
+     *
+     * @param browsePageNo   page number of the search result to return to
+     * @param browsePageSize page size of the search result size
+     * @param model          model
+     * @param fromSearchPage boolean to determine if the record is from a search on the main page
+     * @param searchString   the search string to re-enter to the main page posting search
+     */
+    private static void addFromSearchPageAttributes(Integer browsePageNo, Integer browsePageSize, Model model, boolean fromSearchPage, String searchString) {
+        model.addAttribute("fromSearch", fromSearchPage);
+        model.addAttribute("browsePageNo", browsePageNo);
+        model.addAttribute("browsePageSize", browsePageSize);
+        model.addAttribute("searchString", searchString);
+    }
+
+    /**
      * Displays and populates data for adding renovation job page
      *
      * @param userId   the id of the logged-in user
@@ -531,6 +548,9 @@ public class RenovationJobController {
     @GetMapping("/renovation/{userId}/job/{jobId}")
     public String displayJobDetails(@PathVariable Long userId,
                                     @PathVariable Long jobId,
+                                    @RequestParam(required = false) Integer browsePageNo,
+                                    @RequestParam(required = false) Integer browsePageSize,
+                                    @RequestParam(required = false, defaultValue = "") String searchString,
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     Model model) {
         logger.info("GET /renovation/{userId}/job/{jobId}");
@@ -546,6 +566,7 @@ public class RenovationJobController {
                 model.addAttribute("jobPostingApplicants", jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications()));
             }
         }
+        boolean fromSearchPage = browsePageSize != null;
 
         if (displayJob.isPresent()) {
             Job job = displayJob.get();
@@ -559,6 +580,7 @@ public class RenovationJobController {
             model.addAttribute("subscriptions", subs);
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             return "jobDetails";
         }
         return REDIRECT_HOME;
@@ -951,8 +973,8 @@ public class RenovationJobController {
             Job job = jobService.getOneJob(jobId).get();
             jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
-            RenovationRecord record = job.getRenovationRecord();
-            UserProfile owner = record.getUserProfile();
+            RenovationRecord appliedRecord = job.getRenovationRecord();
+            UserProfile owner = appliedRecord.getUserProfile();
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
             notifyOwnerAndApplicant(jobId, applicant, owner);
@@ -988,12 +1010,12 @@ public class RenovationJobController {
      * @param userId the ID of the user to check
      * @return {@code REDIRECT_LOGIN} if the user is not logged in, otherwise {@code null}
      */
-     public String checkUserIsLoggedIn(Long userId){
-         if(!sessionValidator.isUserLoggedIn(userId)){
-             return REDIRECT_LOGIN;
-         }
-         return null;
-     }
+    public String checkUserIsLoggedIn(Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return REDIRECT_LOGIN;
+        }
+        return null;
+    }
 
     /**
      * Updates the model with an attribute indicating whether the authenticated user is ab applicant
