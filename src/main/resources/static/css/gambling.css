@@ -28,6 +28,13 @@
     align-items: center;
 }
 
+#jackpotCoins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9992; /* below rabbit/text layers */
+}
+
 .jackpot-coin {
     width: 10vw;
     position: fixed;
@@ -35,7 +42,6 @@
     background-image: url('../images/coin.svg');
     background-size: cover;
     pointer-events: none;
-    z-index: 9992;
 }
 
 .jackpot-rabbit {

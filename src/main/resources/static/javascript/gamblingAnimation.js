@@ -2,28 +2,39 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 
 let numCoins = 50
 let coins = []
-let screenWidth = window.innerWidth
-let screenHeight = window.innerHeight
+let coinScreenWidth = window.innerWidth
+let coinScreenHeight = window.innerHeight
 let animationPlaying = false
 
 
 const overlayEl = document.getElementById("jackpotOverlay");
 
 const jackpotTextAnimationContainer = document.getElementById("jackpotText");
+const coinsStage = document.getElementById('jackpotCoins');
 
 window.addEventListener('resize', () => {
     if (animationPlaying) {
-        screenWidth = window.innerWidth;
-        screenHeight = window.innerHeight;
+        updateStageSize()
         clearCoins();
         spawnCoins();
     }
 });
 
+function getStageSize() {
+    const stageSize = coinsStage.getBoundingClientRect();
+    return {width: stageSize.width, height: stageSize.height};
+}
+
+function updateStageSize() {
+    const {width, height} = getStageSize();
+    coinScreenWidth = width;
+    coinScreenHeight = height;
+}
+
 function createCoin() {
     let coin = document.createElement("div")
     coin.setAttribute("class", "jackpot-coin")
-    document.body.appendChild(coin)
+    coinsStage.appendChild(coin)
     coins.push(coin);
     return coin
 }
@@ -37,11 +48,10 @@ function clearCoins() {
 }
 
 function animateCoin(coin) {
-    let scaleFactor = Power3.easeIn(Math.random())
     let duration = 1
-    gsap.set(coin, {y: -400, x: gsap.utils.random(0, screenWidth - 20), scale: 1})
+    gsap.set(coin, {y: -400, x: gsap.utils.random(0, coinScreenWidth - 20), scale: 1})
     gsap.to(coin, {
-        y: screenHeight,
+        y: coinScreenHeight,
         duration: duration,
         ease: "none",
         delay: gsap.utils.random(0, 4),
@@ -80,6 +90,7 @@ function playJackpotAnimation() {
             animationPlaying = true;
             overlayEl.style.display = "block";
             gsap.to(overlayEl, {opacity: 1, duration: 0.3, pointerEvents: 'auto'});
+            updateStageSize()
             spawnCoins();
         },
         onComplete: () => {
