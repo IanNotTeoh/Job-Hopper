@@ -99,27 +99,58 @@ public class ProfileController {
     }
 
     /**
-     * Displays the profile of the provided user id. Checks if the given id is the same user as the
-     * current logged in User tracked by {@link SecurityContextHolder}
-     * <br><br>
-     * If the user ids do not match, redirect to the error page
+     * Displays the profile page for the specified user.
+     * <p>
+     * If the user is not logged in, they are redirected to the login page.
+     * If the requested user does not exist, the "notFound.html" page is returned.
+     * </p>
      *
-     * @param userId the user id to display
-     * @param model  representation of relevant user values set to parameters
-     * @return userProfile on success else forward:/error
+     * <p>
+     * Additionally:
+     * <ul>
+     *     <li>Sets the {@code myProfile} attribute to true if the logged-in user
+     *         is viewing their own profile, otherwise false.</li>
+     *     <li>Determines if the request originated from a job posting page (via the Referer header)
+     *         to enable the "Back to Job" button with the Applicants tab
+     *         open.If user is owner of profile back to job will never show</li>
+     * </ul>
+     * </p>
+     *
+     * @param userId  the ID of the user whose profile is being viewed
+     * @param model   the model used to pass profile attributes to the view
+     * @param request the HTTP request, used to retrieve the Referer and URI
+     * @return the "userProfile" view on success,
+     *         "notFound.html" if the user does not exist,
+     *         or a redirect to the login page if the user is not authenticated
      */
+
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
-        if (sessionValidator.isUserLoggedIn(userId)) {
-            Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
-            if (userToDisplay.isPresent()) {
-                UserProfile user = userToDisplay.get();
-                addProfileFields(model, user, request);
-                return "userProfile";
-            }
+        if (!sessionValidator.isUserAuthenticated()) {
+            return REDIRECT_LOGIN;
         }
-        return REDIRECT_LOGIN;
+        Optional<UserProfile> userToDisplay = this.userService.getUserById(userId);
+        if (userToDisplay.isEmpty()) {
+            return "notFound.html";
+        }
+        boolean myProfile=
+                sessionValidator.isUserLoggedIn(userId);
+
+        UserProfile user = userToDisplay.get();
+        String referer = request.getHeader("Referer");
+        boolean fromJobDetail = referer != null
+                && referer.contains("/job")
+                && referer.contains("/local/renovation") && !myProfile ;
+
+        if (fromJobDetail && !referer.contains("#viewApplicants")) {
+            referer+= "#viewApplicants";
+        }
+
+        addProfileFields(model, user, request,myProfile,referer,fromJobDetail);
+        return "userProfile";
+
     }
+
 
     /**
      * Checks the current user via the {@link SecurityContextHolder} to obtain the user id.
@@ -466,7 +497,8 @@ public class ProfileController {
      * @param loggedInUser the logged-in UserProfile
      */
     private void addProfileFields(Model model, UserProfile loggedInUser,
-                                  HttpServletRequest request
+                                  HttpServletRequest request,
+                                  boolean myProfile,String referer,boolean fromJobDetail
     ) {
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
@@ -474,5 +506,8 @@ public class ProfileController {
         model.addAttribute("email", loggedInUser.getEmail());
         model.addAttribute("timeStamp", loggedInUser.getCreatedTimestamp());
         model.addAttribute("profileImage", userService.getUserProfilePicPath(loggedInUser));
+        model.addAttribute("myProfile", myProfile);
+        model.addAttribute("fromJobDetail", fromJobDetail);
+        model.addAttribute("backLink", referer);
     }
 }

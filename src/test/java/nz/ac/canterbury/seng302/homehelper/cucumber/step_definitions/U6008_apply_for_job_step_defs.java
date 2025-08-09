@@ -2,23 +2,35 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_APPLIED;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
@@ -26,7 +38,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-public class U600_8_Apply_for_Job_step_defs {
+public class U6008_apply_for_job_step_defs {
 
     private MockMvc mockMvc;
     @Autowired
@@ -40,11 +52,12 @@ public class U600_8_Apply_for_Job_step_defs {
 
     @Autowired
     private RenovationService renovationService;
-
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
     @Autowired
     private SessionValidator sessionValidator;
-
-    private MvcResult result;
     @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
@@ -55,6 +68,16 @@ public class U600_8_Apply_for_Job_step_defs {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
+    }
+
+    @After("@post-application")
+    public void cleanUpApplication() {
+        List<JobPosting> postings = jobPostingRepository.findAll();
+        for (JobPosting posting : postings) {
+            posting.setJobApplications(new ArrayList<>());
+            jobPostingRepository.save(posting);
+        }
+        jobApplicationRepository.deleteAll();
     }
 
     @Given("I navigate to the job posting page")
@@ -89,5 +112,32 @@ public class U600_8_Apply_for_Job_step_defs {
         String actualMessage = errorsNode.asText();
         Assertions.assertEquals(expectedMessage, actualMessage,
                 "Expected error message does not match actual.");
+    }
+
+    @Given("I have already applied for a job")
+    public void i_have_already_applied_for_a_job() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post(
+                        "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()+
+                                "/application/"+cucumberTestContext.currentUser.getUid()
+                ).param("messageApplication", "I can help!")
+                .with(csrf()))
+        .andExpect(status().isOk())
+        .andReturn();
+    }
+    @When("I attempt to apply again")
+    public void i_attempt_to_apply_again() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post(
+                                "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()+
+                                        "/application/"+cucumberTestContext.currentUser.getUid()
+                        ).param("messageApplication", "Let me apply again!")
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("I cannot apply again and am shown an already applied error message")
+    public void i_cannot_apply_again() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString(JOB_ALREADY_APPLIED));
     }
 }

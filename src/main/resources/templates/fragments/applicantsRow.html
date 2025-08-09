@@ -4,15 +4,20 @@
         <div class="col-12 col-md-8 d-flex flex-column justify-content-start">
             <!-- Profile Image + Name -->
             <div class="d-flex align-items-center mb-2">
-                <div class="profile-image-container me-3">
-                    <img alt="Owner Profile"
-                         class="rounded-circle shadow-sm profileImage"
-                         th:src="@{${jobApplication.getUserProfleImagePath()}}">
-                </div>
-                <div class="fw-bold text-wrap text-break"
-                     th:text="${jobApplication.getApplicantName()}">
-                    Applicant Name
-                </div>
+                <a class="d-flex align-items-center text-decoration-none"
+                   th:href="@{'/profile/' + ${jobApplication.getApplicant().getUid()}}"
+                   th:id="'candidate-clickable-' + ${jobApplication.getId}">
+                    <div class="profile-image-container me-3">
+                        <img alt="Owner Profile"
+                             class="rounded-circle shadow-sm profileImage"
+                             th:src="@{${jobApplication.getUserProfleImagePath()}}">
+                    </div>
+                    <div class="fw-bold text-wrap text-break"
+                         th:id="'candidate-name' + ${jobApplication.getId}"
+                         th:text="${jobApplication.getApplicantName()}">
+                        Applicant Name
+                    </div>
+                </a>
             </div>
 
             <!-- Message -->
@@ -26,10 +31,83 @@
         <!-- Right side: buttons -->
         <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-start align-items-center">
             <div>
-                <button class="btn approve-application-button btn-sm me-2 mb-2">Approve</button>
-                <button class="btn cancel-button btn-sm mb-2">Reject</button>
+                <button class="btn approve-application-button btn-sm me-2 mb-2"
+                        th:attr="data-bs-target='#approveModal-' + ${jobApplication.getId}"
+                        data-bs-toggle="modal"
+                        data-bs-whatever="@mdo">
+                    Approve
+                </button>
+                <button class="btn cancel-button btn-sm mb-2"
+                        th:attr="data-bs-target='#rejectModal-' + ${jobApplication.getId}"
+                        data-bs-toggle="modal"
+                        data-bs-whatever="@mdo">
+                    Reject
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Approve -->
+    <div class="modal" th:id="'approveModal-' + ${jobApplication.getId}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Accept Applicant</h5>
+                    <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex align-items-center text-decoration-none">
+                        <div class="profile-image-container me-3">
+                            <img alt="Owner Profile"
+                                 class="rounded-circle shadow-sm profileImage"
+                                 th:src="@{${jobApplication.getUserProfleImagePath()}}"
+                            >
+                        </div>
+                        <div class="fw-bold text-wrap text-break"
+                             th:id="'candidate-name' + ${jobApplication.getId}"
+                             th:text="${jobApplication.getApplicantName()}">
+                            Applicant Name
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary" type="button">Cancel
+                    </button>
+                    <button class="btn btn-primary" id="secondaryFull" type="button">Accept</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reject -->
+    <div class="modal" th:id="'rejectModal-' + ${jobApplication.getId}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Applicant</h5>
+                    <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex align-items-center text-decoration-none">
+                        <div class="profile-image-container me-3">
+                            <img alt="Owner Profile"
+                                 class="rounded-circle shadow-sm profileImage"
+                                 th:src="@{${jobApplication.getUserProfleImagePath()}}"
+                            >
+                        </div>
+                        <div class="fw-bold text-wrap text-break"
+                             th:id="'candidate-name' + ${jobApplication.getId}"
+                             th:text="${jobApplication.getApplicantName()}">
+                            Applicant Name
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary2" type="button">Cancel
+                    </button>
+                    <button class="btn btn-primary" id="primary" type="button">Reject</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
-

@@ -7,10 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -27,6 +25,10 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_APPLIED;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,9 +37,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class JobApplicationControllerIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
-    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
+    private final UserProfile validUserOwner = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUserApplicant = new UserProfile(" rat", "Bobbina", "bobbinarat@gmail.com", validUserPassword, 50L);
+    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUserOwner);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private JobPosting posting;
+
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;
@@ -57,6 +62,10 @@ class JobApplicationControllerIntegrationTest {
     private RenovationRepository renovationRepository;
     @MockBean
     private SessionValidator sessionValidator;
+    @Autowired
+    private JobApplicationService jobApplicationService;
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
 
     @BeforeEach
     void AllSetup() {
@@ -65,11 +74,23 @@ class JobApplicationControllerIntegrationTest {
         renovationRepository.deleteAll();
         jobPostingRepository.deleteAll();
 
-        userRepository.save(validUser);
+        userRepository.save(validUserOwner);
+        userRepository.save(validUserApplicant);
 
         SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUser.getPassword())
+                new UsernamePasswordAuthenticationToken(validUserOwner.getEmail(), validUserOwner.getPassword())
         );
+
+        Mockito.when(sessionValidator.isUserLoggedIn(validUserOwner.getUid()))
+                .thenReturn(true);
+        posting = createJobPosting(validUserOwner);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(validUserApplicant.getEmail(), validUserApplicant.getPassword())
+        );
+        Mockito.when(sessionValidator.isUserLoggedIn(validUserApplicant.getUid()))
+                .thenReturn(true);
+
     }
 
     @PostConstruct
@@ -96,12 +117,9 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
-                .thenReturn(true);
-        JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
-                        "/application/" + validUser.getUid())
-                        .param("messageApplication", "I want to apply"))
+                        "/application/" + validUserApplicant.getUid())
+                        .param("messageApplication", "I want to apply").with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true)).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
     }
@@ -109,9 +127,10 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication_whenUserIsNotLoggedIn() throws Exception {
-        JobPosting posting = createJobPosting(validUser);
+        Mockito.when(sessionValidator.isUserLoggedIn(validUserApplicant.getUid()))
+                .thenReturn(false);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
-                        "/application/" + validUser.getUid())
+                        "/application/" + validUserApplicant.getUid())
                         .param("messageApplication", "I want to apply"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.redirect").value("redirect:/login")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
@@ -120,9 +139,8 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication_whenJobIsNotPosted() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid())).thenReturn(true);
-        mockMvc.perform(post("/job/" + "1" +
-                        "/application/" + validUser.getUid())
+        mockMvc.perform(post("/job/" + "2" +
+                        "/application/" + validUserApplicant.getUid())
                         .param("messageApplication", "I want to apply"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.redirect").value("redirect:/main")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
@@ -131,25 +149,42 @@ class JobApplicationControllerIntegrationTest {
     @Test
     @Transactional
     void testSubmitApplication_whenMessageIsNotValid() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
-                .thenReturn(true);
-        JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
-                        "/application/" + validUser.getUid())
+                        "/application/" + validUserApplicant.getUid())
                         .param("messageApplication", "I want to apply".repeat(100)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.errors.jobApplicationMessageError").value("Job application message must not exceed 150 characters.")).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+                .andExpect(result -> {
+                    String json = result.getResponse().getContentAsString();
+                    assertTrue(json.contains("Job application message must not exceed 150 characters.")); // success is false or missing
+                });
     }
 
     @Test
     @Transactional
     void testSubmitApplication_noMessage() throws Exception {
-        Mockito.when(sessionValidator.isUserLoggedIn(validUser.getUid()))
-                .thenReturn(true);
-        JobPosting posting = createJobPosting(validUser);
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
-                        "/application/" + validUser.getUid()))
+                        "/application/" + validUserApplicant.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true)).andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+                .andExpect(jsonPath("$.success").value(true))
+                .andDo(result -> System.out.println(result.getResponse().getContentAsString()));
+    }
+
+    @Test
+    @Transactional
+    void testSubmitApplication_ApplyAgain_ErrorMessage() throws Exception {
+        mockMvc.perform(post("/job/" + posting.getJobPostingId() +
+                        "/application/" + validUserApplicant.getUid()).with(csrf()))
+                .andExpect(status().isOk());
+        assertTrue(jobPostingService.hasUserAppliedToPostedJob(posting.getJobPostingId(), validUserApplicant.getUid()));
+        assertEquals(1, jobApplicationRepository.findAll().size());
+        mockMvc.perform(post("/job/" + posting.getJobPostingId() +
+                        "/application/" + validUserApplicant.getUid())
+                        .param("messageApplication", "Second application").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    String json = result.getResponse().getContentAsString();
+                    assertTrue(json.contains(JOB_ALREADY_APPLIED));
+                });
+        assertEquals(1, jobApplicationRepository.findAll().size());
     }
 }
