@@ -6,6 +6,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const isMobile = window.matchMedia('(max-width: 767.98px)').matches; // < md
     if (isMobile) {
         notifPanels.forEach(el => bootstrap.Collapse.getOrCreateInstance(el).hide());
+        notifToggles.forEach(btn => setArrow(btn, false));
     }
 });
 
@@ -22,3 +23,18 @@ notifToggles.forEach(btn => {
         });
     });
 });
+
+// Toggle arrow direction
+document.querySelectorAll('.notif-collapse').forEach(panel => {
+    const btn = document.querySelector(`[data-bs-target="#${panel.id}"]`);
+    if (!btn) return;
+    panel.addEventListener('show.bs.collapse',  () => setArrow(btn, true));
+    panel.addEventListener('shown.bs.collapse', () => setArrow(btn, true));
+    panel.addEventListener('hide.bs.collapse',  () => setArrow(btn, false));
+    panel.addEventListener('hidden.bs.collapse',() => setArrow(btn, false));
+});
+function setArrow(btn, isOpen) {
+    const arrow = btn.querySelector('.arrow');
+    if (!arrow) return;
+    arrow.textContent = isOpen ? '▴' : '▾';
+}
