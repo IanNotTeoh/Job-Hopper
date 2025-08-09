@@ -1,13 +1,25 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class GamblingController {
+    private final SessionValidator sessionValidator;
 
-    @GetMapping("/jackpot")
-    public String getMainPage() {
+    @Autowired
+    public GamblingController(SessionValidator sessionValidator) {
+        this.sessionValidator = sessionValidator;
+    }
+
+    @GetMapping("/jackpot/{id}")
+    public String getMainPage(@PathVariable("id") Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
         return "jackpot";
     }
 }
