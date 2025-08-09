@@ -110,7 +110,7 @@ public class U6006_browse_jobs_step_defs {
 
     // AC4
     @When("I see the paginated list of jobs")
-    public void thatISeeThePaginatedListOfJobs() throws Exception {
+    public void that_i_see_the_paginated_list_of_jobs() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
                         .param("pageNo", "5")
                         .param("pageSize", "6"))
@@ -197,7 +197,7 @@ public class U6006_browse_jobs_step_defs {
 
     // AC8
     @When("I see the list of posted jobs")
-    public void ISeeTheListOfPostedJobs() throws Exception {
+    public void i_see_the_list_of_posted_jobs() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("allJobPostings"))
@@ -250,7 +250,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I am on the main page and enter a search term and click search")
-    public void iEnterASearchTermAndClickSearch() throws Exception {
+    public void i_enter_a_search_term_and_click_search() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main").param("searchString", "OtherJob"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
@@ -258,7 +258,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Then("I should see all posted jobs whose title or description contains that term")
-    public void iShouldSeeAllPostedJobsWhoseTitleOrDescriptionContainsThatTerm() {
+    public void i_should_see_all_posted_jobs_whose_title_or_description_contains_that_term() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
 
         Assertions.assertNotNull(modelAndView, "ModelAndView should not be null");
@@ -277,7 +277,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @And("At least one job posting has a date in the past \\(expired)")
-    public void atLeastOneJobPostingHasADateInThePastExpired() {
+    public void at_least_one_job_posting_has_a_date_in_the_past_expired() {
         RenovationRecord renovation = renovationService.newRenovationRecord(
                 new RenovationRecord("Test Renovation with expiry day",
                         "A renovation description",
@@ -300,7 +300,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I go to the main page, enter the title of the expired job in the search bar, and click Search")
-    public void iGoToTheMainPageEnterTheTitleOfTheExpiredJobInTheSearchBarAndClickSearch() throws Exception {
+    public void i_go_to_the_main_page_enter_the_title_of_the_expired_job_in_the_search_bar_and_click_search() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main")
                         .param("searchString", "This job is expired"))
                 .andExpect(status().isOk())
@@ -309,7 +309,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Then("The expired job posting is not displayed in the search results")
-    public void theExpiredJobPostingIsNotDisplayedInTheSearchResults() {
+    public void the_expired_job_posting_is_not_displayed_in_the_search_results() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(modelAndView, "ModelAndView should not be null");
 
@@ -324,7 +324,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I click on a posted job")
-    public void postedJobClicked() throws Exception {
+    public void posted_job_clicked() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.postedJob.getAssociatedJob().getJobId())
@@ -333,7 +333,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I click on that other user's posted job")
-    public void otherUsersPostedJobClicked() throws Exception {
+    public void other_users_posted_job_clicked() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong()))
                 .thenReturn(false);
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
@@ -344,7 +344,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Then("I am not able to see or interact with any elements for changing the posting, such as editing the job")
-    public void cannotInteractWithJobPosting() throws Exception {
+    public void cannot_interact_with_job_posting() throws Exception {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertEquals("jobDetails", modelAndView.getViewName());
         ModelMap modelMap = Objects.requireNonNull(modelAndView).getModelMap();
@@ -359,7 +359,7 @@ public class U6006_browse_jobs_step_defs {
 
 
     @Then("I see a button that says 'Return to Posted Jobs'")
-    public void returnToJobsButtonPresent() throws Exception {
+    public void return_to_jobs_button_present() throws Exception {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertNotNull(modelAndView, "ModelAndView is null – page may not have rendered correctly.");
         ModelMap modelMap = modelAndView.getModelMap();
@@ -375,7 +375,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Given("I am on the job details page after clicking on a browsed job on the main page")
-    public void onJobDetailsPageAfterBrowse() throws Exception {
+    public void on_job_details_page_after_browse() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
 
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
@@ -392,7 +392,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I click on the button that says 'Return to Posted Jobs'")
-    public void returnToJobsButtonClicked() throws Exception {
+    public void return_to_jobs_button_clicked() throws Exception {
         cucumberTestContext.previousMvcResult = cucumberTestContext.currentMvcResult;
         ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.previousMvcResult.getModelAndView()).getModelMap();
         assertNotNull(modelMap);
@@ -410,7 +410,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Given("I am on the job details page after clicking on a searched job on the main page")
-    public void onJobDetailsPageAfterSearch() throws Exception {
+    public void on_job_details_page_after_search() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
 
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
@@ -426,7 +426,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Then("I am returned back to the main page on the same page that I was browsing")
-    public void takenBackToSameBrowsePage() {
+    public void taken_back_to_same_browse_page() {
         assertEquals("main.html", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
 
         ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
@@ -438,7 +438,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Then("I am returned back to the main page on the same page that I was browsing, and with the same search parameters")
-    public void takenBackToSameBrowsePageWithSearchParams() {
+    public void taken_back_to_same_browse_page_with_search_params() {
         assertEquals("main.html", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
 
         ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
