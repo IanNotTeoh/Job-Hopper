@@ -49,7 +49,7 @@ public class JobApplicationService {
      */
     @Autowired
     public JobApplicationService(JobApplicationRepository jobApplicationRepository, JobPostingRepository jobPostingRepository,
-                                 UserRepository userRepository, SendEmailService sendEmailService,
+                                 UserRepository userRepository, UserService userService, SendEmailService sendEmailService,
                                  ApplicationEventPublisher events) {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;

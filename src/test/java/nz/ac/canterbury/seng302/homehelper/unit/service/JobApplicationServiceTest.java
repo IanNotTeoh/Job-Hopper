@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.Optional;
 
@@ -25,6 +26,7 @@ class JobApplicationServiceTest {
     UserRepository userRepository = mock(UserRepository.class);
     UserService userService = mock(UserService.class);
     SendEmailService sendEmailService = mock(SendEmailService.class);
+    ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
 
 
     @Test
@@ -37,8 +39,7 @@ class JobApplicationServiceTest {
 
         ArgumentCaptor<JobApplication> appCaptor = ArgumentCaptor.forClass(JobApplication.class);
         JobApplicationService service = new JobApplicationService(
-                jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService
-        );
+                jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService, events);
         Long id = service.createApplication(1L, "Hello!", 2L);
         verify(jobApplicationRepository).save(appCaptor.capture());
         verify(jobPostingRepository).save(jobPosted);
@@ -55,7 +56,7 @@ class JobApplicationServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
         when(jobPostingRepository.findById(100L)).thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
 
-        JobApplicationService service = new JobApplicationService(jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService);
+        JobApplicationService service = new JobApplicationService(jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService, events);
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.createApplication(100L, "message", 1L));
         assertEquals("User not found", ex.getMessage());
     }
@@ -66,7 +67,7 @@ class JobApplicationServiceTest {
         when(jobPostingRepository.findById(100L)).thenReturn(Optional.empty());
 
         JobApplicationService service = new JobApplicationService(
-                jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService);
+                jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService, events);
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.createApplication(100L, "message", 1L));
         assertEquals("JobPosting not found", ex.getMessage());
         verify(jobApplicationRepository, never()).save(any());
