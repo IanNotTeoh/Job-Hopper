@@ -2,21 +2,43 @@
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-
     <script src="/webjars/sockjs-client/1.5.1/sockjs.min.js"></script>
     <script src="/webjars/stomp-websocket/2.3.4/stomp.min.js"></script>
     <script th:src="@{/javascript/notificationWebSocket.js}"></script>
-
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
-
     <title>Notifications</title>
 </head>
 <body>
     <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-    <div class="py-5 my-5">
-        <h1>My Notifications!!!!!!!!!!!!!!!!!!!!!</h1>
+    <div class="container mt-lg-5">
+        <h1>My Notifications!</h1>
+        <div class="row text-center">
+            <!-- Today -->
+            <div class="col-md-4 mb-3">
+                <h5>Today</h5>
+                <div class="border p-3 rounded bg-light">
+                    <p>No new jobs today</p>
+                </div>
+            </div>
+
+            <!-- Yesterday -->
+            <div class="col-md-4 mb-3">
+                <h5>Yesterday</h5>
+                <div class="border p-3 rounded bg-light">
+                    <p>No jobs from yesterday</p>
+                </div>
+            </div>
+
+            <!-- Older -->
+            <div class="col-md-4 mb-3">
+                <h5>Older</h5>
+                <div class="border p-3 rounded bg-light">
+                    <p>No older jobs</p>
+                </div>
+            </div>
+        </div>
     </div>
 </body>
 </html>
