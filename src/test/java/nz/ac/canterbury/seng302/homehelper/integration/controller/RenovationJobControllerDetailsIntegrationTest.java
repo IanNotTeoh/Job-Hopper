@@ -116,7 +116,7 @@ class RenovationJobControllerDetailsIntegrationTest {
     }
 
     @Test
-    void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToIndex() throws Exception {
+    void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToMain() throws Exception {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
@@ -214,5 +214,60 @@ class RenovationJobControllerDetailsIntegrationTest {
         JobApplicationDTO jobApplicationDTO = jobApplicationDTOS.getFirst();
         Assertions.assertEquals(thirdUser.getUid(), jobApplicationDTO.getApplicant().getUid());
         Assertions.assertEquals("I applied for this job last", jobApplicationDTO.getApplicationMessage());
+    }
+
+
+    @Test
+    void testDetailsPage_JobIsPosted_ReturnsJobDetailsPage() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        SecurityContextHolder.clearContext();
+        saveUser(otherUser);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"));
+    }
+
+    @Test
+    void viewPostedJob_UserDoesNotOwnThisJob_CannotEditJob() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        SecurityContextHolder.clearContext();
+        saveUser(otherUser);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attributeExists("userOwnsJob"))
+                .andExpect(model().attribute("userOwnsJob", false));
+    }
+
+    @Test
+    void viewPostedJob_UserOwnsThisJob_CanEditJob() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attributeExists("userOwnsJob"))
+                .andExpect(model().attribute("userOwnsJob", true));
+    }
+
+    @Test
+    void testDetailsPage_JobDoesNotExist_RedirectsToMain() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), -1L))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/main"));
     }
 }

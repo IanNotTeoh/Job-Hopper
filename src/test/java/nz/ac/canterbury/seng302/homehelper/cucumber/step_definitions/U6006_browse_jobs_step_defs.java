@@ -30,13 +30,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -109,7 +110,7 @@ public class U6006_browse_jobs_step_defs {
 
     // AC4
     @When("I see the paginated list of jobs")
-    public void thatISeeThePaginatedListOfJobs() throws Exception {
+    public void that_i_see_the_paginated_list_of_jobs() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
                         .param("pageNo", "5")
                         .param("pageSize", "6"))
@@ -178,9 +179,9 @@ public class U6006_browse_jobs_step_defs {
     // AC6
     @Then("an error message tells me that “The page number is outside the range of available pages”")
     public void i_see_invalid_page_error_message() throws Exception {
-        String PAGINATION_ERROR_MESSAGE = "The page number is outside the range of available pages";
+        String paginationErrorMessage = "The page number is outside the range of available pages";
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertTrue(content.contains(PAGINATION_ERROR_MESSAGE));
+        assertTrue(content.contains(paginationErrorMessage));
     }
 
     // AC6
@@ -196,7 +197,7 @@ public class U6006_browse_jobs_step_defs {
 
     // AC8
     @When("I see the list of posted jobs")
-    public void ISeeTheListOfPostedJobs() throws Exception {
+    public void i_see_the_list_of_posted_jobs() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("allJobPostings"))
@@ -249,15 +250,15 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I am on the main page and enter a search term and click search")
-    public void iEnterASearchTermAndClickSearch() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main") .param("searchString", "OtherJob"))
+    public void i_enter_a_search_term_and_click_search() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main").param("searchString", "OtherJob"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
                 .andReturn();
     }
 
     @Then("I should see all posted jobs whose title or description contains that term")
-    public void iShouldSeeAllPostedJobsWhoseTitleOrDescriptionContainsThatTerm() {
+    public void i_should_see_all_posted_jobs_whose_title_or_description_contains_that_term() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
 
         Assertions.assertNotNull(modelAndView, "ModelAndView should not be null");
@@ -276,7 +277,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @And("At least one job posting has a date in the past \\(expired)")
-    public void atLeastOneJobPostingHasADateInThePastExpired() {
+    public void at_least_one_job_posting_has_a_date_in_the_past_expired() {
         RenovationRecord renovation = renovationService.newRenovationRecord(
                 new RenovationRecord("Test Renovation with expiry day",
                         "A renovation description",
@@ -299,7 +300,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @When("I go to the main page, enter the title of the expired job in the search bar, and click Search")
-    public void iGoToTheMainPageEnterTheTitleOfTheExpiredJobInTheSearchBarAndClickSearch() throws Exception {
+    public void i_go_to_the_main_page_enter_the_title_of_the_expired_job_in_the_search_bar_and_click_search() throws Exception {
         cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main")
                         .param("searchString", "This job is expired"))
                 .andExpect(status().isOk())
@@ -308,7 +309,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
     @Then("The expired job posting is not displayed in the search results")
-    public void theExpiredJobPostingIsNotDisplayedInTheSearchResults() {
+    public void the_expired_job_posting_is_not_displayed_in_the_search_results() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(modelAndView, "ModelAndView should not be null");
 
@@ -322,4 +323,129 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertFalse(containsExpiredJob, "Expired job should not appear in search results");
     }
 
+    @When("I click on a posted job")
+    public void posted_job_clicked() throws Exception {
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+                        .with(csrf()))
+                .andReturn();
+    }
+
+    @When("I click on that other user's posted job")
+    public void other_users_posted_job_clicked() throws Exception {
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong()))
+                .thenReturn(false);
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()).param("browsePageSize", "1")
+                        .with(csrf()))
+                .andReturn();
+    }
+
+    @Then("I am not able to see or interact with any elements for changing the posting, such as editing the job")
+    public void cannot_interact_with_job_posting() throws Exception {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        assertEquals("jobDetails", modelAndView.getViewName());
+        ModelMap modelMap = Objects.requireNonNull(modelAndView).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("userOwnsJob"));
+        assertEquals(false, modelMap.get("userOwnsJob"));
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertFalse(content.contains("Edit Job"));
+        assertFalse(content.contains("Post Job"));
+        assertFalse(content.contains("Add Tag"));
+    }
+
+
+    @Then("I see a button that says 'Return to Posted Jobs'")
+    public void return_to_jobs_button_present() throws Exception {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        assertNotNull(modelAndView, "ModelAndView is null – page may not have rendered correctly.");
+        ModelMap modelMap = modelAndView.getModelMap();
+        assertNotNull(modelMap, "ModelMap is null – model data missing from view.");
+
+        Object fromSearchObj = modelMap.get("fromSearch");
+
+        assertNotNull(fromSearchObj, "Expected 'fromSearch' to be present in the model.");
+        assertEquals(true, fromSearchObj, "Expected 'fromSearch' to be true but got: " + fromSearchObj);
+
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertTrue(content.contains("Return to Posted Jobs"), "'Return to Posted Jobs' button was not found in the page content.");
+    }
+
+    @Given("I am on the job details page after clicking on a browsed job on the main page")
+    public void on_job_details_page_after_browse() throws Exception {
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.oneOfManyOtherJobPosting.getAssociatedJob().getJobId())
+                        .with(csrf())
+                        .param("fromSearch", "true")
+                        .param("browsePageNo", "1")
+                        .param("browsePageSize", "10")
+                        .param("searchString", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andReturn();
+    }
+
+    @When("I click on the button that says 'Return to Posted Jobs'")
+    public void return_to_jobs_button_clicked() throws Exception {
+        cucumberTestContext.previousMvcResult = cucumberTestContext.currentMvcResult;
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.previousMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("browsePageNo"));
+        assertNotNull(modelMap.get("searchString"));
+
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main",
+                        cucumberTestContext.otherUser.getUid(),
+                        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
+                        .with(csrf())
+                        .param("pageNo", modelMap.get("browsePageNo").toString())
+                        .param("searchString",
+                                modelMap.get("searchString").toString()))
+                .andReturn();
+    }
+
+    @Given("I am on the job details page after clicking on a searched job on the main page")
+    public void on_job_details_page_after_search() throws Exception {
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+
+        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.oneOfManyOtherJobPosting.getAssociatedJob().getJobId())
+                        .with(csrf())
+                        .param("browsePageNo", "1")
+                        .param("browsePageSize", "10")
+                        .param("searchString", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andReturn();
+    }
+
+    @Then("I am returned back to the main page on the same page that I was browsing")
+    public void taken_back_to_same_browse_page() {
+        assertEquals("main.html", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
+
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("pageNo"));
+        assertEquals("1", modelMap.get("pageNo").toString());
+        assertNotNull(modelMap.get("searchString"));
+        assertEquals("", modelMap.get("searchString").toString());
+    }
+
+    @Then("I am returned back to the main page on the same page that I was browsing, and with the same search parameters")
+    public void taken_back_to_same_browse_page_with_search_params() {
+        assertEquals("main.html", cucumberTestContext.currentMvcResult.getModelAndView().getViewName());
+
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertNotNull(modelMap.get("pageNo"));
+        assertEquals("1", modelMap.get("pageNo").toString());
+        assertNotNull(modelMap.get("searchString"));
+        assertEquals("1", modelMap.get("searchString").toString());
+    }
 }
