@@ -94,7 +94,7 @@ function playJackpotAnimation() {
     timeline.fromTo(jackpotTextAnimationContainer,
         {scale: 0.1, opacity: 0},
         {
-            scale: 10,
+            scale: 1,
             opacity: 1,
             y: '-20vh',
             duration: 5,
