@@ -410,7 +410,7 @@ public class RenovationJobController {
             return redirect;
         }
         boolean isPosted = isJobPosted(jobId);
-        if(sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+        if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
             model.addAttribute(USER_OWNS_JOB, true);
             model.addAttribute("isPosted", isPosted);
         } else {
@@ -421,7 +421,6 @@ public class RenovationJobController {
         }
         return null;
     }
-
 
     /**
      * Checks to see if the user trying to post the job is allowed to post it.
@@ -535,13 +534,17 @@ public class RenovationJobController {
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     Model model) {
         logger.info("GET /renovation/{userId}/job/{jobId}");
-        String redirect = checkAuthenticatedUserWithJobId(userId, jobId,model);
+        String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
+        updateModelIfAuthUserIsApplicant(userId, jobId, model);
         if (redirect != null) return redirect;
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
         JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
+            if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute("jobPostingApplicants", jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications()));
+            }
         }
 
         if (displayJob.isPresent()) {
@@ -552,7 +555,6 @@ public class RenovationJobController {
                 Location jobLocation = job.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
-
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             return "jobDetails";
@@ -887,6 +889,7 @@ public class RenovationJobController {
         logger.info("redirect:/renovation/{userId}/job/{jobId}");
         return REDIRECT_RENOVATION + userId + "/job/" + jobId;
     }
+
     /**
      * Handles a POST request to submit a job application for a specific job posting and user.
      * <p>
@@ -914,23 +917,27 @@ public class RenovationJobController {
     @PostMapping("/job/{jobId}/application/{userId}")
     @ResponseBody
     public Map<String, Object> postJobApplication(@PathVariable Long userId,
-                                 @PathVariable Long jobId,
-                                 @RequestParam(name = "messageApplication",
-                                         required = false) String messageApplication) {
+                                                  @PathVariable Long jobId,
+                                                  @RequestParam(name = "messageApplication",
+                                                          required = false) String messageApplication) {
         Map<String, Object> response = new HashMap<>();
-        String userLoggedIn=checkUserIsLoggedIn(userId);
+        String userLoggedIn = checkUserIsLoggedIn(userId);
         if (userLoggedIn != null) {
-            response.put("redirect",userLoggedIn);
+            response.put("redirect", userLoggedIn);
             return response;
         }
         if (!isJobPosted(jobId)) {
-            response.put("redirect",REDIRECT_MAIN);
+            response.put("redirect", REDIRECT_MAIN);
+            return response;
+        }
+        if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
         }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
-        Map<String,String> error = jobValidator.validateApplication(messageApplication);
+        Map<String, String> error = jobValidator.validateApplication(messageApplication);
         if (!error.isEmpty()) {
-            response.put("errors",error);
+            response.put("errors", error);
             return response;
         }
         try {
@@ -948,12 +955,13 @@ public class RenovationJobController {
 
             notifyOwnerAndApplicant(jobId, applicant, owner);
         }
-        catch (RuntimeException e){
+        catch (RuntimeException e ){
             logger.error(e.getMessage());
-            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR,e.getMessage()));
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }
         return response;
     }
+
     /**
      * Checks if the specified job posting exists.
      * <p>
@@ -961,12 +969,13 @@ public class RenovationJobController {
      * If the posting does not exist, it indicates that the user should be redirected
      * to the home page.
      *
-     * @param JobId the ID of the job to verify
+     * @param jobId the ID of the job to verify
      * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
      */
-    public boolean isJobPosted(long JobId){
-        return jobPostingService.getJobPostingByJobId(JobId).orElse(null) != null;
+    public boolean isJobPosted(long jobId) {
+        return jobPostingService.getJobPostingByJobId(jobId).orElse(null) != null;
     }
+
     /**
      * Checks if a user is currently logged in.
      * <p>
@@ -985,6 +994,18 @@ public class RenovationJobController {
      }
 
     /**
+     * Updates the model with an attribute indicating whether the authenticated user is ab applicant
+     * for a specific job posting.
+     *
+     * @param applicantId the ID of the applicant (authenticated user)
+     * @param jobId       the ID of the job posting
+     * @param model       the model to be updated with the attribute
+     */
+    public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model){
+        model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
+    }
+
+    /**
      * Helper function creates a subscription for the applicant and sends an in-app notification to the job owner.
      * Registers the applicant under the "applicant" topic for the given job.
      * Sends a notification to the owner indicating that the applicant has applied.
@@ -993,20 +1014,20 @@ public class RenovationJobController {
      * @param applicant the profile of the user who applied
      * @param owner     the profile of the job owner to notify
      */
-     public void notifyOwnerAndApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
-         JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
+    public void notifyOwnerAndApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
 
-         Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
-         subscriptionService.subscribe(newApplicantSubscription);
+        Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
+        subscriptionService.subscribe(newApplicantSubscription);
 
-         Subscription ownerSub = subscriptionService
-                 .getSubscriptionByUserIdAndJobId(
-                         owner.getUid(),
-                         jobPosting.getJobPostingId()
-                 );
-         subscriptionService.sendJobNotification(
-                 ownerSub,
-                 applicant.getFirstName() + " has applied to your job!"
-         );
-     }
+        Subscription ownerSub = subscriptionService
+                .getSubscriptionByUserIdAndJobId(
+                        owner.getUid(),
+                        jobPosting.getJobPostingId()
+                );
+        subscriptionService.sendJobNotification(
+                ownerSub,
+                applicant.getFirstName() + " has applied to your job!"
+        );
+    }
 }

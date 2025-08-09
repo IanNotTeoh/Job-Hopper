@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     UserProfile savedUser;
     @Autowired
     private MockMvc mockMvc;
@@ -180,7 +180,7 @@ class RenovationControllerViewIntegrationTest {
     void testUserOwnRecords_ViewUser2PublicRecordThatUser1DoesNotOwn_UserOwnsRecordIsFalse() throws Exception {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!"));
+        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
 
         mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())

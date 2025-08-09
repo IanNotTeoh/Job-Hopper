@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -13,6 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Service class responsible for managing job applications.
@@ -30,6 +34,7 @@ public class JobApplicationService {
     private final JobPostingRepository jobPostingRepository;
     private final UserRepository userRepository;
     private final SendEmailService sendEmailService;
+    private final UserService userService;
     private final ApplicationEventPublisher events;
     Logger logger = LoggerFactory.getLogger(JobApplicationService.class);
 
@@ -51,6 +56,7 @@ public class JobApplicationService {
         this.userRepository = userRepository;
         this.events  = events;
         this.sendEmailService = sendEmailService;
+        this.userService = userService;
     }
 
     /**
@@ -60,7 +66,7 @@ public class JobApplicationService {
      * <ol>
      *     <li>Fetches the {@link UserProfile} by userId or throws a
      *     {@link RuntimeException} if not found.</li>
-     *     <li>Fetches the {@link JobPosting} by idJobPosting or throws a
+     *     <li>Fetches the {@link JobPosting} by jobId or throws a
      *     {@link RuntimeException} if not found.</li>
      *     <li>Creates a new {@link JobApplication} and saves it in the
      *     repository.</li>
@@ -68,18 +74,18 @@ public class JobApplicationService {
      *     persists the updated posting.</li>
      * </ol>
      *
-     * @param idJobPosting the ID of the job posting to apply for
-     * @param message      the application message submitted by the user
-     * @param userId       the ID of the user submitting the application
+     * @param jobId   the ID of the job to apply for
+     * @param message the application message submitted by the user
+     * @param userId  the ID of the user submitting the application
      * @return the ID of the newly created job application
      * @throws RuntimeException if the user or job posting does not exist
      */
-    public Long createApplication(long idJobPosting, String message,
+    public Long createApplication(long jobId, String message,
                                   long userId) {
         UserProfile userProfile =
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
-                jobPostingRepository.findJobPostingByJobId(idJobPosting).orElseThrow(() -> new RuntimeException("JobPosting not found"));
+                jobPostingRepository.findJobPostingByJobId(jobId).orElseThrow(() -> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,
                 message);
         jobApplicationRepository.save(jobApplication);
@@ -94,19 +100,33 @@ public class JobApplicationService {
     }
 
     /**
+     * Service method that takes in a Job's list of application and returns a list of JobApplication DTOs for ease of display
+     * on the front end. Sorted based on most recent via ID as the job applciation ids are sequential
+     *
+     * @param applications list of {@link JobApplication}
+     * @return list of {@link JobApplicationDTO}
+     */
+    public List<JobApplicationDTO> getJobApplicationDTOs(List<JobApplication> applications) {
+        return applications.stream().
+                sorted(Comparator.comparing(JobApplication::getJobApplicationId).reversed())
+                .map(application -> new JobApplicationDTO(application, userService.getUserProfilePicPath(application.getUser())))
+                .toList();
+    }
+
+    /**
      * Sends the job confirmation email to the user who applied to the job identified via their UUID.
      *
-     * @param email      the string email to send to
-     * @param jobId      the jobs id
-     * @param jobName    the jobs name
-     * @param userName   the username of the user applying
+     * @param email    the string email to send to
+     * @param jobId    the jobs id
+     * @param jobName  the jobs name
+     * @param userName the username of the user applying
      */
     @Async
     public void sendEmailApplicantConfirmation(String email, Long jobId, String jobName, String userName, String jobDesc, String applicationMessage) {
         String subject = "Job Application Received";
 
         String applicationMessageLine = "";
-        if(applicationMessage != null && !applicationMessage.isEmpty()) {
+        if (applicationMessage != null && !applicationMessage.isEmpty()) {
             applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
         }
 
@@ -145,8 +165,8 @@ public class JobApplicationService {
         String subject = "New Application for Your Job Posting";
 
         String applicationMessageLine = "";
-        if(applicationMessage != null && !applicationMessage.isEmpty()) {
-             applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
+        if (applicationMessage != null && !applicationMessage.isEmpty()) {
+            applicationMessageLine = String.format("Application Message: \"%s\".%n", applicationMessage);
         }
 
         String template =

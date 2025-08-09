@@ -119,4 +119,5 @@ public class ValidationMessages {
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
     public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
+    public static final String JOB_ALREADY_APPLIED = "You have already applied to this job";
 }

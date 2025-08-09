@@ -86,12 +86,8 @@ public class GlobalModelAttributes {
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
-                // TODO: make this not just get the first job posting and renovation
-                try {
-                    model.addAttribute("jobPostingId", user.getRenovationRecords().getFirst().getJobs().getFirst().getJobPosting().getJobPostingId());
-                } catch (NoSuchElementException | NullPointerException e) {
-                    model.addAttribute("jobPostingId", null);
-                }
+                model.addAttribute("points", user.getPoints());
+                model.addAttribute("navBarUsername", user.getFirstName());
                 loggedIn = true;
             }
         }

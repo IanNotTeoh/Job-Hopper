@@ -23,7 +23,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @return Every job posting currently saved in persistence
      */
     List<JobPosting> findAll();
-    
+
     /**
      * Gets all the job postings associated with the specified renovation record
      *
@@ -62,6 +62,28 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * @param search   Optional search keyword to filter by job name or description (case-insensitive)
      * @return A paginated list of job postings matching the criteria
      */
-    @Query(" SELECT jp FROM JobPosting jp JOIN jp.associatedJob j LEFT JOIN j.imageFilenames img WHERE (:search IS NULL OR LOWER(j.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.description) LIKE LOWER(CONCAT('%', :search, '%'))) AND (j.dueDate IS NULL OR j.dueDate >= CURRENT_DATE)")
+    @Query("""
+                SELECT jp FROM JobPosting jp
+                WHERE (:search IS NULL OR LOWER(jp.associatedJob.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(jp.associatedJob.description) LIKE LOWER(CONCAT('%', :search, '%')))
+                  AND (jp.associatedJob.dueDate IS NULL OR jp.associatedJob.dueDate >= CURRENT_DATE)
+                ORDER BY jp.jobPostingId DESC
+            """)
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
+    @Query("SELECT jp FROM JobPosting jp")
+    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
+
+    /**
+     * Checks if user has already applied for a job
+     *
+     * @param jobPostingId job posting ID of the specified job
+     * @param userId       the users ID
+     * @return True if user has already applied else False
+     */
+    @Query("SELECT CASE WHEN COUNT(ja) > 0 THEN true ELSE false END" +
+            " FROM  JobPosting jp " +
+            " JOIN jp.jobApplications ja " +
+            "  WHERE jp.jobPostingId = :jobPostingId\n" +
+            "  AND ja.user.uid = :userId")
+    Boolean hasUserAppliedForPostedJob(@Param("jobPostingId") Long jobPostingId, @Param("userId") Long userId);
 }

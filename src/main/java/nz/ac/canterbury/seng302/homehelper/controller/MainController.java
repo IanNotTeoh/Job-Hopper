@@ -17,7 +17,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
 import java.util.Optional;
+
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addBrowseJobsAttributes;
 
 /**
@@ -86,7 +88,6 @@ public class MainController {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize,searchString);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs));
-
         return "main.html";
     }
 

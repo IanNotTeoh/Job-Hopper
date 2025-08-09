@@ -3,10 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility;
 import io.cucumber.java.en.Given;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -29,10 +26,10 @@ public class initialization_step_defs {
     private UserRepository userRepository;
     @Autowired
     private RenovationService renovationService;
-
     @Autowired
     private JobPostingService jobPostingService;
-
+    @Autowired
+    private JobApplicationService jobApplicationService;
     @Autowired
     private UserService userService;
     @Autowired
@@ -46,7 +43,7 @@ public class initialization_step_defs {
 
     @Given("I am logged in as a user")
     public void i_am_logged_in_as_a_user() {
-        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!");
+        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!", 50L);
         cucumberTestContext.currentUser = userService.addUser(cucumberTestContext.currentUser);
 
         var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
@@ -102,9 +99,31 @@ public class initialization_step_defs {
         cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
     }
 
+    @Given("the job is posted")
+    public void the_job_is_posted() {
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(cucumberTestContext.currentJob, 1, 1);
+    }
+
+    @Given("someone has applied for my job")
+    public void someone_has_applied_for_my_job() {
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job", cucumberTestContext.otherUser.getUid());
+    }
+
+    @Given("multiple people have applied for my job")
+    public void multiplePeopleHaveAppliedForMyJob() {
+        UserProfile earlyUser = userService.addUser(new UserProfile("MrEarly", "Test", "earlyUser@example.com", "Password123!", 50L));
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job early", earlyUser.getUid());
+
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
+        jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job most recently", cucumberTestContext.otherUser.getUid());
+    }
+
     @Given("there is an existing job posted by another user")
     public void there_is_an_existing_job_posted_by_another_user() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!", 50L);
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         RenovationRecord renovation = renovationService.newRenovationRecord(new RenovationRecord("Test Renovation", "A renovation description", cucumberTestContext.otherUser));
         List<Room> roomsList = new ArrayList<>();
@@ -115,9 +134,10 @@ public class initialization_step_defs {
 
         cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job, 2, 3);
     }
+
     @Given("there are many existing jobs posted by another user")
     public void there_are_many_existing_jobs_posted_by_another_user() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!");
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "other@example.com", "Password123!", 50L);
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
 
         RenovationRecord renovation = renovationService.newRenovationRecord(

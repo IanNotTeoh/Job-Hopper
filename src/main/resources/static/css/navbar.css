@@ -13,25 +13,30 @@
     color: #FD3735 !important;
     transform: scale(1.01);
 }
-#iconSearch{
-background-color: #FFFFFF!important;"
+
+#iconSearch {
+    background-color: #FFFFFF !important;
+"
 }
-#profileImage{
+
+#profileImage {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background-color: white!important;
+    background-color: white !important;
 }
+
 #navbar {
     background-color: #001A59;
 }
+
 
 #dropdownDivider {
     border-top: 1px solid white;
 }
 
 #text- {
-    max-width:200px;
+    max-width: 200px;
 }
 
 .custom-navbar .profile-image-container {
@@ -50,9 +55,18 @@ background-color: #FFFFFF!important;"
     border: 2px solid #c4d1ef;
 }
 
-.custom-navbar{
+.custom-navbar {
     transform: scale(1.05);
     color: #FD3735 !important;
+}
+
+.small-point-text {
+    font-size: 0.8rem;
+}
+
+.navbar-points-icon {
+    width: 17px;
+    height: 17px;
 }
 
 @media (min-width: 992px) {
@@ -119,5 +133,10 @@ background-color: #FFFFFF!important;"
         width: 40px;
         height: 40px;
         border: 3px solid #ffffff;
+    }
+
+    .navbar-points-icon {
+        width: 13px;
+        height: 13px;
     }
 }
