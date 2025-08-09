@@ -1,43 +1,69 @@
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <script src="/webjars/sockjs-client/1.5.1/sockjs.min.js"></script>
     <script src="/webjars/stomp-websocket/2.3.4/stomp.min.js"></script>
     <script th:src="@{/javascript/notificationWebSocket.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/webjars/sockjs-client/1.5.1/sockjs.min.js}"></script>
+    <script th:src="@{/webjars/stomp-websocket/2.3.4/stomp.min.js}"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}" defer></script>
+    <script th:src="@{/javascript/notificationsPanelToggle.js}" defer></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <title>Notifications</title>
 </head>
 <body>
     <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
-    <div class="container mt-lg-5">
-        <h1>My Notifications!</h1>
-        <div class="row text-center">
+    <div id="pageWithNavbar" class="container mt-lg-1">
+        <h1>My Notifications</h1>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 text-center mt-3">
             <!-- Today -->
-            <div class="col-md-4 mb-3">
-                <h5>Today</h5>
-                <div class="border p-3 rounded bg-light">
-                    <p>No new jobs today</p>
+            <section class="col">
+                <button class="btn w-100 fw-bold mb-2"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#notif-today"
+                        data-collapse-group="notif"
+                        aria-expanded="true"
+                        aria-controls="notif-today">Today</button>
+                <div id="notif-today" class="collapse show notif-collapse">
+                    <div class="border p-3 rounded bg-light">
+                        <p class="mb-0">No new jobs today</p>
+                    </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Yesterday -->
-            <div class="col-md-4 mb-3">
-                <h5>Yesterday</h5>
-                <div class="border p-3 rounded bg-light">
-                    <p>No jobs from yesterday</p>
+            <section class="col">
+                <button class="btn w-100 fw-bold mb-2"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#notif-yesterday"
+                        data-collapse-group="notif"
+                        aria-expanded="true"
+                        aria-controls="notif-yesterday">Yesterday</button>
+                <div id="notif-yesterday" class="collapse show notif-collapse">
+                    <div class="border p-3 rounded bg-light">
+                        <p class="mb-0">No jobs from yesterday</p>
+                    </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Older -->
-            <div class="col-md-4 mb-3">
-                <h5>Older</h5>
-                <div class="border p-3 rounded bg-light">
-                    <p>No older jobs</p>
+            <section class="col">
+                <button class="btn w-100 fw-bold mb-2"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#notif-older"
+                        data-collapse-group="notif"
+                        aria-expanded="true"
+                        aria-controls="notif-older">Older</button>
+                <div id="notif-older" class="collapse show notif-collapse">
+                    <div class="border p-3 rounded bg-light">
+                        <p class="mb-0">No older jobs</p>
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </body>
