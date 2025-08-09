@@ -35,8 +35,8 @@ public class JobPostingService {
      * @param value  The assigned point value for the job
      */
     public JobPosting createJobPosting(Job job, int people, int value) {
-        JobPosting jobPosting = new JobPosting( job, people, value);
-       jobPostingRepository.save(jobPosting);
+        JobPosting jobPosting = new JobPosting(job, people, value);
+        jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
         return jobPosting;
@@ -113,12 +113,12 @@ public class JobPostingService {
      * @param pageSize Number of job postings per page
      * @param search   Optional search keyword to filter job postings by name or description
      * @return A {@link Page} containing the filtered and paginated job postings,
-     *         or an empty page if none are found
+     * or an empty page if none are found
      */
-    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize,String search) {
+    public Page<JobPosting> getAllJobPostings(int pageNo, int pageSize, String search) {
         search = jobService.escapeSpecialCharacters(search);
         Pageable pageable = PageRequest.of(pageNo, pageSize);
-        return jobPostingRepository.findAllPagedJobPostings(pageable,search);
+        return jobPostingRepository.findAllPagedJobPostings(pageable, search);
     }
 
     /**
@@ -135,4 +135,19 @@ public class JobPostingService {
         return new PageImpl<>(jobs, jobPostings.getPageable(), jobPostings.getTotalElements());
     }
 
+    /**
+     * Checks if a user has already applied to a job
+     *
+     * @param jobId  the ID of the specified job
+     * @param userId the ID of the user applying for the job
+     * @return True if the user has already applied else False
+     */
+    public boolean hasUserAppliedToPostedJob(Long jobId, long userId) {
+        Optional<JobPosting> postedJob = jobPostingRepository.findJobPostingByJobId(jobId);
+        if (postedJob.isPresent()) {
+            Long postedJobId = postedJob.get().getJobPostingId();
+            return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
+        }
+        return false;
+    }
 }

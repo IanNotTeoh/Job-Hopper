@@ -16,10 +16,17 @@
 
         <!-- Top Buttons -->
         <div class="mb-3 border-bottom pb-2 d-flex justify-content-between mt-3">
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary" th:href="@{/main}">
+            <a class="btn btn-md btn-outline-primary" id="outlinePrimary"
+               th:href="@{/main}" th:if="${!fromJobDetail}">
                 &lt; Return to main
             </a>
-            <a class="btn btn-md btn-outline-primary" id="secondary" th:href="@{/profile/redirect-edit-profile}">
+            <a class="btn btn-md btn-outline-primary" id="outlinePrimary2"
+               th:if="${fromJobDetail}"
+               th:href="${backLink}">
+                &lt; Return to Job
+            </a>
+            <a class="btn btn-md btn-outline-primary" id="secondary"
+               th:if="${myProfile}" th:href="@{/profile/redirect-edit-profile}">
                 <svg class="bi bi-pencil-square me-2" fill="currentColor"
                      height="25" viewBox="0 0 16 16"
                      width="25" xmlns="http://www.w3.org/2000/svg">

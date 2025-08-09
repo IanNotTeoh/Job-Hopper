@@ -1,4 +1,5 @@
-Feature: Add Tags To Job
+@post-application
+Feature: Apply for Jobs
 
   Background:
     Given I am logged in as a user
@@ -13,5 +14,8 @@ Feature: Add Tags To Job
       When I submit an application with a message longer than 150 characters
       Then I see an error message in Json "Job application message must not exceed 150 characters."
 
-
+    Scenario: AC8 - Can only apply once
+      Given I have already applied for a job
+      When I attempt to apply again
+      Then I cannot apply again and am shown an already applied error message
 

@@ -19,7 +19,6 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     List<JobApplication> findAll();
 
-    @Query("SELECT f FROM JobApplication f WHERE f.jobApplicationId = " +
-            ":jobApplicationId")
+    @Query("SELECT f FROM JobApplication f WHERE f.jobApplicationId = :jobApplicationId")
     JobApplication findByJobApplicationId(@Param("jobApplicationId") Long jobApplicationId);
 }
