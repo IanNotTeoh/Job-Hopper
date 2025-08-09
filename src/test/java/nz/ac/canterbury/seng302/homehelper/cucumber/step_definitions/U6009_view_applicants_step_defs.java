@@ -25,7 +25,6 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -40,7 +39,6 @@ public class U6009_view_applicants_step_defs {
     private AuthenticationManager authenticationManager;
     @Autowired
     private WebApplicationContext webApplicationContext;
-
 
     @Before
     public void setupMockMvc() {
@@ -110,7 +108,6 @@ public class U6009_view_applicants_step_defs {
                 .andReturn();
 
     }
-
 
     @Then("I am taken to the applicant’s profile page without being able to edit it")
     public void i_am_taken_to_the_applicant_profile_page_without_being_able_to_edit_it() {
