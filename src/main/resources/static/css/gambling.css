@@ -1,13 +1,14 @@
-#jackpotContainer {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+#jackpotTextContainer {
     z-index: 9999;
     pointer-events: none;
 }
 
-#jackpotContainer svg {
+#rabbitLayer {
+    z-index: 9998;;
+    pointer-events: none;
+}
+
+#jackpotTextContainer svg {
     width: 100%;
     height: auto;
     max-width: 80vw;
@@ -19,11 +20,12 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, 0.8); /* semi-transparent black */
-    z-index: 9998; /* must be HIGHER than navbar and jackpotContainer */
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 9990; /* one lower than the rest of the animation elements */
     display: none;
     opacity: 0;
     pointer-events: none;
+    align-items: center;
 }
 
 .jackpot-coin {
@@ -33,18 +35,23 @@
     background-image: url('../images/coin.svg');
     background-size: cover;
     pointer-events: none;
+    z-index: 9992;
 }
 
 .jackpot-rabbit {
     width: 30vw;
     height: auto;
-    background-image: url("../images/rabbit.svg");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    z-index: 9999;
-    bottom: 5%;
     left: 50%;
-    position: absolute;
-    transform: translateX(-50%);
+    top: 50%;
+    position: fixed;
+    pointer-events: none
+}
+
+.jackpot-text {
+    width: 15vw;
+    height: auto;
+    left: 50%;
+    top: 50%;
+    position: fixed;
+    pointer-events: none
 }

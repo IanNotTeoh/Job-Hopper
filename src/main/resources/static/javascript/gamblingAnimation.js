@@ -1,20 +1,23 @@
 gsap.registerPlugin(gsap.MotionPathPlugin)
 
-let numCoins = 100
+let numCoins = 50
 let coins = []
 let screenWidth = window.innerWidth
 let screenHeight = window.innerHeight
+let animationPlaying = false
 
 
 const overlayEl = document.getElementById("jackpotOverlay");
 
-const jackpotAnimationContainer = document.getElementById("jackpotContainer");
+const jackpotTextAnimationContainer = document.getElementById("jackpotText");
 
 window.addEventListener('resize', () => {
-    screenWidth = window.innerWidth;
-    screenHeight = window.innerHeight;
-    clearCoins();
-    spawnCoins();
+    if (animationPlaying) {
+        screenWidth = window.innerWidth;
+        screenHeight = window.innerHeight;
+        clearCoins();
+        spawnCoins();
+    }
 });
 
 function createCoin() {
@@ -36,7 +39,7 @@ function clearCoins() {
 function animateCoin(coin) {
     let scaleFactor = Power3.easeIn(Math.random())
     let duration = 1
-    gsap.set(coin, {y: -300, x: gsap.utils.random(0, screenWidth - 20), scale: 1})
+    gsap.set(coin, {y: -400, x: gsap.utils.random(0, screenWidth - 20), scale: 1})
     gsap.to(coin, {
         y: screenHeight,
         duration: duration,
@@ -55,39 +58,79 @@ function spawnCoins() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-    spawnCoins()
-})
-
-document.addEventListener("DOMContentLoaded", function () {
-
+function playJackpotAnimation() {
+    const rabbit = document.getElementById("jackpotRabbit");
+    gsap.set(rabbit, {
+        xPercent: -50,
+        yPercent: -50,
+        transformOrigin: "50% 50%",
+        transformPerspective: 800,
+        scale: 0.1,
+        opacity: 0,
+        willChange: "transform"
+    });
+    gsap.set(jackpotTextAnimationContainer, {
+        xPercent: -50,
+        yPercent: -50,
+        transformOrigin: "50% 50%",
+        willChange: "transform"
+    })
     const timeline = gsap.timeline({
         onStart: () => {
+            animationPlaying = true;
             overlayEl.style.display = "block";
             gsap.to(overlayEl, {opacity: 1, duration: 0.3, pointerEvents: 'auto'});
+            spawnCoins();
         },
         onComplete: () => {
+            animationPlaying = false;
             gsap.to(overlayEl, {opacity: 0, duration: 0.3, pointerEvents: 'none'});
             overlayEl.style.display = "none";
             clearCoins();
+            rabbit.style.display = "none";
         }
     });
-    timeline.fromTo(jackpotAnimationContainer,
+
+    timeline.fromTo(jackpotTextAnimationContainer,
         {scale: 0.1, opacity: 0},
         {
             scale: 10,
             opacity: 1,
+            y: '-20vh',
             duration: 5,
             rotation: 720,
             ease: "elastic.out(1, 0.4)",
             transformOrigin: "center center"
         }
-    ).to(jackpotAnimationContainer, {
+    ).to(rabbit,
+        {
+            opacity: 1,
+            scale: 1,
+            rotationY: 1080,        // full 3D spin on Y axis
+            rotationX: 360,         // tilt spin on X axis
+            duration: 5,
+            ease: "elastic.out(1, 0.4)",
+        },
+        "<"
+    ).to(jackpotTextAnimationContainer, {
         scale: 0.1,
         opacity: 0,
         duration: 2,
         rotation: 720,
+        y: '-20vh',
         ease: "elastic.in(1, 0.4)",
         transformOrigin: "center center"
-    });
+    }).to(rabbit,
+        {
+            opacity: 0,
+            scale: 0.1,
+            duration: 2,
+            rotationY: "+=360",  // extra spin as it leaves
+            ease: "elastic.in(1, 0.4)"
+        },
+        "<");
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    playJackpotAnimation();
 });
