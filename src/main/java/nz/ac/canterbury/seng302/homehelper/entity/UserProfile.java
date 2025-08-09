@@ -65,7 +65,7 @@ public class UserProfile {
     /**
      * Constructor required by JPA for entity instantiation
      **/
-    protected UserProfile() {
+    public UserProfile() {
         //JPA empty constructor
     }
 

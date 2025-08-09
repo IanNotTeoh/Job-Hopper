@@ -93,6 +93,8 @@ public class JobPosting {
         return jobApplications;
     }
 
+    public void setJobApplications(List<JobApplication> jobApplications) {this.jobApplications = jobApplications;}
+
     public void setJobWorkers(List<UserProfile> jobWorkers) {
         this.jobWorkers = jobWorkers;
     }

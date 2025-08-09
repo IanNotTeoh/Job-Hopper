@@ -192,10 +192,10 @@ public class JobValidator {
     }
 
 
-    public Map<String, String> validateNumWorkers(Long jobPostingId) {
+    public Map<String, String> validateNumApplicantsAccepted(Long jobPostingId) {
         HashMap<String, String> errors = new HashMap<>();
         Optional<JobPosting> posting = jobPostingService.getJobPostingById(jobPostingId);
-        if (posting.isPresent() && posting.get().getRequestedPeople() >= posting.get().getJobWorkers().size()) {
+        if (posting.isPresent() && posting.get().getJobWorkers().size() >= posting.get().getRequestedPeople()) {
                 addErrorsToMap(errors, PEOPLE_ACCEPTED_ERROR_ATTRIBUTE, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR);
             }
         return errors;

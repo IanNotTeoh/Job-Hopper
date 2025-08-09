@@ -1027,7 +1027,7 @@ public class RenovationJobController {
             return LOGGED_IN_ERROR;
         }
 
-        Map<String, String> errors = jobValidator.validateNumWorkers(jobPostingId);
+        Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
         JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).get();
         if (errors == null) {
             List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
@@ -1035,9 +1035,9 @@ public class RenovationJobController {
             posting.setJobWorkers(assignedWorkers);
             jobPostingService.updateJobPosting(posting);
         } else {
-            // Add errors to model?
+            addErrorFields(model, errors);
         }
 
-        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId(); // This might need to go to the applicant profile instead?
     }
 }
