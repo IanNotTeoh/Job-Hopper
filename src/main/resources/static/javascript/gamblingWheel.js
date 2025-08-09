@@ -4,6 +4,8 @@ const wagerInput = document.getElementById("wagerAmount");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const spinButton = spinForm.querySelector("button[type='submit']");
+const spinResultDisplay = document.getElementById("spinResult");
+
 
 const NUM_OF_SEGMENTS = 30;
 const SEGMENT_ANGLE = 360 / NUM_OF_SEGMENTS;
@@ -43,7 +45,7 @@ function angleForSegmentCenter(segmentIndex) {
     return (segmentIndex * SEGMENT_ANGLE) + gsap.utils.random(0, SEGMENT_ANGLE - 1);
 }
 
-function resolveToSegment(segmentIndex) {
+function resolveToSegment(segmentIndex, result) {
     const target = angleForSegmentCenter(segmentIndex);
 
     const normalizedCurrentAngle = ((currentRotation % 360) + 360) % 360;
@@ -64,6 +66,8 @@ function resolveToSegment(segmentIndex) {
             ease: "power3.out",
             onComplete: () => {
                 playJackpotAnimation();
+                // TODO REPLACE WITH ACTUAL POINT GAIN/LOSS EG: -500 POINTS WHEN WE IMPLEMENT POINT CALCULATION
+                showSpinStatus("You rolled " + result);
                 const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
                 gsap.set(wheel, {rotation: normalizedCurrentAngle})
                 currentRotation = normalizedCurrentAngle;
@@ -77,6 +81,8 @@ function resolveToSegment(segmentIndex) {
             duration: SPIN_DURATION,
             ease: "power4.out",
             onComplete: () => {
+                // TODO REPLACE WITH ACTUAL POINT GAIN/LOSS EG: -500 POINTS WHEN WE IMPLEMENT POINT CALCULATION
+                showSpinStatus("You rolled " + result);
                 const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
                 gsap.set(wheel, {rotation: normalizedCurrentAngle})
                 currentRotation = normalizedCurrentAngle;
@@ -92,12 +98,19 @@ function showError(msg) {
     alert(msg);
 }
 
+function showSpinStatus(msg) {
+    spinResultDisplay.textContent = msg;
+    spinResultDisplay.classList.remove("d-none");
+}
+
 spinForm.addEventListener("submit", async (e) => {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     e.preventDefault();
 
     if (isSpinning) return;
+
+    showSpinStatus("Spinning…");
 
     const wager = Number(wagerInput.value);
     if (!Number.isFinite(wager) || wager < 1 || !Number.isSafeInteger(wager)) {
@@ -142,7 +155,7 @@ spinForm.addEventListener("submit", async (e) => {
         }
 
         stopPreSpin();
-        resolveToSegment(data.segmentIndex);
+        resolveToSegment(data.segmentIndex, data.result);
     } catch (err) {
         stopPreSpin();
         isSpinning = false;
