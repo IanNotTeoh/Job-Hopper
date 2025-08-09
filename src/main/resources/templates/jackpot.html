@@ -3,6 +3,8 @@
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Home Helper Main</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -46,7 +48,7 @@
                 <div class="col-12 col-lg-9 d-flex justify-content-center order-1 order-lg-2 wheel-column full-bg-col">
                     <div class="m-3">
                         <div class="wheel-wrap">
-                            <div class="gambling-wheel"></div>
+                            <div class="gambling-wheel" id="wheel"></div>
                             <div class="wheel-pointer"></div>
                         </div>
                     </div>
@@ -55,9 +57,7 @@
         </div>
     </div>
 </div>
-
-
 <script th:src="@{/javascript/gamblingAnimation.js}"></script>
-
+<script th:src="@{/javascript/gamblingWheel.js}"></script>
 </body>
 </html>

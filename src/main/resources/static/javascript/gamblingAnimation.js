@@ -89,9 +89,12 @@ function playJackpotAnimation() {
         onStart: () => {
             animationPlaying = true;
             overlayEl.style.display = "block";
+            rabbit.style.display = "block";
+
             gsap.to(overlayEl, {opacity: 1, duration: 0.3, pointerEvents: 'auto'});
             updateStageSize()
             spawnCoins();
+
         },
         onComplete: () => {
             animationPlaying = false;
@@ -136,18 +139,8 @@ function playJackpotAnimation() {
             opacity: 0,
             scale: 0.1,
             duration: 2,
-            rotationY: "+=360",  // extra spin as it leaves
+            rotationY: "+=360",
             ease: "elastic.in(1, 0.4)"
         },
         "<");
 }
-
-document.getElementById("spinForm").addEventListener("submit", function (e) {
-    e.preventDefault(); // stops form from refreshing page
-
-    const wagerAmount = document.getElementById("wagerAmount").value.trim();
-});
-
-document.addEventListener("DOMContentLoaded", function () {
-    playJackpotAnimation();
-});
