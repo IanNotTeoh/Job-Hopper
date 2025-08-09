@@ -1,105 +1,603 @@
 INSERT INTO locations (street_address, suburb, city, postcode, country)
-VALUES
-    ('1 Riccarton Road', 'Riccarton', 'Christchurch', '8041', 'New Zealand'),
-    ('2 Clarence Street', 'Riccarton', 'Christchurch', '8041', 'New Zealand'),
-    ('3 Hansons Lane', 'Upper Riccarton', 'Christchurch', '8041', 'New Zealand'),
-    ('4 Wainui Street', 'Riccarton', 'Christchurch', '8041', 'New Zealand'),
-    ('5 Mandeville Street', 'Riccarton', 'Christchurch', '8011', 'New Zealand'),
-    ('6 Lincoln Road', 'Addington', 'Christchurch', '8024', 'New Zealand'),
-    ('7 Barrington Street', 'Spreydon', 'Christchurch', '8024', 'New Zealand'),
-    ('8 Colombo Street', 'Sydenham', 'Christchurch', '8023', 'New Zealand'),
-    ('9 Ensors Road', 'Opawa', 'Christchurch', '8023', 'New Zealand'),
-    ('10 Ferry Road', 'Woolston', 'Christchurch', '8023', 'New Zealand'),
-    ('11 Bealey Avenue', 'St Albans', 'Christchurch', '8014', 'New Zealand'),
-    ('12 Rutland Street', 'St Albans', 'Christchurch', '8052', 'New Zealand'),
-    ('13 Papanui Road', 'Merivale', 'Christchurch', '8014', 'New Zealand'),
-    ('14 Idris Road', 'Fendalton', 'Christchurch', '8052', 'New Zealand'),
-    ('15 Clyde Road', 'Ilam', 'Christchurch', '8041', 'New Zealand'),
-    ('16 Maidstone Road', 'Ilam', 'Christchurch', '8041', 'New Zealand'),
-    ('17 Memorial Avenue', 'Burnside', 'Christchurch', '8053', 'New Zealand'),
-    ('18 Wairakei Road', 'Bryndwr', 'Christchurch', '8052', 'New Zealand'),
-    ('19 Innes Road', 'Mairehau', 'Christchurch', '8052', 'New Zealand'),
-    ('20 Marshland Road', 'Shirley', 'Christchurch', '8061', 'New Zealand'),
-    ('21 East Street', 'Allenton', 'Ashburton', '7700', 'New Zealand'),
-    ('22 Kermode Street', 'Hampstead', 'Ashburton', '7700', 'New Zealand'),
-    ('23 Tancred Street', 'Ashburton Central', 'Ashburton', '7700', 'New Zealand'),
-    ('24 Elizabeth Street', 'Netherby', 'Ashburton', '7700', 'New Zealand'),
-    ('25 Walnut Avenue', 'Ashburton Central', 'Ashburton', '7700', 'New Zealand'),
-    ('26 East Belt', 'Ashburton Central', 'Ashburton', '7700', 'New Zealand'),
-    ('27 King Street', 'Temuka', 'Temuka', '7920', 'New Zealand'),
-    ('28 Murray Street', 'Temuka', 'Temuka', '7920', 'New Zealand'),
-    ('29 Talbot Street', 'Geraldine', 'Geraldine', '7930', 'New Zealand'),
-    ('30 Wilson Street', 'Geraldine', 'Geraldine', '7930', 'New Zealand'),
-    ('31 Queen Street', 'Waimate', 'Waimate', '7924', 'New Zealand'),
-    ('32 Shearman Street', 'Waimate', 'Waimate', '7924', 'New Zealand'),
-    ('33 High Street', 'Timaru Central', 'Timaru', '7910', 'New Zealand'),
-    ('34 Stafford Street', 'Timaru Central', 'Timaru', '7910', 'New Zealand'),
-    ('35 Theodosia Street', 'Timaru Central', 'Timaru', '7910', 'New Zealand'),
-    ('36 Otipua Road', 'Timaru South', 'Timaru', '7910', 'New Zealand'),
-    ('37 Wai-iti Road', 'Marchwiel', 'Timaru', '7910', 'New Zealand'),
-    ('38 Evans Street', 'Seaview', 'Timaru', '7910', 'New Zealand'),
-    ('39 Church Street', 'Seaview', 'Timaru', '7910', 'New Zealand'),
-    ('40 King Street', 'Pleasant Point', 'Pleasant Point', '7903', 'New Zealand'),
-    ('41 High Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'),
-    ('42 Victoria Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'),
-    ('43 Alfred Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'),
-    ('44 King Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'),
-    ('45 Percival Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'),
-    ('46 High Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'),
-    ('47 Williams Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'),
-    ('48 Hilton Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'),
-    ('49 Beach Road', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'),
-    ('50 Sewell Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'),
-    ('51 Tainui Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'),
-    ('52 Mackay Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'),
-    ('53 Herbert Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'),
-    ('54 Guinness Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'),
-    ('55 Boundary Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'),
-    ('56 Revell Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'),
-    ('57 Weld Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'),
-    ('58 Hamilton Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'),
-    ('59 Tancred Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'),
-    ('60 Sewell Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'),
-    ('61 George Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('62 Princes Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('63 St Andrew Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('64 Cumberland Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('65 Castle Street', 'North Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('66 Albany Street', 'North Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('67 Great King Street', 'North Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('68 Filleul Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('69 Hanover Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('70 Stafford Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'),
-    ('71 Tay Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'),
-    ('72 Dee Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'),
-    ('73 Kelvin Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'),
-    ('74 Gala Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'),
-    ('75 Don Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'),
-    ('76 Elles Road', 'Strathern', 'Invercargill', '9812', 'New Zealand'),
-    ('77 Otepuni Avenue', 'Strathern', 'Invercargill', '9812', 'New Zealand'),
-    ('78 Victoria Avenue', 'Avenal', 'Invercargill', '9810', 'New Zealand'),
-    ('79 Yarrow Street', 'Gladstone', 'Invercargill', '9810', 'New Zealand'),
-    ('80 Racecourse Road', 'Glengarry', 'Invercargill', '9810', 'New Zealand'),
-    ('81 Maxwell Road', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'),
-    ('82 Seymour Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'),
-    ('83 Scott Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'),
-    ('84 Alfred Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'),
-    ('85 Nelson Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'),
-    ('86 Trafalgar Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'),
-    ('87 Hardy Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'),
-    ('88 Bridge Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'),
-    ('89 Collingwood Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'),
-    ('90 Halifax Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'),
-    ('91 Shotover Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'),
-    ('92 Beach Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'),
-    ('93 Rees Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'),
-    ('94 Stanley Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'),
-    ('95 Gorge Road', 'Queenstown', 'Queenstown', '9300', 'New Zealand'),
-    ('96 Ardmore Street', 'Wanaka', 'Wanaka', '9305', 'New Zealand'),
-    ('97 Helwick Street', 'Wanaka', 'Wanaka', '9305', 'New Zealand'),
-    ('98 Brownston Street', 'Wanaka', 'Wanaka', '9305', 'New Zealand'),
-    ('99 Plantation Road', 'Wanaka', 'Wanaka', '9305', 'New Zealand'),
-    ('100 Lakeside Road', 'Wanaka', 'Wanaka', '9305', 'New Zealand');
+SELECT '1 Riccarton Road', 'Riccarton', 'Christchurch', '8041', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='1 Riccarton Road' AND suburb='Riccarton' AND city='Christchurch' AND postcode='8041' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '2 Clarence Street', 'Riccarton', 'Christchurch', '8041', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='2 Clarence Street' AND suburb='Riccarton' AND city='Christchurch' AND postcode='8041' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '3 Hansons Lane', 'Upper Riccarton', 'Christchurch', '8041', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='3 Hansons Lane' AND suburb='Upper Riccarton' AND city='Christchurch' AND postcode='8041' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '4 Wainui Street', 'Riccarton', 'Christchurch', '8041', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='4 Wainui Street' AND suburb='Riccarton' AND city='Christchurch' AND postcode='8041' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '5 Mandeville Street', 'Riccarton', 'Christchurch', '8011', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='5 Mandeville Street' AND suburb='Riccarton' AND city='Christchurch' AND postcode='8011' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '6 Lincoln Road', 'Addington', 'Christchurch', '8024', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='6 Lincoln Road' AND suburb='Addington' AND city='Christchurch' AND postcode='8024' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '7 Barrington Street', 'Spreydon', 'Christchurch', '8024', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='7 Barrington Street' AND suburb='Spreydon' AND city='Christchurch' AND postcode='8024' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '8 Colombo Street', 'Sydenham', 'Christchurch', '8023', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='8 Colombo Street' AND suburb='Sydenham' AND city='Christchurch' AND postcode='8023' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '9 Ensors Road', 'Opawa', 'Christchurch', '8023', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='9 Ensors Road' AND suburb='Opawa' AND city='Christchurch' AND postcode='8023' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '10 Ferry Road', 'Woolston', 'Christchurch', '8023', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='10 Ferry Road' AND suburb='Woolston' AND city='Christchurch' AND postcode='8023' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '11 Bealey Avenue', 'St Albans', 'Christchurch', '8014', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='11 Bealey Avenue' AND suburb='St Albans' AND city='Christchurch' AND postcode='8014' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '12 Rutland Street', 'St Albans', 'Christchurch', '8052', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='12 Rutland Street' AND suburb='St Albans' AND city='Christchurch' AND postcode='8052' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '13 Papanui Road', 'Merivale', 'Christchurch', '8014', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='13 Papanui Road' AND suburb='Merivale' AND city='Christchurch' AND postcode='8014' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '14 Idris Road', 'Fendalton', 'Christchurch', '8052', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='14 Idris Road' AND suburb='Fendalton' AND city='Christchurch' AND postcode='8052' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '15 Clyde Road', 'Ilam', 'Christchurch', '8041', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='15 Clyde Road' AND suburb='Ilam' AND city='Christchurch' AND postcode='8041' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '16 Maidstone Road', 'Ilam', 'Christchurch', '8041', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='16 Maidstone Road' AND suburb='Ilam' AND city='Christchurch' AND postcode='8041' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '17 Memorial Avenue', 'Burnside', 'Christchurch', '8053', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='17 Memorial Avenue' AND suburb='Burnside' AND city='Christchurch' AND postcode='8053' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '18 Wairakei Road', 'Bryndwr', 'Christchurch', '8052', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='18 Wairakei Road' AND suburb='Bryndwr' AND city='Christchurch' AND postcode='8052' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '19 Innes Road', 'Mairehau', 'Christchurch', '8052', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='19 Innes Road' AND suburb='Mairehau' AND city='Christchurch' AND postcode='8052' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '20 Marshland Road', 'Shirley', 'Christchurch', '8061', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='20 Marshland Road' AND suburb='Shirley' AND city='Christchurch' AND postcode='8061' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '21 East Street', 'Allenton', 'Ashburton', '7700', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='21 East Street' AND suburb='Allenton' AND city='Ashburton' AND postcode='7700' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '22 Kermode Street', 'Hampstead', 'Ashburton', '7700', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='22 Kermode Street' AND suburb='Hampstead' AND city='Ashburton' AND postcode='7700' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '23 Tancred Street', 'Ashburton Central', 'Ashburton', '7700', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='23 Tancred Street' AND suburb='Ashburton Central' AND city='Ashburton' AND postcode='7700' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '24 Elizabeth Street', 'Netherby', 'Ashburton', '7700', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='24 Elizabeth Street' AND suburb='Netherby' AND city='Ashburton' AND postcode='7700' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '25 Walnut Avenue', 'Ashburton Central', 'Ashburton', '7700', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='25 Walnut Avenue' AND suburb='Ashburton Central' AND city='Ashburton' AND postcode='7700' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '26 East Belt', 'Ashburton Central', 'Ashburton', '7700', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='26 East Belt' AND suburb='Ashburton Central' AND city='Ashburton' AND postcode='7700' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '27 King Street', 'Temuka', 'Temuka', '7920', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='27 King Street' AND suburb='Temuka' AND city='Temuka' AND postcode='7920' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '28 Murray Street', 'Temuka', 'Temuka', '7920', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='28 Murray Street' AND suburb='Temuka' AND city='Temuka' AND postcode='7920' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '29 Talbot Street', 'Geraldine', 'Geraldine', '7930', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='29 Talbot Street' AND suburb='Geraldine' AND city='Geraldine' AND postcode='7930' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '30 Wilson Street', 'Geraldine', 'Geraldine', '7930', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='30 Wilson Street' AND suburb='Geraldine' AND city='Geraldine' AND postcode='7930' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '31 Queen Street', 'Waimate', 'Waimate', '7924', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='31 Queen Street' AND suburb='Waimate' AND city='Waimate' AND postcode='7924' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '32 Shearman Street', 'Waimate', 'Waimate', '7924', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='32 Shearman Street' AND suburb='Waimate' AND city='Waimate' AND postcode='7924' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '33 High Street', 'Timaru Central', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='33 High Street' AND suburb='Timaru Central' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '34 Stafford Street', 'Timaru Central', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='34 Stafford Street' AND suburb='Timaru Central' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '35 Theodosia Street', 'Timaru Central', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='35 Theodosia Street' AND suburb='Timaru Central' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '36 Otipua Road', 'Timaru South', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='36 Otipua Road' AND suburb='Timaru South' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '37 Wai-iti Road', 'Marchwiel', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='37 Wai-iti Road' AND suburb='Marchwiel' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '38 Evans Street', 'Seaview', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='38 Evans Street' AND suburb='Seaview' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '39 Church Street', 'Seaview', 'Timaru', '7910', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='39 Church Street' AND suburb='Seaview' AND city='Timaru' AND postcode='7910' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '40 King Street', 'Pleasant Point', 'Pleasant Point', '7903', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='40 King Street' AND suburb='Pleasant Point' AND city='Pleasant Point' AND postcode='7903' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '41 High Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='41 High Street' AND suburb='Rangiora' AND city='Rangiora' AND postcode='7400' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '42 Victoria Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='42 Victoria Street' AND suburb='Rangiora' AND city='Rangiora' AND postcode='7400' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '43 Alfred Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='43 Alfred Street' AND suburb='Rangiora' AND city='Rangiora' AND postcode='7400' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '44 King Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='44 King Street' AND suburb='Rangiora' AND city='Rangiora' AND postcode='7400' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '45 Percival Street', 'Rangiora', 'Rangiora', '7400', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='45 Percival Street' AND suburb='Rangiora' AND city='Rangiora' AND postcode='7400' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '46 High Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='46 High Street' AND suburb='Kaiapoi' AND city='Kaiapoi' AND postcode='7630' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '47 Williams Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='47 Williams Street' AND suburb='Kaiapoi' AND city='Kaiapoi' AND postcode='7630' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '48 Hilton Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='48 Hilton Street' AND suburb='Kaiapoi' AND city='Kaiapoi' AND postcode='7630' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '49 Beach Road', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='49 Beach Road' AND suburb='Kaiapoi' AND city='Kaiapoi' AND postcode='7630' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '50 Sewell Street', 'Kaiapoi', 'Kaiapoi', '7630', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='50 Sewell Street' AND suburb='Kaiapoi' AND city='Kaiapoi' AND postcode='7630' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '51 Tainui Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='51 Tainui Street' AND suburb='Greymouth' AND city='Greymouth' AND postcode='7805' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '52 Mackay Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='52 Mackay Street' AND suburb='Greymouth' AND city='Greymouth' AND postcode='7805' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '53 Herbert Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='53 Herbert Street' AND suburb='Greymouth' AND city='Greymouth' AND postcode='7805' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '54 Guinness Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='54 Guinness Street' AND suburb='Greymouth' AND city='Greymouth' AND postcode='7805' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '55 Boundary Street', 'Greymouth', 'Greymouth', '7805', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='55 Boundary Street' AND suburb='Greymouth' AND city='Greymouth' AND postcode='7805' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '56 Revell Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='56 Revell Street' AND suburb='Hokitika' AND city='Hokitika' AND postcode='7810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '57 Weld Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='57 Weld Street' AND suburb='Hokitika' AND city='Hokitika' AND postcode='7810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '58 Hamilton Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='58 Hamilton Street' AND suburb='Hokitika' AND city='Hokitika' AND postcode='7810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '59 Tancred Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='59 Tancred Street' AND suburb='Hokitika' AND city='Hokitika' AND postcode='7810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '60 Sewell Street', 'Hokitika', 'Hokitika', '7810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='60 Sewell Street' AND suburb='Hokitika' AND city='Hokitika' AND postcode='7810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '61 George Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='61 George Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '62 Princes Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='62 Princes Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '63 St Andrew Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='63 St Andrew Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '64 Cumberland Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='64 Cumberland Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '65 Castle Street', 'North Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='65 Castle Street' AND suburb='North Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '66 Albany Street', 'North Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='66 Albany Street' AND suburb='North Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '67 Great King Street', 'North Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='67 Great King Street' AND suburb='North Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '68 Filleul Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='68 Filleul Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '69 Hanover Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='69 Hanover Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '70 Stafford Street', 'Central Dunedin', 'Dunedin', '9016', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='70 Stafford Street' AND suburb='Central Dunedin' AND city='Dunedin' AND postcode='9016' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '71 Tay Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='71 Tay Street' AND suburb='Invercargill Central' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '72 Dee Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='72 Dee Street' AND suburb='Invercargill Central' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '73 Kelvin Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='73 Kelvin Street' AND suburb='Invercargill Central' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '74 Gala Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='74 Gala Street' AND suburb='Invercargill Central' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '75 Don Street', 'Invercargill Central', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='75 Don Street' AND suburb='Invercargill Central' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '76 Elles Road', 'Strathern', 'Invercargill', '9812', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='76 Elles Road' AND suburb='Strathern' AND city='Invercargill' AND postcode='9812' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '77 Otepuni Avenue', 'Strathern', 'Invercargill', '9812', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='77 Otepuni Avenue' AND suburb='Strathern' AND city='Invercargill' AND postcode='9812' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '78 Victoria Avenue', 'Avenal', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='78 Victoria Avenue' AND suburb='Avenal' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '79 Yarrow Street', 'Gladstone', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='79 Yarrow Street' AND suburb='Gladstone' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '80 Racecourse Road', 'Glengarry', 'Invercargill', '9810', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='80 Racecourse Road' AND suburb='Glengarry' AND city='Invercargill' AND postcode='9810' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '81 Maxwell Road', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='81 Maxwell Road' AND suburb='Blenheim Central' AND city='Blenheim' AND postcode='7201' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '82 Seymour Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='82 Seymour Street' AND suburb='Blenheim Central' AND city='Blenheim' AND postcode='7201' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '83 Scott Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='83 Scott Street' AND suburb='Blenheim Central' AND city='Blenheim' AND postcode='7201' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '84 Alfred Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='84 Alfred Street' AND suburb='Blenheim Central' AND city='Blenheim' AND postcode='7201' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '85 Nelson Street', 'Blenheim Central', 'Blenheim', '7201', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='85 Nelson Street' AND suburb='Blenheim Central' AND city='Blenheim' AND postcode='7201' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '86 Trafalgar Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='86 Trafalgar Street' AND suburb='Nelson Central' AND city='Nelson' AND postcode='7010' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '87 Hardy Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='87 Hardy Street' AND suburb='Nelson Central' AND city='Nelson' AND postcode='7010' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '88 Bridge Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='88 Bridge Street' AND suburb='Nelson Central' AND city='Nelson' AND postcode='7010' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '89 Collingwood Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='89 Collingwood Street' AND suburb='Nelson Central' AND city='Nelson' AND postcode='7010' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '90 Halifax Street', 'Nelson Central', 'Nelson', '7010', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='90 Halifax Street' AND suburb='Nelson Central' AND city='Nelson' AND postcode='7010' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '91 Shotover Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='91 Shotover Street' AND suburb='Queenstown' AND city='Queenstown' AND postcode='9300' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '92 Beach Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='92 Beach Street' AND suburb='Queenstown' AND city='Queenstown' AND postcode='9300' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '93 Rees Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='93 Rees Street' AND suburb='Queenstown' AND city='Queenstown' AND postcode='9300' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '94 Stanley Street', 'Queenstown', 'Queenstown', '9300', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='94 Stanley Street' AND suburb='Queenstown' AND city='Queenstown' AND postcode='9300' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '95 Gorge Road', 'Queenstown', 'Queenstown', '9300', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='95 Gorge Road' AND suburb='Queenstown' AND city='Queenstown' AND postcode='9300' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '96 Ardmore Street', 'Wanaka', 'Wanaka', '9305', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='96 Ardmore Street' AND suburb='Wanaka' AND city='Wanaka' AND postcode='9305' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '97 Helwick Street', 'Wanaka', 'Wanaka', '9305', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='97 Helwick Street' AND suburb='Wanaka' AND city='Wanaka' AND postcode='9305' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '98 Brownston Street', 'Wanaka', 'Wanaka', '9305', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='98 Brownston Street' AND suburb='Wanaka' AND city='Wanaka' AND postcode='9305' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '99 Plantation Road', 'Wanaka', 'Wanaka', '9305', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='99 Plantation Road' AND suburb='Wanaka' AND city='Wanaka' AND postcode='9305' AND country='New Zealand'
+);
+
+INSERT INTO locations (street_address, suburb, city, postcode, country)
+SELECT '100 Lakeside Road', 'Wanaka', 'Wanaka', '9305', 'New Zealand'
+    WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE street_address='100 Lakeside Road' AND suburb='Wanaka' AND city='Wanaka' AND postcode='9305' AND country='New Zealand'
+);
+
 
 INSERT INTO renovation_record (name, description, created_time_stamp, user_id, is_public, location_id)
 SELECT 'Kitchen Renovation #1',
@@ -3695,7 +4193,8 @@ WHERE job.name = 'Job 100'
                     AND room_id = 1);
 
 INSERT INTO job_posting (job_id, requested_people, point_value)
-SELECT j.job_id, 1 AS requested_people, 50 AS point_value
+SELECT j.job_id, 1, 50
 FROM job j
-         LEFT JOIN job_posting jp ON jp.job_id = j.job_id
-WHERE jp.job_posting_id IS NULL;
+WHERE NOT EXISTS (
+    SELECT 1 FROM job_posting jp WHERE jp.job_id = j.job_id
+);
