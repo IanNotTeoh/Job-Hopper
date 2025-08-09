@@ -27,6 +27,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
 
 import java.util.List;
 import java.util.Objects;
@@ -116,7 +117,7 @@ class RenovationJobControllerDetailsIntegrationTest {
     }
 
     @Test
-    void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToIndex() throws Exception {
+    void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToMain() throws Exception {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
@@ -245,5 +246,71 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(view().name("jobDetails"))
                 .andExpect(model().attributeExists("userOwnsJob"))
                 .andExpect(model().attribute("userOwnsJob", false));
+    }
+
+    @Test
+    void viewPostedJob_UserOwnsThisJob_CanEditJob() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attributeExists("userOwnsJob"))
+                .andExpect(model().attribute("userOwnsJob", true));
+    }
+
+    @Test
+    void viewPostedJobFromSearch_BackToSearch_SearchParametersRetained() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        SecurityContextHolder.clearContext();
+        saveUser(otherUser);
+
+        MvcResult result = mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId())
+                        .param("browsePageNo", "1")
+                        .param("browsePageSize", "10")
+                        .param("searchString", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetails"))
+                .andExpect(model().attributeExists("fromSearch"))
+                .andExpect(model().attribute("fromSearch", true))
+                .andReturn();
+        Assertions.assertNotNull(result.getModelAndView());
+        ModelMap modelMap = result.getModelAndView().getModelMap();
+        mockMvc.perform(get("/main")
+                        .param("pageNo", modelMap.get("browsePageNo").toString())
+                        .param("pageSize", modelMap.get("browsePageSize").toString())
+                        .param("searchString", modelMap.get("searchString").toString()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main"))
+                .andExpect(model().attribute("pageNo", 1))
+                .andExpect(model().attribute("pageSize", 10))
+                .andExpect(model().attribute("searchString", ""))
+                .andReturn();
+    }
+
+    @Test
+    void testDetailsPage_JobDoesNotExist_RedirectsToMain() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), -1L))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/main"));
+    }
+
+    @Test
+    void testDetailsPage_JobInvalid_RedirectsToMain() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+
+        mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), "notAnId"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/main"));
     }
 }
