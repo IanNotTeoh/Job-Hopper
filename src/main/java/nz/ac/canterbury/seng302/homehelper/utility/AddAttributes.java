@@ -194,12 +194,13 @@ public class AddAttributes {
      * @param allJobs     to display on the page
      * @param jobPicPaths the image file paths of the job images
      */
-    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths) {
+    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths, String searchString) {
         model.addAttribute("allJobPostings", allJobs);
         model.addAttribute("allJobPicPaths", jobPicPaths);
         model.addAttribute("pageNo", allJobs.getNumber());
         model.addAttribute("pageSize", allJobs.getSize());
         model.addAttribute("totalNumPages", allJobs.getTotalPages());
         model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
+        model.addAttribute("searchString", searchString);
     }
 }

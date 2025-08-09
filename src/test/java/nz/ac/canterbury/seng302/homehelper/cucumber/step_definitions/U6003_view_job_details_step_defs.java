@@ -137,7 +137,7 @@ public class U6003_view_job_details_step_defs {
     @Then("I can see an ‘Edit’ button that brings me to a form for editing the job")
     public void i_can_see_an_edit_button_that_brings_me_to_a_form_for_editing_the_job() throws Exception {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertThat(content, containsString("Edit job"));
+        assertThat(content, containsString("Edit Job"));
 
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
