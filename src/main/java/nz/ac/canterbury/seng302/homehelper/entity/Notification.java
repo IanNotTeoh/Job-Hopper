@@ -25,18 +25,23 @@ public class Notification {
     @JoinColumn(name = "user_id", nullable = false)
     private UserProfile recipient;
 
+    @Column(nullable = false)
+    private boolean read;
+
 
     public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient) {
         this.message = message;
         this.date = date;
         this.jobPosting = jobPosting;
         this.recipient = recipient;
+        this.read = false;
     }
 
     public Notification(String message, LocalDateTime date, UserProfile recipient) {
         this.message = message;
         this.date = date;
         this.recipient = recipient;
+        this.read = false;
     }
 
     /**
@@ -55,4 +60,5 @@ public class Notification {
     public JobPosting getJobPosting() {return jobPosting;}
     public void setRecipient(UserProfile recipient) {this.recipient = recipient;}
     public UserProfile getRecipient() {return recipient;}
+    public boolean getRead() {return read;}
 }
