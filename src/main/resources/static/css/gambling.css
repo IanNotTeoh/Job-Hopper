@@ -57,20 +57,37 @@
 }
 
 :root {
-    --wheel-size: 50vmin;
+    --wheel-size: 60vmin;
     --pointer-w: 2vmin;
-    --pointer-h: 4vmin;
+    --pointer-h: 2vmin;
     --pointer-overlap: 0.8vmin;
 }
 
 .wheel-wrap {
-    position: fixed;
-    left: 50%;
-    top: 50%;
+    position: relative;
     width: var(--wheel-size);
     height: var(--wheel-size);
-    transform: translate(-50%, -50%);
     pointer-events: none;
+}
+
+.wager-button {
+    color: #5699e3;
+    border: 2px solid #5699e3;
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.wager-button:hover {
+    background-color: #5699e3;
+    color: white;
+    transform: scale(1.1);
+}
+
+.wheel-column {
+    background-color: #001A59;
 }
 
 .gambling-wheel {

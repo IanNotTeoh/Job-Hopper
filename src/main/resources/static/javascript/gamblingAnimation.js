@@ -131,6 +131,12 @@ function playJackpotAnimation() {
         "<");
 }
 
+document.getElementById("spinForm").addEventListener("submit", function (e) {
+    e.preventDefault(); // stops form from refreshing page
+
+    const wagerAmount = document.getElementById("wagerAmount").value.trim();
+});
+
 document.addEventListener("DOMContentLoaded", function () {
     playJackpotAnimation();
 });

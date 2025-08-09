@@ -15,6 +15,7 @@
 <body id="pageWithNavbar" style="overflow-x: hidden;">
 
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<!--hidden jackpot animation overlay-->
 <div id="jackpotOverlay">
     <!-- different z axis layers to control which animations show over each other -->
     <div id="rabbitLayer">
@@ -25,10 +26,36 @@
     </div>
 
 </div>
-<div class="wheel-wrap">
-    <div class="gambling-wheel"></div>
-    <div class="wheel-pointer"></div>
+
+<div class="container my-5">
+    <div class="card shadow w-100">
+        <div class="card-body p-0"> <!-- remove card body padding -->
+            <div class="row g-0 align-items-center"> <!-- g-0 removes gutters -->
+                <!-- Left: controls -->
+                <div class="col-12 col-lg-3 order-2 order-lg-1 bg-light full-bg-col">
+                    <form class="p-3" id="spinForm">
+                        <label class="form-label h6 fw-semibold" for="wagerAmount">Wager Amount</label>
+                        <input class="form-control mb-2 w-100" id="wagerAmount" min="1" name="wagerAmount"
+                               type="number">
+                        <button class="btn btn-primary w-100" type="submit">Spin</button>
+                    </form>
+                </div>
+
+                <!-- Right: wheel -->
+                <div class="col-12 col-lg-9 d-flex justify-content-center order-1 order-lg-2 wheel-column full-bg-col">
+                    <div class="m-3">
+                        <div class="wheel-wrap">
+                            <div class="gambling-wheel"></div>
+                            <div class="wheel-pointer"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+
 <script th:src="@{/javascript/gamblingAnimation.js}"></script>
 
 </body>
