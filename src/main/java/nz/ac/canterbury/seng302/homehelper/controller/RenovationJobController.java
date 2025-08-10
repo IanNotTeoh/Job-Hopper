@@ -944,6 +944,10 @@ public class RenovationJobController {
             response.put("redirect", REDIRECT_MAIN);
             return response;
         }
+        if (jobService.getOneJob(jobId).get().getCompleted()) {
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED));
+            return response;
+        }
         if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
