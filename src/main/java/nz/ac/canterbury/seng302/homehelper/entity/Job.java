@@ -40,8 +40,8 @@ public class Job {
     @Column
     private LocalDate dueDate;
 
-    @Column
-    private boolean isCompleted;
+    @Column(nullable = false)
+    private boolean isCompleted = false;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
