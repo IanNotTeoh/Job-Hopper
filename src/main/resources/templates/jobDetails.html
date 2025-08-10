@@ -18,6 +18,7 @@
     <script th:src="@{/javascript/openApplicantsTab.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/javascript/jobPopup.js}"></script>
+    <script th:src="@{/javascript/markJobCompletion.js}"></script>
 </head>
 
 <body id="pageWithNavbar">
@@ -80,12 +81,9 @@
                    data-bs-toggle="modal"
                    id="primary"
                    tabindex="0"
-                   th:attr="data-userid=${userId}, data-id=${renovation.getRenovationId()}"
-                   th:if="${!isPosted && userOwnsJob}">>
-                    <svg class="bi bi-send" fill="currentColor" height="18" viewBox="0 0 16 16"
-                         width="18" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
-                    </svg>
+                   th:attr="data-userid=${userId}, data-jobid=${jobId}"
+                   th:if="${isPosted && !isCompleted && userOwnsJob}">
+                    <!-- TODO: insert SVG here -->
                     Mark as Completed
                 </a>
                 <button class="btn btn-primary" data-bs-target="#ApplicationModal"
@@ -381,40 +379,41 @@
             </div>
         </div>
     </div>
-</div>
 
-<div aria-hidden="true" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false"
-     id="completeJobModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered custom-modal-width">
-        <form id="completeJobForm" method="post">
-            <div class="modal-content">
-                <!--                THIS IS NOT COPY PASTED, DYLAN, THIS IS YOUR REMINDER TO CHECK WHETHER THIS IS NECESSARY-->
-                <!--                TODO: identify whether csrf is necessary for the functionality of this task             -->
-                <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
-                <div class="modal-header">
-                    <h5 class="modal-title" id="h5Title">Mark Job as Completed</h5>
-                </div>
-                <div class="modal-body">
-                    <!-- TODO: update this message when the final implementation is done to better present the user with relevant information -->
-                    Are you sure you want to mark this job as completed? This action cannot be undone.
-                </div>
-                <div class="modal-footer">
-                    <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;">
-                        <button class="btn btn-d btn-primary"
-                                data-bs-dismiss="modal"
-                                id="secondary" type="button">
-                            Cancel
-                        </button>
-                        <button class="btn btn-md btn-primary"
-                                id="mark_complete_confirm" type="submit">
-                            Delete
-                        </button>
+    <div aria-hidden="true" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false"
+         id="completeJobModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered custom-modal-width">
+            <form id="completeJobForm" method="post">
+                <div class="modal-content">
+                    <!--    THIS IS NOT COPY PASTED, DYLAN, THIS IS YOUR REMINDER TO CHECK WHETHER THIS IS NECESSARY-->
+                    <!--    TODO: identify whether csrf is necessary for the functionality of this task             -->
+                    <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="h5Title">Mark Job as Completed</h5>
+                    </div>
+                    <div class="modal-body">
+                        <!-- TODO: update this message when the final implementation is done to better present the user with relevant information -->
+                        Are you sure you want to mark this job as completed? This action cannot be undone.
+                    </div>
+                    <div class="modal-footer">
+                        <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;">
+                            <button class="btn btn-d btn-primary"
+                                    data-bs-dismiss="modal"
+                                    id="secondary" type="button">
+                                Cancel
+                            </button>
+                            <button class="btn btn-md btn-primary"
+                                    id="mark_complete_confirm" type="submit">
+                                Delete
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
+
 
 </body>
 </html>

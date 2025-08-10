@@ -1012,7 +1012,49 @@ public class RenovationJobController {
      * @param jobId       the ID of the job posting
      * @param model       the model to be updated with the attribute
      */
-    public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model){
+    public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model) {
         model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
+    }
+
+    /**
+     *
+     */
+    @PostMapping("/job/complete/{userId}/{jobId}")
+    public String markJobComplete(@PathVariable("userId") Long userId,
+                                  @PathVariable("jobId") Long jobId,
+                                  @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                  Model model) {
+        logger.info("POST /job/complete/{}/{}", userId, jobId);
+
+        String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty()) {
+            return REDIRECT_HOME;
+        }
+
+        //TODO: Determine if this is necessary
+        //model.addAttribute(USER_OWNS_JOB, true);
+        Job job = displayJob.get();
+        logger.info("job's completeness: {}", job.getCompleted());
+
+        if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
+            try {
+                job.setCompleted(true);
+                jobService.updateJob(job);
+            } catch (Exception e) {
+                logger.error(e.getMessage());
+            }
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            logger.info("job's completeness after: {}", job.getCompleted());
+            return REDIRECT_RENOVATION + userId + "/job/" + jobId;
+        } else {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
     }
 }
