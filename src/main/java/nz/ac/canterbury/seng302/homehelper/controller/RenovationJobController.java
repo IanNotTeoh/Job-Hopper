@@ -1021,7 +1021,19 @@ public class RenovationJobController {
     }
 
     /**
+     * Handles the HTTP POST request for marking a job as complete.
+     * Though the 'isComplete' attribute is always present for a job, this can only be done when the job is posted
+     * for the sake of good design.
+     * This method also checks for whether the user is logged in, if they own the job, and that it has not already been
+     * completed - as marking a job as complete is a permanent operation, a job should never be completable more than
+     * once.
      *
+     * @param userId          The ID of the user attempting to mark the job as complete
+     * @param jobId           The ID of the job that is to be marked as completed
+     * @param selectedRoomIds Optional list of Room IDs for the job in question, passed to the job details page as necessary
+     * @param model           The model that we are setting the attributes of
+     * @return The string representation of the HTML page that this method leads to - if the operation is valid and
+     * the job is correctly marked as completed, then this will be the job details page.
      */
     @PostMapping("/job/complete/{userId}/{jobId}")
     public String markJobComplete(@PathVariable("userId") Long userId,
@@ -1038,10 +1050,8 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
 
-        //TODO: Determine if this is necessary
-        //model.addAttribute(USER_OWNS_JOB, true);
+        model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
-        logger.info("job's completeness: {}", job.getCompleted());
 
         if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
             try {
@@ -1053,7 +1063,6 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
-            logger.info("job's completeness after: {}", job.getCompleted());
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
