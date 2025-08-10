@@ -21,4 +21,13 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     @Query("SELECT f FROM JobApplication f WHERE f.jobApplicationId = :jobApplicationId")
     JobApplication findByJobApplicationId(@Param("jobApplicationId") Long jobApplicationId);
+
+    @Query("""
+    SELECT ja
+    FROM JobPosting jp
+    JOIN jp.jobApplications ja
+    WHERE jp.jobPostingId = :jobPostingId
+    AND ja.user.id = :userId
+    """)
+    JobApplication findByUserAndJobPostingId(@Param("jobPostingId") Long jobPostingId, @Param("userId") Long userId);
 }

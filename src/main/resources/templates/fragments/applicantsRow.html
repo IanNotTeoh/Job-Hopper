@@ -1,4 +1,4 @@
-<div th:fragment="applicantsRow (jobApplication)">
+<div th:fragment="applicantsRow (jobApplication)" xmlns:th="http://www.w3.org/1999/xhtml">
     <div class="row g-3 py-3 border-bottom align-items-stretch">
         <!-- Left side: profile + name + message -->
         <div class="col-12 col-md-8 d-flex flex-column justify-content-start">
@@ -73,7 +73,11 @@
                 <div class="modal-footer">
                     <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary" type="button">Cancel
                     </button>
-                    <button class="btn btn-primary" id="secondaryFull" type="button">Accept</button>
+                    <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}
+                        (jobPostingId=${jobApplication.id},ownerId=${userId},
+                        applicantId=${jobApplication.applicant.uid})}">
+                        <button class="btn btn-primary" id="secondaryFull" type="submit">Accept</button>
+                    </form>
                 </div>
             </div>
         </div>

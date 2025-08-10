@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
@@ -171,5 +172,15 @@ public class JobApplicationService {
                 applicationMessageLine
         );
         sendEmailService.sendEmail(email, subject, messageContent);
+    }
+
+
+    public JobApplication getJobApplicationByUserAndJobPostingId(Long userId, Long jobPostingId) {
+        return jobApplicationRepository.findByUserAndJobPostingId(jobPostingId, userId);
+    }
+
+
+    public void deleteJobApplication(JobApplication jobApplication) {
+        jobApplicationRepository.delete(jobApplication);
     }
 }

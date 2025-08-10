@@ -1017,7 +1017,7 @@ public class RenovationJobController {
     }
 
 
-    @PostMapping("/job/{jobPostingId}/owner/{ownerId}/accept/applicant/{applicantId}")
+    @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}")
     public String acceptApplicant( @PathVariable Long ownerId,
                                    @PathVariable Long jobPostingId,
                                    @PathVariable Long applicantId,
@@ -1029,15 +1029,23 @@ public class RenovationJobController {
 
         Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
         JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).get();
-        if (errors == null) {
+        if (errors == null || errors.isEmpty()) {
             List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
             assignedWorkers.add(userService.getUserById(applicantId).get());
             posting.setJobWorkers(assignedWorkers);
+
+            JobApplication application = jobApplicationService.getJobApplicationByUserAndJobPostingId(applicantId, jobPostingId);
+            logger.info("Application: " + application);
+
+            jobApplicationService.deleteJobApplication(jobApplicationService.getJobApplicationByUserAndJobPostingId(applicantId, jobPostingId));
             jobPostingService.updateJobPosting(posting);
+
+            application = jobApplicationService.getJobApplicationByUserAndJobPostingId(applicantId, jobPostingId);
+            logger.info("Application: " + application);
         } else {
             addErrorFields(model, errors);
         }
 
-        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId(); // This might need to go to the applicant profile instead?
+        return "redirect:/renovation/" + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
 }
