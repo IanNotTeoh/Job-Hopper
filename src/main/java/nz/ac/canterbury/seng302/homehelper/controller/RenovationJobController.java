@@ -1017,10 +1017,11 @@ public class RenovationJobController {
     }
 
 
-    @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}")
+    @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}")
     public String acceptApplicant( @PathVariable Long ownerId,
                                    @PathVariable Long jobPostingId,
                                    @PathVariable Long applicantId,
+                                   @PathVariable Long applicationId,
                                    Model model ) {
         if (!sessionValidator.isUserLoggedIn(ownerId)) {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
@@ -1028,24 +1029,39 @@ public class RenovationJobController {
         }
 
         Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
-        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).get();
+        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
         if (errors == null || errors.isEmpty()) {
+            assert posting != null;
             List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
-            assignedWorkers.add(userService.getUserById(applicantId).get());
+            assignedWorkers.add(userService.getUserById(applicantId).orElse(null));
             posting.setJobWorkers(assignedWorkers);
 
-            JobApplication application = jobApplicationService.getJobApplicationByUserAndJobPostingId(applicantId, jobPostingId);
-            logger.info("Application: " + application);
-
-            jobApplicationService.deleteJobApplication(jobApplicationService.getJobApplicationByUserAndJobPostingId(applicantId, jobPostingId));
+            jobApplicationService.deleteJobApplication(jobApplicationService.getJobApplicationById(applicationId));
             jobPostingService.updateJobPosting(posting);
-
-            application = jobApplicationService.getJobApplicationByUserAndJobPostingId(applicantId, jobPostingId);
-            logger.info("Application: " + application);
         } else {
             addErrorFields(model, errors);
         }
 
+        assert posting != null;
+        return "redirect:/renovation/" + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+    }
+
+
+    @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
+    public String rejectApplicant( @PathVariable Long ownerId,
+                                   @PathVariable Long jobPostingId,
+                                   @PathVariable Long applicationId,
+                                   Model model ) {
+        if (!sessionValidator.isUserLoggedIn(ownerId)) {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            return LOGGED_IN_ERROR;
+        }
+
+        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+        jobApplicationService.deleteJobApplication(jobApplicationService.getJobApplicationById(applicationId));
+        jobPostingService.updateJobPosting(posting);
+
+        assert posting != null;
         return "redirect:/renovation/" + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
 }

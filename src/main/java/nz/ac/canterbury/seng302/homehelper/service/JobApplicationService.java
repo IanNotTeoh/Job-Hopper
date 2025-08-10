@@ -79,7 +79,7 @@ public class JobApplicationService {
         JobPosting jobPosting =
                 jobPostingRepository.findJobPostingByJobId(jobId).orElseThrow(() -> new RuntimeException("JobPosting not found"));
         JobApplication jobApplication = new JobApplication(userProfile,
-                message);
+                message, jobPosting);
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
@@ -175,12 +175,13 @@ public class JobApplicationService {
     }
 
 
-    public JobApplication getJobApplicationByUserAndJobPostingId(Long userId, Long jobPostingId) {
-        return jobApplicationRepository.findByUserAndJobPostingId(jobPostingId, userId);
+    public JobApplication getJobApplicationById(Long applicationId) {
+        return jobApplicationRepository.findByJobApplicationId(applicationId);
     }
 
 
+    @Transactional
     public void deleteJobApplication(JobApplication jobApplication) {
-        jobApplicationRepository.delete(jobApplication);
+        jobApplicationRepository.deleteByJobApplicationId(jobApplication.getJobApplicationId());
     }
 }
