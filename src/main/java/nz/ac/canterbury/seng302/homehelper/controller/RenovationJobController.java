@@ -326,13 +326,16 @@ public class RenovationJobController {
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
-
+            if (displayJob.get().getCompleted()) {
+                errors.put(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED);
+            }
             boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
             if (shouldCheckJobLocation) {
                 locationValidator.validFormatJobLocation(suburb, city, errors);
             }
             boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
             existingImages = getExistingImagesAndValidate(existingImages, jobImages, jobImagesUploaded, errors);
+
             if (errors.isEmpty()) {
                 try {
                     updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
