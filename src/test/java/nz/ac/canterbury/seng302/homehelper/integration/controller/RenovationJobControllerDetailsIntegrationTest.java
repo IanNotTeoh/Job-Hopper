@@ -13,6 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +32,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.List;
 import java.util.Objects;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_COMPLETED;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_APPLICATION_MESSAGE_ERROR;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -61,6 +65,8 @@ class RenovationJobControllerDetailsIntegrationTest {
     private JobPostingService jobPostingService;
     @Autowired
     private JobApplicationService jobApplicationService;
+    @Autowired
+    private JobService jobService;
 
 
     @BeforeEach
@@ -269,5 +275,43 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), -1L))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/main"));
+    }
+
+    @Test
+    void testMarkJobAsComplete_JobExists_RedirectsToJobDetails() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().is3xxRedirection());
+        Assertions.assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+    }
+
+    @Test
+    void testCannotApplyCompletedJob_JobExists_ErrorsPut() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setCompleted(true);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        mockMvc.perform(post("/job/" + testJob.getJobId() + "/application/" + validUser.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.errors.jobApplicationMessageError").value(JOB_ALREADY_COMPLETED));
+    }
+
+    @Test
+    void testCannotEditCompletedJob_JobExists_ErrorsPut() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setCompleted(true);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/edit/" + renovationRecord.getRenovationId() + "/" + testJob.getJobId())
+                        .param("jobName", testJob.getName())
+                        .param("jobDescription", testJob.getDescription())
+                        .param("jobDate", "01/01/2000"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED));
     }
 }
