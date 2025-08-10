@@ -8,6 +8,7 @@ import java.security.SecureRandom;
 @Service
 public class SpinService {
     private static final int JACKPOT_INDEX = 0;
+    //    array made by ChatGPT
     private static final String[] WHEEL_SEGMENTS = new String[]{
             /*  0 */ "jackpot",
             /*  1 */ "0x",

@@ -102,7 +102,7 @@
     height: 100%;
     border-radius: 50%;
     background-image: conic-gradient(
-        /* Segment 0  - jackpot */ gold 0deg 12deg,
+        /*ChatGPT helped to generate the segments*/ /* Segment 0  - jackpot */ gold 0deg 12deg,
                 /* Segment 1  - 0x */ gray 12deg 24deg,
                 /* Segment 2  - 0.5x */ lightblue 24deg 36deg,
                 /* Segment 3  - 1.5x */ lightgreen 36deg 48deg,
@@ -163,6 +163,7 @@
     border-bottom-color: lightgrey !important;
 }
 
+/*pointer made with the aid of chat gpt*/
 .wheel-pointer {
     position: absolute;
     left: 50%;
