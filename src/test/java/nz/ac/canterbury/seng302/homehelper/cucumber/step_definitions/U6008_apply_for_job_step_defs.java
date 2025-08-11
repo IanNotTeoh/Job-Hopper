@@ -116,7 +116,7 @@ public class U6008_apply_for_job_step_defs {
 
     @Given("I have already applied for a job")
     public void i_have_already_applied_for_a_job() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.post(
+        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post(
                         "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()+
                                 "/application/"+cucumberTestContext.currentUser.getUid()
                 ).param("messageApplication", "I can help!")
