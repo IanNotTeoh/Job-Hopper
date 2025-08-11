@@ -63,6 +63,8 @@ public class RenovationJobControllerTest {
     private JobValidator jobValidator;
     @MockBean
     private JobApplicationService jobApplicationService;
+    @MockBean
+    private SubscriptionService subscriptionService;
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {
