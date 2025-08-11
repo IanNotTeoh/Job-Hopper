@@ -1032,21 +1032,30 @@ public class RenovationJobController {
 
         Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
         JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
-        assert posting != null;
-        if (errors == null || errors.isEmpty()) {
-            List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
-            assignedWorkers.add(userService.getUserById(applicantId).orElse(null));
-            posting.setJobWorkers(assignedWorkers);
 
-            jobApplicationService.deleteJobApplication(jobApplicationService.getJobApplicationById(applicationId));
-            jobPostingService.updateJobPosting(posting);
+        if (posting != null) {
+            if (errors == null || errors.isEmpty()) {
+                List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
+                assignedWorkers.add(userService.getUserById(applicantId).orElse(null));
+                posting.setJobWorkers(assignedWorkers);
+
+                List<JobApplication> applications = posting.getJobApplications();
+                JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+                applications.remove(application);
+                posting.setJobApplications(applications);
+                jobPostingService.updateJobPosting(posting);
+            } else {
+                addErrorFields(model, errors);
+            }
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
         } else {
-            addErrorFields(model, errors);
-        }
+                return "error";
+            }
+    }
+
 
         return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
-
 
     @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
     public String rejectApplicant( @PathVariable Long ownerId,
@@ -1059,10 +1068,16 @@ public class RenovationJobController {
         }
 
         JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
-        jobApplicationService.deleteJobApplication(jobApplicationService.getJobApplicationById(applicationId));
-        jobPostingService.updateJobPosting(posting);
+        if (posting != null) {
+            List<JobApplication> applications = posting.getJobApplications();
+            JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+            applications.remove(application);
+            posting.setJobApplications(applications);
+            jobPostingService.updateJobPosting(posting);    // Note: orphan removal handles deletion
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        } else {
+            return "error";
+        }
 
-        assert posting != null;
-        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
 }
