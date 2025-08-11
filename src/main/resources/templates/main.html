@@ -49,7 +49,7 @@
                      th:insert="~{fragments/icon-selector :: iconSelector(job=${jobPosting.getAssociatedJob}, userId=${userId}, _csrf=${_csrf})}">
                 </div>
                 <a class="text-decoration-none d-block w-100"
-                   th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()})}">
+                   th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()}, browsePageNo=${pageNo}, browsePageSize=${pageSize}, searchString=${searchString})}">
                     <div class="overflow-hidden" id="jobImageCardContainer">
                         <img alt="Job Image" class="img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{${(allJobPicPaths[jobPosting.getAssociatedJob.jobId] != null and #lists.size(allJobPicPaths[jobPosting.getAssociatedJob.jobId]) > 0)
@@ -61,7 +61,7 @@
             </div>
 
             <a class="d-flex flex-fill text-decoration-none" style="color: inherit;"
-               th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()})} ">
+               th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()}, browsePageNo=${pageNo}, browsePageSize=${pageSize}, searchString=${searchString})}">
                 <div class="card-body d-flex flex-column">
                     <div class="mt-2 d-flex align-items-center text-muted small ms-auto">
                         <!-- Job Location -->

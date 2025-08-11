@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -178,14 +175,15 @@ public class AddAttributes {
         if (potentialJobPosting != null) {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
         }
+        UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
-        model.addAttribute("ownerFirstName", displayJob.getRenovationRecord().getUserProfile().getFirstName());
-        model.addAttribute("ownerLastName", displayJob.getRenovationRecord().getUserProfile().getLastName());
+        model.addAttribute("ownerFirstName", displayUser.getFirstName());
+        model.addAttribute("ownerLastName", displayUser.getLastName());
         model.addAttribute("iconClass", displayJob.getIconClass());
         model.addAttribute("job", displayJob);
-        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
+        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));
         model.addAttribute("tags", displayJob.getTags());
     }
 
@@ -196,12 +194,13 @@ public class AddAttributes {
      * @param allJobs     to display on the page
      * @param jobPicPaths the image file paths of the job images
      */
-    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths) {
+    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths, String searchString) {
         model.addAttribute("allJobPostings", allJobs);
         model.addAttribute("allJobPicPaths", jobPicPaths);
         model.addAttribute("pageNo", allJobs.getNumber());
         model.addAttribute("pageSize", allJobs.getSize());
         model.addAttribute("totalNumPages", allJobs.getTotalPages());
         model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
+        model.addAttribute("searchString", searchString);
     }
 }
