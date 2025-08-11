@@ -70,7 +70,7 @@ public class U6003_view_job_details_step_defs {
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 
-    @After
+    @After("@job-details")
     public void cleanUp() {
         subscriptionRepository.deleteAll();
         userRepository.deleteAll();
