@@ -166,18 +166,25 @@ public class AddAttributes {
      * @param jobId       the ID of the job being displayed, used for fetching associated data
      */
     public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
-                                               JobPostingService jobPostingService, Job displayJob, Long jobId) {
+                                               JobPostingService jobPostingService, Job displayJob, Long jobId, Long userId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
             images = List.of("/images/default_job.png");
         }
+        UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
         if (potentialJobPosting != null) {
             boolean workersFull = potentialJobPosting.getJobWorkers().size() >= potentialJobPosting.getRequestedPeople();
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
             model.addAttribute("workersFull", workersFull);
+            if(userId != null) {
+                boolean userAccepted = potentialJobPosting.getJobWorkers().stream()
+                        .anyMatch(worker -> worker.getUid().equals(userId));
+                System.out.println(userAccepted);
+                System.out.println(workersFull);
+                model.addAttribute("userAccepted", userAccepted);
+            }
         }
-        UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());

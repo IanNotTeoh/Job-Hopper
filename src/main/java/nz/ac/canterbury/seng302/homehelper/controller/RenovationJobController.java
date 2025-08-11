@@ -575,7 +575,7 @@ public class RenovationJobController {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, userId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             model.addAttribute("jobPosting", jobPosting);
             return "jobDetails";
@@ -766,7 +766,7 @@ public class RenovationJobController {
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
-        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
 
         return "postJob";
     }
@@ -822,7 +822,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
@@ -1016,6 +1016,7 @@ public class RenovationJobController {
      */
     public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model){
         model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
+        System.out.println(jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
     }
 
 

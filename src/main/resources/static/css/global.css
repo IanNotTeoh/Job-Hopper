@@ -339,9 +339,15 @@ span.requiredText {
     white-space: normal;
 }
 
-#isPosted, #appliedBadge {
+#isPosted, #appliedBadge #acceptedBadge {
     max-width: 9rem;
     color: #016a27;
+    background: transparent !important;
+}
+
+#rejectedBadge {
+    max-width: 9rem;
+    color: #c1121f;
     background: transparent !important;
 }
 
