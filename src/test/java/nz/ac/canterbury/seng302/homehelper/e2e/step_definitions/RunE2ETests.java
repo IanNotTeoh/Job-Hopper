@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.e2e.step_definations;
+package nz.ac.canterbury.seng302.homehelper.e2e.step_definitions;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -26,7 +26,7 @@ import org.springframework.test.context.TestPropertySource;
 @IncludeEngines("cucumber")
 @SelectClasspathResource("end2end")
 @ConfigurationParameters({
-        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.e2e"),
+        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.e2e.step_definitions"),
         @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME, value = "pretty, html:target/cucumber-report/cucumber.html"),
         @ConfigurationParameter(key = Constants.PLUGIN_PUBLISH_QUIET_PROPERTY_NAME, value = "true")
 })
