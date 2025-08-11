@@ -1,11 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
+import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,9 +44,12 @@ public class U6009_view_applicants_step_defs {
     private AuthenticationManager authenticationManager;
     @Autowired
     private WebApplicationContext webApplicationContext;
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
 
-    @Before
+    @Before("@view-applicants")
     public void setupMockMvc() {
+        subscriptionRepository.deleteAll();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
