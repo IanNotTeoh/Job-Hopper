@@ -78,8 +78,7 @@ public class JobApplicationService {
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
                 jobPostingRepository.findJobPostingByJobId(jobId).orElseThrow(() -> new RuntimeException("JobPosting not found"));
-        JobApplication jobApplication = new JobApplication(userProfile,
-                message);
+        JobApplication jobApplication = new JobApplication(userProfile, message);
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
@@ -175,8 +174,8 @@ public class JobApplicationService {
     }
 
 
-    public JobApplication getJobApplicationByUserAndJobPostingId(Long userId, Long jobPostingId) {
-        return jobApplicationRepository.findByUserAndJobPostingId(jobPostingId, userId);
+    public JobApplication getJobApplicationById(Long jobApplicationId) {
+        return jobApplicationRepository.findByJobApplicationId(jobApplicationId);
     }
 
 

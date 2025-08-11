@@ -34,7 +34,7 @@ public class JobPosting {
     )
     private List<UserProfile> jobWorkers = new ArrayList<>();
 
-    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true)
+    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true, cascade = CascadeType.ALL)
     @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
     private List<JobApplication> jobApplications = new ArrayList<>();
 
