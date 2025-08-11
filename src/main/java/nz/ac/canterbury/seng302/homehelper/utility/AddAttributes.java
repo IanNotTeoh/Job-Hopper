@@ -175,6 +175,7 @@ public class AddAttributes {
         if (potentialJobPosting != null) {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
         }
+        boolean workersFull = displayJob.getJobPosting().getJobWorkers().size() >= displayJob.getJobPosting().getRequestedPeople();
         UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
@@ -185,6 +186,7 @@ public class AddAttributes {
         model.addAttribute("job", displayJob);
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));
         model.addAttribute("tags", displayJob.getTags());
+        model.addAttribute("workersFull", workersFull);
     }
 
     /**
