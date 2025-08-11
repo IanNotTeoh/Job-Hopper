@@ -61,7 +61,8 @@ public class RenovationJobController {
                             JobValidator jobValidator,
                             LocationService locationService,
                             LocationValidator locationValidator,
-                            JobPostingService jobPostingService, JobApplicationService jobApplicationService) {
+                            JobPostingService jobPostingService,
+                            JobApplicationService jobApplicationService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -1031,8 +1032,8 @@ public class RenovationJobController {
 
         Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
         JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+        assert posting != null;
         if (errors == null || errors.isEmpty()) {
-            assert posting != null;
             List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
             assignedWorkers.add(userService.getUserById(applicantId).orElse(null));
             posting.setJobWorkers(assignedWorkers);
@@ -1042,7 +1043,7 @@ public class RenovationJobController {
         } else {
             addErrorFields(model, errors);
         }
-        assert posting != null;
+
         return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
 
