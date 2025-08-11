@@ -576,6 +576,7 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
+            model.addAttribute("jobPosting", jobPosting);
             return "jobDetails";
         }
         return REDIRECT_HOME;

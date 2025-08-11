@@ -74,7 +74,7 @@
                     <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary" type="button">Cancel
                     </button>
                     <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}
-                        (jobPostingId=${jobApplication.id},ownerId=${userId},
+                        (jobPostingId=${jobPosting.jobPostingId},ownerId=${userId},
                         applicantId=${jobApplication.applicant.uid}, applicationId=${jobApplication.id})}">
                         <button class="btn btn-primary" id="secondaryFull" type="submit">Accept</button>
                     </form>
@@ -110,7 +110,7 @@
                     <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary2" type="button">Cancel
                     </button>
                     <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}
-                        (jobPostingId=${jobApplication.id},ownerId=${userId},
+                        (jobPostingId=${jobPosting.jobPostingId},ownerId=${userId},
                         applicationId=${jobApplication.id})}">
                         <button class="btn btn-primary" id="primary" type="submit">Reject</button>
                     </form>
