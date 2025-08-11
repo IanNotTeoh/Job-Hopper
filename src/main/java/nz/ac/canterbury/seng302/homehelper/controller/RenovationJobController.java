@@ -1043,7 +1043,7 @@ public class RenovationJobController {
         }
 
         assert posting != null;
-        return "redirect:/renovation/" + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
 
 
@@ -1062,6 +1062,6 @@ public class RenovationJobController {
         jobPostingService.updateJobPosting(posting);
 
         assert posting != null;
-        return "redirect:/renovation/" + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
 }
