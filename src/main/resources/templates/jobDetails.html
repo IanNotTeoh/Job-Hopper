@@ -305,7 +305,7 @@
                      class="tab-pane fade" id="viewApplicants" role="tabpanel"
                      th:classappend="${!(userOwnsJob and isPosted)} ? 'd-none'">
                     <div class="mb-3 alert alert-dark"
-                         th:if="${jobPostingApplicants == null or jobPostingApplicants.isEmpty()}">
+                         th:if="${jobPostingApplicants == null or jobPostingApplicants.isEmpty()} and ${!workersFull}">
                         There are no applicants for this job so far.
                     </div>
                     <div class="mb-3 alert alert-dark"

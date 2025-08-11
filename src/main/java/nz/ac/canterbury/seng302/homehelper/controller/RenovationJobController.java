@@ -1053,10 +1053,6 @@ public class RenovationJobController {
             }
     }
 
-
-        return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
-    }
-
     @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
     public String rejectApplicant( @PathVariable Long ownerId,
                                    @PathVariable Long jobPostingId,
