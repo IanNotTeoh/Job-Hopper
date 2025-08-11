@@ -1,5 +1,6 @@
-package nz.ac.canterbury.seng302.homehelper.e2e.step_definations;
+package nz.ac.canterbury.seng302.homehelper.e2e.step_definitions;
 
+import com.microsoft.playwright.options.AriaRole;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -35,7 +36,7 @@ public class U2_Login_step_defs {
     @PostConstruct
     private void setup() {
         userRepository.deleteAll();
-        UserProfile user = userService.addUser(validUser_1);
+        userService.addUser(validUser_1);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
                         validUserPassword_1));
@@ -48,20 +49,16 @@ public class U2_Login_step_defs {
         assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/index");
     }
 
-    @Then("it includes a button labelled \"Sign In\"")
-    public void pageHasSignInButton() {
-        assertThat(RunE2ETests.page.locator("#indexButton-1")).isVisible();
+    @Given("I am on the login form")
+    public void iAmOnTheLoginForm() {
+        RunE2ETests.page.navigate(RunE2ETests.baseUrl + "/login");
     }
+
 
     @And("I enter an email address and its corresponding password for an account that exists on the system")
     public void iEnterAnEmailAddressAndItsCorrespondingPasswordForAnAccountThatExistsOnTheSystem() {
-        RunE2ETests.page.locator("#password-required").fill(validUser_1.getPassword());
+        RunE2ETests.page.locator("#password-required").fill(validUserPassword_1);
         RunE2ETests.page.locator("#email").fill(validUser_1.getEmail());
-    }
-
-    @Then("I am taken to the main page of the application")
-    public void iAmTakenToTheMainPageOfTheApplication() {
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/main");
     }
 
     @When("I click a highlighted link with the text {string}")
@@ -69,9 +66,9 @@ public class U2_Login_step_defs {
         RunE2ETests.page.locator("a:has-text('" + createAccountLink + "')").click();
     }
 
-    @Then("I am taken to the registration page")
-    public void iAmTakenToTheRegistrationPage() {
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/register");
+    @When("I enter email as {string}")
+    public void i_enter_email_as(String email) {
+        RunE2ETests.page.locator("#email").fill(email);
     }
 
     @And("I enter Password as {string}")
@@ -79,15 +76,6 @@ public class U2_Login_step_defs {
         RunE2ETests.page.locator("#password-required").fill(password);
     }
 
-    @Then("I am taken back to the system's home page")
-    public void iAmTakenBackToTheSystemSHomePage() {
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/index");
-    }
-
-    @Given("I am on the login form")
-    public void iAmOnTheLoginForm() {
-        RunE2ETests.page.navigate(RunE2ETests.baseUrl + "/login");
-    }
 
     @When("I click the {string} button")
     public void iClickTheButton(String buttonName) {
@@ -96,5 +84,30 @@ public class U2_Login_step_defs {
         } else if (buttonName.equals("Cancel") || buttonName.equals("Edit")) {
             RunE2ETests.page.locator("#secondary").click();
         }
+    }
+
+    @Then("it includes a button labelled \"Sign In\"")
+    public void pageHasSignInButton() {
+        assertThat(RunE2ETests.page.locator("#indexButton-1")).isVisible();
+    }
+
+    @Then("I am taken to the main page of the application")
+    public void iAmTakenToTheMainPageOfTheApplication() {
+        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/main");
+    }
+
+    @Then("I am taken to the registration page")
+    public void iAmTakenToTheRegistrationPage() {
+        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/register");
+    }
+
+    @Then("I am taken back to the system's home page")
+    public void iAmTakenBackToTheSystemSHomePage() {
+        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/index");
+    }
+
+    @Then("an error message is shown saying {string}")
+    public void anErrorMessageIsShownSaying(String errorMessage) {
+        assertThat(RunE2ETests.page.getByRole(AriaRole.ALERT)).hasText(errorMessage);
     }
 }

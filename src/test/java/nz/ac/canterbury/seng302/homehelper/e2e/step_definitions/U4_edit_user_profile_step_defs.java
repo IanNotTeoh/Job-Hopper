@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.e2e.step_definations;
+package nz.ac.canterbury.seng302.homehelper.e2e.step_definitions;
 
 import com.microsoft.playwright.options.AriaRole;
 import io.cucumber.datatable.DataTable;
@@ -8,6 +8,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ public class U4_edit_user_profile_step_defs {
     private final AuthenticationManager authenticationManager;
     @Autowired
     private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
+
 
     public U4_edit_user_profile_step_defs(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
@@ -37,7 +41,8 @@ public class U4_edit_user_profile_step_defs {
 
     @PostConstruct
     private void setup() {
-        UserProfile user = userService.addUser(validUser_1);
+        userRepository.deleteAll();
+        userService.addUser(validUser_1);
         Authentication key = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(validUser_1.getEmail(),
                         validUserPassword_1));
@@ -47,7 +52,7 @@ public class U4_edit_user_profile_step_defs {
 
     @Given("I am on my user profile page")
     public void iAmOnMyUserProfilePage() {
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/profile/{id}");
+        RunE2ETests.page.navigate(RunE2ETests.baseUrl + "/profile/{id}");
     }
 
     @When("I click the “Edit” button")
@@ -142,4 +147,6 @@ public class U4_edit_user_profile_step_defs {
     public void noChangesHaveBeenMadeToMyProfile() {
         //How
     }
+
+
 }
