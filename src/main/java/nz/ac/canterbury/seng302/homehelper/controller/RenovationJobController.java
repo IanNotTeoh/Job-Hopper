@@ -1042,7 +1042,6 @@ public class RenovationJobController {
         } else {
             addErrorFields(model, errors);
         }
-
         assert posting != null;
         return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
     }
