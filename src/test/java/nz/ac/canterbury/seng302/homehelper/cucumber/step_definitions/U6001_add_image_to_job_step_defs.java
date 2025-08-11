@@ -77,7 +77,7 @@ public class U6001_add_image_to_job_step_defs {
     private CucumberTestContext cucumberTestContext;
     private Job createdJob;
 
-    @Before
+    @Before("@job-image")
     public void setupMockMvc() {
         userRepository.deleteAll();
 
