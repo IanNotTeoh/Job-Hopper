@@ -1,5 +1,11 @@
 Feature: U4 - Edit User Profile
 
+  Background:
+    Given I am on the login form
+    And I enter an email address and its corresponding password for an account that exists on the system
+    When I click the "Sign In" button
+    Then I am taken to the main page of the application
+
   Scenario: AC1 - View Edit Profile
     Given I am on my user profile page
     When I click the "Edit" button

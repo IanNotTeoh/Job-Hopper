@@ -53,6 +53,7 @@ public class U4_edit_user_profile_step_defs {
     @Given("I am on my user profile page")
     public void iAmOnMyUserProfilePage() {
         RunE2ETests.page.navigate(RunE2ETests.baseUrl + "/profile/{id}");
+        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/profile/{id}/edit-profile");
     }
 
     @When("I click the “Edit” button")
@@ -62,6 +63,7 @@ public class U4_edit_user_profile_step_defs {
 
     @Then("I see the edit profile form with the following details prepopulated")
     public void iSeeTheEditProfileFormWithTheFollowingDetailsPrepopulated(DataTable dataTable) {
+        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/profile/{id}/edit-profile");
         Map<String, String> data = dataTable.asMap(String.class, String.class);
         String fName = data.get("First Name");
         String lName = data.get("Last Name");
@@ -88,7 +90,7 @@ public class U4_edit_user_profile_step_defs {
         String fName = data.get("First Name");
         String lName = data.get("Last Name");
         String email = data.get("Email");
-        RunE2ETests.page.locator("#firstName").fill(fName);
+        RunE2ETests.page.locator("#firstName-required").fill(fName);
         RunE2ETests.page.locator("#lastName").fill(lName);
         RunE2ETests.page.locator("#email").fill(email);
     }
