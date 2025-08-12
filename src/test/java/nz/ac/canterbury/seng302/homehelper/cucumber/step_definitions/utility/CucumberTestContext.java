@@ -24,4 +24,5 @@ public class CucumberTestContext {
     public JobPosting oneOfManyOtherJobPosting;
     @Autowired
     public MockMvc mockMvc;
+    public int testEmailCounter = 0;
 }

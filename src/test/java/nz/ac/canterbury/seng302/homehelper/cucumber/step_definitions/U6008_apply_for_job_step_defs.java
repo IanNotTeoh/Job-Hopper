@@ -58,7 +58,7 @@ public class U6008_apply_for_job_step_defs {
     @Autowired
     private CucumberTestContext cucumberTestContext;
 
-    @Before
+    @Before("@post-application")
     public void setupMockMvc() {
         userRepository.deleteAll();
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
