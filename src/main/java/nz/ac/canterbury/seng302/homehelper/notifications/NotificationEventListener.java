@@ -16,6 +16,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 public class NotificationEventListener {
 
+    private static final String TOPIC_JOB = "/topic/job/";
     private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationEventListener.class);
 
@@ -26,49 +27,52 @@ public class NotificationEventListener {
     /**
      * Handles broadcasting of notification of subscription addition when user is added to the
      * notification system.
+     *
      * @param event the RemovedNotification Event containing the Subscription to remove
      */
     @EventListener
     public void onSubscriptionCreated(CreateNotificationEvent event) {
         Subscription subscription = event.getSubscription();
-        Long jobPostingId     = subscription.getJobPosting().getJobPostingId();
-        String role    = subscription.getType(); // e.g. "applicant" or "owner"
-        String msg     = "Subscribed to job " + jobPostingId;
+        Long jobPostingId = subscription.getJobPosting().getJobPostingId();
+        String role = subscription.getType();
+        String msg = "Subscribed to job " + jobPostingId;
 
-        logger.info("Sending created subscription to /topic/job/{}/{} : {}", jobPostingId, role);
+        logger.info("Sending created subscription to /topic/job/{}/{}", jobPostingId, role);
 
-        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, msg);
+        messagingTemplate.convertAndSend(TOPIC_JOB + jobPostingId + "/" + role, msg);
     }
 
     /**
      * Handles broadcasting of notification of subscription removal when user is removed from
      * notification system.
+     *
      * @param event the RemovedNotification Event containing the Subscription to remove
      */
     @EventListener
     public void onSubscriptionRemoved(RemoveNotificationEvent event) {
         Subscription subscription = event.getSubscription();
-        Long jobId     = subscription.getJobPosting().getJobPostingId();
-        String type    = subscription.getType();
-        String msg     = "Unsubscribed from job " + jobId;
+        Long jobId = subscription.getJobPosting().getJobPostingId();
+        String type = subscription.getType();
+        String msg = "Unsubscribed from job " + jobId;
 
-        messagingTemplate.convertAndSend("/topic/job/" + jobId + "/" + type, msg);
+        messagingTemplate.convertAndSend(TOPIC_JOB + jobId + "/" + type, msg);
     }
 
     /**
      * Handles job application events by broadcasting application notifications
      * to the job owner topic after the transaction commits. Transaction means only occurs after methods before
      * it are fully complete from the function it is called from
+     *
      * @param event the JobAppliedEvent containing job and applicant information
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onJobApplied(JobApplicationEvent event) {
-        Long jobPostingId       = event.getJobPosting().getJobPostingId();
+        Long jobPostingId = event.getJobPosting().getJobPostingId();
         String applicantFullName = event.getApplicant().getFirstName() + " " + event.getApplicant().getLastName();
-        String baseMsg   = applicantFullName + " applied to job " + jobPostingId;
+        String baseMsg = applicantFullName + " applied to job " + jobPostingId;
 
         logger.info("Sending application notif to owner /topic/job/{}/'owner : {}", jobPostingId, baseMsg);
 
-        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/owner", "[Owner] " + baseMsg);
+        messagingTemplate.convertAndSend(TOPIC_JOB + jobPostingId + "/owner", "[Owner] " + baseMsg);
     }
 }

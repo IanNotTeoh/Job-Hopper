@@ -2,12 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
-import nz.ac.canterbury.seng302.homehelper.notifications.CreateNotificationEvent;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -22,15 +19,13 @@ public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
     private final JobRepository jobRepository;
-    private final ApplicationEventPublisher events;
 
     @Autowired
     public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService,
-                             JobRepository jobRepository, ApplicationEventPublisher events) {
+                             JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
-        this.events = events;
     }
 
     /**
