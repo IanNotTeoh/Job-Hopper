@@ -46,7 +46,6 @@ public class U6009_view_applicants_step_defs {
     @Before("@view-applicants")
     public void setupMockMvc() {
         subscriptionRepository.deleteAll();
-        userRepository.deleteAll();
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
@@ -56,16 +55,12 @@ public class U6009_view_applicants_step_defs {
     @Then("I see a view applicants tab")
     public void i_see_a_view_applicants_tab() throws Exception {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        System.out.println("Hina userOwnsJob = " + cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("userOwnsJob"));
-        System.out.println("Hina isPosted = " + cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("isPosted"));
         assertThat(content, containsString("View Applicants"));
     }
 
     @Then("I cannot see a view applicants tab")
     public void i_cannot_see_a_view_applicants_tab() throws Exception {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        System.out.println("Hina userOwnsJob = " + cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("userOwnsJob"));
-        System.out.println("Hina isPosted = " + cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("isPosted"));
 
         assertThat(content, not(containsString("View Applicants")));
     }

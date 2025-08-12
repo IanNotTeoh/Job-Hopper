@@ -20,6 +20,7 @@ import static nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.util
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class initialization_step_defs {
+    private int testUserCounter = 1;
     @Autowired
     private WebApplicationContext webApplicationContext;
     @Autowired
@@ -43,12 +44,13 @@ public class initialization_step_defs {
 
     @Given("I am logged in as a user")
     public void i_am_logged_in_as_a_user() {
-        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test@example.com", "Password123!", 50L);
+        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test" + testUserCounter + "@example.com", "Password123!", 50L);
         cucumberTestContext.currentUser = userService.addUser(cucumberTestContext.currentUser);
 
         var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
         var authentication = authenticationManager.authenticate(authToken);
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        testUserCounter++;
     }
 
     @Given("I have a renovation record")
@@ -149,9 +151,9 @@ public class initialization_step_defs {
             String jobName = "OtherJob Job " + i;
             String jobDescription = "OtherJob description " + i;
             Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
-            JobPosting posted =jobPostingService.createJobPosting(job, 2, 3);
-            if (i==3){
-                cucumberTestContext.oneOfManyOtherJobPosting=posted;
+            JobPosting posted = jobPostingService.createJobPosting(job, 2, 3);
+            if (i == 3) {
+                cucumberTestContext.oneOfManyOtherJobPosting = posted;
             }
         }
     }
