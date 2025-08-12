@@ -37,8 +37,6 @@ import org.springframework.test.context.TestPropertySource;
 @AutoConfigureMockMvc
 public class RunE2ETests {
     @MockBean
-    private SessionValidator sessionValidator;
-    @MockBean
     private JavaMailSender javaMailSender;
 
     @Value("${app.base-url}")
