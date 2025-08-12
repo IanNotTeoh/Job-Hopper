@@ -46,14 +46,6 @@ public class JobPostingService {
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
 
-        Subscription ownerSub = new Subscription(
-                "owner",  // or however, your enum→string works
-                jobPosting,
-                job.getRenovationRecord().getUserProfile()
-        );
-
-        events.publishEvent(new CreateNotificationEvent(ownerSub));
-
         return jobPosting;
     }
 

@@ -21,16 +21,13 @@ import java.util.List;
 @Service
 public class SubscriptionService {
 
-    private final SubscriptionRepository repo;
     private final ApplicationEventPublisher events;
     private final SimpMessagingTemplate messagingTemplate;
     private final SubscriptionRepository subscriptionRepository;
 
 
-    public SubscriptionService(SubscriptionRepository repo,
-                               ApplicationEventPublisher events, SimpMessagingTemplate messagingTemplate,
+    public SubscriptionService(ApplicationEventPublisher events, SimpMessagingTemplate messagingTemplate,
                                SubscriptionRepository subscriptionRepository) {
-        this.repo   = repo;
         this.events = events;
         this.messagingTemplate = messagingTemplate;
         this.subscriptionRepository = subscriptionRepository;
@@ -45,7 +42,7 @@ public class SubscriptionService {
      * @return the saved subscription instance
      */
     public Subscription subscribe(Subscription s) {
-        Subscription saved = repo.save(s);
+        Subscription saved = subscriptionRepository.save(s);
         events.publishEvent(new CreateNotificationEvent(saved));
         return saved;
     }
@@ -75,8 +72,8 @@ public class SubscriptionService {
      * @throws NotFoundException if the subscription is not found
      */
     public void unsubscribe(Long id) {
-        Subscription s = repo.findById(id).orElseThrow(() -> new NotFoundException("No subscription found with id: " + id));
-        repo.delete(s);
+        Subscription s = subscriptionRepository.findById(id).orElseThrow(() -> new NotFoundException("No subscription found with id: " + id));
+        subscriptionRepository.delete(s);
         events.publishEvent(new RemoveNotificationEvent(s));
     }
 
@@ -89,7 +86,7 @@ public class SubscriptionService {
      * @return the subscription matching the user ID and job posting ID, or null if none found
      */
     public Subscription getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
-        return repo.findByUserIdAndJobPostingId(userId, jobPostingId);
+        return subscriptionRepository.findByUserIdAndJobPostingId(userId, jobPostingId);
     }
 
 
