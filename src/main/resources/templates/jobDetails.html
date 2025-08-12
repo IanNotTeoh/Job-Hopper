@@ -18,6 +18,7 @@
     <script th:src="@{/javascript/openApplicantsTab.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/javascript/jobPopup.js}"></script>
+    <script th:src="@{/javascript/markJobCompletion.js}"></script>
 </head>
 
 <body id="pageWithNavbar">
@@ -35,26 +36,38 @@
                th:unless="${fromSearch != null and fromSearch}">
                 &lt; Return to Renovation
             </a>
-            <a class="btn btn-md outline-primary" id="backToSearch" tabindex="0"
+            <a class="btn btn-md btn-outline-primary outline-primary" id="backToSearch" tabindex="0"
                th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
                th:if="${fromSearch != null and fromSearch}">
                 &lt; Return to Posted Jobs
             </a>
             <div class="d-flex flex-row flex-sm-row  gap-2 mt-2 mt-sm-0">
-                <div class="d-flex justify-content-end align-items-center" th:if="${userOwnsJob} and ${isPosted}">
-                <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isPosted">
-                    <svg class="bi bi-check-square-fill" fill="#016a27" height="18" viewBox="0 0 16 16"
-                         width="18" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
-                    </svg>
-                    <span class="h6 fw-semibold m-0">Job Posted</span>
-                </span>
+                <div class="d-flex justify-content-end align-items-center"
+                     th:if="${userOwnsJob} and ${isPosted} and ${!isCompleted}">
+                    <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isPosted">
+                        <svg class="bi bi-building-gear" fill="currentColor" height="16" viewBox="0 0 16 16"
+                             width="16" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6.5a.5.5 0 0 1-1 0V1H3v14h3v-2.5a.5.5 0 0 1 .5-.5H8v4H3a1 1 0 0 1-1-1z"/>
+                            <path d="M4.5 2a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-6 3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-6 3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm4.386 1.46c.18-.613 1.048-.613 1.229 0l.043.148a.64.64 0 0 0 .921.382l.136-.074c.561-.306 1.175.308.87.869l-.075.136a.64.64 0 0 0 .382.92l.149.045c.612.18.612 1.048 0 1.229l-.15.043a.64.64 0 0 0-.38.921l.074.136c.305.561-.309 1.175-.87.87l-.136-.075a.64.64 0 0 0-.92.382l-.045.149c-.18.612-1.048.612-1.229 0l-.043-.15a.64.64 0 0 0-.921-.38l-.136.074c-.561.305-1.175-.309-.87-.87l.075-.136a.64.64 0 0 0-.382-.92l-.148-.045c-.613-.18-.613-1.048 0-1.229l.148-.043a.64.64 0 0 0 .382-.921l-.074-.136c-.306-.561.308-1.175.869-.87l.136.075a.64.64 0 0 0 .92-.382zM14 12.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0"/>
+                        </svg>
+                        <span class="h6 fw-semibold m-0">Job Posted</span>
+                    </span>
+                </div>
+                <div class="d-flex justify-content-end align-items-center"
+                     th:if="${isPosted} and ${isCompleted}">
+                    <span class="badge bg-success d-inline-flex align-items-center gap-2 p-2" id="isCompleted">
+                        <svg class="bi bi-check-square-fill" fill="currentColor" height="16" viewBox="0 0 16 16"
+                             width="16" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>
+                        </svg>
+                        <span class="h6 fw-semibold m-0">Job Completed</span>
+                    </span>
                 </div>
                 <a class="btn btn-md btn-outline-primary"
                    id="secondary"
                    tabindex="0"
                    th:href="@{/renovation/{id}/job/edit/{recordId}/{jobId}(id=${userId}, recordId=${recordId}, jobId=${jobId})}"
-                   th:if="${userOwnsJob}">
+                   th:if="${userOwnsJob && !isCompleted}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="15" viewBox="0 0 16 16" width="15"
                          xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
@@ -67,16 +80,31 @@
                    id="primary"
                    tabindex="0"
                    th:href="@{/job/post/{userId}/{jobId}(userId=${userId}, jobId=${jobId})}"
-                   th:if="${!isPosted}">
+                   th:if="${!isPosted && userOwnsJob}">
                     <svg class="bi bi-send" fill="currentColor" height="18" viewBox="0 0 16 16"
                          width="18" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
                     </svg>
                     Post Job
                 </a>
+                <a class="btn btn-md btn-primary d-flex align-items-center gap-2 btn-complete"
+                   data-bs-target="#completeJobModal"
+                   data-bs-toggle="modal"
+                   id="completeJobButton"
+                   tabindex="0"
+                   th:attr="data-userid=${userId}, data-jobid=${jobId}"
+                   th:if="${isPosted && !isCompleted && userOwnsJob}">
+                    <svg class="bi bi-check-square" fill="currentColor" height="16" viewBox="0 0 16 16"
+                         width="16" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+                        <path d="M10.97 4.97a.75.75 0 0 1 1.071 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/>
+                    </svg>
+                    Mark as Completed
+                </a>
                 <button class="btn btn-primary" data-bs-target="#ApplicationModal"
                         data-bs-toggle="modal" data-bs-whatever="@mdo" id="secondaryFull"
-                        th:if="${isPosted} and ${!userOwnsJob} and ${!userHasApplied}" type="button">
+                        th:if="${isPosted} and ${!userOwnsJob} and ${!userHasApplied} and ${!isCompleted}"
+                        type="button">
                     <svg class="bi bi-send-check" fill="currentColor" height="16" viewBox="0 0 16 16"
                          width="16" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855a.75.75 0 0 0-.124 1.329l4.995 3.178 1.531 2.406a.5.5 0 0 0 .844-.536L6.637 10.07l7.494-7.494-1.895 4.738a.5.5 0 1 0 .928.372zm-2.54 1.183L5.93 9.363 1.591 6.602z"/>
@@ -367,7 +395,38 @@
             </div>
         </div>
     </div>
+
+    <div aria-hidden="true" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false"
+         id="completeJobModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered custom-modal-width">
+            <form id="completeJobForm" method="post">
+                <div class="modal-content">
+                    <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="h5Title">Mark Job as Completed</h5>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to mark this job as completed?<br><br>Your job will be removed from public
+                        searches, you will no longer be able to edit or have people apply for it, and everyone working
+                        on it will be notified.<br><br>This action cannot be undone!
+                    </div>
+                    <div class="modal-footer">
+                        <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;">
+                            <button class="btn btn-d btn-primary secondary"
+                                    data-bs-dismiss="modal"
+                                    id="confirm_modal_cancel" type="button">
+                                Cancel
+                            </button>
+                            <button class="btn btn-md btn-primary btn-complete"
+                                    id="mark_complete_confirm" type="submit">
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 </body>
 </html>
-
