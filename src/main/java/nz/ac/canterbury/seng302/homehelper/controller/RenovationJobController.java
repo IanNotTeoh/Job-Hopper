@@ -49,6 +49,7 @@ public class RenovationJobController {
     private final JobPostingService jobPostingService;
     private final JobApplicationService jobApplicationService;
     private final SubscriptionService subscriptionService;
+    private final NotificationService notificationService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -62,7 +63,9 @@ public class RenovationJobController {
                             JobValidator jobValidator,
                             LocationService locationService,
                             LocationValidator locationValidator,
-                            JobPostingService jobPostingService, JobApplicationService jobApplicationService,
+                            JobPostingService jobPostingService,
+                            JobApplicationService jobApplicationService,
+                            NotificationService notificationService,
                             SubscriptionService subscriptionService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
@@ -76,6 +79,7 @@ public class RenovationJobController {
         this.jobPostingService = jobPostingService;
         this.jobValidator = jobValidator;
         this.jobApplicationService = jobApplicationService;
+        this.notificationService = notificationService;
         this.subscriptionService = subscriptionService;
     }
 
@@ -965,12 +969,12 @@ public class RenovationJobController {
             return response;
         }
         try {
-            jobApplicationService.createApplication(jobId, messageApplication,
-                    userId);
+            jobApplicationService.createApplication(jobId, messageApplication, userId);
             response.put("success", true);
 
             UserProfile applicant = userService.getUserById(userId).get();
             Job job = jobService.getOneJob(jobId).get();
+            JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
             jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
             RenovationRecord appliedRecord = job.getRenovationRecord();
@@ -978,6 +982,7 @@ public class RenovationJobController {
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
             notifyOwnerAndApplicant(jobId, applicant, owner);
+            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication));
         }
         catch (RuntimeException e ){
             logger.error(e.getMessage());
