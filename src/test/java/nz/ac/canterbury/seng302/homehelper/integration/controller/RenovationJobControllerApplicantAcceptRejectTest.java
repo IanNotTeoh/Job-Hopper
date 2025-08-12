@@ -3,8 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.*;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,8 +37,8 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
     private final JobPosting jobPosting = new JobPosting(testJob, 1, 1);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
     private final JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)");
 
     private MockMvc mockMvc;
@@ -70,7 +74,9 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                 new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
 
-    private void setUpData() {
+
+    @BeforeEach
+    void instantiateData() {
         saveUser(validUser);
         userRepository.save(otherUser);
         renovationRecord.setUserProfile(otherUser);
@@ -83,19 +89,13 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         jobPostingRepository.save(jobPosting);
     }
 
-
-    @BeforeEach
-    void instantiateData() {
-        setUpData();
-    }
-
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 
     @Test
-    void testApplicantAccepted_ValidNumberOfWorkers_RedirectToJobPostingAndApplicationRemoved() throws Exception {
+    void testApplicantAccepted_ValidNumberOfWorkers_RedirectToJobPostingAndApplicationRemovedAndApplicantAddedToWorkers() throws Exception {
         Assertions.assertTrue(jobApplicationRepository.findById(jobApplication.getJobApplicationId()).isPresent());
         mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
                         jobPosting.getJobPostingId(), validUser.getUid(), otherUser.getUid(),
@@ -107,5 +107,33 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         Assertions.assertNotNull(appliedJobPosting);
         Assertions.assertEquals(appliedJobPosting.getJobWorkers().getFirst().getUid(), otherUser.getUid());
         Assertions.assertTrue(jobApplicationRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void testApplicantRejected_ValidNumberOfWorkers_RedirectToJobPostingAndApplicationRemoved() throws Exception {
+        Assertions.assertTrue(jobApplicationRepository.findById(jobApplication.getJobApplicationId()).isPresent());
+        mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}",
+                        jobPosting.getJobPostingId(), validUser.getUid(), jobApplication.getJobApplicationId()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
+                        jobPosting.getAssociatedJob().getJobId()));
+        Assertions.assertTrue(jobApplicationRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void testApplicantRejected_InvalidNumberOfWorkers_RedirectToJobPosting() throws Exception {
+        UserProfile worker = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
+        worker = userRepository.save(worker);
+        jobPosting.setJobWorkers(List.of(worker));
+        jobPostingRepository.save(jobPosting);
+
+        Assertions.assertTrue(jobApplicationRepository.findById(jobApplication.getJobApplicationId()).isPresent());
+        mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
+                        jobPosting.getJobPostingId(), validUser.getUid(), otherUser.getUid(),
+                        jobApplication.getJobApplicationId()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
+                        jobPosting.getAssociatedJob().getJobId()));
+        Assertions.assertEquals(1, jobApplicationRepository.findAll().size());
     }
 }
