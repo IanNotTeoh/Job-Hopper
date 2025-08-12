@@ -947,7 +947,7 @@ public class RenovationJobController {
             response.put("redirect", REDIRECT_MAIN);
             return response;
         }
-        if (jobService.getOneJob(jobId).get().getCompleted()) {
+        if (isJobCompleted(jobId)) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED));
             return response;
         }
@@ -992,6 +992,18 @@ public class RenovationJobController {
      */
     public boolean isJobPosted(long jobId) {
         return jobPostingService.getJobPostingByJobId(jobId).orElse(null) != null;
+    }
+
+    /**
+     * Checks if the specified job is completed.
+     * This is a simple method based off of the logic of the above helper function, to retrieve the completedness
+     * attribute of the job in a null-safe way.
+     *
+     * @param jobId the ID of the job to check
+     * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
+     */
+    public boolean isJobCompleted(long jobId) {
+        return jobService.getOneJob(jobId).get().getCompleted();
     }
 
     /**
