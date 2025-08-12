@@ -77,7 +77,10 @@ public class SecurityConfiguration {
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
 
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile"))
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/ws/**", "/sockjs/**")
+                        .ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile")
+                )
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to the user page
                 .formLogin(form -> form
                         .loginPage("/login") // current login page using Get
