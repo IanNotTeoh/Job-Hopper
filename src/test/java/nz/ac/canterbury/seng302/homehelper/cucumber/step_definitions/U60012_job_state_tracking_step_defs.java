@@ -1,103 +1,248 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.junit.jupiter.api.Assertions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
+
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60012_job_state_tracking_step_defs {
-    @Given("I have created a new job with valid information")
-    public void created_new_job() {
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private SessionValidator sessionValidator;
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
+    @Autowired
+    private RenovationValidator renovationValidator;
+    @Autowired
+    private RenovationService renovationService;
+    @Autowired
+    private LocationValidator locationValidator;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobRepository jobRepository;
 
+    private RenovationRecord savedRenovation;
+    private String dueDate;
+    private MockMvc mockMvc;
+    private String suburb;
+    private String redirectUrl;
+    private String numWorkers;
+    private String pointNumber;
+    @Autowired
+    private LocationRepository locationRepository;
+
+    @Before("@mark-completed")
+    public void setupMockMvc() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }
 
-    @When("I view the new job's details page")
-    public void view_new_job_details_page() {
+    @After("@mark-completed")
+    public void cleanUpJobEntities() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+    }
 
+
+    @Given("I have created a new job with valid information")
+    public void created_new_job() {
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        Job job = new Job("Job", "Description", LocalDate.of(2030, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
+
+        cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
+        cucumberTestContext.currentJob = jobService.updateJob(job);
     }
 
     @Then("the page does not say that the job has been completed")
-    public void job_does_not_display_as_completed() {
+    public void job_does_not_display_as_completed() throws Exception {
+        MvcResult getPageResult = cucumberTestContext.currentMvcResult;
 
+        String content = getPageResult.getResponse().getContentAsString();
+        ModelAndView modelAndView = getPageResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        ModelMap modelMap = modelAndView.getModelMap();
+        Assertions.assertNotNull(modelMap);
+
+        Assertions.assertFalse(content.contains("Job Completed"));
+        Assertions.assertNotNull(modelMap.getAttribute("isCompleted"));
+        Assertions.assertEquals(false, modelMap.getAttribute("isCompleted"));
     }
 
     @Given("I have a posted job")
     public void posted_job_is_owned() {
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        Job job = new Job("Job", "Description", LocalDate.of(2030, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
+        jobService.updateJob(job);
 
+        cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
+        cucumberTestContext.currentJob = jobService.updateJob(job);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+        // This implementation is essentially the same as the "There is a posted job" step definition, but is redefined here in order to use a different name for clarity
     }
 
     @And("that job has not been marked as completed")
     public void job_not_marked_as_completed() {
-
+        cucumberTestContext.currentJob.setCompleted(false);
     }
 
     @When("I view the details page for that job")
-    public void view_job_details_page() {
-
+    public void view_job_details_page() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+                                "/job/" + cucumberTestContext.currentJob.getJobId())
+                        .with(csrf()))
+                
+                .andExpect(view().name("jobDetails"))
+                .andReturn();
+        // This implementation is the same as the "I am on the job details page" step definition, but is redefined here in order to use a different name for clarity
     }
 
     @Then("I see a button that says 'Mark as Completed'")
-    public void mark_completed_button_displayed() {
+    public void mark_completed_button_displayed() throws Exception {
+        MvcResult getPageResult = cucumberTestContext.currentMvcResult;
 
+        String content = getPageResult.getResponse().getContentAsString();
+        ModelAndView modelAndView = getPageResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        ModelMap modelMap = modelAndView.getModelMap();
+        Assertions.assertNotNull(modelMap);
+
+        Assertions.assertTrue(content.contains("Mark as Completed"));
+        Assertions.assertTrue(content.contains("id=\"completeJobButton\""));
+        Assertions.assertNotNull(modelMap.getAttribute("isCompleted"));
+        Assertions.assertEquals(false, modelMap.getAttribute("isCompleted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("isPosted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("userOwnsJob"));
     }
 
     @Given("I am viewing the details page for my non-completed posted job")
-    public void view_non_completed_posted_job_details_page() {
+    public void view_non_completed_posted_job_details_page() throws Exception {
+        RenovationRecord renovation = new RenovationRecord("Test", "Description", cucumberTestContext.currentUser);
+        renovationService.updateRenovationRecord(renovation);
+        Job job = new Job("Job", "Description", LocalDate.of(2030, 12, 12), renovation);
+        Location location = new Location(null, "Suburb", "City", null, null);
+        job.setLocation(location);
+        jobService.updateJob(job);
 
+        cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
+        cucumberTestContext.currentJob = jobService.updateJob(job);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+
+        cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+                                "/job/" + cucumberTestContext.currentJob.getJobId())
+                        .with(csrf()))
+                .andExpect(status().isOk());
     }
 
-    @When("I click on the 'Mark as Completed' button")
-    public void mark_as_completed_button_clicked() {
-
+    @And("I see a confirmation modal for my action with a confirm and cancel button")
+    public void iSeeAConfirmationModalForMyActionWithAConfirmAndCancelButton() {
+        // Unfortunately, can only be covered by assumption when it comes to Cucumber - no relevant callable backend state
     }
 
-    @Then("I see a confirmation modal asking me if I'm sure about my action")
-    public void mark_as_completed_confirmation_modal_displayed() {
-
+    @When("I click on the button for confirming that I want to mark my job as complete")
+    public void completed_modal_click_confirm() throws Exception {
+        MvcResult getResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/complete/" + cucumberTestContext.currentUser.getUid() +
+                                "/" + cucumberTestContext.currentJob.getJobId())
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/" + cucumberTestContext.currentJob.getJobId()))
+                .andReturn();
+        redirectUrl = getResult.getResponse().getRedirectedUrl();
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get(redirectUrl).with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
     }
 
-    @And("I see a confirm button")
-    public void completed_modal_confirmation_button_displayed() {
+    @Then("I can see an element on the page telling me that the job has been completed")
+    public void job_displays_as_completed() throws Exception {
+        MvcResult getPageResult = cucumberTestContext.currentMvcResult;
 
-    }
+        String content = getPageResult.getResponse().getContentAsString();
+        ModelAndView modelAndView = getPageResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        ModelMap modelMap = modelAndView.getModelMap();
+        Assertions.assertNotNull(modelMap);
 
-    @And("I see a cancel button")
-    public void completed_modal_cancel_button_displayed() {
 
-    }
+        Assertions.assertNotNull(modelMap.getAttribute("isCompleted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("isCompleted"));
+        Assertions.assertTrue(content.contains("id=\"isCompleted\""));
+        Assertions.assertTrue(content.contains("Job Completed"));
 
-    @And("I see a confirmation modal for for my action with a confirm and cancel button")
-    public void completed_modal_displayed_with_buttons() {
-
-    }
-
-    @When("I click on the confirm button")
-    public void completed_modal_click_confirm() {
-
-    }
-
-    @Then("the confirmation modal is closed")
-    public void complete_modal_closes() {
-
-    }
-
-    @And("I can see an element on the page telling me that the job has been completed")
-    public void job_displays_as_completed() {
-
+        cucumberTestContext.currentMvcResult = getPageResult;
     }
 
     @And("I can no longer see the 'Mark as Completed' button on the details page")
-    public void mark_completed_button_not_displayed() {
+    public void mark_completed_button_not_displayed() throws Exception {
+        MvcResult getPageResult = cucumberTestContext.currentMvcResult;
 
+        String content = getPageResult.getResponse().getContentAsString();
+        ModelAndView modelAndView = getPageResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        ModelMap modelMap = modelAndView.getModelMap();
+        Assertions.assertNotNull(modelMap);
+
+        Assertions.assertFalse(content.contains("Mark as Completed"));
+        Assertions.assertFalse(content.contains("id=\"completeJobButton\""));
+        Assertions.assertNotNull(modelMap.getAttribute("isCompleted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("isCompleted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("isPosted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("userOwnsJob"));
     }
 
-    @And("other users viewing the page can see that the job has been completed")
-    public void job_displays_as_completed_for_other_users() {
-
-    }
-
-    @When("I click on the cancel button")
-    public void completed_modal_click_cancel() {
-
+    @And("that job has been marked as completed")
+    public void thatJobHasBeenMarkedAsCompleted() {
+        cucumberTestContext.currentJob.setCompleted(true);
     }
 }
