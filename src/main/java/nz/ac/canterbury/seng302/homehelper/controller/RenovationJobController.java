@@ -523,7 +523,7 @@ public class RenovationJobController {
      * @param job         Job, The job to be updated.
      * @param name        String, The new name of the job.
      * @param description String, The new description of the job.
-     * @param rooms       List<Room>, The jobs's new list of rooms.
+     * @param rooms       List<Room>, The jobs' new list of rooms.
      * @param date        String, The new date for the job.
      */
     private void updateJobEntity(Job job, String name, String description,
@@ -996,7 +996,7 @@ public class RenovationJobController {
 
     /**
      * Checks if the specified job is completed.
-     * This is a simple method based off of the logic of the above helper function, to retrieve the completedness
+     * This is a simple method based off of the logic of the above helper function, to retrieve the completed
      * attribute of the job in a null-safe way.
      *
      * @param jobId the ID of the job to check
