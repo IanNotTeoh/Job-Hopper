@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -438,5 +435,15 @@ public class JobService {
     public void addTagToJob(Tag tag, Job job) {
         job.addTag(tag);
         jobRepository.save(job);
+    }
+
+    /**
+     * Finds a job connected to a Job posting with a specified ID
+     *
+     * @param jobPostingId The ID of the job posting
+     * @return The job posting connected to this Job if it exists, otherwise an empty Optional.
+     */
+    public Optional<Job> getJobByJobPostingId(Long jobPostingId) {
+        return jobRepository.findJobByJobPostingId(jobPostingId);
     }
 }

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -62,4 +63,13 @@ public interface JobRepository extends CrudRepository<Job, Long> {
     @Query("SELECT f FROM Job f WHERE f.renovationRecord.renovationId = :renovationId")
     Page<Job> findAllJobPagesByRecord(@Param("renovationId") Long renovationId,
                                       Pageable pageable);
+
+    /**
+     * Finds the job posting belonging to a certain job that has a specified ID if one exists
+     *
+     * @param jobPostingId The ID of the specified job
+     * @return The job posting associated with the job, otherwise an empty Optional
+     */
+    @Query("SELECT f.associatedJob FROM JobPosting f WHERE f.jobPostingId = :job_posting_id")
+    Optional<Job> findJobByJobPostingId(@Param("job_posting_id") Long jobPostingId);
 }

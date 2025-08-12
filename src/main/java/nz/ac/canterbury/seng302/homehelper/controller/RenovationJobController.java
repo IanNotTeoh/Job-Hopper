@@ -1093,6 +1093,18 @@ public class RenovationJobController {
 
                 List<JobApplication> applications = posting.getJobApplications();
                 JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+                boolean workersFull = posting.getJobWorkers().size() >= posting.getRequestedPeople();
+                Job job = jobService.getJobByJobPostingId(jobPostingId).get();
+
+                if(workersFull) {
+                    for (UserProfile worker : posting.getJobWorkers()) {
+                        jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
+                    }
+                    for (UserProfile worker : posting.getRejectedApplicants()) {
+                        jobApplicationService.sendEmailApplicantRejected(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
+                    }
+                }
+
                 applications.remove(application);
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
@@ -1119,6 +1131,22 @@ public class RenovationJobController {
         if (posting != null) {
             List<JobApplication> applications = posting.getJobApplications();
             JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+            boolean workersFull = posting.getJobWorkers().size() >= posting.getRequestedPeople();
+            UserProfile rejectedUser = application.getUser();
+            Job job = jobService.getJobByJobPostingId(jobPostingId).get();
+
+            if(workersFull) {
+                for(UserProfile worker:posting.getJobWorkers()) {
+                    jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(),job.getJobId(),job.getName(), worker.getFirstName(), job.getDescription());
+                }
+                posting.addRejectedApplicant(rejectedUser);
+                for(UserProfile worker:posting.getRejectedApplicants()) {
+                    jobApplicationService.sendEmailApplicantRejected(worker.getEmail(),job.getJobId(),job.getName(), worker.getFirstName(), job.getDescription());
+                }
+            } else {
+                posting.addRejectedApplicant(rejectedUser);
+            }
+
             applications.remove(application);
             posting.setJobApplications(applications);
             jobPostingService.updateJobPosting(posting);    // Note: orphan removal handles deletion

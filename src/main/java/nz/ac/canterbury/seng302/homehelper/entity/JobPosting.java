@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.h2.engine.User;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,10 @@ public class JobPosting {
     @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
     private List<JobApplication> jobApplications = new ArrayList<>();
 
+    @OneToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "job_rejected_applicants", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private List<UserProfile> rejectedApplicants = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -50,11 +55,13 @@ public class JobPosting {
      * @param job    Associated job to be posted
      * @param people Requested number of people
      * @param points Assigned number of points
+     * @param rejectedApplicants keeps track of rejected applicants
      */
-    public JobPosting(Job job, int people, int points) {
+    public JobPosting(Job job, int people, int points, List<UserProfile> rejectedApplicants) {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
+        this.rejectedApplicants = rejectedApplicants;
     }
 
     public Long getJobPostingId() {
@@ -104,4 +111,13 @@ public class JobPosting {
     }
 
     public void addJobApplication(JobApplication jobApplication) {this.jobApplications.add(jobApplication);}
+
+    public List<UserProfile> getRejectedApplicants() {
+        return rejectedApplicants;
+    }
+
+    public void addRejectedApplicant(UserProfile rejectedApplicant) {
+        this.rejectedApplicants.add(rejectedApplicant);
+    }
+
 }
