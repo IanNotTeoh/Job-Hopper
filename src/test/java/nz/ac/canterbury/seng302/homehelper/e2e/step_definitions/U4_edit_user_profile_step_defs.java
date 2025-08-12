@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -53,17 +54,24 @@ public class U4_edit_user_profile_step_defs {
     @Given("I am on my user profile page")
     public void iAmOnMyUserProfilePage() {
         RunE2ETests.page.navigate(RunE2ETests.baseUrl + "/profile/{id}");
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/profile/{id}/edit-profile");
+        assertThat(RunE2ETests.page).hasURL(Pattern.compile(".*/profile.*"));
+        String currentUrl = RunE2ETests.page.url();
+        System.out.println("Current URL: " + currentUrl); // print to console
     }
 
     @When("I click the “Edit” button")
     public void iClickTheEditButton() {
-        RunE2ETests.page.locator("#secondary").click();
+        System.out.println("Navigated to: " + RunE2ETests.page.url());
+        RunE2ETests.page.waitForNavigation(() -> {
+            RunE2ETests.page.locator("#secondary").click();
+        });
+
+        assertThat(RunE2ETests.page).hasURL(Pattern.compile(".*/edit-profile.*"));
+        System.out.println("Navigated to: " + RunE2ETests.page.url());
     }
 
     @Then("I see the edit profile form with the following details prepopulated")
     public void iSeeTheEditProfileFormWithTheFollowingDetailsPrepopulated(DataTable dataTable) {
-        assertThat(RunE2ETests.page).hasURL(RunE2ETests.baseUrl + "/profile/{id}/edit-profile");
         Map<String, String> data = dataTable.asMap(String.class, String.class);
         String fName = data.get("First Name");
         String lName = data.get("Last Name");
