@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
@@ -176,10 +175,5 @@ public class JobApplicationService {
 
     public JobApplication getJobApplicationById(Long jobApplicationId) {
         return jobApplicationRepository.findByJobApplicationId(jobApplicationId);
-    }
-
-
-    public void deleteJobApplication(JobApplication jobApplication) {
-        jobApplicationRepository.delete(jobApplication);
     }
 }

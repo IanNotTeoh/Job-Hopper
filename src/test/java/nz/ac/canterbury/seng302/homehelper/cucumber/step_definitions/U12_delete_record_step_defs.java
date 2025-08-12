@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-public class u12_delete_record_step_defs {
+public class U12_delete_record_step_defs {
 
     private MockMvc mockMvc;
     @Autowired
