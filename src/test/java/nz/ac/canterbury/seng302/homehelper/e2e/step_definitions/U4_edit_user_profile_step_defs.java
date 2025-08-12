@@ -35,7 +35,6 @@ public class U4_edit_user_profile_step_defs {
     @Autowired
     private UserRepository userRepository;
 
-
     public U4_edit_user_profile_step_defs(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
@@ -80,7 +79,6 @@ public class U4_edit_user_profile_step_defs {
         assertThat(RunE2ETests.page.locator("#lastName")).hasText(lName);
         assertThat(RunE2ETests.page.locator("#email")).hasText(email);
     }
-
 
     @And("my password field is empty")
     public void myPasswordFieldIsEmpty() {
@@ -145,7 +143,6 @@ public class U4_edit_user_profile_step_defs {
 
     @And("another user exists with the email {string}")
     public void anotherUserExistsWithTheEmail(String email) {
-
     }
 
     @Then("I see the error message “This email address is already in use”")
@@ -157,6 +154,4 @@ public class U4_edit_user_profile_step_defs {
     public void noChangesHaveBeenMadeToMyProfile() {
         //How
     }
-
-
 }
