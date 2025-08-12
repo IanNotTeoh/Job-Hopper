@@ -1,3 +1,4 @@
+@job-details
 Feature: View job details
 
   Background:

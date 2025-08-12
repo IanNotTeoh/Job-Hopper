@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -18,7 +19,6 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
@@ -43,7 +43,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6006_browse_jobs_step_defs {
-    private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
     @Autowired
@@ -61,15 +60,18 @@ public class U6006_browse_jobs_step_defs {
     @Autowired
     private JobRepository jobRepository;
     @Autowired
+    private UserRepository userRepository;
+    @Autowired
     private RenovationRepository renovationRepository;
     private String currentPage;
 
     @Before("@browse-job")
     public void setupMockMvc() {
+        userRepository.deleteAll();
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
         renovationRepository.deleteAll();
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
     }
 
@@ -83,7 +85,7 @@ public class U6006_browse_jobs_step_defs {
     // AC1
     @Given("I am on the main page")
     public void i_am_on_the_main_page() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main"))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
                 .andReturn();
@@ -111,7 +113,7 @@ public class U6006_browse_jobs_step_defs {
     // AC4
     @When("I see the paginated list of jobs")
     public void that_i_see_the_paginated_list_of_jobs() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/main")
                         .param("pageNo", "5")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
@@ -145,7 +147,7 @@ public class U6006_browse_jobs_step_defs {
     @When("I input a page number {string} that is within the range of available pages")
     public void i_input_valid_page_number(String pageNumber) throws Exception {
         currentPage = pageNumber;
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/main")
                         .param("pageNo", currentPage)
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
@@ -167,7 +169,7 @@ public class U6006_browse_jobs_step_defs {
     @When("I input a page number {string} that is outside of the range of available pages")
     public void i_input_invalid_page_number(String pageNumber) throws Exception {
         currentPage = pageNumber;
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main")
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/main")
                         .param("pageNo", currentPage)
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
@@ -198,7 +200,7 @@ public class U6006_browse_jobs_step_defs {
     // AC8
     @When("I see the list of posted jobs")
     public void i_see_the_list_of_posted_jobs() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/main"))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/main"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("allJobPostings"))
                 .andExpect(view().name("main.html"))
@@ -251,7 +253,7 @@ public class U6006_browse_jobs_step_defs {
 
     @When("I am on the main page and enter a search term and click search")
     public void i_enter_a_search_term_and_click_search() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main").param("searchString", "OtherJob"))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main").param("searchString", "OtherJob"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
                 .andReturn();
@@ -301,7 +303,7 @@ public class U6006_browse_jobs_step_defs {
 
     @When("I go to the main page, enter the title of the expired job in the search bar, and click Search")
     public void i_go_to_the_main_page_enter_the_title_of_the_expired_job_in_the_search_bar_and_click_search() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main")
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main")
                         .param("searchString", "This job is expired"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("main.html"))
@@ -325,7 +327,7 @@ public class U6006_browse_jobs_step_defs {
 
     @When("I click on a posted job")
     public void posted_job_clicked() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.postedJob.getAssociatedJob().getJobId())
                         .with(csrf()))
@@ -336,7 +338,7 @@ public class U6006_browse_jobs_step_defs {
     public void other_users_posted_job_clicked() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong()))
                 .thenReturn(false);
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()).param("browsePageSize", "1")
                         .with(csrf()))
@@ -378,7 +380,7 @@ public class U6006_browse_jobs_step_defs {
     public void on_job_details_page_after_browse() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.oneOfManyOtherJobPosting.getAssociatedJob().getJobId())
                         .with(csrf())
@@ -399,7 +401,7 @@ public class U6006_browse_jobs_step_defs {
         assertNotNull(modelMap.get("browsePageNo"));
         assertNotNull(modelMap.get("searchString"));
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/main",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main",
                         cucumberTestContext.otherUser.getUid(),
                         cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
                         .with(csrf())
@@ -413,7 +415,7 @@ public class U6006_browse_jobs_step_defs {
     public void on_job_details_page_after_search() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.oneOfManyOtherJobPosting.getAssociatedJob().getJobId())
                         .with(csrf())

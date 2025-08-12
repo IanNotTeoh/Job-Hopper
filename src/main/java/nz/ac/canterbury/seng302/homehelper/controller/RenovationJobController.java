@@ -48,6 +48,8 @@ public class RenovationJobController {
     private final UserService userService;
     private final JobPostingService jobPostingService;
     private final JobApplicationService jobApplicationService;
+    private final SubscriptionService subscriptionService;
+    private final NotificationService notificationService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -61,7 +63,10 @@ public class RenovationJobController {
                             JobValidator jobValidator,
                             LocationService locationService,
                             LocationValidator locationValidator,
-                            JobPostingService jobPostingService, JobApplicationService jobApplicationService) {
+                            JobPostingService jobPostingService,
+                            JobApplicationService jobApplicationService,
+                            NotificationService notificationService,
+                            SubscriptionService subscriptionService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -74,6 +79,8 @@ public class RenovationJobController {
         this.jobPostingService = jobPostingService;
         this.jobValidator = jobValidator;
         this.jobApplicationService = jobApplicationService;
+        this.notificationService = notificationService;
+        this.subscriptionService = subscriptionService;
     }
 
     private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
@@ -811,10 +818,14 @@ public class RenovationJobController {
         Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
-                createJobPostingObject(job, numWorkers, jobPoints);
+                JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);
                 Location location = new Location(null, suburb, city, null, null);
                 job.setLocation(location);
                 jobService.updateJob(job);
+
+                Subscription jobOwnerSubscription = new Subscription("owner", jobPosting, userService.getUserById(userId).get());
+                subscriptionService.subscribe(jobOwnerSubscription);
+
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
@@ -837,10 +848,10 @@ public class RenovationJobController {
      *                   previous validation despite being a String object
      * @param jobPoints  The number of points set for the job, verified to be integral as above
      */
-    private void createJobPostingObject(Job job, String numWorkers, String jobPoints) {
+    private JobPosting createJobPostingObject(Job job, String numWorkers, String jobPoints) {
         int jobWorkers = Integer.parseInt(numWorkers.trim());
         int pointValue = Integer.parseInt(jobPoints.trim());
-        jobPostingService.createJobPosting(job, jobWorkers, pointValue);
+        return jobPostingService.createJobPosting(job, jobWorkers, pointValue);
     }
 
     /**
@@ -914,6 +925,7 @@ public class RenovationJobController {
      *   <li>Checks if the job posting exists; if not, returns a redirect to the home page.</li>
      *   <li>Validates the application message using {@code JobValidator}; returns errors if validation fails.</li>
      *   <li>If valid, creates a new {@code JobApplication} and associates it with the job posting.</li>
+     *   <li>Creates a notification to send to the applicant and user notifying of application</li>
      *   <li>Returns a JSON response containing either a success flag, validation errors, or a redirect path.</li>
      * </ul>
      *
@@ -955,18 +967,22 @@ public class RenovationJobController {
             return response;
         }
         try {
-            jobApplicationService.createApplication(jobId, messageApplication,
-                    userId);
+            jobApplicationService.createApplication(jobId, messageApplication, userId);
             response.put("success", true);
 
             UserProfile applicant = userService.getUserById(userId).get();
             Job job = jobService.getOneJob(jobId).get();
+            JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
             jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
             RenovationRecord appliedRecord = job.getRenovationRecord();
             UserProfile owner = appliedRecord.getUserProfile();
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
-        } catch (RuntimeException e) {
+
+            notifyOwnerAndApplicant(jobId, applicant, owner);
+            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication));
+        }
+        catch (RuntimeException e ){
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }
@@ -1014,5 +1030,31 @@ public class RenovationJobController {
      */
     public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model){
         model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
+    }
+
+    /**
+     * Helper function creates a subscription for the applicant and sends an in-app notification to the job owner.
+     * Registers the applicant under the "applicant" topic for the given job.
+     * Sends a notification to the owner indicating that the applicant has applied.
+     *
+     * @param jobId     the ID of the job posting
+     * @param applicant the profile of the user who applied
+     * @param owner     the profile of the job owner to notify
+     */
+    public void notifyOwnerAndApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
+
+        Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
+        subscriptionService.subscribe(newApplicantSubscription);
+
+        Subscription ownerSub = subscriptionService
+                .getSubscriptionByUserIdAndJobId(
+                        owner.getUid(),
+                        jobPosting.getJobPostingId()
+                );
+        subscriptionService.sendJobNotification(
+                ownerSub,
+                applicant.getFirstName() + " has applied to your job!"
+        );
     }
 }

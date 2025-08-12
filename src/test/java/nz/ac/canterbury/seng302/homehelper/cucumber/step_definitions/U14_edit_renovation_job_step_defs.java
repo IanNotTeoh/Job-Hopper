@@ -14,7 +14,6 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -47,25 +46,24 @@ public class U14_edit_renovation_job_step_defs {
     private JobService jobService;
     @Autowired
     private AuthenticationManager authenticationManager;
-    private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
 
     @Autowired
     private CucumberTestContext cucumberTestContext;
 
-    @Before
+    @Before("@edit-job")
     public void setupMockMvc() {
         userRepository.deleteAll();
 
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
 
     @When("I view the renovation record details page")
     public void i_view_the_renovation_record_details_page() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("pageNo", "0")
                         .param("pageSize", "6"))
@@ -94,7 +92,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I click the Edit job button for the job")
     public void i_click_edit_job_button() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                         + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId()))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("jobName", cucumberTestContext.currentJob.getName()))
@@ -104,7 +102,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with valid data name {string}, description {string}, and due date {string}")
     public void i_submit_edit_job_form_valid(String name, String description, String dueDate) throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", description)
@@ -114,14 +112,14 @@ public class U14_edit_renovation_job_step_defs {
 
     @Then("I am redirected back to the renovation record details page")
     public void i_am_redirected_to_renovation_record_details() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf()))
                 .andExpect(status().isOk());
     }
 
     @When("I submit the edit job form with invalid name {string}")
     public void i_submit_edit_job_form_invalid_name(String invalidName) throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", invalidName)
                         .param("jobDescription", "Valid description")
@@ -131,7 +129,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with description {string}")
     public void i_submit_edit_job_form_invalid_description(String description) throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", description)
@@ -141,7 +139,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I submit the edit job form with due date {string}")
     public void i_submit_edit_job_form_invalid_due_date(String date) throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", "Valid Name")
                         .param("jobDescription", "Valid Description")
@@ -152,7 +150,7 @@ public class U14_edit_renovation_job_step_defs {
     @When("I submit the edit job form with name {string}, description of 513 characters, and due date {string}")
     public void i_submit_edit_form_with_long_description(String name, String dueDate) throws Exception {
         String longDescription = "a".repeat(513);
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/edit/"
                                 + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .param("jobName", name)
                         .param("jobDescription", longDescription)
@@ -183,7 +181,7 @@ public class U14_edit_renovation_job_step_defs {
 
     @When("I click Cancel button")
     public void i_click_cancel_button() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf()))
                 .andReturn();
     }

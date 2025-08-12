@@ -1,16 +1,27 @@
 <div th:fragment="navbar" xmlns:th="http://www.w3.org/1999/xhtml">
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/sockjs-client/sockjs.min.js}"></script>
+    <script th:src="@{/webjars/stomp-websocket/stomp.min.js}"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}"></script>
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
 
+    <div id="subscription-list" style="display:none;"
+         th:each="sub : ${subscriptions}"
+         th:attr="
+         data-job-posting-id=${sub.jobPosting.jobPostingId},
+         data-role=${sub.type}
+       ">
+    </div>
     <nav class="navbar navbar-expand-lg navbar-dark custom-navbar fixed-top px-lg-5 px-md-5 px-5 py-3" id="navbar">
         <!-- get user id -->
-        <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
+        <span id="currentUserId" style="display:none;" th:data-user-id="${userId}" th:data-job-posting-id="${jobPostingId}"></span>
 
         <a
-                class="ps-0 navbar-brand navbar-header fs-1 fw-bold ps-lg-5 ps-md-2 ps-sm-1"
-                id="text-0"
-                th:href="@{/main}">Home Helper</a>
+            class="ps-0 navbar-brand custom-navbar-header fs-1 fw-bold ps-lg-5 ps-md-2 ps-sm-1"
+            id="text-0"
+            th:href="@{/main}">Home Helper
+        </a>
 
         <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
                 class="navbar-toggler"
@@ -61,6 +72,23 @@
                         </a>
                     </div>
                 </li>
+
+                <!-- Notifications -->
+                <li class="nav-item d-flex align-items-center me-3"> <!-- adjust me-* for right spacing -->
+                    <a class="notificationsIcon nav-link p-0" th:href="@{/notifications}">
+                        <!-- Big white bell -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"
+                             viewBox="0 0 16 16" class="bell">
+                            <path d="M8 16a2 2 0 0 0 1.985-1.75H6.015A2 2 0 0 0 8 16m6-6c0-1.098-.402-2.125-1.07-2.906V6a5.002 5.002 0 0 0-4-4.9V1a1 1 0 1 0-2 0v.1a5.002 5.002 0 0 0-4 4.9v1.094A4.978 4.978 0 0 0 2 10v1l-.854.854A.5.5 0 0 0 1.5 13h13a.5.5 0 0 0 .354-.854L14 11z"/>
+                        </svg>
+
+                        <!-- Red badge -->
+                        <span class="notification-badge">3
+                    <span class="visually-hidden">unread notifications</span>
+                </span>
+                    </a>
+                </li>
+
                 <!-- Profile dropdown and display -->
                 <li
                         class="nav-item dropdown custom-nav-dropdown fs-lg-4 fs-md-5 fs-sm-7 me-5" th:if="${loggedIn}">
@@ -69,7 +97,7 @@
                        data-bs-toggle="dropdown"
                        href="#" id="profileDropdown">
                         <div class="profile-image-container justify-content-center">
-                            <img alt="Profile"
+                            <img alt="Profile Image"
                                  class="rounded-circle"
                                  id="profileImage"
                                  th:src="@{${navProfileImage}}"/>
