@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -8,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.Cuc
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -17,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -52,17 +53,26 @@ public class U6003_view_job_details_step_defs {
     private AuthenticationManager authenticationManager;
     @Autowired
     private SessionValidator sessionValidator;
-    private MockMvc mockMvc;
     @Autowired
     private CucumberTestContext cucumberTestContext;
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
 
-    @Before
+    @Before("@job-details")
     public void setupMockMvc() {
+        subscriptionRepository.deleteAll();
         userRepository.deleteAll();
 
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
+    }
+
+    @After("@job-details")
+    public void cleanUp() {
+        subscriptionRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     @Given("I am logged in as a user with a renovation that has a job")
@@ -89,7 +99,7 @@ public class U6003_view_job_details_step_defs {
     @Given("I am on the jobs tab of my renovation")
     public void i_am_on_the_jobs_tab_of_my_renovation() throws Exception {
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() + "/view/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -108,7 +118,7 @@ public class U6003_view_job_details_step_defs {
 
     @When("I am on the job details page")
     public void i_am_on_the_job_details_page() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
                                 "/job/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
@@ -141,7 +151,7 @@ public class U6003_view_job_details_step_defs {
 
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
                                 "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId() + "/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())

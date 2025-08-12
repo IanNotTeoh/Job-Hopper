@@ -27,7 +27,7 @@ body {
 }
 
 /*Text*/
-h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5 {
     font-weight: bold;
     text-align: center;
     color: #001A59;

@@ -21,7 +21,8 @@ public class JobPostingService {
     private final JobRepository jobRepository;
 
     @Autowired
-    public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService, JobRepository jobRepository) {
+    public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService,
+                             JobRepository jobRepository) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
@@ -39,6 +40,7 @@ public class JobPostingService {
         jobPostingRepository.save(jobPosting);
         job.setJobPosting(jobPosting);
         jobRepository.save(job);
+
         return jobPosting;
     }
 
@@ -85,7 +87,7 @@ public class JobPostingService {
      * check if a given job is posted
      *
      * @param jobId the identifier of the job
-     * @return true if job is posted
+     * @return true if the job is posted
      */
     public boolean isJobPosted(Long jobId) {
         return jobPostingRepository.findJobPostingByJobId(jobId).isPresent();
