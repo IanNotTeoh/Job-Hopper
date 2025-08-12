@@ -1434,7 +1434,7 @@ INSERT INTO job (name, description, icon_class, due_date, renovation_id, locatio
 SELECT 'Job with tags', 'Description for job 1', 'bi-screwdriver', '2050-06-20', 101, 1, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Job 1'
+                  WHERE name = 'Job with tags'
                     AND renovation_id = 101);
 
 INSERT INTO tag (name)
