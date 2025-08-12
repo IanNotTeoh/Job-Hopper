@@ -180,8 +180,6 @@ public class AddAttributes {
             if(userId != null) {
                 boolean userAccepted = potentialJobPosting.getJobWorkers().stream()
                         .anyMatch(worker -> worker.getUid().equals(userId));
-                System.out.println(userAccepted);
-                System.out.println(workersFull);
                 model.addAttribute("userAccepted", userAccepted);
             }
         }

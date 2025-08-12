@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.persistence.EntityNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.*;
@@ -21,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
@@ -570,7 +572,19 @@ public class RenovationJobController {
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
             if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
-                model.addAttribute("jobPostingApplicants", jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications()));
+                List<JobApplicationDTO> jobApplicationDTOS = jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications());
+                boolean workersFull = jobPosting.getJobWorkers().size() >= jobPosting.getRequestedPeople();
+                if (workersFull) {
+                    Set<Long> workerIds = jobPosting.getJobWorkers().stream()
+                            .map(UserProfile::getUid)
+                            .collect(Collectors.toSet());
+
+                    jobApplicationDTOS = jobApplicationDTOS.stream()
+                            .filter(dto -> workerIds.contains(dto.getApplicant().getUid()))
+                            .toList();
+                }
+
+                model.addAttribute("jobPostingApplicants", jobApplicationDTOS);
             }
         }
         boolean fromSearchPage = browsePageSize != null;
@@ -968,6 +982,12 @@ public class RenovationJobController {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
         }
+        JobPosting jobPosting =  jobPostingService.getJobPostingByJobId(jobId).get();
+        boolean workersFull = jobPosting.getJobWorkers().size() >= jobPosting.getRequestedPeople();
+        if(workersFull) {
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR));
+            return response;
+        }
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
         Map<String, String> error = jobValidator.validateApplication(messageApplication);
         if (!error.isEmpty()) {
@@ -980,7 +1000,6 @@ public class RenovationJobController {
 
             UserProfile applicant = userService.getUserById(userId).get();
             Job job = jobService.getOneJob(jobId).get();
-            JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
             jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
             RenovationRecord appliedRecord = job.getRenovationRecord();
@@ -1049,7 +1068,6 @@ public class RenovationJobController {
      */
     public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model) {
         model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
-        System.out.println(jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
     }
 
 
@@ -1179,7 +1197,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
