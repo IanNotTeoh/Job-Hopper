@@ -55,14 +55,25 @@ public class NotificationController {
         }
 
         //todo: remove below loggers
-        logger.info("\n*****************");
-        logger.info("message: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getMessage());
-        logger.info("date:" + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getDate());
-        logger.info("isRead: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getRead());
-        logger.info("Job Posting Name: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getJobPosting().getAssociatedJob().getName());
-        logger.info("notified from: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getSender().getFirstName());
-        logger.info("notified to: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getRecipient().getFirstName() + "\n***********************\n");
+        if (notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).size() > 0) {
+            logger.info("\n*****************");
+            logger.info("message: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getMessage());
+            logger.info("date:" + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getDate());
+            logger.info("isRead: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getRead());
+            logger.info("Job Posting Name: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getJobPosting().getAssociatedJob().getName());
+            logger.info("notified from: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getSender().getFirstName());
+            logger.info("notified to: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getRecipient().getFirstName() + "\n***********************\n");
+        }
+        if (notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).size() > 1) {
+            logger.info("\n*****************");
+            logger.info("message: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getMessage());
+            logger.info("date:" + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getDate());
+            logger.info("isRead: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getRead());
+            logger.info("Job Posting Name: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getJobPosting().getAssociatedJob().getName());
+            logger.info("notified from: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getSender().getFirstName());
+            logger.info("notified to: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getRecipient().getFirstName() + "\n***********************\n");
 
+        }
         return "notifications";
     }
 }
