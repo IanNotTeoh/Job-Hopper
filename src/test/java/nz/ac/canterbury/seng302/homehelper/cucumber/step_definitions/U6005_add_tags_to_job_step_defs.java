@@ -16,7 +16,6 @@ import org.assertj.core.api.Assertions;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -34,7 +33,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6005_add_tags_to_job_step_defs {
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
     @Autowired
@@ -49,11 +47,11 @@ public class U6005_add_tags_to_job_step_defs {
     private JobService jobService;
     private List<String> returnedTags;
 
-    @Before
+    @Before("@job-tags")
     public void setupMockMvc() {
         userRepository.deleteAll();
         when(profanityService.containsProfanity(Mockito.anyString())).thenReturn(false);
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }
@@ -70,7 +68,7 @@ public class U6005_add_tags_to_job_step_defs {
 
     @When("I start typing {string} into the tag field")
     public void i_start_typing_into_the_tag_field(String tagSearchString) throws Exception {
-        String jsonTagResponse = mockMvc.perform(get("/job/{id}/{jobId}/tags", cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentJob.getJobId())
+        String jsonTagResponse = cucumberTestContext.mockMvc.perform(get("/job/{id}/{jobId}/tags", cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentJob.getJobId())
                         .param("q", tagSearchString))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
@@ -100,7 +98,7 @@ public class U6005_add_tags_to_job_step_defs {
     @When("I click on a little x next to the tag {string}")
     public void i_click_on_the_x_next_to_the_tag(String tagToDelete) throws Exception {
         String tagIdToDeleteFromJob = jobService.getTagByName(tagToDelete).getTagId().toString();
-        mockMvc.perform(post("/job/delete-tag/{id}/{jobId}", cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentJob.getJobId())
+        cucumberTestContext.mockMvc.perform(post("/job/delete-tag/{id}/{jobId}", cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentJob.getJobId())
                         .param("tagId", tagIdToDeleteFromJob)
                         .with(csrf()))
                 .andExpect(status().isOk())
@@ -125,7 +123,7 @@ public class U6005_add_tags_to_job_step_defs {
     }
 
     private MvcResult performAddTagRequest(String tagToAdd) throws Exception {
-        return mockMvc.perform(post("/job/add-tag/{id}/{jobId}", cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentJob.getJobId())
+        return cucumberTestContext.mockMvc.perform(post("/job/add-tag/{id}/{jobId}", cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentJob.getJobId())
                         .param("name", tagToAdd)
                         .with(csrf()))
                 .andReturn();

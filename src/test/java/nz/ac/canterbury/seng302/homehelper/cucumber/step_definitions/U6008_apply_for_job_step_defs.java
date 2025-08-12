@@ -16,10 +16,8 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -31,7 +29,6 @@ import java.util.List;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_APPLIED;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -39,8 +36,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6008_apply_for_job_step_defs {
-
-    private MockMvc mockMvc;
     @Autowired
     private UserService userService;
 
@@ -63,9 +58,10 @@ public class U6008_apply_for_job_step_defs {
     @Autowired
     private CucumberTestContext cucumberTestContext;
 
-    @Before
+    @Before("@post-application")
     public void setupMockMvc() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        userRepository.deleteAll();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
@@ -84,19 +80,20 @@ public class U6008_apply_for_job_step_defs {
     public void iAmOnTheJobPostingPage() throws Exception {
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
 
-        mockMvc.perform(MockMvcRequestBuilders.get(
-                        "/renovation/"+cucumberTestContext.otherUser.getUid()+
-                                "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()
+        cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get(
+                        "/renovation/" + cucumberTestContext.otherUser.getUid() +
+                                "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()
                 ).with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
     }
+
     @When("I submit an application with a message longer than 150 characters")
     public void iSubmitAnApplicationWithAMessageLongerThan150Characters() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post(
-                        "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()+
-                                "/application/"+cucumberTestContext.currentUser.getUid()
-                ).param("messageApplication", "I want to help with this job!".repeat(150))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(
+                                "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId() +
+                                        "/application/" + cucumberTestContext.currentUser.getUid()
+                        ).param("messageApplication", "I want to help with this job!".repeat(150))
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -116,19 +113,20 @@ public class U6008_apply_for_job_step_defs {
 
     @Given("I have already applied for a job")
     public void i_have_already_applied_for_a_job() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.post(
-                        "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()+
-                                "/application/"+cucumberTestContext.currentUser.getUid()
-                ).param("messageApplication", "I can help!")
-                .with(csrf()))
-        .andExpect(status().isOk())
-        .andReturn();
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(
+                                "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId() +
+                                        "/application/" + cucumberTestContext.currentUser.getUid()
+                        ).param("messageApplication", "I can help!")
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
     }
+
     @When("I attempt to apply again")
     public void i_attempt_to_apply_again() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post(
-                                "/job/"+cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()+
-                                        "/application/"+cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(
+                                "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId() +
+                                        "/application/" + cucumberTestContext.currentUser.getUid()
                         ).param("messageApplication", "Let me apply again!")
                         .with(csrf()))
                 .andExpect(status().isOk())

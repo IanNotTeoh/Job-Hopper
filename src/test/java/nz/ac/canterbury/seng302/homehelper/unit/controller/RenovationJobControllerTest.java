@@ -60,9 +60,13 @@ public class RenovationJobControllerTest {
     @MockBean
     private LocationValidator locationValidator;
     @MockBean
+    private NotificationService notificationService;
+    @MockBean
     private JobValidator jobValidator;
     @MockBean
     private JobApplicationService jobApplicationService;
+    @MockBean
+    private SubscriptionService subscriptionService;
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {

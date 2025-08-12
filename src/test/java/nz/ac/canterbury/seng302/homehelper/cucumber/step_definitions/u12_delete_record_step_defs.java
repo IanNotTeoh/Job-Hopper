@@ -5,6 +5,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -17,7 +18,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.Model;
@@ -36,7 +36,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class u12_delete_record_step_defs {
 
-    private MockMvc mockMvc;
     @Autowired
     private UserService userService;
 
@@ -52,6 +51,9 @@ public class u12_delete_record_step_defs {
     @Autowired
     private SessionValidator sessionValidator;
 
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
+
     private Model model;
     private UserProfile savedUser;
     private RenovationRecord savedRecord;
@@ -61,7 +63,7 @@ public class u12_delete_record_step_defs {
 
     @Before
     public void setupMockMvc() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
@@ -80,7 +82,7 @@ public class u12_delete_record_step_defs {
 
     @Given("I see a confirmation prompt asking Are you sure you want to delete this renovation record?")
     public void renovationRecordDeletionPromptOnScreen() throws Exception {
-        result = mockMvc.perform(get("/renovation/all/" + savedUser.getUid(), model)
+        result = cucumberTestContext.mockMvc.perform(get("/renovation/all/" + savedUser.getUid(), model)
                         .with(csrf()))
                 .andExpect(view().name("allRenovations"))
                 .andReturn();
@@ -94,7 +96,7 @@ public class u12_delete_record_step_defs {
 
     @When("I click the Delete button")
     public void renovationRecordDeletionPromptDeleteButtonClicked() throws Exception {
-        result = mockMvc.perform(post("/renovation/" + savedUser.getUid() + "/delete/" + savedRecord.getRenovationId()))
+        result = cucumberTestContext.mockMvc.perform(post("/renovation/" + savedUser.getUid() + "/delete/" + savedRecord.getRenovationId()))
                 .andReturn();
     }
 
@@ -129,7 +131,7 @@ public class u12_delete_record_step_defs {
 
     @Given("The renovation record has been permanently deleted")
     public void renovationRecordAlreadyPermanentlyDeleted() throws Exception {
-        result = mockMvc.perform(post("/renovation/" + savedUser.getUid() + "/delete/" + savedRecord.getRenovationId()))
+        result = cucumberTestContext.mockMvc.perform(post("/renovation/" + savedUser.getUid() + "/delete/" + savedRecord.getRenovationId()))
                 .andReturn();
         Assertions.assertNull(renovationService.getRenovationRecord("My Record", savedUser.getUid().intValue()));
     }

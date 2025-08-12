@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.SubscriptionService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
@@ -28,6 +31,7 @@ import java.util.Optional;
 public class GlobalModelAttributes {
     private final UserService userService;
     private final RenovationService renovationService;
+    private final SubscriptionService subscriptionService;
     /**
      * Injected context path from application properties.
      * Defaults to an empty string if not set.
@@ -37,9 +41,10 @@ public class GlobalModelAttributes {
     private String contextPath;
 
     @Autowired
-    public GlobalModelAttributes(UserService userService, RenovationService renovationService) {
+    public GlobalModelAttributes(UserService userService, RenovationService renovationService, SubscriptionService subscriptionService) {
         this.userService = userService;
         this.renovationService = renovationService;
+        this.subscriptionService = subscriptionService;
     }
 
     /**
@@ -58,7 +63,7 @@ public class GlobalModelAttributes {
     /**
      * Adds navigation-related attributes to the model if the user is authenticated.
      * <p>
-     * Populates user ID, first name, profile image, points, and renovation records for display in the navbar.
+     * Populates user ID, first name, profile image, and renovation records for display in the navbar.
      * If the user is not logged in, sets attribute loggedIn to false.
      *
      * @param model the model to which attributes are added
@@ -77,7 +82,7 @@ public class GlobalModelAttributes {
             if (optionalUser.isPresent()) {
                 UserProfile user = optionalUser.get();
                 Long userId = user.getUid();
-
+                model.addAttribute("subscriptions", subscriptionService.getAllSubscriptionsByUserId(userId));
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
