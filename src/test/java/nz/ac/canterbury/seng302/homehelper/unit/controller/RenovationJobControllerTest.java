@@ -60,6 +60,8 @@ public class RenovationJobControllerTest {
     @MockBean
     private LocationValidator locationValidator;
     @MockBean
+    private NotificationService notificationService;
+    @MockBean
     private JobValidator jobValidator;
     @MockBean
     private JobApplicationService jobApplicationService;
@@ -222,6 +224,7 @@ public class RenovationJobControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.redirect").value("redirect:/login"));
     }
+
     @Test
     void postJobApplication_failJobNotPosted_shouldReturnRedirectJson() throws Exception {
         when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
