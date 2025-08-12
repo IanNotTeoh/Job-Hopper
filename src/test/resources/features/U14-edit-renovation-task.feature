@@ -1,3 +1,4 @@
+@edit-job
 Feature: Edit Renovation Job
 
   Background:

@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -66,7 +65,6 @@ public class U6001_add_image_to_job_step_defs {
     private String jobName;
     private String jobDescription;
     private String dueDate;
-    private MockMvc mockMvc;
     @Value("${app.job-image-path-directory}")
     private String jobImagePathDirectory;
     @Value("${app.image-path-directory}")
@@ -81,7 +79,7 @@ public class U6001_add_image_to_job_step_defs {
     public void setupMockMvc() {
         userRepository.deleteAll();
 
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
@@ -142,7 +140,7 @@ public class U6001_add_image_to_job_step_defs {
     @When("I navigate to the edit job page for that job")
     public void i_navigate_to_the_edit_job_page_for_that_job() throws Exception {
 
-        mockMvc.perform(get("/renovation/{id}/job/edit" +
+        cucumberTestContext.mockMvc.perform(get("/renovation/{id}/job/edit" +
                                 "/{recordId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(), cucumberTestContext.currentRenovation.getRenovationId(),
                         createdJob.getJobId()))
@@ -165,7 +163,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", lessThanFiveMb
         );
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(validFile)
@@ -186,7 +184,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", lessThanFiveMb
         );
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(validFile)
@@ -207,7 +205,7 @@ public class U6001_add_image_to_job_step_defs {
 
     @Then("The previously uploaded images displayed on the screen")
     public void the_previously_uploaded_images_displayed_on_the_screen() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/get-job-images")
+        cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/get-job-images")
                         .param("jobId", createdJob.getJobId().toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].filename").value("image1.png"))
@@ -224,7 +222,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.png", "image/png", largerThanFiveMb
         );
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
@@ -242,7 +240,7 @@ public class U6001_add_image_to_job_step_defs {
                 "jobImages", "largeImage.gif", "image/gif", lessThanFiveMb
         );
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid()
                         + "/job/edit/" + cucumberTestContext.currentRenovation.getRenovationId()
                         + "/" + createdJob.getJobId())
                         .file(invalidFile)
@@ -265,7 +263,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_an_invalid_file() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", lessThanFiveMb);
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -279,7 +277,7 @@ public class U6001_add_image_to_job_step_defs {
     public void i_submit_a_file_that_is_larger_than_5MB() throws Exception {
         MockMultipartFile invalidFile = new MockMultipartFile("jobImages", "pain.gif", "image/gif", largerThanFiveMb);
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(invalidFile)
                         .with(csrf())
                         .param("jobName", jobName)
@@ -296,7 +294,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.png", "image/png", lessThanFiveMb);
         MockMultipartFile file4 = new MockMultipartFile("jobImages", "img4.png", "image/png", lessThanFiveMb);
 
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
@@ -314,7 +312,7 @@ public class U6001_add_image_to_job_step_defs {
         MockMultipartFile file1 = new MockMultipartFile("jobImages", "img1.jpg", "image/jpeg", lessThanFiveMb);
         MockMultipartFile file2 = new MockMultipartFile("jobImages", "img2.png", "image/png", lessThanFiveMb);
         MockMultipartFile file3 = new MockMultipartFile("jobImages", "img3.svg", "image/svg+xml", lessThanFiveMb);
-        cucumberTestContext.currentMvcResult = mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(multipart("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .file(file1)
                         .file(file2)
                         .file(file3)
