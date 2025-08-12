@@ -32,8 +32,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.List;
 import java.util.Objects;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_COMPLETED;
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_APPLICATION_MESSAGE_ERROR;
+import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.ERROR_PAGE_ERROR_MESSAGE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -286,6 +286,21 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().is3xxRedirection());
         Assertions.assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+    }
+
+    @Test
+    void testMarkJobAsComplete_JobAlreadyComplete_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 1, 1);
+        testJob.setCompleted(true);
+        jobService.updateJob(testJob);
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("loggedInError"))
+                .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
     }
 
     @Test

@@ -333,7 +333,7 @@ public class RenovationJobController {
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
-            if (displayJob.get().getCompleted()) {
+            if (editJob.getCompleted()) {
                 errors.put(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED);
             }
             boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
@@ -988,8 +988,7 @@ public class RenovationJobController {
 
             notifyOwnerAndApplicant(jobId, applicant, owner);
             notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication));
-        }
-        catch (RuntimeException e ){
+        } catch (RuntimeException e) {
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }

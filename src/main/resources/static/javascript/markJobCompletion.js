@@ -11,7 +11,5 @@ document.addEventListener("DOMContentLoaded", function () {
         const prefix = document.head.getAttribute('data-context-path') || "";
         const thisActionUrl = `${prefix}/job/complete/${userId}/${jobId}`;
         completeForm.setAttribute('action', thisActionUrl);
-        console.log("this is where the thing:")
-        console.log(thisActionUrl.toString());
     });
 });
