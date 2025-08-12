@@ -12,17 +12,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -43,8 +38,6 @@ public class U60012_job_state_tracking_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
     @Autowired
-    private UserRepository userRepository;
-    @Autowired
     private JobService jobService;
     @Autowired
     private JobPostingService jobPostingService;
@@ -53,25 +46,13 @@ public class U60012_job_state_tracking_step_defs {
     @Autowired
     private CucumberTestContext cucumberTestContext;
     @Autowired
-    private RenovationValidator renovationValidator;
-    @Autowired
     private RenovationService renovationService;
-    @Autowired
-    private LocationValidator locationValidator;
     @Autowired
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private JobRepository jobRepository;
-
-    private RenovationRecord savedRenovation;
-    private String dueDate;
-    private MockMvc mockMvc;
-    private String suburb;
     private String redirectUrl;
-    private String numWorkers;
-    private String pointNumber;
-    @Autowired
-    private LocationRepository locationRepository;
+
 
     @Before("@mark-completed")
     public void setupMockMvc() {
@@ -142,7 +123,16 @@ public class U60012_job_state_tracking_step_defs {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
                                 "/job/" + cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
-                
+                .andExpect(view().name("jobDetails"))
+                .andReturn();
+        // This implementation is the same as the "I am on the job details page" step definition, but is redefined here in order to use a different name for clarity
+    }
+
+    @When("I view the details page for that other user's job")
+    public void view_other_job_details_page() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
+                                "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
+                        .with(csrf()))
                 .andExpect(view().name("jobDetails"))
                 .andReturn();
         // This implementation is the same as the "I am on the job details page" step definition, but is redefined here in order to use a different name for clarity
@@ -243,6 +233,7 @@ public class U60012_job_state_tracking_step_defs {
 
     @And("that job has been marked as completed")
     public void thatJobHasBeenMarkedAsCompleted() {
-        cucumberTestContext.currentJob.setCompleted(true);
+        cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().setCompleted(true);
+        jobService.updateJob(cucumberTestContext.jobPostingByOtherUser.getAssociatedJob());
     }
 }

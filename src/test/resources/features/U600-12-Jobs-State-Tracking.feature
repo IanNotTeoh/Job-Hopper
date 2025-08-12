@@ -25,5 +25,5 @@ Feature: Marking Jobs as completed
   Scenario: AC6 - Job completeness is visible to other users
     Given there is an existing job posted by another user
     And that job has been marked as completed
-    When I view the details page for that job
+    When I view the details page for that other user's job
     Then I can see an element on the page telling me that the job has been completed
