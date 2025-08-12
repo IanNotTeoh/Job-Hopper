@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -12,6 +12,9 @@
     <script th:src="@{/javascript/searchResults.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/webjars/sockjs-client/1.5.1/sockjs.min.js}"></script>
+    <script th:src="@{/webjars/stomp-websocket/2.3.4/stomp.min.js}"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}" defer></script>
     <script th:src="@{/javascript/searchJobs.js}"></script>
 </head>
 
@@ -51,7 +54,7 @@
                 <a class="text-decoration-none d-block w-100"
                    th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobPosting.getAssociatedJob.getJobId()}, browsePageNo=${pageNo}, browsePageSize=${pageSize}, searchString=${searchString})}">
                     <div class="overflow-hidden" id="jobImageCardContainer">
-                        <img alt="Job Image" class="img-fluid w-100 h-100 object-fit-cover"
+                        <img alt="Job Pic" class="img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{${(allJobPicPaths[jobPosting.getAssociatedJob.jobId] != null and #lists.size(allJobPicPaths[jobPosting.getAssociatedJob.jobId]) > 0)
                                      ? allJobPicPaths[jobPosting.getAssociatedJob.jobId][0]
                                      : '/images/default_job.png'}}"

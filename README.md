@@ -57,7 +57,7 @@ Default users (use to login for testing purposes):
 
 Home page link: http://localhost:8080/index
 
-## External APIs
+## External APIs / Libraries
 
 #### GeoAPIFY
 - This is used for location autocomplete and IP Geolocation
@@ -67,6 +67,9 @@ Home page link: http://localhost:8080/index
 
 #### Perspective API
 - This is used for tag moderation to prevent profanity.
+
+#### Spring WebSockets
+- This is used for our notification system, for users to subscribe and listen to different channels.
 
 ## How to run tests
 
