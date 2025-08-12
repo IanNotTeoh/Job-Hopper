@@ -36,7 +36,7 @@
                th:unless="${fromSearch != null and fromSearch}">
                 &lt; Return to Renovation
             </a>
-            <a class="btn btn-md outline-primary" id="backToSearch" tabindex="0"
+            <a class="btn btn-md btn-outline-primary outline-primary" id="backToSearch" tabindex="0"
                th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
                th:if="${fromSearch != null and fromSearch}">
                 &lt; Return to Posted Jobs
@@ -417,7 +417,7 @@
                                     id="confirm_modal_cancel" type="button">
                                 Cancel
                             </button>
-                            <button class="btn btn-md btn-complete"
+                            <button class="btn btn-md btn-primary btn-complete"
                                     id="mark_complete_confirm" type="submit">
                                 Confirm
                             </button>
