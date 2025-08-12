@@ -1,3 +1,4 @@
+@view-applicants
 Feature: View Applicants
 
   Background:
