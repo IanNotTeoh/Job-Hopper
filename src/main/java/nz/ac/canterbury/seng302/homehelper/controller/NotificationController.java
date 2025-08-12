@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,13 +23,28 @@ public class NotificationController {
     public static final String ANONYMOUS_USER = "anonymousUser";
     private final NotificationService notificationService;
     private final UserService userService;
+    private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationController.class);
 
     @Autowired
     public NotificationController(NotificationService notificationService,
-                                  UserService userService) {
+                                  UserService userService,
+                                  SimpMessagingTemplate messagingTemplate) {
         this.notificationService = notificationService;
         this.userService = userService;
+        this.messagingTemplate = messagingTemplate;
+    }
+
+    /**
+     * Receives a notification message and broadcasts it to all subscribed clients.
+     *
+     * @param message The notification message to be sent to clients.
+     */
+    @MessageMapping("/notify")
+    public void receiveNotification(String message) {
+        // Broadcast to all clients subscribed to /topic/notifications
+        messagingTemplate.convertAndSend("/topic/notifications", message);
+        logger.info("Notification received: " + message);
     }
 
     /**
@@ -54,26 +71,6 @@ public class NotificationController {
             return REDIRECT_LOGIN;
         }
 
-        //todo: remove below loggers
-        if (notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).size() > 0) {
-            logger.info("\n*****************");
-            logger.info("message: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getMessage());
-            logger.info("date:" + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getDate());
-            logger.info("isRead: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getRead());
-            logger.info("Job Posting Name: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getJobPosting().getAssociatedJob().getName());
-            logger.info("notified from: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getSender().getFirstName());
-            logger.info("notified to: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(0).getRecipient().getFirstName() + "\n***********************\n");
-        }
-        if (notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).size() > 1) {
-            logger.info("\n*****************");
-            logger.info("message: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getMessage());
-            logger.info("date:" + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getDate());
-            logger.info("isRead: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getRead());
-            logger.info("Job Posting Name: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getJobPosting().getAssociatedJob().getName());
-            logger.info("notified from: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getSender().getFirstName());
-            logger.info("notified to: " + notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).get(1).getRecipient().getFirstName() + "\n***********************\n");
-
-        }
         return "notifications";
     }
 }

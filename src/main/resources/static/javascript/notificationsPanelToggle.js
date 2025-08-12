@@ -24,7 +24,7 @@ notifToggles.forEach(btn => {
     });
 });
 
-// Toggle arrow direction
+// Toggle arrow direction - chat-gtp was used to help build this function
 document.querySelectorAll('.notif-collapse').forEach(panel => {
     const btn = document.querySelector(`[data-bs-target="#${panel.id}"]`);
     if (!btn) return;

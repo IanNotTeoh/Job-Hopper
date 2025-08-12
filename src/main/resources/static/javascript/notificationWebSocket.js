@@ -1,9 +1,27 @@
+// Chat-gpt was used to help build this file
+
+function showNotification(message) {
+    alert(`🔔 ${message}`);
+}
+
+function subscribeAllTopics(stompClient) {
+    document
+        .querySelectorAll('[data-job-posting-id][data-role]')
+        .forEach(el => {
+            const jobId = el.dataset.jobPostingId;
+            const role  = el.dataset.role;
+            const topic = `/topic/job/${jobId}/${role}`;
+            console.log('Subscribing to', topic);
+            stompClient.subscribe(topic, msg => {
+                console.log('▶️ got message on', topic, msg.body);
+                showNotification(msg.body);
+            });
+        });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
-    const subs = document.querySelectorAll('[data-job-posting-id][data-role]');
-    if (!subs.length) return;
-
+    if (!document.querySelectorAll('[data-job-posting-id][data-role]').length) return;
     const prefix = document.head.getAttribute("data-context-path") || "";
-
     const socket = new SockJS(`${window.location.origin}`+prefix+`/ws`);
     const stompClient = Stomp.over(socket);
 
@@ -15,25 +33,5 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         err => console.error('STOMP error:', err)
     );
-    const jobPostingId = document.querySelector('data-job-posting-id')
-    const jobPostingRole = document.querySelector('data-role')
-    console.log(jobPostingRole, jobPostingId)
-    function subscribeAllTopics(stompClient) {
-        document
-            .querySelectorAll('[data-job-posting-id][data-role]')
-            .forEach(el => {
-                const jobId = el.dataset.jobPostingId;
-                const role  = el.dataset.role;
-                const topic = `/topic/job/${jobId}/${role}`;
-                console.log('Subscribing to', topic);
-                stompClient.subscribe(topic, msg => {
-                    console.log('▶️ got message on', topic, msg.body);
-                    showNotification(msg.body);
-                });
-            });
-    }
+    subscribeAllTopics(stompClient);
 });
-
-function showNotification(message) {
-    alert(`🔔 ${message}`);
-}

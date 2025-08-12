@@ -269,7 +269,6 @@ public class UserAuthenticationController {
         logger.info("GET /login");
         if (Objects.equals(userJustRegister, "true")) {
             model.addAttribute(SIGNUP_CODE_SUCCESS_ATTRIBUTE, SIGNUP_CODE_SUCCESS);
-
         }
 
         if (Objects.equals(resetPasswordLinkExpired, "true")) {

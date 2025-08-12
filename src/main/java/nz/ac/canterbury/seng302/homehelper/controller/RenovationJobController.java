@@ -580,8 +580,6 @@ public class RenovationJobController {
                 Location jobLocation = job.getLocation();
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
-            List<Subscription> subs = subscriptionService.getAllSubscriptionsByUserId(userId);
-            model.addAttribute("subscriptions", subs);
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
