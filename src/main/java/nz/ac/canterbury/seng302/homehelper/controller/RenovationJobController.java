@@ -1055,6 +1055,20 @@ public class RenovationJobController {
     }
 
 
+    /**
+     * Accepts an applicant for a specific job posting.
+     * <p>
+     * If the number of workers required is not exceeded,
+     * the applicant will be added to the job posting when accepted.
+     * <p>
+     *
+     * @param ownerId       the ID of the user who owns the job posting
+     * @param jobPostingId  the ID of the job posting
+     * @param applicantId   the ID of the applicant to accept
+     * @param applicationId the ID of the specific job application
+     * @param model         the Spring MVC model to pass attributes to the view
+     * @return redirect URL to the job details page on success or error view on failure
+     */
     @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}")
     public String acceptApplicant(@PathVariable Long ownerId,
                                   @PathVariable Long jobPostingId,
@@ -1090,6 +1104,19 @@ public class RenovationJobController {
     }
 
 
+    /**
+     * Rejects an applicant for a specific job posting.
+     * <p>
+     * Note: The actual deletion of the job application entity is handled by
+     * orphan removal configured in the persistence layer.
+     * <p>
+     *
+     * @param ownerId       the ID of the user who owns the job posting
+     * @param jobPostingId  the ID of the job posting
+     * @param applicationId the ID of the job application to reject/remove
+     * @param model         the Spring MVC model to pass attributes to the view
+     * @return redirect URL to the job details page on success or error view on failure
+     */
     @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
     public String rejectApplicant(@PathVariable Long ownerId,
                                   @PathVariable Long jobPostingId,
@@ -1106,7 +1133,7 @@ public class RenovationJobController {
             JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
             applications.remove(application);
             posting.setJobApplications(applications);
-            jobPostingService.updateJobPosting(posting);    // Note: orphan removal handles deletion
+            jobPostingService.updateJobPosting(posting);
             return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
         } else {
             return "error";
