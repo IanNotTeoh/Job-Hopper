@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class NotificationService {
@@ -67,6 +68,16 @@ public class NotificationService {
      */
     public Notification saveNotification(Notification notification) {
         return notificationsRepository.save(notification);
+    }
+
+    /**
+     * Retrieves a notification by its unique identifier.
+     *
+     * @param notificationId the unique ID of the notification to retrieve
+     * @return an Optional containing the notification if found, or an empty Optional if not found
+     */
+    public Optional<Notification> getNotificationById(Long notificationId) {
+        return notificationsRepository.findById(notificationId);
     }
 
     /**

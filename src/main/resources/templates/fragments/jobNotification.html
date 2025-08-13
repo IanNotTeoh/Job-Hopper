@@ -43,7 +43,8 @@
             </div>
         </div>
         <a class="stretched-link"
-           th:href="@{/renovation/{userId}/job/{jobId}(userId=${job.renovationRecord.userProfile.uid}, jobId=${job.getJobId()}, fromNotifications=true)}">
+           th:href="@{/renovation/{userId}/job/{jobId}(userId=${job.renovationRecord.userProfile.uid}, jobId=${job.getJobId()},
+           fromNotifications=true, notificationId=${notification.notificationId})}">
         </a>
     </div>
 </div>
