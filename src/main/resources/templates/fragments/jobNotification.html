@@ -1,4 +1,4 @@
-<div th:fragment="jobNotificationComponent (notification, job, allJobPicPaths)">
+<div th:fragment="jobNotificationComponent (notification, job, allJobPicPaths, notificationTitle)">
     <div id="jobCardContainerPost">
         <div class="card object-fit-contain" id="jobCardPost" style="width: 340px; max-width: 100vw;">
             <!-- Job Image -->
@@ -17,6 +17,7 @@
                 </h5>
             </div>
             <div>
+                <span th:text="${notificationTitle}"></span>
                 <span th:text="${notification.message}"></span>
             </div>
             <!-- Notification Date -->

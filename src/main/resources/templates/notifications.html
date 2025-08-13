@@ -38,7 +38,12 @@
                     <div th:if="${notifications != null and !#lists.isEmpty(notifications)}"
                          th:each="notification : ${notifications}">
                         <div class="row mx-0">
-                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(notification=${notification}, job=${notification.jobPosting.associatedJob}, allJobPicPaths=${allJobPicPaths})}"></div>
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
+                                notification=${notification},
+                                job=${notification.jobPosting.associatedJob},
+                                allJobPicPaths=${allJobPicPaths},
+                                notificationTitle=${@notificationService.getNotificationTitle(notification)})}">
+                            </div>
                         </div>
                     </div>
                 </div>

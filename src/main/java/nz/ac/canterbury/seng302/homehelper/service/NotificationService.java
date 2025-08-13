@@ -12,6 +12,10 @@ import java.util.List;
 @Service
 public class NotificationService {
     private final NotificationsRepository notificationsRepository;
+    private final String APPLIED_TITLE = " has applied to your job.";
+    private final String ACCEPTED_TITLE = " has been approved for your job application.";
+    private final String REJECTED_TITLE = " has been rejected for your job application.";
+    private final String DEFAULT_TITLE = " has sent you a notification.";
 
     @Autowired
     public NotificationService(NotificationsRepository notificationsRepository) {
@@ -30,6 +34,27 @@ public class NotificationService {
      */
     public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message, Notification.NotificationType type) {
         return new Notification(message, java.time.LocalDateTime.now(), jobPosting, recipient, sender, type);
+    }
+
+    /**
+     * Generates the title of a notification based on its type and sender information.
+     *
+     * @param notification the notification instance containing details such as the sender and type
+     * @return a string representing the notification title, contextualized based on the sender and notification type
+     */
+    public String getNotificationTitle(Notification notification) {
+        String senderName = (notification.getSender() != null)
+                ? (notification.getSender().getFirstName() + " " + notification.getSender().getLastName())
+                : "Someone";
+
+        if (notification.getType() == null) {
+            return senderName + DEFAULT_TITLE;
+        }
+        return switch (notification.getType()) {
+            case APPLIED  -> senderName + APPLIED_TITLE;
+            case ACCEPTED -> senderName + ACCEPTED_TITLE;
+            case REJECTED -> senderName + REJECTED_TITLE;
+        };
     }
 
     /**
