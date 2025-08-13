@@ -86,7 +86,7 @@ public class UserProfile {
      * @param points     the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password,
-                       Long points, Long ticketBalance, LocalDate lastDailyTicketDate) {
+                       Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -94,8 +94,6 @@ public class UserProfile {
         this.password = password;
         this.renovationRecords = new ArrayList<>();
         this.points = points;
-        this.ticketBalance = ticketBalance;
-        this.lastDailyTicketDate = lastDailyTicketDate;
     }
 
     /**
