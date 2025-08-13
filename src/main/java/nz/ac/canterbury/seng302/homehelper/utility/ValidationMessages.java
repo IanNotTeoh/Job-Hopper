@@ -117,6 +117,7 @@ public class ValidationMessages {
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
     public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
     public static final String JOB_ALREADY_APPLIED = "You have already applied to this job";
+    public static final String JOB_ALREADY_COMPLETED = "This job is already completed";
 
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");

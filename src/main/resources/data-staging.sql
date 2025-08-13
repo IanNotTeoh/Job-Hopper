@@ -1430,13 +1430,11 @@ WHERE NOT EXISTS (SELECT 1
                   WHERE name = 'Hallway'
                     AND renovation_id = 101);
 
-
-
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job with tags', 'Description for job 1', 'bi-screwdriver', '2050-06-20', 101, 1
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job with tags', 'Description for job 1', 'bi-screwdriver', '2050-06-20', 101, 1, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
-                  WHERE name = 'Job 1'
+                  WHERE name = 'Job with tags'
                     AND renovation_id = 101);
 
 INSERT INTO tag (name)
@@ -1499,694 +1497,694 @@ FROM tag
 WHERE name = 'Demolition'
   AND NOT EXISTS (SELECT 1 FROM job_tag t WHERE t.job_id = 1 AND t.tag_id = tag.tag_id);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 2', 'Description for job 2', 'bi-screwdriver', '2036-07-01', 101, 2
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 2', 'Description for job 2', 'bi-screwdriver', '2036-07-01', 101, 2, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 2'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 101', 'Description for job 101', 'bi-screwdriver', '2036-07-02', 101, 3
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 101', 'Description for job 101', 'bi-screwdriver', '2036-07-02', 101, 3, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 4', 'Description for job 4', 'bi-screwdriver', '2036-07-20', 101, 4
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 4', 'Description for job 4', 'bi-screwdriver', '2036-07-20', 101, 4, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 4'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 5', 'Description for job 5', 'bi-screwdriver', '2036-07-04', 101, 5
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 5', 'Description for job 5', 'bi-screwdriver', '2036-07-04', 101, 5, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 5'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 6', 'Description for job 6', 'bi-screwdriver', '2026-07-05', 101, 6
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 6', 'Description for job 6', 'bi-screwdriver', '2026-07-05', 101, 6, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 6'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 7', 'Description for job 7', 'bi-screwdriver', '2026-07-06', 101, 7
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 7', 'Description for job 7', 'bi-screwdriver', '2026-07-06', 101, 7, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 7'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 8', 'Description for job 8', 'bi-screwdriver', '2035-07-07', 101, 8
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 8', 'Description for job 8', 'bi-screwdriver', '2035-07-07', 101, 8, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 8'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 9', 'Description for job 9', 'bi-screwdriver', '2035-07-08', 101, 9
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 9', 'Description for job 9', 'bi-screwdriver', '2035-07-08', 101, 9, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 9'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Nathans Fab Job', 'slay nathan help nathan slay', 'bi-screwdriver', '2032-11-21', 101, 10
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Nathans Fab Job', 'slay nathan help nathan slay', 'bi-screwdriver', '2032-11-21', 101, 10, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Nathans Fab Job'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 11', 'Description for job 11', 'bi-screwdriver', '2035-07-10', 101, 11
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 11', 'Description for job 11', 'bi-screwdriver', '2035-07-10', 101, 11, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 11'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 12', 'Description for job 12', 'bi-screwdriver', '2035-07-11', 101, 12
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 12', 'Description for job 12', 'bi-screwdriver', '2035-07-11', 101, 12, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 12'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1101', 'Description for job 1101', 'bi-screwdriver', '2035-07-12', 101, 13
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1101', 'Description for job 1101', 'bi-screwdriver', '2035-07-12', 101, 13, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 14', 'Description for job 14', 'bi-screwdriver', '2035-07-20', 101, 14
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 14', 'Description for job 14', 'bi-screwdriver', '2035-07-20', 101, 14, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 14'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 15', 'Description for job 15', 'bi-screwdriver', '2035-07-14', 101, 15
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 15', 'Description for job 15', 'bi-screwdriver', '2035-07-14', 101, 15, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 15'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 16', 'Description for job 16', 'bi-screwdriver', '2035-07-15', 101, 16
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 16', 'Description for job 16', 'bi-screwdriver', '2035-07-15', 101, 16, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 16'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 17', 'Description for job 17', 'bi-screwdriver', '2035-07-16', 101, 17
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 17', 'Description for job 17', 'bi-screwdriver', '2035-07-16', 101, 17, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 17'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 18', 'Description for job 18', 'bi-screwdriver', '2035-07-17', 101, 18
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 18', 'Description for job 18', 'bi-screwdriver', '2035-07-17', 101, 18, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 18'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 19', 'Description for job 19', 'bi-screwdriver', '2035-07-18', 101, 19
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 19', 'Description for job 19', 'bi-screwdriver', '2035-07-18', 101, 19, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 19'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 20', 'Description for job 20', 'bi-screwdriver', '2035-07-19', 101, 20
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 20', 'Description for job 20', 'bi-screwdriver', '2035-07-19', 101, 20, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 20'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 21', 'Description for job 21', 'bi-screwdriver', '2035-07-20', 101, 21
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 21', 'Description for job 21', 'bi-screwdriver', '2035-07-20', 101, 21, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 21'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 22', 'Description for job 22', 'bi-screwdriver', '2035-07-21', 101, 22
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 22', 'Description for job 22', 'bi-screwdriver', '2035-07-21', 101, 22, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 22'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 2101', 'Description for job 2101', 'bi-screwdriver', '2035-07-22', 101, 23
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 2101', 'Description for job 2101', 'bi-screwdriver', '2035-07-22', 101, 23, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 2101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 24', 'Description for job 24', 'bi-screwdriver', '2035-07-20', 101, 24
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 24', 'Description for job 24', 'bi-screwdriver', '2035-07-20', 101, 24, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 24'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 25', 'Description for job 25', 'bi-screwdriver', '2035-07-24', 101, 25
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 25', 'Description for job 25', 'bi-screwdriver', '2035-07-24', 101, 25, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 25'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 26', 'Description for job 26', 'bi-screwdriver', '2045-07-25', 101, 26
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 26', 'Description for job 26', 'bi-screwdriver', '2045-07-25', 101, 26, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 26'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 27', 'Description for job 27', 'bi-screwdriver', '2035-07-26', 101, 27
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 27', 'Description for job 27', 'bi-screwdriver', '2035-07-26', 101, 27, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 27'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 28', 'Description for job 28', 'bi-screwdriver', '2035-07-27', 101, 28
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 28', 'Description for job 28', 'bi-screwdriver', '2035-07-27', 101, 28, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 28'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 29', 'Description for job 29', 'bi-screwdriver', '2055-07-28', 101, 29
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 29', 'Description for job 29', 'bi-screwdriver', '2055-07-28', 101, 29, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 29'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1010', 'Description for job 1010', 'bi-screwdriver', '2028-07-29', 101, 30
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1010', 'Description for job 1010', 'bi-screwdriver', '2028-07-29', 101, 30, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1010'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1011', 'Description for job 1011', 'bi-screwdriver', '2027-06-20', 101, 31
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1011', 'Description for job 1011', 'bi-screwdriver', '2027-06-20', 101, 31, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1011'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1012', 'Description for job 1012', 'bi-screwdriver', '2028-07-01', 101, 32
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1012', 'Description for job 1012', 'bi-screwdriver', '2028-07-01', 101, 32, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1012'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 101101', 'Description for job 101101', 'bi-screwdriver', '2026-07-02', 101, 33
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 101101', 'Description for job 101101', 'bi-screwdriver', '2026-07-02', 101, 33, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 101101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1014', 'Description for job 1014', 'bi-screwdriver', '2027-07-20', 101, 34
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1014', 'Description for job 1014', 'bi-screwdriver', '2027-07-20', 101, 34, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1014'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1015', 'Description for job 1015', 'bi-screwdriver', '2028-07-04', 101, 35
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1015', 'Description for job 1015', 'bi-screwdriver', '2028-07-04', 101, 35, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1015'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1016', 'Description for job 1016', 'bi-screwdriver', '2028-07-05', 101, 36
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1016', 'Description for job 1016', 'bi-screwdriver', '2028-07-05', 101, 36, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1016'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1017', 'Description for job 1017', 'bi-screwdriver', '2027-07-06', 101, 37
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1017', 'Description for job 1017', 'bi-screwdriver', '2027-07-06', 101, 37, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1017'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1018', 'Description for job 1018', 'bi-screwdriver', '2028-07-07', 101, 38
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1018', 'Description for job 1018', 'bi-screwdriver', '2028-07-07', 101, 38, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1018'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 1019', 'Description for job 1019', 'bi-screwdriver', '2026-07-08', 101, 39
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 1019', 'Description for job 1019', 'bi-screwdriver', '2026-07-08', 101, 39, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 1019'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 40', 'Description for job 40', 'bi-screwdriver', '2035-07-09', 101, 40
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 40', 'Description for job 40', 'bi-screwdriver', '2035-07-09', 101, 40, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 40'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 41', 'Description for job 41', 'bi-screwdriver', '2065-07-10', 101, 41
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 41', 'Description for job 41', 'bi-screwdriver', '2065-07-10', 101, 41, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 41'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 42', 'Description for job 42', 'bi-screwdriver', '2026-07-11', 101, 42
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 42', 'Description for job 42', 'bi-screwdriver', '2026-07-11', 101, 42, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 42'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 4101', 'Description for job 4101', 'bi-screwdriver', '2027-07-12', 101, 43
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 4101', 'Description for job 4101', 'bi-screwdriver', '2027-07-12', 101, 43, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 4101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 44', 'Description for job 44', 'bi-screwdriver', '2027-07-20', 101, 44
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 44', 'Description for job 44', 'bi-screwdriver', '2027-07-20', 101, 44, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 44'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 45', 'Description for job 45', 'bi-screwdriver', '2028-07-14', 101, 45
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 45', 'Description for job 45', 'bi-screwdriver', '2028-07-14', 101, 45, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 45'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 46', 'Description for job 46', 'bi-screwdriver', '2028-07-15', 101, 46
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 46', 'Description for job 46', 'bi-screwdriver', '2028-07-15', 101, 46, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 46'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 47', 'Description for job 47', 'bi-screwdriver', '2027-07-16', 101, 47
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 47', 'Description for job 47', 'bi-screwdriver', '2027-07-16', 101, 47, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 47'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 48', 'Description for job 48', 'bi-screwdriver', '2027-07-17', 101, 48
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 48', 'Description for job 48', 'bi-screwdriver', '2027-07-17', 101, 48, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 48'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 49', 'Description for job 49', 'bi-screwdriver', '2028-07-18', 101, 49
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 49', 'Description for job 49', 'bi-screwdriver', '2028-07-18', 101, 49, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 49'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 50', 'Description for job 50', 'bi-screwdriver', '2027-07-19', 101, 50
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 50', 'Description for job 50', 'bi-screwdriver', '2027-07-19', 101, 50, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 50'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 51', 'Description for job 51', 'bi-screwdriver', '2028-07-20', 101, 51
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 51', 'Description for job 51', 'bi-screwdriver', '2028-07-20', 101, 51, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 51'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 52', 'Description for job 52', 'bi-screwdriver', '2027-07-21', 101, 52
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 52', 'Description for job 52', 'bi-screwdriver', '2027-07-21', 101, 52, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 52'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 5101', 'Description for job 5101', 'bi-screwdriver', '2027-07-22', 101, 53
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 5101', 'Description for job 5101', 'bi-screwdriver', '2027-07-22', 101, 53, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 5101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 54', 'Description for job 54', 'bi-screwdriver', '2027-07-20', 101, 54
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 54', 'Description for job 54', 'bi-screwdriver', '2027-07-20', 101, 54, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 54'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 55', 'Description for job 55', 'bi-screwdriver', '2027-07-24', 101, 55
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 55', 'Description for job 55', 'bi-screwdriver', '2027-07-24', 101, 55, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 55'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 56', 'Description for job 56', 'bi-screwdriver', '2028-07-25', 101, 56
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 56', 'Description for job 56', 'bi-screwdriver', '2028-07-25', 101, 56, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 56'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 57', 'Description for job 57', 'bi-screwdriver', '2029-07-26', 101, 57
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 57', 'Description for job 57', 'bi-screwdriver', '2029-07-26', 101, 57, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 57'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 58', 'Description for job 58', 'bi-screwdriver', '2026-07-27', 101, 58
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 58', 'Description for job 58', 'bi-screwdriver', '2026-07-27', 101, 58, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 58'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 59', 'Description for job 59', 'bi-screwdriver', '2026-07-28', 101, 59
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 59', 'Description for job 59', 'bi-screwdriver', '2026-07-28', 101, 59, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 59'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 60', 'Description for job 60', 'bi-screwdriver', '2028-07-29', 101, 60
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 60', 'Description for job 60', 'bi-screwdriver', '2028-07-29', 101, 60, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 60'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 61', 'Description for job 61', 'bi-screwdriver', '2028-06-20', 101, 61
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 61', 'Description for job 61', 'bi-screwdriver', '2028-06-20', 101, 61, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 61'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 62', 'Description for job 62', 'bi-screwdriver', '2026-07-01', 101, 62
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 62', 'Description for job 62', 'bi-screwdriver', '2026-07-01', 101, 62, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 62'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 6101', 'Description for job 6101', 'bi-screwdriver', '2028-07-02', 101, 63
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 6101', 'Description for job 6101', 'bi-screwdriver', '2028-07-02', 101, 63, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 6101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 64', 'Description for job 64', 'bi-screwdriver', '2028-07-20', 101, 64
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 64', 'Description for job 64', 'bi-screwdriver', '2028-07-20', 101, 64, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 64'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 65', 'Description for job 65', 'bi-screwdriver', '2027-07-04', 101, 65
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 65', 'Description for job 65', 'bi-screwdriver', '2027-07-04', 101, 65, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 65'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 66', 'Description for job 66', 'bi-screwdriver', '2027-07-05', 101, 66
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 66', 'Description for job 66', 'bi-screwdriver', '2027-07-05', 101, 66, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 66'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 67', 'Description for job 67', 'bi-screwdriver', '2027-07-06', 101, 67
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 67', 'Description for job 67', 'bi-screwdriver', '2027-07-06', 101, 67, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 67'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 68', 'Description for job 68', 'bi-screwdriver', '2027-07-07', 101, 68
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 68', 'Description for job 68', 'bi-screwdriver', '2027-07-07', 101, 68, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 68'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 69', 'Description for job 69', 'bi-screwdriver', '2026-07-08', 101, 69
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 69', 'Description for job 69', 'bi-screwdriver', '2026-07-08', 101, 69, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 69'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 70', 'Description for job 70', 'bi-screwdriver', '2029-07-09', 101, 70
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 70', 'Description for job 70', 'bi-screwdriver', '2029-07-09', 101, 70, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 70'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 71', 'Description for job 71', 'bi-screwdriver', '2027-07-10', 101, 71
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 71', 'Description for job 71', 'bi-screwdriver', '2027-07-10', 101, 71, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 71'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 72', 'Description for job 72', 'bi-screwdriver', '2027-07-11', 101, 72
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 72', 'Description for job 72', 'bi-screwdriver', '2027-07-11', 101, 72, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 72'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 7101', 'Description for job 7101', 'bi-screwdriver', '2027-07-12', 101, 73
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 7101', 'Description for job 7101', 'bi-screwdriver', '2027-07-12', 101, 73, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 7101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 74', 'Description for job 74', 'bi-screwdriver', '2026-07-20', 101, 74
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 74', 'Description for job 74', 'bi-screwdriver', '2026-07-20', 101, 74, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 74'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 75', 'Description for job 75', 'bi-screwdriver', '2028-07-14', 101, 75
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 75', 'Description for job 75', 'bi-screwdriver', '2028-07-14', 101, 75, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 75'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 76', 'Description for job 76', 'bi-screwdriver', '2027-07-15', 101, 76
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 76', 'Description for job 76', 'bi-screwdriver', '2027-07-15', 101, 76, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 76'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 77', 'Description for job 77', 'bi-screwdriver', '2027-07-16', 101, 77
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 77', 'Description for job 77', 'bi-screwdriver', '2027-07-16', 101, 77, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 77'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 78', 'Description for job 78', 'bi-screwdriver', '2028-07-17', 101, 78
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 78', 'Description for job 78', 'bi-screwdriver', '2028-07-17', 101, 78, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 78'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 79', 'Description for job 79', 'bi-screwdriver', '2027-07-18', 101, 79
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 79', 'Description for job 79', 'bi-screwdriver', '2027-07-18', 101, 79, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 79'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 80', 'Description for job 80', 'bi-screwdriver', '2026-07-19', 101, 80
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 80', 'Description for job 80', 'bi-screwdriver', '2026-07-19', 101, 80, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 80'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 81', 'Description for job 81', 'bi-screwdriver', '2026-07-20', 101, 81
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 81', 'Description for job 81', 'bi-screwdriver', '2026-07-20', 101, 81, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 81'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 82', 'Description for job 82', 'bi-screwdriver', '2027-07-21', 101, 82
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 82', 'Description for job 82', 'bi-screwdriver', '2027-07-21', 101, 82, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 82'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 8101', 'Description for job 8101', 'bi-screwdriver', '2028-07-22', 101, 83
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 8101', 'Description for job 8101', 'bi-screwdriver', '2028-07-22', 101, 83, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 8101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 84', 'Description for job 84', 'bi-screwdriver', '2027-07-20', 101, 84
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 84', 'Description for job 84', 'bi-screwdriver', '2027-07-20', 101, 84, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 84'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 85', 'Description for job 85', 'bi-screwdriver', '2028-07-24', 101, 85
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 85', 'Description for job 85', 'bi-screwdriver', '2028-07-24', 101, 85, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 85'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 86', 'Description for job 86', 'bi-screwdriver', '2029-07-25', 101, 86
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 86', 'Description for job 86', 'bi-screwdriver', '2029-07-25', 101, 86, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 86'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 87', 'Description for job 87', 'bi-screwdriver', '2027-07-26', 101, 87
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 87', 'Description for job 87', 'bi-screwdriver', '2027-07-26', 101, 87, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 87'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 88', 'Description for job 88', 'bi-screwdriver', '2028-07-27', 101, 88
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 88', 'Description for job 88', 'bi-screwdriver', '2028-07-27', 101, 88, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 88'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 89', 'Description for job 89', 'bi-screwdriver', '2028-07-28', 101, 89
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 89', 'Description for job 89', 'bi-screwdriver', '2028-07-28', 101, 89, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 89'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 90', 'Description for job 90', 'bi-screwdriver', '2027-07-29', 101, 90
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 90', 'Description for job 90', 'bi-screwdriver', '2027-07-29', 101, 90, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 90'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 91', 'Description for job 91', 'bi-screwdriver', '2026-06-20', 101, 91
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 91', 'Description for job 91', 'bi-screwdriver', '2026-06-20', 101, 91, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 91'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 92', 'Description for job 92', 'bi-screwdriver', '2026-07-01', 101 ,92
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 92', 'Description for job 92', 'bi-screwdriver', '2026-07-01', 101 ,92, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 92'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 9101', 'Description for job 9101', 'bi-screwdriver', '2026-07-02', 101,93
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 9101', 'Description for job 9101', 'bi-screwdriver', '2026-07-02', 101,93, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 9101'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 94', 'Description for job 94', 'bi-screwdriver', '2026-07-20', 101,94
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 94', 'Description for job 94', 'bi-screwdriver', '2026-07-20', 101,94, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 94'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 95', 'Description for job 95', 'bi-screwdriver', '2026-07-04', 101,95
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 95', 'Description for job 95', 'bi-screwdriver', '2026-07-04', 101,95, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 95'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 96', 'Description for job 96', 'bi-screwdriver', '2026-07-05', 101,96
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 96', 'Description for job 96', 'bi-screwdriver', '2026-07-05', 101,96, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 96'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 97', 'Description for job 97', 'bi-screwdriver', '2026-07-06', 101,97
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 97', 'Description for job 97', 'bi-screwdriver', '2026-07-06', 101,97, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 97'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 98', 'Description for job 98', 'bi-screwdriver', '2026-07-07', 101,98
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 98', 'Description for job 98', 'bi-screwdriver', '2026-07-07', 101,98, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 98'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 99', 'Description for job 99', 'bi-screwdriver', '2026-07-08', 101,99
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 99', 'Description for job 99', 'bi-screwdriver', '2026-07-08', 101,99, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 99'
                     AND renovation_id = 101);
 
-INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id)
-SELECT 'Job 100', 'Description for job 100', 'bi-screwdriver', '2027-07-09', 101,100
+INSERT INTO job (name, description, icon_class, due_date, renovation_id, location_id, is_completed)
+SELECT 'Job 100', 'Description for job 100', 'bi-screwdriver', '2027-07-09', 101,100, false
 WHERE NOT EXISTS (SELECT 1
                   FROM job
                   WHERE name = 'Job 100'

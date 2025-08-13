@@ -70,14 +70,17 @@ public class SecurityConfiguration {
                                 , "/sign-up-code", "/forgot-password",
                                 "/reset-password/**"
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/ws/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
                         .requestMatchers("/profile/**", "redirect-user-profile", "/renovation/**", "/redirect-all-renovations").authenticated()
                         .anyRequest().permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
 
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile"))
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/ws/**", "/sockjs/**")
+                        .ignoringRequestMatchers("/h2/**", "/edit-profile", "redirect-user-profile")
+                )
                 //Define logging in, a POST "/login" endpoint now exists under the hood, after login redirect to the user page
                 .formLogin(form -> form
                         .loginPage("/login") // current login page using Get
