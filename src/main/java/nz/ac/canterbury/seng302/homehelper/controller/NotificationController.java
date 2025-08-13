@@ -73,7 +73,7 @@ public class NotificationController {
             return REDIRECT_LOGIN;
         }
         notificationService.markAllNotificationAsRead(userProfileOptional.get().getUid());
-        model.addAttribute("notificationCount", notificationService.getAllNotificationsCountByUserId(userProfileOptional.get().getUid()));
+        model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userProfileOptional.get().getUid()));
         return "notifications";
     }
 }

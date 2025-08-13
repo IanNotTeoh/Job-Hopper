@@ -85,7 +85,7 @@ public class GlobalModelAttributes {
             if (optionalUser.isPresent()) {
                 UserProfile user = optionalUser.get();
                 Long userId = user.getUid();
-                int count = notificationService.getAllNotificationsCountByUserId(userId);
+                int count = notificationService.getUnreadNotificationCountByUserId(userId);
                 model.addAttribute("subscriptions", subscriptionService.getAllSubscriptionsByUserId(userId));
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));

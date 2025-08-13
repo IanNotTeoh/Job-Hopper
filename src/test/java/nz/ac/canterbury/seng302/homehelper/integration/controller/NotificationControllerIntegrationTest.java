@@ -37,18 +37,28 @@ public class NotificationControllerIntegrationTest {
     private static final String USER_EMAIL = "user@example.com";
     private static final String VALID_USER_PASSWORD = "Password123!";
 
-    @Autowired MockMvc mockMvc;
-    @Autowired NotificationsRepository notificationRepository;
-    @Autowired UserRepository userRepository;
-    @Autowired JobRepository jobRepository;
-    @Autowired JobPostingService jobPostingService;
-    @Autowired NotificationController notificationController;
+    @Autowired
+    MockMvc mockMvc;
+    @Autowired
+    NotificationsRepository notificationRepository;
+    @Autowired
+    UserRepository userRepository;
+    @Autowired
+    JobRepository jobRepository;
+    @Autowired
+    JobPostingService jobPostingService;
+    @Autowired
+    NotificationController notificationController;
 
-    @MockBean private JavaMailSender javaMailSender;
-    @MockBean private UserService userService;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    @MockBean
+    private UserService userService;
 
-    @Autowired private RenovationService renovationService;
-    @Autowired private JobService jobService;
+    @Autowired
+    private RenovationService renovationService;
+    @Autowired
+    private JobService jobService;
 
     private UserProfile user;
     private UserProfile sender;

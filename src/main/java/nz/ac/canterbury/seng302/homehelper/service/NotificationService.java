@@ -57,7 +57,7 @@ public class NotificationService {
      * @param userId the unique identifier of the user whose notifications are to be retrieved
      * @return the number of unread notifications elements
      */
-    public int getAllNotificationsCountByUserId(Long userId) {
+    public int getUnreadNotificationCountByUserId(Long userId) {
         return notificationsRepository.countUnreadNotificationByUserId(userId);
     }
     /**

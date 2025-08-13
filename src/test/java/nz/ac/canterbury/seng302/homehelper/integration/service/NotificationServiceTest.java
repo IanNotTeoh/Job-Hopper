@@ -86,18 +86,18 @@ class NotificationServiceTest {
     }
     @Test
     void testGetAllNotificationsCountByUserId_UserHasFourUnread_CountIsFour() {
-        int count = notificationService.getAllNotificationsCountByUserId(user.getUid());
+        int count = notificationService.getUnreadNotificationCountByUserId(user.getUid());
         assertEquals(4, count);
     }
 
     @Test
     void testMarkAllNotificationAsRead_UserHasUnread_AllMarkedReadAndCountIsZero() {
-        int before = notificationService.getAllNotificationsCountByUserId(user.getUid());
+        int before = notificationService.getUnreadNotificationCountByUserId(user.getUid());
         assertEquals(4, before);
 
         notificationService.markAllNotificationAsRead(user.getUid());
 
-        int after = notificationService.getAllNotificationsCountByUserId(user.getUid());
+        int after = notificationService.getUnreadNotificationCountByUserId(user.getUid());
         assertEquals(0, after);
 
         List<Notification> all = notificationsRepository.findAllByUserId(user.getUid());
@@ -112,12 +112,12 @@ class NotificationServiceTest {
         list.get(1).setIsRead(true);
         notificationsRepository.saveAll(list);
 
-        int before = notificationService.getAllNotificationsCountByUserId(user.getUid());
+        int before = notificationService.getUnreadNotificationCountByUserId(user.getUid());
         assertEquals(2, before, "Two should remain unread before marking");
 
         notificationService.markAllNotificationAsRead(user.getUid());
 
-        int after = notificationService.getAllNotificationsCountByUserId(user.getUid());
+        int after = notificationService.getUnreadNotificationCountByUserId(user.getUid());
         assertEquals(0, after);
 
         List<Notification> all = notificationsRepository.findAllByUserId(user.getUid());
