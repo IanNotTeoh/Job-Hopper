@@ -1168,13 +1168,13 @@ public class RenovationJobController {
             UserProfile rejectedUser = application.getUser();
             Job job = jobService.getJobByJobPostingId(jobPostingId).get();
 
-            if(workersFull) {
-                for(UserProfile worker:posting.getJobWorkers()) {
-                    jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(),job.getJobId(),job.getName(), worker.getFirstName(), job.getDescription());
+            if (workersFull) {
+                for (UserProfile worker : posting.getJobWorkers()) {
+                    jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
                 }
                 posting.addRejectedApplicant(rejectedUser);
-                for(UserProfile worker:posting.getRejectedApplicants()) {
-                    jobApplicationService.sendEmailApplicantRejected(worker.getEmail(),job.getJobId(),job.getName(), worker.getFirstName(), job.getDescription());
+                for (UserProfile worker : posting.getRejectedApplicants()) {
+                    jobApplicationService.sendEmailApplicantRejected(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
                 }
             } else {
                 posting.addRejectedApplicant(rejectedUser);
