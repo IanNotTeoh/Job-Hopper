@@ -7,7 +7,9 @@
         </span>
         <!-- Notification title -->
         <div class="card-header text-center">
-            <strong th:text="${@notificationService.getNotificationTitle(notification)}"></strong>
+            <strong style="margin-left: 25px;"
+                th:text="${@notificationService.getNotificationTitle(notification)}">
+            </strong>
         </div>
 
         <div class="card-body">
@@ -24,7 +26,7 @@
                 </div>
                 <!-- Job name -->
                 <h5 class="mb-0" style="word-break: break-word;">
-                    <span th:text="${#strings.abbreviate(job.getName(), 40)}"></span>
+                    <span th:text="${#strings.abbreviate(job.getName(), 20)}"></span>
                 </h5>
             </div>
 
@@ -36,7 +38,7 @@
                           th:text="${notification.date != null ? #temporals.format(notification.date, 'dd MMM yyyy') : 'Unknown Date'}">
                     </span>
                 </div>
-                <p class="mb-0" th:text="${notification.message}">
+                <p class="mb-0" th:text="${!notification.message.isEmpty() ? notification.message : 'No message provided'}">
                 </p>
             </div>
         </div>

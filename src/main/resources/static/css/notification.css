@@ -21,3 +21,10 @@
     box-shadow: 0 2px 8px rgba(0,0,0,.06);
     transition: box-shadow .12s ease, transform .12s ease;
 }
+
+.panel-scroll {
+    max-height: clamp(260px, 60dvh, 1100px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}

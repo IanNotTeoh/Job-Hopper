@@ -20,7 +20,7 @@
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container mt-lg-1" id="pageWithNavbar">
     <h1>My Notifications</h1>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 text-center mt-3">
+    <div class="row row-cols-1 row-cols-xxl-3 g-3 text-center mt-3">
         <!-- Today -->
         <section class="col">
             <button aria-controls="notif-today"
@@ -32,7 +32,7 @@
                 <span class="arrow">▴</span>
             </button>
             <div class="collapse show notif-collapse" id="notif-today">
-                <div class="border p-3 rounded bg-light">
+                <div class="border p-3 rounded bg-light panel-scroll">
                     <div th:if="${notifications == null or #lists.isEmpty(notifications)}">
                         <p class="mb-0">No new jobs today</p>
                     </div>
@@ -61,7 +61,7 @@
                 <span class="arrow">▴</span>
             </button>
             <div class="collapse show notif-collapse" id="notif-yesterday">
-                <div class="border p-3 rounded bg-light">
+                <div class="border p-3 rounded bg-light panel-scroll">
                     <p class="mb-0">No jobs from yesterday</p>
                 </div>
             </div>
@@ -78,7 +78,7 @@
                 <span class="arrow">▴</span>
             </button>
             <div class="collapse show notif-collapse" id="notif-older">
-                <div class="border p-3 rounded bg-light">
+                <div class="border p-3 rounded bg-light panel-scroll">
                     <p class="mb-0">No older jobs</p>
                 </div>
             </div>
