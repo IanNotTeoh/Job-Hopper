@@ -11,8 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -54,7 +54,7 @@ public class JobApplicationService {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobPostingRepository = jobPostingRepository;
         this.userRepository = userRepository;
-        this.events  = events;
+        this.events = events;
         this.sendEmailService = sendEmailService;
         this.userService = userService;
     }
@@ -86,8 +86,7 @@ public class JobApplicationService {
                 userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         JobPosting jobPosting =
                 jobPostingRepository.findJobPostingByJobId(jobId).orElseThrow(() -> new RuntimeException("JobPosting not found"));
-        JobApplication jobApplication = new JobApplication(userProfile,
-                message);
+        JobApplication jobApplication = new JobApplication(userProfile, message);
         jobApplicationRepository.save(jobApplication);
         jobPosting.addJobApplication(jobApplication);
         jobPostingRepository.save(jobPosting);
@@ -185,5 +184,16 @@ public class JobApplicationService {
                 applicationMessageLine
         );
         sendEmailService.sendEmail(email, subject, messageContent);
+    }
+
+
+    /**
+     * Retrieves a JobApplication by its ID.
+     *
+     * @param jobApplicationId the ID of the job application
+     * @return the JobApplication entity or null if not found
+     */
+    public JobApplication getJobApplicationById(Long jobApplicationId) {
+        return jobApplicationRepository.findByJobApplicationId(jobApplicationId);
     }
 }
