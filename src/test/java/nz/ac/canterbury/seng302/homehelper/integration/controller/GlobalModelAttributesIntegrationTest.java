@@ -56,8 +56,9 @@ class GlobalModelAttributesIntegrationTest {
         mockMvc.perform(get("/index"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("notificationCount"))
                 .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"));
+
     }
 
     @Test
@@ -95,6 +96,7 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                 .andExpect(model().attribute("navRenovationRecords", hasItem(hasProperty("name", is("Kitchen Upgrade")))))
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                .andExpect(model().attribute("notificationCount", 0))
                 .andExpect(content().string(containsString("Sign Out")))
                 .andExpect(model().attribute("points", user.getPoints()));
     }
@@ -127,4 +129,6 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("points", user.getPoints()));
         }
     }
+
+
 }
