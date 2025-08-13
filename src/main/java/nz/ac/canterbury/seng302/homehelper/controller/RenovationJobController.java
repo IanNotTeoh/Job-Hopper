@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.File;
 import java.io.IOException;
@@ -1074,7 +1075,7 @@ public class RenovationJobController {
                                   @PathVariable Long jobPostingId,
                                   @PathVariable Long applicantId,
                                   @PathVariable Long applicationId,
-                                  Model model) {
+                                  Model model, RedirectAttributes redirectAttributes) {
         if (!sessionValidator.isUserLoggedIn(ownerId)) {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
             return LOGGED_IN_ERROR;
@@ -1096,6 +1097,7 @@ public class RenovationJobController {
                 jobPostingService.updateJobPosting(posting);
             } else {
                 addErrorFields(model, errors);
+                errors.forEach(redirectAttributes::addFlashAttribute);
             }
             return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
         } else {

@@ -31,6 +31,11 @@
         <!-- Right side: buttons -->
         <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-start align-items-center">
             <div>
+                <div class="alert alert-danger mt-2"
+                     role="alert"
+                     th:if="${numWorkersAcceptedForJobErrorMessage != null and #strings.trim(numWorkersAcceptedForJobErrorMessage) != ''}">
+                    <span th:utext="${numWorkersAcceptedForJobErrorMessage}"></span>
+                </div>
                 <button class="btn approve-application-button btn-sm me-2 mb-2"
                         data-bs-toggle="modal"
                         data-bs-whatever="@mdo"
