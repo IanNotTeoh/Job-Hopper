@@ -9,14 +9,19 @@ const spinResultDisplay = document.getElementById("spinResult");
 
 const NUM_OF_SEGMENTS = 30;
 const SEGMENT_ANGLE = 360 / NUM_OF_SEGMENTS;
+// the least number of turns the wheel will make
 const BASE_NUM_OF_TURNS = 6;
 const SPIN_DURATION = 5;
 
 let isSpinning = false;
+// the current rotation of the wheel
 let currentRotation = 0;
 let preSpinTween = null;
 
-// in case anyone is confused, tween is gsap's term for animation
+/**
+ * This function makes the wheel spin endlessly while it waits for the spin result response from the server
+ * in case anyone is confused, tween is gsap's term for animation
+ */
 function startPreSpinTween() {
     preSpinTween = gsap.to(wheel, {
         rotation: "+=360",
@@ -26,11 +31,22 @@ function startPreSpinTween() {
     });
 }
 
-// This is a helper function to prevent currentRotation from endlessly increasing
+/**
+ * This is a helper function to prevent currentRotation from endlessly increasing
+ *
+ * For example, 365 degrees gets normalized to 5.
+ *
+ * @param deg the degree to normalize
+ * @returns {number} the normalized degree
+ */
 function normalizeDeg(deg) {
     return ((deg % 360) + 360) % 360;
 }
 
+/**
+ * Stops the endless spin and sets currentRotation to the normalized current rotation of the wheel
+ *
+ */
 function stopPreSpin() {
     if (preSpinTween) {
         preSpinTween.kill();
@@ -41,10 +57,27 @@ function stopPreSpin() {
     currentRotation = normalizedCurrentRotation;
 }
 
+/**
+ * Calculates the final angle to land on provided segment index
+ * it will land on a random location within the segment to make it look organic
+ * @param segmentIndex the segment index of the wheel (segment 1 has index 0..etc)
+ * @returns {number} final angle to land on
+ */
 function angleForSegmentCenter(segmentIndex) {
     return (segmentIndex * SEGMENT_ANGLE) + gsap.utils.random(0, SEGMENT_ANGLE - 1);
 }
 
+/**
+ * This function calculates the final rotation required for the wheel to make based off the wheel's current rotation as
+ * well as the required rotation to land on provided by angleForSegmentCenter(segmentIndex)
+ *
+ * After that, it calls gsap to rotate the wheel to the required rotation, and if it's a jackpot, play the jackpot animation
+ * once the wheel lands
+ *
+ * It also calls showSpinStatus() to show the result of the spin (Eg: " -500 points ")
+ * @param segmentIndex segment index to land on
+ * @param result the string result to display via showSpinStatus()
+ */
 function resolveToSegment(segmentIndex, result) {
     const target = angleForSegmentCenter(segmentIndex);
 
@@ -59,7 +92,7 @@ function resolveToSegment(segmentIndex, result) {
     isSpinning = true;
     spinButton.disabled = true;
 
-    if (segmentIndex === 0) {
+    if (segmentIndex === 0) { // this means jackpot, so play the jackpot animation
         gsap.to(wheel, {
             rotation: finalRotation,
             duration: SPIN_DURATION,
@@ -93,16 +126,30 @@ function resolveToSegment(segmentIndex, result) {
     }
 }
 
+/**
+ * shows the error message
+ * @param msg error message to display
+ */
 function showError(msg) {
     // TODO: Actually display error message properly when doing U600-15-T4. Not too hard just copy tags
     alert(msg);
 }
 
+/**
+ * Displays the status html element and set the text to the msg
+ * @param msg msg to display
+ */
 function showSpinStatus(msg) {
     spinResultDisplay.textContent = msg;
     spinResultDisplay.classList.remove("d-none");
 }
 
+/**
+ * Listens for the press of the "spin" button and posts a POST request for /spin to the server
+ * While waiting for response it calls startPreSpinTween()
+ *
+ * Once it receives a response, it stops the pre spin, and calls resolveToSegmentIndex(segment, result)
+ */
 spinForm.addEventListener("submit", async (e) => {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
