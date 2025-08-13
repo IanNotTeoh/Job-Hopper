@@ -65,7 +65,7 @@ public class UserProfile {
     /**
      * Constructor required by JPA for entity instantiation
      **/
-    protected UserProfile() {
+    public UserProfile() {
         //JPA empty constructor
     }
 
@@ -165,7 +165,7 @@ public class UserProfile {
      * Converts user roles into Spring Security's "GrantedAuthority"
      * format.
      *
-     * @return the users authorities as a list of GrantedAuthority
+     * @return the user's authorities as a list of GrantedAuthority
      * which Spring Security can understand.
      */
 
@@ -209,6 +209,16 @@ public class UserProfile {
 
     public void setProfilePicFilePath(String imagePath) {
         profilePicFilePath = imagePath;
+    }
+
+    public String getProfilePicWebPath() {
+        String userFilePath = this.getProfilePicFilePath();
+        if (userFilePath != null) {
+            String filePath = userFilePath.replace("\\", "/");
+            return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
+        } else {
+            return "/images/default_profile.png";
+        }
     }
 
     public String getPassword() {

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.File;
 import java.io.IOException;
@@ -586,6 +587,10 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
+            if (jobPosting != null) {
+                model.addAttribute("jobPostingId", jobPosting.getJobPostingId());
+                model.addAttribute("jobWorkers", jobPosting.getJobWorkers());
+            }
             return "jobDetails";
         }
         return REDIRECT_HOME;
@@ -1048,6 +1053,94 @@ public class RenovationJobController {
      */
     public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model) {
         model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
+    }
+
+
+    /**
+     * Accepts an applicant for a specific job posting.
+     * <p>
+     * If the number of workers required is not exceeded,
+     * the applicant will be added to the job posting when accepted.
+     * <p>
+     *
+     * @param ownerId       the ID of the user who owns the job posting
+     * @param jobPostingId  the ID of the job posting
+     * @param applicantId   the ID of the applicant to accept
+     * @param applicationId the ID of the specific job application
+     * @param model         the Spring MVC model to pass attributes to the view
+     * @return redirect URL to the job details page on success or error view on failure
+     */
+    @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}")
+    public String acceptApplicant(@PathVariable Long ownerId,
+                                  @PathVariable Long jobPostingId,
+                                  @PathVariable Long applicantId,
+                                  @PathVariable Long applicationId,
+                                  Model model, RedirectAttributes redirectAttributes) {
+        if (!sessionValidator.isUserLoggedIn(ownerId)) {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            return LOGGED_IN_ERROR;
+        }
+
+        Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
+        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+
+        if (posting != null) {
+            if (errors == null || errors.isEmpty()) {
+                List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
+                assignedWorkers.add(userService.getUserById(applicantId).orElse(null));
+                posting.setJobWorkers(assignedWorkers);
+
+                List<JobApplication> applications = posting.getJobApplications();
+                JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+                applications.remove(application);
+                posting.setJobApplications(applications);
+                jobPostingService.updateJobPosting(posting);
+            } else {
+                addErrorFields(model, errors);
+                errors.forEach(redirectAttributes::addFlashAttribute);
+            }
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        } else {
+            return "error";
+        }
+    }
+
+
+    /**
+     * Rejects an applicant for a specific job posting.
+     * <p>
+     * Note: The actual deletion of the job application entity is handled by
+     * orphan removal configured in the persistence layer.
+     * <p>
+     *
+     * @param ownerId       the ID of the user who owns the job posting
+     * @param jobPostingId  the ID of the job posting
+     * @param applicationId the ID of the job application to reject/remove
+     * @param model         the Spring MVC model to pass attributes to the view
+     * @return redirect URL to the job details page on success or error view on failure
+     */
+    @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
+    public String rejectApplicant(@PathVariable Long ownerId,
+                                  @PathVariable Long jobPostingId,
+                                  @PathVariable Long applicationId,
+                                  Model model) {
+        if (!sessionValidator.isUserLoggedIn(ownerId)) {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            return LOGGED_IN_ERROR;
+        }
+
+        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+        if (posting != null) {
+            List<JobApplication> applications = posting.getJobApplications();
+            JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+            applications.remove(application);
+            posting.setJobApplications(applications);
+            jobPostingService.updateJobPosting(posting);
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        } else {
+            return "error";
+        }
+
     }
 
     /**
