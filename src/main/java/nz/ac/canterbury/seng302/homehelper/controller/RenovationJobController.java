@@ -987,7 +987,7 @@ public class RenovationJobController {
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
             notifyOwnerAndApplicant(jobId, applicant, owner);
-            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication));
+            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication, Notification.NotificationType.APPLIED));
         } catch (RuntimeException e) {
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));

@@ -32,27 +32,45 @@ public class Notification {
     @Column(nullable = false)
     private boolean isRead;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private NotificationType type;
 
-    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender) {
+
+    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender, NotificationType type) {
         this.message = message;
         this.date = date;
         this.jobPosting = jobPosting;
         this.recipient = recipient;
         this.sender = sender;
         this.isRead = false;
+        this.type = type;
     }
 
-    public Notification(String message, LocalDateTime date, UserProfile recipient) {
-        this.message = message;
-        this.date = date;
-        this.recipient = recipient;
-        this.isRead = false;
-    }
+    /**
+     * Represents the types of notifications that can be associated with the {@link Notification} entity.
+     * This enumeration is used to categorize different types of notifications based on the context
+     * of their associated actions or events.
+     * This enum is stored as a string representation in the database.
+     */
+    public enum NotificationType {
+        APPLIED,
+        REJECTED,
+        ACCEPTED
+     }
 
     /**
      * JPA required no-args constructor
      */
     public Notification() {
+    }
+
+    public NotificationType getType() {
+        return type;
+    }
+
+    public void setType(NotificationType type) {
+        this.type = type;
     }
 
     public Long getNotificationId() {
