@@ -70,7 +70,7 @@ public class SecurityConfiguration {
                                 , "/sign-up-code", "/forgot-password",
                                 "/reset-password/**"
                         ).permitAll() // Allow "/", "/register", and "/login" to anyone (permitAll)
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/ws/**", "/webjars/**").permitAll()
                         .requestMatchers("/main").hasRole("USER")
                         .requestMatchers("/profile/**", "redirect-user-profile", "/renovation/**", "/redirect-all-renovations").authenticated()
                         .anyRequest().permitAll()

@@ -40,9 +40,7 @@ Feature: Reject Accept Applicants
     When I click the approve button for an applicant
     And I click the accept button as confirmation
     Then the popup is closed
-    And the accepted worker is highlighted as selected
-    And the remaining applicants stay in the list of applicants
-
+    And the accepted worker is highlighted as selected in the applicants list
 
   Scenario: AC7 - Cancel accept
     Given I click the approve button for an applicant

@@ -192,12 +192,18 @@ public class JobValidator {
     }
 
 
+    /**
+     * Validates if the number of accepted applicants for a job posting exceeds the requested limit.
+     *
+     * @param jobPostingId the ID of the job posting.
+     * @return a map of error messages if the limit is met or exceeded. It's empty otherwise.
+     */
     public Map<String, String> validateNumApplicantsAccepted(Long jobPostingId) {
         HashMap<String, String> errors = new HashMap<>();
         Optional<JobPosting> posting = jobPostingService.getJobPostingById(jobPostingId);
         if (posting.isPresent() && posting.get().getJobWorkers().size() >= posting.get().getRequestedPeople()) {
-                addErrorsToMap(errors, PEOPLE_ACCEPTED_ERROR_ATTRIBUTE, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR);
-            }
+            addErrorsToMap(errors, PEOPLE_ACCEPTED_ERROR_ATTRIBUTE, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR);
+        }
         return errors;
     }
 }
