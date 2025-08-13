@@ -204,4 +204,18 @@ public class AddAttributes {
         model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
         model.addAttribute("searchString", searchString);
     }
+
+    /**
+     * Adds attributes to the model to populate the notification page with notifications
+     * and associated job picture paths.
+     *
+     * @param model         the Spring MVC Model to which attributes are added
+     * @param notifications the list of notifications to be displayed
+     * @param jobPicPaths   a map where the key is the job ID and the value is a list
+     *                      of string paths to job-related images
+     */
+    public static void addNotificationPageAttributes(Model model, List<Notification> notifications, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("notifications", notifications);
+    }
 }

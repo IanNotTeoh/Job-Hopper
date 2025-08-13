@@ -49,6 +49,7 @@ public class NotificationController {
 
     /**
      * Display the notification's page for the user
+     *
      * @param model Model, the Spring MVC model to which attributes are added for rendering.
      * @return the HTML template to display
      */
@@ -70,6 +71,12 @@ public class NotificationController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
+
+//        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize, searchString);
+//        Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
+//        List<Notification> notifications = notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid());
+//
+//        addNotificationPageAttributes(model, notifications, jobService.getAllJobPicPaths(allJobs));
 
         return "notifications";
     }
