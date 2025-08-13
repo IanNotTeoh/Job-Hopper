@@ -50,4 +50,8 @@ public class NotificationService {
     public List<Notification> getAllNotificationsByUserId(Long userId) {
         return notificationsRepository.findAllByUserId(userId);
     }
+
+    public int getAllNotificationsCountByUserId(Long userId) {
+        return notificationsRepository.countUnreadNotificationByUserId(userId);
+    }
 }
