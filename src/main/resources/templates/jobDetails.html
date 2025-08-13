@@ -337,9 +337,10 @@
                     </div>
                     <div class="container-fluid px-0">
                         <div style="max-height: 45vh; overflow-y: auto;">
-                            <input th:value="${jobPosting}" type="hidden"/>
+                            <input th:value="${jobPostingId}" type="hidden"/>
+                            <input th:value="${jobWorkers}" type="hidden"/>
                             <!-- Accepted applicants -->
-                            <div th:each="user : ${jobPosting.getJobWorkers()}">
+                            <div th:each="user : ${jobWorkers}">
                                 <div class="row mx-0 accepted-applicant">
                                     <div th:replace="~{fragments/acceptedApplicantRow :: acceptedApplicantsRow (acceptedWorker=${user})}"></div>
                                 </div>

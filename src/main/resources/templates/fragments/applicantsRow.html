@@ -32,15 +32,15 @@
         <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-start align-items-center">
             <div>
                 <button class="btn approve-application-button btn-sm me-2 mb-2"
-                        th:attr="data-bs-target='#approveModal-' + ${jobApplication.getId}"
                         data-bs-toggle="modal"
-                        data-bs-whatever="@mdo">
+                        data-bs-whatever="@mdo"
+                        th:attr="data-bs-target='#approveModal-' + ${jobApplication.getId}">
                     Approve
                 </button>
                 <button class="btn cancel-button btn-sm mb-2"
-                        th:attr="data-bs-target='#rejectModal-' + ${jobApplication.getId}"
                         data-bs-toggle="modal"
-                        data-bs-whatever="@mdo">
+                        data-bs-whatever="@mdo"
+                        th:attr="data-bs-target='#rejectModal-' + ${jobApplication.getId}">
                     Reject
                 </button>
             </div>
@@ -48,7 +48,7 @@
     </div>
 
     <!-- Modal Approve -->
-    <div class="modal" th:id="'approveModal-' + ${jobApplication.getId}" tabindex="-1">
+    <div class="modal" tabindex="-1" th:id="'approveModal-' + ${jobApplication.getId}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -74,7 +74,7 @@
                     <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary" type="button">Cancel
                     </button>
                     <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}
-                        (jobPostingId=${jobPosting.jobPostingId},ownerId=${userId},
+                        (jobPostingId=${jobPostingId},ownerId=${userId},
                         applicantId=${jobApplication.applicant.uid}, applicationId=${jobApplication.id})}">
                         <button class="btn btn-primary" id="secondaryFull" type="submit">Accept</button>
                     </form>
@@ -84,7 +84,7 @@
     </div>
 
     <!-- Modal Reject -->
-    <div class="modal" th:id="'rejectModal-' + ${jobApplication.getId}" tabindex="-1">
+    <div class="modal" tabindex="-1" th:id="'rejectModal-' + ${jobApplication.getId}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -110,7 +110,7 @@
                     <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary2" type="button">Cancel
                     </button>
                     <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}
-                        (jobPostingId=${jobPosting.jobPostingId},ownerId=${userId},
+                        (jobPostingId=${jobPostingId},ownerId=${userId},
                         applicationId=${jobApplication.id})}">
                         <button class="btn btn-primary" id="primary" type="submit">Reject</button>
                     </form>

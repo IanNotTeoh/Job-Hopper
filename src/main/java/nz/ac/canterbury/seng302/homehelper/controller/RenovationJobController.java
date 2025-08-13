@@ -586,7 +586,10 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
-            model.addAttribute("jobPosting", jobPosting);
+            if (jobPosting != null) {
+                model.addAttribute("jobPostingId", jobPosting.getJobPostingId());
+                model.addAttribute("jobWorkers", jobPosting.getJobWorkers());
+            }
             return "jobDetails";
         }
         return REDIRECT_HOME;
@@ -1053,11 +1056,11 @@ public class RenovationJobController {
 
 
     @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}")
-    public String acceptApplicant( @PathVariable Long ownerId,
-                                   @PathVariable Long jobPostingId,
-                                   @PathVariable Long applicantId,
-                                   @PathVariable Long applicationId,
-                                   Model model ) {
+    public String acceptApplicant(@PathVariable Long ownerId,
+                                  @PathVariable Long jobPostingId,
+                                  @PathVariable Long applicantId,
+                                  @PathVariable Long applicationId,
+                                  Model model) {
         if (!sessionValidator.isUserLoggedIn(ownerId)) {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
             return LOGGED_IN_ERROR;
@@ -1082,16 +1085,16 @@ public class RenovationJobController {
             }
             return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
         } else {
-                return "error";
-            }
+            return "error";
+        }
     }
 
 
     @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
-    public String rejectApplicant( @PathVariable Long ownerId,
-                                   @PathVariable Long jobPostingId,
-                                   @PathVariable Long applicationId,
-                                   Model model ) {
+    public String rejectApplicant(@PathVariable Long ownerId,
+                                  @PathVariable Long jobPostingId,
+                                  @PathVariable Long applicationId,
+                                  Model model) {
         if (!sessionValidator.isUserLoggedIn(ownerId)) {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
             return LOGGED_IN_ERROR;
