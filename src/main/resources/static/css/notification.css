@@ -1,0 +1,23 @@
+.unread-dot {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 22px;
+    height: 22px;
+    background: #FD3735;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.notification-container:hover {
+    transform: translateY(-2px) scale(1.1);
+}
+
+.notification-container {
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: .75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    transition: box-shadow .12s ease, transform .12s ease;
+}

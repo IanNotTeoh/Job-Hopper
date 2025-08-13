@@ -44,7 +44,7 @@ public class NotificationService {
      */
     public String getNotificationTitle(Notification notification) {
         String senderName = (notification.getSender() != null)
-                ? (notification.getSender().getFirstName() + " " + notification.getSender().getLastName())
+                ? (notification.getSender().getFirstName())
                 : "Someone";
 
         if (notification.getType() == null) {

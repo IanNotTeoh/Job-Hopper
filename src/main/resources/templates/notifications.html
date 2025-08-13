@@ -13,6 +13,7 @@
     <script defer th:src="@{/javascript/notificationWebSocket.js}"></script>
     <script defer th:src="@{/javascript/notificationsPanelToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/notification.css}">
     <title>Notifications</title>
 </head>
 <body>
@@ -41,8 +42,7 @@
                             <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
                                 notification=${notification},
                                 job=${notification.jobPosting.associatedJob},
-                                allJobPicPaths=${allJobPicPaths},
-                                notificationTitle=${@notificationService.getNotificationTitle(notification)})}">
+                                allJobPicPaths=${allJobPicPaths})}">
                             </div>
                         </div>
                     </div>
