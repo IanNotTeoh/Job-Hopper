@@ -33,15 +33,15 @@
             </button>
             <div class="collapse show notif-collapse" id="notif-today">
                 <div class="border p-3 rounded bg-light panel-scroll">
-                    <div th:if="${notifications == null or #lists.isEmpty(notifications)}">
-                        <p class="mb-0">No new jobs today</p>
+                    <div th:if="${notificationsToday == null or #lists.isEmpty(notificationsToday)}">
+                        <p class="mb-0">No notifications today</p>
                     </div>
-                    <div th:if="${notifications != null and !#lists.isEmpty(notifications)}"
-                         th:each="notification : ${notifications}">
+                    <div th:if="${notificationsToday != null and !#lists.isEmpty(notificationsToday)}"
+                         th:each="notificationToday : ${notificationsToday}">
                         <div class="row mx-0">
                             <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
-                                notification=${notification},
-                                job=${notification.jobPosting.associatedJob},
+                                notification=${notificationToday},
+                                job=${notificationToday.jobPosting.associatedJob},
                                 allJobPicPaths=${allJobPicPaths})}">
                             </div>
                         </div>
@@ -62,7 +62,19 @@
             </button>
             <div class="collapse show notif-collapse" id="notif-yesterday">
                 <div class="border p-3 rounded bg-light panel-scroll">
-                    <p class="mb-0">No jobs from yesterday</p>
+                    <div th:if="${notificationsYesterday == null or #lists.isEmpty(notificationsYesterday)}">
+                        <p class="mb-0">No notifications from yesterday</p>
+                    </div>
+                    <div th:if="${notificationsYesterday != null and !#lists.isEmpty(notificationsYesterday)}"
+                         th:each="notificationYesterday : ${notificationsYesterday}">
+                        <div class="row mx-0">
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
+                                notification=${notificationYesterday},
+                                job=${notificationYesterday.jobPosting.associatedJob},
+                                allJobPicPaths=${allJobPicPaths})}">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -79,7 +91,19 @@
             </button>
             <div class="collapse show notif-collapse" id="notif-older">
                 <div class="border p-3 rounded bg-light panel-scroll">
-                    <p class="mb-0">No older jobs</p>
+                    <div th:if="${notificationsOlder == null or #lists.isEmpty(notificationsOlder)}">
+                        <p class="mb-0">No older notifications</p>
+                    </div>
+                    <div th:if="${notificationsOlder != null and !#lists.isEmpty(notificationsOlder)}"
+                         th:each="notificationOlder : ${notificationsOlder}">
+                        <div class="row mx-0">
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
+                                notification=${notificationOlder},
+                                job=${notificationOlder.jobPosting.associatedJob},
+                                allJobPicPaths=${allJobPicPaths})}">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

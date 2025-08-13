@@ -81,8 +81,7 @@ public class NotificationController {
             return REDIRECT_LOGIN;
         }
         List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
-        List<Notification> notifications = notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid());
-        addNotificationPageAttributes(model, notifications, jobService.getAllJobPicPaths(allJobs));
+        addNotificationPageAttributes(model, userProfileOptional.get().getUid(), notificationService, jobService.getAllJobPicPaths(allJobs));
 
         return "notifications";
     }

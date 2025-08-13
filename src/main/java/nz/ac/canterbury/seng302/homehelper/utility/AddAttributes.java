@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
@@ -206,16 +207,17 @@ public class AddAttributes {
     }
 
     /**
-     * Adds attributes to the model to populate the notification page with notifications
-     * and associated job picture paths.
+     * Adds attributes related to notifications and job picture paths to the given model.
      *
-     * @param model         the Spring MVC Model to which attributes are added
-     * @param notifications the list of notifications to be displayed
-     * @param jobPicPaths   a map where the key is the job ID and the value is a list
-     *                      of string paths to job-related images
+     * @param model the Spring MVC Model to which attributes are added
+     * @param userId the ID of the user whose notifications are being retrieved
+     * @param notificationService the NotificationService used to fetch notifications for the user
+     * @param jobPicPaths a map of job IDs to lists of image file paths, representing job pictures
      */
-    public static void addNotificationPageAttributes(Model model, List<Notification> notifications, Map<Long, List<String>> jobPicPaths) {
+    public static void addNotificationPageAttributes(Model model, Long userId, NotificationService notificationService, Map<Long, List<String>> jobPicPaths) {
         model.addAttribute("allJobPicPaths", jobPicPaths);
-        model.addAttribute("notifications", notifications);
+        model.addAttribute("notificationsToday", notificationService.getTodayNotificationByUserId(userId));
+        model.addAttribute("notificationsYesterday", notificationService.getYesterdayNotificationByUserId(userId));
+        model.addAttribute("notificationsOlder", notificationService.getOlderNotificationByUserId(userId));
     }
 }

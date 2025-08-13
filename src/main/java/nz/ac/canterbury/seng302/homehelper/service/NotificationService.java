@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.NotificationsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -68,12 +70,36 @@ public class NotificationService {
     }
 
     /**
-     * Retrieves all notifications associated with the specified user ID.
+     * Retrieves all notifications for a specific user that were created today.
      *
-     * @param userId the unique identifier of the user whose notifications are to be retrieved
-     * @return a list of notifications corresponding to the specified user ID
+     * @param userId the unique identifier of the user whose today's notifications are to be retrieved
+     * @return a list of notifications created today corresponding to the specified user ID
      */
-    public List<Notification> getAllNotificationsByUserId(Long userId) {
-        return notificationsRepository.findAllByUserId(userId);
+    public List<Notification> getTodayNotificationByUserId(Long userId) {
+        LocalDateTime todayDate = LocalDate.now().atStartOfDay();
+        LocalDateTime tomorrowDate = LocalDate.now().plusDays(1).atStartOfDay();
+        return notificationsRepository.findAllByUserIdInRange(userId, todayDate, tomorrowDate);
     }
-}
+
+    /**
+     * Retrieves all notifications for a specified user that were created yesterday.
+     *
+     * @param userId the unique identifier of the user whose yesterday's notifications are to be retrieved
+     * @return a list of notifications created yesterday corresponding to the specified user ID
+     */
+    public List<Notification> getYesterdayNotificationByUserId(Long userId) {
+        LocalDateTime yesterdayDate = LocalDate.now().minusDays(1).atStartOfDay();
+        LocalDateTime todayDate = LocalDate.now().atStartOfDay();
+        return notificationsRepository.findAllByUserIdInRange(userId, yesterdayDate, todayDate);
+    }
+
+    /**
+     * Retrieves all notifications for a specific user that were created before yesterday.
+     *
+     * @param userId the unique identifier of the user whose older notifications are to be retrieved
+     * @return a list of notifications created before yesterday corresponding to the specified user ID
+     */
+    public List<Notification> getOlderNotificationByUserId(Long userId) {
+        LocalDateTime yesterdayDate = LocalDate.now().minusDays(1).atStartOfDay();
+        return notificationsRepository.findAllByUserIdOlderThan(userId, yesterdayDate);
+    }}
