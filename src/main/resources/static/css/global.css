@@ -397,6 +397,15 @@ span.requiredText {
     transform: scale(1.15);
 }
 
+/* toast notifs */
+.custom-toast {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 1080;
+}
+
+/* nav */
 .nav-link {
     color: #001A59;
     font-weight: 500;

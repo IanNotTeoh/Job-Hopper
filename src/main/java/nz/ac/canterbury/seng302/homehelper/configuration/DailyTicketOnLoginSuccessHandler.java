@@ -37,8 +37,8 @@ public class DailyTicketOnLoginSuccessHandler extends SavedRequestAwareAuthentic
 
     /**
      * Called by spring security when a user has been successfully authenticated,
-     * gives daily tickets to the authenticated user if not already claimed, and stores a session
-     * attribute to indicate that daily tickets were claimed during this login.
+     * gives daily tickets to the authenticated user if not already claimed, adds justAwarded param to url
+     * to indicate that daily tickets were claimed during this login.
      * Calls super to return to original success handler from spring security.
      *
      * @param request         the httpServletRequest during authentication
@@ -56,7 +56,7 @@ public class DailyTicketOnLoginSuccessHandler extends SavedRequestAwareAuthentic
         Long userId = userService.getUserByEmail(userEmail).get().getUid();
         boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userId);
         if (awarded) {
-            request.getSession(true).setAttribute("claimDailyTickets", Boolean.TRUE);
+            response.sendRedirect(request.getContextPath() + "/main?justAwarded=1");
         }
         super.onAuthenticationSuccess(request, response, authentication);
     }
