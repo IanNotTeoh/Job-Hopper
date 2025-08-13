@@ -32,10 +32,13 @@
             </button>
             <div class="collapse show notif-collapse" id="notif-today">
                 <div class="border p-3 rounded bg-light">
-                    <!--                        <p class="mb-0">No new jobs today</p>-->
-                    <div th:each="notification : ${notifications}">
+                    <div th:if="${notifications == null or #lists.isEmpty(notifications)}">
+                        <p class="mb-0">No new jobs today</p>
+                    </div>
+                    <div th:if="${notifications != null and !#lists.isEmpty(notifications)}"
+                         th:each="notification : ${notifications}">
                         <div class="row mx-0">
-                            <div th:replace="~{fragments/jobNotification :: jobNotification(notification=${notification}, job=${job}, allJobPicPaths=${allJobPicPaths})}"></div>
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(notification=${notification}, job=${notification.jobPosting.associatedJob}, allJobPicPaths=${allJobPicPaths})}"></div>
                         </div>
                     </div>
                 </div>

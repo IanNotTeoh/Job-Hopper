@@ -1,7 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import ch.qos.logback.core.model.Model;
+import org.springframework.ui.Model;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Notification;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -13,7 +16,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.List;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNotificationPageAttributes;
 
 @Controller
 public class NotificationController {
@@ -22,6 +28,7 @@ public class NotificationController {
     public static final String UNABLE_TO_OBTAIN_USER_EMAIL = "Unable to obtain user email";
     public static final String ANONYMOUS_USER = "anonymousUser";
     private final NotificationService notificationService;
+    private final JobService jobService;
     private final UserService userService;
     private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationController.class);
@@ -29,10 +36,12 @@ public class NotificationController {
     @Autowired
     public NotificationController(NotificationService notificationService,
                                   UserService userService,
-                                  SimpMessagingTemplate messagingTemplate) {
+                                  SimpMessagingTemplate messagingTemplate,
+                                  JobService jobService) {
         this.notificationService = notificationService;
         this.userService = userService;
         this.messagingTemplate = messagingTemplate;
+        this.jobService = jobService;
     }
 
     /**
@@ -71,12 +80,9 @@ public class NotificationController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-
-//        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize, searchString);
-//        Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
-//        List<Notification> notifications = notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid());
-//
-//        addNotificationPageAttributes(model, notifications, jobService.getAllJobPicPaths(allJobs));
+        List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
+        List<Notification> notifications = notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid());
+        addNotificationPageAttributes(model, notifications, jobService.getAllJobPicPaths(allJobs));
 
         return "notifications";
     }
