@@ -119,6 +119,7 @@ public class ValidationMessages {
     public static final String MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR = "The number of people needed for this job has been met.";
     public static final String PEOPLE_ACCEPTED_ERROR_ATTRIBUTE = "numWorkersAcceptedForJobErrorMessage";
     public static final String JOB_ALREADY_APPLIED = "You have already applied to this job";
+    public static final String JOB_ALREADY_COMPLETED = "This job is already completed";
 
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");

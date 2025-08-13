@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.SubscriptionService;
 import nz.ac.canterbury.seng302.homehelper.service.TempUserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.GlobalModelAttributes;
@@ -42,8 +43,8 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
         private RenovationService renovationService;
 
         @Bean
-        public GlobalModelAttributes globalModelAttributes(UserService userService, RenovationService renovationService) {
-            return new GlobalModelAttributes(userService, renovationService) {
+        public GlobalModelAttributes globalModelAttributes(UserService userService, RenovationService renovationService, SubscriptionService subscriptionService) {
+            return new GlobalModelAttributes(userService, renovationService, subscriptionService) {
                 @Override
                 public void addNavBarAttributes(org.springframework.ui.Model model) {
                     // Disable logic for test context

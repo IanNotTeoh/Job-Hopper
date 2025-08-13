@@ -18,7 +18,7 @@ public class AddAttributes {
     public static final String ROOMS = "rooms";
 
     /**
-     * Empty constructor to prevent compiler from creating one
+     * Empty constructor to prevent the compiler from creating one
      */
     private AddAttributes() {
 
@@ -185,6 +185,7 @@ public class AddAttributes {
         model.addAttribute("job", displayJob);
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));
         model.addAttribute("tags", displayJob.getTags());
+        model.addAttribute("isCompleted", displayJob.getCompleted());
     }
 
     /**
