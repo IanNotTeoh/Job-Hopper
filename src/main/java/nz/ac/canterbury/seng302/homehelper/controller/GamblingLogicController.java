@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * This controller is EXCLUSIVELY meant for running the jackpot logic for the front end JS to call
+ */
 @RestController
 public class GamblingLogicController {
     private final SessionValidator sessionValidator;
@@ -26,6 +29,12 @@ public class GamblingLogicController {
         this.spinService = spinService;
     }
 
+    /**
+     * The spin post request for a user
+     *
+     * @param spinRequest contains the user id and the amount of points wagered
+     * @return returns a {@link SpinOutcomeResponse}, containing the result and the wheel index to land on
+     */
     @PostMapping("/spin")
     public ResponseEntity<SpinOutcomeResponse> spin(@RequestBody SpinRequest spinRequest) {
         logger.info("POST /spin");
@@ -35,6 +44,7 @@ public class GamblingLogicController {
                     .status(HttpStatus.UNAUTHORIZED)
                     .body(null);
         }
+        // TODO: ADD SPIN VALIDATION HERE
         SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints());
         logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
         return ResponseEntity.ok(outcome);

@@ -7,8 +7,19 @@ import java.security.SecureRandom;
 
 @Service
 public class SpinService {
+    /**
+     * This is the index of the jackpot segment of the wheel
+     */
     private static final int JACKPOT_INDEX = 0;
-    //    array made by ChatGPT
+    /**
+     * This is an array of the results of the wheel at each index.
+     * The wheel on the front end is divided into 30 segments with each segment being 12 degrees wide
+     * using an index, the front end can calculate exactly where to land.
+     * <p>
+     * For example, index 1 of the wheel would be a "0x", and therefore start between 12 and 24 degrees on the wheel
+     * <p>
+     * IT IS IMPORTANT THAT THIS ARRAY IS ALIGNED WITH THE CSS CLASS "GAMBLING-WHEEL" in `gambling.css`
+     */
     private static final String[] WHEEL_SEGMENTS = new String[]{
             /*  0 */ "jackpot",
             /*  1 */ "0x",
@@ -43,7 +54,17 @@ public class SpinService {
     };
     SecureRandom random = new SecureRandom();
 
+    /**
+     * A service method that rolls the chance logic of the wheel
+     *
+     * @param userId      the user id spinning
+     * @param wagerAmount the number of points wagered
+     * @return returns a {@link SpinOutcomeResponse}
+     */
     public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
+        // TODO: ADD POINT ADDITION OR REDUCTION LOGIC HERE
+        // TODO: MAKE THE OUTCOME STRING DISPLAY THE POINTS GAIN OR LOST AS OPPOSED TO "0X"
+        // TODO: IMPLEMENT QUEUE SYSTEM TO PREVENT RACE CONDITIONS, LOOK INTO BUCKET4J
         int rollForJackpot = random.nextInt(1000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
             return new SpinOutcomeResponse(WHEEL_SEGMENTS[JACKPOT_INDEX], JACKPOT_INDEX);

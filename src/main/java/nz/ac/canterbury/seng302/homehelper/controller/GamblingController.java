@@ -15,6 +15,12 @@ public class GamblingController {
         this.sessionValidator = sessionValidator;
     }
 
+    /**
+     * Returns the jackpot page, checks to see if the user is logged in or not.
+     *
+     * @param userId current logged in user id
+     * @return the jackpot page, if the user is not logged in, redirect to login
+     */
     @GetMapping("/jackpot/{id}")
     public String getMainPage(@PathVariable("id") Long userId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
