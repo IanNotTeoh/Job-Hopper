@@ -392,6 +392,11 @@ span.requiredText {
     border: 4px solid #ffffff;
 }
 
+/*applicant row*/
+.accepted-applicant {
+    background-color: #e4edf7;
+}
+
 /*tabs*/
 [id^="candidate-clickable-"]:hover {
     transform: scale(1.15);

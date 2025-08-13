@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.validator;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RateLimitExceededException;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
@@ -13,6 +15,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -34,11 +37,13 @@ public class JobValidator {
     private static final int MAX_MESSAGE_LENGTH = 150;
     private final ProfanityService profanityService;
     private final JobService jobService;
+    private final JobPostingService jobPostingService;
 
     @Autowired
-    public JobValidator(JobService jobService, ProfanityService profanityService) {
+    public JobValidator(JobService jobService, ProfanityService profanityService, JobPostingService jobPostingService) {
         this.jobService = jobService;
         this.profanityService = profanityService;
+        this.jobPostingService = jobPostingService;
     }
 
     /**
@@ -183,6 +188,22 @@ public class JobValidator {
     public Map<String, String> validateApplication(String messageApplication) {
         HashMap<String, String> errors = new HashMap<>();
         InputNormalisation.checkTextLengthLimit(messageApplication, errors, JOB_APPLICATION_MESSAGE_ERROR, INVALID_JOB_APPLICATION_MESSAGE_LENGTH, MAX_MESSAGE_LENGTH);
+        return errors;
+    }
+
+
+    /**
+     * Validates if the number of accepted applicants for a job posting exceeds the requested limit.
+     *
+     * @param jobPostingId the ID of the job posting.
+     * @return a map of error messages if the limit is met or exceeded. It's empty otherwise.
+     */
+    public Map<String, String> validateNumApplicantsAccepted(Long jobPostingId) {
+        HashMap<String, String> errors = new HashMap<>();
+        Optional<JobPosting> posting = jobPostingService.getJobPostingById(jobPostingId);
+        if (posting.isPresent() && posting.get().getJobWorkers().size() >= posting.get().getRequestedPeople()) {
+            addErrorsToMap(errors, PEOPLE_ACCEPTED_ERROR_ATTRIBUTE, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR);
+        }
         return errors;
     }
 }
