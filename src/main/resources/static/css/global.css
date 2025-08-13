@@ -227,6 +227,22 @@ span.requiredText {
     transform: scale(1.1);
 }
 
+.btn-complete {
+    border: 0;
+    background-color: #5da858;
+    color: white;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.btn-complete:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
+}
+
 #primary, #delete_confirm, #submitApplicationBtn {
     border: 0;
     background-color: #FD3735;
@@ -276,7 +292,8 @@ span.requiredText {
 
 [id^="reset-"],
 #secondary,
-#secondary2 {
+#secondary2,
+.secondary {
     color: #5699e3;
     border: 2px solid #5699e3;
     background-color: transparent;
@@ -288,7 +305,8 @@ span.requiredText {
 
 [id^="reset-"]:hover,
 #secondary:hover,
-#secondary2:hover {
+#secondary2:hover,
+.secondary:hover {
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
@@ -378,6 +396,7 @@ span.requiredText {
 [id^="candidate-clickable-"]:hover {
     transform: scale(1.15);
 }
+
 .nav-link {
     color: #001A59;
     font-weight: 500;

@@ -30,43 +30,106 @@ public class Notification {
     private UserProfile sender;
 
     @Column(nullable = false)
-    private boolean read;
+    private boolean isRead;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private NotificationType type;
 
 
-    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender) {
+    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender, NotificationType type) {
         this.message = message;
         this.date = date;
         this.jobPosting = jobPosting;
         this.recipient = recipient;
         this.sender = sender;
-        this.read = false;
+        this.isRead = false;
+        this.type = type;
     }
 
-    public Notification(String message, LocalDateTime date, UserProfile recipient) {
-        this.message = message;
-        this.date = date;
-        this.recipient = recipient;
-        this.read = false;
-    }
+    /**
+     * Represents the types of notifications that can be associated with the {@link Notification} entity.
+     * This enumeration is used to categorize different types of notifications based on the context
+     * of their associated actions or events.
+     * This enum is stored as a string representation in the database.
+     */
+    public enum NotificationType {
+        APPLIED,
+        REJECTED,
+        ACCEPTED
+     }
 
     /**
      * JPA required no-args constructor
      */
-    public Notification() {}
+    public Notification() {
+    }
 
-    public void setNotificationId(Long notificationId) {this.notificationId = notificationId;}
-    public Long getNotificationId() {return notificationId;}
-    public void setMessage(String message) {this.message = message;}
-    public String getMessage() {return message;}
-    public void setDate(LocalDateTime date) {this.date = date;}
-    public LocalDateTime getDate() {return date;}
-    public void setJobPosting(JobPosting jobPosting) {this.jobPosting = jobPosting;}
-    public JobPosting getJobPosting() {return jobPosting;}
-    public void setRecipient(UserProfile recipient) {this.recipient = recipient;}
-    public UserProfile getRecipient() {return recipient;}
-    public void setSender(UserProfile sender) {this.sender = sender;}
-    public UserProfile getSender() {return sender;}
-    public void setRead(boolean read) {this.read = read;}
-    public boolean getRead() {return read;}
-    public void setNotificationToRead() {this.read = true;}
+    public NotificationType getType() {
+        return type;
+    }
+
+    public void setType(NotificationType type) {
+        this.type = type;
+    }
+
+    public Long getNotificationId() {
+        return notificationId;
+    }
+
+    public void setNotificationId(Long notificationId) {
+        this.notificationId = notificationId;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public LocalDateTime getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDateTime date) {
+        this.date = date;
+    }
+
+    public JobPosting getJobPosting() {
+        return jobPosting;
+    }
+
+    public void setJobPosting(JobPosting jobPosting) {
+        this.jobPosting = jobPosting;
+    }
+
+    public UserProfile getRecipient() {
+        return recipient;
+    }
+
+    public void setRecipient(UserProfile recipient) {
+        this.recipient = recipient;
+    }
+
+    public UserProfile getSender() {
+        return sender;
+    }
+
+    public void setSender(UserProfile sender) {
+        this.sender = sender;
+    }
+
+    public boolean getIsRead() {
+        return isRead;
+    }
+
+    public void setIsRead(boolean read) {
+        this.isRead = read;
+    }
+
+    public void setNotificationToRead() {
+        this.isRead = true;
+    }
 }
