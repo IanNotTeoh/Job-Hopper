@@ -2,8 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Notification;
-import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
@@ -83,8 +81,6 @@ public class NotificationController {
         }
         List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
         addNotificationPageAttributes(model, userProfileOptional.get().getUid(), notificationService, jobService.getAllJobPicPaths(allJobs));
-        notificationService.markAllNotificationAsRead(userProfileOptional.get().getUid());
-        model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userProfileOptional.get().getUid()));
         return "notifications";
     }
 }

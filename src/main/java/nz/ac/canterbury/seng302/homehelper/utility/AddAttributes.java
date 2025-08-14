@@ -219,5 +219,6 @@ public class AddAttributes {
         model.addAttribute("notificationsToday", notificationService.getTodayNotificationByUserId(userId));
         model.addAttribute("notificationsYesterday", notificationService.getYesterdayNotificationByUserId(userId));
         model.addAttribute("notificationsOlder", notificationService.getOlderNotificationByUserId(userId));
+        model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userId));
     }
 }
