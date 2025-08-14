@@ -206,4 +206,15 @@ public class JobValidator {
         }
         return errors;
     }
+
+    /**
+     * Just a helper method to allow the controller to access the addErrorsToMap
+     *
+     * @param errors         map of errors
+     * @param errorAttribute the errorAttribute
+     * @param errorMessage   the errorMessage to be added
+     */
+    public void addGenericErrorsToMap(Map<String, String> errors, String errorAttribute, String errorMessage) {
+        addErrorsToMap(errors, errorAttribute, errorMessage);
+    }
 }

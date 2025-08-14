@@ -334,7 +334,7 @@ public class RenovationJobController {
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
             if (editJob.getCompleted()) {
-                errors.put(EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_ALREADY_COMPLETED);
+                jobValidator.addGenericErrorsToMap(errors, EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_ALREADY_COMPLETED);
             }
             boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
             if (shouldCheckJobLocation) {
@@ -342,7 +342,7 @@ public class RenovationJobController {
             } else {
                 // here suburb and city are both null/empty, could be interpreted as deleting a location
                 if (editJob.getJobPosting() != null) {
-                    errors.put(EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_POSTING_NEEDS_LOCATION);
+                    jobValidator.addGenericErrorsToMap(errors, EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_POSTING_NEEDS_LOCATION);
                 }
             }
             boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
