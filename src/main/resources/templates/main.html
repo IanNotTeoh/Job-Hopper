@@ -16,6 +16,7 @@
     <script th:src="@{/webjars/stomp-websocket/2.3.4/stomp.min.js}"></script>
     <script th:src="@{/javascript/notificationWebSocket.js}" defer></script>
     <script th:src="@{/javascript/searchJobs.js}"></script>
+    <script th:src="@{/javascript/dailyTicketsToast.js}"></script>
 </head>
 
 <body id="pageWithNavbar" style="overflow-x: hidden;" th:with="paginationBaseUrl=~{/main/}">
@@ -39,6 +40,17 @@
 </div>
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
     <h3 class="text-center fw-bold mb-4">No job postings found!</h3>
+</div>
+<!--Daily ticket claim toast-->
+<div class="toast-container custom-toast">
+    <div id="dailyTicketsToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true"
+         data-bs-autohide="true" data-bs-delay="4000">
+        <div class="toast-header">
+            <strong class="me-auto">Daily Tickets</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">Thanks for visiting today! You claimed your 2 free daily tickets!</div>
+    </div>
 </div>
 <div class="container">
     <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" id="mainPage"
