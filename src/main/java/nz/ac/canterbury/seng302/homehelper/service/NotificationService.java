@@ -71,6 +71,16 @@ public class NotificationService {
     }
 
     /**
+     * Retrieves all notifications associated with the specified user ID.
+     *
+     * @param userId the unique identifier of the user whose notifications are to be retrieved
+     * @return a list of notifications corresponding to the specified user ID
+     */
+    public List<Notification> getAllNotificationsByUserId(Long userId) {
+        return notificationsRepository.findAllByUserId(userId);
+    }
+
+    /**
      * Retrieves a notification by its unique identifier.
      *
      * @param notificationId the unique ID of the notification to retrieve
@@ -78,6 +88,32 @@ public class NotificationService {
      */
     public Optional<Notification> getNotificationById(Long notificationId) {
         return notificationsRepository.findById(notificationId);
+    }
+
+    /**
+     * Retrieves the count of notifications that had not been read associated
+     * with the specified user ID.
+     *
+     * @param userId the unique identifier of the user whose notifications are to be retrieved
+     * @return the number of unread notifications elements
+     */
+    public int getUnreadNotificationCountByUserId(Long userId) {
+        return notificationsRepository.countUnreadNotificationByUserId(userId);
+    }
+
+    /**
+     * Takes a user id and marks all notification to read related to that user
+     *
+     * @param userId the unique identifier of the user whose notifications are to be retrieved
+     */
+    public void markAllNotificationAsRead (Long userId) {
+        List<Notification> notifications = getAllNotificationsByUserId(userId);
+        for (Notification notification : notifications) {
+            if (!notification.getIsRead()) {
+                notification.setIsRead(true);
+                notificationsRepository.save(notification);
+            }
+        }
     }
 
     /**
@@ -113,4 +149,5 @@ public class NotificationService {
     public List<Notification> getOlderNotificationByUserId(Long userId) {
         LocalDateTime yesterdayDate = LocalDate.now().minusDays(1).atStartOfDay();
         return notificationsRepository.findAllByUserIdOlderThan(userId, yesterdayDate);
-    }}
+    }
+}
