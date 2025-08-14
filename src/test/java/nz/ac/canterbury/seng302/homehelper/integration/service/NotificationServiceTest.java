@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
+import static nz.ac.canterbury.seng302.homehelper.entity.Notification.NotificationType.APPLIED;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -78,7 +79,8 @@ class NotificationServiceTest {
     private void seedNotifications(UserProfile recipient, UserProfile from, JobPosting posting, int count) {
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < count; i++) {
-            Notification n = new Notification("notification" + i, now, posting, recipient, from);
+            Notification n = new Notification("notification" + i, now,
+                    posting, recipient, from,APPLIED);
             n.setIsRead(false);
             notificationsRepository.save(n);
         }

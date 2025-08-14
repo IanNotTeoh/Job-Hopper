@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.entity.Notification.NotificationType.APPLIED;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -32,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class NotificationControllerIntegrationTest {
+class NotificationControllerIntegrationTest {
 
     private static final String USER_EMAIL = "user@example.com";
     private static final String VALID_USER_PASSWORD = "Password123!";
@@ -94,7 +95,7 @@ public class NotificationControllerIntegrationTest {
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < 4; i++) {
             Notification notification = new Notification(
-                    "notification" + i, now, jobPosting, user, sender
+                    "notification" + i, now, jobPosting, user, sender,APPLIED
             );
             notificationRepository.save(notification);
         }
