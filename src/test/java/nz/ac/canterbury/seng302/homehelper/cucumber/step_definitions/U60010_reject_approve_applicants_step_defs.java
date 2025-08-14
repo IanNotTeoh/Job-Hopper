@@ -172,7 +172,7 @@ public class U60010_reject_approve_applicants_step_defs {
                                 cucumberTestContext.currentUser.getUid(),
                                 cucumberTestContext.postedJob.getJobApplications().getFirst().getJobApplicationId())
                         .with(csrf()))
-                .andExpect(status().isFound())
+                .andExpect(status().isOk())
                 .andReturn();
     }
 
@@ -183,7 +183,6 @@ public class U60010_reject_approve_applicants_step_defs {
 
     @Then("The rest of the applicants are not shown on the list of applicants")
     public void the_Rest_Of_The_Applicants_Are_Not_Shown_On_The_List_Of_Applicants() {
-        // check jobworkers = applicants
         List<Long> applicantIds = cucumberTestContext.postedJob.getJobApplications()
                 .stream()
                 .map(jobApplication -> jobApplication.getUser().getUid())
@@ -193,6 +192,8 @@ public class U60010_reject_approve_applicants_step_defs {
                 .stream()
                 .map(jobApplication -> jobApplication.getUser().getUid())
                 .toList();
+
+        Assertions.assertSame(applicantIds.stream().sorted(), workerIds.stream().sorted());
     }
 
     @Then("The job's applicants are notified of such by email, along with whether or not they have been selected for the job")
@@ -201,8 +202,14 @@ public class U60010_reject_approve_applicants_step_defs {
     }
 
     @Given("That I am viewing the details page for another user’s posted job")
-    public void that_I_Am_Viewing_The_Details_Page_For_Another_Users_Posted_Job() {
-
+    public void that_I_Am_Viewing_The_Details_Page_For_Another_Users_Posted_Job() throws Exception {
+        String request = "/renovation/{userId}/job/{jobId}";
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(request,
+                                cucumberTestContext.currentUser.getUid(),
+                                cucumberTestContext.jobPostingByOtherUser.getJobPostingId())
+                        .with(csrf()))
+                .andExpect(status().isFound())
+                .andReturn();
     }
 
     @Then("I cannot apply for the job.")

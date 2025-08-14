@@ -130,19 +130,12 @@ public class JobPosting {
         return jobWorkers;
     }
 
-    public void setJobWorkers(List<UserProfile> jobWorkers) {
-        this.jobWorkers = jobWorkers;
-
     public void addJobApplication(JobApplication jobApplication) {
         this.jobApplications.add(jobApplication);
     }
 
     public void setJobWorkers(List<UserProfile> jobWorkers) {
         this.jobWorkers = jobWorkers;
-    }
-
-    public void addJobApplication(JobApplication jobApplication) {
-        this.jobApplications.add(jobApplication);
     }
 
     public List<Subscription> getSubscriptions() {
