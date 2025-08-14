@@ -35,8 +35,23 @@ public class JobPosting {
     private List<UserProfile> jobWorkers = new ArrayList<>();
 
     @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true, cascade = CascadeType.ALL)
-    @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
+    @JoinTable(name = "jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "job_application_id"))
     private List<JobApplication> jobApplications = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "jobPosting",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
+    private List<Subscription> subscriptions = new ArrayList<>();
+    @OneToMany(
+            mappedBy = "jobPosting",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
+    private List<Notification> notifications = new ArrayList<>();
 
     /**
      * JPA required no-args constructor
@@ -55,6 +70,14 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
+    }
+
+    public List<Notification> getNotifications() {
+        return notifications;
+    }
+
+    public void setNotifications(List<Notification> notifications) {
+        this.notifications = notifications;
     }
 
     public Long getJobPostingId() {
@@ -93,17 +116,39 @@ public class JobPosting {
         return jobApplications;
     }
 
-    public void setJobApplications(List<JobApplication> jobApplications) {this.jobApplications = jobApplications;}
-
-    public void setJobWorkers(List<UserProfile> jobWorkers) {
-        this.jobWorkers = jobWorkers;
+    public void setJobApplications(List<JobApplication> jobApplications) {
+        this.jobApplications = jobApplications;
     }
 
     public List<UserProfile> getJobWorkers() {
         return jobWorkers;
     }
 
-    public void addJobApplication(JobApplication jobApplication) {this.jobApplications.add(jobApplication);}
+    public void setJobWorkers(List<UserProfile> jobWorkers) {
+        this.jobWorkers = jobWorkers;
+    }
+
+    public void addJobApplication(JobApplication jobApplication) {
+        this.jobApplications.add(jobApplication);
+    }
+
+    public List<Subscription> getSubscriptions() {
+        return subscriptions;
+    }
+
+    public void setSubscriptions(List<Subscription> subscriptions) {
+        this.subscriptions = subscriptions;
+    }
+
+    public void addSubscription(Subscription subscription) {
+        subscriptions.add(subscription);
+        subscription.setJobPosting(this);
+    }
+
+    public void removeSubscription(Subscription subscription) {
+        subscriptions.remove(subscription);
+        subscription.setJobPosting(null);
+    }
 
     public void removeJobApplication(JobApplication jobApplication) {
         this.jobApplications.remove(jobApplication);
