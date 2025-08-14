@@ -81,6 +81,6 @@ public class NotificationController {
         }
         List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
         addNotificationPageAttributes(model, userProfileOptional.get().getUid(), notificationService, jobService.getAllJobPicPaths(allJobs));
-        return "notifications";
+        return "notifications.html";
     }
 }
