@@ -8,6 +8,7 @@ Feature: Reject Accept Applicants
     And the job is posted
     And someone has applied for my job
     And I am on the job details page
+    And there is an existing job posted by another user
 
   Scenario: AC1 - Buttons for accepting and rejecting
     When I click on the view applicants tab

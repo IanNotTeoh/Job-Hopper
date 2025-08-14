@@ -166,18 +166,20 @@ public class U60010_reject_approve_applicants_step_defs {
 
     @Given("I press the accept button for an applicant")
     public void i_Press_The_Accept_Button_For_An_Applicant() throws Exception {
-        String request = "/job/{jobPostingId}/{ownerId}/accept/applicant/{applicationId}";
+        String request = "/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}" ;
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(request,
                                 cucumberTestContext.postedJob.getJobPostingId(),
                                 cucumberTestContext.currentUser.getUid(),
+                                cucumberTestContext.otherUser.getUid(),
                                 cucumberTestContext.postedJob.getJobApplications().getFirst().getJobApplicationId())
                         .with(csrf()))
-                .andExpect(status().isOk())
+                .andExpect(status().isFound())
                 .andReturn();
     }
 
     @When("The job has fulfilled the required workers")
     public void the_Job_Has_Fulfilled_The_Required_Workers() {
+        cucumberTestContext.postedJob.getJobWorkers().add(cucumberTestContext.otherUser);
         Assertions.assertTrue(cucumberTestContext.postedJob.getRequestedPeople() <= cucumberTestContext.postedJob.getJobWorkers().size());
     }
 
@@ -193,7 +195,7 @@ public class U60010_reject_approve_applicants_step_defs {
                 .map(jobApplication -> jobApplication.getUser().getUid())
                 .toList();
 
-        Assertions.assertSame(applicantIds.stream().sorted(), workerIds.stream().sorted());
+        Assertions.assertEquals(applicantIds, workerIds);
     }
 
     @Then("The job's applicants are notified of such by email, along with whether or not they have been selected for the job")
@@ -204,7 +206,7 @@ public class U60010_reject_approve_applicants_step_defs {
     @Given("That I am viewing the details page for another user’s posted job")
     public void that_I_Am_Viewing_The_Details_Page_For_Another_Users_Posted_Job() throws Exception {
         String request = "/renovation/{userId}/job/{jobId}";
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(request,
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get(request,
                                 cucumberTestContext.currentUser.getUid(),
                                 cucumberTestContext.jobPostingByOtherUser.getJobPostingId())
                         .with(csrf()))

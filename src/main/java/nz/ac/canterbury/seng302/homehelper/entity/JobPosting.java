@@ -15,7 +15,7 @@ import java.util.Set;
 public class JobPosting {
     @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "job_rejected_applicants", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private final Set<UserProfile> rejectedApplicants = new HashSet<>();
+    private Set<UserProfile> rejectedApplicants = new HashSet<>();
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

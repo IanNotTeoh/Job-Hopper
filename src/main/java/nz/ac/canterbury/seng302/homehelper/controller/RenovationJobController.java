@@ -1081,6 +1081,7 @@ public class RenovationJobController {
 
     /**
      * Accepts an applicant for a specific job posting.
+     * Emails users when job is filled letting them know if accepted or rejected
      * <p>
      * If the number of workers required is not exceeded,
      * the applicant will be added to the job posting when accepted.
@@ -1119,15 +1120,23 @@ public class RenovationJobController {
                 Job job = jobService.getJobByJobPostingId(jobPostingId).get();
 
                 if(workersFull) {
+                    applications.remove(application);
+                    for(JobApplication remainingApplication : applications) {
+                        posting.addRejectedApplicant(remainingApplication.getUser());
+                    }
+                    applications.clear();
+
                     for (UserProfile worker : posting.getJobWorkers()) {
                         jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
                     }
+
                     for (UserProfile worker : posting.getRejectedApplicants()) {
                         jobApplicationService.sendEmailApplicantRejected(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
                     }
+                } else {
+                    applications.remove(application);
                 }
 
-                applications.remove(application);
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
             } else {
@@ -1143,6 +1152,7 @@ public class RenovationJobController {
 
     /**
      * Rejects an applicant for a specific job posting.
+     * Adds applicant to rejected applicants set
      * <p>
      * Note: The actual deletion of the job application entity is handled by
      * orphan removal configured in the persistence layer.
@@ -1168,19 +1178,9 @@ public class RenovationJobController {
         if (posting != null) {
             List<JobApplication> applications = posting.getJobApplications();
             JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
-            boolean workersFull = posting.getJobWorkers().size() >= posting.getRequestedPeople();
             UserProfile rejectedUser = application.getUser();
-            Job job = jobService.getJobByJobPostingId(jobPostingId).get();
 
-            if (workersFull) {
-                for (UserProfile worker : posting.getJobWorkers()) {
-                    jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
-                }
-                posting.addRejectedApplicant(rejectedUser);
-                for (UserProfile worker : posting.getRejectedApplicants()) {
-                    jobApplicationService.sendEmailApplicantRejected(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
-                }
-            } else {
+            if(posting.getRejectedApplicants().stream().noneMatch(user -> user.getUid().equals(rejectedUser.getUid()))) {
                 posting.addRejectedApplicant(rejectedUser);
             }
 
