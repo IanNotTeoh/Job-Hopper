@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.File;
 import java.io.IOException;
@@ -326,20 +327,27 @@ public class RenovationJobController {
 
         boolean validIds = displayJob.isPresent() && recordToUpdate.isPresent();
         if (validIds) {
-
             Job editJob = displayJob.get();
             RenovationRecord renovationRecord = recordToUpdate.get();
 
             List<Room> allRooms = renovationService.getRoomsByRenovationId(renovationRecord.getRenovationId()).get();
             List<Room> selectedRooms = renovationService.getSelectedRooms(recordId, jobRooms);
             Map<String, String> errors = jobValidator.validateJob(jobName, jobDescription, date);
-
+            if (editJob.getCompleted()) {
+                jobValidator.addGenericErrorsToMap(errors, EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_ALREADY_COMPLETED);
+            }
             boolean shouldCheckJobLocation = locationValidator.shouldCheckJobLocation(suburb, city);
             if (shouldCheckJobLocation) {
                 locationValidator.validFormatJobLocation(suburb, city, errors);
+            } else {
+                // here suburb and city are both null/empty, could be interpreted as deleting a location
+                if (editJob.getJobPosting() != null) {
+                    jobValidator.addGenericErrorsToMap(errors, EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_POSTING_NEEDS_LOCATION);
+                }
             }
             boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
             existingImages = getExistingImagesAndValidate(existingImages, jobImages, jobImagesUploaded, errors);
+
             if (errors.isEmpty()) {
                 try {
                     updateJobLocation(editJob, suburb, city, shouldCheckJobLocation, renovationRecord);
@@ -527,7 +535,7 @@ public class RenovationJobController {
      * @param job         Job, The job to be updated.
      * @param name        String, The new name of the job.
      * @param description String, The new description of the job.
-     * @param rooms       List<Room>, The jobs's new list of rooms.
+     * @param rooms       List<Room>, The jobs' new list of rooms.
      * @param date        String, The new date for the job.
      */
     private void updateJobEntity(Job job, String name, String description,
@@ -583,6 +591,10 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
+            if (jobPosting != null) {
+                model.addAttribute("jobPostingId", jobPosting.getJobPostingId());
+                model.addAttribute("jobWorkers", jobPosting.getJobWorkers());
+            }
             return "jobDetails";
         }
         return REDIRECT_HOME;
@@ -956,6 +968,10 @@ public class RenovationJobController {
             response.put("redirect", REDIRECT_MAIN);
             return response;
         }
+        if (isJobCompleted(jobId)) {
+            response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED));
+            return response;
+        }
         if (jobPostingService.hasUserAppliedToPostedJob(jobId, userId)) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
@@ -980,9 +996,8 @@ public class RenovationJobController {
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
             notifyOwnerAndApplicant(jobId, applicant, owner);
-            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication));
-        }
-        catch (RuntimeException e ){
+            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication, Notification.NotificationType.APPLIED));
+        } catch (RuntimeException e) {
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
         }
@@ -1001,6 +1016,18 @@ public class RenovationJobController {
      */
     public boolean isJobPosted(long jobId) {
         return jobPostingService.getJobPostingByJobId(jobId).orElse(null) != null;
+    }
+
+    /**
+     * Checks if the specified job is completed.
+     * This is a simple method based off of the logic of the above helper function, to retrieve the completed
+     * attribute of the job in a null-safe way.
+     *
+     * @param jobId the ID of the job to check
+     * @return {@code REDIRECT_HOME} if the job posting does not exist, otherwise {@code null}
+     */
+    public boolean isJobCompleted(long jobId) {
+        return jobService.getOneJob(jobId).get().getCompleted();
     }
 
     /**
@@ -1028,8 +1055,96 @@ public class RenovationJobController {
      * @param jobId       the ID of the job posting
      * @param model       the model to be updated with the attribute
      */
-    public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model){
+    public void updateModelIfAuthUserIsApplicant(Long applicantId, Long jobId, Model model) {
         model.addAttribute("userHasApplied", jobPostingService.hasUserAppliedToPostedJob(jobId, applicantId));
+    }
+
+
+    /**
+     * Accepts an applicant for a specific job posting.
+     * <p>
+     * If the number of workers required is not exceeded,
+     * the applicant will be added to the job posting when accepted.
+     * <p>
+     *
+     * @param ownerId       the ID of the user who owns the job posting
+     * @param jobPostingId  the ID of the job posting
+     * @param applicantId   the ID of the applicant to accept
+     * @param applicationId the ID of the specific job application
+     * @param model         the Spring MVC model to pass attributes to the view
+     * @return redirect URL to the job details page on success or error view on failure
+     */
+    @PostMapping("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}")
+    public String acceptApplicant(@PathVariable Long ownerId,
+                                  @PathVariable Long jobPostingId,
+                                  @PathVariable Long applicantId,
+                                  @PathVariable Long applicationId,
+                                  Model model, RedirectAttributes redirectAttributes) {
+        if (!sessionValidator.isUserLoggedIn(ownerId)) {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            return LOGGED_IN_ERROR;
+        }
+
+        Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(jobPostingId);
+        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+
+        if (posting != null) {
+            if (errors == null || errors.isEmpty()) {
+                List<UserProfile> assignedWorkers = new ArrayList<>(posting.getJobWorkers());
+                assignedWorkers.add(userService.getUserById(applicantId).orElse(null));
+                posting.setJobWorkers(assignedWorkers);
+
+                List<JobApplication> applications = posting.getJobApplications();
+                JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+                applications.remove(application);
+                posting.setJobApplications(applications);
+                jobPostingService.updateJobPosting(posting);
+            } else {
+                addErrorFields(model, errors);
+                errors.forEach(redirectAttributes::addFlashAttribute);
+            }
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        } else {
+            return "error";
+        }
+    }
+
+
+    /**
+     * Rejects an applicant for a specific job posting.
+     * <p>
+     * Note: The actual deletion of the job application entity is handled by
+     * orphan removal configured in the persistence layer.
+     * <p>
+     *
+     * @param ownerId       the ID of the user who owns the job posting
+     * @param jobPostingId  the ID of the job posting
+     * @param applicationId the ID of the job application to reject/remove
+     * @param model         the Spring MVC model to pass attributes to the view
+     * @return redirect URL to the job details page on success or error view on failure
+     */
+    @PostMapping("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}")
+    public String rejectApplicant(@PathVariable Long ownerId,
+                                  @PathVariable Long jobPostingId,
+                                  @PathVariable Long applicationId,
+                                  Model model) {
+        if (!sessionValidator.isUserLoggedIn(ownerId)) {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            return LOGGED_IN_ERROR;
+        }
+
+        JobPosting posting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+        if (posting != null) {
+            List<JobApplication> applications = posting.getJobApplications();
+            JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
+            applications.remove(application);
+            posting.setJobApplications(applications);
+            jobPostingService.updateJobPosting(posting);
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+        } else {
+            return "error";
+        }
+
     }
 
     /**
@@ -1056,5 +1171,56 @@ public class RenovationJobController {
                 ownerSub,
                 applicant.getFirstName() + " has applied to your job!"
         );
+    }
+
+    /**
+     * Handles the HTTP POST request for marking a job as complete.
+     * Though the 'isComplete' attribute is always present for a job, this can only be done when the job is posted
+     * for the sake of good design.
+     * This method also checks for whether the user is logged in, if they own the job, and that it has not already been
+     * completed - as marking a job as complete is a permanent operation, a job should never be completable more than
+     * once.
+     *
+     * @param userId          The ID of the user attempting to mark the job as complete
+     * @param jobId           The ID of the job that is to be marked as completed
+     * @param selectedRoomIds Optional list of Room IDs for the job in question, passed to the job details page as necessary
+     * @param model           The model that we are setting the attributes of
+     * @return The string representation of the HTML page that this method leads to - if the operation is valid and
+     * the job is correctly marked as completed, then this will be the job details page.
+     */
+    @PostMapping("/job/complete/{userId}/{jobId}")
+    public String markJobComplete(@PathVariable("userId") Long userId,
+                                  @PathVariable("jobId") Long jobId,
+                                  @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                  Model model) {
+        logger.info("POST /job/complete/{}/{}", userId, jobId);
+
+        String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
+        if (redirect != null) return redirect;
+
+        Optional<Job> displayJob = jobService.getOneJob(jobId);
+        if (displayJob.isEmpty()) {
+            return REDIRECT_HOME;
+        }
+
+        model.addAttribute(USER_OWNS_JOB, true);
+        Job job = displayJob.get();
+
+        if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
+            try {
+                job.setCompleted(true);
+                jobService.updateJob(job);
+            } catch (Exception e) {
+                logger.error(e.getMessage());
+            }
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
+                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+            return REDIRECT_RENOVATION + userId + "/job/" + jobId;
+        } else {
+            model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
+            model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
+            return LOGGED_IN_ERROR;
+        }
     }
 }

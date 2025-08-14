@@ -1,7 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validator;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -9,23 +13,36 @@ import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+
+@ExtendWith(MockitoExtension.class)
 class JobValidatorTest {
     private JobValidator jobValidator;
+
+    @Mock
+    private JobPostingService jobPostingService;
+
     private static String padTo150Chars(String base) {
         int length = base.codePointCount(0, base.length());
         if (length >= 150) return base;
@@ -315,7 +332,7 @@ class JobValidatorTest {
         RenovationService mockrenovationService = mock(RenovationService.class);
         TagRepository mockTagRepository = mock(TagRepository.class);
         JobService jobService = new JobService(mockJobRepository, mockrenovationService, mockTagRepository);
-        jobValidator = new JobValidator(jobService, mockProfanityService);
+        jobValidator = new JobValidator(jobService, mockProfanityService, jobPostingService);
     }
 
     @ParameterizedTest
@@ -382,5 +399,27 @@ class JobValidatorTest {
         Map<String, String> errors =
                 jobValidator.validateApplication(message);
         assertFalse(errors.isEmpty(), "invalid message should produce validation errors: " + errors.size());
+    }
+
+    @Test
+    void CheckNumWorkersAcceptedNotExceeded_ValidInputs_NoErrorsAdded() {
+        JobPosting jobPosting = new JobPosting(new Job(), 2, 2);
+        jobPosting.setJobWorkers(List.of(new UserProfile()));
+
+        when(jobPostingService.getJobPostingById(anyLong())).thenReturn(Optional.of(jobPosting));
+        Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(1L);
+
+        assertTrue(errors.isEmpty(), "Valid num workers should not produce validation errors: " + errors);
+    }
+
+    @Test
+    void CheckNumWorkersAcceptedNotExceeded_InvalidInputs_ErrorsAdded() {
+        JobPosting jobPosting = new JobPosting(new Job(), 2, 2);
+        jobPosting.setJobWorkers(List.of(new UserProfile(), new UserProfile()));
+
+        when(jobPostingService.getJobPostingById(anyLong())).thenReturn(Optional.of(jobPosting));
+        Map<String, String> errors = jobValidator.validateNumApplicantsAccepted(1L);
+
+        assertFalse(errors.isEmpty(), "invalid num workers should produce validation errors: " + errors);
     }
 }

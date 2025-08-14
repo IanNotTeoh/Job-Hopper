@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const submitButton = document.getElementById('submitApplicationBtn');
     const applicationMessage = document.getElementById('description');
-    const clientErrorMessage =document.getElementById('jobApplicationMessageError');
+    const clientErrorMessage = document.getElementById('jobApplicationMessageError');
     const clientErrorBox = document.getElementById('clientSideApplicationError');
     const prefix = document.head.getAttribute('data-context-path') || "";
     const token = document.querySelector('meta[name="_csrf"]').content;
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 "Content-Type": "application/x-www-form-urlencoded",
                 [header]: token
             },
-            body: new URLSearchParams({ messageApplication: message })
+            body: new URLSearchParams({messageApplication: message})
         }).then(res => res.json()).then(data => {
             clientErrorBox.classList.add('d-none');
             clientErrorMessage.textContent = '';
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.success) {
                 const modal = bootstrap.Modal.getInstance(document.getElementById('ApplicationModal'));
                 if (modal) modal.hide();
-                location.reload();// this refreshes the page
+                location.reload();
             }
         })
             .catch(err => {

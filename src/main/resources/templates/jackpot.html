@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Home Helper Main</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/gambling.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
+</head>
+
+<body id="pageWithNavbar" style="overflow-x: hidden;">
+
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<!--hidden jackpot animation overlay-->
+<div id="jackpotOverlay">
+    <!-- different z axis layers to control which animations show over each other -->
+    <div id="jackpotCoins"></div>
+    <div id="rabbitLayer">
+        <img alt="Rabbit" class="jackpot-rabbit" id="jackpotRabbit" th:src="@{/images/rabbit.svg}">
+    </div>
+    <div id="jackpotTextContainer">
+        <img alt="Jackpot" class="jackpot-text" id="jackpotText" th:src="@{/images/jackpotText.svg}">
+    </div>
+
+</div>
+
+<div class="container my-5">
+    <div class="card shadow w-100">
+        <div class="card-body p-0">
+            <div class="row g-0 align-items-center">
+                <!-- Left: controls -->
+                <div class="col-12 col-lg-3 order-2 order-lg-1 bg-light full-bg-col">
+                    <form class="p-3" id="spinForm">
+                        <label class="form-label h6 fw-semibold" for="wagerAmount">Wager Amount</label>
+                        <input class="form-control mb-2 w-100" id="wagerAmount" min="1" name="wagerAmount"
+                               type="number">
+                        <button class="btn btn-primary w-100" type="submit">Spin</button>
+                        <output aria-live="polite" class="alert alert-secondary mt-3 w-100 d-none" id="spinResult"
+                        ></output>
+                    </form>
+                </div>
+
+                <!-- Right: wheel -->
+                <div class="col-12 col-lg-9 d-flex justify-content-center order-1 order-lg-2 wheel-column full-bg-col">
+                    <div class="px-3 py-3">
+                        <div class="wheel-wrap">
+                            <div class="gambling-wheel" id="wheel"></div>
+                            <div class="wheel-pointer"></div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 justify-content-center mt-3" id="wheelLegend">
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-0x">0x</span>
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-05x">0.5x</span>
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-15x">1.5x</span>
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-17x">1.7x</span>
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-2x">2x</span>
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-3x">3x</span>
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-jackpot">Jackpot</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/javascript/gamblingAnimation.js}"></script>
+<script th:src="@{/javascript/gamblingWheel.js}"></script>
+</body>
+</html>

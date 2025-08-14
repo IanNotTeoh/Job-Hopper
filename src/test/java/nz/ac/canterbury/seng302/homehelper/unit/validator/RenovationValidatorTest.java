@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validator;
 import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -79,7 +80,7 @@ class RenovationValidatorTest {
         userProfile = mock(UserProfile.class);
 
         profanityService = mock(ProfanityService.class);
-        recordService = new RenovationService(renovationRepository, roomRepository, mock(JobRepository.class), mock(EntityManager.class));
+        recordService = new RenovationService(renovationRepository, roomRepository, mock(JobRepository.class), mock(EntityManager.class), mock(JobPostingRepository.class));
         renovationValidator = new RenovationValidator(recordService);
     }
 

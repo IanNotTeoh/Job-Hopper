@@ -39,6 +39,12 @@ public class UserProfile {
     @Column(name = "points", nullable = false)
     private Long points = 50L;
 
+    @Column(name = "ticket_balance", nullable = false)
+    private Long ticketBalance = 0L;
+
+    @Column(name = "last_daily_ticket_date")
+    private LocalDate lastDailyTicketDate;
+
     /**
      * The hashed version of the password
      */
@@ -62,10 +68,14 @@ public class UserProfile {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    @ManyToMany(mappedBy = "jobWorkers", fetch = FetchType.LAZY)
+    private List<JobPosting> jobsWorkedOn;
+
+
     /**
      * Constructor required by JPA for entity instantiation
      **/
-    protected UserProfile() {
+    public UserProfile() {
         //JPA empty constructor
     }
 
@@ -79,7 +89,8 @@ public class UserProfile {
      * @param password   the hashed password of the user
      * @param points     the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String profilePic, String password, Long points) {
+    public UserProfile(String firstName, String lastName, String email, String profilePic, String password,
+                       Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -106,6 +117,8 @@ public class UserProfile {
         this.password = password;
         this.renovationRecords = new ArrayList<>();
         this.points = 50L;
+        this.ticketBalance = 0L;
+        this.lastDailyTicketDate = LocalDate.now();
     }
 
     /**
@@ -117,7 +130,8 @@ public class UserProfile {
      * @param password  the hashed password of the user
      * @param points    the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp, Long points) {
+    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp,
+                       Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -165,7 +179,7 @@ public class UserProfile {
      * Converts user roles into Spring Security's "GrantedAuthority"
      * format.
      *
-     * @return the users authorities as a list of GrantedAuthority
+     * @return the user's authorities as a list of GrantedAuthority
      * which Spring Security can understand.
      */
 
@@ -209,6 +223,20 @@ public class UserProfile {
 
     public void setProfilePicFilePath(String imagePath) {
         profilePicFilePath = imagePath;
+    }
+
+    public String getProfilePicWebPath() {
+        String userFilePath = this.getProfilePicFilePath();
+        if (userFilePath != null) {
+            String filePath = userFilePath.replace("\\", "/");
+            return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
+        } else {
+            return "/images/default_profile.png";
+        }
+    }
+
+    public List<JobPosting> getJobsWorkedOn() {
+        return jobsWorkedOn;
     }
 
     public String getPassword() {
@@ -259,4 +287,16 @@ public class UserProfile {
     public void setPoints(Long points) {
         this.points = points;
     }
+
+    public Long getTicketBalance() {return ticketBalance; }
+
+    public void setTicketBalance(Long ticketBalance) {this.ticketBalance = ticketBalance; }
+
+    public LocalDate getLastDailyTicketDate() {return lastDailyTicketDate; }
+
+    /**
+     *  Sets the day of when user last claimed their daily tickets.
+     *  MUST BE IN PAST/CURRENT DATE
+     */
+    public void setLastDailyTicketDate(LocalDate lastDailyTicketDate) {this.lastDailyTicketDate = lastDailyTicketDate; }
 }

@@ -3,10 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.unit.validator;
 import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -39,6 +37,8 @@ class TagValidatorTest {
     private RoomRepository roomRepository;
     @Mock
     private ProfanityService profanityService;
+    @Mock
+    private JobPostingService jobPostingService;
     @Mock
     private TagRepository tagRepository;
 
@@ -152,9 +152,9 @@ class TagValidatorTest {
     public void setUp() {
         job = mock(Job.class);
         profanityService = mock(ProfanityService.class);
-        RenovationService renovationService = new RenovationService(renovationRepository, roomRepository, mock(JobRepository.class), mock(EntityManager.class));
+        RenovationService renovationService = new RenovationService(renovationRepository, roomRepository, mock(JobRepository.class), mock(EntityManager.class), mock(JobPostingRepository.class));
         JobService jobService = new JobService(jobRepository, renovationService, tagRepository);
-        jobValidator = new JobValidator(jobService, profanityService);
+        jobValidator = new JobValidator(jobService, profanityService, jobPostingService);
     }
 
     @ParameterizedTest

@@ -18,21 +18,31 @@ public class Job {
             "job_id"))
     @Column(name = "image_filename")
     private List<String> imageFilenames = new ArrayList<>();
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id")
     private RenovationRecord renovationRecord;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_id", nullable = false)
     private Long jobId;  // Used to uniquely identify a job
+
     @Column(nullable = false)
     private String name;
+
     @Column(length = 1024)
     private String description;
+
     @Column
     private String iconClass;
+
     @Column
     private LocalDate dueDate;
+
+    @Column(nullable = false)
+    private boolean isCompleted = false;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_room",
@@ -62,7 +72,7 @@ public class Job {
      * @param description      a details of the job
      * @param dueDate          the date the job is due
      * @param renovationRecord unique renovation record to keep job belonging
-     *                        to it
+     *                         to it
      */
     public Job(String name, String description, LocalDate dueDate,
                RenovationRecord renovationRecord) {
@@ -72,6 +82,7 @@ public class Job {
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
         this.tags = new ArrayList<>();
+        this.isCompleted = false;
     }
 
     /**
@@ -156,12 +167,12 @@ public class Job {
         this.imageFilenames.remove(filename);
     }
 
-    public void setJobPosting(JobPosting jobPosting) {
-        this.jobPosting = jobPosting;
-    }
-
     public JobPosting getJobPosting() {
         return this.jobPosting;
+    }
+
+    public void setJobPosting(JobPosting jobPosting) {
+        this.jobPosting = jobPosting;
     }
 
     public List<Tag> getTags() {
@@ -182,5 +193,13 @@ public class Job {
         if (tag != null && !this.tags.contains(tag)) {
             this.tags.add(tag);
         }
+    }
+
+    public boolean getCompleted() {
+        return isCompleted;
+    }
+
+    public void setCompleted(boolean completed) {
+        isCompleted = completed;
     }
 }

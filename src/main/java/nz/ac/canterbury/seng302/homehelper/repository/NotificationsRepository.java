@@ -23,4 +23,13 @@ public interface NotificationsRepository extends JpaRepository<Notification, Lon
      */
     @Query("SELECT n FROM Notification n WHERE n.recipient.uid = :userId")
     List<Notification> findAllByUserId(@Param("userId") Long userId);
+
+    /**
+     * Counts unread notifications for a given user.
+     *
+     * @param userId the unique identifier of the user whose unread notifications are to be counted
+     * @return the number of unread notifications
+     */
+    @Query("SELECT COUNT(n) FROM Notification n WHERE n.recipient.uid = :userId AND n.isRead = false")
+    int countUnreadNotificationByUserId(@Param("userId") Long userId);
 }

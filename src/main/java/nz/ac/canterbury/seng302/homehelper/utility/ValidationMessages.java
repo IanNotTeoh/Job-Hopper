@@ -25,6 +25,7 @@ public class ValidationMessages {
     public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
     public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
     public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";
+    public static final String EDIT_JOB_GENERIC_ERROR_ATTRIBUTE = "editJobGenericErrorMessage";
     public static final String RENOVATION_ROOM_ERROR_ATTRIBUTE = "roomErrorMessage";
     public static final String RENOVATION_NAME_ERROR_ATTRIBUTE = "renovationNameErrorMessage";
     public static final String RENOVATION_DESC_ERROR_ATTRIBUTE = "renovationDescErrorMessage";
@@ -116,7 +117,11 @@ public class ValidationMessages {
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
     public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
+    public static final String MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR = "The number of people needed for this job has been met.";
+    public static final String PEOPLE_ACCEPTED_ERROR_ATTRIBUTE = "numWorkersAcceptedForJobErrorMessage";
     public static final String JOB_ALREADY_APPLIED = "You have already applied to this job";
+    public static final String JOB_ALREADY_COMPLETED = "This job is already completed";
+    public static final String JOB_POSTING_NEEDS_LOCATION = "This job is posted and requires a location";
 
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");

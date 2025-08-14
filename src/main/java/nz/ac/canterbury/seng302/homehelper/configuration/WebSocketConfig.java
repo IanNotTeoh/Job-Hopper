@@ -8,7 +8,6 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 
 /**
  * Configuration class that sets up WebSocket messaging with STOMP.
- *
  */
 @Configuration
 @EnableWebSocketMessageBroker
@@ -36,6 +35,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      */
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws").withSockJS();
+        registry.addEndpoint("/ws").setAllowedOriginPatterns(
+                "https://csse-seng302-team600.canterbury.ac.nz",
+                "http://localhost:*",
+                "https://localhost:*"
+        ).withSockJS();
     }
 }
