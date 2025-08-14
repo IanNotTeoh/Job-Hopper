@@ -3,10 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -320,13 +317,16 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         testJob.setCompleted(true);
+        testJob.setLocation(new Location("suburb", "city"));
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
         mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/edit/" + renovationRecord.getRenovationId() + "/" + testJob.getJobId())
                         .param("jobName", testJob.getName())
                         .param("jobDescription", testJob.getDescription())
-                        .param("jobDate", "01/01/2000"))
+                        .param("jobDate", "01/01/2000")
+                        .param("suburb", "suburb")
+                        .param("city", "city"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED));
+                .andExpect(model().attribute(EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_ALREADY_COMPLETED));
     }
 }
