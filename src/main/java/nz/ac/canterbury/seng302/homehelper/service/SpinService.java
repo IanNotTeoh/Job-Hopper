@@ -1,7 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.record.JackpotPoolUpdate;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 
@@ -11,6 +15,7 @@ public class SpinService {
      * This is the index of the jackpot segment of the wheel
      */
     private static final int JACKPOT_INDEX = 0;
+
     /**
      * This is an array of the results of the wheel at each index.
      * The wheel on the front end is divided into 30 segments with each segment being 12 degrees wide
@@ -52,7 +57,16 @@ public class SpinService {
             /* 28 */ "0.5x",
             /* 29 */ "0x"
     };
+    private final SimpMessagingTemplate messenger;
+    private final JackpotTransactionService jackpotTransactionService;
     SecureRandom random = new SecureRandom();
+
+    @Autowired
+    public SpinService(SimpMessagingTemplate messenger, JackpotTransactionService jackpotTransactionService) {
+        this.messenger = messenger;
+        this.jackpotTransactionService = jackpotTransactionService;
+        this.jackpotTransactionService.ensureSingletonRow();
+    }
 
     /**
      * A service method that rolls the chance logic of the wheel
@@ -67,10 +81,41 @@ public class SpinService {
         // TODO: IMPLEMENT QUEUE SYSTEM TO PREVENT RACE CONDITIONS, LOOK INTO BUCKET4J
         int rollForJackpot = random.nextInt(1000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
+            handleJackpot(userId);
             return new SpinOutcomeResponse(WHEEL_SEGMENTS[JACKPOT_INDEX], JACKPOT_INDEX);
         } else {
             int outcome = random.nextInt(1, 30);
             return new SpinOutcomeResponse(WHEEL_SEGMENTS[outcome], outcome);
         }
+    }
+
+
+    /**
+     * Fetches the current jackpot pool amount
+     *
+     * @return the current jackpot pool amount
+     */
+    public long getCurrentJackpotAmount() {
+        return jackpotTransactionService.getCurrentJackpotAmount();
+    }
+
+    public long addToJackpotAmount(long amount) {
+        return jackpotTransactionService.addToPool(amount);
+    }
+
+    @Transactional
+    public void handleJackpot(Long userId) {
+        long newJackpotAmount = jackpotTransactionService.resetToZero();
+        broadcast(newJackpotAmount);
+        // TODO: ADD JACKPOT POINT ADDITION
+    }
+
+    /**
+     * Broadcasts the new amount to all users listening in for /topic/jackpot
+     *
+     * @param amount the new amount to display
+     */
+    private void broadcast(long amount) {
+        messenger.convertAndSend("/topic/jackpot", new JackpotPoolUpdate(amount));
     }
 }

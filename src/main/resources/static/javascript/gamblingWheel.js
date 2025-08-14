@@ -131,6 +131,8 @@ function resolveToSegment(segmentIndex, result) {
  * @param msg error message to display
  */
 function showError(msg) {
+    stopPreSpin();
+    hideSpinStatus();
     // TODO: Actually display error message properly when doing U600-15-T4. Not too hard just copy tags
     alert(msg);
 }
@@ -142,6 +144,11 @@ function showError(msg) {
 function showSpinStatus(msg) {
     spinResultDisplay.textContent = msg;
     spinResultDisplay.classList.remove("d-none");
+}
+
+function hideSpinStatus() {
+    spinResultDisplay.textContent = "";
+    spinResultDisplay.classList.add("d-none");
 }
 
 /**
