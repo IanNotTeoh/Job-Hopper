@@ -7,8 +7,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +41,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
     private final JobPosting jobPosting = new JobPosting(testJob, 1, 1);
     private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
-    private final JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)");
+    private final JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)", jobPosting);
 
     private MockMvc mockMvc;
 
@@ -66,6 +68,11 @@ class RenovationJobControllerApplicantAcceptRejectTest {
 
     @MockBean
     private SendEmailService sendEmailService;
+
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private SessionValidator sessionValidator;
 
 
     private void saveUser(UserProfile user) {

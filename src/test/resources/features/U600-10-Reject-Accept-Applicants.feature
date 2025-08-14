@@ -47,3 +47,17 @@ Feature: Reject Accept Applicants
     When I click the cancel button on approve confirmation
     Then the popup is closed
     And the remaining applicants stay in the list of applicants
+
+  Scenario: AC10 - Job full rest applicants not shown
+    Given I press the accept button for an applicant
+    And The job has fulfilled the required workers
+    Then The rest of the applicants are not shown on the list of applicants
+
+  Scenario: AC11 - Job full applicants notified of outcome
+    Given The job has fulfilled the required workers
+    Then The job's applicants are notified of such by email, along with whether or not they have been selected for the job
+
+  Scenario: AC13 - Job full cannot apply
+    Given That I am viewing the details page for another user’s posted job
+    When The job has fulfilled the required workers
+    Then I cannot apply for the job.

@@ -1,10 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-import org.h2.engine.User;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -12,21 +13,20 @@ import java.util.List;
  */
 @Entity
 public class JobPosting {
+    @OneToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "job_rejected_applicants", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private final Set<UserProfile> rejectedApplicants = new HashSet<>();
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_posting_id", nullable = false)
     private Long jobPostingId;
-
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "job_id", nullable = false)
     private Job associatedJob;
-
     @Column(nullable = false)
     private int requestedPeople;
-
     @Column(nullable = false)
     private int pointValue;
-
     @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_workers",
@@ -34,14 +34,9 @@ public class JobPosting {
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private List<UserProfile> jobWorkers = new ArrayList<>();
-
     @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true, cascade = CascadeType.ALL)
-    @JoinTable(name="jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"),inverseJoinColumns = @JoinColumn(name = "job_application_id") )
+    @JoinTable(name = "jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "job_application_id"))
     private List<JobApplication> jobApplications = new ArrayList<>();
-
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "job_rejected_applicants", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private List<UserProfile> rejectedApplicants = new ArrayList<>();
 
     /**
      * JPA required no-args constructor
@@ -55,13 +50,11 @@ public class JobPosting {
      * @param job    Associated job to be posted
      * @param people Requested number of people
      * @param points Assigned number of points
-     * @param rejectedApplicants keeps track of rejected applicants
      */
-    public JobPosting(Job job, int people, int points, List<UserProfile> rejectedApplicants) {
+    public JobPosting(Job job, int people, int points) {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
-        this.rejectedApplicants = rejectedApplicants;
     }
 
     public Long getJobPostingId() {
@@ -100,19 +93,23 @@ public class JobPosting {
         return jobApplications;
     }
 
-    public void setJobApplications(List<JobApplication> jobApplications) {this.jobApplications = jobApplications;}
-
-    public void setJobWorkers(List<UserProfile> jobWorkers) {
-        this.jobWorkers = jobWorkers;
+    public void setJobApplications(List<JobApplication> jobApplications) {
+        this.jobApplications = jobApplications;
     }
 
     public List<UserProfile> getJobWorkers() {
         return jobWorkers;
     }
 
-    public void addJobApplication(JobApplication jobApplication) {this.jobApplications.add(jobApplication);}
+    public void setJobWorkers(List<UserProfile> jobWorkers) {
+        this.jobWorkers = jobWorkers;
+    }
 
-    public List<UserProfile> getRejectedApplicants() {
+    public void addJobApplication(JobApplication jobApplication) {
+        this.jobApplications.add(jobApplication);
+    }
+
+    public Set<UserProfile> getRejectedApplicants() {
         return rejectedApplicants;
     }
 
