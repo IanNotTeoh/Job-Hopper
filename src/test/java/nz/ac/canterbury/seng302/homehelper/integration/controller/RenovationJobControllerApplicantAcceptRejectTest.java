@@ -23,6 +23,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
@@ -93,7 +94,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         jobPostingRepository.save(jobPosting);
 
         when(subscriptionService.getSubscriptionByUserIdAndJobId(anyLong(), anyLong()))
-                .thenAnswer(inv -> new Subscription("stub", jobPosting, otherUser));
+                .thenReturn(Optional.of(new Subscription("stub", jobPosting, otherUser)));
     }
 
     @PostConstruct
