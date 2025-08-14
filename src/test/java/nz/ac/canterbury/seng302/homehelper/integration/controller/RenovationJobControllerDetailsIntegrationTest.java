@@ -327,6 +327,6 @@ class RenovationJobControllerDetailsIntegrationTest {
                         .param("jobDescription", testJob.getDescription())
                         .param("jobDate", "01/01/2000"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_COMPLETED));
+                .andExpect(model().attribute(EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_ALREADY_COMPLETED));
     }
 }
