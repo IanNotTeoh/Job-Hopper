@@ -31,27 +31,23 @@ async function prependNewNotificationToToday() {
     // remove "No notifications today" if present
     panel.querySelector('[data-empty-notif]')?.remove();
 
-    // create the same structure your panel uses
     const row = document.createElement('div');
     row.className = 'row mx-0';
     const inner = document.createElement('div');
     inner.innerHTML = fragmentHtml;
-
-    // grab the fragment root (the .card) and append
     const card = inner.firstElementChild;
     if (!card) return;
 
     row.appendChild(card);
     panel.prepend(row);
     card.classList.add('notification-slide');
+    toggleTodayOn();
 }
 
 function getBadgeCount() {
     const el = document.getElementById('notifications_number_small');
     const n = parseInt((el?.textContent || '').trim(), 10);
-    return Number.isFinite(n) ? Math.max(0, n) : 0; // this line was done
-    // with chat-gpt as it keeps your badge count valid, non-negative, and
-    // resilient to bad/empty text
+    return Number.isFinite(n) ? Math.max(0, n) : 0;
 }
 
 function setBadgeCount(n) {
@@ -71,11 +67,6 @@ function incrementBadge() {
     setBadgeCount(getBadgeCount() + 1);
 }
 
-function showNotification(message) {
-    incrementBadge();
-    prependNewNotificationToToday();
-}
-
 function subscribeAllTopics(stompClient) {
     document
         .querySelectorAll('[data-job-posting-id][data-role]')
@@ -87,11 +78,11 @@ function subscribeAllTopics(stompClient) {
                 return;
             }
             subscribed.add(topic);
-
             console.log('Subscribing to', topic);
             stompClient.subscribe(topic, msg => {
                 console.log('▶️ got message on', topic, msg.body);
-                showNotification(msg.body);
+                incrementBadge();
+                prependNewNotificationToToday();
             });
         });
 }
@@ -118,3 +109,19 @@ document.addEventListener('DOMContentLoaded', function () {
         err => console.error('STOMP error:', err)
     );
 });
+
+function toggleTodayOn() {
+    const isMobile = window.matchMedia('(max-width: 1399.98px)').matches;
+    const notifPanels = document.querySelectorAll('.notif-collapse');
+    const notifToggles = document.querySelectorAll('[data-collapse-group="notif"][data-bs-toggle="collapse"]');
+    if (!isMobile) return;
+    notifPanels.forEach((el, idx) => {
+        const inst = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+        if (idx === 0) {
+            inst.show();
+        } else {
+            inst.hide();
+        }
+    });
+    notifToggles.forEach((btn, idx) => setArrow(btn, idx === 0));
+}

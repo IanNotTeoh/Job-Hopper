@@ -3,11 +3,17 @@ const notifToggles = document.querySelectorAll('[data-collapse-group="notif"][da
 
 // Auto-collapse all on load for mobile only
 window.addEventListener('DOMContentLoaded', () => {
-    const isMobile = window.matchMedia('(max-width: 1399.98px)').matches; // < md
-    if (isMobile) {
-        notifPanels.forEach(el => bootstrap.Collapse.getOrCreateInstance(el).hide());
-        notifToggles.forEach(btn => setArrow(btn, false));
-    }
+    const isMobile = window.matchMedia('(max-width: 1399.98px)').matches;
+    if (!isMobile) return;
+    notifPanels.forEach((el, idx) => {
+        const inst = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+        if (idx === 0) {
+            inst.show();
+        } else {
+            inst.hide();
+        }
+    });
+    notifToggles.forEach((btn, idx) => setArrow(btn, idx === 0));
 });
 
 // When one opens on mobile, close the others
