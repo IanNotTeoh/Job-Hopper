@@ -1057,7 +1057,7 @@ public class RenovationJobController {
 
 
     /**
-     * Accepts an applicant for a specific job posting.
+     * Accepts an applicant for a specific job posting. Notifies applicant of acceptance.
      * <p>
      * If the number of workers required is not exceeded,
      * the applicant will be added to the job posting when accepted.
@@ -1097,9 +1097,7 @@ public class RenovationJobController {
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
 
-
-                assert applicant != null;
-                notifyApplicant(jobPostingId,ownerId, applicant,Notification.NotificationType.ACCEPTED);
+                notifyApplicant(jobPostingId, ownerId, application.getUser(), Notification.NotificationType.ACCEPTED);
             } else {
                 addErrorFields(model, errors);
                 errors.forEach(redirectAttributes::addFlashAttribute);
@@ -1112,7 +1110,8 @@ public class RenovationJobController {
 
 
     /**
-     * Rejects an applicant for a specific job posting.
+     * Rejects an applicant for a specific job posting. Notifies applicant of rejection and removes
+     *  applicants subscription to that job.
      * <p>
      * Note: The actual deletion of the job application entity is handled by
      * orphan removal configured in the persistence layer.
@@ -1180,26 +1179,29 @@ public class RenovationJobController {
     }
 
     /**
-     * unsubscribe only when rejecting applicatns or job completed TODO :fire:
-     * @param jobId
-     * @param applicant
-     * @param state
+     * Sends a notification to the applicant indicating job status - accepted or rejected
+     * If application rejected, applicant is unsubscribed to no longer receive notifications about that job
+     *
+     * @param jobPostingId the ID of the job posting
+     * @param ownerId the ID of the owner of the job posting
+     * @param applicant the user that applied to the job posting
+     * @param applicationStatus status of whether applicant is accepted or rejected
      */
-    public void notifyApplicant(Long jobPostingId, Long ownerId, UserProfile applicant, Notification.NotificationType jobStatus) {
+    public void notifyApplicant(Long jobPostingId, Long ownerId, UserProfile applicant, Notification.NotificationType applicationStatus) {
         JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).get();
         Long jobId = jobPosting.getAssociatedJob().getJobId();
-
         UserProfile owner = userService.getUserById(ownerId).get();
-
         Subscription applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobId(applicant.getUid(), jobId);
 
-        String jobStatusMessage = "Your application for " + jobStatus.name().toLowerCase() + " has been "+jobPosting.getAssociatedJob().getName();
+        String jobStatusMessage = "Your application for " + jobPosting.getAssociatedJob().getName() +
+                " has been "+ applicationStatus.name().toLowerCase();
         subscriptionService.sendJobNotification(
                 applicantSubscription,
                 jobStatusMessage
         );
-        notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, applicant, owner, jobStatusMessage, jobStatus));
-        if (Objects.equals(jobStatus, "reject")){
+        notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, applicant, owner, jobStatusMessage, applicationStatus));
+
+        if (Objects.equals(applicationStatus, Notification.NotificationType.REJECTED)){
             subscriptionService.unsubscribe(applicantSubscription.getSubscriptionId());
         }
     }
