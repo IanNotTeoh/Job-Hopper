@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.webjars.NotFoundException;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service class responsible for managing subscriptions.
@@ -86,7 +87,7 @@ public class SubscriptionService {
      * @param jobPostingId the job posting ID to filter subscriptions
      * @return the subscription matching the user ID and job posting ID, or null if none found
      */
-    public Subscription getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
+    public Optional<Subscription> getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
         return subscriptionRepository.findByUserIdAndJobPostingId(userId, jobPostingId);
     }
 

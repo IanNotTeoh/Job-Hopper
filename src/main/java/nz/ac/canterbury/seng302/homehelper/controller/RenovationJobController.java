@@ -1171,15 +1171,17 @@ public class RenovationJobController {
         Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
         subscriptionService.subscribe(newApplicantSubscription);
 
-        Subscription ownerSub = subscriptionService
+        Optional<Subscription> ownerSub = subscriptionService
                 .getSubscriptionByUserIdAndJobId(
                         owner.getUid(),
                         jobPosting.getJobPostingId()
                 );
-        subscriptionService.sendJobNotification(
-                ownerSub,
-                applicant.getFirstName() + " has applied to your job!"
-        );
+        if (ownerSub.isPresent()) {
+            subscriptionService.sendJobNotification(
+                    ownerSub.get(),
+                    applicant.getFirstName() + " has applied to your job!"
+            );
+        }
     }
 
     /**
@@ -1195,18 +1197,20 @@ public class RenovationJobController {
         JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).get();
         Long jobId = jobPosting.getAssociatedJob().getJobId();
         UserProfile owner = userService.getUserById(ownerId).get();
-        Subscription applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobId(applicant.getUid(), jobId);
+        Optional<Subscription> applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobId(applicant.getUid(), jobId);
 
-        String jobStatusMessage = "Your application for " + jobPosting.getAssociatedJob().getName() +
-                " has been "+ applicationStatus.name().toLowerCase();
-        subscriptionService.sendJobNotification(
-                applicantSubscription,
-                jobStatusMessage
-        );
-        notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, applicant, owner, jobStatusMessage, applicationStatus));
+        if (applicantSubscription.isPresent()) {
+            String jobStatusMessage = "Your application for " + jobPosting.getAssociatedJob().getName() +
+                    " has been " + applicationStatus.name().toLowerCase();
+            subscriptionService.sendJobNotification(
+                    applicantSubscription.get(),
+                    jobStatusMessage
+            );
+            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, applicant, owner, jobStatusMessage, applicationStatus));
 
-        if (Objects.equals(applicationStatus, Notification.NotificationType.REJECTED)){
-            subscriptionService.unsubscribe(applicantSubscription.getSubscriptionId());
+            if (Objects.equals(applicationStatus, Notification.NotificationType.REJECTED)) {
+                subscriptionService.unsubscribe(applicantSubscription.get().getSubscriptionId());
+            }
         }
     }
 
