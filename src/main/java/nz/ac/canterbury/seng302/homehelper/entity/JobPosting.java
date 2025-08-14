@@ -26,7 +26,7 @@ public class JobPosting {
     @Column(nullable = false)
     private int pointValue;
 
-    @OneToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_workers",
             joinColumns = @JoinColumn(name = "job_posting_id"),

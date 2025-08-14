@@ -62,6 +62,10 @@ public class UserProfile {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    @ManyToMany(mappedBy = "jobWorkers", fetch = FetchType.LAZY)
+    private List<JobPosting> jobsWorkedOn;
+
+
     /**
      * Constructor required by JPA for entity instantiation
      **/
@@ -219,6 +223,10 @@ public class UserProfile {
         } else {
             return "/images/default_profile.png";
         }
+    }
+
+    public List<JobPosting> getJobsWorkedOn() {
+        return jobsWorkedOn;
     }
 
     public String getPassword() {
