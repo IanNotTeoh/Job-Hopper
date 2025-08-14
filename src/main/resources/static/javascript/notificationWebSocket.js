@@ -1,6 +1,44 @@
 // Chat-gpt was used to help build this file
 const subscribed = new Set();
 let hasConnected = false;
+const prefix = document.head.getAttribute("data-context-path") || "";
+
+async function prependNewNotificationToToday() {
+    const panel = document.querySelector('#notif-today .panel-scroll');
+    if (!panel) return;
+
+    // fetch the server-rendered fragment HTML
+    const resp = await fetch(`${prefix}/notifications/component`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    if (!resp.ok) {
+        console.warn('Failed to fetch notification component:', resp.status);
+        return;
+    }
+    const fragmentHtml = (await resp.text()).trim();
+    console.log('Fetched fragment:', fragmentHtml);
+    if (!fragmentHtml) return;
+
+    // remove "No notifications today" if present
+    panel.querySelector('[data-empty-notif]')?.remove();
+
+    // create the same structure your panel uses
+    const row = document.createElement('div');
+    row.className = 'row mx-0';
+    const inner = document.createElement('div');
+    inner.innerHTML = fragmentHtml;
+
+    // grab the fragment root (the .card) and append
+    const card = inner.firstElementChild;
+    if (!card) return;
+
+    row.appendChild(card);
+    panel.prepend(row);
+
+    // optional: brief visual highlight
+    card.classList.add('flash-in');
+    setTimeout(() => card.classList.remove('flash-in'), 700);
+}
 
 function getBadgeCount() {
     const el = document.getElementById('notifications_number_small');
@@ -29,6 +67,7 @@ function incrementBadge() {
 
 function showNotification(message) {
     incrementBadge();
+    prependNewNotificationToToday();
 }
 
 function subscribeAllTopics(stompClient) {
@@ -57,7 +96,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     hasConnected = true;
     if (!document.querySelectorAll('[data-job-posting-id][data-role]').length) return;
-    const prefix = document.head.getAttribute("data-context-path") || "";
     const sockUrl = `${prefix}/ws`;
 
     console.log('Opening Web Socket...');

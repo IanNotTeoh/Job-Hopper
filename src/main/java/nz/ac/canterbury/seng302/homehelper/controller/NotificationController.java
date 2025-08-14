@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Notification;
+import org.springframework.http.MediaType;
 import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -14,8 +16,10 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNotificationPageAttributes;
@@ -82,5 +86,35 @@ public class NotificationController {
         List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
         addNotificationPageAttributes(model, userProfileOptional.get().getUid(), notificationService, jobService.getAllJobPicPaths(allJobs));
         return "notifications.html";
+    }
+
+    @GetMapping(value = "/notifications/component", produces = MediaType.TEXT_HTML_VALUE)
+    public String notificationComponent(Model model) {
+
+        logger.info("GET /notifications/component");
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
+        }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
+        Job testJob = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid()).getFirst();
+        Notification testNotification = notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).getFirst();
+
+        model.addAttribute("notification", testNotification);
+        model.addAttribute("job", testJob);
+        model.addAttribute("allJobPicPaths", jobService.getAllJobPicPaths(allJobs));
+
+        // Return ONLY the fragment's HTML
+        return "fragments/jobNotification :: jobNotificationComponent";
     }
 }

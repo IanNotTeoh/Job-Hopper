@@ -34,7 +34,7 @@
             <div class="collapse show notif-collapse" id="notif-today">
                 <div class="border p-3 rounded bg-light panel-scroll">
                     <div th:if="${notificationsToday == null or #lists.isEmpty(notificationsToday)}">
-                        <p class="mb-0">No notifications today</p>
+                        <p class="mb-0" data-empty-notif>No notifications today</p>
                     </div>
                     <div th:if="${notificationsToday != null and !#lists.isEmpty(notificationsToday)}"
                          th:each="notificationToday : ${notificationsToday}">

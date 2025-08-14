@@ -28,3 +28,8 @@
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
 }
+
+.flash-in {
+    box-shadow: 0 0 0 3px rgba(13,110,253,.25);
+    transition: box-shadow .7s ease;
+}
