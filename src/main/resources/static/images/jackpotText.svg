@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 1600 800" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="goldGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#ffd54a"/>
+            <stop offset="50%" stop-color="#ffb300"/>
+            <stop offset="100%" stop-color="#ff9800"/>
+        </linearGradient>
+        <linearGradient id="strokeGrad" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stop-color="#ff6a00"/>
+            <stop offset="100%" stop-color="#c62828"/>
+        </linearGradient>
+        <filter height="200%" id="softShadow" width="200%" x="-50%" y="-50%">
+            <feDropShadow dx="8" dy="8" flood-color="#4b2200" flood-opacity="0.45" stdDeviation="6"/>
+        </filter>
+    </defs>
+
+    <!-- Gentle horseshoe curve -->
+    <path d="M 200 500 Q 800 200 1400 500" fill="none" id="gentleArc"/>
+
+    <!-- Text following the curve -->
+    <text fill="url(#goldGrad)" filter="url(#softShadow)"
+          font-family="Impact, Arial Black, sans-serif" font-size="200"
+          stroke="url(#strokeGrad)" stroke-width="8" vector-effect="non-scaling-stroke">
+        <textPath href="#gentleArc" startOffset="50%" text-anchor="middle">JACKPOT</textPath>
+    </text>
+</svg>
