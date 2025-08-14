@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import ch.qos.logback.core.model.Model;
+import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -49,6 +49,8 @@ public class NotificationController {
 
     /**
      * Display the notification's page for the user
+     * once teh notification page is reach teh system marks all the
+     * notifications as read
      * @param model Model, the Spring MVC model to which attributes are added for rendering.
      * @return the HTML template to display
      */
@@ -70,7 +72,8 @@ public class NotificationController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
-
+        notificationService.markAllNotificationAsRead(userProfileOptional.get().getUid());
+        model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userProfileOptional.get().getUid()));
         return "notifications";
     }
 }
