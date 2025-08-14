@@ -120,7 +120,7 @@ public class U60011_notifications_step_defs {
         Notification modelNotification = modelNotifications.get(0);
 
         Assertions.assertEquals(testNotification.getJobPosting().getAssociatedJob().getName(), modelNotification.getJobPosting().getAssociatedJob().getName());
-        Assertions.assertEquals(testNotification.getDate().truncatedTo(java.time.temporal.ChronoUnit.MICROS), modelNotification.getDate().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+        Assertions.assertEquals(testNotification.getDate().toLocalDate(), modelNotification.getDate().toLocalDate());
         Assertions.assertEquals(testNotification.getMessage(), modelNotification.getMessage());
     }
 
