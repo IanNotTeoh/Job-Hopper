@@ -578,6 +578,7 @@ public class RenovationJobController {
             if (notification.isPresent()) {
                 notification.get().setIsRead(true);
                 notificationService.saveNotification(notification.get());
+                model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userId));
             }
         }
         if (jobPosting != null) {
