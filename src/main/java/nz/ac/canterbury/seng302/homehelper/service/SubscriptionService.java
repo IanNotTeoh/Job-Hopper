@@ -68,11 +68,12 @@ public class SubscriptionService {
      * Throws a {@link NotFoundException} if no subscription with the given ID exists.
      * Publishes a {@link RemoveNotificationEvent} after successful deletion.
      *
-     * @param id the ID of the subscription to remove
+     * @param subscriptionId the ID of the subscription to remove
      * @throws NotFoundException if the subscription is not found
      */
-    public void unsubscribe(Long id) {
-        Subscription s = subscriptionRepository.findById(id).orElseThrow(() -> new NotFoundException("No subscription found with id: " + id));
+    public void unsubscribe(Long subscriptionId) {
+        Subscription s = subscriptionRepository.findById(subscriptionId).orElseThrow(() ->
+                new NotFoundException("No subscription found with id: " + subscriptionId));
         subscriptionRepository.delete(s);
         events.publishEvent(new RemoveNotificationEvent(s));
     }
