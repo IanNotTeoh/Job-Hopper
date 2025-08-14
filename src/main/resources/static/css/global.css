@@ -21,6 +21,11 @@ body {
     word-break: break-word;
 }
 
+.full-bg-col {
+    padding-left: 0;
+    padding-right: 0;
+}
+
 /*Text*/
 h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5 {
     font-weight: bold;
@@ -385,6 +390,11 @@ span.requiredText {
     align-items: center;
     justify-content: center;
     border: 4px solid #ffffff;
+}
+
+/*applicant row*/
+.accepted-applicant {
+    background-color: #e4edf7;
 }
 
 /*tabs*/

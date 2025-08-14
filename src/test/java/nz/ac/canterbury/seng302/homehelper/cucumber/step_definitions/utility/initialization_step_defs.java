@@ -102,6 +102,7 @@ public class initialization_step_defs {
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         cucumberTestContext.testEmailCounter = cucumberTestContext.testEmailCounter + 1;
         jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job", cucumberTestContext.otherUser.getUid());
+        cucumberTestContext.postedJob = jobPostingService.getJobPostingById(cucumberTestContext.postedJob.getJobPostingId()).orElseThrow();
     }
 
     @Given("multiple people have applied for my job")

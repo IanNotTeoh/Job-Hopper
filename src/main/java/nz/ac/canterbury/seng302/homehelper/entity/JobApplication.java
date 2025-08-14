@@ -8,8 +8,10 @@ public class JobApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_application_id", nullable = false)
     private Long jobApplicationId;
+
     @Column(length = 300, nullable = true)
     private String applicationMessage;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private UserProfile user;
