@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -54,7 +55,7 @@ class RenovationServiceTest {
     void setUp() {
         RoomRepository mockRoomRepo = mock(RoomRepository.class);
         RenovationRepository mockRenovationRepo = mock(RenovationRepository.class);
-        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mock(JobRepository.class), mock(EntityManager.class));
+        renovationService = new RenovationService(mockRenovationRepo, mockRoomRepo, mock(JobRepository.class), mock(EntityManager.class), mock(JobPostingRepository.class));
         renovationRecord = new RenovationRecord("Test Renovation", "Testing rooms", null);
     }
 

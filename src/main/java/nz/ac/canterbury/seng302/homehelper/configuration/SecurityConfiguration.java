@@ -62,7 +62,7 @@ public class SecurityConfiguration {
      * @throws Exception if security configuration fails
      */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, DailyTicketOnLoginSuccessHandler dailyTicketOnLoginSuccessHandler) throws Exception {
         // Allow h2 console through security.
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2/**").permitAll() // allows access to the H2 database
@@ -88,19 +88,13 @@ public class SecurityConfiguration {
                         .usernameParameter("email")  //Matches login
                         // form's input name
                         .passwordParameter("password")  //Matches login form input name
-                        // Redirect to /main if log in is successful
-                        .defaultSuccessUrl("/main")
-
                         .failureHandler((request, response, exception) -> {
                             String email = request.getParameter("email");
                             request.getSession().setAttribute("email", email);  // Store the email in the session
                             request.getSession().setAttribute("SPRING_SECURITY_LAST_EXCEPTION", exception);  // Store the exception
                             response.sendRedirect(request.getContextPath() + "/login?error=true");  // Redirect to login page with error
                         })
-                        .successHandler((request, response, authentication) -> {
-                            request.getSession().setAttribute("JUST_LOGGED_IN", true);
-                            response.sendRedirect(request.getContextPath() + "/main");
-                        })
+                        .successHandler(dailyTicketOnLoginSuccessHandler) // Success caught by daily ticket handler, then returns to normal success flow
                 )
                 // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/index", invalidate
                 //session and remove cookie

@@ -162,8 +162,9 @@
 
                 <!-- Other Error Messages -->
                 <div class="alert alert-danger mt-2 "
-                     role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
-                    <span th:utext="${roomErrorMessage}"></span>
+                     role="alert"
+                     th:if="${editJobGenericErrorMessage != null and #strings.trim(editJobGenericErrorMessage) != ''}">
+                    <span th:utext="${editJobGenericErrorMessage}"></span>
                 </div>
 
                 <!-- Form buttons -->
