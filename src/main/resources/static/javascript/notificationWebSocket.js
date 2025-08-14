@@ -43,10 +43,7 @@ async function prependNewNotificationToToday() {
 
     row.appendChild(card);
     panel.prepend(row);
-
-    // optional: brief visual highlight
-    card.classList.add('flash-in');
-    setTimeout(() => card.classList.remove('flash-in'), 700);
+    card.classList.add('notification-slide');
 }
 
 function getBadgeCount() {
