@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -41,6 +42,7 @@ class NotificationControllerIntegrationTest {
 
     private static final String USER_EMAIL = "user@example.com";
     private static final String VALID_USER_PASSWORD = "Password123!";
+    public static final String NOTIFICATION_COMPONENT = "fragments/jobNotification :: jobNotificationComponent";
 
     @Autowired
     MockMvc mockMvc;
@@ -150,5 +152,40 @@ class NotificationControllerIntegrationTest {
         Assertions.assertEquals(testNotification.getJobPosting().getAssociatedJob().getName(), modelNotification.getJobPosting().getAssociatedJob().getName());
         Assertions.assertEquals(testNotification.getDate().toLocalDate(), modelNotification.getDate().toLocalDate());
         Assertions.assertEquals(testNotification.getMessage(), modelNotification.getMessage());
+    }
+
+    @Test
+    void testNotificationComponent_LoggedIn_ReturnsNotificationFragment() throws Exception {
+        when(userService.getUserByEmail(eq(USER_EMAIL))).thenReturn(Optional.of(user));
+        saveUser(user);
+        Notification testNotification = notificationService.getAllNotificationsByUserId(user.getUid()).get(0);
+
+        mockMvc.perform(get("/notifications/component/{notificationId}", testNotification.getNotificationId())
+                        .with(user(USER_EMAIL).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NOTIFICATION_COMPONENT))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
+    }
+
+    @Test
+    void testGetLatestNotification_NotificationExists_ReturnsNotification() throws Exception {
+        when(userService.getUserByEmail(eq(USER_EMAIL))).thenReturn(Optional.of(user));
+        saveUser(user);
+        Notification testNotification = notificationService.getAllNotificationsByUserId(user.getUid()).getLast();
+
+        mockMvc.perform(get("/notifications/latest-id/{userId}", user.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().string(String.valueOf(testNotification.getNotificationId())));
+    }
+
+    @Test
+    void testGetLatestNotification_NotificationMissing_ReturnsNotification() throws Exception {
+        notificationRepository.deleteAll();
+
+        mockMvc.perform(get("/notifications/latest-id/{userId}", user.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().string("-1"));
     }
 }
