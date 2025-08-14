@@ -286,5 +286,9 @@ public class UserProfile {
 
     public LocalDate getLastDailyTicketDate() {return lastDailyTicketDate; }
 
+    /**
+     *  Sets the day of when user last claimed their daily tickets.
+     *  MUST BE IN PAST/CURRENT DATE
+     */
     public void setLastDailyTicketDate(LocalDate lastDailyTicketDate) {this.lastDailyTicketDate = lastDailyTicketDate; }
 }
