@@ -26,6 +26,9 @@ public class JobPosting {
     @Column(nullable = false)
     private int pointValue;
 
+    @Column
+    private int totalStoredPoints;
+
     @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_workers",
@@ -55,6 +58,7 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
+        this.totalStoredPoints = points * people;
     }
 
     public Long getJobPostingId() {
@@ -107,5 +111,13 @@ public class JobPosting {
 
     public void removeJobApplication(JobApplication jobApplication) {
         this.jobApplications.remove(jobApplication);
+    }
+
+    public int getTotalStoredPoints() {
+        return totalStoredPoints;
+    }
+
+    public void setTotalStoredPoints(int totalStoredPoints) {
+        this.totalStoredPoints = totalStoredPoints;
     }
 }

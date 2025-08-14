@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -151,5 +152,13 @@ public class JobPostingService {
             return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
         }
         return false;
+    }
+
+    public UserProfile getOwnerOfPostedJob(Long jobPostingId) {
+        Optional<JobPosting> postedJob = getJobPostingById(jobPostingId);
+        if (postedJob.isPresent()) {
+            return postedJob.get().getAssociatedJob().getRenovationRecord().getUserProfile();
+        }
+        return null;
     }
 }
