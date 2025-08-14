@@ -102,18 +102,19 @@ public class NotificationService {
     }
 
     /**
-     * Takes a user id and marks all notification to read related to that user
+     * Retrieves the latest notification for a specific user created between the start
+     * of the current day and the start of the next day.
      *
-     * @param userId the unique identifier of the user whose notifications are to be retrieved
+     * @param userId the unique identifier of the user whose latest notification is to be retrieved
+     * @return an Optional containing the latest notification if found, or an empty Optional if no notification exists
      */
-    public void markAllNotificationAsRead (Long userId) {
-        List<Notification> notifications = getAllNotificationsByUserId(userId);
-        for (Notification notification : notifications) {
-            if (!notification.getIsRead()) {
-                notification.setIsRead(true);
-                notificationsRepository.save(notification);
-            }
-        }
+    public Optional<Notification> getLatestNotificationByUserId(Long userId) {
+        LocalDateTime todayDate = LocalDate.now().atStartOfDay();
+        LocalDateTime tomorrowDate = LocalDate.now().plusDays(1).atStartOfDay();
+        return notificationsRepository
+                .findAllByUserIdInRange(userId, todayDate, tomorrowDate)
+                .stream()
+                .findFirst();
     }
 
     /**

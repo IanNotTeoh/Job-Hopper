@@ -1,14 +1,23 @@
 // Chat-gpt was used to help build this file
 const subscribed = new Set();
 let hasConnected = false;
-const prefix = document.head.getAttribute("data-context-path") || "";
 
 async function prependNewNotificationToToday() {
+    const userEl = document.getElementById('js-context');
+    const userId = userEl.dataset.userId;
+    const prefix = document.head.getAttribute("data-context-path") || "";
     const panel = document.querySelector('#notif-today .panel-scroll');
     if (!panel) return;
 
+    // fetch the new notification
+    const latestResp = await fetch(`${prefix}/notifications/latest-id/${userId}`);
+    const notificationId = parseInt(await latestResp.text(), 10);
+    if (!Number.isFinite(notificationId) || notificationId < 0) {
+        return;
+    }
+
     // fetch the server-rendered fragment HTML
-    const resp = await fetch(`${prefix}/notifications/component`, {
+    const resp = await fetch(`${prefix}/notifications/component/${notificationId}`, {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     });
     if (!resp.ok) {
@@ -96,6 +105,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     hasConnected = true;
     if (!document.querySelectorAll('[data-job-posting-id][data-role]').length) return;
+    const prefix = document.head.getAttribute("data-context-path") || "";
     const sockUrl = `${prefix}/ws`;
 
     console.log('Opening Web Socket...');

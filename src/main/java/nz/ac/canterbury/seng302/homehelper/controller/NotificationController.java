@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Notification;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -17,11 +18,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNotificationComponentAttributes;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNotificationPageAttributes;
 
 @Controller
@@ -88,8 +91,8 @@ public class NotificationController {
         return "notifications.html";
     }
 
-    @GetMapping(value = "/notifications/component", produces = MediaType.TEXT_HTML_VALUE)
-    public String notificationComponent(Model model) {
+    @GetMapping(value = "/notifications/component/{notificationId}", produces = MediaType.TEXT_HTML_VALUE)
+    public String notificationComponent(@PathVariable Long notificationId, Model model) {
 
         logger.info("GET /notifications/component");
         String userEmail;
@@ -106,15 +109,29 @@ public class NotificationController {
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
+
         List<Job> allJobs = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid());
-        Job testJob = jobService.findAllJobsWithNotificationsForUser(userProfileOptional.get().getUid()).getFirst();
-        Notification testNotification = notificationService.getAllNotificationsByUserId(userProfileOptional.get().getUid()).getFirst();
+        Optional<Notification> newNotificationOptional = notificationService.getNotificationById(notificationId);
+        Notification newNotification = new Notification();
+        if (newNotificationOptional.isPresent()) {
+            newNotification = newNotificationOptional.get();
+        }
+        addNotificationComponentAttributes(model, newNotification, jobService.getAllJobPicPaths(allJobs));
 
-        model.addAttribute("notification", testNotification);
-        model.addAttribute("job", testJob);
-        model.addAttribute("allJobPicPaths", jobService.getAllJobPicPaths(allJobs));
-
-        // Return ONLY the fragment's HTML
         return "fragments/jobNotification :: jobNotificationComponent";
+    }
+
+    /**
+     * Retrieves the ID of the latest notification for a given user.
+     *
+     * @param userId The ID of the user for whom the latest notification ID is being retrieved.
+     * @return A ResponseEntity containing the latest notification ID for the user, or -1 if no notifications exist.
+     */
+    @GetMapping(path = "/notifications/latest-id/{userId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Long> getLatestNotificationId(@PathVariable Long userId) {
+        logger.info("GET /notifications/latest-id/{userId}");
+        Optional<Notification> newNotificationOptional = notificationService.getLatestNotificationByUserId(userId);
+        return newNotificationOptional.map(notification -> ResponseEntity.ok(notification.getNotificationId())).orElseGet(() -> ResponseEntity.ok(-1L));
     }
 }

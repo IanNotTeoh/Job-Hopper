@@ -215,10 +215,25 @@ public class AddAttributes {
      * @param jobPicPaths a map of job IDs to lists of image file paths, representing job pictures
      */
     public static void addNotificationPageAttributes(Model model, Long userId, NotificationService notificationService, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("userId", userId);
         model.addAttribute("allJobPicPaths", jobPicPaths);
         model.addAttribute("notificationsToday", notificationService.getTodayNotificationByUserId(userId));
         model.addAttribute("notificationsYesterday", notificationService.getYesterdayNotificationByUserId(userId));
         model.addAttribute("notificationsOlder", notificationService.getOlderNotificationByUserId(userId));
         model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userId));
     }
+
+    /**
+     * Adds attributes related to a notification and associated job picture paths to the given model.
+     *
+     * @param model          the Spring MVC Model to which attributes are added
+     * @param newNotification the Notification object containing data to populate the model
+     * @param jobPicPaths    a map of job IDs to lists of image file paths, representing job pictures
+     */
+    public static void addNotificationComponentAttributes(Model model, Notification newNotification, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("notification", newNotification);
+        model.addAttribute("job", newNotification.getJobPosting().getAssociatedJob());
+    }
+
 }

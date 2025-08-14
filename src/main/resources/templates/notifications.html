@@ -19,6 +19,7 @@
 <body>
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container mt-lg-1" id="pageWithNavbar">
+    <div id="js-context" th:attr="data-user-id=${userId}" hidden></div>
     <h1>My Notifications</h1>
     <div class="row row-cols-1 row-cols-xxl-3 g-3 text-center mt-3">
         <!-- Today -->
