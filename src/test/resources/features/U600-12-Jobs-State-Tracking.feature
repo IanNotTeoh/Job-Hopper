@@ -15,6 +15,12 @@ Feature: Marking Jobs as completed
     When I view the details page for that job
     Then I see a button that says 'Mark as Completed'
 
+  Scenario: AC4 - Completed Jobs are non-browsable
+    Given there is an existing job posted by another user
+    And that job has been marked as completed
+    When I navigate to the browse jobs page
+    Then the completed job does not appear on the browse jobs page
+
   Scenario: AC6 - Confirming modal successfully marks Job as Completed
     Given I am viewing the details page for my non-completed posted job
     And I see a confirmation modal for my action with a confirm and cancel button

@@ -55,7 +55,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * Retrieves all job postings in a paginated format, optionally filtered by a search term.
      * <p>
      * The search is case-insensitive and matches against the job name or description.
-     * Only jobs that have no due date or a due date on or after today are included.
+     * Only jobs that have no due date or a due date on or after today, and or not completed are included.
      * </p>
      *
      * @param pageable Pagination information including page number, size, and sort order
@@ -71,8 +71,6 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
                 ORDER BY jp.jobPostingId DESC
             """)
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
-    @Query("SELECT jp FROM JobPosting jp")
-    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
 
     /**
      * Checks if user has already applied for a job
