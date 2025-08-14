@@ -42,7 +42,7 @@ public class UserAuthenticationControllerSignUpCodeIntegrationTest {
         @Bean
         public GlobalModelAttributes globalModelAttributes(UserService userService, RenovationService renovationService, SubscriptionService subscriptionService, NotificationService notificationService) {
             return new GlobalModelAttributes(userService, renovationService,
-                    subscriptionService,notificationService) {
+                    subscriptionService, notificationService) {
                 @Override
                 public void addNavBarAttributes(org.springframework.ui.Model model) {
                     // Disable logic for test context

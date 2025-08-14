@@ -48,14 +48,10 @@ class NotificationControllerIntegrationTest {
     JobRepository jobRepository;
     @Autowired
     JobPostingService jobPostingService;
-    @Autowired
-    NotificationController notificationController;
-
     @MockBean
     private JavaMailSender javaMailSender;
     @MockBean
     private UserService userService;
-
     @Autowired
     private RenovationService renovationService;
     @Autowired
@@ -102,7 +98,7 @@ class NotificationControllerIntegrationTest {
     }
 
     @Test
-    void anonymousUser_isRedirectedToLogin_numberOfNotificationsSame() throws Exception {
+    void viewNotifications_userNotLoggedIn_redirectedToLogin() throws Exception {
         mockMvc.perform(get("/notifications"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));

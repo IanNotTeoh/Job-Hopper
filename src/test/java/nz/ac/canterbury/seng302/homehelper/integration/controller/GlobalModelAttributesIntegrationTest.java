@@ -56,7 +56,8 @@ class GlobalModelAttributesIntegrationTest {
         mockMvc.perform(get("/index"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("notificationCount"))
+                .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attributeDoesNotExist("notificationCount"))
                 .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"));
 
     }
@@ -65,7 +66,8 @@ class GlobalModelAttributesIntegrationTest {
     void GlobalModelAttributes_getNotFound_SetLoggedInFalse() throws Exception {
         mockMvc.perform(get("/not-found"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"))
+                .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"))
         ;
     }
 
