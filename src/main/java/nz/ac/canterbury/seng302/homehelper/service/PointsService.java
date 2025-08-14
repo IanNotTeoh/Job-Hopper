@@ -34,20 +34,25 @@ public class PointsService {
     }
 
     public void distributeFromJobCompletion(JobPosting jobPosting) {
-        List<UserProfile> workerList = jobPosting.getJobWorkers();
-        int pointsPerWorker = jobPosting.getPointValue();
-        int totalPoints = jobPosting.getTotalStoredPoints();
-        //TODO: replace '1' placeholder with the job posting's total stored points and abstract this, plus other checks, to a helper function
-        if (jobPosting.getRequestedPeople() * pointsPerWorker == totalPoints && jobPosting.getAssociatedJob().getCompleted()) {
-            workerList.forEach(worker -> changeUserPoints(worker, pointsPerWorker));
-            UserProfile jobOwner = jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
-            if (jobOwner != null) {
-                int remainingPoints = totalPoints - (pointsPerWorker * workerList.size());
-                changeUserPoints(jobOwner, remainingPoints);
-                jobPosting.setTotalStoredPoints(0);
+        if (jobPosting != null) {
+            List<UserProfile> workerList = jobPosting.getJobWorkers();
+            int pointsPerWorker = jobPosting.getPointValue();
+            int totalPoints = jobPosting.getTotalStoredPoints();
+
+            if (jobPosting.getRequestedPeople() * pointsPerWorker == totalPoints
+                    && jobPosting.getAssociatedJob().getCompleted()) {
+                workerList.forEach(worker -> changeUserPoints(worker, pointsPerWorker));
+                UserProfile jobOwner = jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
+
+                if (jobOwner != null) {
+                    int remainingPoints = totalPoints - (pointsPerWorker * workerList.size());
+                    changeUserPoints(jobOwner, remainingPoints);
+                    jobPosting.setTotalStoredPoints(0);
+                    jobPostingService.updateJobPosting(jobPosting);
+                }
+            } else {
+                logger.info("Points failed to distribute!");
             }
-        } else {
-            logger.info("Points failed to distribute!");
         }
     }
 }
