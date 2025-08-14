@@ -10,7 +10,8 @@ Feature: Notifications
     Then I am taken to a dedicated notification page.
 
   Scenario: AC3 - I can see my notifications
-    Given I have notifications
+    Given there is a posted job
+    And I have notifications
     When I am on the notifications page
     Then I can see alist of all of my notifications
 
