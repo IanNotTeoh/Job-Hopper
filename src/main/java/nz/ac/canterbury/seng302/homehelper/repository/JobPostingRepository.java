@@ -67,6 +67,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
                 WHERE (:search IS NULL OR LOWER(jp.associatedJob.name) LIKE LOWER(CONCAT('%', :search, '%'))
                     OR LOWER(jp.associatedJob.description) LIKE LOWER(CONCAT('%', :search, '%')))
                   AND (jp.associatedJob.dueDate IS NULL OR jp.associatedJob.dueDate >= CURRENT_DATE)
+                  AND jp.associatedJob.isCompleted = false
                 ORDER BY jp.jobPostingId DESC
             """)
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
