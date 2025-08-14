@@ -74,7 +74,7 @@ public class U60011_notifications_step_defs {
     public void i_am_taken_to_a_dedicated_notification_page() {
         ModelAndView modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView());
         assertNotNull(modelMap);
-        assertEquals("notifications", modelMap.getViewName());
+        assertEquals("notifications.html", modelMap.getViewName());
     }
 
     // AC3, AC4, AC7
@@ -104,7 +104,7 @@ public class U60011_notifications_step_defs {
     public void i_can_see_alist_of_all_of_my_notifications() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertNotNull(modelAndView);
-        assertEquals("notifications", modelAndView.getViewName());
+        assertEquals("notifications.html", modelAndView.getViewName());
         assertNotNull(modelAndView.getModel().get("notificationsToday"));
     }
 
@@ -113,7 +113,7 @@ public class U60011_notifications_step_defs {
     public void a_notification_includes_job_image_job_title_notification_date_and_the_notification_message() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertNotNull(modelAndView);
-        assertEquals("notifications", modelAndView.getViewName());
+        assertEquals("notifications.html", modelAndView.getViewName());
 
         List<Notification> modelNotifications = (List<Notification>) modelAndView.getModel().get("notificationsToday");
         Assertions.assertFalse(modelNotifications.isEmpty());
