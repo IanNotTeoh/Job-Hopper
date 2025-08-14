@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.controller.NotificationController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.NotificationsRepository;
@@ -62,6 +61,8 @@ class NotificationControllerIntegrationTest {
     private RenovationRecord renovationRecord;
     private Job job;
     private JobPosting jobPosting;
+    @Autowired
+    private NotificationService notificationService;
 
     @BeforeEach
     void setUpTest() {
@@ -88,12 +89,12 @@ class NotificationControllerIntegrationTest {
     }
 
     private void addNotifications() {
-        LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < 4; i++) {
-            Notification notification = new Notification(
-                    "notification" + i, now, jobPosting, user, sender,APPLIED
-            );
-            notificationRepository.save(notification);
+            Notification notification =
+                    notificationService.createNotificationObject(jobPosting,user,
+                    sender,"notification"+i,APPLIED);
+
+            notificationService.saveNotification(notification);
         }
     }
 

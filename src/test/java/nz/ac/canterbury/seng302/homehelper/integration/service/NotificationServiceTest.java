@@ -77,11 +77,12 @@ class NotificationServiceTest {
 
 
     private void seedNotifications(UserProfile recipient, UserProfile from, JobPosting posting, int count) {
-        LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < count; i++) {
-            Notification n = new Notification("notification" + i, now, posting, recipient, from,APPLIED);
-            n.setIsRead(false);
-            notificationsRepository.save(n);
+            Notification notification =
+                    notificationService.createNotificationObject(posting,recipient,
+                            from,"notification"+i,APPLIED);
+            notification.setIsRead(false);
+            notificationService.saveNotification(notification);
         }
 
         notificationsRepository.flush();
