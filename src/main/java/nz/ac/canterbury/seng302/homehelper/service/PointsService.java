@@ -33,6 +33,20 @@ public class PointsService {
         userService.updateUser(user);
     }
 
+    /**
+     * Service method to perform the point distribution for all workers of a selected posted job.
+     *
+     * This method first verifies that the stored points on the job are as expected to ensure that
+     *  the correct amounts of points are distributed according to what the job has.
+     * It also ensures that the job is marked as completed, which happens directly before this method
+     *  is called in the job completion POST request.
+     *
+     * The list of the job's workers, as per the moment of the job's completion, is fetched and iterated through
+     *  to assign the appropriate amount of points to each worker. If this function is called again due to an exploit,
+     *  then no point benefit is gained by any user due to the stored points of the job being set to 0.
+     *
+     * @param jobPosting The posted job that we are distributing the points from.
+     */
     public void distributeFromJobCompletion(JobPosting jobPosting) {
         if (jobPosting != null) {
             List<UserProfile> workerList = jobPosting.getJobWorkers();
@@ -42,14 +56,9 @@ public class PointsService {
             if (jobPosting.getRequestedPeople() * pointsPerWorker == totalPoints
                     && jobPosting.getAssociatedJob().getCompleted()) {
                 workerList.forEach(worker -> changeUserPoints(worker, pointsPerWorker));
-                UserProfile jobOwner = jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
 
-                if (jobOwner != null) {
-                    int remainingPoints = totalPoints - (pointsPerWorker * workerList.size());
-                    changeUserPoints(jobOwner, remainingPoints);
-                    jobPosting.setTotalStoredPoints(0);
-                    jobPostingService.updateJobPosting(jobPosting);
-                }
+                jobPosting.setTotalStoredPoints(0);
+                jobPostingService.updateJobPosting(jobPosting);
             } else {
                 logger.info("Points failed to distribute!");
             }
