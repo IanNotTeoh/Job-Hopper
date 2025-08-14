@@ -51,6 +51,7 @@ public class RenovationJobController {
     private final JobApplicationService jobApplicationService;
     private final SubscriptionService subscriptionService;
     private final NotificationService notificationService;
+    private final PointsService pointsService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -67,7 +68,7 @@ public class RenovationJobController {
                             JobPostingService jobPostingService,
                             JobApplicationService jobApplicationService,
                             NotificationService notificationService,
-                            SubscriptionService subscriptionService) {
+                            SubscriptionService subscriptionService, PointsService pointsService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -82,6 +83,7 @@ public class RenovationJobController {
         this.jobApplicationService = jobApplicationService;
         this.notificationService = notificationService;
         this.subscriptionService = subscriptionService;
+        this.pointsService = pointsService;
     }
 
     private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
@@ -834,6 +836,9 @@ public class RenovationJobController {
                 Subscription jobOwnerSubscription = new Subscription("owner", jobPosting, userService.getUserById(userId).get());
                 subscriptionService.subscribe(jobOwnerSubscription);
 
+                int deductedPoints = -1 * jobPosting.getRequestedPeople() * jobPosting.getPointValue();
+                pointsService.changeUserPoints(userService.getUserById(userId).get(), deductedPoints);
+
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
@@ -1206,6 +1211,7 @@ public class RenovationJobController {
             try {
                 job.setCompleted(true);
                 jobService.updateJob(job);
+                pointsService.distributeFromJobCompletion(job.getJobPosting());
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
