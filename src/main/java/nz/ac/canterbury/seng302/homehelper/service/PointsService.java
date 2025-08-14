@@ -28,9 +28,13 @@ public class PointsService {
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
      */
     public void changeUserPoints(UserProfile user, int pointsChange) {
-        Long currentPoints = user.getPoints();
-        user.setPoints(currentPoints + pointsChange);
-        userService.updateUser(user);
+        if (user != null) {
+            Long currentPoints = user.getPoints();
+            user.setPoints(currentPoints + pointsChange);
+            userService.updateUser(user);
+        } else {
+            logger.info("User not found, cannot update points");
+        }
     }
 
     /**
