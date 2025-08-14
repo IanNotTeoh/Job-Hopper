@@ -51,4 +51,29 @@ public class NotificationService {
     public List<Notification> getAllNotificationsByUserId(Long userId) {
         return notificationsRepository.findAllByUserId(userId);
     }
+    /**
+     * Retrieves the count of notifications that had not been read associated
+     * with the specified user ID.
+     *
+     * @param userId the unique identifier of the user whose notifications are to be retrieved
+     * @return the number of unread notifications elements
+     */
+    public int getUnreadNotificationCountByUserId(Long userId) {
+        return notificationsRepository.countUnreadNotificationByUserId(userId);
+    }
+    /**
+     * Takes a user id and marks all notification to read related to that user
+     *
+     * @param userId the unique identifier of the user whose notifications are to be retrieved
+     */
+    public void markAllNotificationAsRead (Long userId) {
+        List<Notification> notifications = getAllNotificationsByUserId(userId);
+        for (Notification notification : notifications) {
+            if (!notification.getIsRead()) {
+                notification.setIsRead(true);
+                notificationsRepository.save(notification);
+            }
+        }
+    }
+
 }
