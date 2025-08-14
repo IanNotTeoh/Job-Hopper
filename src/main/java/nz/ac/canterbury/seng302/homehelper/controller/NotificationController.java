@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNotificationComponentAttributes;
@@ -31,6 +30,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addNotif
 public class NotificationController {
 
     public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String NOTIFICATION_COMPONENT = "fragments/jobNotification :: jobNotificationComponent";
     public static final String UNABLE_TO_OBTAIN_USER_EMAIL = "Unable to obtain user email";
     public static final String ANONYMOUS_USER = "anonymousUser";
     private final NotificationService notificationService;
@@ -118,7 +118,7 @@ public class NotificationController {
         }
         addNotificationComponentAttributes(model, newNotification, jobService.getAllJobPicPaths(allJobs));
 
-        return "fragments/jobNotification :: jobNotificationComponent";
+        return NOTIFICATION_COMPONENT;
     }
 
     /**

@@ -68,7 +68,6 @@ class NotificationControllerIntegrationTest {
     private Job job;
     private JobPosting jobPosting;
 
-
     @BeforeEach
     void setUpTest() {
         notificationRepository.deleteAll();
@@ -82,7 +81,6 @@ class NotificationControllerIntegrationTest {
         userRepository.saveAndFlush(sender);
         renovationRecord = new RenovationRecord("Name", "Description", sender);
         renovationService.addRenovationRecord(renovationRecord);
-
         job = jobService.createJob("test job", "desc", Collections.emptyList(), LocalDateTime.now().toString(), renovationRecord);
         jobPosting = jobPostingService.createJobPosting(job, 2, 2);
         addNotifications();
@@ -97,6 +95,12 @@ class NotificationControllerIntegrationTest {
         }
     }
 
+    private void saveUser(UserProfile user) {
+        // Register a user in the repository
+        userRepository.save(user);
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
+    }
+
     @Test
     void viewNotifications_userNotLoggedIn_redirectedToLogin() throws Exception {
         mockMvc.perform(get("/notifications"))
@@ -107,12 +111,6 @@ class NotificationControllerIntegrationTest {
         assertThat(unreadForUser).isEqualTo(4);
     }
 
-    private void saveUser(UserProfile user) {
-        // Register a user in the repository
-        userRepository.save(user);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
-    }
-
     @Test
     void authenticatedUser_marksAllRead_returnsViewAndModel() throws Exception {
         when(userService.getUserByEmail(eq(USER_EMAIL))).thenReturn(Optional.of(user));
@@ -121,7 +119,7 @@ class NotificationControllerIntegrationTest {
         long before = notificationRepository.countUnreadNotificationByUserId(user.getUid());
         assertThat(before).isEqualTo(4);
 
-        Long notificationId = notificationRepository.findAllByUserId(user.getUid()).get(0).getNotificationId();
+        Long notificationId = notificationService.getAllNotificationsByUserId(user.getUid()).get(0).getNotificationId();
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", user.getUid(), job.getJobId())
                 .with(user(USER_EMAIL).roles("USER"))
                 .param("notificationId", notificationId.toString()))
@@ -138,7 +136,7 @@ class NotificationControllerIntegrationTest {
     void testNotificationPage_LoggedIn_ReturnsNotificationPage() throws Exception {
         when(userService.getUserByEmail(eq(USER_EMAIL))).thenReturn(Optional.of(user));
         saveUser(user);
-        Notification testNotification = notificationRepository.findAllByUserId(user.getUid()).get(0);
+        Notification testNotification = notificationService.getAllNotificationsByUserId(user.getUid()).get(0);
 
         MvcResult mvcResult = mockMvc.perform(get("/notifications"))
                 .andExpect(status().isOk())
