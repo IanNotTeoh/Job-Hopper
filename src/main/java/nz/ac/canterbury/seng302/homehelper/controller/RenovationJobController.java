@@ -564,6 +564,7 @@ public class RenovationJobController {
                                     @RequestParam(required = false) Integer browsePageSize,
                                     @RequestParam(required = false, defaultValue = "") String searchString,
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
+                                    @RequestParam(required = false) Long notificationId,
                                     Model model) {
         logger.info("GET /renovation/{userId}/job/{jobId}");
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
@@ -572,6 +573,14 @@ public class RenovationJobController {
 
         Optional<Job> displayJob = jobService.getOneJob((long) jobId.intValue());
         JobPosting jobPosting = jobPostingService.getJobPostingByJobId((long) jobId.intValue()).orElse(null);
+        if (notificationId != null) {
+            Optional<Notification> notification = notificationService.getNotificationById(notificationId);
+            if (notification.isPresent()) {
+                notification.get().setIsRead(true);
+                notificationService.saveNotification(notification.get());
+                model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userId));
+            }
+        }
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
             if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
