@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -22,8 +21,4 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     @Query("SELECT f FROM JobApplication f WHERE f.jobApplicationId = :jobApplicationId")
     JobApplication findByJobApplicationId(@Param("jobApplicationId") Long jobApplicationId);
-
-    @Modifying
-    @Query("DELETE FROM JobApplication ja WHERE ja.jobApplicationId = :applicationId")
-    void deleteByJobApplicationId(@Param("applicationId") Long applicationId);
 }

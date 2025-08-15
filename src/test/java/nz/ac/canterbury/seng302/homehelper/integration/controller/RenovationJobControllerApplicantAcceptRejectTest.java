@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -147,23 +148,22 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     @Test
     void testApplicantAccepted_JobNowFull_RedirectToJobDetailsUnacceptedApplicantsRemoved() throws Exception {
         UserProfile worker = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
-        UserProfile worker1 = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
-        UserProfile worker2 = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
         worker = userRepository.save(worker);
-        worker1 = userRepository.save(worker1);
-        worker2 = userRepository.save(worker2);
-        JobApplication application = new JobApplication(worker1);
-        JobApplication application1 = new JobApplication(worker2);
-        jobPosting.setJobApplications(List.of(application, application1));
-        jobPosting.setJobWorkers(List.of(worker));
+        JobApplication newApplication = new JobApplication(worker, "message", jobPosting);
+        List<JobApplication> applications = new ArrayList<>();
+        applications.add(newApplication);
+        jobPosting.setJobApplications(applications);
         jobPostingRepository.save(jobPosting);
-        Assertions.assertTrue(jobApplicationRepository.findById(jobApplication.getJobApplicationId()).isPresent());
+        jobPosting.setRequestedPeople(1);
         mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
-                        jobPosting.getJobPostingId(), validUser.getUid(), otherUser.getUid(),
-                        jobApplication.getJobApplicationId()))
+                        jobPosting.getJobPostingId(), validUser.getUid(), worker.getUid(),
+                        newApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
                         jobPosting.getAssociatedJob().getJobId()));
-        Assertions.assertEquals(0, jobApplicationService);
+
+        JobPosting updatedJobPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
+        Assertions.assertEquals(0, updatedJobPosting.getJobApplications().size());
+        Assertions.assertEquals(1, updatedJobPosting.getJobWorkers().size());
     }
 }
