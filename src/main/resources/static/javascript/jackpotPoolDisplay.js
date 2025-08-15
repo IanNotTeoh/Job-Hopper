@@ -15,8 +15,8 @@ function subscribeToJackpot() {
     jackpotStompClient.subscribe("/topic/jackpot", (incomingFrame) => {
         const jackpotPoolUpdate = JSON.parse(incomingFrame.body);
         let amountToDisplay = 0
-        if (jackpotPoolUpdate && typeof jackpotPoolUpdate.amount === "number") {
-            amountToDisplay = jackpotPoolUpdate.amount;
+        if (jackpotPoolUpdate && typeof jackpotPoolUpdate.jackpotPoolCount === "number") {
+            amountToDisplay = jackpotPoolUpdate.jackpotPoolCount;
         }
         if (Number.isFinite(amountToDisplay)) {
             updateDisplay(amountToDisplay);
