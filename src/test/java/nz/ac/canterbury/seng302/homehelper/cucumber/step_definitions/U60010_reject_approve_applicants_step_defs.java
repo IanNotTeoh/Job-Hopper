@@ -165,8 +165,8 @@ public class U60010_reject_approve_applicants_step_defs {
     }
 
     @Given("I press the accept button for an applicant")
-    public void i_Press_The_Accept_Button_For_An_Applicant() throws Exception {
-        String request = "/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}" ;
+    public void i_press_the_accept_button_for_an_applicant() throws Exception {
+        String request = "/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(request,
                                 cucumberTestContext.postedJob.getJobPostingId(),
                                 cucumberTestContext.currentUser.getUid(),
@@ -178,13 +178,13 @@ public class U60010_reject_approve_applicants_step_defs {
     }
 
     @When("The job has fulfilled the required workers")
-    public void the_Job_Has_Fulfilled_The_Required_Workers() {
+    public void the_job_has_fulfilled_the_required_workers() {
         cucumberTestContext.postedJob.getJobWorkers().add(cucumberTestContext.otherUser);
         Assertions.assertTrue(cucumberTestContext.postedJob.getRequestedPeople() <= cucumberTestContext.postedJob.getJobWorkers().size());
     }
 
     @Then("The rest of the applicants are not shown on the list of applicants")
-    public void the_Rest_Of_The_Applicants_Are_Not_Shown_On_The_List_Of_Applicants() {
+    public void the_rest_of_the_applicants_are_not_shown_on_the_list_of_applicants() {
         List<Long> applicantIds = cucumberTestContext.postedJob.getJobApplications()
                 .stream()
                 .map(jobApplication -> jobApplication.getUser().getUid())
@@ -199,12 +199,12 @@ public class U60010_reject_approve_applicants_step_defs {
     }
 
     @Then("The job's applicants are notified of such by email, along with whether or not they have been selected for the job")
-    public void the_Jobs_Applicants_Are_Notified_Of_Such_By_Email_Along_With_Whether_Or_Not_They_Have_Been_Selected_For_The_Job() {
+    public void the_jobs_applicants_are_notified_of_such_by_email_along_with_whether_or_not_they_have_been_selected_for_the_job() {
         // Not testable email
     }
 
     @Given("That I am viewing the details page for another user’s posted job")
-    public void that_I_Am_Viewing_The_Details_Page_For_Another_Users_Posted_Job() throws Exception {
+    public void that_i_am_viewing_the_details_page_for_another_users_posted_job() throws Exception {
         String request = "/renovation/{userId}/job/{jobId}";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get(request,
                                 cucumberTestContext.currentUser.getUid(),
@@ -215,7 +215,7 @@ public class U60010_reject_approve_applicants_step_defs {
     }
 
     @Then("I cannot apply for the job.")
-    public void i_Cannot_Apply_For_The_Job() throws Exception {
+    public void i_cannot_apply_for_the_job() throws Exception {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         assertFalse(content.contains("id=\"secondaryFull"));
     }

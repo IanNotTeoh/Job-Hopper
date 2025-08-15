@@ -8,7 +8,6 @@ Feature: Reject Accept Applicants
     And the job is posted
     And someone has applied for my job
     And I am on the job details page
-    And there is an existing job posted by another user
 
   Scenario: AC1 - Buttons for accepting and rejecting
     When I click on the view applicants tab
@@ -50,12 +49,14 @@ Feature: Reject Accept Applicants
     And the remaining applicants stay in the list of applicants
 
   Scenario: AC10 - Job full rest applicants not shown
-    Given I press the accept button for an applicant
+    Given there is an existing job posted by another user
+    When I press the accept button for an applicant
     And The job has fulfilled the required workers
     Then The rest of the applicants are not shown on the list of applicants
 
   Scenario: AC11 - Job full applicants notified of outcome
-    Given The job has fulfilled the required workers
+    Given there is an existing job posted by another user
+    When The job has fulfilled the required workers
     Then The job's applicants are notified of such by email, along with whether or not they have been selected for the job
 
   Scenario: AC13 - Job full cannot apply

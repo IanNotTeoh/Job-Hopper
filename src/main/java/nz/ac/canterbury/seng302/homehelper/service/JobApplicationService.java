@@ -116,11 +116,11 @@ public class JobApplicationService {
     /**
      * Sends the job confirmation email to the user who applied to the job identified via their UUID.
      *
-     * @param email    the string email to send to
-     * @param jobId    the jobs id
-     * @param jobName  the jobs name
-     * @param userName the username of the user applying
-     * @param jobDesc  the description of the job
+     * @param email              the string email to send to
+     * @param jobId              the jobs id
+     * @param jobName            the jobs name
+     * @param userName           the username of the user applying
+     * @param jobDesc            the description of the job
      * @param applicationMessage the applicants message
      */
     @Async
@@ -201,63 +201,34 @@ public class JobApplicationService {
     }
 
     /**
-     * Sends email saying that the user was rejected for a job
+     * Sends email saying that the user was accepted or rejected for a job
      *
      * @param email    the string email to send to
-     * @param jobId    the jobs id
      * @param jobName  the jobs name
      * @param userName the username of the user applying
      * @param jobDesc  the description of the job
      */
     @Async
-    public void sendEmailApplicantRejected(String email, Long jobId, String jobName, String userName, String jobDesc) {
-        String subject = "Job Application Rejected";
+    public void sendEmailApplicantAcceptedRejected(String email, String jobName, String userName, String jobDesc, String ownerName, Boolean isAccepted) {
+        String subject = isAccepted ? "Job Application Accepted" : "Job Application Rejected";
+        String applicationMessageLine = isAccepted ? "The job owner %s has reviewed your application and is happy to accept you for this role.%n" +
+                "They will be in touch with you directly soon to discuss next steps.%n%n" :
+                "The job owner %s has reviewed your application and decided not to proceed with it at this time.%n" +
+                        "Thank you again for your interest, and we encourage you to apply for other opportunities on HomeHelper.%n%n";
+        String applicationMessageContent = String.format(applicationMessageLine, ownerName);
 
-        String template =
-                "Hi %s,%n%n" +
-                        "Thank you for your application for \"%s\" (ID %d).%n" +
-                        "Job Description: \"%s\".%n" +
-                        "The job owner has reviewed your application and decided not to proceed with it at this time.%n" +
-                        "Thank you again for your interest, and we encourage you to apply for other opportunities on HomeHelper.%n%n" +
-                        "– The HomeHelper Team";
-
-        String messageContent = String.format(
-                template,
-                userName,
-                jobName,
-                jobId,
-                jobDesc
-        );
-        sendEmailService.sendEmail(email, subject, messageContent);
-    }
-
-    /**
-     * Sends email saying that the user was accepted for a job
-     *
-     * @param email    the string email to send to
-     * @param jobId    the jobs id
-     * @param jobName  the jobs name
-     * @param userName the username of the user applying
-     * @param jobDesc  the description of the job
-     */
-    @Async
-    public void sendEmailApplicantAccepted(String email, Long jobId, String jobName, String userName, String jobDesc) {
-        String subject = "Job Application Accepted";
-
-        String template =
-                "Hi %s,%n%n" +
-                        "Thank you for your application for \"%s\" (ID %d).%n" +
-                        "Job Description: \"%s\".%n" +
-                        "The job owner has reviewed your application and is happy to accept you for this role.%n" +
-                        "They will be in touch with you directly soon to discuss next steps.%n%n" +
-                        "– The HomeHelper Team";
+        String template = "Hi %s,%n%n" +
+                "Thank you for your application for %s.%n" +
+                "Job Description: \"%s\".%n" +
+                "%s" +
+                "– The HomeHelper Team";
 
         String messageContent = String.format(
                 template,
                 userName,
                 jobName,
-                jobId,
-                jobDesc
+                jobDesc,
+                applicationMessageContent
         );
         sendEmailService.sendEmail(email, subject, messageContent);
     }

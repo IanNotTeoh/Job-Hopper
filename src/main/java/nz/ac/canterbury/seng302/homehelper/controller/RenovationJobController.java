@@ -23,7 +23,6 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.*;
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.*;
@@ -578,17 +577,7 @@ public class RenovationJobController {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
             if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
                 List<JobApplicationDTO> jobApplicationDTOS = jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications());
-                boolean workersFull = jobPosting.getJobWorkers().size() >= jobPosting.getRequestedPeople();
-                if (workersFull) {
-                    Set<Long> workerIds = jobPosting.getJobWorkers().stream()
-                            .map(UserProfile::getUid)
-                            .collect(Collectors.toSet());
-
-                    jobApplicationDTOS = jobApplicationDTOS.stream()
-                            .filter(dto -> workerIds.contains(dto.getApplicant().getUid()))
-                            .toList();
-                }
-
+                jobApplicationDTOS = jobPostingService.convertJobApplicationDTOsToIds(jobApplicationDTOS, jobPosting);
                 model.addAttribute("jobPostingApplicants", jobApplicationDTOS);
             }
         }
@@ -990,9 +979,9 @@ public class RenovationJobController {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
         }
-        JobPosting jobPosting =  jobPostingService.getJobPostingByJobId(jobId).get();
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
         boolean workersFull = jobPosting.getJobWorkers().size() >= jobPosting.getRequestedPeople();
-        if(workersFull) {
+        if (workersFull) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR));
             return response;
         }
@@ -1118,25 +1107,17 @@ public class RenovationJobController {
                 JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
                 boolean workersFull = posting.getJobWorkers().size() >= posting.getRequestedPeople();
                 Job job = jobService.getJobByJobPostingId(jobPostingId).get();
-
-                if(workersFull) {
-                    applications.remove(application);
-                    for(JobApplication remainingApplication : applications) {
-                        posting.addRejectedApplicant(remainingApplication.getUser());
+                UserProfile acceptedUser = application.getUser();
+                UserProfile owner = userService.getUserById(ownerId).get();
+                jobApplicationService.sendEmailApplicantAcceptedRejected(acceptedUser.getEmail(), job.getName(), acceptedUser.getFirstName(), job.getDescription(), owner.getFirstName(), true);
+                applications.remove(application);
+                if (workersFull) {
+                    for (JobApplication rejectedApplication : posting.getJobApplications()) {
+                        UserProfile worker = rejectedApplication.getUser();
+                        jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(), job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
                     }
                     applications.clear();
-
-                    for (UserProfile worker : posting.getJobWorkers()) {
-                        jobApplicationService.sendEmailApplicantAccepted(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
-                    }
-
-                    for (UserProfile worker : posting.getRejectedApplicants()) {
-                        jobApplicationService.sendEmailApplicantRejected(worker.getEmail(), job.getJobId(), job.getName(), worker.getFirstName(), job.getDescription());
-                    }
-                } else {
-                    applications.remove(application);
                 }
-
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
             } else {
@@ -1152,7 +1133,7 @@ public class RenovationJobController {
 
     /**
      * Rejects an applicant for a specific job posting.
-     * Adds applicant to rejected applicants set
+     * Emails rejected user a rejection email
      * <p>
      * Note: The actual deletion of the job application entity is handled by
      * orphan removal configured in the persistence layer.
@@ -1179,11 +1160,9 @@ public class RenovationJobController {
             List<JobApplication> applications = posting.getJobApplications();
             JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
             UserProfile rejectedUser = application.getUser();
-
-            if(posting.getRejectedApplicants().stream().noneMatch(user -> user.getUid().equals(rejectedUser.getUid()))) {
-                posting.addRejectedApplicant(rejectedUser);
-            }
-
+            UserProfile owner = userService.getUserById(ownerId).get();
+            Job job = jobService.getJobByJobPostingId(jobPostingId).get();
+            jobApplicationService.sendEmailApplicantAcceptedRejected(rejectedUser.getEmail(), job.getName(), rejectedUser.getFirstName(), job.getDescription(), owner.getFirstName(), false);
             applications.remove(application);
             posting.setJobApplications(applications);
             jobPostingService.updateJobPosting(posting);

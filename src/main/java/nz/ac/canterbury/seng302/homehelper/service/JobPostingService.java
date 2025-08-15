@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +12,12 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class JobPostingService {
@@ -152,4 +157,27 @@ public class JobPostingService {
         }
         return false;
     }
+
+    /**
+     * Converts the jobApplicationDTOs list into a list of their user IDs
+     *
+     * @param jobApplicationDTOs List of applicants for the posted job
+     * @param jobPosting         The posted job
+     * @return jobApplicationDTOs as a list of their IDs
+     */
+
+    public List<JobApplicationDTO> convertJobApplicationDTOsToIds(List<JobApplicationDTO> jobApplicationDTOs, JobPosting jobPosting) {
+        boolean workersFull = jobPosting.getJobWorkers().size() >= jobPosting.getRequestedPeople();
+        if (workersFull) {
+            Set<Long> workerIds = jobPosting.getJobWorkers().stream()
+                    .map(UserProfile::getUid)
+                    .collect(Collectors.toSet());
+
+            jobApplicationDTOs = jobApplicationDTOs.stream()
+                    .filter(dto -> workerIds.contains(dto.getApplicant().getUid()))
+                    .toList();
+        }
+        return jobApplicationDTOs;
+    }
+
 }

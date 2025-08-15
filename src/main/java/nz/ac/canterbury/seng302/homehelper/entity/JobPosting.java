@@ -15,8 +15,8 @@ import java.util.Set;
 public class JobPosting {
     @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "job_rejected_applicants", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private Set<UserProfile> rejectedApplicants = new HashSet<>();
-    
+    private final Set<UserProfile> rejectedApplicants = new HashSet<>();
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_posting_id", nullable = false)
@@ -130,12 +130,12 @@ public class JobPosting {
         return jobWorkers;
     }
 
-    public void addJobApplication(JobApplication jobApplication) {
-        this.jobApplications.add(jobApplication);
-    }
-
     public void setJobWorkers(List<UserProfile> jobWorkers) {
         this.jobWorkers = jobWorkers;
+    }
+
+    public void addJobApplication(JobApplication jobApplication) {
+        this.jobApplications.add(jobApplication);
     }
 
     public List<Subscription> getSubscriptions() {
@@ -155,13 +155,4 @@ public class JobPosting {
         subscriptions.remove(subscription);
         subscription.setJobPosting(null);
     }
-
-    public void addRejectedApplicant(UserProfile rejectedApplicant) {
-        this.rejectedApplicants.add(rejectedApplicant);
-    }
-
-    public Set<UserProfile> getRejectedApplicants() {
-        return rejectedApplicants;
-    }
-
 }
