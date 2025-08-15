@@ -325,18 +325,18 @@
                                     </li>
                                 </ul>
                             </section>
-                            <div id="workersNeeded"
-                                 th:text="'Workers Needed: ' + ${workersNeeded}">
-                            </div>
+                            <h3 class="h5 text-start pt-3" id="workersNeeded"
+                                th:if="${userOwnsJob}"
+                                th:text="'Workers Needed: ' + ${workersNeeded}"></h3>
                         </aside>
                     </div>
                 </div>
                 <div aria-labelledby="viewApplicants-tab"
                      class="tab-pane fade" id="viewApplicants" role="tabpanel"
                      th:classappend="${!(userOwnsJob and isPosted)} ? 'd-none'">
-                    <div id="workersNeeded1"
-                         th:text="'Workers Needed: ' + ${workersNeeded}">
-                    </div>
+                    <h3 class="h5 text-start pt-3" id="workersNeeded1"
+                        th:if="${userOwnsJob}"
+                        th:text="'Workers Needed: ' + ${workersNeeded}"></h3>
                     <div class="mb-3 alert alert-dark"
                          th:if="${jobPostingApplicants == null or jobPostingApplicants.isEmpty()}">
                         There are no applicants for this job so far.

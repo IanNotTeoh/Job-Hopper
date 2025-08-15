@@ -27,15 +27,9 @@ body {
 }
 
 /*Text*/
-h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5 {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #workersNeeded1 {
     font-weight: bold;
     text-align: center;
-    color: #001A59;
-}
-
-#workersNeeded, #workersNeeded1 {
-    font-weight: bold;
-    text-align: left;
     color: #001A59;
 }
 
