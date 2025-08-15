@@ -190,4 +190,45 @@ class JobPostingServiceTest {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0, 6,"minus 1 day");
         Assertions.assertTrue(jobPostings.getContent().isEmpty());
     }
+
+    @Test
+    void jobPostingSearch_sameNameOneCompleted_returnsOnlyOpen() {
+        String jobName = "Duplicate Job Name";
+
+        Job activeJob = new Job(jobName, "active job", LocalDate.now().plusDays(7), renovationRecord2);
+        jobRepository.save(activeJob);
+        jobPostingService.createJobPosting(activeJob, 1, 1);
+
+        Job completedJob = new Job(jobName, "completed job", LocalDate.now().plusDays(7), renovationRecord2);
+        completedJob.setCompleted(true);
+        jobRepository.save(completedJob);
+        jobPostingService.createJobPosting(completedJob, 1, 1);
+
+        Page<JobPosting> page = jobPostingService.getAllJobPostings(0, 10, jobName);
+
+        Assertions.assertEquals(1, page.getTotalElements()); // only the active job returned
+        JobPosting jobReturned = page.getContent().getFirst();
+        Assertions.assertEquals(activeJob.getJobId(), jobReturned.getAssociatedJob().getJobId());
+        Assertions.assertFalse(jobReturned.getAssociatedJob().getCompleted());
+    }
+
+    @Test
+    void jobPostingSearch_onlyCompletedMatch_returnsNoResults() {
+        String jobName = "Completed Job";
+        Job completedJob = new Job(jobName, "only completed job", LocalDate.now().plusDays(3), renovationRecord2);
+        completedJob.setCompleted(true);
+        jobRepository.save(completedJob);
+        jobPostingService.createJobPosting(completedJob, 1, 1);
+
+        Page<JobPosting> page = jobPostingService.getAllJobPostings(0, 10, jobName);
+        Assertions.assertTrue(page.isEmpty());
+    }
+
+    @Test
+    void jobPostingSearch_noCompletedJobsReturned() {
+        Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(0, 1000, ""); // large page size
+        for (JobPosting jp : jobPostings.getContent()) {
+            Assertions.assertFalse(jp.getAssociatedJob().getCompleted());
+        }
+    }
 }
