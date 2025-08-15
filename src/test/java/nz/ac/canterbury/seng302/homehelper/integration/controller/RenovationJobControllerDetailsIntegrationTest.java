@@ -10,11 +10,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -25,13 +23,10 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
 import java.util.List;
 import java.util.Objects;
-
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.ERROR_PAGE_ERROR_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
-import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -49,8 +44,12 @@ class RenovationJobControllerDetailsIntegrationTest {
             "Lucy", "lucygreyrat@gmail.com","/image/1.png", validUserPassword, 50L);
     private final UserProfile validWorker = new UserProfile("Rat", "Bobbina",
             "bobbinarat@gmail.com", validUserPassword, 50L);
-    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUserOwner);
+    private final RenovationRecord renovationRecord = new RenovationRecord(
+            "Name", "Description", validUser);
+    private final RenovationRecord renovationRecordWithApplicants =
+            new RenovationRecord("Name", "Description", validUserOwner);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final Job testJobWithApplicants = new Job("test job", "desc", null, renovationRecordWithApplicants);
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -83,7 +82,6 @@ class RenovationJobControllerDetailsIntegrationTest {
         jobPostingRepository.deleteAll();
         renovationRepository.deleteAll();
         SecurityContextHolder.clearContext();
-
     }
 
     @PostConstruct
@@ -100,26 +98,24 @@ class RenovationJobControllerDetailsIntegrationTest {
                 new UsernamePasswordAuthenticationToken(validUserOwner.getEmail(), validUserOwner.getPassword())
         );
 
-        posting = createJobPosting( validWorker);
-
+        posting = createJobPostingWithApplicant(validWorker);
     }
 
-    private JobPosting createJobPosting(UserProfile worker) {
-        renovationRepository.save(renovationRecord);
-        jobRepository.save(testJob);
-        JobPosting posting = new JobPosting();
-        posting.setAssociatedJob(testJob);
+    private JobPosting createJobPostingWithApplicant(UserProfile worker) {
+        renovationRepository.save(renovationRecordWithApplicants);
+        jobRepository.save(testJobWithApplicants);
+        posting = new JobPosting();
+        posting.setAssociatedJob(testJobWithApplicants);
 
         posting.setRequestedPeople(1);
         posting.setPointValue(10);
         posting.setJobWorkers(List.of(worker));
 
         JobPosting jobPost = jobPostingRepository.save(posting);
-        testJob.setJobPosting(jobPost);
-        jobRepository.save(testJob);
+        testJobWithApplicants.setJobPosting(jobPost);
+        jobRepository.save(testJobWithApplicants);
         return jobPost;
     }
-
 
     private void saveUser(UserProfile user) {
         // Register a user in the repository
@@ -375,7 +371,7 @@ class RenovationJobControllerDetailsIntegrationTest {
     void jobDetailPage_rendersPeopleInvolved_whenWorkerPresent() throws Exception {
         beforeSetupForJobWithWorkers();
         MvcResult res = mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUserOwner.getUid(),
-                        testJob.getJobId())).andReturn();
+                testJobWithApplicants.getJobId())).andReturn();
 
         Object attr = Objects.requireNonNull(res.getModelAndView()).getModel().get("jobWorkers");
         assertInstanceOf(List.class, attr);
@@ -394,7 +390,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(otherUser);
         MvcResult res = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
                 otherUser.getUid(),
-                testJob.getJobId())).andReturn();
+                testJobWithApplicants.getJobId())).andReturn();
 
         Object attr = Objects.requireNonNull(res.getModelAndView()).getModel().get("jobWorkers");
         assertInstanceOf(List.class, attr);
