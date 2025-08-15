@@ -82,7 +82,7 @@ public class SpinService {
     @Transactional
     public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
         // TODO: IMPLEMENT QUEUE SYSTEM TO PREVENT RACE CONDITIONS, LOOK INTO BUCKET4J
-        int rollForJackpot = random.nextInt(1000);
+        int rollForJackpot = random.nextInt(10000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
             String jackpotEarnings = handleJackpot(userId);
             long userPointsAfterSpin = pointsService.getUserPoints(userId);

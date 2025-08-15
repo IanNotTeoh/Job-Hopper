@@ -36,7 +36,19 @@
             <div class="row g-0 ">
                 <!-- Left: controls -->
                 <div class="col-12 col-lg-3 order-2 order-lg-1 bg-light full-bg-col align-items-center">
-                    <div class="jackpot-pool-section mb-3">
+                    <div class="jackpot-pool-section position-relative mb-3">
+                        <span class="position-absolute top-0 end-0 m-2"
+                              data-bs-container="body"
+                              data-bs-placement="left"
+                              data-bs-toggle="tooltip"
+                              data-bs-trigger="hover focus click"
+                              role="button"
+                              tabindex="0"
+                              title="Points loss to the wheel are added to the jackpot pool.
+                              The display is updated every minute.
+                              Upon winning the jackpot, all points in the pool will be added to your account and the pool is reset to zero.">
+                          <i class="bi bi-info-circle jackpot-pool-text"></i>
+                        </span>
                         <div class="d-flex flex-column align-items-center">
                             <span class="fw-bold text-uppercase small text-secondary jackpot-pool-text">Jackpot Pool</span>
                             <span class="fs-4 fw-bold text-primary jackpot-pool-text"
@@ -61,13 +73,47 @@
                             <div class="wheel-pointer"></div>
                         </div>
                         <div class="d-flex flex-wrap gap-2 justify-content-center mt-3" id="wheelLegend">
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-0x">0x</span>
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-05x">0.5x</span>
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-15x">1.5x</span>
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-17x">1.7x</span>
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-2x">2x</span>
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-3x">3x</span>
-                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-jackpot">Jackpot</span>
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-0x">0x</span>-->
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-05x">0.5x</span>-->
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-15x">1.5x</span>-->
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-17x">1.7x</span>-->
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-2x">2x</span>-->
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-3x">3x</span>-->
+                            <!--                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-jackpot">Jackpot</span>-->
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-0x"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 27.58%">0x</span>
+
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-05x"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 24.14%">0.5x</span>
+
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-15x"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 20.69%">1.5x</span>
+
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-17x"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 20.69%">1.7x</span>
+
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-2x"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 3.45%">2x</span>
+
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-3x"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 3.45%">3x</span>
+
+                            <span class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-jackpot"
+                                  data-bs-container="body" data-bs-toggle="tooltip"
+                                  data-bs-trigger="hover focus click" role="button" tabindex="0"
+                                  title="Chance: 0.01%">Jackpot</span>
                         </div>
                     </div>
                 </div>
@@ -78,5 +124,6 @@
 <script th:src="@{/javascript/gamblingAnimation.js}"></script>
 <script th:src="@{/javascript/gamblingWheel.js}"></script>
 <script th:src="@{/javascript/jackpotPoolDisplay.js}"></script>
+<script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
 </body>
 </html>
