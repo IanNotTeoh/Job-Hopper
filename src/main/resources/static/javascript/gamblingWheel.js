@@ -5,6 +5,7 @@ const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const spinButton = spinForm.querySelector("button[type='submit']");
 const spinResultDisplay = document.getElementById("spinResult");
+const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -67,6 +68,16 @@ function angleForSegmentCenter(segmentIndex) {
     return (segmentIndex * SEGMENT_ANGLE) + gsap.utils.random(0, SEGMENT_ANGLE - 1);
 }
 
+function updateDisplayAndStopWheelAnimation(result, pointsToDisplay) {
+    showSpinStatus(result);
+    updateNavBarPointDisplay(pointsToDisplay);
+    const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
+    gsap.set(wheel, {rotation: normalizedCurrentAngle})
+    currentRotation = normalizedCurrentAngle;
+    isSpinning = false;
+    spinButton.disabled = false;
+}
+
 /**
  * This function calculates the final rotation required for the wheel to make based off the wheel's current rotation as
  * well as the required rotation to land on provided by angleForSegmentCenter(segmentIndex)
@@ -77,8 +88,9 @@ function angleForSegmentCenter(segmentIndex) {
  * It also calls showSpinStatus() to show the result of the spin (Eg: " -500 points ")
  * @param segmentIndex segment index to land on
  * @param result the string result to display via showSpinStatus()
+ * @param pointsToDisplay the newly updated user total points to display on the nav bar
  */
-function resolveToSegment(segmentIndex, result) {
+function resolveToSegment(segmentIndex, result, pointsToDisplay) {
     const target = angleForSegmentCenter(segmentIndex);
 
     const normalizedCurrentAngle = ((currentRotation % 360) + 360) % 360;
@@ -99,13 +111,7 @@ function resolveToSegment(segmentIndex, result) {
             ease: "power3.out",
             onComplete: () => {
                 playJackpotAnimation();
-                // TODO REPLACE WITH ACTUAL POINT GAIN/LOSS EG: -500 POINTS WHEN WE IMPLEMENT POINT CALCULATION
-                showSpinStatus("You rolled " + result);
-                const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
-                gsap.set(wheel, {rotation: normalizedCurrentAngle})
-                currentRotation = normalizedCurrentAngle;
-                isSpinning = false;
-                spinButton.disabled = false;
+                updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
             }
         });
     } else {
@@ -114,13 +120,7 @@ function resolveToSegment(segmentIndex, result) {
             duration: SPIN_DURATION,
             ease: "power4.out",
             onComplete: () => {
-                // TODO REPLACE WITH ACTUAL POINT GAIN/LOSS EG: -500 POINTS WHEN WE IMPLEMENT POINT CALCULATION
-                showSpinStatus("You rolled " + result);
-                const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
-                gsap.set(wheel, {rotation: normalizedCurrentAngle})
-                currentRotation = normalizedCurrentAngle;
-                isSpinning = false;
-                spinButton.disabled = false;
+                updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
             }
         });
     }
@@ -144,6 +144,10 @@ function showError(msg) {
 function showSpinStatus(msg) {
     spinResultDisplay.textContent = msg;
     spinResultDisplay.classList.remove("d-none");
+}
+
+function updateNavBarPointDisplay(newPointToDisplay) {
+    navbarPointDisplay.textContent = newPointToDisplay;
 }
 
 function hideSpinStatus() {
@@ -209,7 +213,7 @@ spinForm.addEventListener("submit", async (e) => {
         }
 
         stopPreSpin();
-        resolveToSegment(data.segmentIndex, data.result);
+        resolveToSegment(data.segmentIndex, data.result, data.userPoints);
     } catch (err) {
         stopPreSpin();
         isSpinning = false;

@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,12 +19,30 @@ public class PointsService {
      * This is essentially a simple arithmetic operation; however, the method is named in such a way to prevent confusion
      * as to whether it can accept negative inputs for the point value.
      *
-     * @param user The user that we are changing the points total of
+     * @param userId       The if of the user that we are changing the points total of
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
      */
-    public void changeUserPoints(UserProfile user, Long pointsChange) {
-        Long currentPoints = user.getPoints();
-        user.setPoints(currentPoints + pointsChange);
-        userService.updateUser(user);
+    public void changeUserPoints(Long userId, Long pointsChange) {
+        UserProfile user = userService.getUserById(userId).orElse(null);
+        if (user != null) {
+            Long currentPoints = user.getPoints();
+            user.setPoints(currentPoints + pointsChange);
+            userService.updateUser(user);
+        }
+    }
+
+    /**
+     * Returns the user's points
+     *
+     * @param userId id of the user
+     * @return the user points, null if userid is invalid
+     */
+    public Long getUserPoints(Long userId) {
+        UserProfile user = userService.getUserById(userId).orElse(null);
+        if (user != null) {
+            return user.getPoints();
+        } else {
+            return null;
+        }
     }
 }
