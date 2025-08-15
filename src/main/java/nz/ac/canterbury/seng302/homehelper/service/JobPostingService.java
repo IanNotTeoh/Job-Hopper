@@ -1,7 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
+import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,13 +24,15 @@ public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
     private final JobRepository jobRepository;
+    private final UserService userService;
 
     @Autowired
     public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService,
-                             JobRepository jobRepository) {
+                             JobRepository jobRepository,UserService userService) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
+        this.userService = userService;
     }
 
     /**
@@ -151,5 +158,12 @@ public class JobPostingService {
             return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
         }
         return false;
+    }
+
+    public List<UserDTO> getJobWorkersDTO(List<UserProfile> jobWorkers) {
+       return jobWorkers.stream()
+                .map(worker -> new UserDTO(worker,
+                        userService.getUserProfilePicPath(worker)))
+                .toList();
     }
 }
