@@ -307,8 +307,7 @@ public class LocationValidator {
      * @return returns true if each location attribute format and length is valid,  false if not
      */
     public boolean validFormatJobLocation(String suburb, String city, Map<String, String> errors) {
-        boolean isValid = true;
-        isValid = checkRequiredJobFieldsNotNull(city, errors);
+        boolean isValid = checkRequiredJobFieldsNotNull(city, errors);
         if (!validateField(city, errors, CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME,
                 CITY_MAX_CHAR_EXCEEDED, CITY_MAX_CHAR_LIMIT, this::isValidCityFormatWithNumbers)) {
             isValid = false;

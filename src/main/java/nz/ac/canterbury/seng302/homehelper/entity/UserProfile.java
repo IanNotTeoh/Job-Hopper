@@ -68,6 +68,10 @@ public class UserProfile {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    @ManyToMany(mappedBy = "jobWorkers", fetch = FetchType.LAZY)
+    private List<JobPosting> jobsWorkedOn;
+
+
     /**
      * This column here is to make sure the user maintains consistent.
      * While using it, each transaction that reads user data holds the value of the version property. (when fetching)
@@ -241,6 +245,10 @@ public class UserProfile {
         } else {
             return "/images/default_profile.png";
         }
+    }
+
+    public List<JobPosting> getJobsWorkedOn() {
+        return jobsWorkedOn;
     }
 
     public String getPassword() {

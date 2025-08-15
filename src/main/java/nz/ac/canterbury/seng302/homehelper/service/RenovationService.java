@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -30,13 +32,15 @@ public class RenovationService {
     private final RoomRepository roomRepository;
     private final JobRepository jobRepository;
     private final EntityManager entityManager;
+    private final JobPostingRepository jobPostingRepository;
 
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, JobRepository jobRepository, EntityManager entityManager) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, JobRepository jobRepository, EntityManager entityManager, JobPostingRepository jobPostingRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.jobRepository = jobRepository;
         this.entityManager = entityManager;
+        this.jobPostingRepository = jobPostingRepository;
     }
 
     public RenovationRecord addRenovationRecord(RenovationRecord recordToBeSaved) {
@@ -83,6 +87,14 @@ public class RenovationService {
 
         for (Job job : renovationRecord.getJobs()) {
             job.getRooms().clear();
+            JobPosting jobPosting = job.getJobPosting();
+            if (jobPosting != null) {
+                jobPosting.getJobApplications().clear();
+                jobPosting.getJobWorkers().clear();
+                jobPosting.getNotifications().clear();
+                jobPosting.getSubscriptions().clear();
+                jobPostingRepository.save(jobPosting);
+            }
             jobRepository.save(job);
         }
         entityManager.flush();
@@ -204,7 +216,7 @@ public class RenovationService {
             roomRepository.save(room);
         }
     }
-    
+
     /**
      * Gets all rooms for a given renovation.
      *
