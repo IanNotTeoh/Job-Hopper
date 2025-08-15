@@ -47,3 +47,9 @@ Feature: Reject Accept Applicants
     When I click the cancel button on approve confirmation
     Then the popup is closed
     And the remaining applicants stay in the list of applicants
+
+
+  Scenario: AC12 - Cancel accept
+    Given I click the approve button for an applicant
+    And I click the accept button as confirmation
+    Then I can see details of workers assigned to the job

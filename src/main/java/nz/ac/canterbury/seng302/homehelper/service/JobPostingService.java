@@ -160,6 +160,16 @@ public class JobPostingService {
         return false;
     }
 
+    /**
+     * Converts a list of job workers into a list of {@link UserDTO} objects
+     * containing only the necessary information for display in the HTML view.
+     * <p>
+     * This helps avoid overfetching by including only essential fields
+     * such as the user's name, ID, and profile image path.
+     *
+     * @param jobWorkers the list of {@link UserProfile} instances representing the workers for a posted job
+     * @return a list of {@link UserDTO} objects with the display-ready worker information
+     */
     public List<UserDTO> getJobWorkersDTO(List<UserProfile> jobWorkers) {
        return jobWorkers.stream()
                 .map(worker -> new UserDTO(worker,
