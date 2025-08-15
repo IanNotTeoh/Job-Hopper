@@ -489,6 +489,47 @@ class JobValidatorTest {
         Map<String, String> errors =  jobValidator.validateJobPost("100","5",
                 null,"Rancagua",50L);
         assertTrue(errors.isEmpty());
-
+    }
+    @Test
+    void UserTryToPostJob_EnterEmptyNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("","5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterNullNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost(null,"5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterEmptyNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2"," ",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterNullNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2",null,
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterMathExperionsNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","e",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_LettersNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("fdsafa","5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 }
