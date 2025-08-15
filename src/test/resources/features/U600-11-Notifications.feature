@@ -24,3 +24,19 @@ Feature: Notifications
     Given I have notifications
     When I am on the notifications page
     Then I see my notifications grouped under clear labels such as "Today", "Yesterday" or "Older"
+
+  Scenario: AC8 - Owner receives notifications on new applicant
+    When another user applies to my job
+    Then I receive a notification of the application
+    And the applicant is subscribed to the job
+
+  Scenario: AC8 - Applicant receives acceptance notification
+    And I have already applied for a job
+    When the owner accepts me for the job
+    Then I receive a notification telling me I got accepted
+
+  Scenario: AC8 - Applicant receives rejection notification
+    And I have already applied for a job
+    When the owner rejects me for the job
+    Then I receive a notification telling me I got rejected
+    And I am no longer subscribed to the job posting
