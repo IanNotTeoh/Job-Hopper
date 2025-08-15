@@ -4,6 +4,7 @@ const jackpotPrefix = document.head.getAttribute("data-context-path") || "";
 const jackpotSockUrl = `${jackpotPrefix}/ws`;
 const jackpotPoolText = document.getElementById("jackpotPool");
 let jackpotStompClient = null;
+let reconnectDelay = 500;
 
 function updateDisplay(amountToDisplay) {
     // TODO: USE GSAP TO ANIMATE NICELY
@@ -28,6 +29,17 @@ function onSuccessfulJackpotConnection() {
     subscribeToJackpot();
 }
 
+
+/**
+ * Waits a while before trying to connect again, increase reconnect delay
+ * exponentially
+ */
+function onErrorJackpotConnection(err) {
+    console.error('STOMP JACKPOT connection to websocket error:', err)
+    setTimeout(connectToJackpotStomp, Math.min(reconnectDelay, 10000));
+    reconnectDelay *= 2;
+}
+
 function connectToJackpotStomp() {
     if (hasConnectedToJackpot) {
         console.log('Already connected to Web Socket For Jackpot');
@@ -39,7 +51,7 @@ function connectToJackpotStomp() {
     jackpotStompClient.connect(
         {},
         onSuccessfulJackpotConnection,
-        err => console.error('STOMP JACKPOT connection to websocket error:', err)
+        err => onErrorJackpotConnection(err)
     );
 }
 
