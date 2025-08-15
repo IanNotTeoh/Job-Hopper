@@ -487,7 +487,7 @@ class JobValidatorTest {
     @Test
     void UserTryToPostJob_EnterCorrectNumberOfPoints_ErrorMessageDisplay(){
         Map<String, String> errors =  jobValidator.validateJobPost("100","5",
-                null,"Rancagua",50L);
+                null,"Rancagua",10000L);
         assertTrue(errors.isEmpty());
     }
     @Test
