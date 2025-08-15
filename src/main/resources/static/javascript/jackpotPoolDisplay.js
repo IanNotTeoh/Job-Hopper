@@ -55,9 +55,24 @@ function connectToJackpotStomp() {
     );
 }
 
+function disconnectFromJackpotConnection() {
+    if (!hasConnectedToJackpot) {
+        console.log('Error trying to disconnect: Client is already disconnected from Jackpot');
+        return;
+    }
+    try {
+        jackpotStompClient.disconnect()
+        console.log("Successfully disconnected from Jackpot")
+    } catch (e) {
+        console.error('Error trying to disconnect from Jackpot: ', e)
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     if (hasConnectedToJackpot) {
         return;
     }
     connectToJackpotStomp();
 });
+
+window.addEventListener("beforeunload", disconnectFromJackpotConnection)
