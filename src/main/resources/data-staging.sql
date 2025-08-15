@@ -4191,7 +4191,7 @@ WHERE job.name = 'Job 100'
                     AND room_id = 1);
 
 -- MAKE ALL JOHNS JOBS POSTED
-INSERT INTO job_posting (job_id, requested_people, point_value, total_stored_points)
+INSERT INTO job_posting (job_id, requested_people, point_value)
 SELECT j.job_id, 1, 50, 50
 FROM job j
 WHERE NOT EXISTS (

@@ -26,9 +26,6 @@ public class JobPosting {
     @Column(nullable = false)
     private int pointValue;
 
-    @Column
-    private int totalStoredPoints;
-
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_workers",
@@ -73,7 +70,6 @@ public class JobPosting {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
-        this.totalStoredPoints = points * people;
     }
 
     public List<Notification> getNotifications() {
@@ -159,10 +155,6 @@ public class JobPosting {
     }
 
     public int getTotalStoredPoints() {
-        return totalStoredPoints;
-    }
-
-    public void setTotalStoredPoints(int totalStoredPoints) {
-        this.totalStoredPoints = totalStoredPoints;
+        return this.pointValue * this.requestedPeople;
     }
 }

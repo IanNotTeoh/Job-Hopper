@@ -841,7 +841,7 @@ public class RenovationJobController {
                 subscriptionService.subscribe(jobOwnerSubscription);
 
                 int deductedPoints = -1 * jobPosting.getRequestedPeople() * jobPosting.getPointValue();
-                pointsService.changeUserPoints(userService.getUserById(userId).get(), deductedPoints);
+                pointsService.changeUserPoints(userId, deductedPoints);
 
             } catch (Exception e) {
                 logger.error(e.getMessage());
@@ -1215,7 +1215,7 @@ public class RenovationJobController {
             try {
                 job.setCompleted(true);
                 jobService.updateJob(job);
-                pointsService.distributeFromJobCompletion(job.getJobPosting());
+                pointsService.distributeFromJobCompletion(job.getJobPosting().getJobPostingId());
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
