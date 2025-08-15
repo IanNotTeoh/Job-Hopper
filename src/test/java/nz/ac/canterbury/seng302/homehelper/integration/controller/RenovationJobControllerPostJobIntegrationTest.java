@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.springframework.test.util.AssertionErrors.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -56,6 +58,8 @@ class RenovationJobControllerPostJobIntegrationTest {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private RenovationRepository renovationRepository;
+    @Autowired
+    private UserService userService;
 
     @BeforeEach
     void resetRepository() {
@@ -388,4 +392,64 @@ class RenovationJobControllerPostJobIntegrationTest {
         Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertTrue(deletedJobPosting.isPresent());
     }
+    @Test
+    void testSubmitPostJobForm_WithOutEnoughPoint_ErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "12";
+        String testWorkers = "44";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
+                .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "You do not have enough points"));
+        Assertions.assertTrue(userService.getUserById(validUser.getUid()).get().getPoints()==50L );
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithOutEnoughPointAndCharacterPoint_ErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "fdsafdsa";
+        String testWorkers = "44";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
+                .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "Number of points contains invalid characters."));
+        Assertions.assertTrue(userService.getUserById(validUser.getUid()).get().getPoints()==50L );
+    }
+    @Test
+    void testSubmitPostJobForm_WithOutEnoughPointAndCharacterWorker_ErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "33";
+        String testWorkers = "fasfadsfdsa";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attributeExists(JOB_NUM_WORKERS_ERROR_ATTRIBUTE))
+                .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, "Number of people must be an integer."));
+
+        Assertions.assertTrue(userService.getUserById(validUser.getUid()).get().getPoints()==50L );
+    }
+
 }
