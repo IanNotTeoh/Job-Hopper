@@ -220,6 +220,17 @@ public class JobValidator {
         addErrorsToMap(errors, errorAttribute, errorMessage);
     }
 
+    /**
+     * Validates a job posting form: location, points per worker, number of workers,
+     * and whether the user has enough points. Returns a map of validation errors.
+     *
+     * @param jobPoints  points to pay per worker (string)
+     * @param numWorkers number of workers requested (string)
+     * @param suburb     job suburb
+     * @param city       job city
+     * @param userPoint  user's available points balance
+     * @return a map of field keys to error messages (empty if valid)
+     */
     public Map<String, String> validateJobPost(String jobPoints,
                                                String numWorkers,
                                                String suburb, String city,
@@ -232,6 +243,13 @@ public class JobValidator {
         return errors;
     }
 
+    /**
+     * Validates the points-per-worker value.
+     * Adds an error if the value is empty, non-numeric, or not in [1, 100].
+     *
+     * @param pointsStr points per worker (string)
+     * @param errors    map to collect validation errors
+     */
     private void validateJobPoints(String pointsStr, Map<String, String> errors) {
         if (pointsStr == null || pointsStr.isEmpty()) {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_EMPTY_ERROR);
@@ -249,10 +267,30 @@ public class JobValidator {
         }
     }
 
-    private void validateUserHasEnoughPoints(String jobPoints,
-                                             String numWorkers,
-                                             Map<String, String> errors,
-                                             Long userPoints) {
+    /**
+     * Helper method to check if the user has enough point to pay the workers
+     * <p>This check is only performed if {@code jobPoints} and {@code numWorkers}
+     * have already passed their own validations (i.e., no entries exist in
+     * {@code errors} for {@code JOB_POINTS_ERROR_ATTRIBUTE} or
+     * {@code JOB_NUM_WORKERS_ERROR_ATTRIBUTE}).</p>
+     *
+     * <p>If the computed total cost {@code (jobPoints × numWorkers)} exceeds
+     * {@code userPoints}, an error is added to {@code errors} under
+     * {@code JOB_POINTS_ERROR_ATTRIBUTE} with the message
+     * {@code INSUFFICIENT_POINTS_ERROR}.
+     * If and error is present on the error list related
+     * </p>
+     *
+     *
+     * @param jobPoints   points to pay per worker, as a numeric string (e.g. {@code "10"})
+     * @param numWorkers  number of workers requested, as a numeric string (e.g. {@code "3"})
+     * @param errors      mutable map to collect validation errors; this method may add entries
+     * @param userPoints  the user's available points balance (must be non-null)
+     */
+    public void validateUserHasEnoughPoints(String jobPoints,
+                                            String numWorkers,
+                                            Map<String, String> errors,
+                                            Long userPoints) {
         if (! errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
                 && !errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE)) {
 
@@ -266,6 +304,13 @@ public class JobValidator {
 
     }
 
+    /**
+     * Validates the number of workers.
+     * Adds an error if the value is empty, non-numeric, or not in [1, 100].
+     *
+     * @param numWorkersStr number of workers (string)
+     * @param errors        map to collect validation errors
+     */
     private void validateNumWorkers(String numWorkersStr, Map<String, String> errors) {
         if (numWorkersStr == null || numWorkersStr.isEmpty()) {
             addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_EMPTY_ERROR);

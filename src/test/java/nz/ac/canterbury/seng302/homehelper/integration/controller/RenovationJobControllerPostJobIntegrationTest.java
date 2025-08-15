@@ -266,7 +266,7 @@ class RenovationJobControllerPostJobIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        String testPoints = "19";
+        String testPoints = "2";
         String testWorkers = "23";
 
         mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())

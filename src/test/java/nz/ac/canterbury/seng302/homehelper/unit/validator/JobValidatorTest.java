@@ -422,4 +422,73 @@ class JobValidatorTest {
 
         assertFalse(errors.isEmpty(), "invalid num workers should produce validation errors: " + errors);
     }
+
+    @Test
+    void UserTryToPostJob_ButDoesNotHaveEnoughPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("10","6",null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_HasExactlyEnoughPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("10","5",
+                null,"Rancagua",50L);
+        assertTrue(errors.isEmpty());
+    }
+    @Test
+    void UserTryToPostJob_EnterNegativeNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("-10","5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterNegativeNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","-5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterZeroNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","0",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterOver100NumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","101",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterOverCorrectNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","4",
+                null,"Rancagua",50L);
+        assertTrue(errors.isEmpty());
+
+    }
+    @Test
+    void UserTryToPostJob_EnterZeroNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("0","5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterOver100NumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("110","5",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_EnterCorrectNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("100","5",
+                null,"Rancagua",50L);
+        assertTrue(errors.isEmpty());
+
+    }
 }
