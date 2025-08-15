@@ -11,6 +11,8 @@ import org.webjars.NotFoundException;
 
 import java.util.List;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JOB_TOPIC;
+
 /**
  * Service class responsible for managing subscriptions.
  * <p>
@@ -53,13 +55,13 @@ public class SubscriptionService {
      * The message is broadcast on a topic formatted as "/topic/job/{jobPostingId}/{role}".
      *
      * @param subscription the subscription containing job and role information
-     * @param message the notification message to send
+     * @param message      the notification message to send
      */
     public void sendJobNotification(Subscription subscription, String message) {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
-        String role        = subscription.getType();
+        String role = subscription.getType();
         // broadcast to everyone in a role
-        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, message);
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/" + role, message);
     }
 
 
@@ -81,7 +83,7 @@ public class SubscriptionService {
     /**
      * Retrieves a subscription by user ID and job posting ID.
      *
-     * @param userId the user ID to filter subscriptions
+     * @param userId       the user ID to filter subscriptions
      * @param jobPostingId the job posting ID to filter subscriptions
      * @return the subscription matching the user ID and job posting ID, or null if none found
      */

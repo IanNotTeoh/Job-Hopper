@@ -70,6 +70,7 @@ public class JackpotTransactionService {
      *
      * @return current jackpot amount
      */
+    @Transactional(readOnly = true)
     public long getCurrentJackpotAmount() {
         return jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).map(Jackpot::getAmount).orElse(0L);
     }

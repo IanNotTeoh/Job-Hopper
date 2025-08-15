@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JACKPOT_DISPLAY_TOPIC;
+
 @Service
 public class SpinService {
     /**
@@ -95,7 +97,7 @@ public class SpinService {
      *
      * @return the current jackpot pool amount
      */
-    public long getCurrentJackpotAmount() {
+    public Long getCurrentJackpotAmount() {
         return jackpotTransactionService.getCurrentJackpotAmount();
     }
 
@@ -116,6 +118,6 @@ public class SpinService {
      * @param amount the new amount to display
      */
     private void broadcast(long amount) {
-        messenger.convertAndSend("/topic/jackpot", new JackpotPoolUpdate(amount));
+        messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(amount));
     }
 }
