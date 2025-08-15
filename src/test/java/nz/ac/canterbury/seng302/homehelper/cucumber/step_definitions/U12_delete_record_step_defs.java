@@ -61,7 +61,7 @@ public class U12_delete_record_step_defs {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    @Before("@delete-record")
+    @Before
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
