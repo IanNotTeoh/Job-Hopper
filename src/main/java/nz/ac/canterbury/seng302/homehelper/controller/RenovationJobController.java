@@ -575,9 +575,7 @@ public class RenovationJobController {
         if (jobPosting != null) {
             model.addAttribute("jobPoints", jobPosting.getPointValue());
             model.addAttribute("jobWorkers", jobPostingService.getJobWorkersDTO(jobPosting.getJobWorkers()));
-//            if (!jobPostingService.getJobWorkersDTO(jobPosting.getJobWorkers()).isEmpty()) {
-//                logger.info(jobPostingService.getJobWorkersDTO(jobPosting.getJobWorkers()).get(0).getApplicantName());
-//            }
+            model.addAttribute("jobPostingId", jobPosting.getJobPostingId());
             if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
                 model.addAttribute("jobPostingApplicants", jobApplicationService.getJobApplicationDTOs(jobPosting.getJobApplications()));
             }
@@ -595,9 +593,6 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
-            if (jobPosting != null) {
-                model.addAttribute("jobPostingId", jobPosting.getJobPostingId());
-            }
             return "jobDetails";
         }
         return REDIRECT_HOME;
