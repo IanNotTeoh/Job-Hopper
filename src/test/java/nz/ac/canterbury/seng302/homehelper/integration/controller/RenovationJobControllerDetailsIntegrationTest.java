@@ -74,7 +74,6 @@ class RenovationJobControllerDetailsIntegrationTest {
     @Autowired
     private UserService userService;
 
-
     @BeforeEach
     void resetRepository() {
         userRepository.deleteAll();
@@ -90,7 +89,6 @@ class RenovationJobControllerDetailsIntegrationTest {
     }
 
     private void beforeSetupForJobWithWorkers(){
-
         userRepository.save(validUserOwner);
         userRepository.save(validWorker);
 
