@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import nz.ac.canterbury.seng302.homehelper.notifications.CreateNotificationEvent;
 import nz.ac.canterbury.seng302.homehelper.notifications.RemoveNotificationEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.WebsocketEventType;
+import nz.ac.canterbury.seng302.homehelper.record.WebsocketEventPayload;
 import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -59,8 +61,10 @@ public class SubscriptionService {
     public void sendJobNotification(Subscription subscription, String message) {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
         String role        = subscription.getType();
+
+        WebsocketEventPayload eventPayload = new WebsocketEventPayload(WebsocketEventType.NOTIFICATION_ADDED, message);
         // broadcast to everyone in a role
-        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, message);
+        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, eventPayload);
     }
 
 
