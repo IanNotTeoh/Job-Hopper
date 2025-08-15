@@ -1,3 +1,4 @@
+gsap.registerPlugin(gsap.MotionPathPlugin);
 let hasConnectedToJackpot = false;
 
 const jackpotPrefix = document.head.getAttribute("data-context-path") || "";
@@ -7,8 +8,19 @@ let jackpotStompClient = null;
 let reconnectDelay = 500;
 
 function updateDisplay(amountToDisplay) {
-    // TODO: USE GSAP TO ANIMATE NICELY
-    jackpotPoolText.textContent = amountToDisplay.toLocaleString();
+    const currentValue = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
+    const targetValue = Number(amountToDisplay) || 0;
+    gsap.killTweensOf(jackpotPoolText);
+    const obj = {val: currentValue};
+
+    gsap.to(obj, {
+        val: targetValue,
+        duration: 1.5,
+        ease: "power2.out",
+        onUpdate: () => {
+            jackpotPoolText.textContent = Math.round(obj.val).toLocaleString();
+        }
+    });
 }
 
 function subscribeToJackpot() {
