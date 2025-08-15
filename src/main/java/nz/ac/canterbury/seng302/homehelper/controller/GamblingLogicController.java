@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.persistence.OptimisticLockException;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinRequest;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
@@ -7,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,8 +47,13 @@ public class GamblingLogicController {
                     .body(null);
         }
         // TODO: ADD SPIN VALIDATION HERE
-        SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints());
-        logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
-        return ResponseEntity.ok(outcome);
+        try {
+            SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints());
+            logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
+            return ResponseEntity.ok(outcome);
+        } catch (OptimisticLockException | OptimisticLockingFailureException e) {
+            logger.warn("Optimistic lock failure: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
+        }
     }
 }

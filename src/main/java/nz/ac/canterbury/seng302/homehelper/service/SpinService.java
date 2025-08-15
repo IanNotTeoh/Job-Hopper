@@ -1,15 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.record.JackpotPoolUpdate;
+import nz.ac.canterbury.seng302.homehelper.record.JackpotWonUpdate;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-
-import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JACKPOT_DISPLAY_TOPIC;
 
 @Service
 public class SpinService {
@@ -59,17 +57,17 @@ public class SpinService {
             /* 28 */ "0.5",
             /* 29 */ "0"
     };
-    private final SimpMessagingTemplate messenger;
     private final JackpotTransactionService jackpotTransactionService;
     private final PointsService pointsService;
+    private final ApplicationEventPublisher events;
     SecureRandom random = new SecureRandom();
 
     @Autowired
-    public SpinService(SimpMessagingTemplate messenger, JackpotTransactionService jackpotTransactionService, PointsService pointsService) {
-        this.messenger = messenger;
+    public SpinService(ApplicationEventPublisher events, JackpotTransactionService jackpotTransactionService, PointsService pointsService) {
         this.jackpotTransactionService = jackpotTransactionService;
         this.jackpotTransactionService.ensureSingletonRow();
         this.pointsService = pointsService;
+        this.events = events;
     }
 
     /**
@@ -97,7 +95,6 @@ public class SpinService {
         }
     }
 
-
     /**
      * Fetches the current jackpot pool amount
      *
@@ -107,25 +104,55 @@ public class SpinService {
         return jackpotTransactionService.getCurrentJackpotAmount();
     }
 
+    /**
+     * Adds the amount to the jackpot
+     *
+     * @param amount amount to add to the jackpot pool
+     * @return the new jackpot pool amount
+     */
     public long addToJackpotAmount(long amount) {
         return jackpotTransactionService.addToPool(amount);
     }
 
+    /**
+     * Get's the current jackpot count and resets it to zero
+     * updates the user points
+     * once that is done, fire a JackpotWonUpdate for {@link nz.ac.canterbury.seng302.homehelper.notifications.JackpotWonListener}
+     *
+     * @param userId the user id that spun the jackpot
+     * @return the result string
+     */
     @Transactional
     public String handleJackpot(Long userId) {
-        long currentJackpot = getCurrentJackpotAmount();
-        long newJackpotAmount = jackpotTransactionService.resetToZero();
+        long currentJackpot = jackpotTransactionService.getJackpotCountAndResetToZero();
         pointsService.changeUserPoints(userId, currentJackpot);
-        broadcast(newJackpotAmount);
-        return String.format("YOU WON THE JACKPOT. YOU'VE GAINED %d.", currentJackpot);
+        events.publishEvent(new JackpotWonUpdate(0L));
+        return String.format("YOU WON THE JACKPOT. YOU'VE GAINED %d points.", currentJackpot);
     }
 
+    /**
+     * Takes in the outcomeString like "0.5x" and points changed to format it into the result string
+     * to display as the spin status
+     *
+     * @param outcomeString string of the result Eg: "0.6x"
+     * @param pointsChanged points changed
+     * @return
+     */
     private String formatOutcomeString(String outcomeString, long pointsChanged) {
         String action = pointsChanged >= 0 ? "gained" : "lost";
         long absolutePoints = Math.abs(pointsChanged);
-        return String.format("You rolled a %s, you've %s %d.", outcomeString, action, absolutePoints);
+        return String.format("You rolled a %s, you've %s %d points.", outcomeString, action, absolutePoints);
     }
 
+    /**
+     * Handles the spin outcome. Calculates the points gain/loss depending on the outcomeIndex and wagerAmount.
+     * If the user lost points, it is added to the Jackpot pool/
+     *
+     * @param outcomeIndex index on the wheel for the outcome of the spin
+     * @param userId       the user id of the user that spun the wheel
+     * @param wagerAmount  the amount of points wagered
+     * @return the formatted result string to display in the status
+     */
     private String handleOutcome(int outcomeIndex, long userId, long wagerAmount) {
         if (outcomeIndex == JACKPOT_INDEX) {
             return null;
@@ -140,14 +167,5 @@ public class SpinService {
             pointsService.changeUserPoints(userId, differenceInUserPoints);
             return formatOutcomeString(outcomeString, differenceInUserPoints);
         }
-    }
-
-    /**
-     * Broadcasts the new amount to all users listening in for /topic/jackpot
-     *
-     * @param amount the new amount to display
-     */
-    private void broadcast(long amount) {
-        messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(amount));
     }
 }

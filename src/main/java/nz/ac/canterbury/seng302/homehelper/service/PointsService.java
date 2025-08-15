@@ -1,12 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.persistence.OptimisticLockException;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PointsService {
+    private static final int MAX_RETRIES = 5;
     private final UserService userService;
     Logger logger = LoggerFactory.getLogger(JobApplicationService.class);
 
@@ -22,12 +25,21 @@ public class PointsService {
      * @param userId       The if of the user that we are changing the points total of
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
      */
+    @Transactional
     public void changeUserPoints(Long userId, Long pointsChange) {
-        UserProfile user = userService.getUserById(userId).orElse(null);
-        if (user != null) {
-            Long currentPoints = user.getPoints();
-            user.setPoints(currentPoints + pointsChange);
-            userService.updateUser(user);
+        int attempt = 0;
+        while (true) {
+            try {
+                UserProfile user = userService.getUserById(userId).orElse(null);
+                if (user != null) {
+                    long currentPoints = user.getPoints();
+                    user.setPoints(currentPoints + pointsChange);
+                    userService.updateUser(user);
+                }
+                return;
+            } catch (OptimisticLockException e) {
+                if (++attempt >= MAX_RETRIES) throw e;
+            }
         }
     }
 

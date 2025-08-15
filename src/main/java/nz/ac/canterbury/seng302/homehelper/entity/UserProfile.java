@@ -69,6 +69,18 @@ public class UserProfile {
     private Location location;
 
     /**
+     * This column here is to make sure the user maintains consistent.
+     * While using it, each transaction that reads user data holds the value of the version property. (when fetching)
+     * Before the transaction wants to make an update, it checks the version property again. (calling .update() or .save())
+     * If the value has changed in the meantime, an OptimisticLockException is thrown.
+     * Otherwise, the transaction commits the update and increments a value version property.
+     * <p>
+     * DO NOT SET THE VALUE, SPRING JPA WILL HANDLE THE AUTOMATED SETTING
+     */
+    @Version
+    private long version;
+
+    /**
      * Constructor required by JPA for entity instantiation
      **/
     public UserProfile() {
@@ -280,15 +292,23 @@ public class UserProfile {
         this.points = points;
     }
 
-    public Long getTicketBalance() {return ticketBalance; }
+    public Long getTicketBalance() {
+        return ticketBalance;
+    }
 
-    public void setTicketBalance(Long ticketBalance) {this.ticketBalance = ticketBalance; }
+    public void setTicketBalance(Long ticketBalance) {
+        this.ticketBalance = ticketBalance;
+    }
 
-    public LocalDate getLastDailyTicketDate() {return lastDailyTicketDate; }
+    public LocalDate getLastDailyTicketDate() {
+        return lastDailyTicketDate;
+    }
 
     /**
-     *  Sets the day of when user last claimed their daily tickets.
-     *  MUST BE IN PAST/CURRENT DATE
+     * Sets the day of when user last claimed their daily tickets.
+     * MUST BE IN PAST/CURRENT DATE
      */
-    public void setLastDailyTicketDate(LocalDate lastDailyTicketDate) {this.lastDailyTicketDate = lastDailyTicketDate; }
+    public void setLastDailyTicketDate(LocalDate lastDailyTicketDate) {
+        this.lastDailyTicketDate = lastDailyTicketDate;
+    }
 }

@@ -7,6 +7,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * This is a service class made to ensure secure read/write to the jackpot entity.
+ * All functions that write to the database will check the version of the database each time.
+ * <p>
+ * Before each write, it fetches a snapshot of the {@link Jackpot}, it then does the changes locally
+ * and attempts to save it to the database
+ * <p>
+ * When it saves, it checks to see if the version in the database has changed, if so, it repeats the read/write process
+ */
 @Service
 public class JackpotTransactionService {
     private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
@@ -40,29 +49,33 @@ public class JackpotTransactionService {
     }
 
     /**
-     * Resets the jackpot amount to zero
-     */
-    @Transactional
-    public long resetToZero() {
-        int attempt = 0;
-        while (true) {
-            try {
-                Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-                jackpot.setAmount(0L);
-                jackpotRepository.saveAndFlush(jackpot);
-                return 0L;
-            } catch (OptimisticLockException e) {
-                if (++attempt >= MAX_RETRIES) throw e;
-            }
-        }
-    }
-
-    /**
      * Checks to see if the jackpot entity has been created, if not, create one
      */
     @Transactional
     protected void ensureSingletonRow() {
         jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(10000L)));
+    }
+
+    /**
+     * Gets the current jackpot amount, then attempts to set the jackpot to 0. If it sees that the jackpot has changed
+     * in between the time it called .findBySingletonKey() and saveAndFlush(), retry the whole sequence
+     *
+     * @return the current jackpot count
+     */
+    @Transactional
+    public long getJackpotCountAndResetToZero() {
+        int attempt = 0;
+        while (true) {
+            try {
+                Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
+                long payout = jackpot.getAmount();
+                jackpot.setAmount(0L);
+                jackpotRepository.saveAndFlush(jackpot);
+                return payout;
+            } catch (OptimisticLockException e) {
+                if (++attempt >= MAX_RETRIES) throw e;
+            }
+        }
     }
 
     /**
