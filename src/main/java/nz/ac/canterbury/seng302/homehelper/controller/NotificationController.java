@@ -130,7 +130,7 @@ public class NotificationController {
     @GetMapping(path = "/notifications/latest-id/{userId}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Long> getLatestNotificationId(@PathVariable Long userId) {
-        logger.info("GET /notifications/latest-id/{userId}");
+        logger.info("GET /notifications/latest-id/{}", userId);
         Optional<Notification> newNotificationOptional = notificationService.getLatestNotificationByUserId(userId);
         return newNotificationOptional.map(notification -> ResponseEntity.ok(notification.getNotificationId())).orElseGet(() -> ResponseEntity.ok(-1L));
     }

@@ -566,7 +566,7 @@ public class RenovationJobController {
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     @RequestParam(required = false) Long notificationId,
                                     Model model) {
-        logger.info("GET /renovation/{userId}/job/{jobId}");
+        logger.info("GET /renovation/{}/job/{}", userId, jobId);
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
         updateModelIfAuthUserIsApplicant(userId, jobId, model);
         if (redirect != null) return redirect;
