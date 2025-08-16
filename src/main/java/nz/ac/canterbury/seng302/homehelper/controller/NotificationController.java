@@ -91,6 +91,16 @@ public class NotificationController {
         return "notifications.html";
     }
 
+
+    /**
+     * Renders the notification component for a specified notification ID, if the user is authorized and valid.
+     * Includes necessary data and attributes for the notification's context.
+     *
+     * @param notificationId The ID of the notification to be retrieved and displayed.
+     * @param model          The Spring MVC model to which attributes are added for rendering the notification component.
+     * @return A string representing the HTML fragment of the notification component. If the user is not authenticated or valid,
+     *         redirects to the login page.
+     */
     @GetMapping(value = "/notifications/component/{notificationId}", produces = MediaType.TEXT_HTML_VALUE)
     public String notificationComponent(@PathVariable Long notificationId, Model model) {
 

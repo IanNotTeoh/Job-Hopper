@@ -16,6 +16,7 @@
 }
 
 .notification-container {
+    max-width: 100%;
     border: 1px solid rgba(0,0,0,.08);
     border-radius: .75rem;
     box-shadow: 0 2px 8px rgba(0,0,0,.06);
@@ -23,7 +24,7 @@
 }
 
 .panel-scroll {
-    max-height: clamp(260px, 60dvh, 1100px);
+    max-height: clamp(260px, 55dvh, 1000px);
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -42,4 +43,21 @@
 
 .notification-slide {
     animation: slideIn 0.4s ease-out;
+}
+
+.notification-title {
+    margin-left: 25px;
+}
+
+.notification-image-container {
+    width: 96px;
+    height: 72px;
+}
+
+.notification-image {
+    object-fit: cover;
+}
+
+.notification-job-name {
+    word-break: break-word;
 }

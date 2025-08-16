@@ -7,8 +7,7 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Job Details</title>
-    <link rel="stylesheet"
-          th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
     <link rel="stylesheet" th:href="@{/css/tagDisplay.css}">
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
@@ -18,8 +17,7 @@
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/jobApplicationForm.js}"></script>
     <script th:src="@{/javascript/openApplicantsTab.js}"></script>
-    <link rel="stylesheet"
-          th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/javascript/jobPopup.js}"></script>
     <script th:src="@{/javascript/markJobCompletion.js}"></script>
 </head>
@@ -27,8 +25,7 @@
 <body id="pageWithNavbar">
 
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-<div class="d-flex justify-content-center align-items-start w-100"
-     id="viewRenovations">
+<div class="d-flex justify-content-center align-items-start w-100" id="viewRenovations">
     <div class="flex-grow-1 mx-5">
         <!-- Buttons -->
         <div class="mb-3 border-bottom pb-2
@@ -40,18 +37,18 @@
                th:if="${param.fromNotifications != null}">
                 &lt; Return to Notifications
             </a>
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary"
-               tabindex="0"
-               th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
-               th:unless="${fromSearch != null and fromSearch}">
-                &lt; Return to Renovation
-            </a>
-            <a class="btn btn-md btn-outline-primary outline-primary"
-               id="backToSearch" tabindex="0"
-               th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
-               th:if="${fromSearch != null and fromSearch}">
-                &lt; Return to Posted Jobs
-            </a>
+            <div th:if="${param.fromNotifications == null}">
+                <a class="btn btn-md btn-outline-primary" id="outlinePrimary" tabindex="0"
+                   th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
+                   th:unless="${fromSearch != null and fromSearch}">
+                    &lt; Return to Renovation
+                </a>
+                <a class="btn btn-md btn-outline-primary outline-primary" id="backToSearch" tabindex="0"
+                   th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
+                   th:if="${fromSearch != null and fromSearch}">
+                    &lt; Return to Posted Jobs
+                </a>
+            </div>
             <div class="d-flex flex-row flex-sm-row  gap-2 mt-2 mt-sm-0">
                 <div class="d-flex justify-content-end align-items-center"
                      th:if="${userOwnsJob} and ${isPosted} and ${!isCompleted}">
