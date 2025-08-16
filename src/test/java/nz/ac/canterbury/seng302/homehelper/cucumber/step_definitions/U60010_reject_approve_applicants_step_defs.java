@@ -198,11 +198,6 @@ public class U60010_reject_approve_applicants_step_defs {
         Assertions.assertEquals(applicantIds, workerIds);
     }
 
-    @Then("The job's applicants are notified of such by email, along with whether or not they have been selected for the job")
-    public void the_jobs_applicants_are_notified_of_such_by_email_along_with_whether_or_not_they_have_been_selected_for_the_job() {
-        // Not testable email
-    }
-
     @Given("That I am viewing the details page for another user’s posted job")
     public void that_i_am_viewing_the_details_page_for_another_users_posted_job() throws Exception {
         String request = "/renovation/{userId}/job/{jobId}";
