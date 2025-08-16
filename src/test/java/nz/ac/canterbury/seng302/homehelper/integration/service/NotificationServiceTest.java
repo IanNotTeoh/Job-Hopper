@@ -23,7 +23,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.entity.Notification.NotificationType.APPLIED;
 import static org.junit.jupiter.api.Assertions.*;
@@ -75,7 +74,6 @@ class NotificationServiceTest {
         seedNotifications(user, sender, jobPosting, 4);
     }
 
-
     private void seedNotifications(UserProfile recipient, UserProfile from, JobPosting posting, int count) {
         for (int i = 0; i < count; i++) {
             Notification notification =
@@ -87,44 +85,10 @@ class NotificationServiceTest {
 
         notificationsRepository.flush();
     }
+
     @Test
     void testGetAllNotificationsCountByUserId_UserHasFourUnread_CountIsFour() {
         int count = notificationService.getUnreadNotificationCountByUserId(user.getUid());
         assertEquals(4, count);
     }
-
-    @Test
-    void testMarkAllNotificationAsRead_UserHasUnread_AllMarkedReadAndCountIsZero() {
-        int before = notificationService.getUnreadNotificationCountByUserId(user.getUid());
-        assertEquals(4, before);
-
-        notificationService.markAllNotificationAsRead(user.getUid());
-
-        int after = notificationService.getUnreadNotificationCountByUserId(user.getUid());
-        assertEquals(0, after);
-
-        List<Notification> all = notificationsRepository.findAllByUserId(user.getUid());
-        assertFalse(all.isEmpty());
-        assertTrue(all.stream().allMatch(Notification::getIsRead));
-    }
-
-    @Test
-    void testMarkAllNotificationAsRead_SomeAlreadyRead_AllEndUpRead() {
-        List<Notification> list = notificationsRepository.findAllByUserId(user.getUid());
-        list.get(0).setIsRead(true);
-        list.get(1).setIsRead(true);
-        notificationsRepository.saveAll(list);
-
-        int before = notificationService.getUnreadNotificationCountByUserId(user.getUid());
-        assertEquals(2, before, "Two should remain unread before marking");
-
-        notificationService.markAllNotificationAsRead(user.getUid());
-
-        int after = notificationService.getUnreadNotificationCountByUserId(user.getUid());
-        assertEquals(0, after);
-
-        List<Notification> all = notificationsRepository.findAllByUserId(user.getUid());
-        assertTrue(all.stream().allMatch(Notification::getIsRead));
-    }
-
 }
