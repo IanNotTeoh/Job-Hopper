@@ -68,7 +68,8 @@ public class RenovationJobController {
                             JobPostingService jobPostingService,
                             JobApplicationService jobApplicationService,
                             NotificationService notificationService,
-                            SubscriptionService subscriptionService, PointsService pointsService) {
+                            SubscriptionService subscriptionService,
+                            PointsService pointsService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -1231,7 +1232,7 @@ public class RenovationJobController {
             try {
                 job.setCompleted(true);
                 jobService.updateJob(job);
-                pointsService.distributeFromJobCompletion(job.getJobPosting().getJobPostingId());
+                pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
