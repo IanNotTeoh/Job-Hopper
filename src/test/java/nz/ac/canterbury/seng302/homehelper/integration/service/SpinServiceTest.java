@@ -23,7 +23,6 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public class SpinServiceTest {
-    private static final String USER_EMAIL = "user@example.com";
     private static final String VALID_USER_PASSWORD = "Password123!";
     private static final Long JACKPOT_POOL_AMOUNT = 10000L;
     private static final int JACKPOT_INDEX = 0;
@@ -41,14 +40,13 @@ public class SpinServiceTest {
     private UserService userService;
     @Autowired
     private JackpotTransactionService jackpotTransactionService;
-    private int userCount = 0;
 
     private UserProfile currentUserProfile;
 
     @BeforeEach
     void setup() {
-        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", userCount + USER_EMAIL, VALID_USER_PASSWORD, 50L));
-        userCount++;
+        String uniqueEmail = "grey.rat+" + java.util.UUID.randomUUID() + "@gmail.com";
+        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, 50L));
         jackpotTransactionService.getJackpotCountAndResetToZero();
         jackpotTransactionService.addToPool(JACKPOT_POOL_AMOUNT);
     }

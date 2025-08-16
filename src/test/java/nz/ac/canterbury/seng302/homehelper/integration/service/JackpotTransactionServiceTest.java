@@ -35,7 +35,9 @@ public class JackpotTransactionServiceTest {
 
     @BeforeEach
     void setUp() {
-        jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(JACKPOT_STARTING_VALUE)));
+        Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(JACKPOT_STARTING_VALUE)));
+        jackpot.setAmount(JACKPOT_STARTING_VALUE);
+        jackpotRepository.save(jackpot);
     }
 
     @Test
