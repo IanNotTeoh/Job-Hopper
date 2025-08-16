@@ -1122,7 +1122,7 @@ public class RenovationJobController {
 
     /**
      * Rejects an applicant for a specific job posting. Notifies applicant of rejection and removes
-     *  applicants subscription to that job.
+     * applicants subscription to that job.
      * <p>
      * Note: The actual deletion of the job application entity is handled by
      * orphan removal configured in the persistence layer.
@@ -1154,7 +1154,7 @@ public class RenovationJobController {
             posting.setJobApplications(applications);
             jobPostingService.updateJobPosting(posting);
 
-            notifyApplicant(jobPostingId, ownerId,applicant,Notification.NotificationType.REJECTED);
+            notifyApplicant(jobPostingId, ownerId, applicant, Notification.NotificationType.REJECTED);
 
             return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
         } else {
@@ -1172,7 +1172,7 @@ public class RenovationJobController {
      * @param applicant the profile of the user who applied
      * @param owner     the profile of the job owner to notify
      */
-    public void notifyOwnerAndSubscribeApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
+    private void notifyOwnerAndSubscribeApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
         JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
 
         Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
@@ -1183,27 +1183,27 @@ public class RenovationJobController {
                         owner.getUid(),
                         jobPosting.getJobPostingId()
                 );
-        if (ownerSub.isPresent()) {
-            subscriptionService.sendJobNotification(
-                    ownerSub.get(),
-                    applicant.getFirstName() + " has applied to your job!"
-            );
-        }
+        ownerSub.ifPresent(subscription -> subscriptionService.sendJobNotification(
+                subscription,
+                applicant.getFirstName() + " has applied to your job!"
+        ));
     }
 
     /**
      * Sends a notification to the applicant indicating job status - accepted or rejected
      * If application rejected, applicant is unsubscribed to no longer receive notifications about that job
      *
-     * @param jobPostingId the ID of the job posting
-     * @param ownerId the ID of the owner of the job posting
-     * @param applicant the user that applied to the job posting
+     * @param jobPostingId      the ID of the job posting
+     * @param ownerId           the ID of the owner of the job posting
+     * @param applicant         the user that applied to the job posting
      * @param applicationStatus status of whether applicant is accepted or rejected
      */
-    public void notifyApplicant(Long jobPostingId, Long ownerId, UserProfile applicant, Notification.NotificationType applicationStatus) {
-        JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).get();
-        Long jobId = jobPosting.getAssociatedJob().getJobId();
-        UserProfile owner = userService.getUserById(ownerId).get();
+    private void notifyApplicant(Long jobPostingId, Long ownerId, UserProfile applicant, Notification.NotificationType applicationStatus) {
+        JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
+        if (jobPosting == null) {
+            return;
+        }
+        UserProfile owner = userService.getUserById(ownerId).orElse(null);
         Optional<Subscription> applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(applicant.getUid(), jobPostingId);
 
         if (applicantSubscription.isPresent()) {
