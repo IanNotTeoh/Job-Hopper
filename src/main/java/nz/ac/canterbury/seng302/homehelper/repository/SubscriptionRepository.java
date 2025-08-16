@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * SubscriptionRepository accessor using Spring's @link{CrudRepository}.
@@ -23,7 +24,7 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
      * @return the Subscription matching the user and job posting, or null if none found
      */
     @Query("SELECT s FROM Subscription s WHERE s.userProfile.uid = :subscriberId AND s.jobPosting.jobPostingId = :jobPostingId")
-    Subscription findByUserIdAndJobPostingId(@Param("subscriberId") Long subscriberId, @Param("jobPostingId") Long jobPostingId);
+    Optional<Subscription> findByUserIdAndJobPostingId(@Param("subscriberId") Long subscriberId, @Param("jobPostingId") Long jobPostingId);
 
 
     /**
