@@ -151,11 +151,11 @@ public class JobPostingService {
      * @param userId the ID of the user applying for the job
      * @return True if the user has already applied else False
      */
-    public boolean hasUserAppliedToPostedJob(Long jobId, long userId) {
+    public boolean hasUserAppliedOrAcceptedForPostedJob(Long jobId, long userId) {
         Optional<JobPosting> postedJob = jobPostingRepository.findJobPostingByJobId(jobId);
         if (postedJob.isPresent()) {
             Long postedJobId = postedJob.get().getJobPostingId();
-            return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
+            return jobPostingRepository.hasUserAppliedOrAcceptedForPostedJob(postedJobId, userId);
         }
         return false;
     }
