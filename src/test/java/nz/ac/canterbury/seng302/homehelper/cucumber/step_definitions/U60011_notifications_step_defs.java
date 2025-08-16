@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -171,172 +170,155 @@ public class U60011_notifications_step_defs {
     }
 
     // AC8
-    @And("I post the job")
+    @When("I post the job")
     public void iPostTheJob() throws Exception {
-        Long ownerId = cucumberTestContext.currentUser.getUid();
+        cucumberTestContext.ownerId =  cucumberTestContext.currentUser.getUid();
         Long jobId   = cucumberTestContext.currentJob.getJobId();
 
-        when(sessionValidator.isUserLoggedIn(ownerId)).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisJob(ownerId, jobId)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(cucumberTestContext.ownerId)).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.ownerId, jobId)).thenReturn(true);
 
         // later ensure applicant is not recognised as owner
         when(sessionValidator.isUserLoggedIn(cucumberTestContext.otherUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(
                 cucumberTestContext.otherUser.getUid(), jobId)).thenReturn(false);
 
+        assertEquals(0, subscriptionService.getAllSubscriptionsByUserId(cucumberTestContext.ownerId).size());
+
         cucumberTestContext.currentMvcResult =
                 cucumberTestContext.mockMvc.perform(
-                                post("/job/post/{userId}/{jobId}/confirm", ownerId, jobId)
+                                post("/job/post/{userId}/{jobId}/confirm", cucumberTestContext.ownerId, jobId)
                                         .with(csrf())
-                                        .sessionAttr("userId", ownerId) // since validator checks session attributes
+                                        .sessionAttr("userId", cucumberTestContext.ownerId) // since validator checks session attributes
                                         .param("jobPoints", "10")
                                         .param("numWorkers", "1")
                                         .param("suburb", "sub")
                                         .param("city", "burb")
                         )
                         .andExpect(status().is3xxRedirection())
-                        .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId))
+                        .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId + "/job/" + jobId))
                         .andReturn();
 
-        var subs = subscriptionService.getAllSubscriptionsByUserId(ownerId);
-        assertEquals(1, subs.size(), "Owner should gain a subscription on posting");
-        assertTrue(subs.stream().anyMatch(s ->
-                s.getJobPosting().getAssociatedJob().getJobId().equals(jobId)));
+        Long jobPostingId = jobPostingService.getJobPostingByJobId(jobId).get().getJobPostingId();
+        cucumberTestContext.postedJob = jobPostingService.getJobPostingById(jobPostingId).get();
+        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(cucumberTestContext.ownerId, jobPostingId).isPresent());
     }
 
     @And("an applicant has applied for the job")
     public void anApplicantHasAppliedForTheJob() throws Exception {
         Long jobId       = cucumberTestContext.currentJob.getJobId();
-        Long applicantId = cucumberTestContext.otherUser.getUid();
+        cucumberTestContext.applicantId = cucumberTestContext.otherUser.getUid();
 
-        // Controller “login” checks
-        when(sessionValidator.isUserLoggedIn(applicantId)).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisJob(applicantId, jobId)).thenReturn(false);
+        when(sessionValidator.isUserLoggedIn(cucumberTestContext.applicantId)).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.applicantId, jobId)).thenReturn(false);
 
         cucumberTestContext.mockMvc.perform(
-                        post("/job/{jobId}/application/{userId}", jobId, applicantId)
+                        post("/job/{jobId}/application/{userId}", jobId, cucumberTestContext.applicantId)
                                 .with(csrf())
                                 .with(user(cucumberTestContext.otherUser.getEmail()).roles("USER"))
-                                .sessionAttr("userId", applicantId)
+                                .sessionAttr("userId", cucumberTestContext.applicantId)
                                 .param("messageApplication", "I have applied for your job"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
-
-        // Assert existence via repository (don’t rely on the association)
-        boolean hasApp = jobApplicationRepository.findAll().stream()
-                .anyMatch(a -> a.getUser().getUid().equals(applicantId));
-        assertTrue(hasApp, "Expected an application from the other user");
     }
-
 
     @Then("the owner receives a notification of the application")
     public void theOwnerReceivesANotificationOfTheApplication() {
-        var ownerId = cucumberTestContext.currentUser.getUid();
-        var ownerNotifs = notificationService.getAllNotificationsByUserId(ownerId);
-        assertFalse(ownerNotifs.isEmpty());
+        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
+        List<Notification> ownerNotifs = notificationService.getAllNotificationsByUserId(cucumberTestContext.ownerId);
+
+        boolean hasExpectedNotif = ownerNotifs.stream().anyMatch(n ->
+                n.getJobPosting() != null &&
+                        n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
+                        n.getType() == Notification.NotificationType.APPLIED &&
+                        Objects.equals(n.getRecipient().getUid(), cucumberTestContext.ownerId)
+        );
+        assertTrue(hasExpectedNotif);
     }
 
     @And("the applicant is subscribed to the job")
     public void theApplicantIsSubscribedToTheJob() {
-        var subs = subscriptionService.getAllSubscriptionsByUserId(cucumberTestContext.otherUser.getUid());
-        assertFalse(subs.isEmpty());
+        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
+        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(cucumberTestContext.applicantId, jobPostingId).isPresent());
     }
 
-
-
-    @When("the owner accepts the applicant for the job")
+    @And("the owner accepts the applicant for the job")
     public void theOwnerAcceptsTheApplicantForTheJob() throws Exception {
-        Long ownerId      = cucumberTestContext.currentUser.getUid();
+        Long jobId = cucumberTestContext.currentJob.getJobId();
         Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
-        Long applicantId  = cucumberTestContext.otherUser.getUid();
         Long applicationId = latestApplicationIdForOtherUserFromRepo();
 
-        // refresh so we see the application just created
-        cucumberTestContext.postedJob = jobPostingService
-                .getJobPostingById(jobPostingId)
-                .orElseThrow();
-
-
-        when(sessionValidator.isUserLoggedIn(ownerId)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(cucumberTestContext.ownerId)).thenReturn(true);
 
         cucumberTestContext.mockMvc.perform(
                         post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
-                                jobPostingId, ownerId, applicantId, applicationId)
+                                jobPostingId, cucumberTestContext.ownerId, cucumberTestContext.applicantId, applicationId)
                                 .with(csrf())
                                 .with(user(cucumberTestContext.currentUser.getEmail()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + cucumberTestContext.currentJob.getJobId()));
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId + "/job/" + jobId));
     }
-
 
     @Then("the applicant receives a notification telling them they got accepted")
     public void theApplicantReceivesANotificationTellingThemTheyGotAccepted() {
-        Long applicantId = cucumberTestContext.otherUser.getUid();
-        Long jobId       = cucumberTestContext.currentJob.getJobId();
+        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
+        List<Notification> applicantNotifs = notificationService.getAllNotificationsByUserId(cucumberTestContext.applicantId);
 
-        var notifs = notificationService.getAllNotificationsByUserId(applicantId);
-        assertTrue(
-                notifs.stream().anyMatch(n ->
-                        n.getJobPosting().getAssociatedJob().getJobId().equals(jobId)
-                                && n.getType() == Notification.NotificationType.ACCEPTED),
-                "Applicant should have an ACCEPTED notification for this job");
+        boolean hasExpectedNotif = applicantNotifs.stream().anyMatch(n ->
+                n.getJobPosting() != null &&
+                        n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
+                        n.getType() == Notification.NotificationType.ACCEPTED &&
+                        Objects.equals(n.getRecipient().getUid(), cucumberTestContext.applicantId)
+        );
+        assertTrue(hasExpectedNotif);
     }
 
     @When("the owner rejects the applicant for the job")
     public void theOwnerRejectsTheApplicantForTheJob() throws Exception {
-        Long ownerId      = cucumberTestContext.currentUser.getUid();
+        Long jobId = cucumberTestContext.currentJob.getJobId();
         Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
-        Long applicantId  = cucumberTestContext.otherUser.getUid();
         Long applicationId = latestApplicationIdForOtherUserFromRepo();
 
-
-        when(sessionValidator.isUserLoggedIn(ownerId)).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(cucumberTestContext.ownerId)).thenReturn(true);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         post("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}",
-                                jobPostingId, ownerId, applicationId)
+                                jobPostingId, cucumberTestContext.ownerId, applicationId)
                                 .with(csrf())
-                                .with(user(cucumberTestContext.currentUser.getEmail()).roles("USER"))
-                )
+                                .with(user(cucumberTestContext.currentUser.getEmail()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + cucumberTestContext.currentJob.getJobId()))
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId + "/job/" + jobId))
                 .andReturn();
     }
 
-
-
-
-    @Then("the applicant receives a notification telling them they got rejected")
+    @And("the applicant receives a notification telling them they got rejected")
     public void theApplicantReceivesANotificationTellingThemTheyGotRejected() {
-        Long applicantId = cucumberTestContext.otherUser.getUid();
-        Long jobId       = cucumberTestContext.currentJob.getJobId();
+        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
+        List<Notification> applicantNotifs = notificationService.getAllNotificationsByUserId(cucumberTestContext.applicantId);
 
-        var notifs = notificationService.getAllNotificationsByUserId(applicantId);
-        assertTrue(
-                notifs.stream().anyMatch(n ->
-                        n.getJobPosting().getAssociatedJob().getJobId().equals(jobId)
-                                && n.getType() == Notification.NotificationType.REJECTED),
-                "Applicant should have a REJECTED notification for this job");
+        boolean hasExpectedNotif = applicantNotifs.stream().anyMatch(n ->
+                n.getJobPosting() != null &&
+                        n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
+                        n.getType() == Notification.NotificationType.REJECTED &&
+                        Objects.equals(n.getRecipient().getUid(), cucumberTestContext.applicantId)
+        );
+        assertTrue(hasExpectedNotif);
     }
 
     @And("the applicant is no longer subscribed to the job posting")
     public void theApplicantIsNoLongerSubscribedToTheJobPosting() {
-        Long applicantId = cucumberTestContext.otherUser.getUid();
-        Long jobId       = cucumberTestContext.currentJob.getJobId();
-
-        var subs = subscriptionService.getAllSubscriptionsByUserId(applicantId);
-        assertTrue(subs.stream().noneMatch(s ->
-                        s.getJobPosting().getAssociatedJob().getJobId().equals(jobId)),
-                "Applicant should not be subscribed after rejection");
+        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
+        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(cucumberTestContext.applicantId, jobPostingId).isEmpty());
     }
 
+    /**
+     * Helper function to retrieve applicationId for applicant
+     */
     private Long latestApplicationIdForOtherUserFromRepo() {
-        Long applicantId = cucumberTestContext.otherUser.getUid();
         return jobApplicationRepository.findAll().stream()
-                .filter(a -> a.getUser().getUid().equals(applicantId))
+                .filter(a -> a.getUser().getUid().equals(cucumberTestContext.applicantId))
+                .findFirst()
                 .map(JobApplication::getJobApplicationId)
-                .max(Long::compareTo)
-                .orElseThrow(() -> new AssertionError("No application found for other user"));
+                .orElseThrow(() -> new AssertionError("Couldn't find application id for applicant"));
     }
-
 }

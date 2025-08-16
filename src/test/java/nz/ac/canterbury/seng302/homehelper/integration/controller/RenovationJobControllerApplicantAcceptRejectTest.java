@@ -21,7 +21,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -93,7 +92,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         jobPosting.setJobApplications(applications);
         jobPostingRepository.save(jobPosting);
 
-        when(subscriptionService.getSubscriptionByUserIdAndJobId(anyLong(), anyLong()))
+        when(subscriptionService.getSubscriptionByUserIdAndJobPostingId(anyLong(), anyLong()))
                 .thenReturn(Optional.of(new Subscription("stub", jobPosting, otherUser)));
     }
 
