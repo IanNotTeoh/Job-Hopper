@@ -4192,7 +4192,7 @@ WHERE job.name = 'Job 100'
 
 -- MAKE ALL JOHNS JOBS POSTED
 INSERT INTO job_posting (job_id, requested_people, point_value)
-SELECT j.job_id, 1, 50, 50
+SELECT j.job_id, 1, 50
 FROM job j
 WHERE NOT EXISTS (
     SELECT 1 FROM job_posting jp WHERE jp.job_id = j.job_id
