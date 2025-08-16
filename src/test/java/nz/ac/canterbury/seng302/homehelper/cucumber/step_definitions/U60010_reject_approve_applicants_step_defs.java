@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.io.UnsupportedEncodingException;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -168,6 +170,22 @@ public class U60010_reject_approve_applicants_step_defs {
     @When("I click the cancel button on approve confirmation")
     public void i_click_the_cancel_button_on_approve_confirmation() {
         // Not testable with MockMVC (JavaScript running required)
+    }
+
+    @Then("I can see a number telling me how many workers are still needed for the posted job on the application tab.")
+    public void iCanSeeANumberTellingMeHowManyWorkersAreStillNeededForThePostedJobOnTheApplicationTab() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("id=\"workersNeeded1"));
+    }
+
+    @Then("the number of workers requested \\(that is displayed on the View Applicants tab and the posted job) is reduced by {int}.")
+    public void theNumberOfWorkersRequestedThatIsDisplayedOnTheViewApplicantsTabAndThePostedJobIsReducedBy(int reduction) throws UnsupportedEncodingException {
+        int initialWorkersNeeded = cucumberTestContext.postedJob.getRequestedPeople();
+        int expectedWorkersNeeded = initialWorkersNeeded - reduction;
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        String expectedText = "Workers Needed: " + expectedWorkersNeeded;
+        assertThat(content, containsString("id=\"workersNeeded"));
+        Assertions.assertTrue(content.contains(expectedText));
     }
     @Then("I can see details of workers assigned to the job")
     public void i_can_see_details_of_workers_assigned_to_the_job() {
