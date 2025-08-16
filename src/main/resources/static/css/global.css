@@ -33,7 +33,7 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #wo
     color: #001A59;
 }
 
-[id^="candidate-name"] {
+[id^="candidate-name"],[id^="worker-name"] {
     color: #001A59;
 }
 
@@ -398,8 +398,9 @@ span.requiredText {
 }
 
 /*tabs*/
-[id^="candidate-clickable-"]:hover {
-    transform: scale(1.15);
+[id^="candidate-clickable-"]:hover,
+[id^="worker-clickable-"]:hover{
+    transform: scale(1.05);
 }
 
 /* toast notifs */

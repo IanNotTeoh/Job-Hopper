@@ -56,3 +56,8 @@ Feature: Reject Accept Applicants
     Given I am on the job details page
     When I click the accept button as confirmation
     Then the number of workers requested (that is displayed on the View Applicants tab and the posted job) is reduced by 1.
+
+  Scenario: AC12 - Cancel accept
+    Given I click the approve button for an applicant
+    And I click the accept button as confirmation
+    Then I can see details of workers assigned to the job
