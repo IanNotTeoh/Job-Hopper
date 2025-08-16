@@ -160,6 +160,12 @@ public class JobPostingService {
         return false;
     }
 
+    /**
+     * Returns the owner for a posted job, to streamline what would otherwise be a very complex call
+     *
+     * @param jobPostingId The ID for the job posting in question
+     * @return The UserProfile of the posting's owner, if it exists.
+     */
     public UserProfile getOwnerOfPostedJob(Long jobPostingId) {
         Optional<JobPosting> postedJob = getJobPostingById(jobPostingId);
         if (postedJob.isPresent()) {
