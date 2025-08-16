@@ -154,7 +154,11 @@ public class JobPosting {
         this.jobApplications.remove(jobApplication);
     }
 
-    public int getTotalStoredPoints() {
+    /**
+     * Simple mathematical logic for determining the total points that the job is worth.
+     * @return Integer representing the point value, as calculated below.
+     */
+    public int getTotalPointsForJob() {
         return this.pointValue * this.requestedPeople;
     }
 }

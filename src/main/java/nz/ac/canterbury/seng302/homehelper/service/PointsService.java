@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PointsService {
@@ -51,9 +52,10 @@ public class PointsService {
      *
      * @param jobPostingId The ID for the posted job that we are distributing the points from.
      */
-    public void distributeFromJobCompletion(Long jobPostingId) {
-        if (jobPostingService.getJobPostingById(jobPostingId).isPresent()) {
-            JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).get();
+    public void distributePointsOnJobCompletion(Long jobPostingId) {
+        Optional<JobPosting> distributePosting =jobPostingService.getJobPostingById(jobPostingId);
+        if (distributePosting.isPresent()) {
+            JobPosting jobPosting = distributePosting.get();
             List<UserProfile> workerList = jobPosting.getJobWorkers();
             int pointsPerWorker = jobPosting.getPointValue();
 

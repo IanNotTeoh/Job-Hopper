@@ -116,7 +116,7 @@ class PointsServiceTest {
         jobService.updateJob(jobPosting.getAssociatedJob());
         jobPostingService.updateJobPosting(jobPosting);
 
-        pointsService.distributeFromJobCompletion(jobPosting.getJobPostingId());
+        pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertNotNull(userService.getUserById(savedOther.getUid()));
         Assertions.assertEquals(60L, userService.getUserById(savedOther.getUid()).get().getPoints());
@@ -133,7 +133,7 @@ class PointsServiceTest {
         jobPosting.setJobWorkers(workerList);
         jobPostingService.updateJobPosting(jobPosting);
 
-        pointsService.distributeFromJobCompletion(jobPosting.getJobPostingId());
+        pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertFalse(userService.getUserById(savedOther.getUid()).isEmpty());
         Assertions.assertEquals(50L, userService.getUserById(savedOther.getUid()).get().getPoints());
@@ -153,7 +153,7 @@ class PointsServiceTest {
         jobPosting.setJobWorkers(workerList);
         jobPostingService.updateJobPosting(jobPosting);
 
-        pointsService.distributeFromJobCompletion(jobPosting.getJobPostingId());
+        pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertFalse(userService.getUserById(savedOther.getUid()).isEmpty());
         Assertions.assertEquals(50L, userService.getUserById(savedOther.getUid()).get().getPoints());
