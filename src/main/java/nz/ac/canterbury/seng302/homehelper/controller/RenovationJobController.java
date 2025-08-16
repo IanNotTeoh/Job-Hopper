@@ -1181,7 +1181,7 @@ public class RenovationJobController {
         subscriptionService.subscribe(newApplicantSubscription);
 
         Optional<Subscription> ownerSub = subscriptionService
-                .getSubscriptionByUserIdAndJobId(
+                .getSubscriptionByUserIdAndJobPostingId(
                         owner.getUid(),
                         jobPosting.getJobPostingId()
                 );
@@ -1206,7 +1206,7 @@ public class RenovationJobController {
         JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).get();
         Long jobId = jobPosting.getAssociatedJob().getJobId();
         UserProfile owner = userService.getUserById(ownerId).get();
-        Optional<Subscription> applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobId(applicant.getUid(), jobId);
+        Optional<Subscription> applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(applicant.getUid(), jobPostingId);
 
         if (applicantSubscription.isPresent()) {
             String jobStatusMessage = "Your application for " + jobPosting.getAssociatedJob().getName() +

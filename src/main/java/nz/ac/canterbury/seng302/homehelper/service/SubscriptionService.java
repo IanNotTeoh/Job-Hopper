@@ -91,7 +91,7 @@ public class SubscriptionService {
      * @param jobPostingId the job posting ID to filter subscriptions
      * @return the subscription matching the user ID and job posting ID, or null if none found
      */
-    public Optional<Subscription> getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
+    public Optional<Subscription> getSubscriptionByUserIdAndJobPostingId(Long userId, Long jobPostingId) {
         return subscriptionRepository.findByUserIdAndJobPostingId(userId, jobPostingId);
     }
 
