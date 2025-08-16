@@ -37,6 +37,10 @@
             </button>
         </div>
     </form>
+    <h3 id="searchHeader"
+        th:if="${param.searchString != null and #strings.trim(param.searchString) != ''}"
+        th:text="|Search results for '${param.searchString}'|">
+    </h3>
 </div>
 <div class="text-center my-5" th:if="${allJobPostings == null or allJobPostings.isEmpty()}">
     <h3 class="text-center fw-bold mb-4">No job postings found!</h3>
