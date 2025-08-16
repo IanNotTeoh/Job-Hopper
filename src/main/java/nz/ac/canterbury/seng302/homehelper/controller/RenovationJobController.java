@@ -779,7 +779,12 @@ public class RenovationJobController {
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
 
-        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        Optional<UserProfile> jobOwner = userService.getUserById(userId);
+        if (! jobOwner.isPresent()) {
+            return REDIRECT_LOGIN;
+        }
+        Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
+                suburb, city,jobOwner.get().getPoints());
         if (errors.isEmpty()) {
             postJobActionShowConfirmation(true, model); //Show confirmation modal
         } else {
@@ -836,8 +841,12 @@ public class RenovationJobController {
 
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
-
-        Map<String, String> errors = renovationValidator.validateJobPost(jobPoints, numWorkers, suburb, city);
+        Optional<UserProfile> jobOwner = userService.getUserById(userId);
+        if (! jobOwner.isPresent()) {
+            return REDIRECT_LOGIN;
+        }
+        Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
+                suburb, city,jobOwner.get().getPoints());
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);

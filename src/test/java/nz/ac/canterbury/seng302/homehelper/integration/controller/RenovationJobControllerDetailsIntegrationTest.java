@@ -417,4 +417,27 @@ class RenovationJobControllerDetailsIntegrationTest {
         assertEquals(workersList.get(0).getUserName(), validWorker.getFirstName() + " " + validWorker.getLastName());
         assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(validUser));
     }
+
+    @Test
+    void testMarkJobAsComplete_JobExistsWithLessWorkers_RedirectsToJobDetailsAndOwnerIsRefund() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 5, 10);
+
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().is3xxRedirection());
+        assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+        Assertions.assertEquals(60L,
+                userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(90L,
+                userService.getUserById(validUser.getUid()).get().getPoints());
+    }
+
 }

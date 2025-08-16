@@ -122,7 +122,7 @@ public class ValidationMessages {
     public static final String JOB_ALREADY_APPLIED = "You have already applied to this job";
     public static final String JOB_ALREADY_COMPLETED = "This job is already completed";
     public static final String JOB_POSTING_NEEDS_LOCATION = "This job is posted and requires a location";
-
+    public static final String INSUFFICIENT_POINTS_ERROR = "You do not have enough points";
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");
     }
