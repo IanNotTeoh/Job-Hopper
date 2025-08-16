@@ -43,6 +43,15 @@ public interface JobRepository extends CrudRepository<Job, Long> {
     Optional<Job> findJobByJobId(@Param("job_id") Long jobId);
 
     /**
+     * Fetches a list of jobs associated with notifications for a specific user.
+     *
+     * @param userId the unique ID of the user for whom the jobs with notifications are to be retrieved
+     * @return a list of jobs that have notifications associated with the specified user
+     */
+    @Query("SELECT DISTINCT j FROM Notification n JOIN n.jobPosting jp JOIN jp.associatedJob j WHERE n.recipient.uid = :userId")
+    List<Job> findAllJobsWithNotificationsForUser(@Param("userId") Long userId);
+
+    /**
      * Gets job by name and renovation id
      *
      * @param jobName      name of job

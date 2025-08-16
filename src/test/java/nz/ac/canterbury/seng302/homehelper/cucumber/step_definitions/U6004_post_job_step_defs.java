@@ -223,7 +223,7 @@ public class U6004_post_job_step_defs {
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
                         .param("jobPoints", "10")
-                        .param("numWorkers", "45")
+                        .param("numWorkers", "1")
                         .param("suburb", "suburb")
                         .param("city", "city"))
                 .andExpect(status().is3xxRedirection()).andReturn();

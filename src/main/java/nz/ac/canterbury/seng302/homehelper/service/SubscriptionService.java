@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
 import nz.ac.canterbury.seng302.homehelper.notifications.CreateNotificationEvent;
 import nz.ac.canterbury.seng302.homehelper.notifications.RemoveNotificationEvent;
+import nz.ac.canterbury.seng302.homehelper.notifications.WebsocketEventType;
+import nz.ac.canterbury.seng302.homehelper.record.WebsocketEventPayload;
 import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.webjars.NotFoundException;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service class responsible for managing subscriptions.
@@ -58,8 +61,10 @@ public class SubscriptionService {
     public void sendJobNotification(Subscription subscription, String message) {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
         String role        = subscription.getType();
+
+        WebsocketEventPayload eventPayload = new WebsocketEventPayload(WebsocketEventType.NOTIFICATION_ADDED, message);
         // broadcast to everyone in a role
-        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, message);
+        messagingTemplate.convertAndSend("/topic/job/" + jobPostingId + "/" + role, eventPayload);
     }
 
 
@@ -68,11 +73,12 @@ public class SubscriptionService {
      * Throws a {@link NotFoundException} if no subscription with the given ID exists.
      * Publishes a {@link RemoveNotificationEvent} after successful deletion.
      *
-     * @param id the ID of the subscription to remove
+     * @param subscriptionId the ID of the subscription to remove
      * @throws NotFoundException if the subscription is not found
      */
-    public void unsubscribe(Long id) {
-        Subscription s = subscriptionRepository.findById(id).orElseThrow(() -> new NotFoundException("No subscription found with id: " + id));
+    public void unsubscribe(Long subscriptionId) {
+        Subscription s = subscriptionRepository.findById(subscriptionId).orElseThrow(() ->
+                new NotFoundException("No subscription found with id: " + subscriptionId));
         subscriptionRepository.delete(s);
         events.publishEvent(new RemoveNotificationEvent(s));
     }
@@ -85,7 +91,7 @@ public class SubscriptionService {
      * @param jobPostingId the job posting ID to filter subscriptions
      * @return the subscription matching the user ID and job posting ID, or null if none found
      */
-    public Subscription getSubscriptionByUserIdAndJobId(Long userId, Long jobPostingId) {
+    public Optional<Subscription> getSubscriptionByUserIdAndJobPostingId(Long userId, Long jobPostingId) {
         return subscriptionRepository.findByUserIdAndJobPostingId(userId, jobPostingId);
     }
 

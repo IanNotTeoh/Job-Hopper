@@ -25,4 +25,6 @@ public class CucumberTestContext {
     @Autowired
     public MockMvc mockMvc;
     public int testEmailCounter = 0;
+    public Long ownerId;
+    public Long applicantId;
 }

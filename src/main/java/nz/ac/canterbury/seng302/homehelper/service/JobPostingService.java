@@ -151,13 +151,28 @@ public class JobPostingService {
      * @param userId the ID of the user applying for the job
      * @return True if the user has already applied else False
      */
-    public boolean hasUserAppliedToPostedJob(Long jobId, long userId) {
+    public boolean hasUserAppliedOrAcceptedForPostedJob(Long jobId, long userId) {
         Optional<JobPosting> postedJob = jobPostingRepository.findJobPostingByJobId(jobId);
         if (postedJob.isPresent()) {
             Long postedJobId = postedJob.get().getJobPostingId();
-            return jobPostingRepository.hasUserAppliedForPostedJob(postedJobId, userId);
+            return jobPostingRepository.hasUserAppliedOrAcceptedForPostedJob(postedJobId, userId);
         }
         return false;
+    }
+
+    /**
+     * Returns the owner for a posted job, to streamline what would otherwise be a very complex call
+     * While not implemented at time of creation, this will be a very useful utility moving forwards
+     * for the tasks directly following this one, and into the future.
+     * @param jobPostingId The ID for the job posting in question
+     * @return The UserProfile of the posting's owner, if it exists.
+     */
+    public UserProfile getOwnerOfPostedJob(Long jobPostingId) {
+        Optional<JobPosting> postedJob = getJobPostingById(jobPostingId);
+        if (postedJob.isPresent()) {
+            return postedJob.get().getAssociatedJob().getRenovationRecord().getUserProfile();
+        }
+        return null;
     }
 
     /**
