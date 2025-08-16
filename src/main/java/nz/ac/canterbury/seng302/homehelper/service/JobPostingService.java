@@ -161,6 +161,20 @@ public class JobPostingService {
     }
 
     /**
+     * Returns the owner for a posted job, to streamline what would otherwise be a very complex call
+     *
+     * @param jobPostingId The ID for the job posting in question
+     * @return The UserProfile of the posting's owner, if it exists.
+     */
+    public UserProfile getOwnerOfPostedJob(Long jobPostingId) {
+        Optional<JobPosting> postedJob = getJobPostingById(jobPostingId);
+        if (postedJob.isPresent()) {
+            return postedJob.get().getAssociatedJob().getRenovationRecord().getUserProfile();
+        }
+        return null;
+    }
+
+    /**
      * Converts a list of job workers into a list of {@link UserDTO} objects
      * containing only the necessary information for display in the HTML view.
      * <p>

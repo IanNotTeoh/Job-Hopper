@@ -153,4 +153,8 @@ public class JobPosting {
     public void removeJobApplication(JobApplication jobApplication) {
         this.jobApplications.remove(jobApplication);
     }
+
+    public int getTotalStoredPoints() {
+        return this.pointValue * this.requestedPeople;
+    }
 }

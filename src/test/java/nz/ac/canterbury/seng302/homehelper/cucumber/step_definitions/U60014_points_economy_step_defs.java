@@ -1,0 +1,173 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.junit.jupiter.api.Assertions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+public class U60014_points_economy_step_defs {
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private JobPostingService jobPostingService;
+    @Autowired
+    private SessionValidator sessionValidator;
+    @Autowired
+    private CucumberTestContext cucumberTestContext;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobRepository jobRepository;
+
+    private Location location;
+    private String pointNumber;
+    private String numWorkers;
+    private Long totalPoints;
+    private String redirectUrl;
+
+
+    @Before("@points-economy")
+    public void setupMockMvc() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
+    }
+
+    @After("@points-economy")
+    public void cleanUpJobEntities() {
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+    }
+
+    @Given("I am on the job posting form for my job")
+    public void on_job_posting_form() {
+        //Irrelevant for implementation, present only for readability
+    }
+
+    @Given("I have supplied a point value {int} and a requested number of people {int} for the form, as well as a valid location")
+    public void supplied_point_value_and_workers_to_form(int pointValue, int numberOfWorkers) {
+        this.pointNumber = String.valueOf(pointValue);
+        this.numWorkers = Integer.toString(numberOfWorkers);
+        this.location = new Location("Suburb1", " City 1");
+    }
+
+    @Given("the total points that the job would give out is not greater than the amount of points I have")
+    public void total_point_value_valid() {
+        Long userPoints = cucumberTestContext.currentUser.getPoints();
+        this.totalPoints = Long.parseLong(this.pointNumber) * Long.parseLong(this.numWorkers);
+        Assertions.assertFalse(userPoints < this.totalPoints);
+    }
+
+    @When("I try to post the job")
+    public void post_job() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.currentJob.getJobId())
+                        .with(csrf())
+                        .param("jobPoints", this.pointNumber)
+                        .param("numWorkers", this.numWorkers)
+                        .param("suburb", this.location.getSuburb())
+                        .param("city", this.location.getCity()))
+                .andExpect(status().is3xxRedirection()).andReturn();
+
+        redirectUrl = cucumberTestContext.currentMvcResult.getResponse().getRedirectedUrl();
+        Assertions.assertEquals(userService.getUserById(cucumberTestContext.currentUser.getUid()).get().getUid(), cucumberTestContext.currentUser.getUid());
+        Optional<Job> displayJob = jobService.getOneJob(cucumberTestContext.currentJob.getJobId());
+        Assertions.assertTrue(displayJob.isPresent());
+    }
+
+    @Then("the job is successfully posted")
+    public void job_posted_successfully() throws Exception {
+        MvcResult getResult = cucumberTestContext.mockMvc.perform(get(redirectUrl).with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String content = getResult.getResponse().getContentAsString();
+        ModelMap modelMap = Objects.requireNonNull(getResult.getModelAndView()).getModelMap();
+
+        Assertions.assertEquals("jobDetails", getResult.getModelAndView().getViewName());
+
+        Assertions.assertTrue(content.contains("Job Posted"));
+        Assertions.assertEquals(true, modelMap.getAttribute("isPosted"));
+        Assertions.assertTrue(jobPostingService.getJobPostingByJobId(cucumberTestContext.currentJob.getJobId()).isPresent());
+    }
+
+    @Then("the correct number of points are deducted from my total")
+    public void points_deducted_correctly() {
+        Long currentUserPoints = cucumberTestContext.currentUser.getPoints();
+        Optional<UserProfile> newUser = userService.getUserById(cucumberTestContext.currentUser.getUid());
+        Assertions.assertTrue(newUser.isPresent());
+        Assertions.assertNotSame(currentUserPoints, newUser.get().getPoints());
+
+        Assertions.assertEquals(currentUserPoints - this.totalPoints, newUser.get().getPoints());
+    }
+
+    @Given("there is a worker for my job")
+    public void set_as_worker_for_job() {
+        UserProfile worker = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "123!Jeff", 50L);
+        cucumberTestContext.otherUser = userService.addUser(worker);
+
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(cucumberTestContext.otherUser);
+
+        cucumberTestContext.postedJob.setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(cucumberTestContext.postedJob);
+    }
+
+    @When("I mark the job as 'completed'")
+    public void worked_job_marked_as_completed() throws Exception {
+        cucumberTestContext.mockMvc.perform(post("/job/complete/{userId}/{jobId}", cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.postedJob.getAssociatedJob().getJobId())
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/" + cucumberTestContext.currentJob.getJobId()))
+                .andReturn();
+        Optional<Job> job = jobService.getOneJob(cucumberTestContext.currentJob.getJobId());
+        Assertions.assertTrue(job.isPresent());
+        Assertions.assertTrue(job.get().getCompleted());
+    }
+
+    @Then("the worker receives the amount of points owed to them by my job")
+    public void worker_receives_points() {
+        Optional<UserProfile> gottenWorker = userService.getUserById(cucumberTestContext.otherUser.getUid());
+        Assertions.assertTrue(gottenWorker.isPresent());
+        Assertions.assertNotSame(cucumberTestContext.otherUser.getPoints(), gottenWorker.get().getPoints());
+        Assertions.assertEquals(cucumberTestContext.otherUser.getPoints() + cucumberTestContext.postedJob.getPointValue(), gottenWorker.get().getPoints());
+    }
+}
