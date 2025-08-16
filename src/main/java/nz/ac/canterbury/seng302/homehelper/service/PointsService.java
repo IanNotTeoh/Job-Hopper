@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import org.h2.engine.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -49,6 +51,8 @@ public class PointsService {
      *
      * The list of the job's workers, as per the moment of the job's completion, is fetched and iterated through
      *  to assign the appropriate amount of points to each worker.
+     * In addition, this method invokes a helper function to refund any unused points
+     * back to the job owner when fewer workers are assigned than originally requested.
      *
      * @param jobPostingId The ID for the posted job that we are distributing the points from.
      */
@@ -62,11 +66,39 @@ public class PointsService {
             if (jobPosting.getRequestedPeople() >= workerList.size()
                     && jobPosting.getAssociatedJob().getCompleted()) {
                 workerList.forEach(worker -> changeUserPoints(worker.getUid(), pointsPerWorker));
-
+                refundUnusedPointsToOwner(jobPosting);
                 jobPostingService.updateJobPosting(jobPosting);
+
             } else {
                 logger.info("Points failed to distribute!");
             }
+        }
+    }
+
+    /**
+     * Refunds unused points to the job owner if fewer workers were assigned than originally requested.
+     *
+     * <p>When a job is completed, the job owner allocates points based on the requested number of workers.
+     * If the actual number of assigned workers is less than requested, this method calculates the difference
+     * (shortfall) and refunds the unused points back to the job owner's account.</p>
+     *
+     * <p>The calculation is:</p>
+     * <pre>
+     *   unusedPoints = (requestedWorkersCount - assignedWorkersCount) * pointsPerWorker
+     * </pre>
+     *
+     * @param jobPosting the job posting whose owner may be eligible for a refund
+     */
+    public void refundUnusedPointsToOwner(JobPosting jobPosting) {
+        int requestedWorkersCount = jobPosting.getRequestedPeople();
+        int assignedWorkersCount = jobPosting.getJobWorkers().size();
+        int pointsPerWorker = jobPosting.getPointValue();
+        if (requestedWorkersCount > assignedWorkersCount) {
+            int workerDeficit = requestedWorkersCount -assignedWorkersCount;
+            int pointToReturn = pointsPerWorker * workerDeficit;
+            UserProfile jobOwner =
+                    jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
+            changeUserPoints(jobOwner.getUid(), pointToReturn);
         }
     }
 }
