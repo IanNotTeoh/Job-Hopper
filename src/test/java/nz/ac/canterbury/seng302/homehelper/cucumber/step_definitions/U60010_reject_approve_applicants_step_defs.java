@@ -5,6 +5,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Tag;
@@ -13,8 +15,15 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.io.UnsupportedEncodingException;
+
+import java.util.List;
+import java.util.Objects;
+
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -30,6 +39,8 @@ public class U60010_reject_approve_applicants_step_defs {
     private CucumberTestContext cucumberTestContext;
     @Autowired
     private WebApplicationContext webApplicationContext;
+    @Autowired
+    private UserService userService;
 
     @Before("@reject-accept-applicant")
     public void setupMockMvc() {
@@ -159,5 +170,31 @@ public class U60010_reject_approve_applicants_step_defs {
     @When("I click the cancel button on approve confirmation")
     public void i_click_the_cancel_button_on_approve_confirmation() {
         // Not testable with MockMVC (JavaScript running required)
+    }
+
+    @Then("I can see a number telling me how many workers are still needed for the posted job on the application tab.")
+    public void iCanSeeANumberTellingMeHowManyWorkersAreStillNeededForThePostedJobOnTheApplicationTab() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("id=\"workersNeeded1"));
+    }
+
+    @Then("the number of workers requested \\(that is displayed on the View Applicants tab and the posted job) is reduced by {int}.")
+    public void theNumberOfWorkersRequestedThatIsDisplayedOnTheViewApplicantsTabAndThePostedJobIsReducedBy(int reduction) throws UnsupportedEncodingException {
+        int initialWorkersNeeded = cucumberTestContext.postedJob.getRequestedPeople();
+        int expectedWorkersNeeded = initialWorkersNeeded - reduction;
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        String expectedText = "Workers Needed: " + expectedWorkersNeeded;
+        assertThat(content, containsString("id=\"workersNeeded"));
+        Assertions.assertTrue(content.contains(expectedText));
+    }
+    @Then("I can see details of workers assigned to the job")
+    public void i_can_see_details_of_workers_assigned_to_the_job() {
+        Object jobWorkers =
+                cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("jobWorkers");
+        List<UserDTO> workersList= (List<UserDTO>) jobWorkers;
+        assertEquals(1, workersList.size());
+        assertEquals(workersList.get(0).getUserName(),
+                cucumberTestContext.otherUser.getFirstName() + " " + cucumberTestContext.otherUser.getLastName());
+        assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(cucumberTestContext.otherUser));
     }
 }

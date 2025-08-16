@@ -47,3 +47,17 @@ Feature: Reject Accept Applicants
     When I click the cancel button on approve confirmation
     Then the popup is closed
     And the remaining applicants stay in the list of applicants
+
+  Scenario: AC8 - Workers needed
+    Given I am on the job details page
+    Then I can see a number telling me how many workers are still needed for the posted job on the application tab.
+
+  Scenario: AC9 - Workers needed decrease when worker accepted
+    Given I am on the job details page
+    When I click the accept button as confirmation
+    Then the number of workers requested (that is displayed on the View Applicants tab and the posted job) is reduced by 1.
+
+  Scenario: AC12 - Cancel accept
+    Given I click the approve button for an applicant
+    And I click the accept button as confirmation
+    Then I can see details of workers assigned to the job

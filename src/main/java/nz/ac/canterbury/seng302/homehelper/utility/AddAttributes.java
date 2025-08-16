@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
@@ -174,6 +175,7 @@ public class AddAttributes {
         JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
         if (potentialJobPosting != null) {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+            model.addAttribute("workersNeeded", potentialJobPosting.getRequestedPeople() - potentialJobPosting.getJobWorkers().size());
         }
         UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
@@ -204,4 +206,35 @@ public class AddAttributes {
         model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
         model.addAttribute("searchString", searchString);
     }
+
+    /**
+     * Adds attributes related to notifications and job picture paths to the given model.
+     *
+     * @param model the Spring MVC Model to which attributes are added
+     * @param userId the ID of the user whose notifications are being retrieved
+     * @param notificationService the NotificationService used to fetch notifications for the user
+     * @param jobPicPaths a map of job IDs to lists of image file paths, representing job pictures
+     */
+    public static void addNotificationPageAttributes(Model model, Long userId, NotificationService notificationService, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("userId", userId);
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("notificationsToday", notificationService.getTodayNotificationByUserId(userId));
+        model.addAttribute("notificationsYesterday", notificationService.getYesterdayNotificationByUserId(userId));
+        model.addAttribute("notificationsOlder", notificationService.getOlderNotificationByUserId(userId));
+        model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userId));
+    }
+
+    /**
+     * Adds attributes related to a notification and associated job picture paths to the given model.
+     *
+     * @param model          the Spring MVC Model to which attributes are added
+     * @param newNotification the Notification object containing data to populate the model
+     * @param jobPicPaths    a map of job IDs to lists of image file paths, representing job pictures
+     */
+    public static void addNotificationComponentAttributes(Model model, Notification newNotification, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("notification", newNotification);
+        model.addAttribute("job", newNotification.getJobPosting().getAssociatedJob());
+    }
+
 }

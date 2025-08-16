@@ -8,6 +8,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
@@ -108,9 +109,11 @@ public class U60012_job_state_tracking_step_defs {
         job.setLocation(location);
         jobService.updateJob(job);
 
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 1, 1);
+
         cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
         cucumberTestContext.currentJob = jobService.updateJob(job);
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+        cucumberTestContext.postedJob = jobPostingService.updateJobPosting(jobPosting);
         // This implementation is essentially the same as the "There is a posted job" step definition, but is redefined here in order to use a different name for clarity
     }
 

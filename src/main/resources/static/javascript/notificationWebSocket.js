@@ -2,12 +2,52 @@
 const subscribed = new Set();
 let hasConnected = false;
 
+async function prependNewNotificationToToday() {
+    const userEl = document.getElementById('js-context');
+    const userId = userEl.dataset.userId;
+    const prefix = document.head.getAttribute("data-context-path") || "";
+    const panel = document.querySelector('#notif-today .panel-scroll');
+    if (!panel) return;
+
+    // fetch the new notification
+    const latestResp = await fetch(`${prefix}/notifications/latest-id/${userId}`);
+    const notificationId = parseInt(await latestResp.text(), 10);
+    if (!Number.isFinite(notificationId) || notificationId < 0) {
+        return;
+    }
+
+    // fetch the server-rendered fragment HTML
+    const resp = await fetch(`${prefix}/notifications/component/${notificationId}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    if (!resp.ok) {
+        console.warn('Failed to fetch notification component:', resp.status);
+        return;
+    }
+    const fragmentHtml = (await resp.text()).trim();
+    console.log('Fetched fragment:', fragmentHtml);
+    if (!fragmentHtml) return;
+
+    // remove "No notifications today" if present
+    panel.querySelector('[data-empty-notif]')?.remove();
+
+    const row = document.createElement('div');
+    row.className = 'row mx-0';
+    const inner = document.createElement('div');
+    inner.innerHTML = fragmentHtml;
+    const card = inner.firstElementChild;
+    if (!card) return;
+
+    row.appendChild(card);
+    panel.prepend(row);
+    card.classList.add('notification-slide');
+    toggleTodayOn();
+}
+
 function getBadgeCount() {
     const el = document.getElementById('notifications_number_small');
     const n = parseInt((el?.textContent || '').trim(), 10);
-    return Number.isFinite(n) ? Math.max(0, n) : 0; // this line was done
-    // with chat-gpt as it keeps your badge count valid, non-negative, and
-    // resilient to bad/empty text
+    return Number.isFinite(n) ? Math.max(0, n) : 0;
 }
 
 function setBadgeCount(n) {
@@ -23,12 +63,9 @@ function setBadgeCount(n) {
         });
 }
 
+// Only updates unread count on receiving new notifications, not when removing subscriptions events
 function incrementBadge() {
     setBadgeCount(getBadgeCount() + 1);
-}
-
-function showNotification(message) {
-    incrementBadge();
 }
 
 function subscribeAllTopics(stompClient) {
@@ -42,11 +79,15 @@ function subscribeAllTopics(stompClient) {
                 return;
             }
             subscribed.add(topic);
-
             console.log('Subscribing to', topic);
             stompClient.subscribe(topic, msg => {
-                console.log('▶️ got message on', topic, msg.body);
-                showNotification(msg.body);
+                // since msg is STOMP format, need to parse JSON body (WebSocketType record object)
+                const payload = JSON.parse(msg.body);
+                console.log('▶️ got message on', topic, payload.message);
+                if (payload.eventType === "NOTIFICATION_ADDED") {
+                    incrementBadge();
+                    prependNewNotificationToToday();
+                }
             });
         });
 }
@@ -73,3 +114,19 @@ document.addEventListener('DOMContentLoaded', function () {
         err => console.error('STOMP error:', err)
     );
 });
+
+function toggleTodayOn() {
+    const isMobile = window.matchMedia('(max-width: 1399.98px)').matches;
+    const notifPanels = document.querySelectorAll('.notif-collapse');
+    const notifToggles = document.querySelectorAll('[data-collapse-group="notif"][data-bs-toggle="collapse"]');
+    if (!isMobile) return;
+    notifPanels.forEach((el, idx) => {
+        const inst = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+        if (idx === 0) {
+            inst.show();
+        } else {
+            inst.hide();
+        }
+    });
+    notifToggles.forEach((btn, idx) => setArrow(btn, idx === 0));
+}

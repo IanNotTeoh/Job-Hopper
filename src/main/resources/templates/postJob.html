@@ -13,6 +13,7 @@
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/javascript/jobPopup.js}"></script>
+    <script th:src="@{/javascript/postJobValidation.js}"></script>
     <script th:src="@{/javascript/jobLocationAutocomplete.js}"></script>
 </head>
 
@@ -42,8 +43,7 @@
 
                     <!-- Job Points -->
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
-                        <label class="form-label h5 fw-semibold"
-                               for="jobPoints">Job Points pre worker <span
+                        <label class="form-label h5 fw-semibold" for="jobPoints">Job Points per Person<span
                                 class="requiredText">*</span></label>
                         <input
                                 autocomplete="off"
@@ -67,7 +67,7 @@
 
                     <!-- Number of workers -->
                     <div class="col-12 col-md-6">
-                        <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers <span
+                        <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers<span
                                 class="requiredText">*</span></label>
                         <input
                                 autocomplete="off"
