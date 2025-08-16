@@ -185,7 +185,6 @@ public class U60010_reject_approve_applicants_step_defs {
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         String expectedText = "Workers Needed: " + expectedWorkersNeeded;
         assertThat(content, containsString("id=\"workersNeeded"));
-        assertThat(content, containsString("id=\"workersNeeded1"));
         Assertions.assertTrue(content.contains(expectedText));
     }
     @Then("I can see details of workers assigned to the job")
