@@ -63,6 +63,4 @@ public class JobRepositoryTest {
         assertEquals("hola description", jobFound.get().getDescription());
         assertEquals(date, jobFound.get().getDueDate());
     }
-
-
 }
