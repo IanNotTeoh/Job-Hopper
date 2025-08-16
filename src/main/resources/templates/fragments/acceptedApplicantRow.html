@@ -5,16 +5,16 @@
             <!-- Profile Image + Name -->
             <div class="d-flex align-items-center mb-2">
                 <a class="d-flex align-items-center text-decoration-none"
-                   th:href="@{'/profile/' + ${acceptedWorker.getUid()}}"
-                   th:id="'candidate-clickable-' + ${acceptedWorker.getUid()}">
+                   th:href="@{'/profile/' + ${acceptedWorker.getId()}}"
+                   th:id="'candidate-clickable-' + ${acceptedWorker.getId()}">
                     <div class="profile-image-container me-3">
                         <img alt="Owner Profile"
                              class="rounded-circle shadow-sm profileImage"
-                             th:src="@{${acceptedWorker.getProfilePicWebPath()}}">
+                             th:src="@{${acceptedWorker.getUserProfileImagePath()}}">
                     </div>
                     <div class="fw-bold text-wrap text-break"
-                         th:id="'candidate-name' + ${acceptedWorker.getUid()}"
-                         th:text="${acceptedWorker.getFirstName() + ' ' + acceptedWorker.getLastName()}">
+                         th:id="'candidate-name' + ${acceptedWorker.getId()}"
+                         th:text="${acceptedWorker.getUserName()}">
                         Applicant Name
                     </div>
                 </a>
