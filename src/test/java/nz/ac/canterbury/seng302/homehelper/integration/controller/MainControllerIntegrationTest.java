@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.MainController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
@@ -270,4 +271,59 @@ class MainControllerIntegrationTest {
                 .andExpect(model().attribute("allJobPostings",
                         hasProperty("content", hasSize(3))));
     }
+
+    @Test
+    void mainSearch_sameNameOneCompleted_returnsOnlyOpenJob() throws Exception {
+        saveUser(validUserImage);
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(record1);
+
+        String jobName = "Duplicate Job Name";
+
+        Job activeJob = new Job(jobName, "active job", LocalDate.now().plusDays(7), record1);
+        jobService.updateJob(activeJob);
+        jobPostingService.createJobPosting(activeJob, 1, 1);
+
+        Job completedJob = new Job(jobName, "completed job", LocalDate.now().plusDays(7), record1);
+        completedJob.setCompleted(true);
+        jobService.updateJob(completedJob);
+        jobPostingService.createJobPosting(completedJob, 1, 1);
+
+        MvcResult result = mockMvc.perform(get("/main")
+                        .param("searchString", jobName))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andReturn();
+
+        Page<JobPosting> page = (Page<JobPosting>) result.getModelAndView().getModel().get("allJobPostings");
+        Assertions.assertEquals(1, page.getContent().size());
+        JobPosting onlyReturnedJob = page.getContent().get(0);
+        Assertions.assertEquals(activeJob.getJobId(), onlyReturnedJob.getAssociatedJob().getJobId());
+        Assertions.assertFalse(onlyReturnedJob.getAssociatedJob().getCompleted());
+    }
+
+    @Test
+    void mainSearch_onlyCompletedMatch_returnsNoResults() throws Exception {
+        saveUser(validUserImage);
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(record1);
+
+        String name = "Unique Completed";
+
+        Job completed = new Job(name, "only completed", LocalDate.now().plusDays(3), record1);
+        completed.setCompleted(true);
+        jobService.updateJob(completed);
+        jobPostingService.createJobPosting(completed, 1, 1);
+
+        mockMvc.perform(get("/main")
+                        .param("searchString", name)
+                        .param("pageNo", "0")
+                        .param("pageSize", "50"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andExpect(model().attributeExists("allJobPostings"))
+                .andExpect(model().attribute("allJobPostings",
+                        hasProperty("content", hasSize(0))));
+    }
+
 }

@@ -54,7 +54,13 @@ Feature: Reject Accept Applicants
     And The job has fulfilled the required workers
     Then The rest of the applicants are not shown on the list of applicants
 
+  Scenario: AC12 - Cancel accept
+    Given I click the approve button for an applicant
+    And I click the accept button as confirmation
+    Then I can see details of workers assigned to the job
+
   Scenario: AC13 - Job full cannot apply
     Given That I am viewing the details page for another user’s posted job
     When The job has fulfilled the required workers
     Then I cannot apply for the job.
+

@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
+import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
@@ -14,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -24,13 +27,15 @@ public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
     private final JobService jobService;
     private final JobRepository jobRepository;
+    private final UserService userService;
 
     @Autowired
     public JobPostingService(JobPostingRepository jobPostingRepository, JobService jobService,
-                             JobRepository jobRepository) {
+                             JobRepository jobRepository,UserService userService) {
         this.jobPostingRepository = jobPostingRepository;
         this.jobService = jobService;
         this.jobRepository = jobRepository;
+        this.userService = userService;
     }
 
     /**
@@ -180,4 +185,21 @@ public class JobPostingService {
         return jobApplicationDTOs;
     }
 
+
+    /**
+     * Converts a list of job workers into a list of {@link UserDTO} objects
+     * containing only the necessary information for display in the HTML view.
+     * <p>
+     * This helps avoid overfetching by including only essential fields
+     * such as the user's name, ID, and profile image path.
+     *
+     * @param jobWorkers the list of {@link UserProfile} instances representing the workers for a posted job
+     * @return a list of {@link UserDTO} objects with the display-ready worker information
+     */
+    public List<UserDTO> getJobWorkersDTO(List<UserProfile> jobWorkers) {
+       return jobWorkers.stream()
+                .map(worker -> new UserDTO(worker,
+                        userService.getUserProfilePicPath(worker)))
+                .toList();
+    }
 }
