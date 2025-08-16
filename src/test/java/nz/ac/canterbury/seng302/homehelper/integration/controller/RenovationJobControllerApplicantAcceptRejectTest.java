@@ -136,4 +136,24 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         jobPosting.getAssociatedJob().getJobId()));
         Assertions.assertEquals(1, jobApplicationRepository.findAll().size());
     }
+
+    @Test
+    void testApplicantAccepted_ValidNumberOfWorkers_RedirectToJobPostingAndNeededWorkersDecreasesByOne() throws Exception {
+        UserProfile worker = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
+        worker = userRepository.save(worker);
+        int workersNeededBefore = jobPosting.getRequestedPeople() - jobPosting.getJobWorkers().size();
+        jobPosting.setJobWorkers(List.of(worker));
+        jobPostingRepository.save(jobPosting);
+        mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
+                        jobPosting.getJobPostingId(), validUser.getUid(), otherUser.getUid(),
+                        jobApplication.getJobApplicationId()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
+                        jobPosting.getAssociatedJob().getJobId()));
+        JobPosting updatedPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
+        int workersNeededAfter = updatedPosting.getRequestedPeople() - updatedPosting.getJobWorkers().size();
+        Assertions.assertEquals(workersNeededAfter, workersNeededBefore - 1);
+    }
+
+
 }
