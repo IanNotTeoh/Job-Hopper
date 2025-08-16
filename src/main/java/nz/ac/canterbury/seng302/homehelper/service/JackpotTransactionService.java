@@ -1,11 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import jakarta.persistence.OptimisticLockException;
 import nz.ac.canterbury.seng302.homehelper.entity.Jackpot;
 import nz.ac.canterbury.seng302.homehelper.repository.JackpotRepository;
+import org.hibernate.PessimisticLockException;
+import org.hibernate.exception.LockTimeoutException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * This is a service class made to ensure secure read/write to the jackpot entity.
@@ -29,7 +32,10 @@ public class JackpotTransactionService {
     }
 
     /**
-     * Adds or subtract from the jackpot amount based on delta
+     * Adds or subtract from the jackpot amount based on delta.
+     * <p>
+     * If there is a lock, wait for a few milliseconds, increasing the wait time per attempt
+     * before trying to access the jackpot again.
      *
      * @param delta the value to be added to the jackpot pool
      */
@@ -38,12 +44,17 @@ public class JackpotTransactionService {
         int attempt = 0;
         while (true) {
             try {
-                Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-                jackpot.add(delta);
-                jackpotRepository.saveAndFlush(jackpot);
-                return jackpot.getAmount();
-            } catch (OptimisticLockException e) {
-                if (++attempt >= MAX_RETRIES) throw e;
+                Jackpot j = jackpotRepository.findForUpdate(JACKPOT_GLOBAL_KEY).orElseThrow();
+                j.add(delta);
+                return j.getAmount();
+            } catch (PessimisticLockException | LockTimeoutException e) {
+                if (++attempt > MAX_RETRIES) throw e;
+                try {
+                    Thread.sleep(10L * attempt + ThreadLocalRandom.current().nextInt(10));
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
             }
         }
     }
@@ -57,8 +68,10 @@ public class JackpotTransactionService {
     }
 
     /**
-     * Gets the current jackpot amount, then attempts to set the jackpot to 0. If it sees that the jackpot has changed
-     * in between the time it called .findBySingletonKey() and saveAndFlush(), retry the whole sequence
+     * Gets the current jackpot amount, then attempts to set the jackpot to 0.
+     * <p>
+     * If there is a lock, wait for a few milliseconds, increasing the wait time per attempt
+     * before trying to access the jackpot again.
      *
      * @return the current jackpot count
      */
@@ -67,13 +80,18 @@ public class JackpotTransactionService {
         int attempt = 0;
         while (true) {
             try {
-                Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-                long payout = jackpot.getAmount();
-                jackpot.setAmount(0L);
-                jackpotRepository.saveAndFlush(jackpot);
+                Jackpot j = jackpotRepository.findForUpdate(JACKPOT_GLOBAL_KEY).orElseThrow();
+                long payout = j.getAmount();
+                j.setAmount(0L);
                 return payout;
-            } catch (OptimisticLockException e) {
-                if (++attempt >= MAX_RETRIES) throw e;
+            } catch (PessimisticLockException | LockTimeoutException e) {
+                if (++attempt > MAX_RETRIES) throw e;
+                try {
+                    Thread.sleep(10L * attempt + ThreadLocalRandom.current().nextInt(10));
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
             }
         }
     }

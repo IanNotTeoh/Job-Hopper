@@ -39,12 +39,16 @@ public class JackpotHeartBeatEventEmitter {
      */
     @Scheduled(fixedRate = 60000)
     public void broadcastUpdateJackpotDisplayHeartBeat() {
-        Long currentAmount = spinService.getCurrentJackpotAmount();
-        Long previousSentAmount = lastSentJackpotAmount.get();
-        if (!Objects.equals(currentAmount, previousSentAmount)) {
-            lastSentJackpotAmount.set(currentAmount);
-            logger.info("firing jackpotDisplayHeartBeat {}", currentAmount);
-            messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount));
+        try {
+            Long currentAmount = spinService.getCurrentJackpotAmount();
+            Long previousSentAmount = lastSentJackpotAmount.get();
+            if (!Objects.equals(currentAmount, previousSentAmount)) {
+                lastSentJackpotAmount.set(currentAmount);
+                logger.info("firing jackpotDisplayHeartBeat {}", currentAmount);
+                messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount));
+            }
+        } catch (Exception e) {
+            logger.error("Error occurred while sending jackpotDisplayHeartBeat: {}", e.getMessage());
         }
     }
 }

@@ -79,7 +79,6 @@ public class SpinService {
      */
     @Transactional
     public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
-        // TODO: IMPLEMENT QUEUE SYSTEM TO PREVENT RACE CONDITIONS, LOOK INTO BUCKET4J
         int rollForJackpot = random.nextInt(10000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
             String jackpotEarnings = handleJackpot(userId);
@@ -141,7 +140,7 @@ public class SpinService {
     private String formatOutcomeString(String outcomeString, long pointsChanged) {
         String action = pointsChanged >= 0 ? "gained" : "lost";
         long absolutePoints = Math.abs(pointsChanged);
-        return String.format("You rolled a %s, you've %s %d points.", outcomeString, action, absolutePoints);
+        return String.format("You rolled a %sx, you've %s %d points.", outcomeString, action, absolutePoints);
     }
 
     /**
