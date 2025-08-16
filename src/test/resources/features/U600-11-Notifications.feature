@@ -13,7 +13,7 @@ Feature: Notifications
     Given there is a posted job
     And I have notifications
     When I am on the notifications page
-    Then I can see alist of all of my notifications
+    Then I can see a list of all of my notifications
 
   Scenario: AC4 - I can see details of each notification
     Given I have notifications
@@ -26,17 +26,26 @@ Feature: Notifications
     Then I see my notifications grouped under clear labels such as "Today", "Yesterday" or "Older"
 
   Scenario: AC8 - Owner receives notifications on new applicant
-    When another user applies to my job
-    Then I receive a notification of the application
+    And I have a renovation record
+    And the renovation record has a job
+    And I post the job
+    And an applicant has applied for the job
+    Then the owner receives a notification of the application
     And the applicant is subscribed to the job
 
   Scenario: AC8 - Applicant receives acceptance notification
-    And I have already applied for a job
-    When the owner accepts me for the job
-    Then I receive a notification telling me I got accepted
+    And I have a renovation record
+    And the renovation record has a job
+    And I post the job
+    And an applicant has applied for the job
+    When the owner accepts the applicant for the job
+    Then the applicant receives a notification telling them they got accepted
 
   Scenario: AC8 - Applicant receives rejection notification
-    And I have already applied for a job
-    When the owner rejects me for the job
-    Then I receive a notification telling me I got rejected
-    And I am no longer subscribed to the job posting
+    And I have a renovation record
+    And the renovation record has a job
+    And I post the job
+    And an applicant has applied for the job
+    When the owner rejects the applicant for the job
+    Then the applicant receives a notification telling them they got rejected
+    And the applicant is no longer subscribed to the job posting
