@@ -41,7 +41,7 @@ Feature: Points economy system
     When I mark the job as 'completed'
     Then the worker receives the amount of points owed to them by my job
 
-  Scenario: AC5 - Points rewarded to workers on completion
+  Scenario: AC6 - Points rewarded to jobOwner on completion
     Given I have a posted job
     And there is a worker for my job
     And I still haven't complete the number of requested workers

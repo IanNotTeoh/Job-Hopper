@@ -71,6 +71,7 @@ public class U60014_points_economy_step_defs {
     private String numWorkers;
     private Long totalPoints;
     private String redirectUrl;
+    private Long ownerPointsBeforeCompletion;
 
 
     @Before("@points-economy")
@@ -169,7 +170,9 @@ public class U60014_points_economy_step_defs {
 
     @When("I mark the job as 'completed'")
     public void worked_job_marked_as_completed() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/job/complete/{userId}/{jobId}", cucumberTestContext.currentUser.getUid(),
+        Long ownerId = cucumberTestContext.currentUser.getUid();
+        ownerPointsBeforeCompletion = userService.getUserById(ownerId).orElseThrow().getPoints();
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/job/complete/{userId}/{jobId}", ownerId,
                         cucumberTestContext.postedJob.getAssociatedJob().getJobId())
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
@@ -219,16 +222,30 @@ public class U60014_points_economy_step_defs {
 
     @And("I still haven't complete the number of requested workers")
     public void not_all_workers_slot_field() {
-        JobPosting jobPosting =cucumberTestContext.currentJob.getJobPosting();
-        assertTrue(jobPosting.getJobWorkers().size()< jobPosting.getRequestedPeople());
+        JobPosting jp = jobPostingService
+                .getJobPostingById(cucumberTestContext.postedJob.getJobPostingId())
+                .orElseThrow();
+        jp.setRequestedPeople(3);
+        jobPostingService.updateJobPosting(jp);
+        System.out.println(jp.getJobWorkers().size());
+        System.out.println(jp.getRequestedPeople());
+        assertTrue(jp.getJobWorkers().size() < jp.getRequestedPeople());
     }
 
     @And("the owner gets refunded the points not used")
     public void refund_owner_not_used_points() {
-        JobPosting jobPosting =cucumberTestContext.currentJob.getJobPosting();
-        int totalRefunded =
-                (jobPosting.getJobWorkers().size()-jobPosting.getRequestedPeople())*jobPosting.getPointValue();
-        assertEquals(cucumberTestContext.currentUser.getPoints(),
-                50L+totalRefunded);
+        JobPosting jp = jobPostingService
+                .getJobPostingByJobId((cucumberTestContext.currentJob.getJobId()))
+                .orElseThrow();
+
+        int actualWorkers = jp.getJobWorkers().size();
+        long pp = jp.getPointValue();
+
+        long expectedFinal =
+                ownerPointsBeforeCompletion + (jp.getRequestedPeople()-actualWorkers * pp);
+        long actualFinal = userService.getUserById(cucumberTestContext.currentUser.getUid())
+                .orElseThrow().getPoints();
+
+        assertEquals(expectedFinal, actualFinal);
     }
 }
