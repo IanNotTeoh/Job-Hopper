@@ -175,6 +175,7 @@ public class AddAttributes {
         JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
         if (potentialJobPosting != null) {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+            model.addAttribute("workersNeeded", potentialJobPosting.getRequestedPeople() - potentialJobPosting.getJobWorkers().size());
         }
         UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
