@@ -532,4 +532,21 @@ class JobValidatorTest {
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
+    @Test
+    void UserTryToPostJob_LongNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("3",
+                "43241353254355432543",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
+    }
+    @Test
+    void UserTryToPostJob_LongNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost(
+                "42398492038409328493289438",
+                "2",
+                null,"Rancagua",50L);
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
+    }
 }

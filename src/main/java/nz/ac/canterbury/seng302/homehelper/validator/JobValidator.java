@@ -31,6 +31,14 @@ public class JobValidator {
      */
     private static final int MAX_TAG_PER_JOB = 5;
     /**
+     * Defines the min number of points and workers a posted job can have
+     */
+    private static final int MIN_NUMBER_POINT_AND_WORKERS =1;
+    /**
+     * Defines the max number of points and workers a posted job can have
+     */
+    private static final int MAX_NUMBER_POINT_AND_WORKERS =100;
+    /**
      * Defines the max length of tag name character limit
      */
     private static final int MAX_TAG_NAME_LENGTH = 35;
@@ -260,9 +268,11 @@ public class JobValidator {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT);
             return;
         }
-
-        int points = Integer.parseInt(pointsStr);
-        if (points < 1 || points > 100) {
+        try{
+            int points = Integer.parseInt(pointsStr);
+            if (points < MIN_NUMBER_POINT_AND_WORKERS || points > MAX_NUMBER_POINT_AND_WORKERS) {
+                addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);}
+        }catch (NumberFormatException e){
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
         }
     }
@@ -321,8 +331,12 @@ public class JobValidator {
             addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT);
             return;
         }
-
-        if (Integer.parseInt(numWorkersStr) < 1 || Integer.parseInt(numWorkersStr) > 100) {
+        try{
+            int numberWorkers = Integer.parseInt(numWorkersStr);
+            if (numberWorkers < MIN_NUMBER_POINT_AND_WORKERS || numberWorkers > MAX_NUMBER_POINT_AND_WORKERS) {
+                addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS);
+            }
+        } catch (NumberFormatException e) {
             addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS);
         }
     }

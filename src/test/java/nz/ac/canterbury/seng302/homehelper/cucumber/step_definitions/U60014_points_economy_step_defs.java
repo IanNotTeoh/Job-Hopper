@@ -227,8 +227,6 @@ public class U60014_points_economy_step_defs {
                 .orElseThrow();
         jp.setRequestedPeople(3);
         jobPostingService.updateJobPosting(jp);
-        System.out.println(jp.getJobWorkers().size());
-        System.out.println(jp.getRequestedPeople());
         assertTrue(jp.getJobWorkers().size() < jp.getRequestedPeople());
     }
 
