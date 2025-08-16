@@ -58,7 +58,7 @@ public class DailyTicketOnLoginSuccessHandler extends SavedRequestAwareAuthentic
 
         if (awarded) {
             clearAuthenticationAttributes(request); // clear leftover auth attributes, redirect once, exit
-            String url = request.getContextPath() + "/main?justAwarded=1";
+            String url = "/main?justAwarded=1";
             if (!response.isCommitted()) {
                 getRedirectStrategy().sendRedirect(request, response, url);
             }
