@@ -1,5 +1,5 @@
 <div th:fragment="jobNotificationComponent (notification, job, allJobPicPaths)">
-    <div class="card notification-container object-fit-contain mb-3 position-relative" style="max-width: 100%;">
+    <div class="card notification-container object-fit-contain mb-3 position-relative">
         <!-- Unread red dot -->
         <span th:if="${!notification.isRead}"
               class="unread-dot"
@@ -7,7 +7,7 @@
         </span>
         <!-- Notification title -->
         <div class="card-header text-center">
-            <strong style="margin-left: 25px;"
+            <strong class="notification-title"
                 th:text="${@notificationService.getNotificationTitle(notification)}">
             </strong>
         </div>
@@ -15,9 +15,8 @@
         <div class="card-body">
             <div class="d-flex align-items-center mb-3">
                 <!-- Job Image -->
-                <div class="me-3" style="width: 96px; height: 72px;">
-                    <img class="img-fluid w-100 h-100 rounded-3"
-                        style="object-fit: cover;"
+                <div class="me-3 notification-image-container">
+                    <img class="img-fluid w-100 h-100 rounded-3 notification-image"
                         th:alt="${'Image for ' + (job != null ? job.name : 'job')}"
                         th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
                             ? allJobPicPaths[job.jobId][0]
@@ -25,7 +24,7 @@
                     />
                 </div>
                 <!-- Job name -->
-                <h5 class="mb-0" style="word-break: break-word;">
+                <h5 class="mb-0 notification-job-name">
                     <span th:text="${#strings.abbreviate(job.getName(), 20)}"></span>
                 </h5>
             </div>

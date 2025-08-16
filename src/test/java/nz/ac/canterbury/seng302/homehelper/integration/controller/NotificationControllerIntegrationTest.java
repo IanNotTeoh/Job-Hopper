@@ -98,7 +98,6 @@ class NotificationControllerIntegrationTest {
     }
 
     private void saveUser(UserProfile user) {
-        // Register a user in the repository
         userRepository.save(user);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
