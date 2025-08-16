@@ -70,7 +70,7 @@ class PointsServiceTest {
 
         renovationService.newRenovationRecord(renovationRecord);
         jobService.updateJob(testJob);
-        jobPosting = jobPostingService.createJobPosting(testJob, 1, 10);
+        jobPosting = jobPostingService.createJobPosting(testJob, 4, 10);
     }
 
     @Test
@@ -161,4 +161,42 @@ class PointsServiceTest {
         Assertions.assertFalse(userService.getUserById(savedOther2.getUid()).isEmpty());
         Assertions.assertEquals(50L, userService.getUserById(savedOther2.getUid()).get().getPoints());
     }
+
+    @Test
+    void testCompletionDistributingPoints_partialFill_refundsUnusedPointsToOwner() {
+        Long ownerId = userProfile.getUid();
+        Assertions.assertEquals(20L, userService.getUserById(ownerId).get().getPoints());
+
+        UserProfile savedOther = userService.addUser(otherUser);
+        UserProfile savedOther2 = userService.addUser(otherUser2);
+
+        jobPosting.setJobWorkers(List.of(savedOther, savedOther2));
+        jobPosting.getAssociatedJob().setCompleted(true);
+        jobService.updateJob(jobPosting.getAssociatedJob());
+        jobPostingService.updateJobPosting(jobPosting);
+
+        pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
+
+        Assertions.assertEquals(40L, userService.getUserById(ownerId).get().getPoints());
+    }
+    @Test
+    void testCompletionDistributingPoints_fullFill_refundsUnusedPointsToOwner() {
+        Long ownerId = userProfile.getUid();
+        Assertions.assertEquals(20L, userService.getUserById(ownerId).get().getPoints());
+
+        UserProfile savedOther = userService.addUser(otherUser);
+        UserProfile savedOther2 = userService.addUser(otherUser2);
+        jobPosting.setRequestedPeople(2);
+
+        jobPosting.setJobWorkers(List.of(savedOther, savedOther2));
+        jobPosting.getAssociatedJob().setCompleted(true);
+        jobService.updateJob(jobPosting.getAssociatedJob());
+        jobPostingService.updateJobPosting(jobPosting);
+
+        pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
+
+        Assertions.assertEquals(20L,
+                userService.getUserById(ownerId).get().getPoints());
+    }
+
 }
