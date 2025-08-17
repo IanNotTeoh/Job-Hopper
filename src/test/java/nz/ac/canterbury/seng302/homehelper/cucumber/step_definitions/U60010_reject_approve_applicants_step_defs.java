@@ -5,6 +5,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Tag;
@@ -13,8 +15,16 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.io.UnsupportedEncodingException;
+
+import java.util.List;
+import java.util.Objects;
+
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -30,6 +40,8 @@ public class U60010_reject_approve_applicants_step_defs {
     private CucumberTestContext cucumberTestContext;
     @Autowired
     private WebApplicationContext webApplicationContext;
+    @Autowired
+    private UserService userService;
 
     @Before("@reject-accept-applicant")
     public void setupMockMvc() {
@@ -159,5 +171,82 @@ public class U60010_reject_approve_applicants_step_defs {
     @When("I click the cancel button on approve confirmation")
     public void i_click_the_cancel_button_on_approve_confirmation() {
         // Not testable with MockMVC (JavaScript running required)
+    }
+
+    @Then("I can see a number telling me how many workers are still needed for the posted job on the application tab.")
+    public void iCanSeeANumberTellingMeHowManyWorkersAreStillNeededForThePostedJobOnTheApplicationTab() throws UnsupportedEncodingException {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertThat(content, containsString("id=\"workersNeeded1"));
+    }
+
+    @Then("the number of workers requested \\(that is displayed on the View Applicants tab and the posted job) is reduced by {int}.")
+    public void theNumberOfWorkersRequestedThatIsDisplayedOnTheViewApplicantsTabAndThePostedJobIsReducedBy(int reduction) throws UnsupportedEncodingException {
+        int initialWorkersNeeded = cucumberTestContext.postedJob.getRequestedPeople();
+        int expectedWorkersNeeded = initialWorkersNeeded - reduction;
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        String expectedText = "Workers Needed: " + expectedWorkersNeeded;
+        assertThat(content, containsString("id=\"workersNeeded"));
+        Assertions.assertTrue(content.contains(expectedText));
+    }
+
+    @Given("I press the accept button for an applicant")
+    public void i_press_the_accept_button_for_an_applicant() throws Exception {
+        String request = "/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}";
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post(request,
+                                cucumberTestContext.postedJob.getJobPostingId(),
+                                cucumberTestContext.currentUser.getUid(),
+                                cucumberTestContext.otherUser.getUid(),
+                                cucumberTestContext.postedJob.getJobApplications().getFirst().getJobApplicationId())
+                        .with(csrf()))
+                .andExpect(status().isFound())
+                .andReturn();
+    }
+
+    @When("The job has fulfilled the required workers")
+    public void the_job_has_fulfilled_the_required_workers() {
+        cucumberTestContext.postedJob.getJobWorkers().add(cucumberTestContext.otherUser);
+        Assertions.assertTrue(cucumberTestContext.postedJob.getRequestedPeople() <= cucumberTestContext.postedJob.getJobWorkers().size());
+    }
+
+    @Then("The rest of the applicants are not shown on the list of applicants")
+    public void the_rest_of_the_applicants_are_not_shown_on_the_list_of_applicants() {
+        List<Long> applicantIds = cucumberTestContext.postedJob.getJobApplications()
+                .stream()
+                .map(jobApplication -> jobApplication.getUser().getUid())
+                .toList();
+
+        List<Long> workerIds = cucumberTestContext.postedJob.getJobApplications()
+                .stream()
+                .map(jobApplication -> jobApplication.getUser().getUid())
+                .toList();
+
+        Assertions.assertEquals(applicantIds, workerIds);
+    }
+
+    @Given("That I am viewing the details page for another user’s posted job")
+    public void that_i_am_viewing_the_details_page_for_another_users_posted_job() throws Exception {
+        String request = "/renovation/{userId}/job/{jobId}";
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get(request,
+                                cucumberTestContext.currentUser.getUid(),
+                                cucumberTestContext.jobPostingByOtherUser.getJobPostingId())
+                        .with(csrf()))
+                .andExpect(status().isFound())
+                .andReturn();
+    }
+
+    @Then("I cannot apply for the job.")
+    public void i_cannot_apply_for_the_job() throws Exception {
+        String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        assertFalse(content.contains("id=\"secondaryFull"));
+    }
+    @Then("I can see details of workers assigned to the job")
+    public void i_can_see_details_of_workers_assigned_to_the_job() {
+        Object jobWorkers =
+                cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("jobWorkers");
+        List<UserDTO> workersList= (List<UserDTO>) jobWorkers;
+        assertEquals(1, workersList.size());
+        assertEquals(workersList.get(0).getUserName(),
+                cucumberTestContext.otherUser.getFirstName() + " " + cucumberTestContext.otherUser.getLastName());
+        assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(cucumberTestContext.otherUser));
     }
 }

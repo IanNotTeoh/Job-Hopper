@@ -8,6 +8,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
@@ -25,6 +26,7 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -107,9 +109,11 @@ public class U60012_job_state_tracking_step_defs {
         job.setLocation(location);
         jobService.updateJob(job);
 
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 1, 1);
+
         cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
         cucumberTestContext.currentJob = jobService.updateJob(job);
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+        cucumberTestContext.postedJob = jobPostingService.updateJobPosting(jobPosting);
         // This implementation is essentially the same as the "There is a posted job" step definition, but is redefined here in order to use a different name for clarity
     }
 
@@ -235,5 +239,22 @@ public class U60012_job_state_tracking_step_defs {
     public void thatJobHasBeenMarkedAsCompleted() {
         cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().setCompleted(true);
         jobService.updateJob(cucumberTestContext.jobPostingByOtherUser.getAssociatedJob());
+    }
+
+    @When("I navigate to the browse jobs page")
+    public void navigate_to_browse_jobs_page() throws Exception {
+        String jobName =  cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getName();
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main")
+                        .param("searchString", jobName))
+                .andExpect(status().isOk())
+                .andExpect(view().name("main.html"))
+                .andReturn();
+    }
+
+    @Then("the completed job does not appear on the browse jobs page")
+    public void completed_job_does_not_appear_on_browse_jobs_page() throws UnsupportedEncodingException {
+        long jobId = cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId();
+        String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertFalse(html.contains("/job/"+ jobId));
     }
 }

@@ -1,0 +1,49 @@
+<div th:fragment="jobNotificationComponent (notification, job, allJobPicPaths)">
+    <div class="card notification-container object-fit-contain mb-3 position-relative">
+        <!-- Unread red dot -->
+        <span th:if="${!notification.isRead}"
+              class="unread-dot"
+              aria-label="Unread notification">
+        </span>
+        <!-- Notification title -->
+        <div class="card-header text-center">
+            <strong class="notification-title"
+                th:text="${@notificationService.getNotificationTitle(notification)}">
+            </strong>
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+                <!-- Job Image -->
+                <div class="me-3 notification-image-container">
+                    <img class="img-fluid w-100 h-100 rounded-3 notification-image"
+                        th:alt="${'Image for ' + (job != null ? job.name : 'job')}"
+                        th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
+                            ? allJobPicPaths[job.jobId][0]
+                            : '/images/default_job.png'}}"
+                    />
+                </div>
+                <!-- Job name -->
+                <h5 class="mb-0 notification-job-name">
+                    <span th:text="${#strings.abbreviate(job.getName(), 20)}"></span>
+                </h5>
+            </div>
+
+            <!-- Message and date -->
+            <div class="border rounded p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <strong>Message:</strong>
+                    <span class="text-muted small"
+                          th:text="${notification.date != null ? #temporals.format(notification.date, 'dd MMM yyyy') : 'Unknown Date'}">
+                    </span>
+                </div>
+                <p class="mb-0" th:text="${!notification.message.isEmpty() ? notification.message : 'No message provided'}">
+                </p>
+            </div>
+        </div>
+        <a class="stretched-link"
+           th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${job.getJobId()},
+           fromNotifications=true, notificationId=${notification.notificationId})}">
+        </a>
+    </div>
+</div>

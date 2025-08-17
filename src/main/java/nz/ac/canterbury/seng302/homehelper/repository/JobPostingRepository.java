@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,7 +35,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<List<JobPosting>> findAllJobPostingsByRecord(@Param("renovationId") Long renovationId);
 
     /**
-     * Finds the job posting belonging to the specified ID, if it exists
+     * Finds the job posting belonging to the specified ID if it exists
      *
      * @param jobPostingId The supposed ID of the requested job posting
      * @return The job posting that has the specified ID, otherwise an empty Optional
@@ -43,7 +44,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<JobPosting> findJobPostingByPostingId(@Param("job_posting_id") Long jobPostingId);
 
     /**
-     * Finds the job posting belonging to a certain job that has a specified ID, if one exists
+     * Finds the job posting belonging to a certain job that has a specified ID if one exists
      *
      * @param jobId The ID of the specified job
      * @return The job posting associated with the job, otherwise an empty Optional
@@ -55,7 +56,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * Retrieves all job postings in a paginated format, optionally filtered by a search term.
      * <p>
      * The search is case-insensitive and matches against the job name or description.
-     * Only jobs that have no due date or a due date on or after today are included.
+     * Only jobs that have no due date or a due date on or after today, and or not completed are included.
      * </p>
      *
      * @param pageable Pagination information including page number, size, and sort order
@@ -67,23 +68,25 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
                 WHERE (:search IS NULL OR LOWER(jp.associatedJob.name) LIKE LOWER(CONCAT('%', :search, '%'))
                     OR LOWER(jp.associatedJob.description) LIKE LOWER(CONCAT('%', :search, '%')))
                   AND (jp.associatedJob.dueDate IS NULL OR jp.associatedJob.dueDate >= CURRENT_DATE)
+                  AND jp.associatedJob.isCompleted = false
                 ORDER BY jp.jobPostingId DESC
             """)
     Page<JobPosting> findAllPagedJobPostings(Pageable pageable, @Param("search") String search);
-    @Query("SELECT jp FROM JobPosting jp")
-    Page<JobPosting> findAllPagedJobPostings(Pageable pageable);
 
     /**
-     * Checks if user has already applied for a job
+     * Checks if user has already applied or been accepted for a job
      *
      * @param jobPostingId job posting ID of the specified job
-     * @param userId       the users ID
-     * @return True if user has already applied else False
+     * @param userId       the user's ID
+     * @return True if the user has already applied else False
      */
-    @Query("SELECT CASE WHEN COUNT(ja) > 0 THEN true ELSE false END" +
-            " FROM  JobPosting jp " +
-            " JOIN jp.jobApplications ja " +
-            "  WHERE jp.jobPostingId = :jobPostingId\n" +
-            "  AND ja.user.uid = :userId")
-    Boolean hasUserAppliedForPostedJob(@Param("jobPostingId") Long jobPostingId, @Param("userId") Long userId);
+    @Query("""
+                SELECT CASE WHEN COUNT(DISTINCT jp) > 0 THEN true ELSE false END
+                    FROM JobPosting jp
+                    LEFT JOIN jp.jobApplications ja
+                    LEFT JOIN jp.jobWorkers jw
+                    WHERE jp.jobPostingId = :jobPostingId
+                      AND (ja.user.uid = :userId OR jw.uid = :userId)
+            """)
+    Boolean hasUserAppliedOrAcceptedForPostedJob(@Param("jobPostingId") Long jobPostingId, @Param("userId") Long userId);
 }

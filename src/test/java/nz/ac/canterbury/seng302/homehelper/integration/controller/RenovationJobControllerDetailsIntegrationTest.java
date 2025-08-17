@@ -3,15 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
+import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
-import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,11 +24,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.ERROR_PAGE_ERROR_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -39,11 +38,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationJobControllerDetailsIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
-    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
-    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy",
+            "lucygreyrat@gmail.com",validUserPassword, 50L);
     private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
     private MockMvc mockMvc;
+    private final UserProfile validUserOwner = new UserProfile("Grey rat",
+            "Lucy", "lucygreyrat@gmail.com","/image/1.png", validUserPassword, 50L);
+    private final UserProfile validWorker = new UserProfile("Rat", "Bobbina",
+            "bobbinarat@gmail.com", validUserPassword, 50L);
+    private final RenovationRecord renovationRecord = new RenovationRecord(
+            "Name", "Description", validUser);
+    private final RenovationRecord renovationRecordWithApplicants =
+            new RenovationRecord("Name", "Description", validUserOwner);
+    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final Job testJobWithApplicants = new Job("test job", "desc", null, renovationRecordWithApplicants);
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -64,7 +72,9 @@ class RenovationJobControllerDetailsIntegrationTest {
     private JobApplicationService jobApplicationService;
     @Autowired
     private JobService jobService;
-
+    private JobPosting posting;
+    @Autowired
+    private UserService userService;
 
     @BeforeEach
     void resetRepository() {
@@ -78,6 +88,33 @@ class RenovationJobControllerDetailsIntegrationTest {
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationJobController).build();
+    }
+
+    private void beforeSetupForJobWithWorkers(){
+        userRepository.save(validUserOwner);
+        userRepository.save(validWorker);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(validUserOwner.getEmail(), validUserOwner.getPassword())
+        );
+
+        posting = createJobPostingWithApplicant(validWorker);
+    }
+
+    private JobPosting createJobPostingWithApplicant(UserProfile worker) {
+        renovationRepository.save(renovationRecordWithApplicants);
+        jobRepository.save(testJobWithApplicants);
+        posting = new JobPosting();
+        posting.setAssociatedJob(testJobWithApplicants);
+
+        posting.setRequestedPeople(1);
+        posting.setPointValue(10);
+        posting.setJobWorkers(List.of(worker));
+
+        JobPosting jobPost = jobPostingRepository.save(posting);
+        testJobWithApplicants.setJobPosting(jobPost);
+        jobRepository.save(testJobWithApplicants);
+        return jobPost;
     }
 
     private void saveUser(UserProfile user) {
@@ -280,9 +317,18 @@ class RenovationJobControllerDetailsIntegrationTest {
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
+
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().is3xxRedirection());
+        assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
         Assertions.assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+        Assertions.assertEquals(51L, userService.getUserById(otherUser.getUid()).get().getPoints());
     }
 
     @Test
@@ -294,10 +340,17 @@ class RenovationJobControllerDetailsIntegrationTest {
         testJob.setCompleted(true);
         jobService.updateJob(testJob);
 
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("loggedInError"))
                 .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
+        Assertions.assertEquals(50L, userService.getUserById(otherUser.getUid()).get().getPoints());
     }
 
     @Test
@@ -329,4 +382,62 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute(EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_ALREADY_COMPLETED));
     }
+
+    @Test
+    void jobDetailPage_rendersPeopleInvolved_whenWorkerPresent() throws Exception {
+        beforeSetupForJobWithWorkers();
+        MvcResult res = mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUserOwner.getUid(),
+                testJobWithApplicants.getJobId())).andReturn();
+
+        Object attr = Objects.requireNonNull(res.getModelAndView()).getModel().get("jobWorkers");
+        assertInstanceOf(List.class, attr);
+        List<?> listWorkers = (List<?>) attr;
+        assertTrue(listWorkers.stream().allMatch(UserDTO.class::isInstance));
+        List<UserDTO> workersList= (List<UserDTO>) listWorkers;
+        assertEquals(1, listWorkers.size());
+        assertEquals(workersList.get(0).getUserName(), validWorker.getFirstName() + " " + validWorker.getLastName());
+        assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(validUser));
+    }
+
+
+    @Test
+    void jobDetailPageAsNotOwner_rendersPeopleInvolved_whenWorkerPresent() throws Exception {
+        beforeSetupForJobWithWorkers();
+        saveUser(otherUser);
+        MvcResult res = mockMvc.perform(get("/renovation/{id}/job/{jobId}",
+                otherUser.getUid(),
+                testJobWithApplicants.getJobId())).andReturn();
+
+        Object attr = Objects.requireNonNull(res.getModelAndView()).getModel().get("jobWorkers");
+        assertInstanceOf(List.class, attr);
+        List<?> listWorkers = (List<?>) attr;
+        assertTrue(listWorkers.stream().allMatch(UserDTO.class::isInstance));
+        List<UserDTO> workersList= (List<UserDTO>) listWorkers;
+        assertEquals(1, listWorkers.size());
+        assertEquals(workersList.get(0).getUserName(), validWorker.getFirstName() + " " + validWorker.getLastName());
+        assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(validUser));
+    }
+
+    @Test
+    void testMarkJobAsComplete_JobExistsWithLessWorkers_RedirectsToJobDetailsAndOwnerIsRefund() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 5, 10);
+
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().is3xxRedirection());
+        assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+        Assertions.assertEquals(60L,
+                userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(90L,
+                userService.getUserById(validUser.getUid()).get().getPoints());
+    }
+
 }

@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -247,6 +244,20 @@ public class JobService {
     }
 
     /**
+     * Retrieves a mapping of job IDs to their associated image paths.
+     *
+     * @param allJobs a list of Job objects containing job details.
+     * @return a map where the keys are job IDs (as Long) and the values are lists of image paths (as List<String>).
+     */
+    public Map<Long, List<String>> getAllJobPicPaths(List<Job> allJobs) {
+        Map<Long, List<String>> jobPicPaths = new HashMap<>();
+        for (Job job : allJobs) {
+            jobPicPaths.put(job.getJobId(), getJobImagePaths(job.getJobId()));
+        }
+        return jobPicPaths;
+    }
+
+    /**
      * Gets a tag by id
      * Moved from renovationService
      *
@@ -438,5 +449,25 @@ public class JobService {
     public void addTagToJob(Tag tag, Job job) {
         job.addTag(tag);
         jobRepository.save(job);
+    }
+
+    /**
+     * Finds a job connected to a Job posting with a specified ID
+     *
+     * @param jobPostingId The ID of the job posting
+     * @return The job posting connected to this Job if it exists, otherwise an empty Optional.
+     */
+    public Optional<Job> getJobByJobPostingId(Long jobPostingId) {
+        return jobRepository.findJobByJobPostingId(jobPostingId);
+    }
+
+    /**
+     * Finds and retrieves all jobs that have associated notifications for a specific user.
+     *
+     * @param userId the ID of the user for whom the jobs with notifications are to be retrieved
+     * @return a list of jobs that have notifications for the given user
+     */
+    public List<Job> findAllJobsWithNotificationsForUser(Long userId) {
+        return jobRepository.findAllJobsWithNotificationsForUser(userId);
     }
 }
