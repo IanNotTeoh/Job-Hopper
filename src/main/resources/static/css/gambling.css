@@ -198,3 +198,18 @@
 .jackpot-pool-text {
     color: #D4AF37 !important;
 }
+
+.spin-button {
+    background-color: #5699e3;
+    color: white;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.spin-button:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
+}
