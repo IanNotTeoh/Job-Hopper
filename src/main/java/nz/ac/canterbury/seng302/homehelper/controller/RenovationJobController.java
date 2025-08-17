@@ -1272,9 +1272,9 @@ public class RenovationJobController {
 
         if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
             try {
-                pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
                 job.setCompleted(true);
                 jobService.updateJob(job);
+                pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
