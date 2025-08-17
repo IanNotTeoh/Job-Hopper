@@ -198,19 +198,14 @@ spinForm.addEventListener("submit", async (e) => {
                 wagerPoints: wager
             })
         });
+        const data = await res.json();
 
-        if (res.status === 401) {
-            spinButton.disabled = false;
-            showError("Please log in to spin.");
-            return;
-        }
         if (!res.ok) {
             spinButton.disabled = false;
-            showError("Spin failed. Please try again.");
+            showError(data.errorMessage);
             return;
         }
 
-        const data = await res.json();
         if (typeof data.segmentIndex !== "number") {
             spinButton.disabled = false;
             showError("Invalid response from server.");

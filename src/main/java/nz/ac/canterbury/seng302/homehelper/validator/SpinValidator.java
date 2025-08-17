@@ -1,0 +1,63 @@
+package nz.ac.canterbury.seng302.homehelper.validator;
+
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.springframework.stereotype.Service;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+
+@Service
+public class SpinValidator {
+    private final UserRepository userRepository;
+
+    public SpinValidator(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    /**
+     * Takes the original error message and adds the new error message as a newline
+     *
+     * @param originalErrorMessage the original string message
+     * @param newErrorMessage      the new message to append to it
+     * @return the conjoined error message
+     */
+    private static String conjoinErrorMessage(String originalErrorMessage, String newErrorMessage) {
+        if (originalErrorMessage.isEmpty()) {
+            return newErrorMessage;
+        } else {
+            return originalErrorMessage + "<br>" + newErrorMessage;
+        }
+    }
+
+    /**
+     * Validates that the user does have enough tickets to spin, and that the wagered amount does not exceed the
+     * user's current balance. The validation for the wager amount being a Long type is already done by the controller
+     * endpoint by default and the front end, so we only need to check for negativity and 0.
+     * <p>
+     * If the user is not found, we return an "Invalid Spin Request" as to not give away that the user does not exist
+     * due to people being able to potentially curl to the controller endpoint and find out which users exist.
+     *
+     * @param userId
+     * @param wagerAmount
+     * @return
+     */
+    public String validateSpinRequest(Long userId, Long wagerAmount) {
+        String errorMessage = "";
+        UserProfile userProfile = userRepository.findById(userId).orElse(null);
+        if (userProfile == null) {
+            errorMessage = "Invalid Spin Request";
+        } else {
+            if (wagerAmount <= 0) {
+                errorMessage = INVALID_WAGER_TYPE;
+            }
+            if (wagerAmount > userProfile.getPoints()) {
+                errorMessage = conjoinErrorMessage(errorMessage, WAGER_TOO_LARGE_ERROR);
+            }
+            if (userProfile.getTicketBalance() - 1 < 0) {
+                errorMessage = conjoinErrorMessage(errorMessage, NEED_AT_LEAST_ONE_TICKET_ERROR);
+            }
+        }
+
+        return errorMessage;
+    }
+}

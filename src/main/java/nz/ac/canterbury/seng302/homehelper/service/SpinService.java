@@ -5,7 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 
@@ -60,14 +59,16 @@ public class SpinService {
     private final JackpotTransactionService jackpotTransactionService;
     private final PointsService pointsService;
     private final ApplicationEventPublisher events;
+    private final DailyTicketService dailyTicketService;
     SecureRandom random = new SecureRandom();
 
     @Autowired
-    public SpinService(ApplicationEventPublisher events, JackpotTransactionService jackpotTransactionService, PointsService pointsService) {
+    public SpinService(ApplicationEventPublisher events, JackpotTransactionService jackpotTransactionService, PointsService pointsService, DailyTicketService dailyTicketService) {
         this.jackpotTransactionService = jackpotTransactionService;
         this.jackpotTransactionService.ensureSingletonRow();
         this.pointsService = pointsService;
         this.events = events;
+        this.dailyTicketService = dailyTicketService;
     }
 
     /**
@@ -77,20 +78,18 @@ public class SpinService {
      * @param wagerAmount the number of points wagered
      * @return returns a {@link SpinOutcomeResponse}
      */
-    @Transactional
     public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
         int rollForJackpot = random.nextInt(10000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
             String jackpotEarnings = handleJackpot(userId);
             long userPointsAfterSpin = pointsService.getUserPoints(userId);
-
-            return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin);
+            return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
         } else {
             int outcomeIndex = random.nextInt(1, 30);
             String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount);
             long userPointsAfterSpin = pointsService.getUserPoints(userId);
 
-            return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin);
+            return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
         }
     }
 
@@ -121,7 +120,6 @@ public class SpinService {
      * @param userId the user id that spun the jackpot
      * @return the result string
      */
-    @Transactional
     public String handleJackpot(Long userId) {
         long currentJackpot = jackpotTransactionService.getJackpotCountAndResetToZero();
         pointsService.changeUserPoints(userId, currentJackpot);
