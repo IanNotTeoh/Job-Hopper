@@ -1138,6 +1138,7 @@ public class RenovationJobController {
                     for (JobApplication rejectedApplication : posting.getJobApplications()) {
                         UserProfile worker = rejectedApplication.getUser();
                         jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(), job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
+                        notifyApplicant(jobPostingId, ownerId, worker, Notification.NotificationType.REJECTED);
                     }
                     applications.clear();
                 }

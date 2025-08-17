@@ -59,7 +59,7 @@ public interface JobRepository extends CrudRepository<Job, Long> {
      * @param renovationId uniquely identifies renovation
      * @return job with associated name and renovation
      */
-    @Query("SELECT f FROM Job f WHERE f.name = :jobName AND f.renovationRecord.id = :renovationId")
+    @Query("SELECT f FROM Job f WHERE f.name = :jobName AND f.renovationRecord.renovationId = :renovationId")
     Optional<Job> findJobByJobNameAndRenovationId(@Param("jobName") String jobName,
                                                   @Param("renovationId") Long renovationId);
 
