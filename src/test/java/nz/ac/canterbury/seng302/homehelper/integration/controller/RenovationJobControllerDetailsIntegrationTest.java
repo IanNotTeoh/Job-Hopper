@@ -145,7 +145,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void testDetailsPage_UserNotLoggedIn_RedirectsToLogin() throws Exception {
-        userRepository.save(validUser);
+        saveUser(validUser);
 
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
@@ -157,7 +157,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToMain() throws Exception {
-        userRepository.save(validUser);
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         SecurityContextHolder.clearContext();
@@ -183,7 +183,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void TestViewApplicants_UserDoesNotOwnPostedJob_ViewApplicantsTabIsNotShown() throws Exception {
-        userRepository.save(validUser);
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
@@ -259,7 +259,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void testDetailsPage_JobIsPosted_ReturnsJobDetailsPage() throws Exception {
-        userRepository.save(validUser);
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
@@ -273,7 +273,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void viewPostedJob_UserDoesNotOwnThisJob_CannotEditJob() throws Exception {
-        userRepository.save(validUser);
+        saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
@@ -440,4 +440,28 @@ class RenovationJobControllerDetailsIntegrationTest {
                 userService.getUserById(validUser.getUid()).get().getPoints());
     }
 
+    @Test
+    void testMarkJobAsComplete_NoWorkersValidRequest_ApplicantsRemoved() throws Exception {
+        saveUser(validUser);
+        userRepository.save(otherUser);
+        renovationRecord.setUserProfile(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setLocation(new Location("default suburb", "default city"));
+        jobRepository.save(testJob);
+
+        JobPosting jobPosting = new JobPosting(testJob, 5, 1);
+        JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)", jobPosting);
+        jobPosting.setJobApplications(List.of(jobApplication));
+        jobPosting = jobPostingRepository.save(jobPosting);
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().is3xxRedirection());
+
+        assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+
+        JobPosting completedPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
+
+        assertNotNull(completedPosting.getJobApplications());
+        assertTrue(completedPosting.getJobApplications().isEmpty());
+    }
 }
