@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.configuration;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.TicketService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.security.core.Authentication;
@@ -23,12 +23,12 @@ import java.io.IOException;
 @Component
 public class DailyTicketOnLoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
 
-    private final DailyTicketService dailyTicketService;
+    private final TicketService ticketService;
     private final SessionValidator sessionValidator;
     private final UserService userService;
 
-    public DailyTicketOnLoginSuccessHandler(DailyTicketService dailyTicketService, SessionValidator sessionValidator, UserService userService) {
-        this.dailyTicketService = dailyTicketService;
+    public DailyTicketOnLoginSuccessHandler(TicketService ticketService, SessionValidator sessionValidator, UserService userService) {
+        this.ticketService = ticketService;
         setDefaultTargetUrl("/main");
         setAlwaysUseDefaultTargetUrl(false);
         this.sessionValidator = sessionValidator;
@@ -54,7 +54,7 @@ public class DailyTicketOnLoginSuccessHandler extends SavedRequestAwareAuthentic
             throws IOException, ServletException {
         String userEmail = sessionValidator.getLoggedInUserEmail();
         Long userId = userService.getUserByEmail(userEmail).get().getUid();
-        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userId);
+        boolean awarded = ticketService.giveDailyTicketsIfNotClaimed(userId);
 
         if (awarded) {
             clearAuthenticationAttributes(request); // clear leftover auth attributes, redirect once, exit

@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.TicketService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,15 +10,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-class DailyTicketServiceTest {
+class TicketServiceTest {
 
     private UserRepository userRepository;
-    private DailyTicketService service;
+    private TicketService service;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
-        service = new DailyTicketService(userRepository);
+        service = new TicketService(userRepository);
     }
 
     @Test

@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.TicketService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class DailyTicketServiceIntegrationTest {
+class TicketServiceIntegrationTest {
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
-    private DailyTicketService dailyTicketService;
+    private TicketService ticketService;
 
     private UserProfile userProfile;
 
@@ -38,7 +38,7 @@ class DailyTicketServiceIntegrationTest {
 
     @Test
     void giveDailyTickets_logInFirstTimeToday_awardsWhenNotClaimedToday() {
-        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+        boolean awarded = ticketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
 
         assertTrue(awarded);
         UserProfile userToday = userRepository.findById(userProfile.getUid()).get();
@@ -48,8 +48,8 @@ class DailyTicketServiceIntegrationTest {
 
     @Test
     void giveDailyTicketsToday_logInToday_doesNotAwardTwiceInSameDay() {
-        dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
-        boolean awardedAgain = dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+        ticketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+        boolean awardedAgain = ticketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
         assertFalse(awardedAgain);
 
         UserProfile userToday = userRepository.findById(userProfile.getUid()).get();
@@ -64,7 +64,7 @@ class DailyTicketServiceIntegrationTest {
         userProfile.setLastDailyTicketDate(LocalDate.now().minusDays(1));
         userRepository.save(userProfile);
 
-        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+        boolean awarded = ticketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
 
         assertTrue(awarded);
         UserProfile refreshed = userRepository.findById(userProfile.getUid()).get();

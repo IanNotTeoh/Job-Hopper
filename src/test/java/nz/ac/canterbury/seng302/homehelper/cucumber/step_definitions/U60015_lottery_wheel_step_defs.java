@@ -7,7 +7,7 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.TicketService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +31,7 @@ public class U60015_lottery_wheel_step_defs {
     private UserRepository userRepository;
 
     @Autowired
-    private DailyTicketService dailyTicketService;
+    private TicketService dailyTicketService;
 
     private UserProfile testUser;
     private boolean awarded;

@@ -7,14 +7,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Service class to give users daily tickets if they haven't claimed already for the current day
+ * Service class to handle ticket distribution for users
  */
 @Service
-public class DailyTicketService {
+public class TicketService {
     private static final int DAILY_TICKETS = 2;
     private final UserRepository userRepository;
 
-    public DailyTicketService(UserRepository userRepository) {
+    public TicketService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
