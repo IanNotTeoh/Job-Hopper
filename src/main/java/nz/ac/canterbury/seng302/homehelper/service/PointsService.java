@@ -23,9 +23,9 @@ public class PointsService {
     }
 
     /**
-     * Simple service method to change a set user's points by the requested amount, which can be positive or negative.
-     * This is essentially a simple arithmetic operation; however, the method is named in such a way to prevent confusion
-     * as to whether it can accept negative inputs for the point value.
+     * A helper method for ease of access which passes the arguments into {@link PointsTransactionService}
+     * changeUserPoints(userId, pointsChange) method to avoid having to add another service
+     * to pre-existing controllers and service
      *
      * @param userId       The ID of the user that we are changing the points total of
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
