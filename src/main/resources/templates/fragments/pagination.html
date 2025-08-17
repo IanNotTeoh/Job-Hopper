@@ -113,14 +113,16 @@
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="confirmPageModalLabel">Confirm Page Jump</h5>
+                        <h5 class="modal-title"
+                            id="confirmPageModalLabel">Invalid Page Number
+                        </h5>
                     </div>
                     <div class="modal-body">
-                        <div> The page number is outside the range of available pages <span id="modalBodyText"> </span>
+                        <div  class="alert alert-danger" role="alert">The page number is outside the range of available pages<span id="modalBodyText"> </span>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
+                        <button class="btn btn-md btn-outline-primary"
                                 data-bs-dismiss="modal"
                                 id="secondary" type="button">
                             Cancel

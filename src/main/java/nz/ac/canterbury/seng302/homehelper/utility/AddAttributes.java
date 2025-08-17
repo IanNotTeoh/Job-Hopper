@@ -177,6 +177,7 @@ public class AddAttributes {
         if (potentialJobPosting != null) {
             boolean workersFull = potentialJobPosting.getJobWorkers().size() >= potentialJobPosting.getRequestedPeople();
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+            model.addAttribute("workersNeeded", potentialJobPosting.getRequestedPeople() - potentialJobPosting.getJobWorkers().size());
             model.addAttribute("workersFull", workersFull);
             if(userId != null) {
                 boolean userAccepted = potentialJobPosting.getJobWorkers().stream()

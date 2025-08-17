@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.SubscriptionService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +28,10 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -70,6 +74,9 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     @MockBean
     private SendEmailService sendEmailService;
 
+    @MockBean
+    private SubscriptionService subscriptionService;
+
     @Autowired
     private JobService jobService;
     @Autowired
@@ -95,6 +102,9 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         List<JobApplication> applications = List.of(jobApplication);
         jobPosting.setJobApplications(applications);
         jobPostingRepository.save(jobPosting);
+
+        when(subscriptionService.getSubscriptionByUserIdAndJobPostingId(anyLong(), anyLong()))
+                .thenReturn(Optional.of(new Subscription("stub", jobPosting, otherUser)));
     }
 
     @PostConstruct
@@ -104,6 +114,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
 
     @Test
     void testApplicantAccepted_ValidNumberOfWorkers_RedirectToJobPostingAndApplicationRemovedAndApplicantAddedToWorkers() throws Exception {
+
         Assertions.assertTrue(jobApplicationRepository.findById(jobApplication.getJobApplicationId()).isPresent());
         mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
                         jobPosting.getJobPostingId(), validUser.getUid(), otherUser.getUid(),
@@ -166,4 +177,24 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         Assertions.assertEquals(0, updatedJobPosting.getJobApplications().size());
         Assertions.assertEquals(1, updatedJobPosting.getJobWorkers().size());
     }
+
+    @Test
+    void testApplicantAccepted_ValidNumberOfWorkers_RedirectToJobPostingAndNeededWorkersDecreasesByOne() throws Exception {
+        UserProfile worker = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
+        worker = userRepository.save(worker);
+        int workersNeededBefore = jobPosting.getRequestedPeople() - jobPosting.getJobWorkers().size();
+        jobPosting.setJobWorkers(List.of(worker));
+        jobPostingRepository.save(jobPosting);
+        mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}",
+                        jobPosting.getJobPostingId(), validUser.getUid(), otherUser.getUid(),
+                        jobApplication.getJobApplicationId()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
+                        jobPosting.getAssociatedJob().getJobId()));
+        JobPosting updatedPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
+        int workersNeededAfter = updatedPosting.getRequestedPeople() - updatedPosting.getJobWorkers().size();
+        Assertions.assertEquals(workersNeededAfter, workersNeededBefore - 1);
+    }
+
+
 }

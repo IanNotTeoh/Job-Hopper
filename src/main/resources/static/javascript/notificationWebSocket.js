@@ -63,6 +63,7 @@ function setBadgeCount(n) {
         });
 }
 
+// Only updates unread count on receiving new notifications, not when removing subscriptions events
 function incrementBadge() {
     setBadgeCount(getBadgeCount() + 1);
 }
@@ -80,9 +81,13 @@ function subscribeAllTopics(stompClient) {
             subscribed.add(topic);
             console.log('Subscribing to', topic);
             stompClient.subscribe(topic, msg => {
-                console.log('▶️ got message on', topic, msg.body);
-                incrementBadge();
-                prependNewNotificationToToday();
+                // since msg is STOMP format, need to parse JSON body (WebSocketType record object)
+                const payload = JSON.parse(msg.body);
+                console.log('▶️ got message on', topic, payload.message);
+                if (payload.eventType === "NOTIFICATION_ADDED") {
+                    incrementBadge();
+                    prependNewNotificationToToday();
+                }
             });
         });
 }
