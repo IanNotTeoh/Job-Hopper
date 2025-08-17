@@ -1335,11 +1335,15 @@ public class RenovationJobController {
             return LOGGED_IN_ERROR;
         }
     }
+
     /**
-     * If the posting has reached its requestedPeople, reject all remaining applicants:
-     * - send rejection emails
-     * - send in-app notifications
-     * - clear the applications list
+     * Reject the remaining applicants on a job. Notifies them by system notifs and also email
+     *
+     * @param remainingApplications remaining applications on a job
+     * @param job the job we are removing applicants from
+     * @param owner of the job
+     * @param jobPostingId posted job Id
+     * @return list of empty applications
      */
     private List<JobApplication> rejectRemainingApplications(List<JobApplication> remainingApplications, Job job, UserProfile owner, Long jobPostingId) {
         Long ownerId = owner.getUid();
