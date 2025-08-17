@@ -1150,7 +1150,7 @@ public class RenovationJobController {
                 addErrorFields(model, errors);
                 errors.forEach(redirectAttributes::addFlashAttribute);
             }
-            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId() + "#viewApplicants";
         } else {
             return "error";
         }
@@ -1198,7 +1198,7 @@ public class RenovationJobController {
 
             notifyApplicant(jobPostingId, ownerId, applicant, Notification.NotificationType.REJECTED);
 
-            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId() + "#viewApplicants";
         } else {
             return "error";
         }
