@@ -1135,12 +1135,7 @@ public class RenovationJobController {
                 jobApplicationService.sendEmailApplicantAcceptedRejected(acceptedUser.getEmail(), job.getName(), acceptedUser.getFirstName(), job.getDescription(), owner.getFirstName(), true);
                 applications.remove(application);
                 if (workersFull) {
-                    for (JobApplication rejectedApplication : posting.getJobApplications()) {
-                        UserProfile worker = rejectedApplication.getUser();
-                        jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(), job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
-                        notifyApplicant(jobPostingId, ownerId, worker, Notification.NotificationType.REJECTED);
-                    }
-                    applications.clear();
+                    applications = rejectRemainingApplications(posting.getJobApplications(),job, owner, posting.getJobPostingId());
                 }
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
@@ -1307,6 +1302,8 @@ public class RenovationJobController {
                 job.setCompleted(true);
                 jobService.updateJob(job);
                 pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
+                List<JobApplication> applications = job.getJobPosting().getJobApplications();
+                rejectRemainingApplications(applications, job,Owner) //TODO FINISH
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
@@ -1327,5 +1324,22 @@ public class RenovationJobController {
             model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
             return LOGGED_IN_ERROR;
         }
+    }
+    /**
+     * If the posting has reached its requestedPeople, reject all remaining applicants:
+     * - send rejection emails
+     * - send in-app notifications
+     * - clear the applications list
+     */
+    private List<JobApplication> rejectRemainingApplications(List<JobApplication> remainingApplications, Job job, UserProfile owner, Long jobPostingId) {
+        Long ownerId = owner.getUid();
+        for (JobApplication rejectedApplication : remainingApplications) {
+            UserProfile worker = rejectedApplication.getUser();
+            jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(),
+                    job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
+            notifyApplicant(jobPostingId, ownerId, worker, Notification.NotificationType.REJECTED);
+        }
+        remainingApplications.clear();
+        return remainingApplications;
     }
 }
