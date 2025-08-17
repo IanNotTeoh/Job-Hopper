@@ -6,6 +6,8 @@ const prefix = document.head.getAttribute('data-context-path') || "";
 const spinButton = spinForm.querySelector("button[type='submit']");
 const spinResultDisplay = document.getElementById("spinResult");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
+const pointBalance = document.getElementById("pointBalance");
+const ticketBalance = document.getElementById("ticketBalance");
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -68,9 +70,10 @@ function angleForSegmentCenter(segmentIndex) {
     return (segmentIndex * SEGMENT_ANGLE) + gsap.utils.random(0, SEGMENT_ANGLE - 1);
 }
 
-function updateDisplayAndStopWheelAnimation(result, pointsToDisplay) {
+function updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDisplay) {
     showSpinStatus(result);
     updateNavBarPointDisplay(pointsToDisplay);
+    updatePointTicketDisplay(pointsToDisplay, ticketsToDisplay);
     const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
     gsap.set(wheel, {rotation: normalizedCurrentAngle})
     currentRotation = normalizedCurrentAngle;
@@ -150,6 +153,11 @@ function showSpinStatus(msg) {
 
 function updateNavBarPointDisplay(newPointToDisplay) {
     navbarPointDisplay.textContent = newPointToDisplay;
+}
+
+function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
+    pointBalance.textContent = newPointToDisplay;
+    ticketBalance.textContent = newTicketToDisplay;
 }
 
 function hideSpinStatus() {

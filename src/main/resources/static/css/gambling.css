@@ -213,3 +213,11 @@
     color: white;
     transform: scale(1.1);
 }
+
+.ticket-icon {
+    width: 24px !important;
+    height: 24px !important;
+    color: #001A59 !important;
+}
+
+
