@@ -471,6 +471,10 @@
          id="completeJobModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered custom-modal-width">
             <form id="completeJobForm" method="post">
+                <input type="hidden" name="fromSearch" th:value="${param.fromSearch}" />
+                <input type="hidden" name="browsePageNo"   th:value="${param.browsePageNo}" />
+                <input type="hidden" name="browsePageSize" th:value="${param.browsePageSize}" />
+                <input type="hidden" name="searchString"   th:value="${param.searchString}" />
                 <div class="modal-content">
                     <input th:name="${_csrf.parameterName}"
                            th:value="${_csrf.token}" type="hidden"/>

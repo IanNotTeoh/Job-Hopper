@@ -1244,6 +1244,8 @@ public class RenovationJobController {
      * This method also checks for whether the user is logged in, if they own the job, and that it has not already been
      * completed - as marking a job as complete is a permanent operation, a job should never be completable more than
      * once.
+     * If the user navigates to the job page from the search page and completes the job, then the user is
+     * given the option to return to the page they navigated from.
      *
      * @param userId          The ID of the user attempting to mark the job as complete
      * @param jobId           The ID of the job that is to be marked as completed
@@ -1256,7 +1258,11 @@ public class RenovationJobController {
     public String markJobComplete(@PathVariable("userId") Long userId,
                                   @PathVariable("jobId") Long jobId,
                                   @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
-                                  Model model) {
+                                  @RequestParam(required=false) Integer browsePageNo,
+                                  @RequestParam(required=false) Integer browsePageSize,
+                                  @RequestParam(required=false) String  searchString,
+                                  Model model,
+                                  RedirectAttributes redirectAttributes) {
         logger.info("POST /job/complete/{}/{}", userId, jobId);
 
         String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
@@ -1281,6 +1287,14 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId);
+
+            if (browsePageSize != null) {
+                redirectAttributes.addAttribute("browsePageNo",   browsePageNo);
+                redirectAttributes.addAttribute("browsePageSize", browsePageSize);
+                if (searchString != null && !searchString.isBlank())
+                    redirectAttributes.addAttribute("searchString", searchString);
+            }
+
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
