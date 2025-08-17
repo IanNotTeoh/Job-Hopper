@@ -25,6 +25,13 @@ import java.util.Optional;
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class PointsServiceTest {
+    private static final long POSITIVE_VALUE = 6L;
+    private static final long NEGATIVE_VALUE = -17L;
+    private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", 0L);
+    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
+    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "P4$$word", 50L);
+    private final UserProfile otherUser2 = new UserProfile("John", "Michaels", "gm@gmg.com", "P4$$word", 50L);
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -45,16 +52,6 @@ class PointsServiceTest {
     private RenovationService renovationService;
     @Autowired
     private JobPostingService jobPostingService;
-
-    private static final int POSITIVE_VALUE = 6;
-    private static final int NEGATIVE_VALUE = -17;
-
-    private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", 0L);
-    private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
-    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "P4$$word", 50L);
-    private final UserProfile otherUser2 = new UserProfile("John", "Michaels", "gm@gmg.com", "P4$$word", 50L);
-
     private JobPosting jobPosting;
 
     @BeforeEach
@@ -96,7 +93,7 @@ class PointsServiceTest {
     @Test
     void testChangingUserPoints_valueIsZero_pointsDontChange() {
         Long userId = userProfile.getUid();
-        pointsService.changeUserPoints(userId, 0);
+        pointsService.changeUserPoints(userId, 0L);
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
@@ -179,6 +176,7 @@ class PointsServiceTest {
 
         Assertions.assertEquals(40L, userService.getUserById(ownerId).get().getPoints());
     }
+
     @Test
     void testCompletionDistributingPoints_fullFill_refundsUnusedPointsToOwner() {
         Long ownerId = userProfile.getUid();
