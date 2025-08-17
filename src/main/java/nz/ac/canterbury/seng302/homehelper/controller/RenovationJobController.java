@@ -1269,36 +1269,32 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
 
-        UserProfile owner = new UserProfile();
-        if (userService.getUserById(userId).isPresent()) {
-            owner = userService.getUserById(userId).get();
-        }
+        UserProfile owner = userService.getUserById(userId).orElse(null);
 
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
 
         if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
             try {
-                for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
-                    String message = "Thanks for helping " + owner.getFirstName() + " complete " + job.getName() +
-                            ".\n Your point balance has been updated.";
+                if (owner != null) {
+                    for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
+                        String message = "Thanks for helping " + owner.getFirstName() + " complete " + job.getName() +
+                                ".\nYour point balance has been updated.";
 
-                    sendEmailService.sendEmail(worker.getEmail(),
-                            "Home Helper - Job Complete", message);
+                        sendEmailService.sendEmail(worker.getEmail(),
+                                "Home Helper - Job Complete", message);
 
-                    Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
-                    if (subscription != null) {
-                        notificationService.saveNotification(notificationService.createNotificationObject(
-                                job.getJobPosting(), worker, owner, message,
-                                Notification.NotificationType.JOB_COMPLETE));
+                        Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(
+                                worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
+                        if (subscription != null) {
+                            notificationService.saveNotification(notificationService.createNotificationObject(
+                                    job.getJobPosting(), worker, owner, message,
+                                    Notification.NotificationType.JOB_COMPLETE));
 
-                        subscriptionService.sendJobNotification(
-                                subscription,
-                                message
-                        );
+                            subscriptionService.sendJobNotification(subscription, message);
+                        }
                     }
                 }
-
                 job.setCompleted(true);
                 jobService.updateJob(job);
                 pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
