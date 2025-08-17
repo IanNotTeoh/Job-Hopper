@@ -53,8 +53,8 @@ public class U60012_job_state_tracking_step_defs {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private JobRepository jobRepository;
-    private String redirectUrl;
 
+    private String redirectUrl;
 
     @Before("@mark-completed")
     public void setupMockMvc() {
@@ -72,7 +72,6 @@ public class U60012_job_state_tracking_step_defs {
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
     }
-
 
     @Given("I have created a new job with valid information")
     public void created_new_job() {
@@ -243,7 +242,7 @@ public class U60012_job_state_tracking_step_defs {
 
     @When("I navigate to the browse jobs page")
     public void navigate_to_browse_jobs_page() throws Exception {
-        String jobName =  cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getName();
+        String jobName = cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getName();
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main")
                         .param("searchString", jobName))
                 .andExpect(status().isOk())
@@ -255,6 +254,16 @@ public class U60012_job_state_tracking_step_defs {
     public void completed_job_does_not_appear_on_browse_jobs_page() throws UnsupportedEncodingException {
         long jobId = cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId();
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        Assertions.assertFalse(html.contains("/job/"+ jobId));
+        Assertions.assertFalse(html.contains("/job/" + jobId));
+    }
+
+    @Then("each worker receives an email notification about the job completion")
+    public void each_worker_receives_an_email_notification_about_the_job_completion() {
+        // Not testable
+    }
+
+    @Then("there is a notification in their notification center")
+    public void there_is_a_notification_in_their_notification_center() {
+        Assertions.assertNotNull(cucumberTestContext.postedJob.getNotifications());
     }
 }

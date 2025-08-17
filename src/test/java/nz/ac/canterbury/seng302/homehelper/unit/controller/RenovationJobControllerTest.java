@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(RenovationJobController.class)
-public class RenovationJobControllerTest {
+class RenovationJobControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -69,6 +70,10 @@ public class RenovationJobControllerTest {
     private SubscriptionService subscriptionService;
     @MockBean
     private PointsService pointsService;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    @MockBean
+    private SendEmailService sendEmailService;
 
     @Test
     void displayEditRecord_validInputs_returnsEditJobHtml() throws Exception {

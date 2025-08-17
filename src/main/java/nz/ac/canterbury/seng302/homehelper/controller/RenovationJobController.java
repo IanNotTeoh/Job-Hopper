@@ -3,7 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.*;
+import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +41,6 @@ public class RenovationJobController {
     private static final String REDIRECT_HOME = "redirect:/";
     private static final String REDIRECT_MAIN = "redirect:/main";
     private final SessionValidator sessionValidator;
-    private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
     private final FileUploadValidator fileUploadValidator;
     private final RenovationService renovationService;
@@ -57,7 +59,6 @@ public class RenovationJobController {
 
     @Autowired
     RenovationJobController(SessionValidator sessionValidator,
-                            RenovationValidator renovationValidator,
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
@@ -72,7 +73,6 @@ public class RenovationJobController {
                             SubscriptionService subscriptionService,
                             PointsService pointsService, SendEmailService sendEmailService) {
         this.sessionValidator = sessionValidator;
-        this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;

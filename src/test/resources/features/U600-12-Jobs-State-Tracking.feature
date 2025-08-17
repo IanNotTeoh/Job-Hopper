@@ -21,6 +21,14 @@ Feature: Marking Jobs as completed
     When I navigate to the browse jobs page
     Then the completed job does not appear on the browse jobs page
 
+  Scenario: AC5 -
+    Given there is an existing job posted by another user
+    And I am viewing the details page for my non-completed posted job
+    And I see a confirmation modal for my action with a confirm and cancel button
+    When I click on the button for confirming that I want to mark my job as complete
+    Then each worker receives an email notification about the job completion
+    And there is a notification in their notification center
+
   Scenario: AC6 - Confirming modal successfully marks Job as Completed
     Given I am viewing the details page for my non-completed posted job
     And I see a confirmation modal for my action with a confirm and cancel button
