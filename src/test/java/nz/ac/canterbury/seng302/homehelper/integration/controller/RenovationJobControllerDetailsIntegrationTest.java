@@ -145,7 +145,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void testDetailsPage_UserNotLoggedIn_RedirectsToLogin() throws Exception {
-        saveUser(validUser);
+        userRepository.save(validUser);
 
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
@@ -157,7 +157,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void testDetailsPage_UserDoesNotOwnThisJob_RedirectsToMain() throws Exception {
-        saveUser(validUser);
+        userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         SecurityContextHolder.clearContext();
@@ -183,7 +183,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void TestViewApplicants_UserDoesNotOwnPostedJob_ViewApplicantsTabIsNotShown() throws Exception {
-        saveUser(validUser);
+        userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
@@ -273,7 +273,7 @@ class RenovationJobControllerDetailsIntegrationTest {
 
     @Test
     void viewPostedJob_UserDoesNotOwnThisJob_CannotEditJob() throws Exception {
-        saveUser(validUser);
+        userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
