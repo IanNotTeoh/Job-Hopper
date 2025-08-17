@@ -36,7 +36,7 @@ public class GamblingLogicController {
      * @return returns a {@link SpinOutcomeResponse}, containing the result and the wheel index to land on
      */
     @PostMapping("/spin")
-    public ResponseEntity<SpinOutcomeResponse> spin(@RequestBody SpinRequest spinRequest) {
+    public ResponseEntity<SpinResponse> spin(@RequestBody SpinRequest spinRequest) {
         logger.info("POST /spin");
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(spinRequest.userID());
         if (!isLoggedIn) {
