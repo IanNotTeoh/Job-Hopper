@@ -23,6 +23,8 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.ERROR_PAGE_ERROR_MESSAGE;
@@ -315,9 +317,18 @@ class RenovationJobControllerDetailsIntegrationTest {
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
         jobPostingService.createJobPosting(testJob, 1, 1);
+
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().is3xxRedirection());
         assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+        Assertions.assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+        Assertions.assertEquals(51L, userService.getUserById(otherUser.getUid()).get().getPoints());
     }
 
     @Test
@@ -329,10 +340,17 @@ class RenovationJobControllerDetailsIntegrationTest {
         testJob.setCompleted(true);
         jobService.updateJob(testJob);
 
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("loggedInError"))
                 .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
+        Assertions.assertEquals(50L, userService.getUserById(otherUser.getUid()).get().getPoints());
     }
 
     @Test
@@ -399,4 +417,27 @@ class RenovationJobControllerDetailsIntegrationTest {
         assertEquals(workersList.get(0).getUserName(), validWorker.getFirstName() + " " + validWorker.getLastName());
         assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(validUser));
     }
+
+    @Test
+    void testMarkJobAsComplete_JobExistsWithLessWorkers_RedirectsToJobDetailsAndOwnerIsRefund() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 5, 10);
+
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().is3xxRedirection());
+        assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+        Assertions.assertEquals(60L,
+                userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(90L,
+                userService.getUserById(validUser.getUid()).get().getPoints());
+    }
+
 }

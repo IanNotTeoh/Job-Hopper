@@ -175,7 +175,7 @@ class JobApplicationControllerIntegrationTest {
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
                         "/application/" + validUserApplicant.getUid()).with(csrf()))
                 .andExpect(status().isOk());
-        assertTrue(jobPostingService.hasUserAppliedToPostedJob(posting.getJobPostingId(), validUserApplicant.getUid()));
+        assertTrue(jobPostingService.hasUserAppliedOrAcceptedForPostedJob(posting.getJobPostingId(), validUserApplicant.getUid()));
         assertEquals(1, jobApplicationRepository.findAll().size());
         mockMvc.perform(post("/job/" + posting.getJobPostingId() +
                         "/application/" + validUserApplicant.getUid())

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.notifications;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Subscription;
+import nz.ac.canterbury.seng302.homehelper.record.WebsocketEventPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -14,6 +15,8 @@ import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JOB_TO
 /**
  * Event Listener Class listens for notification-related events and broadcasts messages
  * over WebSocket topics depending on the specified event.
+ * Messages are sent in WebSocketEventPayloads to allow for the front end to
+ * determine which kind of notification is being received
  */
 @Component
 public class NotificationEventListener {
@@ -36,10 +39,12 @@ public class NotificationEventListener {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
         String role = subscription.getType();
         String msg = "Subscribed to job " + jobPostingId;
+        WebsocketEventPayload eventPayload = new WebsocketEventPayload(
+                WebsocketEventType.NOTIFICATION_ADDED, msg);
 
         logger.info("Sending created subscription to /topic/job/{}/{}", jobPostingId, role);
 
-        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/" + role, msg);
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/" + role, eventPayload);
     }
 
     /**
@@ -54,8 +59,12 @@ public class NotificationEventListener {
         Long jobId = subscription.getJobPosting().getJobPostingId();
         String type = subscription.getType();
         String msg = "Unsubscribed from job " + jobId;
+        WebsocketEventPayload eventPayload = new WebsocketEventPayload(
+                WebsocketEventType.SUBSCRIPTION_REMOVED, msg);
 
-        messagingTemplate.convertAndSend(JOB_TOPIC + jobId + "/" + type, msg);
+        logger.info("Unsubscribing {} from channel /topic/job/{}/{} : {}", type, jobId, type, msg);
+
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobId + "/" + type, eventPayload);
     }
 
     /**
@@ -70,9 +79,11 @@ public class NotificationEventListener {
         Long jobPostingId = event.getJobPosting().getJobPostingId();
         String applicantFullName = event.getApplicant().getFirstName() + " " + event.getApplicant().getLastName();
         String baseMsg = applicantFullName + " applied to job " + jobPostingId;
+        WebsocketEventPayload eventPayload = new WebsocketEventPayload(
+                WebsocketEventType.NOTIFICATION_ADDED, baseMsg);
 
         logger.info("Sending application notif to owner /topic/job/{}/'owner : {}", jobPostingId, baseMsg);
 
-        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/owner", "[Owner] " + baseMsg);
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/owner", "[Owner] " + eventPayload);
     }
 }

@@ -16,8 +16,8 @@ import java.util.Optional;
 public class NotificationService {
     private final NotificationsRepository notificationsRepository;
     private final String APPLIED_TITLE = " has applied to your job.";
-    private final String ACCEPTED_TITLE = " has been approved for your job application.";
-    private final String REJECTED_TITLE = " has been rejected for your job application.";
+    private final String ACCEPTED_TITLE = " has approved your job application.";
+    private final String REJECTED_TITLE = " has rejected your job application.";
     private final String DEFAULT_TITLE = " has sent you a notification.";
 
     @Autowired

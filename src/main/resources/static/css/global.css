@@ -27,7 +27,7 @@ body {
 }
 
 /*Text*/
-h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5 {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #workersNeeded1 {
     font-weight: bold;
     text-align: center;
     color: #001A59;
@@ -318,8 +318,8 @@ span.requiredText {
 }
 
 [id^="submit-"],
-#secondaryFull,
-#secondaryFull2 {
+[id^="secondaryFull"]
+ {
     color: #FFFFFF;
     border: 2px solid #5699e3;
     background: #5699e3;
@@ -330,8 +330,8 @@ span.requiredText {
 }
 
 [id^="submit-"]:hover,
-#secondaryFull:hover,
-#secondaryFull2:hover {
+[id^="secondaryFull"]:hover,
+[id^="secondaryFull"]:hover {
     background-color: #001A59;
     border: 2px solid #001A59;
     color: white;
@@ -362,8 +362,7 @@ span.requiredText {
     white-space: normal;
 }
 
-#isPosted, #appliedBadge {
-    max-width: 9rem;
+#isPosted, #appliedBadge,#isCompleted {
     color: #016a27;
     background: transparent !important;
 }

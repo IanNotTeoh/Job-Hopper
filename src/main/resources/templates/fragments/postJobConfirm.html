@@ -1,6 +1,6 @@
 <div th:fragment="postJobConfirmModal">
     <div aria-hidden="true" class="modal fade" id="PostJobConfirm" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <form class="modal-content m-3" method="post"
                   th:action="@{/job/post/{id}/{jobId}/confirm (id=${userId}, jobId=${jobId})}">
                 <div class="modal-header flex-column align-items-start">
