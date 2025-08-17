@@ -25,7 +25,7 @@ public class SpinValidator {
         if (originalErrorMessage.isEmpty()) {
             return newErrorMessage;
         } else {
-            return originalErrorMessage + "<br>" + newErrorMessage;
+            return originalErrorMessage + "\n" + newErrorMessage;
         }
     }
 
@@ -37,9 +37,9 @@ public class SpinValidator {
      * If the user is not found, we return an "Invalid Spin Request" as to not give away that the user does not exist
      * due to people being able to potentially curl to the controller endpoint and find out which users exist.
      *
-     * @param userId
-     * @param wagerAmount
-     * @return
+     * @param userId      the user id
+     * @param wagerAmount the wager amount
+     * @return a string of error messages joined via \n newline characters
      */
     public String validateSpinRequest(Long userId, Long wagerAmount) {
         String errorMessage = "";

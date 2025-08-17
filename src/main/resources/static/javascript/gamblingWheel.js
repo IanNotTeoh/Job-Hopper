@@ -6,6 +6,7 @@ const prefix = document.head.getAttribute('data-context-path') || "";
 const spinButton = spinForm.querySelector("button[type='submit']");
 const spinResultDisplay = document.getElementById("spinResult");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
+const spinErrorDisplay = document.getElementById("spinErrorDisplay");
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -135,8 +136,13 @@ function showError(msg) {
     stopPreSpin();
     hideSpinStatus();
     window.jackpotUILock?.releasePoolDisplay();
-    // TODO: Actually display error message properly when doing U600-15-T4. Not too hard just copy tags
-    alert(msg);
+    spinErrorDisplay.textContent = msg;
+    spinErrorDisplay.classList.remove("d-none");
+}
+
+function hideError() {
+    spinErrorDisplay.textContent = "";
+    spinErrorDisplay.classList.add("d-none");
 }
 
 /**
@@ -173,6 +179,7 @@ spinForm.addEventListener("submit", async (e) => {
     if (isSpinning) return;
 
     showSpinStatus("Spinning…");
+    hideError();
 
     const wager = Number(wagerInput.value);
     if (!Number.isFinite(wager) || wager < 1 || !Number.isSafeInteger(wager)) {
