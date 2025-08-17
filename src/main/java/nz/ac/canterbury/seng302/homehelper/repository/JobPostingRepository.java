@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,7 +35,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<List<JobPosting>> findAllJobPostingsByRecord(@Param("renovationId") Long renovationId);
 
     /**
-     * Finds the job posting belonging to the specified ID, if it exists
+     * Finds the job posting belonging to the specified ID if it exists
      *
      * @param jobPostingId The supposed ID of the requested job posting
      * @return The job posting that has the specified ID, otherwise an empty Optional
@@ -43,7 +44,7 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<JobPosting> findJobPostingByPostingId(@Param("job_posting_id") Long jobPostingId);
 
     /**
-     * Finds the job posting belonging to a certain job that has a specified ID, if one exists
+     * Finds the job posting belonging to a certain job that has a specified ID if one exists
      *
      * @param jobId The ID of the specified job
      * @return The job posting associated with the job, otherwise an empty Optional
@@ -76,8 +77,8 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
      * Checks if user has already applied or been accepted for a job
      *
      * @param jobPostingId job posting ID of the specified job
-     * @param userId       the users ID
-     * @return True if user has already applied else False
+     * @param userId       the user's ID
+     * @return True if the user has already applied else False
      */
     @Query("""
                 SELECT CASE WHEN COUNT(DISTINCT jp) > 0 THEN true ELSE false END
