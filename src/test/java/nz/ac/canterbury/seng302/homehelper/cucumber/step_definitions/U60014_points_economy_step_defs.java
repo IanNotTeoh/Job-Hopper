@@ -14,7 +14,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,26 +26,23 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.INVALID_NUM_PEOPLE_FORMAT;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_POINTS_ERROR_ATTRIBUTE;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.util.AssertionErrors.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60014_points_economy_step_defs {
@@ -187,7 +186,7 @@ public class U60014_points_economy_step_defs {
     public void worker_receives_points() {
         Optional<UserProfile> gottenWorker = userService.getUserById(cucumberTestContext.otherUser.getUid());
         Assertions.assertTrue(gottenWorker.isPresent());
-        Assertions.assertNotSame(cucumberTestContext.otherUser.getPoints(), gottenWorker.get().getPoints());
+        Assertions.assertNotEquals(cucumberTestContext.otherUser.getPoints(), gottenWorker.get().getPoints());
         Assertions.assertEquals(cucumberTestContext.otherUser.getPoints() + cucumberTestContext.postedJob.getPointValue(), gottenWorker.get().getPoints());
     }
 
@@ -197,6 +196,7 @@ public class U60014_points_economy_step_defs {
         this.totalPoints = Long.parseLong(this.pointNumber) * Long.parseLong(this.numWorkers);
         Assertions.assertTrue(userPoints < this.totalPoints);
     }
+
     @When("I try to verify the job I want to post")
     public void verify_post_job() throws Exception {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/job/post/{userId}/{jobId}",
@@ -240,7 +240,7 @@ public class U60014_points_economy_step_defs {
         long pp = jp.getPointValue();
 
         long expectedFinal =
-                ownerPointsBeforeCompletion + (jp.getRequestedPeople()-actualWorkers * pp);
+                ownerPointsBeforeCompletion + (jp.getRequestedPeople() - actualWorkers * pp);
         long actualFinal = userService.getUserById(cucumberTestContext.currentUser.getUid())
                 .orElseThrow().getPoints();
 

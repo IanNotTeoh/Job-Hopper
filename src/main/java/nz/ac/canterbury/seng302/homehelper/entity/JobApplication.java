@@ -16,6 +16,10 @@ public class JobApplication {
     @JoinColumn(name = "user_id", nullable = false)
     private UserProfile user;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "job_posting_id", nullable = false)
+    private JobPosting jobPosting;
+
     public JobApplication() {
     }
 
@@ -25,9 +29,10 @@ public class JobApplication {
      * @param user               the user submitting the application
      * @param applicationMessage the message accompanying the application
      */
-    public JobApplication(UserProfile user, String applicationMessage) {
+    public JobApplication(UserProfile user, String applicationMessage, JobPosting jobPosting) {
         this.user = user;
         this.applicationMessage = applicationMessage;
+        this.jobPosting = jobPosting;
     }
 
     /**

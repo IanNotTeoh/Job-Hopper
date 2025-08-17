@@ -142,6 +142,7 @@ function playJackpotAnimation() {
             overlayEl.style.display = "none";
             clearCoins();
             rabbit.style.display = "none"; // removes all animation elements from the html
+            window.jackpotUILock?.releasePoolDisplay() // Let the latest jackpot value, which is 0, show now
         }
     });
 

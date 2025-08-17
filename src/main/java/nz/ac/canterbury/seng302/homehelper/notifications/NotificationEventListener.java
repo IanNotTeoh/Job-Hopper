@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JOB_TOPIC;
+
 /**
  * Event Listener Class listens for notification-related events and broadcasts messages
  * over WebSocket topics depending on the specified event.
@@ -18,8 +20,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
  */
 @Component
 public class NotificationEventListener {
-
-    private static final String TOPIC_JOB = "/topic/job/";
     private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationEventListener.class);
 
@@ -44,7 +44,7 @@ public class NotificationEventListener {
 
         logger.info("Sending created subscription to /topic/job/{}/{}", jobPostingId, role);
 
-        messagingTemplate.convertAndSend(TOPIC_JOB + jobPostingId + "/" + role, eventPayload);
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/" + role, eventPayload);
     }
 
     /**
@@ -64,7 +64,7 @@ public class NotificationEventListener {
 
         logger.info("Unsubscribing {} from channel /topic/job/{}/{} : {}", type, jobId, type, msg);
 
-        messagingTemplate.convertAndSend(TOPIC_JOB + jobId + "/" + type, eventPayload);
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobId + "/" + type, eventPayload);
     }
 
     /**
@@ -84,6 +84,6 @@ public class NotificationEventListener {
 
         logger.info("Sending application notif to owner /topic/job/{}/'owner : {}", jobPostingId, baseMsg);
 
-        messagingTemplate.convertAndSend(TOPIC_JOB + jobPostingId + "/owner", "[Owner] " + eventPayload);
+        messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/owner", "[Owner] " + eventPayload);
     }
 }

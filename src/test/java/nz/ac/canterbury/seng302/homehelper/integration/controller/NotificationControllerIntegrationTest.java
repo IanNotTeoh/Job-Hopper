@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -169,9 +170,11 @@ class NotificationControllerIntegrationTest {
     @Test
     void testGetLatestNotification_NotificationExists_ReturnsNotification() throws Exception {
         when(userService.getUserByEmail(eq(USER_EMAIL))).thenReturn(Optional.of(user));
-        saveUser(user);
-        Notification testNotification = notificationService.getAllNotificationsByUserId(user.getUid()).getLast();
-
+        notificationRepository.flush();
+        Notification testNotification = notificationService.getAllNotificationsByUserId(user.getUid())
+                .stream()
+                .max(Comparator.comparing(Notification::getNotificationId))
+                .orElseThrow();
         mockMvc.perform(get("/notifications/latest-id/{userId}", user.getUid()))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))

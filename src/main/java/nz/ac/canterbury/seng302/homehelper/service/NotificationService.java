@@ -29,10 +29,10 @@ public class NotificationService {
      * Creates a new notification object with the specified attributes.
      *
      * @param jobPosting the job posting associated with the notification; can be null if not applicable
-     * @param recipient the user profile to whom the notification will be sent
-     * @param sender the user profile who sends the notification
-     * @param message the content of the notification message
-     * @param type the type of the notification, representing its category or purpose
+     * @param recipient  the user profile to whom the notification will be sent
+     * @param sender     the user profile who sends the notification
+     * @param message    the content of the notification message
+     * @param type       the type of the notification, representing its category or purpose
      * @return a new instance of the Notification entity containing the provided attributes
      */
     public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message, Notification.NotificationType type) {
