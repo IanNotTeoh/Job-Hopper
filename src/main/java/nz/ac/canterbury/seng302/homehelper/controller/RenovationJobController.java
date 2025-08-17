@@ -1129,18 +1129,23 @@ public class RenovationJobController {
                 List<JobApplication> applications = posting.getJobApplications();
                 JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
                 boolean workersFull = posting.getJobWorkers().size() >= posting.getRequestedPeople();
+
                 Job job = jobService.getJobByJobPostingId(jobPostingId).get();
                 UserProfile acceptedUser = application.getUser();
                 UserProfile owner = userService.getUserById(ownerId).get();
                 jobApplicationService.sendEmailApplicantAcceptedRejected(acceptedUser.getEmail(), job.getName(), acceptedUser.getFirstName(), job.getDescription(), owner.getFirstName(), true);
                 applications.remove(application);
-                if (workersFull) {
-                    applications = rejectRemainingApplications(posting.getJobApplications(),job, owner, posting.getJobPostingId());
-                }
+
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
+                notifyApplicant(jobPostingId, ownerId, acceptedUser, Notification.NotificationType.ACCEPTED);
 
-                notifyApplicant(jobPostingId, ownerId, application.getUser(), Notification.NotificationType.ACCEPTED);
+                if (workersFull) {
+                    List<JobApplication> remaining =
+                            rejectRemainingApplications(posting.getJobApplications(), job, owner, posting.getJobPostingId());
+                    posting.setJobApplications(remaining);
+                }
+                jobPostingService.updateJobPosting(posting);
             } else {
                 addErrorFields(model, errors);
                 errors.forEach(redirectAttributes::addFlashAttribute);
@@ -1301,9 +1306,14 @@ public class RenovationJobController {
             try {
                 job.setCompleted(true);
                 jobService.updateJob(job);
-                pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
-                List<JobApplication> applications = job.getJobPosting().getJobApplications();
-                rejectRemainingApplications(applications, job,Owner) //TODO FINISH
+                JobPosting jobPosting = job.getJobPosting();
+                pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
+
+                List<JobApplication> applications = jobPosting.getJobApplications();
+                UserProfile owner = job.getRenovationRecord().getUserProfile();
+                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job,owner, jobPosting.getJobPostingId());
+                jobPosting.setJobApplications(remainingApplications);
+                jobPostingService.updateJobPosting(jobPosting);
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
