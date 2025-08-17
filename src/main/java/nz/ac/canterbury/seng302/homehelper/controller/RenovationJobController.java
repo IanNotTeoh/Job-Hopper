@@ -52,6 +52,7 @@ public class RenovationJobController {
     private final SubscriptionService subscriptionService;
     private final NotificationService notificationService;
     private final PointsService pointsService;
+    private final SendEmailService sendEmailService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
@@ -69,7 +70,7 @@ public class RenovationJobController {
                             JobApplicationService jobApplicationService,
                             NotificationService notificationService,
                             SubscriptionService subscriptionService,
-                            PointsService pointsService) {
+                            PointsService pointsService, SendEmailService sendEmailService) {
         this.sessionValidator = sessionValidator;
         this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
@@ -85,6 +86,7 @@ public class RenovationJobController {
         this.notificationService = notificationService;
         this.subscriptionService = subscriptionService;
         this.pointsService = pointsService;
+        this.sendEmailService = sendEmailService;
     }
 
     private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
@@ -780,11 +782,11 @@ public class RenovationJobController {
         Job job = displayJob.get();
 
         Optional<UserProfile> jobOwner = userService.getUserById(userId);
-        if (! jobOwner.isPresent()) {
+        if (!jobOwner.isPresent()) {
             return REDIRECT_LOGIN;
         }
         Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
-                suburb, city,jobOwner.get().getPoints());
+                suburb, city, jobOwner.get().getPoints());
         if (errors.isEmpty()) {
             postJobActionShowConfirmation(true, model); //Show confirmation modal
         } else {
@@ -842,11 +844,11 @@ public class RenovationJobController {
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
         Optional<UserProfile> jobOwner = userService.getUserById(userId);
-        if (! jobOwner.isPresent()) {
+        if (!jobOwner.isPresent()) {
             return REDIRECT_LOGIN;
         }
         Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
-                suburb, city,jobOwner.get().getPoints());
+                suburb, city, jobOwner.get().getPoints());
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);
@@ -1267,11 +1269,36 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
 
+        UserProfile owner = new UserProfile();
+        if (userService.getUserById(userId).isPresent()) {
+            owner = userService.getUserById(userId).get();
+        }
+
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
 
         if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
             try {
+                for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
+                    String message = "Thanks for helping " + owner.getFirstName() + " complete " + job.getName() +
+                            ".\n Your point balance has been updated.";
+
+                    sendEmailService.sendEmail(worker.getEmail(),
+                            "Home Helper - Job Complete", message);
+
+                    Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
+                    if (subscription != null) {
+                        notificationService.saveNotification(notificationService.createNotificationObject(
+                                job.getJobPosting(), worker, owner, message,
+                                Notification.NotificationType.JOB_COMPLETE));
+
+                        subscriptionService.sendJobNotification(
+                                subscription,
+                                message
+                        );
+                    }
+                }
+
                 job.setCompleted(true);
                 jobService.updateJob(job);
                 pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());

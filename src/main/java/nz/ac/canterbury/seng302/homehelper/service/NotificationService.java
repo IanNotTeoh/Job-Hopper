@@ -18,6 +18,7 @@ public class NotificationService {
     private final String APPLIED_TITLE = " has applied to your job.";
     private final String ACCEPTED_TITLE = " has approved your job application.";
     private final String REJECTED_TITLE = " has rejected your job application.";
+    private final String JOB_COMPLETED_TITLE = " has marked their job as completed.";
     private final String DEFAULT_TITLE = " has sent you a notification.";
 
     @Autowired
@@ -29,10 +30,10 @@ public class NotificationService {
      * Creates a new notification object with the specified attributes.
      *
      * @param jobPosting the job posting associated with the notification; can be null if not applicable
-     * @param recipient the user profile to whom the notification will be sent
-     * @param sender the user profile who sends the notification
-     * @param message the content of the notification message
-     * @param type the type of the notification, representing its category or purpose
+     * @param recipient  the user profile to whom the notification will be sent
+     * @param sender     the user profile who sends the notification
+     * @param message    the content of the notification message
+     * @param type       the type of the notification, representing its category or purpose
      * @return a new instance of the Notification entity containing the provided attributes
      */
     public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message, Notification.NotificationType type) {
@@ -54,9 +55,10 @@ public class NotificationService {
             return senderName + DEFAULT_TITLE;
         }
         return switch (notification.getType()) {
-            case APPLIED  -> senderName + APPLIED_TITLE;
+            case APPLIED -> senderName + APPLIED_TITLE;
             case ACCEPTED -> senderName + ACCEPTED_TITLE;
             case REJECTED -> senderName + REJECTED_TITLE;
+            case JOB_COMPLETE -> senderName + JOB_COMPLETED_TITLE;
         };
     }
 

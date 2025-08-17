@@ -48,18 +48,6 @@ public class Notification {
     }
 
     /**
-     * Represents the types of notifications that can be associated with the {@link Notification} entity.
-     * This enumeration is used to categorize different types of notifications based on the context
-     * of their associated actions or events.
-     * This enum is stored as a string representation in the database.
-     */
-    public enum NotificationType {
-        APPLIED,
-        REJECTED,
-        ACCEPTED
-     }
-
-    /**
      * JPA required no-args constructor
      */
     public Notification() {
@@ -131,5 +119,18 @@ public class Notification {
 
     public void setNotificationToRead() {
         this.isRead = true;
+    }
+
+    /**
+     * Represents the types of notifications that can be associated with the {@link Notification} entity.
+     * This enumeration is used to categorize different types of notifications based on the context
+     * of their associated actions or events.
+     * This enum is stored as a string representation in the database.
+     */
+    public enum NotificationType {
+        APPLIED,
+        REJECTED,
+        ACCEPTED,
+        JOB_COMPLETE
     }
 }
