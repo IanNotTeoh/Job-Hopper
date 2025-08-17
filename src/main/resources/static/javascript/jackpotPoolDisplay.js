@@ -7,7 +7,8 @@ const jackpotPoolText = document.getElementById("jackpotPool");
 let jackpotStompClient = null;
 let reconnectDelay = 500;
 
-function updateDisplay(amountToDisplay) {
+function updateJackpotDisplay(amountToDisplay) {
+    console.log("updating jackpot display")
     const currentValue = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
     const targetValue = Number(amountToDisplay) || 0;
     gsap.killTweensOf(jackpotPoolText);
@@ -31,7 +32,13 @@ function subscribeToJackpot() {
             amountToDisplay = jackpotPoolUpdate.jackpotPoolCount;
         }
         if (Number.isFinite(amountToDisplay)) {
-            updateDisplay(amountToDisplay);
+            if (window.jackpotUILock?.isDisplayLocked) {
+                console.log("JackpotUILock: " + amountToDisplay);
+                window.jackpotUILock.queuePoolValue(amountToDisplay);
+            } else {
+                console.log("JackpotUILock: " + window.jackpotUILock?.isDisplayLocked);
+                updateJackpotDisplay(amountToDisplay);
+            }
         }
     })
 }
@@ -88,3 +95,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 window.addEventListener("beforeunload", disconnectFromJackpotConnection)
+// this needs to be exported so that jackpotPoolDisplayLock can use it
+window.__updateJackpotDisplay = (amountToDisplay) => updateJackpotDisplay(amountToDisplay);

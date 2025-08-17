@@ -121,6 +121,7 @@ function resolveToSegment(segmentIndex, result, pointsToDisplay) {
             ease: "power4.out",
             onComplete: () => {
                 updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
+                window.jackpotUILock?.releasePoolDisplay();
             }
         });
     }
@@ -133,6 +134,7 @@ function resolveToSegment(segmentIndex, result, pointsToDisplay) {
 function showError(msg) {
     stopPreSpin();
     hideSpinStatus();
+    window.jackpotUILock?.releasePoolDisplay();
     // TODO: Actually display error message properly when doing U600-15-T4. Not too hard just copy tags
     alert(msg);
 }
@@ -162,6 +164,8 @@ function hideSpinStatus() {
  * Once it receives a response, it stops the pre spin, and calls resolveToSegmentIndex(segment, result)
  */
 spinForm.addEventListener("submit", async (e) => {
+    let lastPoolBeforeSpin = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
+
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     e.preventDefault();
@@ -180,6 +184,7 @@ spinForm.addEventListener("submit", async (e) => {
         spinButton.disabled = true;
 
         startPreSpinTween();
+        window.jackpotUILock?.holdPoolDisplay(1000);
 
         const url = prefix + "/spin";
         const res = await fetch(url, {
@@ -210,6 +215,13 @@ spinForm.addEventListener("submit", async (e) => {
             spinButton.disabled = false;
             showError("Invalid response from server.");
             return;
+        }
+
+        if (data.segmentIndex === 0) {
+            window.jackpotUILock?.holdPoolDisplay(12000);
+            if (typeof window.__updateJackpotDisplay === 'function') {
+                window.__updateJackpotDisplay(lastPoolBeforeSpin);
+            }
         }
 
         stopPreSpin();
