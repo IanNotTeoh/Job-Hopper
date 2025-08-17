@@ -25,8 +25,8 @@ import java.util.Optional;
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class PointsServiceTest {
-    private static final int POSITIVE_VALUE = 6;
-    private static final int NEGATIVE_VALUE = -17;
+    private static final long POSITIVE_VALUE = 6L;
+    private static final long NEGATIVE_VALUE = -17L;
     private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", 0L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
@@ -73,7 +73,7 @@ class PointsServiceTest {
     @Test
     void testChangingUserPoints_valueIsPositive_pointsChangePositivelyAsExpected() {
         Long userId = userProfile.getUid();
-        pointsService.changeUserPoints(userId, (long) POSITIVE_VALUE);
+        pointsService.changeUserPoints(userId, POSITIVE_VALUE);
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
@@ -83,7 +83,7 @@ class PointsServiceTest {
     @Test
     void testChangingUserPoints_valueIsNegative_pointsChangeNegativelyAsExpected() {
         Long userId = userProfile.getUid();
-        pointsService.changeUserPoints(userId, (long) NEGATIVE_VALUE);
+        pointsService.changeUserPoints(userId, NEGATIVE_VALUE);
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
