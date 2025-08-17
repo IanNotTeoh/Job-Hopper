@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 
@@ -78,6 +79,7 @@ public class SpinService {
      * @param wagerAmount the number of points wagered
      * @return returns a {@link SpinOutcomeResponse}
      */
+    @Transactional
     public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
         int rollForJackpot = random.nextInt(10000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
@@ -120,6 +122,7 @@ public class SpinService {
      * @param userId the user id that spun the jackpot
      * @return the result string
      */
+    @Transactional
     public String handleJackpot(Long userId) {
         long currentJackpot = jackpotTransactionService.getJackpotCountAndResetToZero();
         pointsService.changeUserPoints(userId, currentJackpot);

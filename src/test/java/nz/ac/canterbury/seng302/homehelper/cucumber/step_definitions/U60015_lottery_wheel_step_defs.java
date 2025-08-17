@@ -211,4 +211,11 @@ public class U60015_lottery_wheel_step_defs {
         Assertions.assertThat(modelAndView).isNotNull();
         Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(jackpotTransactionService.getCurrentJackpotAmount());
     }
+
+    @Given("I have {long} tickets")
+    public void i_have_x_tickets(long ticketNumber) {
+        UserProfile currentUser = cucumberTestContext.currentUser;
+        currentUser.setTicketBalance(ticketNumber);
+        cucumberTestContext.currentUser = userRepository.save(currentUser);
+    }
 }

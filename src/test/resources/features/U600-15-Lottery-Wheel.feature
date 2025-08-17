@@ -11,6 +11,7 @@ Feature: Lottery Wheel
 
   Scenario: AC7.1 - Result of the negative spin is shown and point balance is updated
     Given I have 50 points
+    And I have 1 tickets
     And I wagered 10 points
     When I rolled a 0x
     Then the spin result is displayed as "You rolled a 0x, you've lost 10 points."
@@ -18,6 +19,7 @@ Feature: Lottery Wheel
 
   Scenario: AC7.2 - Result of the positive spin is shown and point balance is updated
     Given I have 50 points
+    And I have 1 tickets
     And I wagered 10 points
     When I rolled a 2x
     Then the spin result is displayed as "You rolled a 2x, you've gained 10 points."
@@ -25,12 +27,14 @@ Feature: Lottery Wheel
 
   Scenario: AC8 - Loss points added to jackpot pool
     Given I have 50 points
+    And I have 1 tickets
     And I wagered 10 points
     When I rolled a 0x
     Then 10 points are added to the jackpot pool
 
   Scenario: AC10 - Jackpot pool added to user on jackpot
     Given I have 50 points
+    And I have 1 tickets
     And I wagered 10 points
     And the jackpot pool is currently 10000 points
     When I rolled a jackpot
