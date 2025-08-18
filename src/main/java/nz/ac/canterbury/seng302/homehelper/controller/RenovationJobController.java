@@ -1264,6 +1264,42 @@ public class RenovationJobController {
         }
     }
 
+    
+    /**
+     * Notifies a worker that a job has been marked as complete.
+     * <p>
+     * This method:
+     * <ul>
+     *     <li>Builds and sends a thank-you email to the applicant for helping the owner complete the job.</li>
+     *     <li>Looks up the applicant's subscription for the job posting.</li>
+     *     <li>If the subscription exists, saves a corresponding in-app notification and broadcasts it
+     *     via the subscription service.</li>
+     * </ul>
+     *
+     * @param worker the {@link UserProfile} of the applicant who helped complete the job
+     * @param owner  the {@link UserProfile} of the job owner who posted the job
+     * @param job    the {@link Job} that has been completed
+     */
+    public void notifyApplicantsOfJobCompletion(UserProfile worker, UserProfile owner, Job job) {
+        String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
+                owner.getFirstName() + " complete " + job.getName() +
+                ".\nYour point balance has been updated and a ticket added to your account." +
+                "\n\n– The HomeHelper Team";
+
+        sendEmailService.sendEmail(worker.getEmail(),
+                "Home Helper - Job Complete", message);
+
+        Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(
+                worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
+        if (subscription != null) {
+            notificationService.saveNotification(notificationService.createNotificationObject(
+                    job.getJobPosting(), worker, owner, message,
+                    Notification.NotificationType.JOB_COMPLETE));
+
+            subscriptionService.sendJobNotification(subscription, message);
+        }
+    }
+
 
     /**
      * Handles the HTTP POST request for marking a job as complete.
@@ -1272,6 +1308,9 @@ public class RenovationJobController {
      * This method also checks for whether the user is logged in, if they own the job, and that it has not already been
      * completed - as marking a job as complete is a permanent operation, a job should never be completable more than
      * once.
+     * <br>
+     * Notification and email are sent to all workers saying the job has been completed and that their points and
+     * tickets have been updated.
      *
      * @param userId          The ID of the user attempting to mark the job as complete
      * @param jobId           The ID of the job that is to be marked as completed
@@ -1304,23 +1343,7 @@ public class RenovationJobController {
             try {
                 if (owner != null) {
                     for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
-                        String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
-                                owner.getFirstName() + " complete " + job.getName() +
-                                ".\nYour point balance has been updated and a ticket added to your account." +
-                                "\n\n– The HomeHelper Team";
-
-                        sendEmailService.sendEmail(worker.getEmail(),
-                                "Home Helper - Job Complete", message);
-
-                        Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(
-                                worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
-                        if (subscription != null) {
-                            notificationService.saveNotification(notificationService.createNotificationObject(
-                                    job.getJobPosting(), worker, owner, message,
-                                    Notification.NotificationType.JOB_COMPLETE));
-
-                            subscriptionService.sendJobNotification(subscription, message);
-                        }
+                        notifyApplicantsOfJobCompletion(worker, owner, job);
                     }
                 }
                 job.setCompleted(true);
