@@ -1325,7 +1325,7 @@ public class RenovationJobController {
                 }
                 job.setCompleted(true);
                 jobService.updateJob(job);
-                pointsService.distributePointsOnJobCompletion(job.getJobPosting().getJobPostingId());
+                pointsService.distributePointsAndTicketOnJobCompletion(job.getJobPosting().getJobPostingId());
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }

@@ -9,6 +9,7 @@ package nz.ac.canterbury.seng302.homehelper.record;
 public record SpinOutcomeResponse(
         String result,
         int segmentIndex,
-        long userPoints
-) {
+        long userPoints,
+        long userTicketBalance
+) implements SpinResponse {
 }

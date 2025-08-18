@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.persistence.OptimisticLockException;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,7 @@ import java.time.LocalDate;
 @Service
 public class DailyTicketService {
     private static final int DAILY_TICKETS = 2;
+    private static final int MAX_RETRIES = 5;
     private final UserRepository userRepository;
 
     public DailyTicketService(UserRepository userRepository) {
@@ -20,6 +23,7 @@ public class DailyTicketService {
 
     /**
      * Gives user daily tickets if they haven't already claimed them for the current day
+     *
      * @param userId of user to give tickets to
      * @return True if daily tickets were given on method call
      */
@@ -28,5 +32,42 @@ public class DailyTicketService {
         var today = LocalDate.now();
         int rows = userRepository.awardDailyTicketsIfNotClaimed(userId, today, DAILY_TICKETS);
         return rows == 1;
+    }
+
+    /**
+     * Takes in a user id and attempts to deduct a ticket from the user. If it fails due to the user being changed
+     * again whilst the function is still running, retry the transaction up till 5 times
+     *
+     * @param userId the user id
+     */
+    @Transactional
+    public void deductOneTicketFromUser(long userId) {
+        int attempt = 0;
+        while (true) {
+            try {
+                UserProfile user = userRepository.findById(userId).orElse(null);
+                if (user != null) {
+                    long currentTicketCount = user.getTicketBalance();
+                    user.setTicketBalance(currentTicketCount - 1);
+                    userRepository.save(user);
+                }
+                return;
+            } catch (OptimisticLockException e) {
+                if (++attempt >= MAX_RETRIES) throw e;
+            }
+        }
+    }
+
+
+    /**
+     * Gets the user ticket balance, 0 if the user is null
+     */
+    public long getUserTicketBalance(long uid) {
+        long ticketBalance = 0;
+        UserProfile user = userRepository.findById(uid).orElse(null);
+        if (user != null) {
+            ticketBalance = user.getTicketBalance();
+        }
+        return ticketBalance;
     }
 }
