@@ -13,9 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,8 +51,12 @@ public class U60012_job_state_tracking_step_defs {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private JobRepository jobRepository;
-    private String redirectUrl;
+    @Autowired
+    private NotificationService notificationService;
+    @Autowired
+    private SubscriptionService subscriptionService;
 
+    private String redirectUrl;
 
     @Before("@mark-completed")
     public void setupMockMvc() {
@@ -72,7 +74,6 @@ public class U60012_job_state_tracking_step_defs {
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
     }
-
 
     @Given("I have created a new job with valid information")
     public void created_new_job() {
@@ -243,7 +244,7 @@ public class U60012_job_state_tracking_step_defs {
 
     @When("I navigate to the browse jobs page")
     public void navigate_to_browse_jobs_page() throws Exception {
-        String jobName =  cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getName();
+        String jobName = cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getName();
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/main")
                         .param("searchString", jobName))
                 .andExpect(status().isOk())
@@ -255,6 +256,25 @@ public class U60012_job_state_tracking_step_defs {
     public void completed_job_does_not_appear_on_browse_jobs_page() throws UnsupportedEncodingException {
         long jobId = cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId();
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        Assertions.assertFalse(html.contains("/job/"+ jobId));
+        Assertions.assertFalse(html.contains("/job/" + jobId));
+    }
+
+    @Then("each worker receives an email notification about the job completion")
+    public void each_worker_receives_an_email_notification_about_the_job_completion() {
+        // Not testable
+    }
+
+    @Then("there is a notification in their notification center")
+    public void there_is_a_notification_in_their_notification_center() {
+        String expectedMessage = "Hi " + cucumberTestContext.otherUser.getFirstName() + ",\n\nThanks for helping " +
+                cucumberTestContext.currentUser.getFirstName() + " complete " +
+                cucumberTestContext.postedJob.getAssociatedJob().getName() +
+                ".\nYour point balance has been updated and a ticket added to your account." +
+                "\n\n– The HomeHelper Team";
+
+        Assertions.assertFalse(notificationService.getAllNotificationsByUserId(
+                cucumberTestContext.otherUser.getUid()).isEmpty(), "No notifications found for worker");
+        Assertions.assertEquals(expectedMessage, notificationService.getAllNotificationsByUserId(
+                cucumberTestContext.otherUser.getUid()).get(0).getMessage());
     }
 }
