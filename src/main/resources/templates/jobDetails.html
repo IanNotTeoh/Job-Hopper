@@ -179,50 +179,59 @@
                  th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
             </div>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-2 row"
-             th:if="${userOwnsJob}">
-            <form class="d-flex flex-wrap align-items-center gap-2"
-                  id="submitTag" method="post"
-                  onsubmit="submitTagForm(event)">
-                <div class="input-group h-25 mt-1">
-                    <div class="autocomplete-container position-relative"
-                         id="tag-autocomplete-container">
-                        <div class="input-group">
-                            <input autocomplete="off" autofocus
-                                   class="form-control"
-                                   id="tagInput"
-                                   maxlength="254"
-                                   name="name"
-                                   placeholder="Enter a tag name..."
-                                   th:data-job-id="${jobId}"
-                                   th:data-user-id="${userId}"
-                                   type="text">
-                            <button class="btn btn-outline-primary fw-semibold"
-                                    id="addInput"
-                                    type="submit">
-                                Add Tag
-                            </button>
-                        </div>
-                    </div>
+        <div class="card mt-3">
+            <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-tags-fill text-primary"></i>
+                    <h6 class="mb-0">Tags</h6>
                 </div>
-            </form>
-            <div class="mt-2 w-100" id="tagList">
-                <th:block th:each="tag : ${tags}">
-                <span class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
-                      id="custom-tag-badge">
-                    <span th:text="${tag.name}"></span>
-                    <button class="btn-close custom-tag-close ms-2 ext-white"
-                            id="tagX"
-                            onclick="removeTag(this)"
-                            th:attr="data-tag-name=${tag.name}"
-                            th:data-tag-id="${tag.tagId}"
-                            th:if="${userOwnsJob}"
-                            type="button">
-            &times;       </button>
-                </span>
-                </th:block>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 row"
+                 th:if="${userOwnsJob}">
+                    <form class="d-flex flex-wrap align-items-center gap-2"
+                          id="submitTag" method="post"
+                          onsubmit="submitTagForm(event)">
+                        <div class="input-group h-25 mt-1">
+                            <div class="autocomplete-container position-relative"
+                                 id="tag-autocomplete-container">
+                                <div class="input-group">
+                                    <input autocomplete="off" autofocus
+                                           class="form-control"
+                                           id="tagInput"
+                                           maxlength="254"
+                                           name="name"
+                                           placeholder="Enter a tag name..."
+                                           th:data-job-id="${jobId}"
+                                           th:data-user-id="${userId}"
+                                           type="text">
+                                    <button class="btn btn-outline-primary fw-semibold"
+                                            id="addInput"
+                                            type="submit">
+                                        Add Tag
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="mt-2 w-100" id="tagList">
+                    <th:block th:each="tag : ${tags}">
+                    <span class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
+                          id="custom-tag-badge">
+                        <span th:text="${tag.name}"></span>
+                            <button class="btn-close custom-tag-close ms-2 ext-white"
+                                    id="tagX"
+                                    onclick="removeTag(this)"
+                                    th:attr="data-tag-name=${tag.name}"
+                                    th:data-tag-id="${tag.tagId}"
+                                    th:if="${userOwnsJob}"
+                                    type="button">&times;
+                            </button>
+                    </span>
+                    </th:block>
+                </div>
+                <div class="mt-2 w-100" id="tagMessageArea"></div>
             </div>
-            <div class="mt-2 w-100" id="tagMessageArea"></div>
         </div>
         <div class="card mt-3 mb-3 pt-5">
             <!-- Images -->
