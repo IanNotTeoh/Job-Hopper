@@ -351,6 +351,7 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(view().name("loggedInError"))
                 .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
         Assertions.assertEquals(50L, userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(0,userService.getUserById(otherUser.getUid()).get().getTicketBalance());
     }
 
     @Test
@@ -439,5 +440,4 @@ class RenovationJobControllerDetailsIntegrationTest {
         Assertions.assertEquals(90L,
                 userService.getUserById(validUser.getUid()).get().getPoints());
     }
-
 }

@@ -76,3 +76,10 @@ Feature: Lottery Wheel
     And I wagered 11 points
     When I press spin
     Then I see a spin error message in Json "Your wager must not exceed your current balance"
+
+  Scenario: AC15-
+    Given there is an existing job posted by another user
+    And I have already applied for a job
+    And I have been accepted
+    When The job is marked as completed
+    Then I receive a ticket
