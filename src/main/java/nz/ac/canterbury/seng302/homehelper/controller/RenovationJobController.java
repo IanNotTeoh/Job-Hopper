@@ -1304,8 +1304,10 @@ public class RenovationJobController {
             try {
                 if (owner != null) {
                     for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
-                        String message = "Thanks for helping " + owner.getFirstName() + " complete " + job.getName() +
-                                ".\nYour point balance has been updated.";
+                        String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
+                                owner.getFirstName() + " complete " + job.getName() +
+                                ".\nYour point balance has been updated and a ticket added to your account." +
+                                "\n\n– The HomeHelper Team";
 
                         sendEmailService.sendEmail(worker.getEmail(),
                                 "Home Helper - Job Complete", message);

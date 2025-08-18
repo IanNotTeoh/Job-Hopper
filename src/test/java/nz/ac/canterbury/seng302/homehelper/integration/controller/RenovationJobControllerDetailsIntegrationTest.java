@@ -477,8 +477,10 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().isFound());
 
-        String notificationMessage = "Thanks for helping " + validUser.getFirstName() + " complete " +
-                testJob.getName() + ".\nYour point balance has been updated.";
+        String notificationMessage = "Hi " + otherUser.getFirstName() + ",\n\nThanks for helping " +
+                validUser.getFirstName() + " complete " + testJob.getName() +
+                ".\nYour point balance has been updated and a ticket added to your account." +
+                "\n\n– The HomeHelper Team";
 
         subscriptionService.getSubscriptionByUserIdAndJobPostingId(otherUser.getUid(),
                 testJob.getJobPosting().getJobPostingId()).ifPresent(subscription ->
