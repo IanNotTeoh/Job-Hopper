@@ -2,20 +2,20 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Jackpot;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinRequest;
-import nz.ac.canterbury.seng302.homehelper.repository.JackpotRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
-import nz.ac.canterbury.seng302.homehelper.service.JackpotTransactionService;
-import nz.ac.canterbury.seng302.homehelper.service.SpinService;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.mockito.Mockito;
@@ -31,11 +31,15 @@ import org.springframework.web.servlet.ModelAndView;
 import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -63,22 +67,56 @@ public class U60015_lottery_wheel_step_defs {
     private JackpotRepository jackpotRepository;
     @Autowired
     private JackpotTransactionService jackpotTransactionService;
+    @Autowired
+    private JobPostingService jobPostingService;
     @MockBean
     private SecureRandom mockedSecureRandom;
+    @Autowired
+    private JobPostingRepository jobPostingRepository;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private JobApplicationRepository jobApplicationRepository;
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
+    @Autowired
+    private NotificationsRepository notificationsRepository;
     private UserProfile testUser;
     private boolean awarded;
     private Long wageredAmount;
+    private Long previousTickets;
 
 
     @Before("@lottery-wheel")
     public void setupMockMvc() {
-        userRepository.deleteAll();
+        List<JobPosting> postings = jobPostingRepository.findAll();
+        for (JobPosting posting : postings) {
+            posting.setJobApplications(new ArrayList<>());
+            jobPostingRepository.save(posting);
+        }
+        jobApplicationRepository.deleteAll();
+        jobPostingRepository.deleteAll();
+
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(JACKPOT_STARTING_VALUE)));
         jackpot.setAmount(JACKPOT_STARTING_VALUE);
         jackpotRepository.save(jackpot);
     }
+    @After("@lottery-wheel")
+    public void cleanUpJobEntities() {
+        notificationsRepository.deleteAll();
+        subscriptionRepository.deleteAll();
+        List<JobPosting> postings = jobPostingRepository.findAll();
+        for (JobPosting posting : postings) {
+            posting.setJobApplications(new ArrayList<>());
+            jobPostingRepository.save(posting);
+        }
+        jobApplicationRepository.deleteAll();
+        jobPostingRepository.deleteAll();
+        jobRepository.deleteAll();
+    }
+
 
     @Given("it is a new calendar day")
     public void it_is_a_new_calendar_day() {
@@ -210,5 +248,30 @@ public class U60015_lottery_wheel_step_defs {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
         Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(jackpotTransactionService.getCurrentJackpotAmount());
+    }
+
+    @And("I have been accepted")
+    public void i_have_been_accepted() {
+        cucumberTestContext.jobPostingByOtherUser.setJobWorkers(List.of(cucumberTestContext.currentUser));
+        jobPostingService.updateJobPosting(cucumberTestContext.jobPostingByOtherUser);
+    }
+
+    @When("The job is marked as completed")
+    public void the_job_is_marked_as_completed() throws Exception {
+        previousTickets = cucumberTestContext.currentUser.getTicketBalance();
+        when(sessionValidator.isUserLoggedIn(cucumberTestContext.otherUser.getUid())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.otherUser.getUid(),cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())).thenReturn(true);
+         cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/complete/" + cucumberTestContext.otherUser.getUid() +
+                                "/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.otherUser.getUid() + "/job/" +  cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()))
+                .andReturn();
+    }
+
+    @Then("I receive a ticket")
+    public void iReceiveATicket() {
+        Assertions.assertThat(previousTickets.equals(0L));
+        Assertions.assertThat(cucumberTestContext.currentUser.getTicketBalance().equals(1L));
     }
 }

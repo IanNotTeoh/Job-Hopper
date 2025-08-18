@@ -41,3 +41,10 @@ Feature: Lottery Wheel
     Given the jackpot pool is currently 6000 points
     When I navigate to the Rabbit Hole page
     Then the current jackpot prize pool amount is displayed
+
+  Scenario: AC15-
+    Given there is an existing job posted by another user
+    And I have already applied for a job
+    And I have been accepted
+    When The job is marked as completed
+    Then I receive a ticket
