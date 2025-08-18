@@ -1264,7 +1264,7 @@ public class RenovationJobController {
         }
     }
 
-    
+
     /**
      * Notifies a worker that a job has been marked as complete.
      * <p>
@@ -1280,7 +1280,7 @@ public class RenovationJobController {
      * @param owner  the {@link UserProfile} of the job owner who posted the job
      * @param job    the {@link Job} that has been completed
      */
-    public void notifyApplicantsOfJobCompletion(UserProfile worker, UserProfile owner, Job job) {
+    private void notifyApplicantsOfJobCompletion(UserProfile worker, UserProfile owner, Job job) {
         String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
                 owner.getFirstName() + " complete " + job.getName() +
                 ".\nYour point balance has been updated and a ticket added to your account." +
