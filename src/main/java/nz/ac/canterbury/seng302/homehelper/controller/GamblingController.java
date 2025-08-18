@@ -10,6 +10,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 @Controller
 public class GamblingController {
     private final SessionValidator sessionValidator;
@@ -35,7 +38,7 @@ public class GamblingController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        model.addAttribute("jackpotPoolAmount", spinService.getCurrentJackpotAmount());
+        model.addAttribute("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(spinService.getCurrentJackpotAmount()));
         UserProfile user = userService.getUserById(userId).get();
         model.addAttribute("pointBalance", user.getPoints());
         model.addAttribute("ticketBalance",user.getTicketBalance());

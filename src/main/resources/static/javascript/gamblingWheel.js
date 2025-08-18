@@ -8,6 +8,7 @@ const spinResultDisplay = document.getElementById("spinResult");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+const spinErrorDisplay = document.getElementById("spinErrorDisplay");
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -139,8 +140,13 @@ function showError(msg) {
     stopPreSpin();
     hideSpinStatus();
     window.jackpotUILock?.releasePoolDisplay();
-    // TODO: Actually display error message properly when doing U600-15-T4. Not too hard just copy tags
-    alert(msg);
+    spinErrorDisplay.textContent = msg;
+    spinErrorDisplay.classList.remove("d-none");
+}
+
+function hideError() {
+    spinErrorDisplay.textContent = "";
+    spinErrorDisplay.classList.add("d-none");
 }
 
 /**
@@ -182,10 +188,21 @@ spinForm.addEventListener("submit", async (e) => {
     if (isSpinning) return;
 
     showSpinStatus("Spinning…");
+    hideError();
 
     const wager = Number(wagerInput.value);
-    if (!Number.isFinite(wager) || wager < 1 || !Number.isSafeInteger(wager)) {
-        showError("Your wager must be a non-zero positive whole number");
+    const errors = [];
+
+    if (!Number.isFinite(wager) || wager < 1 || (!Number.isSafeInteger(wager) && wager < 0)) {
+        errors.push("Your wager must be a non-zero positive whole number");
+    }
+
+    if (!Number.isSafeInteger(wager) && wager > 0) {
+        errors.push("Your wager must not exceed your current balance");
+    }
+
+    if (errors.length) {
+        showError(errors.join("\n"));
         return;
     }
 
@@ -207,19 +224,14 @@ spinForm.addEventListener("submit", async (e) => {
                 wagerPoints: wager
             })
         });
+        const data = await res.json();
 
-        if (res.status === 401) {
-            spinButton.disabled = false;
-            showError("Please log in to spin.");
-            return;
-        }
         if (!res.ok) {
             spinButton.disabled = false;
-            showError("Spin failed. Please try again.");
+            showError(data.errorMessage);
             return;
         }
 
-        const data = await res.json();
         if (typeof data.segmentIndex !== "number") {
             spinButton.disabled = false;
             showError("Invalid response from server.");

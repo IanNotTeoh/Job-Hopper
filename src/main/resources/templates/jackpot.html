@@ -84,10 +84,10 @@
                     </div>
                     <form class="jackpot-left-column-section" id="spinForm">
                         <label class="form-label h6 fw-semibold" for="wagerAmount">Wager Amount</label>
-                        <input class="form-control mb-2 w-100" id="wagerAmount" min="1" name="wagerAmount"
-                               type="number">
+                        <input class="form-control mb-2 w-100" id="wagerAmount" name="wagerAmount">
                         <button class="btn btn-primary spin-button w-100" type="submit">Spin</button>
-                        <output aria-live="polite" class="alert alert-secondary mt-3 w-100 d-none" id="spinResult"
+                        <div class="alert alert-danger mt-2 w-100 d-none" id="spinErrorDisplay"></div>
+                        <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none" id="spinResult"
                         ></output>
                     </form>
                 </div>
@@ -121,13 +121,13 @@
                             <button class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-17x"
                                     data-bs-container="body" data-bs-toggle="tooltip"
                                     data-bs-trigger="hover focus click" tabindex="0"
-                                    title="Chance: 20.69%">1.7x
+                                    title="Chance: 3.45%">1.7x
                             </button>
 
                             <button class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-2x"
                                     data-bs-container="body" data-bs-toggle="tooltip"
                                     data-bs-trigger="hover focus click" tabindex="0"
-                                    title="Chance: 3.45%">2x
+                                    title="Chance: 20.69%">2x
                             </button>
 
                             <button class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-3x"
@@ -139,7 +139,7 @@
                             <button class="badge rounded-pill bg-light text-dark border-bottom border-4 badge-jackpot"
                                     data-bs-container="body" data-bs-toggle="tooltip"
                                     data-bs-trigger="hover focus click" tabindex="0"
-                                    title="Chance: 0.01%">Jackpot
+                                    title="Chance: 0.0001%">Jackpot
                             </button>
                         </div>
                     </div>

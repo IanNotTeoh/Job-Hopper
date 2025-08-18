@@ -221,3 +221,7 @@
 }
 
 
+
+#spinErrorDisplay {
+    white-space: pre-line;
+}
