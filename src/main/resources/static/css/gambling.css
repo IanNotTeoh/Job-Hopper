@@ -225,6 +225,11 @@
     white-space: pre-line;
 }
 
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}
+
 @media screen and (max-width: 990px) and (max-height: 932px) {
     .ticket-icon {
         width: 13px !important;

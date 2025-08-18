@@ -88,7 +88,22 @@
                         </div>
                     </div>
 
-                    <form class="jackpot-left-column-section" id="spinForm">
+                    <form class="jackpot-left-column-section position-relative" id="spinForm">
+                        <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
+                                data-bs-container="body"
+                                data-bs-placement="left"
+                                data-bs-toggle="tooltip"
+                                data-bs-trigger="hover focus click"
+                                tabindex="0"
+                                title="Spin the Wheel
+                                    • Each spin costs 1 ticket
+                                    • Earn tickets by:
+                                       – Logging in daily (+2 tickets)
+                                       – Helping complete another user's job (+1 ticket)
+                                    • Place your points as a wager to multiply them
+                                    • Wheel colors show outcome types, hover/click each for their odds">
+                            <i class="bi bi-info-circle jackpot-pool-text"></i>
+                        </button>
                         <label class="form-label h6 fw-semibold" for="wagerAmount">Wager Amount</label>
                         <input class="form-control mb-2 w-100" id="wagerAmount" name="wagerAmount">
                         <button class="btn btn-primary spin-button w-100" type="submit">Spin</button>
