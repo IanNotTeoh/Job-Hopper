@@ -39,20 +39,20 @@ public interface NotificationsRepository extends JpaRepository<Notification, Lon
      * The notifications are filtered by the user ID and the date range, sorted in descending order by date.
      *
      * @param userId the unique identifier of the user whose notifications are to be retrieved
-     * @param from the start date and time of the range (inclusive)
-     * @param to the end date and time of the range (exclusive)
+     * @param from   the start date and time of the range (inclusive)
+     * @param to     the end date and time of the range (exclusive)
      * @return a list of notifications for the specified user within the given date range
      */
     @Query("""
-        SELECT n FROM Notification n
-        WHERE n.recipient.uid = :userId
-        AND n.date >= :from AND n.date < :to
-        ORDER BY n.date DESC
-       """)
+             SELECT n FROM Notification n
+             WHERE n.recipient.uid = :userId
+             AND n.date >= :from AND n.date < :to
+             ORDER BY n.date DESC, n.notificationId DESC
+            """)
     List<Notification> findAllByUserIdInRange(
             @Param("userId") Long userId,
             @Param("from") LocalDateTime from,
-            @Param("to")   LocalDateTime to);
+            @Param("to") LocalDateTime to);
 
     /**
      * Retrieves a list of notifications for a specific user that were created before a specified date and time.
@@ -63,11 +63,11 @@ public interface NotificationsRepository extends JpaRepository<Notification, Lon
      * @return a list of notifications for the specified user that were created before the given date and time
      */
     @Query("""
-           SELECT n FROM Notification n
-           WHERE n.recipient.uid = :userId
-             AND n.date < :before
-           ORDER BY n.date DESC
-           """)
+            SELECT n FROM Notification n
+            WHERE n.recipient.uid = :userId
+              AND n.date < :before
+            ORDER BY n.date DESC
+            """)
     List<Notification> findAllByUserIdOlderThan(
             @Param("userId") Long userId,
             @Param("before") LocalDateTime before);

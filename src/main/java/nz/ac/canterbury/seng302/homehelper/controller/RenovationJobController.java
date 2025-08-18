@@ -1144,8 +1144,8 @@ public class RenovationJobController {
                     List<JobApplication> remaining =
                             rejectRemainingApplications(posting.getJobApplications(), job, owner, posting.getJobPostingId());
                     posting.setJobApplications(remaining);
+                    jobPostingService.updateJobPosting(posting);
                 }
-                jobPostingService.updateJobPosting(posting);
             } else {
                 addErrorFields(model, errors);
                 errors.forEach(redirectAttributes::addFlashAttribute);
@@ -1307,7 +1307,7 @@ public class RenovationJobController {
                 job.setCompleted(true);
                 jobService.updateJob(job);
                 JobPosting jobPosting = job.getJobPosting();
-                pointsService.distributePointsOnJobCompletion(jobPosting.getJobPostingId());
+                pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
                 List<JobApplication> applications = jobPosting.getJobApplications();
                 UserProfile owner = job.getRenovationRecord().getUserProfile();
@@ -1320,7 +1320,6 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
-
             if (browsePageSize != null) {
                 redirectAttributes.addAttribute("browsePageNo",   browsePageNo);
                 redirectAttributes.addAttribute("browsePageSize", browsePageSize);
