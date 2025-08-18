@@ -1,22 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class GamblingController {
     private final SessionValidator sessionValidator;
-    private final SpinService spinService;
 
     @Autowired
-    public GamblingController(SessionValidator sessionValidator, SpinService spinService) {
+    public GamblingController(SessionValidator sessionValidator) {
         this.sessionValidator = sessionValidator;
-        this.spinService = spinService;
     }
 
     /**
@@ -26,12 +22,10 @@ public class GamblingController {
      * @return the jackpot page, if the user is not logged in, redirect to login
      */
     @GetMapping("/jackpot/{id}")
-    public String getMainPage(Model model,
-                              @PathVariable("id") Long userId) {
+    public String getMainPage(@PathVariable("id") Long userId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        model.addAttribute("jackpotPoolAmount", spinService.getCurrentJackpotAmount());
         return "jackpot";
     }
 }

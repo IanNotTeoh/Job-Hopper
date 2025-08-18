@@ -13,59 +13,49 @@ import java.util.Optional;
 public class PointsService {
     private final UserService userService;
     private final JobPostingService jobPostingService;
-    private final PointsTransactionService pointsTransactionService;
     Logger logger = LoggerFactory.getLogger(PointsService.class);
 
-    public PointsService(UserService userService, JobPostingService jobPostingService, PointsTransactionService pointsTransactionService) {
+    public PointsService(UserService userService, JobPostingService jobPostingService) {
         this.userService = userService;
         this.jobPostingService = jobPostingService;
-        this.pointsTransactionService = pointsTransactionService;
     }
 
     /**
-     * A helper method for ease of access which passes the arguments into {@link PointsTransactionService}
-     * changeUserPoints(userId, pointsChange) method to avoid having to add another service
-     * to pre-existing controllers and service
+     * Simple service method to change a set user's points by the requested amount, which can be positive or negative.
+     * This is essentially a simple arithmetic operation; however, the method is named in such a way to prevent confusion
+     * as to whether it can accept negative inputs for the point value.
      *
-     * @param userId       The ID of the user that we are changing the points total of
+     * @param userId The ID of the user that we are changing the points total of
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
      */
-    public void changeUserPoints(Long userId, Long pointsChange) {
-        pointsTransactionService.changeUserPoints(userId, pointsChange);
-    }
-
-    /**
-     * Returns the user's points
-     *
-     * @param userId id of the user
-     * @return the user points, null if userid is invalid
-     */
-    public Long getUserPoints(Long userId) {
-        UserProfile user = userService.getUserById(userId).orElse(null);
-        if (user != null) {
-            return user.getPoints();
+    public void changeUserPoints(Long userId, int pointsChange) {
+        if (userService.getUserById(userId).isPresent()) {
+            UserProfile user = userService.getUserById(userId).get();
+            Long currentPoints = user.getPoints();
+            user.setPoints(currentPoints + pointsChange);
+            userService.updateUser(user);
         } else {
-            return null;
+            logger.info("User not found, cannot update points");
         }
     }
 
     /**
      * Service method to perform the point distribution for all workers of a selected posted job.
-     * <p>
+     *
      * This method first verifies that the number of workers on the job are as expected to ensure that
-     * the number of points put into the posting by the user is the same as the number of points coming out.
+     *  the number of points put into the posting by the user is the same as the number of points coming out.
      * It also ensures that the job is marked as completed, which happens directly before this method
-     * is called in the job completion POST request.
-     * <p>
+     *  is called in the job completion POST request.
+     *
      * The list of the job's workers, as per the moment of the job's completion, is fetched and iterated through
-     * to assign the appropriate amount of points to each worker.
+     *  to assign the appropriate amount of points to each worker.
      * In addition, this method invokes a helper function to refund any unused points
      * back to the job owner when fewer workers are assigned than originally requested.
      *
      * @param jobPostingId The ID for the posted job that we are distributing the points from.
      */
     public void distributePointsOnJobCompletion(Long jobPostingId) {
-        Optional<JobPosting> distributePosting = jobPostingService.getJobPostingById(jobPostingId);
+        Optional<JobPosting> distributePosting =jobPostingService.getJobPostingById(jobPostingId);
         if (distributePosting.isPresent()) {
             JobPosting jobPosting = distributePosting.get();
             List<UserProfile> workerList = jobPosting.getJobWorkers();
@@ -73,7 +63,7 @@ public class PointsService {
 
             if (jobPosting.getRequestedPeople() >= workerList.size()
                     && jobPosting.getAssociatedJob().getCompleted()) {
-                workerList.forEach(worker -> changeUserPoints(worker.getUid(), (long) pointsPerWorker));
+                workerList.forEach(worker -> changeUserPoints(worker.getUid(), pointsPerWorker));
                 refundUnusedPointsToOwner(jobPosting);
                 jobPostingService.updateJobPosting(jobPosting);
 
@@ -102,10 +92,11 @@ public class PointsService {
         int assignedWorkersCount = jobPosting.getJobWorkers().size();
         int pointsPerWorker = jobPosting.getPointValue();
         if (requestedWorkersCount > assignedWorkersCount) {
-            int workerDeficit = requestedWorkersCount - assignedWorkersCount;
+            int workerDeficit = requestedWorkersCount -assignedWorkersCount;
             int pointToReturn = pointsPerWorker * workerDeficit;
-            UserProfile jobOwner = jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
-            this.changeUserPoints(jobOwner.getUid(), (long) pointToReturn);
+            UserProfile jobOwner =
+                    jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
+            changeUserPoints(jobOwner.getUid(), pointToReturn);
         }
     }
 }

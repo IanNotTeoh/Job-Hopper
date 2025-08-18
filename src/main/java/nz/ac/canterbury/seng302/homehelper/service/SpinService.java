@@ -1,11 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.record.JackpotWonUpdate;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 
@@ -15,7 +11,6 @@ public class SpinService {
      * This is the index of the jackpot segment of the wheel
      */
     private static final int JACKPOT_INDEX = 0;
-
     /**
      * This is an array of the results of the wheel at each index.
      * The wheel on the front end is divided into 30 segments with each segment being 12 degrees wide
@@ -27,48 +22,37 @@ public class SpinService {
      */
     private static final String[] WHEEL_SEGMENTS = new String[]{
             /*  0 */ "jackpot",
-            /*  1 */ "0",
-            /*  2 */ "0.5",
-            /*  3 */ "1.5",
-            /*  4 */ "2",
-            /*  5 */ "0",
-            /*  6 */ "0.5",
-            /*  7 */ "1.5",
-            /*  8 */ "2",
-            /*  9 */ "0",
-            /* 10 */ "0.5",
-            /* 11 */ "1.5",
-            /* 12 */ "1.7",
-            /* 13 */ "2",
-            /* 14 */ "0",
-            /* 15 */ "0.5",
-            /* 16 */ "1.5",
-            /* 17 */ "2",
-            /* 18 */ "0",
-            /* 19 */ "0.5",
-            /* 20 */ "1.5",
-            /* 21 */ "2",
-            /* 22 */ "0",
-            /* 23 */ "0.5",
-            /* 24 */ "3",
-            /* 25 */ "1.5",
-            /* 26 */ "2",
-            /* 27 */ "0",
-            /* 28 */ "0.5",
-            /* 29 */ "0"
+            /*  1 */ "0x",
+            /*  2 */ "0.5x",
+            /*  3 */ "1.5x",
+            /*  4 */ "2x",
+            /*  5 */ "0x",
+            /*  6 */ "0.5x",
+            /*  7 */ "1.5x",
+            /*  8 */ "2x",
+            /*  9 */ "0x",
+            /* 10 */ "0.5x",
+            /* 11 */ "1.5x",
+            /* 12 */ "1.7x",
+            /* 13 */ "2x",
+            /* 14 */ "0x",
+            /* 15 */ "0.5x",
+            /* 16 */ "1.5x",
+            /* 17 */ "2x",
+            /* 18 */ "0x",
+            /* 19 */ "0.5x",
+            /* 20 */ "1.5x",
+            /* 21 */ "2x",
+            /* 22 */ "0x",
+            /* 23 */ "0.5x",
+            /* 24 */ "3x",
+            /* 25 */ "1.5x",
+            /* 26 */ "2x",
+            /* 27 */ "0x",
+            /* 28 */ "0.5x",
+            /* 29 */ "0x"
     };
-    private final JackpotTransactionService jackpotTransactionService;
-    private final PointsService pointsService;
-    private final ApplicationEventPublisher events;
     SecureRandom random = new SecureRandom();
-
-    @Autowired
-    public SpinService(ApplicationEventPublisher events, JackpotTransactionService jackpotTransactionService, PointsService pointsService) {
-        this.jackpotTransactionService = jackpotTransactionService;
-        this.jackpotTransactionService.ensureSingletonRow();
-        this.pointsService = pointsService;
-        this.events = events;
-    }
 
     /**
      * A service method that rolls the chance logic of the wheel
@@ -77,94 +61,16 @@ public class SpinService {
      * @param wagerAmount the number of points wagered
      * @return returns a {@link SpinOutcomeResponse}
      */
-    @Transactional
     public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
-        int rollForJackpot = random.nextInt(10000);
+        // TODO: ADD POINT ADDITION OR REDUCTION LOGIC HERE
+        // TODO: MAKE THE OUTCOME STRING DISPLAY THE POINTS GAIN OR LOST AS OPPOSED TO "0X"
+        // TODO: IMPLEMENT QUEUE SYSTEM TO PREVENT RACE CONDITIONS, LOOK INTO BUCKET4J
+        int rollForJackpot = random.nextInt(1000);
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
-            String jackpotEarnings = handleJackpot(userId);
-            long userPointsAfterSpin = pointsService.getUserPoints(userId);
-
-            return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin);
+            return new SpinOutcomeResponse(WHEEL_SEGMENTS[JACKPOT_INDEX], JACKPOT_INDEX);
         } else {
-            int outcomeIndex = random.nextInt(1, 30);
-            String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount);
-            long userPointsAfterSpin = pointsService.getUserPoints(userId);
-
-            return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin);
-        }
-    }
-
-    /**
-     * Fetches the current jackpot pool amount
-     *
-     * @return the current jackpot pool amount
-     */
-    public Long getCurrentJackpotAmount() {
-        return jackpotTransactionService.getCurrentJackpotAmount();
-    }
-
-    /**
-     * Adds the amount to the jackpot
-     *
-     * @param amount amount to add to the jackpot pool
-     * @return the new jackpot pool amount
-     */
-    public long addToJackpotAmount(long amount) {
-        return jackpotTransactionService.addToPool(amount);
-    }
-
-    /**
-     * Get's the current jackpot count and resets it to zero
-     * updates the user points
-     * once that is done, fire a JackpotWonUpdate for {@link nz.ac.canterbury.seng302.homehelper.notifications.JackpotWonListener}
-     *
-     * @param userId the user id that spun the jackpot
-     * @return the result string
-     */
-    @Transactional
-    public String handleJackpot(Long userId) {
-        long currentJackpot = jackpotTransactionService.getJackpotCountAndResetToZero();
-        pointsService.changeUserPoints(userId, currentJackpot);
-        events.publishEvent(new JackpotWonUpdate(0L));
-        return String.format("YOU WON THE JACKPOT. YOU'VE GAINED %d points.", currentJackpot);
-    }
-
-    /**
-     * Takes in the outcomeString like "0.5x" and points changed to format it into the result string
-     * to display as the spin status
-     *
-     * @param outcomeString string of the result Eg: "0.6x"
-     * @param pointsChanged points changed
-     * @return
-     */
-    private String formatOutcomeString(String outcomeString, long pointsChanged) {
-        String action = pointsChanged >= 0 ? "gained" : "lost";
-        long absolutePoints = Math.abs(pointsChanged);
-        return String.format("You rolled a %sx, you've %s %d points.", outcomeString, action, absolutePoints);
-    }
-
-    /**
-     * Handles the spin outcome. Calculates the points gain/loss depending on the outcomeIndex and wagerAmount.
-     * If the user lost points, it is added to the Jackpot pool/
-     *
-     * @param outcomeIndex index on the wheel for the outcome of the spin
-     * @param userId       the user id of the user that spun the wheel
-     * @param wagerAmount  the amount of points wagered
-     * @return the formatted result string to display in the status
-     */
-    private String handleOutcome(int outcomeIndex, long userId, long wagerAmount) {
-        if (outcomeIndex == JACKPOT_INDEX) {
-            return null;
-        } else {
-            String outcomeString = WHEEL_SEGMENTS[outcomeIndex];
-            float outcomeMultiplier = Float.parseFloat(outcomeString);
-            long multipliedWagerAmount = Math.round(wagerAmount * outcomeMultiplier);
-            long differenceInUserPoints = multipliedWagerAmount - wagerAmount;
-            if (differenceInUserPoints < 0) {
-                addToJackpotAmount(Math.abs(differenceInUserPoints));
-            }
-            pointsService.changeUserPoints(userId, differenceInUserPoints);
-            return formatOutcomeString(outcomeString, differenceInUserPoints);
+            int outcome = random.nextInt(1, 30);
+            return new SpinOutcomeResponse(WHEEL_SEGMENTS[outcome], outcome);
         }
     }
 }

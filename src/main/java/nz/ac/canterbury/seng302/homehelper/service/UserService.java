@@ -62,7 +62,7 @@ public class UserService {
     }
 
     public void updateUser(UserProfile userProfile) {
-        this.userRepository.saveAndFlush(userProfile);
+        this.userRepository.save(userProfile);
     }
 
     public Optional<UserProfile> getUserById(Long id) {

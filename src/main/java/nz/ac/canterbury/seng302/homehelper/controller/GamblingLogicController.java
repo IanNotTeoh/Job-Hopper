@@ -45,13 +45,8 @@ public class GamblingLogicController {
                     .body(null);
         }
         // TODO: ADD SPIN VALIDATION HERE
-        try {
-            SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints());
-            logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
-            return ResponseEntity.ok(outcome);
-        } catch (Exception e) {
-            logger.warn("Error spinning the wheel occurred: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
-        }
+        SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints());
+        logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
+        return ResponseEntity.ok(outcome);
     }
 }
