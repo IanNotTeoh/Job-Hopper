@@ -184,7 +184,7 @@ spinForm.addEventListener("submit", async (e) => {
     const wager = Number(wagerInput.value);
     const errors = [];
 
-    if (!Number.isFinite(wager) || wager < 1 || !Number.isSafeInteger(wager)) {
+    if (!Number.isFinite(wager) || wager < 1 || (!Number.isSafeInteger(wager) && wager < 0)) {
         errors.push("Your wager must be a non-zero positive whole number");
     }
 
