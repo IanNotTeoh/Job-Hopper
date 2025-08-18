@@ -362,9 +362,14 @@ span.requiredText {
     white-space: normal;
 }
 
-#isPosted, #appliedBadge,#isCompleted {
-    color: #016a27;
+#isPosted, #appliedBadge, #acceptedBadge, #isCompleted {
+    color: #016a27; !important;
     background: transparent !important;
+}
+
+#rejectedBadge {
+    max-width: 9rem;
+    color: #c1121f;
 }
 
 /* images */

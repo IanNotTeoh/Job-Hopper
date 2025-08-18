@@ -95,6 +95,7 @@
 
 .wheel-column {
     background-color: #001A59;
+    /*background-color: #DDE3EC;*/
 }
 
 .gambling-wheel {
@@ -176,4 +177,39 @@
     border-right: calc(var(--pointer-w) / 2) solid transparent;
     border-top: var(--pointer-h) solid crimson; /* points down */
     pointer-events: none;
+}
+
+.jackpot-left-column-section {
+    background-color: #DDE3EC;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.jackpot-pool-section {
+    background-color: #001A59;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.jackpot-pool-text {
+    color: #D4AF37 !important;
+}
+
+.spin-button {
+    background-color: #5699e3;
+    color: white;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.spin-button:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
 }

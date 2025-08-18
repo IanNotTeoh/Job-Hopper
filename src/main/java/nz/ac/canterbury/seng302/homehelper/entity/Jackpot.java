@@ -1,0 +1,86 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+
+/**
+ * This is a single entity class to hold the jackpot amount
+ */
+@Entity
+@Table(name = "jackpot",
+        indexes = {@Index(name = "uk_jackpot_singleton", columnList = "singleton_key", unique = true)})
+public class Jackpot {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    /**
+     * Enforce a single logical row (“GLOBAL_JACKPOT”) at the DB level
+     */
+    @Column(name = "singleton_key", nullable = false, updatable = false, unique = true)
+    private String singletonKey = "GLOBAL_JACKPOT";
+
+    @Column(name = "amount", nullable = false)
+    private long amount;
+
+    /**
+     * This column here is to make sure the jackpot maintains consistent.
+     * While using it, each transaction that reads jackpot data holds the value of the version property. (when fetching)
+     * Before the transaction wants to make an update, it checks the version property again. (calling .update() or .save())
+     * If the value has changed in the meantime, an OptimisticLockException is thrown.
+     * Otherwise, the transaction commits the update and increments a value version property.
+     * <p>
+     * DO NOT SET THE VALUE, SPRING JPA WILL HANDLE THE AUTOMATED SETTING
+     */
+    @Version
+    private long version;
+
+    @Column(name = "updated_at", nullable = false)
+    private Timestamp updatedAt = Timestamp.from(Instant.now());
+
+    protected Jackpot() {
+    }
+
+    public Jackpot(long initialAmount) {
+        this.amount = initialAmount;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public long getAmount() {
+        return amount;
+    }
+
+    public void setAmount(long amount) {
+        this.amount = amount;
+        this.updatedAt = Timestamp.from(Instant.now());
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public Timestamp getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public String getSingletonKey() {
+        return singletonKey;
+    }
+
+    /**
+     * Add (or subtract if negative).
+     */
+    public void add(long delta) {
+        this.amount += delta;
+        this.updatedAt = Timestamp.from(Instant.now());
+        if (this.amount < 0) {
+            this.amount = 0;
+        }
+    }
+}

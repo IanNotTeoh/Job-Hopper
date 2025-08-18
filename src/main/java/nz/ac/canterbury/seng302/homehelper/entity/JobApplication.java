@@ -49,15 +49,6 @@ public class JobApplication {
     }
 
     /**
-     * Sets the ID of the job application.
-     *
-     * @param jobPostingId the application ID to set
-     */
-    public void setJobApplicationId(Long jobPostingId) {
-        this.jobApplicationId = jobPostingId;
-    }
-
-    /**
      * Gets the user's application message.
      *
      * @return the application message, or {@code null} if not provided
