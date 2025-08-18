@@ -76,7 +76,6 @@ public class U2_Login_step_defs {
         RunE2ETests.page.locator("#password-required").fill(password);
     }
 
-
     @When("I click the {string} button")
     public void iClickTheButton(String buttonName) {
         if (buttonName.equals("Sign In") || buttonName.equals("Submit")) {

@@ -11,7 +11,6 @@ import io.cucumber.java.BeforeAll;
 import io.cucumber.junit.platform.engine.Constants;
 import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.platform.suite.api.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -36,6 +35,7 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource("classpath:application-test.properties")
 @AutoConfigureMockMvc
 public class RunE2ETests {
+
     @MockBean
     private JavaMailSender javaMailSender;
 
@@ -45,7 +45,6 @@ public class RunE2ETests {
     @Value("${server.servlet.contextPath}")
     private String contextPath;
 
-
     @LocalServerPort
     private int port;
     static Playwright playwright;
@@ -54,13 +53,12 @@ public class RunE2ETests {
     static Page page;
     static String baseUrl;
 
-
     @BeforeAll
     public static void openResources() {
         playwright = Playwright.create();
         browser = playwright.chromium().launch();
         // The current config runs the tests headlessly - this means that the browser is not displayed.
-        // To run the browser headed (you can see the browser GUI as the tests run), switch to the following line:
+        // To run the browser head (you can see the browser GUI as the tests run), switch to the following line:
         // browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
     }
 
@@ -81,5 +79,4 @@ public class RunE2ETests {
     public static void closeResources() {
         playwright.close();
     }
-
 }

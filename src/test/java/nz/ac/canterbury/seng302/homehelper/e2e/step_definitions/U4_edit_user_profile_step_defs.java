@@ -10,7 +10,6 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,6 +21,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
 @SpringBootTest
 public class U4_edit_user_profile_step_defs {
     private final String validUserPassword_1 = "Password123!";
@@ -33,7 +33,6 @@ public class U4_edit_user_profile_step_defs {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
-
 
     public U4_edit_user_profile_step_defs(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
@@ -77,7 +76,6 @@ public class U4_edit_user_profile_step_defs {
         String email = data.get("email");
 
         assertThat(RunE2ETests.page).hasURL(Pattern.compile(".*/edit-profile.*"));
-
         assertThat(RunE2ETests.page.locator("#firstName")).hasValue(fName);
         assertThat(RunE2ETests.page.locator("#lastName")).hasValue(lName);
         assertThat(RunE2ETests.page.locator("#email")).hasValue(email);
@@ -91,7 +89,6 @@ public class U4_edit_user_profile_step_defs {
         btn.scrollIntoViewIfNeeded();
 
         RunE2ETests.page.waitForNavigation(() -> btn.click());
-
 
         var oldPwd = RunE2ETests.page.locator("#oldPassword");
         assertThat(oldPwd).isVisible();
