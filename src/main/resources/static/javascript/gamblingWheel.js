@@ -246,7 +246,7 @@ spinForm.addEventListener("submit", async (e) => {
         }
 
         stopPreSpin();
-        resolveToSegment(data.segmentIndex, data.result, data.userPoints);
+        resolveToSegment(data.segmentIndex, data.result, data.userPoints, data.userTicketBalance);
     } catch (err) {
         stopPreSpin();
         isSpinning = false;
