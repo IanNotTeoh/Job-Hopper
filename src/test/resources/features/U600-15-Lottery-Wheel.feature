@@ -58,3 +58,21 @@ Feature: Lottery Wheel
     Given the jackpot pool is currently 6000 points
     When I navigate to the Rabbit Hole page
     Then the current jackpot prize pool amount is displayed
+
+  Scenario Outline: AC12 - Wager must be a non-zero positive whole number
+    Given I have 50 points
+    And I have 1 tickets
+    And I wagered <numPoints> points
+    When I press spin
+    Then I see a spin error message in Json "Your wager must be a non-zero positive whole number"
+    Examples:
+      | numPoints |
+      | 0         |
+      | -10       |
+
+  Scenario: AC13 - Wager must not exceed current point balance
+    Given I have 10 points
+    And I have 1 tickets
+    And I wagered 11 points
+    When I press spin
+    Then I see a spin error message in Json "Your wager must not exceed your current balance"

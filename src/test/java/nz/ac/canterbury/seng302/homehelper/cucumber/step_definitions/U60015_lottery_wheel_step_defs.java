@@ -136,7 +136,6 @@ public class U60015_lottery_wheel_step_defs {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(spinRequest)))
-                .andExpect(status().isOk())
                 .andReturn();
     }
 
