@@ -16,10 +16,6 @@ public class JobApplication {
     @JoinColumn(name = "user_id", nullable = false)
     private UserProfile user;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "job_posting_id", nullable = false)
-    private JobPosting jobPosting;
-
     public JobApplication() {
     }
 
@@ -29,10 +25,9 @@ public class JobApplication {
      * @param user               the user submitting the application
      * @param applicationMessage the message accompanying the application
      */
-    public JobApplication(UserProfile user, String applicationMessage, JobPosting jobPosting) {
+    public JobApplication(UserProfile user, String applicationMessage) {
         this.user = user;
         this.applicationMessage = applicationMessage;
-        this.jobPosting = jobPosting;
     }
 
     /**
@@ -51,15 +46,6 @@ public class JobApplication {
      */
     public Long getJobApplicationId() {
         return jobApplicationId;
-    }
-
-    /**
-     * Sets the ID of the job application.
-     *
-     * @param jobPostingId the application ID to set
-     */
-    public void setJobApplicationId(Long jobPostingId) {
-        this.jobApplicationId = jobPostingId;
     }
 
     /**
