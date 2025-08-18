@@ -10,5 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.notifications.WebsocketEventType;
  */
 public record WebsocketEventPayload(
         WebsocketEventType eventType,
-        String message
+        String message,
+        Long userId
 ) {}

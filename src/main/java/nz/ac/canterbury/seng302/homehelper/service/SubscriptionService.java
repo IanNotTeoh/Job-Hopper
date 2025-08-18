@@ -64,7 +64,7 @@ public class SubscriptionService {
         Long jobPostingId = subscription.getJobPosting().getJobPostingId();
         String role        = subscription.getType();
 
-        WebsocketEventPayload eventPayload = new WebsocketEventPayload(WebsocketEventType.NOTIFICATION_ADDED, message);
+        WebsocketEventPayload eventPayload = new WebsocketEventPayload(WebsocketEventType.NOTIFICATION_ADDED, message,subscription.getUserProfile().getUid() );
         // broadcast to everyone in a role
         messagingTemplate.convertAndSend(JOB_TOPIC + jobPostingId + "/" + role, eventPayload);
     }
