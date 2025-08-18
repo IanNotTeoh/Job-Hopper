@@ -123,6 +123,14 @@ public class ValidationMessages {
     public static final String JOB_ALREADY_COMPLETED = "This job is already completed";
     public static final String JOB_POSTING_NEEDS_LOCATION = "This job is posted and requires a location";
     public static final String INSUFFICIENT_POINTS_ERROR = "You do not have enough points";
+    /**
+     * Gambling errors
+     */
+    public static final String WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance";
+    public static final String NEED_AT_LEAST_ONE_TICKET_ERROR = "You need at least 1 ticket to spin";
+    public static final String INVALID_WAGER_TYPE = "Your wager must be a non-zero positive whole number";
+    public static final String INVALID_SPIN_REQUEST = "Invalid Spin Request";
+
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");
     }

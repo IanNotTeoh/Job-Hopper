@@ -12,10 +12,14 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.Cuc
 import nz.ac.canterbury.seng302.homehelper.entity.Jackpot;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.record.SpinErrorResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinRequest;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.JackpotTransactionService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.mockito.Mockito;
@@ -30,14 +34,15 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -103,6 +108,7 @@ public class U60015_lottery_wheel_step_defs {
         jackpot.setAmount(JACKPOT_STARTING_VALUE);
         jackpotRepository.save(jackpot);
     }
+
     @After("@lottery-wheel")
     public void cleanUpJobEntities() {
         notificationsRepository.deleteAll();
@@ -167,6 +173,15 @@ public class U60015_lottery_wheel_step_defs {
                 .andReturn();
     }
 
+    @When("I press spin")
+    public void i_press_spin() throws Exception {
+        SpinRequest spinRequest = new SpinRequest(this.wageredAmount, cucumberTestContext.currentUser.getUid());
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(spinRequest)))
+                .andReturn();
+    }
+
     @When("I rolled a 2x")
     public void i_rolled_a_2x() throws Exception {
         this.mockedSecureRandom = Mockito.mock(SecureRandom.class);
@@ -208,13 +223,17 @@ public class U60015_lottery_wheel_step_defs {
         Assertions.assertThat(spinOutcomeResponse.result()).isEqualTo(spinResultMessage);
     }
 
-    @Given("my point balance is updated to {long}")
+    @Then("my point balance is updated to {long}")
     public void my_point_balance_is_updated_to(long updatedPoints) throws JsonProcessingException, UnsupportedEncodingException {
         String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         SpinOutcomeResponse spinOutcomeResponse =
                 objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
         Assertions.assertThat(spinOutcomeResponse).isNotNull();
         Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(updatedPoints);
+
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        Assertions.assertThat(user).isNotNull();
+        Assertions.assertThat(user.getPoints()).isEqualTo(updatedPoints);
     }
 
     @Then("{long} points are added to the jackpot pool")
@@ -247,7 +266,36 @@ public class U60015_lottery_wheel_step_defs {
     public void the_current_jackpot_prize_pool_amount_is_displayed() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(jackpotTransactionService.getCurrentJackpotAmount());
+        Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(NumberFormat.getNumberInstance(Locale.US).format(jackpotTransactionService.getCurrentJackpotAmount()));
+    }
+
+    @Given("I have {long} tickets")
+    public void i_have_x_tickets(long ticketNumber) {
+        UserProfile currentUser = cucumberTestContext.currentUser;
+        currentUser.setTicketBalance(ticketNumber);
+        cucumberTestContext.currentUser = userRepository.save(currentUser);
+    }
+
+    @Then("I see a spin error message in Json {string}")
+    public void i_see_a_spin_error_message_in_json(String expectedMessage) throws UnsupportedEncodingException, JsonProcessingException {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        SpinErrorResponse spinErrorResponse =
+                objectMapper.readValue(responseJson, SpinErrorResponse.class);
+        Assertions.assertThat(spinErrorResponse).isNotNull();
+        Assertions.assertThat(spinErrorResponse.errorMessage()).isEqualTo(expectedMessage);
+    }
+
+    @Then("one ticket is deducted from my account and my current balance is {long} tickets")
+    public void one_ticket_deducted_from_my_account(long expectedBalance) throws JsonProcessingException, UnsupportedEncodingException {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        SpinOutcomeResponse spinOutcomeResponse =
+                objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
+        Assertions.assertThat(spinOutcomeResponse).isNotNull();
+        Assertions.assertThat(spinOutcomeResponse.userTicketBalance()).isEqualTo(expectedBalance);
+
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        Assertions.assertThat(user).isNotNull();
+        Assertions.assertThat(user.getTicketBalance()).isEqualTo(expectedBalance);
     }
 
     @And("I have been accepted")
@@ -260,12 +308,12 @@ public class U60015_lottery_wheel_step_defs {
     public void the_job_is_marked_as_completed() throws Exception {
         previousTickets = cucumberTestContext.currentUser.getTicketBalance();
         when(sessionValidator.isUserLoggedIn(cucumberTestContext.otherUser.getUid())).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.otherUser.getUid(),cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())).thenReturn(true);
-         cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/complete/" + cucumberTestContext.otherUser.getUid() +
+        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.otherUser.getUid(), cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())).thenReturn(true);
+        cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/complete/" + cucumberTestContext.otherUser.getUid() +
                                 "/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.otherUser.getUid() + "/job/" +  cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()))
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.otherUser.getUid() + "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()))
                 .andReturn();
     }
 

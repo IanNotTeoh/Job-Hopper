@@ -60,14 +60,16 @@ public class SpinService {
     private final JackpotTransactionService jackpotTransactionService;
     private final PointsService pointsService;
     private final ApplicationEventPublisher events;
+    private final DailyTicketService dailyTicketService;
     SecureRandom random = new SecureRandom();
 
     @Autowired
-    public SpinService(ApplicationEventPublisher events, JackpotTransactionService jackpotTransactionService, PointsService pointsService) {
+    public SpinService(ApplicationEventPublisher events, JackpotTransactionService jackpotTransactionService, PointsService pointsService, DailyTicketService dailyTicketService) {
         this.jackpotTransactionService = jackpotTransactionService;
         this.jackpotTransactionService.ensureSingletonRow();
         this.pointsService = pointsService;
         this.events = events;
+        this.dailyTicketService = dailyTicketService;
     }
 
     /**
@@ -83,14 +85,13 @@ public class SpinService {
         if (rollForJackpot == 0 || wagerAmount == 31122004) {
             String jackpotEarnings = handleJackpot(userId);
             long userPointsAfterSpin = pointsService.getUserPoints(userId);
-
-            return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin);
+            return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
         } else {
             int outcomeIndex = random.nextInt(1, 30);
             String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount);
             long userPointsAfterSpin = pointsService.getUserPoints(userId);
 
-            return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin);
+            return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
         }
     }
 
