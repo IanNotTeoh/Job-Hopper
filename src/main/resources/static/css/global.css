@@ -168,7 +168,9 @@ span.requiredText {
     transform: scale(1.05);
     background: #001A59 !important;
 }
-
+.bi-tags-fill{
+    color: #5699e3 !important;
+}
 #addInput:hover {
     background-color: #5699e3;
     color: white;
