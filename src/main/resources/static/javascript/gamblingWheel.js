@@ -91,9 +91,10 @@ function updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDi
  * It also calls showSpinStatus() to show the result of the spin (Eg: " -500 points ")
  * @param segmentIndex segment index to land on
  * @param result the string result to display via showSpinStatus()
- * @param pointsToDisplay the newly updated user total points to display on the nav bar
+ * @param pointsToDisplay the newly updated user total points to display
+ * @param ticketsToDisplay the newly updated user ticket count to display
  */
-function resolveToSegment(segmentIndex, result, pointsToDisplay) {
+function resolveToSegment(segmentIndex, result, pointsToDisplay, ticketsToDisplay) {
     const target = angleForSegmentCenter(segmentIndex);
 
     const normalizedCurrentAngle = ((currentRotation % 360) + 360) % 360;
@@ -114,7 +115,7 @@ function resolveToSegment(segmentIndex, result, pointsToDisplay) {
             ease: "power3.out",
             onComplete: () => {
                 playJackpotAnimation();
-                updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
+                updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDisplay);
             }
         });
     } else {
@@ -123,7 +124,7 @@ function resolveToSegment(segmentIndex, result, pointsToDisplay) {
             duration: SPIN_DURATION,
             ease: "power4.out",
             onComplete: () => {
-                updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
+                updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDisplay);
                 window.jackpotUILock?.releasePoolDisplay();
             }
         });
