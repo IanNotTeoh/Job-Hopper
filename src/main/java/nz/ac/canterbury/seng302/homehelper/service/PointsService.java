@@ -74,8 +74,8 @@ public class PointsService {
             if (jobPosting.getRequestedPeople() >= workerList.size()
                     && jobPosting.getAssociatedJob().getCompleted()) {
                 workerList.forEach(worker -> {
+                    userService.incrementTicketBalance(worker,1);
                     changeUserPoints(worker.getUid(), (long) pointsPerWorker);
-                    worker.setTicketBalance(worker.getTicketBalance() + 1);
                 });
                 refundUnusedPointsToOwner(jobPosting);
                 jobPostingService.updateJobPosting(jobPosting);

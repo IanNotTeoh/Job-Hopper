@@ -171,10 +171,14 @@ class PointsServiceTest {
         jobPosting.getAssociatedJob().setCompleted(true);
         jobService.updateJob(jobPosting.getAssociatedJob());
         jobPostingService.updateJobPosting(jobPosting);
+        Assertions.assertEquals(0,userService.getUserById(savedOther.getUid()).get().getTicketBalance());
+        Assertions.assertEquals(0,userService.getUserById(savedOther2.getUid()).get().getTicketBalance());
 
         pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertEquals(40L, userService.getUserById(ownerId).get().getPoints());
+        Assertions.assertEquals(1,userService.getUserById(otherUser.getUid()).get().getTicketBalance());
+        Assertions.assertEquals(1,userService.getUserById(otherUser2.getUid()).get().getTicketBalance());
     }
 
     @Test
@@ -196,5 +200,4 @@ class PointsServiceTest {
         Assertions.assertEquals(20L,
                 userService.getUserById(ownerId).get().getPoints());
     }
-
 }
