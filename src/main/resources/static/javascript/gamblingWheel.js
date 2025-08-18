@@ -182,8 +182,18 @@ spinForm.addEventListener("submit", async (e) => {
     hideError();
 
     const wager = Number(wagerInput.value);
+    const errors = [];
+
     if (!Number.isFinite(wager) || wager < 1 || !Number.isSafeInteger(wager)) {
-        showError("Your wager must be a non-zero positive whole number");
+        errors.push("Your wager must be a non-zero positive whole number");
+    }
+
+    if (!Number.isSafeInteger(wager) && wager > 0) {
+        errors.push("Your wager must not exceed your current balance");
+    }
+
+    if (errors.length) {
+        showError(errors.join("\n"));
         return;
     }
 
