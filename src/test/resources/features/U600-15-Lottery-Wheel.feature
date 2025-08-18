@@ -9,6 +9,19 @@ Feature: Lottery Wheel
     When I log in for the first time that day
     Then I automatically receive 2 free tickets
 
+  Scenario: AC5 - Requires at least one ticket to spin
+    Given I have 50 points
+    And I wagered 10 points
+    When I press spin
+    Then I see a spin error message in Json "You need at least 1 ticket to spin"
+
+  Scenario: AC6 - Ticket is deducted on spin
+    Given I have 50 points
+    And I have 1 tickets
+    And I wagered 10 points
+    When I press spin
+    Then one ticket is deducted from my account and my current balance is 0 tickets
+
   Scenario: AC7.1 - Result of the negative spin is shown and point balance is updated
     Given I have 50 points
     And I have 1 tickets

@@ -9,6 +9,7 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Jackpot;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.record.SpinErrorResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinRequest;
 import nz.ac.canterbury.seng302.homehelper.repository.JackpotRepository;
@@ -129,6 +130,16 @@ public class U60015_lottery_wheel_step_defs {
                 .andReturn();
     }
 
+    @When("I press spin")
+    public void i_press_spin() throws Exception {
+        SpinRequest spinRequest = new SpinRequest(this.wageredAmount, cucumberTestContext.currentUser.getUid());
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(spinRequest)))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
     @When("I rolled a 2x")
     public void i_rolled_a_2x() throws Exception {
         this.mockedSecureRandom = Mockito.mock(SecureRandom.class);
@@ -170,13 +181,17 @@ public class U60015_lottery_wheel_step_defs {
         Assertions.assertThat(spinOutcomeResponse.result()).isEqualTo(spinResultMessage);
     }
 
-    @Given("my point balance is updated to {long}")
+    @Then("my point balance is updated to {long}")
     public void my_point_balance_is_updated_to(long updatedPoints) throws JsonProcessingException, UnsupportedEncodingException {
         String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         SpinOutcomeResponse spinOutcomeResponse =
                 objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
         Assertions.assertThat(spinOutcomeResponse).isNotNull();
         Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(updatedPoints);
+
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        Assertions.assertThat(user).isNotNull();
+        Assertions.assertThat(user.getPoints()).isEqualTo(updatedPoints);
     }
 
     @Then("{long} points are added to the jackpot pool")
@@ -217,5 +232,27 @@ public class U60015_lottery_wheel_step_defs {
         UserProfile currentUser = cucumberTestContext.currentUser;
         currentUser.setTicketBalance(ticketNumber);
         cucumberTestContext.currentUser = userRepository.save(currentUser);
+    }
+
+    @Then("I see a spin error message in Json {string}")
+    public void i_see_a_spin_error_message_in_json(String expectedMessage) throws UnsupportedEncodingException, JsonProcessingException {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        SpinErrorResponse spinErrorResponse =
+                objectMapper.readValue(responseJson, SpinErrorResponse.class);
+        Assertions.assertThat(spinErrorResponse).isNotNull();
+        Assertions.assertThat(spinErrorResponse.errorMessage()).isEqualTo(expectedMessage);
+    }
+
+    @Then("one ticket is deducted from my account and my current balance is {long} tickets")
+    public void one_ticket_deducted_from_my_account(long expectedBalance) throws JsonProcessingException, UnsupportedEncodingException {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        SpinOutcomeResponse spinOutcomeResponse =
+                objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
+        Assertions.assertThat(spinOutcomeResponse).isNotNull();
+        Assertions.assertThat(spinOutcomeResponse.userTicketBalance()).isEqualTo(expectedBalance);
+
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        Assertions.assertThat(user).isNotNull();
+        Assertions.assertThat(user.getTicketBalance()).isEqualTo(expectedBalance);
     }
 }
