@@ -451,7 +451,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         jobRepository.save(testJob);
 
         JobPosting jobPosting = new JobPosting(testJob, 5, 1);
-        JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)", jobPosting);
+        JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)");
         jobPosting.setJobApplications(List.of(jobApplication));
         jobPosting = jobPostingRepository.save(jobPosting);
 
