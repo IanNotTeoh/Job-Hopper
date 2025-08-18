@@ -16,7 +16,10 @@ import nz.ac.canterbury.seng302.homehelper.record.SpinErrorResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinOutcomeResponse;
 import nz.ac.canterbury.seng302.homehelper.record.SpinRequest;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.JackpotTransactionService;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.mockito.Mockito;
@@ -31,14 +34,15 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -104,6 +108,7 @@ public class U60015_lottery_wheel_step_defs {
         jackpot.setAmount(JACKPOT_STARTING_VALUE);
         jackpotRepository.save(jackpot);
     }
+
     @After("@lottery-wheel")
     public void cleanUpJobEntities() {
         notificationsRepository.deleteAll();
@@ -261,7 +266,7 @@ public class U60015_lottery_wheel_step_defs {
     public void the_current_jackpot_prize_pool_amount_is_displayed() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(jackpotTransactionService.getCurrentJackpotAmount());
+        Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(NumberFormat.getNumberInstance(Locale.US).format(jackpotTransactionService.getCurrentJackpotAmount()));
     }
 
     @Given("I have {long} tickets")
@@ -303,12 +308,12 @@ public class U60015_lottery_wheel_step_defs {
     public void the_job_is_marked_as_completed() throws Exception {
         previousTickets = cucumberTestContext.currentUser.getTicketBalance();
         when(sessionValidator.isUserLoggedIn(cucumberTestContext.otherUser.getUid())).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.otherUser.getUid(),cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())).thenReturn(true);
-         cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/complete/" + cucumberTestContext.otherUser.getUid() +
+        when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.otherUser.getUid(), cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())).thenReturn(true);
+        cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/complete/" + cucumberTestContext.otherUser.getUid() +
                                 "/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId())
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.otherUser.getUid() + "/job/" +  cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()))
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.otherUser.getUid() + "/job/" + cucumberTestContext.jobPostingByOtherUser.getAssociatedJob().getJobId()))
                 .andReturn();
     }
 
