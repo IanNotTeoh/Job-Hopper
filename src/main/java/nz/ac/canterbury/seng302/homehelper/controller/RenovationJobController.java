@@ -4,7 +4,10 @@ import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validator.*;
+import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +42,6 @@ public class RenovationJobController {
     private static final String REDIRECT_HOME = "redirect:/";
     private static final String REDIRECT_MAIN = "redirect:/main";
     private final SessionValidator sessionValidator;
-    private final RenovationValidator renovationValidator;
     private final FileUploadService fileUploadService;
     private final FileUploadValidator fileUploadValidator;
     private final RenovationService renovationService;
@@ -53,11 +55,11 @@ public class RenovationJobController {
     private final SubscriptionService subscriptionService;
     private final NotificationService notificationService;
     private final PointsService pointsService;
+    private final SendEmailService sendEmailService;
     Logger logger = LoggerFactory.getLogger(RenovationJobController.class);
 
     @Autowired
     RenovationJobController(SessionValidator sessionValidator,
-                            RenovationValidator renovationValidator,
                             RenovationService renovationService,
                             JobService jobService,
                             FileUploadService fileUploadService,
@@ -70,9 +72,8 @@ public class RenovationJobController {
                             JobApplicationService jobApplicationService,
                             NotificationService notificationService,
                             SubscriptionService subscriptionService,
-                            PointsService pointsService) {
+                            PointsService pointsService, SendEmailService sendEmailService) {
         this.sessionValidator = sessionValidator;
-        this.renovationValidator = renovationValidator;
         this.renovationService = renovationService;
         this.jobService = jobService;
         this.fileUploadService = fileUploadService;
@@ -86,6 +87,7 @@ public class RenovationJobController {
         this.notificationService = notificationService;
         this.subscriptionService = subscriptionService;
         this.pointsService = pointsService;
+        this.sendEmailService = sendEmailService;
     }
 
     private static boolean isJobImagesUploaded(List<MultipartFile> jobImages) {
@@ -1264,6 +1266,42 @@ public class RenovationJobController {
 
 
     /**
+     * Notifies a worker that a job has been marked as complete.
+     * <p>
+     * This method:
+     * <ul>
+     *     <li>Builds and sends a thank-you email to the applicant for helping the owner complete the job.</li>
+     *     <li>Looks up the applicant's subscription for the job posting.</li>
+     *     <li>If the subscription exists, saves a corresponding in-app notification and broadcasts it
+     *     via the subscription service.</li>
+     * </ul>
+     *
+     * @param worker the {@link UserProfile} of the applicant who helped complete the job
+     * @param owner  the {@link UserProfile} of the job owner who posted the job
+     * @param job    the {@link Job} that has been completed
+     */
+    private void notifyApplicantsOfJobCompletion(UserProfile worker, UserProfile owner, Job job) {
+        String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
+                owner.getFirstName() + " complete " + job.getName() +
+                ".\nYour point balance has been updated and a ticket added to your account." +
+                "\n\n– The HomeHelper Team";
+
+        sendEmailService.sendEmail(worker.getEmail(),
+                "Home Helper - Job Complete", message);
+
+        Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(
+                worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
+        if (subscription != null) {
+            notificationService.saveNotification(notificationService.createNotificationObject(
+                    job.getJobPosting(), worker, owner, message,
+                    Notification.NotificationType.JOB_COMPLETE));
+
+            subscriptionService.sendJobNotification(subscription, message);
+        }
+    }
+
+
+    /**
      * Handles the HTTP POST request for marking a job as complete.
      * Though the 'isComplete' attribute is always present for a job, this can only be done when the job is posted
      * for the sake of good design.
@@ -1272,6 +1310,9 @@ public class RenovationJobController {
      * once.
      * If the user navigates to the job page from the search page and completes the job, then the user is
      * given the option to return to the page they navigated from.
+     * <br>
+     * Notification and email are sent to all workers saying the job has been completed and that their points and
+     * tickets have been updated.
      *
      * @param userId          The ID of the user attempting to mark the job as complete
      * @param jobId           The ID of the job that is to be marked as completed
@@ -1299,18 +1340,24 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
 
+        UserProfile owner = userService.getUserById(userId).orElse(null);
+
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
 
         if (jobPostingService.isJobPosted(jobId) && !job.getCompleted()) {
             try {
+                if (owner != null) {
+                    for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
+                        notifyApplicantsOfJobCompletion(worker, owner, job);
+                    }
+                }
                 job.setCompleted(true);
                 jobService.updateJob(job);
                 JobPosting jobPosting = job.getJobPosting();
                 pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
                 List<JobApplication> applications = jobPosting.getJobApplications();
-                UserProfile owner = job.getRenovationRecord().getUserProfile();
                 List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job,owner, jobPosting.getJobPostingId());
                 jobPosting.setJobApplications(remainingApplications);
                 jobPostingService.updateJobPosting(jobPosting);
@@ -1326,7 +1373,6 @@ public class RenovationJobController {
                 if (searchString != null && !searchString.isBlank())
                     redirectAttributes.addAttribute("searchString", searchString);
             }
-
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);

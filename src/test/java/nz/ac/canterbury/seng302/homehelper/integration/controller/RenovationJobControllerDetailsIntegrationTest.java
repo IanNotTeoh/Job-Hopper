@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.notifications.WebsocketEventType;
+import nz.ac.canterbury.seng302.homehelper.record.WebsocketEventPayload;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -14,9 +16,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.availability.ApplicationAvailabilityBean;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
@@ -27,9 +32,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.ERROR_PAGE_ERROR_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -39,19 +48,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationJobControllerDetailsIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy",
-            "lucygreyrat@gmail.com",validUserPassword, 50L);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
-    private MockMvc mockMvc;
-    private final UserProfile validUserOwner = new UserProfile("Grey rat",
-            "Lucy", "lucygreyrat@gmail.com","/image/1.png", validUserPassword, 50L);
-    private final UserProfile validWorker = new UserProfile("Rat", "Bobbina",
-            "bobbinarat@gmail.com", validUserPassword, 50L);
+            "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord(
             "Name", "Description", validUser);
+    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
+    private final UserProfile validUserOwner = new UserProfile("Grey rat",
+            "Lucy", "lucygreyrat@gmail.com", "/image/1.png", validUserPassword, 50L);
     private final RenovationRecord renovationRecordWithApplicants =
             new RenovationRecord("Name", "Description", validUserOwner);
-    private final Job testJob = new Job("test job", "desc", null, renovationRecord);
     private final Job testJobWithApplicants = new Job("test job", "desc", null, renovationRecordWithApplicants);
+    private final UserProfile validWorker = new UserProfile("Rat", "Bobbina",
+            "bobbinarat@gmail.com", validUserPassword, 50L);
+    private MockMvc mockMvc;
+    private JobPosting posting;
+
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -72,9 +83,17 @@ class RenovationJobControllerDetailsIntegrationTest {
     private JobApplicationService jobApplicationService;
     @Autowired
     private JobService jobService;
-    private JobPosting posting;
     @Autowired
     private UserService userService;
+    @SpyBean
+    private SimpMessagingTemplate simpMessagingTemplate;
+    @Autowired
+    private SubscriptionService subscriptionService;
+    @Autowired
+    private NotificationService notificationService;
+    @Autowired
+    private ApplicationAvailabilityBean applicationAvailability;
+
 
     @BeforeEach
     void resetRepository() {
@@ -90,7 +109,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationJobController).build();
     }
 
-    private void beforeSetupForJobWithWorkers(){
+    private void beforeSetupForJobWithWorkers() {
         userRepository.save(validUserOwner);
         userRepository.save(validWorker);
 
@@ -123,8 +142,8 @@ class RenovationJobControllerDetailsIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
 
-    private Long applyForJob(UserProfile user, JobPosting jobPosting, String message) {
-        return jobApplicationService.createApplication(jobPosting.getJobPostingId(), message, user.getUid());
+    private void applyForJob(UserProfile user, JobPosting jobPosting, String message) {
+        jobApplicationService.createApplication(jobPosting.getJobPostingId(), message, user.getUid());
     }
 
     @Test
@@ -394,7 +413,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         assertInstanceOf(List.class, attr);
         List<?> listWorkers = (List<?>) attr;
         assertTrue(listWorkers.stream().allMatch(UserDTO.class::isInstance));
-        List<UserDTO> workersList= (List<UserDTO>) listWorkers;
+        List<UserDTO> workersList = (List<UserDTO>) listWorkers;
         assertEquals(1, listWorkers.size());
         assertEquals(workersList.get(0).getUserName(), validWorker.getFirstName() + " " + validWorker.getLastName());
         assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(validUser));
@@ -413,7 +432,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         assertInstanceOf(List.class, attr);
         List<?> listWorkers = (List<?>) attr;
         assertTrue(listWorkers.stream().allMatch(UserDTO.class::isInstance));
-        List<UserDTO> workersList= (List<UserDTO>) listWorkers;
+        List<UserDTO> workersList = (List<UserDTO>) listWorkers;
         assertEquals(1, listWorkers.size());
         assertEquals(workersList.get(0).getUserName(), validWorker.getFirstName() + " " + validWorker.getLastName());
         assertEquals(workersList.get(0).getUserProfileImagePath(), userService.getUserProfilePicPath(validUser));
@@ -439,6 +458,68 @@ class RenovationJobControllerDetailsIntegrationTest {
                 userService.getUserById(otherUser.getUid()).get().getPoints());
         Assertions.assertEquals(90L,
                 userService.getUserById(validUser.getUid()).get().getPoints());
+    }
+
+    @Test
+    void testJobCompleteNotification_JobExistsWithOneWorker_WorkerReceivesNotification() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 5, 10);
+
+        userRepository.save(otherUser);
+        List<UserProfile> workerList = new ArrayList<>();
+        workerList.add(otherUser);
+        testJob.getJobPosting().setJobWorkers(workerList);
+        Subscription validSubscription = new Subscription("applicant", testJob.getJobPosting(), otherUser);
+        subscriptionService.subscribe(validSubscription);
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().isFound());
+
+        String notificationMessage = "Hi " + otherUser.getFirstName() + ",\n\nThanks for helping " +
+                validUser.getFirstName() + " complete " + testJob.getName() +
+                ".\nYour point balance has been updated and a ticket added to your account." +
+                "\n\n– The HomeHelper Team";
+
+        subscriptionService.getSubscriptionByUserIdAndJobPostingId(otherUser.getUid(),
+                testJob.getJobPosting().getJobPostingId()).ifPresent(subscription ->
+                verify(simpMessagingTemplate, atLeastOnce()).convertAndSend(
+                        eq("/topic/job/" + testJob.getJobPosting().getJobPostingId() + "/" + subscription.getType()),
+                        (Object) argThat(payload ->
+                                payload instanceof WebsocketEventPayload
+                                        && ((WebsocketEventPayload) payload).eventType() == WebsocketEventType.NOTIFICATION_ADDED
+                                        && Objects.equals(((WebsocketEventPayload) payload).message(), notificationMessage)
+                        )
+                ));
+    }
+
+    @Test
+    void testJobCompleteNotification_JobExistsWithNoWorkersAndOneApplicant_WorkerReceivesNoNotification() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        jobPostingService.createJobPosting(testJob, 5, 10);
+
+        userRepository.save(otherUser);
+        applyForJob(otherUser, testJob.getJobPosting(), "I applied");
+        jobPostingService.updateJobPosting(testJob.getJobPosting());
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().isFound());
+
+        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(
+                otherUser.getUid(),
+                testJob.getJobPosting().getJobPostingId()
+        ).isEmpty());
+
+        subscriptionService.getSubscriptionByUserIdAndJobPostingId(otherUser.getUid(),
+                testJob.getJobPosting().getJobPostingId()).ifPresent(subscription ->
+                verify(simpMessagingTemplate, never()).convertAndSend(
+                        eq("/topic/job/" + testJob.getJobPosting().getJobPostingId() + "/" + subscription.getType()),
+                        (Object) any()
+                ));
     }
 
     @Test
