@@ -64,7 +64,7 @@ public class PointsService {
      *
      * @param jobPostingId The ID for the posted job that we are distributing the points from.
      */
-    public void distributePointsOnJobCompletion(Long jobPostingId) {
+    public void distributePointsAndTicketOnJobCompletion(Long jobPostingId) {
         Optional<JobPosting> distributePosting = jobPostingService.getJobPostingById(jobPostingId);
         if (distributePosting.isPresent()) {
             JobPosting jobPosting = distributePosting.get();
@@ -73,7 +73,10 @@ public class PointsService {
 
             if (jobPosting.getRequestedPeople() >= workerList.size()
                     && jobPosting.getAssociatedJob().getCompleted()) {
-                workerList.forEach(worker -> changeUserPoints(worker.getUid(), (long) pointsPerWorker));
+                workerList.forEach(worker -> {
+                    changeUserPoints(worker.getUid(), (long) pointsPerWorker);
+                    worker.setTicketBalance(worker.getTicketBalance() + 1);
+                });
                 refundUnusedPointsToOwner(jobPosting);
                 jobPostingService.updateJobPosting(jobPosting);
 
