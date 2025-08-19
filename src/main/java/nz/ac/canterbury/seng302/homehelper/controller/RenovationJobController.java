@@ -1131,28 +1131,28 @@ public class RenovationJobController {
                 List<JobApplication> applications = posting.getJobApplications();
                 JobApplication application = jobApplicationService.getJobApplicationById(applicationId);
                 boolean workersFull = posting.getJobWorkers().size() >= posting.getRequestedPeople();
+
                 Job job = jobService.getJobByJobPostingId(jobPostingId).get();
                 UserProfile acceptedUser = application.getUser();
                 UserProfile owner = userService.getUserById(ownerId).get();
                 jobApplicationService.sendEmailApplicantAcceptedRejected(acceptedUser.getEmail(), job.getName(), acceptedUser.getFirstName(), job.getDescription(), owner.getFirstName(), true);
                 applications.remove(application);
-                if (workersFull) {
-                    for (JobApplication rejectedApplication : posting.getJobApplications()) {
-                        UserProfile worker = rejectedApplication.getUser();
-                        jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(), job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
-                        notifyApplicant(jobPostingId, ownerId, worker, Notification.NotificationType.REJECTED);
-                    }
-                    applications.clear();
-                }
+
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
+                notifyApplicant(jobPostingId, ownerId, acceptedUser, Notification.NotificationType.ACCEPTED);
 
-                notifyApplicant(jobPostingId, ownerId, application.getUser(), Notification.NotificationType.ACCEPTED);
+                if (workersFull) {
+                    List<JobApplication> remaining =
+                            rejectRemainingApplications(posting.getJobApplications(), job, owner, posting.getJobPostingId());
+                    posting.setJobApplications(remaining);
+                    jobPostingService.updateJobPosting(posting);
+                }
             } else {
                 addErrorFields(model, errors);
                 errors.forEach(redirectAttributes::addFlashAttribute);
             }
-            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId() + "#viewApplicants";
         } else {
             return "error";
         }
@@ -1200,7 +1200,7 @@ public class RenovationJobController {
 
             notifyApplicant(jobPostingId, ownerId, applicant, Notification.NotificationType.REJECTED);
 
-            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId();
+            return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId() + "#viewApplicants";
         } else {
             return "error";
         }
@@ -1308,6 +1308,8 @@ public class RenovationJobController {
      * This method also checks for whether the user is logged in, if they own the job, and that it has not already been
      * completed - as marking a job as complete is a permanent operation, a job should never be completable more than
      * once.
+     * If the user navigates to the job page from the search page and completes the job, then the user is
+     * given the option to return to the page they navigated from.
      * <br>
      * Notification and email are sent to all workers saying the job has been completed and that their points and
      * tickets have been updated.
@@ -1323,7 +1325,11 @@ public class RenovationJobController {
     public String markJobComplete(@PathVariable("userId") Long userId,
                                   @PathVariable("jobId") Long jobId,
                                   @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
-                                  Model model) {
+                                  @RequestParam(required=false) Integer browsePageNo,
+                                  @RequestParam(required=false) Integer browsePageSize,
+                                  @RequestParam(required=false) String  searchString,
+                                  Model model,
+                                  RedirectAttributes redirectAttributes) {
         logger.info("POST /job/complete/{}/{}", userId, jobId);
 
         String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
@@ -1348,18 +1354,51 @@ public class RenovationJobController {
                 }
                 job.setCompleted(true);
                 jobService.updateJob(job);
-                pointsService.distributePointsAndTicketOnJobCompletion(job.getJobPosting().getJobPostingId());
+                JobPosting jobPosting = job.getJobPosting();
+                pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
+
+                List<JobApplication> applications = jobPosting.getJobApplications();
+                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job,owner, jobPosting.getJobPostingId());
+                jobPosting.setJobApplications(remainingApplications);
+                jobPostingService.updateJobPosting(jobPosting);
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
+            if (browsePageSize != null) {
+                redirectAttributes.addAttribute("browsePageNo",   browsePageNo);
+                redirectAttributes.addAttribute("browsePageSize", browsePageSize);
+                if (searchString != null && !searchString.isBlank())
+                    redirectAttributes.addAttribute("searchString", searchString);
+            }
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
             model.addAttribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE);
             return LOGGED_IN_ERROR;
         }
+    }
+
+    /**
+     * Reject the remaining applicants on a job. Notifies them by system notifs and also email
+     *
+     * @param remainingApplications remaining applications on a job
+     * @param job the job we are removing applicants from
+     * @param owner of the job
+     * @param jobPostingId posted job Id
+     * @return list of empty applications
+     */
+    private List<JobApplication> rejectRemainingApplications(List<JobApplication> remainingApplications, Job job, UserProfile owner, Long jobPostingId) {
+        Long ownerId = owner.getUid();
+        for (JobApplication rejectedApplication : remainingApplications) {
+            UserProfile worker = rejectedApplication.getUser();
+            jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(),
+                    job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
+            notifyApplicant(jobPostingId, ownerId, worker, Notification.NotificationType.REJECTED);
+        }
+        remainingApplications.clear();
+        return remainingApplications;
     }
 }

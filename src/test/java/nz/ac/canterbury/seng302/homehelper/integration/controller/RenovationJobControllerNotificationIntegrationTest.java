@@ -167,7 +167,7 @@ class RenovationJobControllerNotificationIntegrationTest {
                         .with(csrf())
                         .with(user(owner.getEmail()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId));
+                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId + "#viewApplicants"));
 
         List<Notification> applicantNotifs = notificationService.getAllNotificationsByUserId(applicantId);
         assertTrue(applicantNotifs.stream().anyMatch(n ->
@@ -191,7 +191,7 @@ class RenovationJobControllerNotificationIntegrationTest {
                         .with(csrf())
                         .with(user(owner.getEmail()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId));
+                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId + "#viewApplicants"));
 
         List<Notification> applicantNotifs = notificationService.getAllNotificationsByUserId(applicantId);
         assertTrue(applicantNotifs.stream().anyMatch(n ->

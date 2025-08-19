@@ -33,7 +33,7 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #wo
     color: #001A59;
 }
 
-[id^="candidate-name"],[id^="worker-name"] {
+[id^="candidate-name"],[id^="worker-name"],#owner_name {
     color: #001A59;
 }
 
@@ -168,7 +168,9 @@ span.requiredText {
     transform: scale(1.05);
     background: #001A59 !important;
 }
-
+.bi-tags-fill{
+    color: #5699e3 !important;
+}
 #addInput:hover {
     background-color: #5699e3;
     color: white;
@@ -405,6 +407,9 @@ span.requiredText {
 [id^="candidate-clickable-"]:hover,
 [id^="worker-clickable-"]:hover{
     transform: scale(1.05);
+}
+#jobOwnerProfileLink:hover{
+    transform: scale(1.02);
 }
 
 /* toast notifs */

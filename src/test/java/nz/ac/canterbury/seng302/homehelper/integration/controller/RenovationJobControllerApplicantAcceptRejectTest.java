@@ -121,7 +121,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         jobApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
-                        jobPosting.getAssociatedJob().getJobId()));
+                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants"));
         JobPosting appliedJobPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElse(null);
         Assertions.assertNotNull(appliedJobPosting);
         Assertions.assertEquals(appliedJobPosting.getJobWorkers().getFirst().getUid(), otherUser.getUid());
@@ -135,7 +135,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         jobPosting.getJobPostingId(), validUser.getUid(), jobApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
-                        jobPosting.getAssociatedJob().getJobId()));
+                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants" ));
         Assertions.assertTrue(jobApplicationRepository.findAll().isEmpty());
     }
 
@@ -152,7 +152,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         jobApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
-                        jobPosting.getAssociatedJob().getJobId()));
+                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants"));
         Assertions.assertEquals(1, jobApplicationRepository.findAll().size());
     }
 
@@ -171,7 +171,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         newApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
-                        jobPosting.getAssociatedJob().getJobId()));
+                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants"));
 
         JobPosting updatedJobPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
         Assertions.assertEquals(0, updatedJobPosting.getJobApplications().size());
@@ -190,7 +190,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         jobApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
-                        jobPosting.getAssociatedJob().getJobId()));
+                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants"));
         JobPosting updatedPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
         int workersNeededAfter = updatedPosting.getRequestedPeople() - updatedPosting.getJobWorkers().size();
         Assertions.assertEquals(workersNeededAfter, workersNeededBefore - 1);

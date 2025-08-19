@@ -75,6 +75,7 @@ function subscribeAllTopics(stompClient) {
             const jobId = el.dataset.jobPostingId;
             const role = el.dataset.role;
             const topic = `/topic/job/${jobId}/${role}`;
+
             if (subscribed.has(topic)) {
                 return;
             }
@@ -84,7 +85,9 @@ function subscribeAllTopics(stompClient) {
                 // since msg is STOMP format, need to parse JSON body (WebSocketType record object)
                 const payload = JSON.parse(msg.body);
                 console.log('▶️ got message on', topic, payload.message);
-                if (payload.eventType === "NOTIFICATION_ADDED") {
+                console.log(payload.userId)
+                let idUsser = getCurrentUserId();
+                if (payload.eventType === "NOTIFICATION_ADDED" && payload.userId === idUsser) {
                     incrementBadge();
                     prependNewNotificationToToday();
                 }
@@ -129,4 +132,13 @@ function toggleTodayOn() {
         }
     });
     notifToggles.forEach((btn, idx) => setArrow(btn, idx === 0));
+}
+
+function getCurrentUserId() {
+    const idUser = document.getElementById('js-context');
+    const id = idUser.getAttribute("data-user-id");
+    console.log("data-user-id =", id);
+
+    return parseInt(id, 10)
+
 }
