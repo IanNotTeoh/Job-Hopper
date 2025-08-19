@@ -266,7 +266,7 @@ public class U60015_lottery_wheel_step_defs {
     public void the_current_jackpot_prize_pool_amount_is_displayed() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel().get("jackpotPoolAmount")).isEqualTo(NumberFormat.getNumberInstance(Locale.US).format(jackpotTransactionService.getCurrentJackpotAmount()));
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(jackpotTransactionService.getCurrentJackpotAmount()));
     }
 
     @Given("I have {long} tickets")
@@ -318,8 +318,24 @@ public class U60015_lottery_wheel_step_defs {
     }
 
     @Then("I receive a ticket")
-    public void iReceiveATicket() {
-        Assertions.assertThat(previousTickets.equals(0L));
-        Assertions.assertThat(cucumberTestContext.currentUser.getTicketBalance().equals(1L));
+    public void i_receive_a_ticket() {
+        Assertions.assertThat(previousTickets).isZero();
+        UserProfile currentUser = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        Assertions.assertThat(currentUser).isNotNull();
+        Assertions.assertThat(currentUser.getTicketBalance()).isEqualTo(1L);
+    }
+
+    @Then("I see that my current points balance is {long}")
+    public void i_see_my_current_points_displayed(long expectedPoints) {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertThat(modelAndView).isNotNull();
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", expectedPoints);
+    }
+
+    @Then("I see that my current ticket balance is {long}")
+    public void i_see_my_current_tickets_displayed(long expectedTicketBalance) {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        Assertions.assertThat(modelAndView).isNotNull();
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("ticketBalance", expectedTicketBalance);
     }
 }
