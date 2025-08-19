@@ -256,7 +256,8 @@ public class U60011_notifications_step_defs {
                                 .with(csrf())
                                 .with(user(cucumberTestContext.currentUser.getEmail()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId + "/job/" + jobId));
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId
+                        + "/job/" + jobId + "#viewApplicants"));
     }
 
     @Then("the applicant receives a notification telling them they got accepted")
@@ -287,7 +288,8 @@ public class U60011_notifications_step_defs {
                                 .with(csrf())
                                 .with(user(cucumberTestContext.currentUser.getEmail()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId + "/job/" + jobId))
+                .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId
+                        + "/job/" + jobId + "#viewApplicants"))
                 .andReturn();
     }
 

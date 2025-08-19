@@ -360,7 +360,7 @@ public class U6006_browse_jobs_step_defs {
     }
 
 
-    @Then("I see a button that says 'Return to Search'")
+    @Then("I see a button that says 'Return to Posted Jobs'")
     public void return_to_jobs_button_present() throws Exception {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertNotNull(modelAndView, "ModelAndView is null – page may not have rendered correctly.");
@@ -373,7 +373,7 @@ public class U6006_browse_jobs_step_defs {
         assertEquals(true, fromSearchObj, "Expected 'fromSearch' to be true but got: " + fromSearchObj);
 
         String content = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        assertTrue(content.contains("Return to Search"), "'Return to Posted " +
+        assertTrue(content.contains("Return to Posted Jobs"), "'Return to Posted " +
                 "Jobs' button was not found in the page content.");
     }
 

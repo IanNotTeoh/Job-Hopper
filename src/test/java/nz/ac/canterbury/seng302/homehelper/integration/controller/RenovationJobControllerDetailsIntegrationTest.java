@@ -521,4 +521,29 @@ class RenovationJobControllerDetailsIntegrationTest {
                         (Object) any()
                 ));
     }
+
+    @Test
+    void testMarkJobAsComplete_NoWorkersValidRequest_ApplicantsRemoved() throws Exception {
+        saveUser(validUser);
+        userRepository.save(otherUser);
+        renovationRecord.setUserProfile(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setLocation(new Location("default suburb", "default city"));
+        jobRepository.save(testJob);
+
+        JobPosting jobPosting = new JobPosting(testJob, 5, 1);
+        JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)");
+        jobPosting.setJobApplications(List.of(jobApplication));
+        jobPosting = jobPostingRepository.save(jobPosting);
+
+        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
+                .andExpect(status().is3xxRedirection());
+
+        assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
+
+        JobPosting completedPosting = jobPostingRepository.findById(jobPosting.getJobPostingId()).orElseThrow();
+
+        assertNotNull(completedPosting.getJobApplications());
+        assertTrue(completedPosting.getJobApplications().isEmpty());
+    }
 }

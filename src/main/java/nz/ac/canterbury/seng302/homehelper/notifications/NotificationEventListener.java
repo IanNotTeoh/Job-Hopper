@@ -40,7 +40,7 @@ public class NotificationEventListener {
         String role = subscription.getType();
         String msg = "Subscribed to job " + jobPostingId;
         WebsocketEventPayload eventPayload = new WebsocketEventPayload(
-                WebsocketEventType.NOTIFICATION_ADDED, msg);
+                WebsocketEventType.NOTIFICATION_ADDED, msg,subscription.getUserProfile().getUid());
 
         logger.info("Sending created subscription to /topic/job/{}/{}", jobPostingId, role);
 
@@ -60,7 +60,7 @@ public class NotificationEventListener {
         String type = subscription.getType();
         String msg = "Unsubscribed from job " + jobId;
         WebsocketEventPayload eventPayload = new WebsocketEventPayload(
-                WebsocketEventType.SUBSCRIPTION_REMOVED, msg);
+                WebsocketEventType.SUBSCRIPTION_REMOVED, msg, subscription.getUserProfile().getUid());
 
         logger.info("Unsubscribing {} from channel /topic/job/{}/{} : {}", type, jobId, type, msg);
 
@@ -80,7 +80,7 @@ public class NotificationEventListener {
         String applicantFullName = event.getApplicant().getFirstName() + " " + event.getApplicant().getLastName();
         String baseMsg = applicantFullName + " applied to job " + jobPostingId;
         WebsocketEventPayload eventPayload = new WebsocketEventPayload(
-                WebsocketEventType.NOTIFICATION_ADDED, baseMsg);
+                WebsocketEventType.NOTIFICATION_ADDED, baseMsg, event.getApplicant().getUid());
 
         logger.info("Sending application notif to owner /topic/job/{}/'owner : {}", jobPostingId, baseMsg);
 
