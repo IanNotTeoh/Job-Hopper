@@ -8,6 +8,7 @@
             <label class="form-label h5 fw-semibold" for="suburb">Suburb (Optional)</label>
             <div class="autocomplete-container" id="autocomplete-container">
                 <input autocomplete="off" autofocus class="form-control" data-cy="suburb" id="suburb"
+                       maxlength="1000"
                        placeholder="e.g., Ranoa"
                        th:attr="disabled=${editable != null and !editable} ? 'disabled' : null"
                        th:name="suburb"
@@ -29,7 +30,8 @@
         <!-- City -->
         <div class="mb-3">
             <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
-            <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
+            <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" maxlength="1000"
+                   placeholder="e.g., Sharia"
                    th:attr="disabled=${editable != null and !editable} ? 'disabled' : null"
                    th:name="city"
                    th:value="${city}"

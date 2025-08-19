@@ -105,7 +105,8 @@
                         </button>
                         <form class="position-relative" id="spinForm">
                             <label class="form-label h6 fw-semibold" for="wagerAmount">Wager Amount</label>
-                            <input class="form-control mb-2 w-100" id="wagerAmount" name="wagerAmount">
+                            <input class="form-control mb-2 w-100" id="wagerAmount"
+                                   maxlength="1000" name="wagerAmount">
                             <button class="btn btn-primary spin-button w-100" type="submit">Spin</button>
                             <div class="alert alert-danger mt-2 w-100 d-none" id="spinErrorDisplay"></div>
                             <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none" id="spinResult"
