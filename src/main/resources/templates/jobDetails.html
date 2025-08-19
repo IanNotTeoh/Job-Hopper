@@ -110,7 +110,7 @@
         </div>
         <!--        Have you applied -->
         <div class="d-flex justify-content-end align-items-center"
-             th:if="${userHasApplied}">
+             th:if="${userHasApplied && userAccepted == false}">
                     <span class="badge d-inline-flex align-items-center gap-2 p-2"
                           id="appliedBadge">
                         <svg class="bi bi-check-square-fill" fill="#016a27"
@@ -121,7 +121,7 @@
                         <span class="h5 fw-semibold m-0">Applied!</span>
                     </span>
                 </div>
-                <div class="d-flex justify-content-end align-items-center " th:if="${(userAccepted == true) and (workersFull == true)}">
+                <div class="d-flex justify-content-end align-items-center " th:if="${(userAccepted == true)}">
                     <span class="badge d-inline-flex align-items-center gap-2 p-2" id="acceptedBadge">
                         <svg class="bi bi-check-square-fill" fill="#016a27" height="18" viewBox="0 0 16 16"
                              width="18" xmlns="http://www.w3.org/2000/svg">
@@ -306,14 +306,15 @@
                             <h3 class="h5 text-start pt-3"
                                 id="labelJobProfile-1">Owner</h3>
                             <ul class="list-unstyled mb-0 text-start">
-                                <li class="d-flex justify-content-start align-items-center gap-2 mb-2">
+                                <li class="d-flex justify-content-start align-items-center gap-2 mb-2" th:id="jobOwnerProfileLink">
+                                    <a class="d-flex align-items-center text-decoration-none" th:href="@{'/profile/' + ${ownerId}}">
                                     <div class="profile-image-container justify-content-center">
                                         <img alt="Owner Profile"
                                              class="rounded-circle shadow-sm profileImage"
                                              th:src="@{${ownerProfileImage}}">
                                     </div>
-                                    <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
-
+                                    <span id="owner_name" th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
+                                    </a>
                                 </li>
                             </ul>
                             <h3 class="h5 text-start" id="labelJobProfile-2">
