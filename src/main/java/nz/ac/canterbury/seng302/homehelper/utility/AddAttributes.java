@@ -190,6 +190,7 @@ public class AddAttributes {
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
         model.addAttribute("ownerFirstName", displayUser.getFirstName());
         model.addAttribute("ownerLastName", displayUser.getLastName());
+        model.addAttribute("ownerId", displayUser.getUid());
         model.addAttribute("iconClass", displayJob.getIconClass());
         model.addAttribute("job", displayJob);
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));

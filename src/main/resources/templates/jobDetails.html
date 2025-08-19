@@ -299,14 +299,15 @@
                             <h3 class="h5 text-start pt-3"
                                 id="labelJobProfile-1">Owner</h3>
                             <ul class="list-unstyled mb-0 text-start">
-                                <li class="d-flex justify-content-start align-items-center gap-2 mb-2">
+                                <li class="d-flex justify-content-start align-items-center gap-2 mb-2" th:id="jobOwnerProfileLink">
+                                    <a class="d-flex align-items-center text-decoration-none" th:href="@{'/profile/' + ${ownerId}}">
                                     <div class="profile-image-container justify-content-center">
                                         <img alt="Owner Profile"
                                              class="rounded-circle shadow-sm profileImage"
                                              th:src="@{${ownerProfileImage}}">
                                     </div>
-                                    <span th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
-
+                                    <span id="owner_name" th:text="${ownerFirstName + ' ' + ownerLastName}"></span>
+                                    </a>
                                 </li>
                             </ul>
                             <h3 class="h5 text-start" id="labelJobProfile-2">
