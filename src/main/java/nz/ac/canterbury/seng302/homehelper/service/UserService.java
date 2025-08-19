@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -239,5 +240,18 @@ public class UserService {
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+
+    /**
+     * Increments User tickets by the given amount
+     *
+     * @param user profile to increase tickets
+     * @param numberOfTickets to give to user
+     */
+    @Transactional
+    public void incrementTicketBalance(UserProfile user, int numberOfTickets) {
+        user.setTicketBalance(user.getTicketBalance() + numberOfTickets);
+        userRepository.save(user);
+
     }
 }

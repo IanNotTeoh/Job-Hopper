@@ -46,7 +46,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
     private final JobPosting jobPosting = new JobPosting(testJob, 1, 1);
     private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
-    private final JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)", jobPosting);
+    private final JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)");
 
     private MockMvc mockMvc;
 
@@ -160,7 +160,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     void testApplicantAccepted_JobNowFull_RedirectToJobDetailsUnacceptedApplicantsRemoved() throws Exception {
         UserProfile worker = new UserProfile("First", "Last", "email@example.com", "Password123!", 50L);
         worker = userRepository.save(worker);
-        JobApplication newApplication = new JobApplication(worker, "message", jobPosting);
+        JobApplication newApplication = new JobApplication(worker, "message");
         List<JobApplication> applications = new ArrayList<>();
         applications.add(newApplication);
         jobPosting.setJobApplications(applications);

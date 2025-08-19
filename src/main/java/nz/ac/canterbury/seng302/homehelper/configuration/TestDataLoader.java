@@ -49,7 +49,9 @@ public class TestDataLoader {
         List<UserProfile> usersToAdd = new ArrayList<>();
         usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!", 50L));
         usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!", 50L));
-        usersToAdd.add(new UserProfile("John", "", "john@example.com", "P4$$word", 50L));
+        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word", 1000000L);
+        john.setTicketBalance(1000000L);
+        usersToAdd.add(john);
         usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word", 50L));
         usersToAdd.add(new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", 50L));
         for (UserProfile user : usersToAdd) {

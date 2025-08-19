@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -8,15 +10,20 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 @Controller
 public class GamblingController {
     private final SessionValidator sessionValidator;
     private final SpinService spinService;
+    private final UserService userService;
 
     @Autowired
-    public GamblingController(SessionValidator sessionValidator, SpinService spinService) {
+    public GamblingController(SessionValidator sessionValidator, SpinService spinService, UserService userService) {
         this.sessionValidator = sessionValidator;
         this.spinService = spinService;
+        this.userService = userService;
     }
 
     /**
@@ -31,7 +38,10 @@ public class GamblingController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        model.addAttribute("jackpotPoolAmount", spinService.getCurrentJackpotAmount());
+        model.addAttribute("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(spinService.getCurrentJackpotAmount()));
+        UserProfile user = userService.getUserById(userId).get();
+        model.addAttribute("pointBalance", user.getPoints());
+        model.addAttribute("ticketBalance",user.getTicketBalance());
         return "jackpot";
     }
 }

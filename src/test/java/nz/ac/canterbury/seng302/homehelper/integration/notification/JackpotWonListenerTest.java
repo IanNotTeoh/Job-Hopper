@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.notification;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Jackpot;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.JackpotPoolUpdate;
+import nz.ac.canterbury.seng302.homehelper.repository.JackpotRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.awaitility.Awaitility;
@@ -22,9 +24,11 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class JackpotWonListenerTest {
+class JackpotWonListenerTest {
     private static final String USER_EMAIL = "user@example.com";
     private static final String VALID_USER_PASSWORD = "Password123!";
+    private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
+
     @Autowired
     private SpinService spinService;
     @SpyBean
@@ -32,6 +36,8 @@ public class JackpotWonListenerTest {
     @Autowired
     private UserService userService;
     private UserProfile currentUserProfile;
+    @Autowired
+    private JackpotRepository jackpotRepository;
     private int userCount = 0;
     @MockBean
     private JavaMailSender javaMailSender;
@@ -40,6 +46,8 @@ public class JackpotWonListenerTest {
     void setUp() {
         currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", userCount + USER_EMAIL, VALID_USER_PASSWORD, 50L));
         userCount++;
+        jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(10000L)));
+
     }
 
     @Test

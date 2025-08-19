@@ -6,6 +6,9 @@ const prefix = document.head.getAttribute('data-context-path') || "";
 const spinButton = spinForm.querySelector("button[type='submit']");
 const spinResultDisplay = document.getElementById("spinResult");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
+const pointBalance = document.getElementById("pointBalance");
+const ticketBalance = document.getElementById("ticketBalance");
+const spinErrorDisplay = document.getElementById("spinErrorDisplay");
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -68,9 +71,10 @@ function angleForSegmentCenter(segmentIndex) {
     return (segmentIndex * SEGMENT_ANGLE) + gsap.utils.random(0, SEGMENT_ANGLE - 1);
 }
 
-function updateDisplayAndStopWheelAnimation(result, pointsToDisplay) {
+function updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDisplay) {
     showSpinStatus(result);
     updateNavBarPointDisplay(pointsToDisplay);
+    updatePointTicketDisplay(pointsToDisplay, ticketsToDisplay);
     const normalizedCurrentAngle = normalizeDeg(gsap.getProperty(wheel, "rotation"));
     gsap.set(wheel, {rotation: normalizedCurrentAngle})
     currentRotation = normalizedCurrentAngle;
@@ -88,9 +92,10 @@ function updateDisplayAndStopWheelAnimation(result, pointsToDisplay) {
  * It also calls showSpinStatus() to show the result of the spin (Eg: " -500 points ")
  * @param segmentIndex segment index to land on
  * @param result the string result to display via showSpinStatus()
- * @param pointsToDisplay the newly updated user total points to display on the nav bar
+ * @param pointsToDisplay the newly updated user total points to display
+ * @param ticketsToDisplay the newly updated user ticket count to display
  */
-function resolveToSegment(segmentIndex, result, pointsToDisplay) {
+function resolveToSegment(segmentIndex, result, pointsToDisplay, ticketsToDisplay) {
     const target = angleForSegmentCenter(segmentIndex);
 
     const normalizedCurrentAngle = ((currentRotation % 360) + 360) % 360;
@@ -111,7 +116,7 @@ function resolveToSegment(segmentIndex, result, pointsToDisplay) {
             ease: "power3.out",
             onComplete: () => {
                 playJackpotAnimation();
-                updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
+                updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDisplay);
             }
         });
     } else {
@@ -120,7 +125,7 @@ function resolveToSegment(segmentIndex, result, pointsToDisplay) {
             duration: SPIN_DURATION,
             ease: "power4.out",
             onComplete: () => {
-                updateDisplayAndStopWheelAnimation(result, pointsToDisplay);
+                updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDisplay);
                 window.jackpotUILock?.releasePoolDisplay();
             }
         });
@@ -135,8 +140,13 @@ function showError(msg) {
     stopPreSpin();
     hideSpinStatus();
     window.jackpotUILock?.releasePoolDisplay();
-    // TODO: Actually display error message properly when doing U600-15-T4. Not too hard just copy tags
-    alert(msg);
+    spinErrorDisplay.textContent = msg;
+    spinErrorDisplay.classList.remove("d-none");
+}
+
+function hideError() {
+    spinErrorDisplay.textContent = "";
+    spinErrorDisplay.classList.add("d-none");
 }
 
 /**
@@ -150,6 +160,11 @@ function showSpinStatus(msg) {
 
 function updateNavBarPointDisplay(newPointToDisplay) {
     navbarPointDisplay.textContent = newPointToDisplay;
+}
+
+function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
+    pointBalance.textContent = newPointToDisplay;
+    ticketBalance.textContent = newTicketToDisplay;
 }
 
 function hideSpinStatus() {
@@ -173,10 +188,21 @@ spinForm.addEventListener("submit", async (e) => {
     if (isSpinning) return;
 
     showSpinStatus("Spinning…");
+    hideError();
 
     const wager = Number(wagerInput.value);
-    if (!Number.isFinite(wager) || wager < 1 || !Number.isSafeInteger(wager)) {
-        showError("Your wager must be a non-zero positive whole number");
+    const errors = [];
+
+    if (!Number.isFinite(wager) || wager < 1 || (!Number.isSafeInteger(wager) && wager < 0)) {
+        errors.push("Your wager must be a non-zero positive whole number");
+    }
+
+    if (!Number.isSafeInteger(wager) && wager > 0) {
+        errors.push("Your wager must not exceed your current balance");
+    }
+
+    if (errors.length) {
+        showError(errors.join("\n"));
         return;
     }
 
@@ -198,19 +224,14 @@ spinForm.addEventListener("submit", async (e) => {
                 wagerPoints: wager
             })
         });
+        const data = await res.json();
 
-        if (res.status === 401) {
-            spinButton.disabled = false;
-            showError("Please log in to spin.");
-            return;
-        }
         if (!res.ok) {
             spinButton.disabled = false;
-            showError("Spin failed. Please try again.");
+            showError(data.errorMessage);
             return;
         }
 
-        const data = await res.json();
         if (typeof data.segmentIndex !== "number") {
             spinButton.disabled = false;
             showError("Invalid response from server.");
@@ -225,7 +246,7 @@ spinForm.addEventListener("submit", async (e) => {
         }
 
         stopPreSpin();
-        resolveToSegment(data.segmentIndex, data.result, data.userPoints);
+        resolveToSegment(data.segmentIndex, data.result, data.userPoints, data.userTicketBalance);
     } catch (err) {
         stopPreSpin();
         isSpinning = false;
