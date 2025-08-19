@@ -46,7 +46,7 @@
                 <a class="btn btn-md btn-outline-primary outline-primary" id="backToSearch" tabindex="0"
                    th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
                    th:if="${fromSearch != null and fromSearch}">
-                    &lt; Return to Search
+                    &lt; Return to Posted Jobs
                 </a>
             </div>
             <div class="d-flex flex-row flex-sm-row  gap-2 mt-2 mt-sm-0">
@@ -179,52 +179,59 @@
                  th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
             </div>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-2 row"
-             th:if="${userOwnsJob}">
-            <form class="d-flex flex-wrap align-items-center gap-2"
-                  id="submitTag" method="post"
-                  onsubmit="submitTagForm(event)">
-                <div class="input-group h-25 mt-1">
-                    <div class="autocomplete-container position-relative"
-                         id="tag-autocomplete-container">
-                        <div class="input-group">
-                            <input autocomplete="off" autofocus
-                                   class="form-control"
-                                   id="tagInput"
-                                   maxlength="254"
-                                   name="name"
-                                   placeholder="Enter a tag name..."
-                                   th:data-job-id="${jobId}"
-                                   th:data-user-id="${userId}"
-                                   type="text">
-                            <button class="btn btn-outline-primary fw-semibold"
-                                    id="addInput"
-                                    type="submit">
-                                Add Tag
-                            </button>
-                        </div>
+        <div class="card mt-3 mb-3 pt-3">
+                <div class="py-2 d-flex flex-wrap justify-content-between align-items-center  px-lg-5 px-md-3 px-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-tags-fill text-primary"></i>
+                        <h5 class="mb-0">Tags</h5>
                     </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 row"
+                         th:if="${userOwnsJob}">
+                        <form class="d-flex flex-wrap align-items-center gap-2"
+                              id="submitTag" method="post"
+                              onsubmit="submitTagForm(event)">
+                            <div class="input-group h-25 mt-1">
+                                <div class="autocomplete-container position-relative"
+                                     id="tag-autocomplete-container">
+                                    <div class="input-group">
+                                        <input autocomplete="off" autofocus
+                                               class="form-control"
+                                               id="tagInput"
+                                               maxlength="254"
+                                               name="name"
+                                               placeholder="Enter a tag name..."
+                                               th:data-job-id="${jobId}"
+                                               th:data-user-id="${userId}"
+                                               type="text">
+                                        <button class="btn btn-outline-primary fw-semibold"
+                                                id="addInput"
+                                                type="submit">
+                                            Add Tag
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="mt-2 w-100" id="tagList">
+                        <th:block th:each="tag : ${tags}">
+                    <span class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
+                          id="custom-tag-badge">
+                        <span th:text="${tag.name}"></span>
+                            <button class="btn-close custom-tag-close ms-2 ext-white"
+                                    id="tagX"
+                                    onclick="removeTag(this)"
+                                    th:attr="data-tag-name=${tag.name}"
+                                    th:data-tag-id="${tag.tagId}"
+                                    th:if="${userOwnsJob}"
+                                    type="button">&times;
+                            </button>
+                    </span>
+                        </th:block>
+                    </div>
+                    <div class="mt-2 w-100" id="tagMessageArea"></div>
                 </div>
-            </form>
-            <div class="mt-2 w-100" id="tagList">
-                <th:block th:each="tag : ${tags}">
-                <span class="badge me-2 d-inline-flex align-items-center mt-1 mb-1 text-white text-break"
-                      id="custom-tag-badge">
-                    <span th:text="${tag.name}"></span>
-                    <button class="btn-close custom-tag-close ms-2 ext-white"
-                            id="tagX"
-                            onclick="removeTag(this)"
-                            th:attr="data-tag-name=${tag.name}"
-                            th:data-tag-id="${tag.tagId}"
-                            th:if="${userOwnsJob}"
-                            type="button">
-            &times;       </button>
-                </span>
-                </th:block>
-            </div>
-            <div class="mt-2 w-100" id="tagMessageArea"></div>
-        </div>
-        <div class="card mt-3 mb-3 pt-5">
             <!-- Images -->
             <section>
                 <!-- Carousel -->
@@ -493,6 +500,10 @@
          id="completeJobModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered custom-modal-width">
             <form id="completeJobForm" method="post">
+                <input type="hidden" name="fromSearch" th:value="${param.fromSearch}" />
+                <input type="hidden" name="browsePageNo"   th:value="${param.browsePageNo}" />
+                <input type="hidden" name="browsePageSize" th:value="${param.browsePageSize}" />
+                <input type="hidden" name="searchString"   th:value="${param.searchString}" />
                 <div class="modal-content">
                     <input th:name="${_csrf.parameterName}"
                            th:value="${_csrf.token}" type="hidden"/>
