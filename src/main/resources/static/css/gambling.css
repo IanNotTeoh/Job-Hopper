@@ -127,7 +127,7 @@
                 /* Segment 21 - 2x */ orange 252deg 264deg,
                 /* Segment 22 - 0x */ gray 264deg 276deg,
                 /* Segment 23 - 0.5x */ lightblue 276deg 288deg,
-                /* Segment 24 - 3x */ lightgrey 288deg 300deg,
+                /* Segment 24 - 3x */ #b10026 288deg 300deg,
                 /* Segment 25 - 1.5x */ lightgreen 300deg 312deg,
                 /* Segment 26 - 2x */ orange 312deg 324deg,
                 /* Segment 27 - 0x */ gray 324deg 336deg,
@@ -161,7 +161,7 @@
 }
 
 .badge-3x {
-    border-bottom-color: lightgrey !important;
+    border-bottom-color: #b10026 !important;
 }
 
 /*pointer made with the aid of chat gpt*/
@@ -214,6 +214,16 @@
     transform: scale(1.1);
 }
 
+.ticket-icon {
+    color: #001A59 !important;
+}
+
+
 #spinErrorDisplay {
+    white-space: pre-line;
+}
+
+.tooltip-inner {
+    text-align: left;
     white-space: pre-line;
 }

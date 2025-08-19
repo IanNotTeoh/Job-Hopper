@@ -4,6 +4,16 @@ Feature: Lottery Wheel
   Background:
     Given I am logged in as a user
 
+  Scenario: AC3.1 - Points are displayed
+    Given I have 50 points
+    When I navigate to the Rabbit Hole page
+    Then I see that my current points balance is 50
+
+  Scenario: AC3.2 - Tickets are displayed
+    Given I have 2 tickets
+    When I navigate to the Rabbit Hole page
+    Then I see that my current ticket balance is 2
+
   Scenario: AC4 - Award daily free tickets
     Given it is a new calendar day
     When I log in for the first time that day

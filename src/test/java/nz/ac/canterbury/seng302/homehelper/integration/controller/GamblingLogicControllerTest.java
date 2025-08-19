@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class GamblingLogicControllerTest {
+class GamblingLogicControllerTest {
     Random random = new Random();
     @Autowired
     private GamblingLogicController gamblingLogicController;

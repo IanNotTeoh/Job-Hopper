@@ -17,7 +17,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class SpinValidatorTest {
+class SpinValidatorTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
     private static final Long USER_POINTS = 50L;
 
