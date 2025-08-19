@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // keep search params if they are present (user navigated from search page), set to URL, otherwise keep base URL
         const current = new URLSearchParams(window.location.search);
         const keep = new URLSearchParams();
-        ["fromSearch","pageNo","pageSize","searchString"].forEach(param => {
+        ["fromSearch","pageNo","pageSize"].forEach(param => {
             if (current.has(param) && current.get(param) !== "") {
                 keep.set(param, current.get(param));
             }
