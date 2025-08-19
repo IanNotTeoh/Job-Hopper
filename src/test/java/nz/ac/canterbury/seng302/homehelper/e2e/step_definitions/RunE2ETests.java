@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.e2e;
+package nz.ac.canterbury.seng302.homehelper.e2e.step_definitions;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -11,8 +11,8 @@ import io.cucumber.java.BeforeAll;
 import io.cucumber.junit.platform.engine.Constants;
 import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.platform.suite.api.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -25,7 +25,7 @@ import org.springframework.test.context.TestPropertySource;
 @IncludeEngines("cucumber")
 @SelectClasspathResource("end2end")
 @ConfigurationParameters({
-        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.e2e"),
+        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.e2e.step_definitions"),
         @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME, value = "pretty, html:target/cucumber-report/cucumber.html"),
         @ConfigurationParameter(key = Constants.PLUGIN_PUBLISH_QUIET_PROPERTY_NAME, value = "true")
 })
@@ -35,10 +35,15 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource("classpath:application-test.properties")
 @AutoConfigureMockMvc
 public class RunE2ETests {
-    @MockBean
-    private SessionValidator sessionValidator;
+
     @MockBean
     private JavaMailSender javaMailSender;
+
+    @Value("${app.base-url}")
+    private String baseUrlTemplate;
+
+    @Value("${server.servlet.contextPath}")
+    private String contextPath;
 
     @LocalServerPort
     private int port;
@@ -48,20 +53,18 @@ public class RunE2ETests {
     static Page page;
     static String baseUrl;
 
-
     @BeforeAll
     public static void openResources() {
         playwright = Playwright.create();
         browser = playwright.chromium().launch();
         // The current config runs the tests headlessly - this means that the browser is not displayed.
-        // To run the browser headed (you can see the browser GUI as the tests run), switch to the following line:
+        // To run the browser head (you can see the browser GUI as the tests run), switch to the following line:
         // browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
-
     }
 
     @Before
     public void openContext() {
-        baseUrl = "http://localhost:" + port;
+        baseUrl = baseUrlTemplate.replace("8080", String.valueOf(port)) + contextPath;
         browserContext = browser.newContext();
         page = browserContext.newPage();
         page.navigate(baseUrl);
@@ -76,5 +79,4 @@ public class RunE2ETests {
     public static void closeResources() {
         playwright.close();
     }
-
 }
