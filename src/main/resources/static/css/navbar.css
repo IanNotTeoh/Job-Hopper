@@ -14,12 +14,9 @@
     transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
 }
 
-[id^='text-']:hover {
-    background-color: transparent;
-    transform: scale(1.01);
-}
-#iconSearch{
-background-color: #FFFFFF !important;"
+#iconSearch {
+    background-color: #FFFFFF !important;
+"
 }
 
 #searchButton {
@@ -30,25 +27,15 @@ background-color: #FFFFFF !important;"
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background-color: white!important;
+    background-color: white !important;
 }
 
 #dropdownDivider {
     border-top: 1px solid white;
 }
 
-#searchBox {
-    background-color: #FFFFFF !important;
-    color: #222222 !important;
-}
-
-#searchButton {
-    background-color: #FFFFFF !important;
-    transition: color 0.3s ease;
-}
-
 #text- {
-    max-width:200px;
+    max-width: 200px;
 }
 
 .profile-image-container {
@@ -73,12 +60,66 @@ background-color: #FFFFFF !important;"
 }
 
 
+.notificationsIcon {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    margin-left: 20px;
+    margin-right: 12px;
+}
+
+.notificationsIcon svg {
+    fill: currentColor;
+}
+
+#navbar .notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    background-color: #FD3735 !important;
+    color: #fff !important;
+    font-size: 0.75rem;
+    line-height: 1;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.small-point-text {
+    font-size: 0.8rem;
+}
+
+.navbar-points-icon {
+    width: 17px;
+    height: 17px;
+}
+
+.custom-navbar .dropdown-menu .dropdown-item:hover, #rabbitHole-link:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
 @media (min-width: 992px) {
 
     .profile-image-container {
         width: 50px;
         height: 50px;
         border: 2px solid #02360a;
+    }
+
+    .custom-navbar .profile-dropdown:hover {
+        transform: translateY(-2px) scale(1.05);
+    }
+
+    .custom-navbar .nav-link[id^="text-"]:not(.dropdown-item):hover,
+    .custom-navbar-header :hover,
+    .notificationsIcon:hover {
+        transform: translateY(-2px) scale(1.05);
     }
 
     .fs-lg-1 {
@@ -137,5 +178,10 @@ background-color: #FFFFFF !important;"
         width: 40px;
         height: 40px;
         border: 3px solid #02360a;
+    }
+
+    .navbar-points-icon {
+        width: 13px;
+        height: 13px;
     }
 }

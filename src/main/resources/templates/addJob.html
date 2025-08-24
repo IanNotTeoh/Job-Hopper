@@ -6,11 +6,11 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Add Job</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <script th:src="@{/jobRooms.js}"></script>
-    <script th:src="@{/inputForm.js}"></script>
-    <script th:src="@{/imagePreview.js}"></script>
-    <script th:src="@{/jobDateFormatter.js}"></script>
-    <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/javascript/jobRooms.js}"></script>
+    <script th:src="@{/javascript/inputForm.js}"></script>
+    <script th:src="@{/javascript/imagePreview.js}"></script>
+    <script th:src="@{/javascript/jobDateFormatter.js}"></script>
+    <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
 
@@ -57,7 +57,8 @@
                         <span class="requiredText" id="description-required">*</span></label>
                     <textarea class="form-control" data-cy="description" id="description"
                               maxlength="1000"
-                              oninput="descriptionCount(); checkInput(this, 'description-required')"
+                              oninput="descriptionCount(512); checkInput(this,
+                              'description-required')"
                               placeholder="Add job description..."
                               style="height: 200px;"
                               th:name="jobDescription"

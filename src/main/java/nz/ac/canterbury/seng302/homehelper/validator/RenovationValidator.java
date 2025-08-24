@@ -36,13 +36,11 @@ public class RenovationValidator {
     private static final String REGEX_PATTERN_FOR_NAME = "^[\\p{L}\\p{M}\\p{Lo}\\p{N}\\s'’་།\\-–་,.]+$";
 
     private final RenovationService recordService;
-    private final LocationValidator locationValidator;
     Logger logger = LoggerFactory.getLogger(RenovationValidator.class);
 
     @Autowired
     public RenovationValidator(RenovationService recordService) {
         this.recordService = recordService;
-        this.locationValidator = new LocationValidator();
     }
 
     /**
@@ -91,46 +89,6 @@ public class RenovationValidator {
         return errors;
     }
 
-    public Map<String, String> validateJobPost(String jobPoints, String numWorkers, String suburb, String city) {
-        HashMap<String, String> errors = new HashMap<>();
-        locationValidator.validFormatJobLocation(suburb, city, errors);
-        validateJobPoints(jobPoints, errors);
-        validateNumWorkers(numWorkers, errors);
-        return errors;
-    }
-
-    private void validateJobPoints(String pointsStr, Map<String, String> errors) {
-        if (pointsStr == null || pointsStr.isEmpty()) {
-            addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_EMPTY_ERROR);
-            return;
-        }
-
-        if (!pointsStr.matches("\\d+")) {
-            addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT);
-            return;
-        }
-
-        int points = Integer.parseInt(pointsStr);
-        if (points < 1 || points > 100) {
-            addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
-        }
-    }
-
-    private void validateNumWorkers(String numWorkersStr, Map<String, String> errors) {
-        if (numWorkersStr == null || numWorkersStr.isEmpty()) {
-            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_EMPTY_ERROR);
-            return;
-        }
-
-        if (!numWorkersStr.matches("\\d+")) {
-            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT);
-            return;
-        }
-
-        if (Integer.parseInt(numWorkersStr) < 1 || Integer.parseInt(numWorkersStr) > 100) {
-            addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS);
-        }
-    }
 
     private boolean containsEmoji(String input) {
         return input.codePoints().anyMatch(codePoint -> codePoint > 0xFFFF);

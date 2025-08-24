@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.annotation.DirtiesContext;
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class JobRepositoryTest {
     @MockBean
     private JavaMailSender javaMailSender;
@@ -37,7 +39,7 @@ public class JobRepositoryTest {
 
     @BeforeEach
     void setup() {
-        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!");
+        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", 50L);
         validUser = userRepository.save(validUser);
         renovationRecord1 = new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser);
         renovationRecord2 = new RenovationRecord("Bathroom Renovation", "Replaced sink", validUser);
@@ -61,6 +63,4 @@ public class JobRepositoryTest {
         assertEquals("hola description", jobFound.get().getDescription());
         assertEquals(date, jobFound.get().getDueDate());
     }
-
-
 }

@@ -13,7 +13,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -28,7 +27,8 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U6002_add_location_to_job_step_defs {
@@ -41,7 +41,6 @@ public class U6002_add_location_to_job_step_defs {
     @Autowired
     private RenovationService renovationService;
     private MvcResult addJobPage;
-    private MockMvc mockMvc;
     @Autowired
     private SessionValidator sessionValidator;
 
@@ -53,11 +52,11 @@ public class U6002_add_location_to_job_step_defs {
     private String city;
     private String suburb;
 
-    @Before
+    @Before("@job-location")
     public void setupMockMvc() {
         userRepository.deleteAll();
 
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
     }
@@ -72,7 +71,7 @@ public class U6002_add_location_to_job_step_defs {
         jobName = "test job name";
         jobDescription = "test job description";
         dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/renovation/" + cucumberTestContext.currentUser.getUid() + "/job/new/" + cucumberTestContext.currentRenovation.getRenovationId())
                         .with(csrf())
                         .param("jobName", jobName)
                         .param("jobDescription", jobDescription)
@@ -114,7 +113,7 @@ public class U6002_add_location_to_job_step_defs {
 
     @Given("I add valid location with suburb {string} and city {string}")
     public void i_add_valid_location_with_suburb_and_city(String suburb, String city) {
-        Location newLocation= new Location("testAddress", suburb, city,
+        Location newLocation = new Location("testAddress", suburb, city,
                 "testPostCode", "testCountry");
         cucumberTestContext.currentRenovation.setLocation(newLocation);
         renovationService.updateRenovationRecord(cucumberTestContext.currentRenovation);
@@ -122,7 +121,7 @@ public class U6002_add_location_to_job_step_defs {
 
     @When("I navigate to the add job form")
     public void i_navigate_to_the_add_job_form() throws Exception {
-        addJobPage = mockMvc.perform(get("/renovation/{id}/job/new/{recordId}",
+        addJobPage = cucumberTestContext.mockMvc.perform(get("/renovation/{id}/job/new/{recordId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentRenovation.getRenovationId()))
                 .andExpect(status().isOk())

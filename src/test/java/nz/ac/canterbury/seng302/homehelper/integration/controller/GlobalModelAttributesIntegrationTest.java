@@ -57,14 +57,17 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attributeDoesNotExist("notificationCount"))
                 .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"));
+
     }
 
     @Test
     void GlobalModelAttributes_getNotFound_SetLoggedInFalse() throws Exception {
         mockMvc.perform(get("/not-found"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("loggedIn", false)).andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"))
+                .andExpect(model().attribute("loggedIn", false))
+                .andExpect(model().attributeDoesNotExist("userId", "navProfileImage", "navRenovationRecords"))
         ;
     }
 
@@ -81,7 +84,7 @@ class GlobalModelAttributesIntegrationTest {
     @Test
     void GlobalModelAttributes_getUserProfile_SetLoggedInTrue_AndSignOutButtonPresent() throws Exception {
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
-                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!", 50L);
         userService.addUser(user);
 
         RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
@@ -95,7 +98,9 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                 .andExpect(model().attribute("navRenovationRecords", hasItem(hasProperty("name", is("Kitchen Upgrade")))))
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                .andExpect(content().string(containsString("Sign Out")));
+                .andExpect(model().attribute("notificationCount", 0))
+                .andExpect(content().string(containsString("Sign Out")))
+                .andExpect(model().attribute("points", user.getPoints()));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -103,7 +108,7 @@ class GlobalModelAttributesIntegrationTest {
     @WithMockUser(username = "testemail@example.com", roles = "USER")
     void GlobalModelAttributes_getStreamPages_checkNavBarPresence(String view, String url, Boolean shouldItShow) throws Exception {
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
-                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!", 50L);
         user = userService.addUser(user);
         RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
         renovationRepository.save(recordTest);
@@ -114,14 +119,18 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("loggedIn", shouldItShow))
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid()))
-                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)));
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                    .andExpect(model().attribute("points", user.getPoints()));
         } else {
             mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
                     .andExpect(status().isOk())
                     .andExpect(model().attribute("loggedIn", shouldItShow))
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid().intValue()))
-                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)));
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                    .andExpect(model().attribute("points", user.getPoints()));
         }
     }
+
+
 }

@@ -8,29 +8,41 @@ import java.util.List;
 
 
 /**
- * Entity class reflecting an entry of a job containing name, description, due date and rooms
+ * Entity class reflecting an entry of a job containing name, description,
+ * due date and rooms
  */
 @Entity
 public class Job {
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "job_images", joinColumns = @JoinColumn(name = "job_id"))
+    @CollectionTable(name = "job_images", joinColumns = @JoinColumn(name =
+            "job_id"))
     @Column(name = "image_filename")
     private List<String> imageFilenames = new ArrayList<>();
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_id")
     private RenovationRecord renovationRecord;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_id", nullable = false)
     private Long jobId;  // Used to uniquely identify a job
+
     @Column(nullable = false)
     private String name;
+
     @Column(length = 1024)
     private String description;
+
     @Column
     private String iconClass;
+
     @Column
     private LocalDate dueDate;
+
+    @Column(nullable = false)
+    private boolean isCompleted = false;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "job_room",
@@ -39,13 +51,19 @@ public class Job {
     )
     private List<Room> rooms = new ArrayList<>();
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch =
+            FetchType.EAGER)
     @JoinColumn(name = "location_id")
     private Location location;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    @JoinTable(name = "job_tag", joinColumns = @JoinColumn(name = "job_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private List<Tag> tags;
+
+    @OneToOne(mappedBy = "associatedJob", cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private JobPosting jobPosting;
 
     /**
      * Creates a new job
@@ -53,15 +71,18 @@ public class Job {
      * @param name             the name of the job
      * @param description      a details of the job
      * @param dueDate          the date the job is due
-     * @param renovationRecord unique renovation record to keep job belonging to it
+     * @param renovationRecord unique renovation record to keep job belonging
+     *                         to it
      */
-    public Job(String name, String description, LocalDate dueDate, RenovationRecord renovationRecord) {
+    public Job(String name, String description, LocalDate dueDate,
+               RenovationRecord renovationRecord) {
         this.name = name;
         this.description = description;
         this.renovationRecord = renovationRecord;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
         this.tags = new ArrayList<>();
+        this.isCompleted = false;
     }
 
     /**
@@ -146,6 +167,14 @@ public class Job {
         this.imageFilenames.remove(filename);
     }
 
+    public JobPosting getJobPosting() {
+        return this.jobPosting;
+    }
+
+    public void setJobPosting(JobPosting jobPosting) {
+        this.jobPosting = jobPosting;
+    }
+
     public List<Tag> getTags() {
         return tags;
     }
@@ -155,7 +184,8 @@ public class Job {
     }
 
     /**
-     * Adds the specified tag to this renovation record if it is not already associated.
+     * Adds the specified tag to this renovation record if it is not already
+     * associated.
      *
      * @param tag the tag entity to add
      */
@@ -163,5 +193,13 @@ public class Job {
         if (tag != null && !this.tags.contains(tag)) {
             this.tags.add(tag);
         }
+    }
+
+    public boolean getCompleted() {
+        return isCompleted;
+    }
+
+    public void setCompleted(boolean completed) {
+        isCompleted = completed;
     }
 }

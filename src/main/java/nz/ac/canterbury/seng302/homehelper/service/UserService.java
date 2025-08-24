@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -62,7 +63,7 @@ public class UserService {
     }
 
     public void updateUser(UserProfile userProfile) {
-        this.userRepository.save(userProfile);
+        this.userRepository.saveAndFlush(userProfile);
     }
 
     public Optional<UserProfile> getUserById(Long id) {
@@ -120,14 +121,14 @@ public class UserService {
      */
     public String getUserProfilePicPath(UserProfile user) {
         if (user == null) {
-            return "/css/images/default_profile.png";
+            return "/images/default_profile.png";
         }
         String userFilePath = user.getProfilePicFilePath();
         if (userFilePath != null) {
             String filePath = userFilePath.replace("\\", "/"); // normalise to /, e.g on linux rather than on \ windows
             return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
         } else {
-            return "/css/images/default_profile.png";
+            return "/images/default_profile.png";
         }
     }
 
@@ -239,5 +240,18 @@ public class UserService {
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+
+    /**
+     * Increments User tickets by the given amount
+     *
+     * @param user profile to increase tickets
+     * @param numberOfTickets to give to user
+     */
+    @Transactional
+    public void incrementTicketBalance(UserProfile user, int numberOfTickets) {
+        user.setTicketBalance(user.getTicketBalance() + numberOfTickets);
+        userRepository.save(user);
+
     }
 }

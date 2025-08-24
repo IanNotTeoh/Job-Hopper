@@ -6,11 +6,21 @@
         <!-- Suburb -->
         <div class="mb-3">
             <label class="form-label h5 fw-semibold" for="suburb">Suburb (Optional)</label>
-            <input autocomplete="off" autofocus class="form-control" data-cy="suburb" id="suburb"
-                   placeholder="e.g., Ranoa"
-                   type = "text"
-                   th:name="suburb"
-                   th:value="${suburb}"/>
+            <div class="autocomplete-container" id="autocomplete-container">
+                <input autocomplete="off" autofocus class="form-control" data-cy="suburb" id="suburb"
+                       maxlength="1000"
+                       placeholder="e.g., Ranoa"
+                       th:attr="disabled=${editable != null and !editable} ? 'disabled' : null"
+                       th:name="suburb"
+                       th:value="${suburb}"
+                       type="text"/>
+                <!-- Hidden input for disabled field in case suburb is disabled -->
+                <input th:if="${editable != null and !editable}" th:name="suburb" th:value="${suburb}" type="hidden"/>
+                <small class="form-text text-muted">
+                    Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank">provided by
+                    OpenStreetMap</a>
+                </small>
+            </div>
         </div>
         <div class="alert alert-danger mt-2"
              role="alert" th:if="${suburbErrorMessage != null and #strings.trim(suburbErrorMessage) != ''}">
@@ -20,11 +30,14 @@
         <!-- City -->
         <div class="mb-3">
             <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
-            <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" placeholder="e.g., Sharia"
-                   type = "text"
+            <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" maxlength="1000"
+                   placeholder="e.g., Sharia"
+                   th:attr="disabled=${editable != null and !editable} ? 'disabled' : null"
                    th:name="city"
                    th:value="${city}"
+                   type="text"
             />
+            <input th:if="${editable != null and !editable}" th:name="city" th:value="${city}" type="hidden"/>
         </div>
         <div class="alert alert-danger mt-2"
              role="alert" th:if="${cityErrorMessage != null and #strings.trim(cityErrorMessage) != ''}">
@@ -34,7 +47,7 @@
             <span id="clientSideCityErrorMessage"></span>
         </div>
     </div>
-    <script th:src="@{/locationAutocomplete.js}"></script>
+    <script th:src="@{/javascript/jobLocationAutocomplete.js}"></script>
 
 </div>
 </body>

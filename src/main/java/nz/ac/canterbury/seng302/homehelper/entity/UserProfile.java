@@ -36,6 +36,15 @@ public class UserProfile {
     @Column()
     private UUID resetCode;
 
+    @Column(name = "points", nullable = false)
+    private Long points = 50L;
+
+    @Column(name = "ticket_balance", nullable = false)
+    private Long ticketBalance = 0L;
+
+    @Column(name = "last_daily_ticket_date")
+    private LocalDate lastDailyTicketDate;
+
     /**
      * The hashed version of the password
      */
@@ -59,11 +68,48 @@ public class UserProfile {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    @ManyToMany(mappedBy = "jobWorkers", fetch = FetchType.LAZY)
+    private List<JobPosting> jobsWorkedOn;
+
+
+    /**
+     * This column here is to make sure the user maintains consistent.
+     * While using it, each transaction that reads user data holds the value of the version property. (when fetching)
+     * Before the transaction wants to make an update, it checks the version property again. (calling .update() or .save())
+     * If the value has changed in the meantime, an OptimisticLockException is thrown.
+     * Otherwise, the transaction commits the update and increments a value version property.
+     * <p>
+     * DO NOT SET THE VALUE, SPRING JPA WILL HANDLE THE AUTOMATED SETTING
+     */
+    @Version
+    private long version;
+
     /**
      * Constructor required by JPA for entity instantiation
      **/
-    protected UserProfile() {
+    public UserProfile() {
         //JPA empty constructor
+    }
+
+    /**
+     * Creates a user object
+     *
+     * @param firstName  the string user first name
+     * @param lastName   the string user last name
+     * @param email      the string user email
+     * @param profilePic the string file name of the profile picture
+     * @param password   the hashed password of the user
+     * @param points     the number of points a user has
+     */
+    public UserProfile(String firstName, String lastName, String email, String profilePic, String password,
+                       Long points) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.profilePicFilePath = profilePic;
+        this.password = password;
+        this.renovationRecords = new ArrayList<>();
+        this.points = points;
     }
 
     /**
@@ -82,6 +128,9 @@ public class UserProfile {
         this.profilePicFilePath = profilePic;
         this.password = password;
         this.renovationRecords = new ArrayList<>();
+        this.points = 50L;
+        this.ticketBalance = 0L;
+        this.lastDailyTicketDate = LocalDate.now();
     }
 
     /**
@@ -91,8 +140,10 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
+     * @param points    the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp) {
+    public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp,
+                       Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -100,6 +151,7 @@ public class UserProfile {
         this.profilePicFilePath = null;
         this.createdTimestamp = createdTimestamp;
         this.renovationRecords = new ArrayList<>();
+        this.points = points;
     }
 
     /**
@@ -109,14 +161,16 @@ public class UserProfile {
      * @param lastName  the string user last name
      * @param email     the string user email
      * @param password  the hashed password of the user
+     * @param points    the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String password) {
+    public UserProfile(String firstName, String lastName, String email, String password, Long points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.profilePicFilePath = null;
         this.renovationRecords = new ArrayList<>();
+        this.points = points;
     }
 
     /**
@@ -137,7 +191,7 @@ public class UserProfile {
      * Converts user roles into Spring Security's "GrantedAuthority"
      * format.
      *
-     * @return the users authorities as a list of GrantedAuthority
+     * @return the user's authorities as a list of GrantedAuthority
      * which Spring Security can understand.
      */
 
@@ -183,6 +237,20 @@ public class UserProfile {
         profilePicFilePath = imagePath;
     }
 
+    public String getProfilePicWebPath() {
+        String userFilePath = this.getProfilePicFilePath();
+        if (userFilePath != null) {
+            String filePath = userFilePath.replace("\\", "/");
+            return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
+        } else {
+            return "/images/default_profile.png";
+        }
+    }
+
+    public List<JobPosting> getJobsWorkedOn() {
+        return jobsWorkedOn;
+    }
+
     public String getPassword() {
         return password;
     }
@@ -222,5 +290,33 @@ public class UserProfile {
 
     public void setResetPasswordCode(UUID resetCode) {
         this.resetCode = resetCode;
+    }
+
+    public Long getPoints() {
+        return points;
+    }
+
+    public void setPoints(Long points) {
+        this.points = points;
+    }
+
+    public Long getTicketBalance() {
+        return ticketBalance;
+    }
+
+    public void setTicketBalance(Long ticketBalance) {
+        this.ticketBalance = ticketBalance;
+    }
+
+    public LocalDate getLastDailyTicketDate() {
+        return lastDailyTicketDate;
+    }
+
+    /**
+     * Sets the day of when user last claimed their daily tickets.
+     * MUST BE IN PAST/CURRENT DATE
+     */
+    public void setLastDailyTicketDate(LocalDate lastDailyTicketDate) {
+        this.lastDailyTicketDate = lastDailyTicketDate;
     }
 }

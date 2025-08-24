@@ -5,9 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -53,7 +53,7 @@ public class RenovationJobControllerEditIntegrationTest {
     private final byte[] lessThanFiveMb = new byte[1];
     private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
     private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
@@ -74,10 +74,12 @@ public class RenovationJobControllerEditIntegrationTest {
     private RenovationService renovationService;
     @Autowired
     private RoomRepository roomRepository;
-    @Autowired
-    private UserService userService;
+
     @Autowired
     private JobService jobService;
+
+    @Autowired
+    private JobPostingService jobPostingService;
 
 
     @BeforeEach
@@ -140,7 +142,7 @@ public class RenovationJobControllerEditIntegrationTest {
     void testEditJob_RecordNotOwnedByUser_RedirectsToAllRenovations() throws Exception {
         saveUser();
         RenovationRecord user1Record = saveRecordForUserWithRooms();
-        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!"));
+        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!", 50L));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user2.getEmail(), "1234Test!"));
         String dueDate = "10/11/2101";
 
@@ -549,5 +551,27 @@ public class RenovationJobControllerEditIntegrationTest {
         Location renoLocation = renovationRecord.getLocation();
         Assertions.assertEquals(jobLocation.getCity(), renoLocation.getCity());
         Assertions.assertEquals(jobLocation.getSuburb(), renoLocation.getSuburb());
+    }
+
+    @Test
+    void TestCannotDeletePostedJobLocation_JobIsPosted_ErrorStopsLocationDeletion() throws Exception {
+        saveUser();
+        RenovationRecord user1Record = saveRecordForUserWithRooms();
+
+        Location testLocation = new Location("testAddress", "testSuburb", "testCity", "testPost", "testCountry");
+        renovationRecord.setLocation(testLocation);
+        renovationService.newRenovationRecord(renovationRecord);
+        String dueDate = "10/11/2101";
+        Job user1Job = jobService.createJob(renovationJob.getName(),
+                renovationJob.getDescription(), List.of(), dueDate, user1Record);
+        user1Job = jobService.updateJob(user1Job);
+
+        jobPostingService.createJobPosting(user1Job, 1, 1);
+        mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/edit/" + renovationRecord.getRenovationId() + "/" + user1Job.getJobId())
+                        .param("jobName", user1Job.getName())
+                        .param("jobDescription", user1Job.getDescription())
+                        .param("jobDate", "01/01/2090"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute(EDIT_JOB_GENERIC_ERROR_ATTRIBUTE, JOB_POSTING_NEEDS_LOCATION));
     }
 }

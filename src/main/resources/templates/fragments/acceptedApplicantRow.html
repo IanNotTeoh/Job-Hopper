@@ -1,0 +1,30 @@
+<div th:fragment="acceptedApplicantsRow (acceptedWorker)" xmlns:th="http://www.w3.org/1999/xhtml">
+    <div class="row g-3 py-3 border-bottom align-items-stretch">
+        <!-- Left side: profile and name -->
+        <div class="col-12 col-md-8 d-flex flex-column justify-content-start">
+            <!-- Profile Image + Name -->
+            <div class="d-flex align-items-center mb-2">
+                <a class="d-flex align-items-center text-decoration-none"
+                   th:href="@{'/profile/' + ${acceptedWorker.getId()}}"
+                   th:id="'candidate-clickable-' + ${acceptedWorker.getId()}">
+                    <div class="profile-image-container me-3">
+                        <img alt="Owner Profile"
+                             class="rounded-circle shadow-sm profileImage"
+                             th:src="@{${acceptedWorker.getUserProfileImagePath()}}">
+                    </div>
+                    <div class="fw-bold text-wrap text-break"
+                         th:id="'candidate-name' + ${acceptedWorker.getId()}"
+                         th:text="${acceptedWorker.getUserName()}">
+                        Applicant Name
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-start align-items-center">
+            <div>
+                <label class="form-label cancel-btn">Accepted</label>
+            </div>
+        </div>
+    </div>
+</div>

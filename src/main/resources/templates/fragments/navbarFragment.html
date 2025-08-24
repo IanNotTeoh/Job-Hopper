@@ -1,16 +1,43 @@
 <div th:fragment="navbar" xmlns:th="http://www.w3.org/1999/xhtml">
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@700&display=swap" rel="stylesheet">
     <script lang="javascript" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/sockjs-client/sockjs.min.js}"></script>
+    <script th:src="@{/webjars/stomp-websocket/stomp.min.js}"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}"></script>
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
 
+    <div id="subscription-list" style="display:none;"
+         th:each="sub : ${subscriptions}"
+         th:attr="
+         data-job-posting-id=${sub.jobPosting.jobPostingId},
+         data-role=${sub.type}
+       ">
+    </div>
+    <div id="js-context" th:attr="data-user-id=${userId}" hidden></div>
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top shadow-lg m-3 px-lg-5 px-md-5 px-5 py-3" id="navbar">
-        <!-- get user id -->
-        <span id="currentUserId" style="display:none;" th:data-user-id="${userId}"></span>
 
-        <img src="/css/images/logo.png" class="img-fluid" id="logo">
+    <!-- get user id -->
+        <span id="currentUserId" style="display:none;" th:data-user-id="${userId}" th:data-job-posting-id="${jobPostingId}"></span>
 
-        <a class="ps-0 navbar-brand navbar-header fs-1 fw-bold ps-lg-5 ps-md-2 ps-sm-1" id="text-0"
-            th:href="@{/main}">Home Helper</a>
+        <div class="d-flex align-items-center">
+            <!-- Title -->
+            <img src="/css/images/logo.png" class="img-fluid" id="logo">
+            <a class="ps-0 navbar-brand navbar-header fs-1 fw-bold ps-lg-5 ps-md-2 ps-sm-1" id="text-0"
+               th:href="@{/main}">Home Helper</a>
+            <!-- Bell visible only on mobile -->
+            <a class="notificationsIcon nav-link p-0 d-lg-none me-2" th:href="@{/notifications}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
+                     viewBox="0 0 16 16" class="bell">
+                    <path d="M8 16a2 2 0 0 0 1.985-1.75H6.015A2 2 0 0 0 8 16m6-6c0-1.098-.402-2.125-1.07-2.906V6a5.002 5.002 0 0 0-4-4.9V1a1 1 0 1 0-2 0v.1a5.002 5.002 0 0 0-4 4.9v1.094A4.978 4.978 0 0 0 2 10v1l-.854.854A.5.5 0 0 0 1.5 13h13a.5.5 0 0 0 .354-.854L14 11z"/>
+                </svg>
+                <span class="notification-badge"
+                      id ="notifications_number_small"
+                      th:classappend="${notificationCount == null or notificationCount == 0} ? ' d-none' : ''"
+                      th:text="${notificationCount > 99 ? '99+' : notificationCount}">
+                </span>
+            </a>
+
+        </div>
 
         <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
                 class="navbar-toggler"
@@ -62,6 +89,27 @@
                     </div>
                 </li>
 
+                <li class="nav-item active">
+                    <a class="nav-link text-white fs-lg-4 fs-md-5 fs-sm-7"
+                       id="rabbitHole-link"
+                       th:href="@{/jackpot/{id}(id=${userId})}">
+                        Rabbit Hole
+                    </a>
+                </li>
+
+                <!-- Notifications -->
+                <li class="nav-item d-none d-lg-flex align-items-center me-3">
+                    <a class="notificationsIcon nav-link p-0" th:href="@{/notifications}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
+                             viewBox="0 0 16 16" class="bell">
+                            <path d="M8 16a2 2 0 0 0 1.985-1.75H6.015A2 2 0 0 0 8 16m6-6c0-1.098-.402-2.125-1.07-2.906V6a5.002 5.002 0 0 0-4-4.9V1a1 1 0 1 0-2 0v.1a5.002 5.002 0 0 0-4 4.9v1.094A4.978 4.978 0 0 0 2 10v1l-.854.854A.5.5 0 0 0 1.5 13h13a.5.5 0 0 0 .354-.854L14 11z"/>
+                        </svg>
+                        <span class="notification-badge" id="notifications_number_desktop"
+                              th:classappend="${notificationCount == null or notificationCount == 0} ? ' d-none' : ''"
+                              th:text="${notificationCount > 99 ? '99+' : notificationCount}"> </span>
+        </span>
+                    </a>
+                </li>
                 <!-- Profile dropdown and display -->
                 <li
                         class="nav-item dropdown custom-nav-dropdown fs-lg-4 fs-md-5 fs-sm-7 me-5" th:if="${loggedIn}">
@@ -74,6 +122,19 @@
                                  class="rounded-circle"
                                  id="profileImage"
                                  th:src="@{${navProfileImage}}"/>
+                        </div>
+                        <div class="d-flex flex-column text-white lh-sm mt-2 ms-2 mb-2">
+                            <span class="text-white" th:text="${#strings.abbreviate(navBarUsername, 20)}"></span>
+                            <span class="d-flex align-items-center gap-1">
+                                <svg class="bi bi-coin navbar-points-icon " fill="currentColor" height="20"
+                                     viewBox="0 0 16 16"
+                                     width="20" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                </svg>
+                                <span class="small-point-text" id="navBarPointsDisplay" th:text="${points}">0</span>
+                            </span>
                         </div>
                     </a>
                     <ul aria-labelledby="profileDropdown"

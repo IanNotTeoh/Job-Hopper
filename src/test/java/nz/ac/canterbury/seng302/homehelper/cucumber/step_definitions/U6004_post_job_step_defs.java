@@ -2,41 +2,36 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.RenovationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 
-import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
-
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Objects;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -66,11 +61,11 @@ public class U6004_post_job_step_defs {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private JobRepository jobRepository;
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
 
     private RenovationRecord savedRenovation;
     private String dueDate;
-    private Job job;
-    private MockMvc mockMvc;
     private String suburb;
     private String redirectUrl;
     private String numWorkers;
@@ -80,10 +75,12 @@ public class U6004_post_job_step_defs {
 
     @Before("@post-job")
     public void setupMockMvc() {
+        userRepository.deleteAll();
+        subscriptionRepository.deleteAll();
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
 
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisRecord(anyLong(), anyLong())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
@@ -91,6 +88,7 @@ public class U6004_post_job_step_defs {
 
     @After("@post-job")
     public void cleanUpJobEntities() {
+        subscriptionRepository.deleteAll();
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
     }
@@ -103,11 +101,11 @@ public class U6004_post_job_step_defs {
         LocalDate futureDate = LocalDate.now().plusDays(5);
         dueDate = futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-        job = jobService.createJob("job1", "jobDetails", new ArrayList<>(), dueDate, savedRenovation);
+        cucumberTestContext.currentJob = jobService.createJob("job1", "jobDetails", new ArrayList<>(), dueDate, savedRenovation);
 
-        mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
+        cucumberTestContext.mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        job.getJobId())
+                        cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("jobDetails"))
@@ -122,15 +120,15 @@ public class U6004_post_job_step_defs {
 
     @Then("I am asked to provide the number of people wanted for the job,the point value of the job,location")
     public void iShouldBePromptedToProvideRequiredFields() throws Exception {
-        mockMvc.perform(post("/job/post/{userId}/{jobId}",
+        cucumberTestContext.mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
-                        job.getJobId())
+                        cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("cityErrorMessage"))
                 .andExpect(model().attributeExists("pointsErrorMessage"))
                 .andExpect(model().attributeExists("numWorkersErrorMessage"))
-                .andExpect(view().name("jobDetails"));
+                .andExpect(view().name("postJob"));
     }
 
     // AC 5
@@ -141,7 +139,7 @@ public class U6004_post_job_step_defs {
 
     @When("the suburb contains non-valid characters")
     public void the_suburb_contains_non_valid_characters() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -164,7 +162,7 @@ public class U6004_post_job_step_defs {
 
     @When("I try to post the job with invalid input")
     public void my_input_contains_non_valid_characters() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -195,7 +193,7 @@ public class U6004_post_job_step_defs {
 
     @When("I try to post the job with invalid points")
     public void point_value_contains_non_valid_characters() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.post("/job/post/" +
                                 cucumberTestContext.currentUser.getUid() + "/" +
                                 cucumberTestContext.currentJob.getJobId())
                         .with(csrf())
@@ -220,14 +218,14 @@ public class U6004_post_job_step_defs {
 
     @When("I enter valid inputs and try to post the job")
     public void i_enter_valid_inputs_and_try_to_post_the_job() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
-                cucumberTestContext.currentUser.getUid(),
-                job.getJobId())
-                .with(csrf())
-                .param("jobPoints", "10")
-                .param("numWorkers", "45")
-                .param("suburb", "suburb")
-                .param("city", "city"))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
+                        cucumberTestContext.currentUser.getUid(),
+                        cucumberTestContext.currentJob.getJobId())
+                        .with(csrf())
+                        .param("jobPoints", "10")
+                        .param("numWorkers", "1")
+                        .param("suburb", "suburb")
+                        .param("city", "city"))
                 .andExpect(status().is3xxRedirection()).andReturn();
 
         redirectUrl = cucumberTestContext.currentMvcResult.getResponse().getRedirectedUrl();
@@ -235,12 +233,12 @@ public class U6004_post_job_step_defs {
 
     @Then("the job should be successfully marked as {string}")
     public void theJobShouldBeSuccessfullyMarkedAs(String expectedStatus) throws Exception {
-        MvcResult getResult = mockMvc.perform(get(redirectUrl).with(csrf()))
+        MvcResult getResult = cucumberTestContext.mockMvc.perform(get(redirectUrl).with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String content = getResult.getResponse().getContentAsString();
-        ModelMap modelMap = getResult.getModelAndView().getModelMap();
+        ModelMap modelMap = Objects.requireNonNull(getResult.getModelAndView()).getModelMap();
 
         assertThat(content, containsString(expectedStatus));
         assertEquals(true, modelMap.getAttribute("isPosted"));
@@ -248,13 +246,13 @@ public class U6004_post_job_step_defs {
 
     @Given("the job to post already has a city {string} and suburb {string}")
     public void the_job_to_post_already_has_a_city_and_suburb(String city, String suburb) {
-        cucumberTestContext.currentJob.setLocation(new Location(null, suburb, city, null, null));
+        cucumberTestContext.currentJob.setLocation(new Location(suburb, city));
         jobService.updateJob(cucumberTestContext.currentJob);
     }
 
     @When("I navigate to the job posting form")
     public void i_navigate_to_the_job_posting_form() throws Exception {
-        cucumberTestContext.currentMvcResult = mockMvc.perform(get("/renovation/{userId}/job/{jobId}",
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/job/post/{userId}/{jobId}",
                         cucumberTestContext.currentUser.getUid(),
                         cucumberTestContext.currentJob.getJobId())
                         .with(csrf()))
@@ -264,8 +262,16 @@ public class U6004_post_job_step_defs {
 
     @Then("the job posting location will be defaulted and prefilled to the job's city {string} and suburb {string}")
     public void the_job_posting_location_will_be_defaulted_and_prefilled_to_the_job_s_city_and_suburb(String city, String suburb) {
-        ModelMap modelMap = cucumberTestContext.currentMvcResult.getModelAndView().getModelMap();
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
         assertEquals(city, modelMap.get("city"));
         assertEquals(suburb, modelMap.get("suburb"));
+    }
+
+    @And("I am unable to edit the job posting location")
+    public void i_am_unable_to_edit_the_job_posting_location() {
+        ModelMap modelMap = Objects.requireNonNull(cucumberTestContext.currentMvcResult.getModelAndView()).getModelMap();
+        assertNotNull(modelMap);
+        assertSame(Boolean.FALSE, modelMap.get("editable"));
     }
 }

@@ -1,0 +1,229 @@
+#jackpotTextContainer {
+    z-index: 9999;
+    pointer-events: none;
+}
+
+#rabbitLayer {
+    z-index: 9998;;
+    pointer-events: none;
+}
+
+#jackpotTextContainer svg {
+    width: 100%;
+    height: auto;
+    max-width: 80vw;
+}
+
+#jackpotOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 9990; /* one lower than the rest of the animation elements */
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    align-items: center;
+}
+
+#jackpotCoins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9992; /* below rabbit/text layers */
+}
+
+.jackpot-coin {
+    width: 10vw;
+    position: fixed;
+    aspect-ratio: 1 / 1;
+    background-image: url('../images/coin.svg');
+    background-size: cover;
+    pointer-events: none;
+}
+
+.jackpot-rabbit {
+    width: 25vw;
+    height: auto;
+    left: 50%;
+    top: 50%;
+    position: fixed;
+    pointer-events: none
+}
+
+.jackpot-text {
+    width: 110vw;
+    height: auto;
+    left: 50%;
+    top: 50%;
+    position: fixed;
+    pointer-events: none
+}
+
+:root {
+    --wheel-size: 60vmin;
+    --pointer-w: 2vmin;
+    --pointer-h: 2vmin;
+    --pointer-overlap: 0.8vmin;
+}
+
+.wheel-wrap {
+    position: relative;
+    width: var(--wheel-size);
+    height: var(--wheel-size);
+    pointer-events: none;
+    margin-inline: auto;
+}
+
+.wager-button {
+    color: #5699e3;
+    border: 2px solid #5699e3;
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.wager-button:hover {
+    background-color: #5699e3;
+    color: white;
+    transform: scale(1.1);
+}
+
+.wheel-column {
+    background-color: #001A59;
+    /*background-color: #DDE3EC;*/
+}
+
+.gambling-wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-image: conic-gradient(
+        /*ChatGPT helped to generate the segments*/ /* Segment 0  - jackpot */ gold 0deg 12deg,
+                /* Segment 1  - 0x */ gray 12deg 24deg,
+                /* Segment 2  - 0.5x */ lightblue 24deg 36deg,
+                /* Segment 3  - 1.5x */ lightgreen 36deg 48deg,
+                /* Segment 4  - 2x */ orange 48deg 60deg,
+                /* Segment 5  - 0x */ gray 60deg 72deg,
+                /* Segment 6  - 0.5x */ lightblue 72deg 84deg,
+                /* Segment 7  - 1.5x */ lightgreen 84deg 96deg,
+                /* Segment 8  - 2x */ orange 96deg 108deg,
+                /* Segment 9  - 0x */ gray 108deg 120deg,
+                /* Segment 10 - 0.5x */ lightblue 120deg 132deg,
+                /* Segment 11 - 1.5x */ lightgreen 132deg 144deg,
+                /* Segment 12 - 1.7x */ purple 144deg 156deg,
+                /* Segment 13 - 2x */ orange 156deg 168deg,
+                /* Segment 14 - 0x */ gray 168deg 180deg,
+                /* Segment 15 - 0.5x */ lightblue 180deg 192deg,
+                /* Segment 16 - 1.5x */ lightgreen 192deg 204deg,
+                /* Segment 17 - 2x */ orange 204deg 216deg,
+                /* Segment 18 - 0x */ gray 216deg 228deg,
+                /* Segment 19 - 0.5x */ lightblue 228deg 240deg,
+                /* Segment 20 - 1.5x */ lightgreen 240deg 252deg,
+                /* Segment 21 - 2x */ orange 252deg 264deg,
+                /* Segment 22 - 0x */ gray 264deg 276deg,
+                /* Segment 23 - 0.5x */ lightblue 276deg 288deg,
+                /* Segment 24 - 3x */ #b10026 288deg 300deg,
+                /* Segment 25 - 1.5x */ lightgreen 300deg 312deg,
+                /* Segment 26 - 2x */ orange 312deg 324deg,
+                /* Segment 27 - 0x */ gray 324deg 336deg,
+                /* Segment 28 - 0.5x */ lightblue 336deg 348deg,
+                /* Segment 29 - 0x */ gray 348deg 360deg
+    );
+}
+
+.badge-jackpot {
+    border-bottom-color: gold !important;
+}
+
+.badge-0x {
+    border-bottom-color: gray !important;
+}
+
+.badge-05x {
+    border-bottom-color: lightblue !important;
+}
+
+.badge-15x {
+    border-bottom-color: lightgreen !important;
+}
+
+.badge-2x {
+    border-bottom-color: orange !important;
+}
+
+.badge-17x {
+    border-bottom-color: purple !important;
+}
+
+.badge-3x {
+    border-bottom-color: #b10026 !important;
+}
+
+/*pointer made with the aid of chat gpt*/
+.wheel-pointer {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    /* sit just above the rim: negative = above wrapper, then push down a tad */
+    top: calc(-1 * var(--pointer-h) + var(--pointer-overlap));
+    width: 0;
+    height: 0;
+    border-left: calc(var(--pointer-w) / 2) solid transparent;
+    border-right: calc(var(--pointer-w) / 2) solid transparent;
+    border-top: var(--pointer-h) solid crimson; /* points down */
+    pointer-events: none;
+}
+
+.jackpot-left-column-section {
+    background-color: #DDE3EC;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.jackpot-pool-section {
+    background-color: #001A59;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.jackpot-pool-text {
+    color: #D4AF37 !important;
+}
+
+.spin-button {
+    background-color: #5699e3;
+    color: white;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.spin-button:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
+}
+
+.ticket-icon {
+    color: #001A59 !important;
+}
+
+
+#spinErrorDisplay {
+    white-space: pre-line;
+}
+
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}

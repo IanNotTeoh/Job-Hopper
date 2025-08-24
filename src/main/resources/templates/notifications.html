@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <script src="/webjars/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="/webjars/stomp-websocket/2.3.4/stomp.min.js"></script>
+    <script th:src="@{/javascript/notificationWebSocket.js}"></script>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <script th:src="@{/webjars/sockjs-client/1.5.1/sockjs.min.js}"></script>
+    <script th:src="@{/webjars/stomp-websocket/2.3.4/stomp.min.js}"></script>
+    <script defer th:src="@{/javascript/notificationWebSocket.js}"></script>
+    <script defer th:src="@{/javascript/notificationsPanelToggle.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/notification.css}">
+    <title>Notifications</title>
+</head>
+<body>
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div class="container mt-lg-1" id="pageWithNavbar">
+    <h1>My Notifications</h1>
+    <div class="row row-cols-1 row-cols-xxl-3 g-3 text-center mt-3">
+        <!-- Today -->
+        <section class="col">
+            <button aria-controls="notif-today"
+                    aria-expanded="true"
+                    class="btn w-100 fw-bold mb-2"
+                    data-bs-target="#notif-today"
+                    data-bs-toggle="collapse"
+                    data-collapse-group="notif">Today
+                <span class="arrow">▴</span>
+            </button>
+            <div class="collapse show notif-collapse" id="notif-today">
+                <div class="border p-3 rounded bg-light panel-scroll mb-lg-5mb-xl-5 mg-md-3 mb-2">
+                    <div th:if="${notificationsToday == null or #lists.isEmpty(notificationsToday)}">
+                        <p class="mb-0" data-empty-notif>No notifications today</p>
+                    </div>
+                    <div th:if="${notificationsToday != null and !#lists.isEmpty(notificationsToday)}"
+                         th:each="notificationToday : ${notificationsToday}">
+                        <div class="row mx-0">
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
+                                notification=${notificationToday},
+                                job=${notificationToday.jobPosting.associatedJob},
+                                allJobPicPaths=${allJobPicPaths})}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yesterday -->
+        <section class="col">
+            <button aria-controls="notif-yesterday"
+                    aria-expanded="true"
+                    class="btn w-100 fw-bold mb-2"
+                    data-bs-target="#notif-yesterday"
+                    data-bs-toggle="collapse"
+                    data-collapse-group="notif">Yesterday
+                <span class="arrow">▴</span>
+            </button>
+            <div class="collapse show notif-collapse" id="notif-yesterday">
+                <div class="border p-3 rounded bg-light panel-scroll">
+                    <div th:if="${notificationsYesterday == null or #lists.isEmpty(notificationsYesterday)}">
+                        <p class="mb-0">No notifications from yesterday</p>
+                    </div>
+                    <div th:if="${notificationsYesterday != null and !#lists.isEmpty(notificationsYesterday)}"
+                         th:each="notificationYesterday : ${notificationsYesterday}">
+                        <div class="row mx-0">
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
+                                notification=${notificationYesterday},
+                                job=${notificationYesterday.jobPosting.associatedJob},
+                                allJobPicPaths=${allJobPicPaths})}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Older -->
+        <section class="col">
+            <button aria-controls="notif-older"
+                    aria-expanded="true"
+                    class="btn w-100 fw-bold mb-2"
+                    data-bs-target="#notif-older"
+                    data-bs-toggle="collapse"
+                    data-collapse-group="notif">Older
+                <span class="arrow">▴</span>
+            </button>
+            <div class="collapse show notif-collapse" id="notif-older">
+                <div class="border p-3 rounded bg-light panel-scroll">
+                    <div th:if="${notificationsOlder == null or #lists.isEmpty(notificationsOlder)}">
+                        <p class="mb-0">No older notifications</p>
+                    </div>
+                    <div th:if="${notificationsOlder != null and !#lists.isEmpty(notificationsOlder)}"
+                         th:each="notificationOlder : ${notificationsOlder}">
+                        <div class="row mx-0">
+                            <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
+                                notification=${notificationOlder},
+                                job=${notificationOlder.jobPosting.associatedJob},
+                                allJobPicPaths=${allJobPicPaths})}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

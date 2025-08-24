@@ -1,19 +1,18 @@
 <div th:fragment="postJobConfirmModal">
     <div aria-hidden="true" class="modal fade" id="PostJobConfirm" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <form class="modal-content m-3" method="post"
                   th:action="@{/job/post/{id}/{jobId}/confirm (id=${userId}, jobId=${jobId})}">
-                <div class="modal-header flex-column align-items-start jobPosting.setLocation(location);
-">
+                <div class="modal-header flex-column align-items-start">
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1 p-3">
                         Confirm Post Job -
-                        <span class="fw-normal p-3" th:text="${job.getName}"></span>
+                        <span class="fw-normal p-3 break-long-text" th:text="${#strings.abbreviate(job.getName, 25)}"></span>
                     </h1>
                     <!-- Job Renovation -->
                     <p class="card-text text-muted small mt-1 mb-2 p-3">
                         <strong>Renovation: </strong>
-                        <span th:text="${job.getRenovationRecord.getName}"></span>
+                        <span th:text="${#strings.abbreviate(job.getRenovationRecord.getName, 25)}"></span>
                     </p>
                 </div>
 
@@ -25,12 +24,11 @@
                                      th:insert="~{fragments/icon-selector :: iconSelector(job=${job}, userId=${userId}, _csrf=${_csrf})}">
                                 </div>
                                 <div class="overflow-hidden"
-                                     id="jobImageCardContainer">
-                                    <img alt="Room Image"
+                                     id="jobImageCardContainer"
+                                     th:with="imagePath=${(images != null and !images.isEmpty()) ? images[0] : '/images/default_job.png'}">
+                                    <img alt="Room"
                                          class="img-fluid w-100 h-100 object-fit-cover"
-                                         th:src="@{${(images[0] != null)
-                                             ? images[0]
-                                             : '/css/images/default_job.png'}}">
+                                         th:src="@{${imagePath}}">
                                 </div>
                             </div>
 
@@ -38,23 +36,23 @@
                                 <div class="mt-1 d-flex align-items-center text-muted small ms-auto">
                                     <!-- Location Icon shown only if city exists -->
                                     <svg class="bi bi-geo-alt-fill me-1" fill="currentColor"
-                                         th:if="${city != null and !city.isEmpty()}"
-                                         height="16" width="16" viewBox="0 0 16 16"
+                                         height="16"
+                                         th:if="${city != null and !city.isEmpty()}" viewBox="0 0 16 16" width="16"
                                          xmlns="http://www.w3.org/2000/svg">
                                         <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10z"/>
                                         <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
                                     </svg>
                                     <span th:if="${suburb != null and !suburb.isEmpty() and city != null and !city.isEmpty()}"
-                                          th:text="${#strings.abbreviate(suburb, 20) + ', ' + #strings.abbreviate(city, 20)}"></span>
+                                          th:text="${#strings.abbreviate(suburb, 15) + ', ' + #strings.abbreviate(city, 15)}"></span>
 
                                     <span th:if="${city != null and !city.isEmpty() and (suburb == null or suburb.isEmpty())}"
                                           th:text="${#strings.abbreviate(city, 25)}"></span>
 
-                                    <input type="hidden" name="suburb" th:value="${suburb}" />
-                                    <input type="hidden" name="city" th:value="${city}" />
+                                    <input name="suburb" th:value="${suburb}" type="hidden"/>
+                                    <input name="city" th:value="${city}" type="hidden"/>
                                 </div>
                                 <h5 class="card-title mb-2 mt-2" style="max-width: 100%; word-break: break-word">
-                                    <span th:text="${job.getName()}"></span>
+                                    <span th:text="${#strings.abbreviate(job.getName(), 25)}"></span>
                                 </h5>
                                 <div class="d-flex gap-4 align-items-center mb-3 mt-auto">
                                     <!-- Job Points -->
@@ -66,8 +64,8 @@
                                             <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
                                             <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
                                         </svg>
-                                        <span th:text="${jobPoints}">0</span>&nbsp;Points
-                                        <input type="hidden" name="jobPoints" th:value="${jobPoints}" />
+                                        <span th:text="${jobPoints != null ? jobPoints : 0}"></span>&nbsp;Points
+                                        <input name="jobPoints" th:value="${jobPoints}" type="hidden"/>
                                     </span>
                                     <!-- Job Workers -->
                                     <span class="card-text text-muted small d-flex align-items-center">
@@ -77,8 +75,8 @@
                                             <path d="M8 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
                                             <path d="m5.93 6.704-.846 8.451a.768.768 0 0 0 1.523.203l.81-4.865a.59.59 0 0 1 1.165 0l.81 4.865a.768.768 0 0 0 1.523-.203l-.845-8.451A1.5 1.5 0 0 1 10.5 5.5L13 2.284a.796.796 0 0 0-1.239-.998L9.634 3.84a.7.7 0 0 1-.33.235c-.23.074-.665.176-1.304.176-.64 0-1.074-.102-1.305-.176a.7.7 0 0 1-.329-.235L4.239 1.286a.796.796 0 0 0-1.24.998l2.5 3.216c.317.316.475.758.43 1.204Z"/>
                                         </svg>
-                                        <span th:text="${numWorkers}">0</span>&nbsp;Workers
-                                        <input type="hidden" name="numWorkers" th:value="${numWorkers}" />
+                                        <span th:text="${numWorkers != null ? numWorkers : 0}"></span>&nbsp;Workers
+                                        <input name="numWorkers" th:value="${numWorkers}" type="hidden"/>
                                     </span>
                                 </div>
 
@@ -102,9 +100,8 @@
                         </svg>
                         Post Job
                     </button>
-                    <a class="btn btn-lg btn-outline-primary px-4 px-md-5 px-lg-6"
-                       th:href="@{/renovation/{userId}/job/{jobId}(userId=${userId}, jobId=${jobId})}"
-                       id="secondary">
+                    <a class="btn btn-lg btn-outline-primary cancel-button px-4 px-md-5 px-lg-6"
+                       id="cancelConfirmationBtn">
                         Cancel
                     </a>
                 </div>

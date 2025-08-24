@@ -21,10 +21,11 @@ public class ValidationMessages {
     /**
      * This is for errors relating to newPassword
      */
-    public static final String ERROR_DIRECTION_MESSAGE = "To return to the Main Page, please click the HomeHelper logo at the top of the screen.";
+    public static final String ERROR_DIRECTION_MESSAGE = "The requested page could not be found.";
     public static final String PASSWORD_ERROR_ATTRIBUTE = "passwordErrorMessage";
     public static final String REPASSWORD_ERROR_ATTRIBUTE = "rePasswordErrorMessage";
     public static final String FILE_ERROR_ATTRIBUTE = "fileErrorMessage";
+    public static final String EDIT_JOB_GENERIC_ERROR_ATTRIBUTE = "editJobGenericErrorMessage";
     public static final String RENOVATION_ROOM_ERROR_ATTRIBUTE = "roomErrorMessage";
     public static final String RENOVATION_NAME_ERROR_ATTRIBUTE = "renovationNameErrorMessage";
     public static final String RENOVATION_DESC_ERROR_ATTRIBUTE = "renovationDescErrorMessage";
@@ -77,6 +78,7 @@ public class ValidationMessages {
     public static final String JOB_IMAGE_COUNT_LIMIT_EXCEEDED = "You can upload a maximum of 3 images";
     public static final String JOB_NAME_ERROR_ATTRIBUTE = "jobNameErrorMessage";
     public static final String JOB_DESCRIPTION_ERROR_ATTRIBUTE = "jobDescriptionErrorMessage";
+    public static final String JOB_APPLICATION_MESSAGE_ERROR = "jobApplicationMessageError";
     public static final String INVALID_JOB_NAME_LENGTH = "Job name cannot be longer than 55 characters";
     public static final String INVALID_STREET_ADDRESS_NAME = "Street address contains invalid characters.";
     public static final String INVALID_SUBURB_NAME = "Suburb contains invalid characters.";
@@ -103,18 +105,33 @@ public class ValidationMessages {
     public static final String CITY_MAX_CHAR_EXCEEDED = "City cannot be longer than 50 characters";
     public static final String POSTCODE_MAX_CHAR_EXCEEDED = "Postcode cannot be longer than 16 characters";
     public static final String COUNTRY_MAX_CHAR_EXCEEDED = "Country cannot be longer than 57 characters";
-    private ValidationMessages() {
-        throw new IllegalStateException("Utility class");
-    }
     /**
      * Job errors
      */
     public static final String INVALID_POINTS_FORMAT = "Number of points contains invalid characters.";
     public static final String POINTS_OUT_OF_BOUNDS = "Number of points must be between 1 and 100 (inclusive).";
     public static final String POINTS_EMPTY_ERROR = "Number of points cannot be empty.";
-    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people contains invalid characters.";
+    public static final String INVALID_NUM_PEOPLE_FORMAT = "Number of people must be an integer.";
     public static final String NUM_WORKERS_OUT_OF_BOUNDS = "Number of people must be between 1 and 100 (inclusive).";
     public static final String NUM_WORKERS_EMPTY_ERROR = "Number of people cannot be empty.";
     public static final String JOB_NUM_WORKERS_ERROR_ATTRIBUTE = "numWorkersErrorMessage";
     public static final String JOB_POINTS_ERROR_ATTRIBUTE = "pointsErrorMessage";
+    public static final String INVALID_JOB_APPLICATION_MESSAGE_LENGTH = "Job application message must not exceed 150 characters.";
+    public static final String MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR = "The number of people needed for this job has been met.";
+    public static final String PEOPLE_ACCEPTED_ERROR_ATTRIBUTE = "numWorkersAcceptedForJobErrorMessage";
+    public static final String JOB_ALREADY_APPLIED = "You have already applied to this job";
+    public static final String JOB_ALREADY_COMPLETED = "This job is already completed";
+    public static final String JOB_POSTING_NEEDS_LOCATION = "This job is posted and requires a location";
+    public static final String INSUFFICIENT_POINTS_ERROR = "You do not have enough points";
+    /**
+     * Gambling errors
+     */
+    public static final String WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance";
+    public static final String NEED_AT_LEAST_ONE_TICKET_ERROR = "You need at least 1 ticket to spin";
+    public static final String INVALID_WAGER_TYPE = "Your wager must be a non-zero positive whole number";
+    public static final String INVALID_SPIN_REQUEST = "Invalid Spin Request";
+
+    private ValidationMessages() {
+        throw new IllegalStateException("Utility class");
+    }
 }

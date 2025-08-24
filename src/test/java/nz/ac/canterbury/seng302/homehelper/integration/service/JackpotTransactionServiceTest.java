@@ -1,0 +1,93 @@
+package nz.ac.canterbury.seng302.homehelper.integration.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Jackpot;
+import nz.ac.canterbury.seng302.homehelper.repository.JackpotRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JackpotTransactionService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.annotation.DirtiesContext;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+public class JackpotTransactionServiceTest {
+    private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
+    private static final Long JACKPOT_STARTING_VALUE = 10000L;
+
+    @Autowired
+    private JackpotTransactionService jackpotTransactionService;
+    @Autowired
+    private JackpotRepository jackpotRepository;
+    @MockBean
+    private JavaMailSender javaMailSender;
+
+    @BeforeEach
+    void setUp() {
+        Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(JACKPOT_STARTING_VALUE)));
+        jackpot.setAmount(JACKPOT_STARTING_VALUE);
+        jackpotRepository.save(jackpot);
+    }
+
+    @Test
+    void TestAddToJackpotPool_HighTraffic_TransactionWasAtomic() throws Exception {
+        final int threads = 32;
+        final int opsPerThread = 200;
+        final long addOneToJackpotPerThread = 1L;
+        final long expectedAmountAddedToJackpot = threads * opsPerThread * addOneToJackpotPerThread;
+
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch done = new CountDownLatch(threads);
+
+        List<Throwable> failures = Collections.synchronizedList(new ArrayList<>());
+        // method to simulate high traffic provided by chatgpt and modified by tester
+        for (int t = 0; t < threads; t++) {
+            pool.submit(() -> {
+                ready.countDown();
+                try {
+                    start.await();
+                    for (int i = 0; i < opsPerThread; i++) {
+                        try {
+                            jackpotTransactionService.addToPool(addOneToJackpotPerThread);
+                        } catch (Throwable ex) {
+                            failures.add(ex);
+                        }
+                    }
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    failures.add(ie);
+                } finally {
+                    done.countDown();
+                }
+            });
+        }
+        ready.await(5, TimeUnit.SECONDS);
+        start.countDown();
+        done.await(30, TimeUnit.SECONDS);
+        pool.shutdownNow();
+
+        Assertions.assertTrue(failures.isEmpty(), failures.toString());
+
+        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(expectedAmountAddedToJackpot + JACKPOT_STARTING_VALUE, finalAmount);
+    }
+
+    @Test
+    void TestResetJackpotPool_NoTraffic_JackpotResetToZero() throws Exception {
+        Assertions.assertEquals(JACKPOT_STARTING_VALUE, jackpotTransactionService.getJackpotCountAndResetToZero());
+        Assertions.assertEquals(0, jackpotTransactionService.getCurrentJackpotAmount());
+    }
+}

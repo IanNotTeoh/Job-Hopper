@@ -57,7 +57,7 @@ Default users (use to login for testing purposes):
 
 Home page link: http://localhost:8080/index
 
-## External APIs
+## External APIs / Libraries
 
 #### GeoAPIFY
 - This is used for location autocomplete and IP Geolocation
@@ -67,6 +67,12 @@ Home page link: http://localhost:8080/index
 
 #### Perspective API
 - This is used for tag moderation to prevent profanity.
+
+#### Spring WebSockets
+- This is used for our notification system, for users to subscribe and listen to different channels.
+
+#### GSAP and AnimeJS
+- This is used for animations related to the jackpot.
 
 ## How to run tests
 
@@ -100,6 +106,9 @@ Home page link: http://localhost:8080/index
 - [Registration email](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Registration-Email-Spike-1)
 - [Location Autocomplete API](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Location%20Autocomplete%20API)
 - [API Rate Limiter](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/API%20Rate%20Limiter%20Spike)
+- [Perspective API Docs](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Perspective%20API%20Spike)
+- [Spring Websockets Docs](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Spring%20WebSocket%20Spike)
+- [GSAP and AnimeJS Docs](https://eng-git.canterbury.ac.nz/seng302-2025/team-600/-/wikis/Spin-animation-implementation-of-wheel-Spike)
 
 #### Licensing
 

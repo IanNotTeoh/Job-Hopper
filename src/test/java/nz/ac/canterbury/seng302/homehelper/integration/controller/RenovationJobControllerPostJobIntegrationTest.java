@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,9 @@ import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.util.AssertionErrors.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -34,10 +38,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationJobControllerPostJobIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;
@@ -55,6 +59,8 @@ class RenovationJobControllerPostJobIntegrationTest {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private RenovationRepository renovationRepository;
+    @Autowired
+    private UserService userService;
 
     @BeforeEach
     void resetRepository() {
@@ -77,6 +83,43 @@ class RenovationJobControllerPostJobIntegrationTest {
     }
 
     @Test
+    void testGetSubmitPostJobForm_UserNotLoggedIn_RedirectedToLoginPage() throws Exception {
+        userRepository.save(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/login"));
+    }
+
+    @Test
+    void testGetSubmitPostJobForm_JobNotOwnedByUser_RedirectedToLoginPage() throws Exception {
+        saveUser(validUser);
+        userRepository.save(otherUser);
+        renovationRecord.setUserProfile(otherUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setLocation(new Location("default suburb", "default city"));
+        jobRepository.save(testJob);
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/"));
+    }
+
+    @Test
+    void testGetSubmitPostJobForm_JobHasLocation_LocationFormPrefilledAndLocked() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        testJob.setLocation(new Location("default suburb", "default city"));
+        jobRepository.save(testJob);
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("editable", false))
+                .andExpect(model().attribute("suburb", "default suburb"))
+                .andExpect(model().attribute("city", "default city"));
+    }
+
+    @Test
     void testSubmitPostJobForm_WithValidInput_ConfirmationPopup() throws Exception {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
@@ -90,8 +133,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", false))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", true))
                 .andExpect(model().attribute("jobPoints", testPoints))
                 .andExpect(model().attribute("numWorkers", testWorkers))
@@ -133,8 +175,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "")
                         .param("city", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andReturn();
@@ -159,8 +200,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT));
@@ -180,8 +220,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS));
@@ -201,8 +240,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT));
@@ -222,8 +260,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Somewhere in Nevada")
                         .param("city", "Nevada Central"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS));
@@ -234,7 +271,7 @@ class RenovationJobControllerPostJobIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        String testPoints = "19";
+        String testPoints = "2";
         String testWorkers = "23";
 
         mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())
@@ -245,8 +282,8 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
-        Assertions.assertNotNull(testJobPosting);
-        Location location = testJobPosting.get().getLocation();
+        Assertions.assertTrue(testJobPosting.isPresent());
+        Location location = testJobPosting.get().getAssociatedJob().getLocation();
         Assertions.assertEquals("Somewhere in Nevada", location.getSuburb());
         Assertions.assertEquals("Nevada Central", location.getCity());
     }
@@ -265,8 +302,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Nowhere in Nevada")
                         .param("city", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, CITY_EMPTY));
@@ -286,8 +322,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Nowhere in Nevada")
                         .param("city", "Nexu$ Core"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(CITY_ERROR_ATTRIBUTE, INVALID_CITY_NAME));
@@ -307,34 +342,10 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("suburb", "Bad Suburb!")
                         .param("city", "Nevada North"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jobDetails"))
-                .andExpect(model().attribute("repopulateFields", true))
+                .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", false))
                 .andExpect(model().attribute("isPosted", false))
                 .andExpect(model().attribute(SUBURB_ERROR_ATTRIBUTE, INVALID_SUBURB_NAME));
-    }
-
-    @Test
-    void testDeleteJobPosting_UserOwnsJob_PostingRemoved() throws Exception {
-        saveUser(validUser);
-        renovationService.newRenovationRecord(renovationRecord);
-        jobRepository.save(testJob);
-        String testPoints = "49";
-        String testWorkers = "53";
-
-        Location location = new Location(null, "suburb", "city", null, null);
-        int jobWorkers = Integer.parseInt(testWorkers.trim());
-        int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
-
-        Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
-        Assertions.assertNotNull(presentJobPosting);
-
-        mockMvc.perform(post("/job/post/delete/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
-        Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
-        Assertions.assertTrue(deletedJobPosting.isEmpty());
     }
 
     @Test
@@ -345,10 +356,9 @@ class RenovationJobControllerPostJobIntegrationTest {
         String testPoints = "49";
         String testWorkers = "53";
 
-        Location location = new Location(null, "suburb", "city", null, null);
         int jobWorkers = Integer.parseInt(testWorkers.trim());
         int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -370,10 +380,9 @@ class RenovationJobControllerPostJobIntegrationTest {
         String testPoints = "49";
         String testWorkers = "53";
 
-        Location location = new Location(null, "suburb", "city", null, null);
         int jobWorkers = Integer.parseInt(testWorkers.trim());
         int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue, location);
+        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -383,5 +392,80 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(view().name("loggedInError"));
         Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertTrue(deletedJobPosting.isPresent());
+    }
+    @Test
+    void testSubmitPostJobForm_WithOutEnoughPoint_ErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "12";
+        String testWorkers = "44";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
+                .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "You do not have enough points"));
+        Assertions.assertTrue(userService.getUserById(validUser.getUid()).get().getPoints()==50L );
+    }
+
+    @Test
+    void testSubmitPostJobForm_WithOutEnoughPointAndCharacterPoint_ErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "fdsafdsa";
+        String testWorkers = "44";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
+                .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "Number of points contains invalid characters."));
+    }
+    @Test
+    void testSubmitPostJobForm_WithOutEnoughPointAndCharacterWorker_ErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "33";
+        String testWorkers = "fasfadsfdsa";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attributeExists(JOB_NUM_WORKERS_ERROR_ATTRIBUTE))
+                .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, "Number of people must be an integer."));
+    }
+    @Test
+    void testSubmitPostJobForm_WithEnoughPoint_NoErrorMessageShow() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "12";
+        String testWorkers = "2";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm",
+                        validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+        long points = userRepository.findById(validUser.getUid()).orElseThrow().getPoints();
+        Assertions.assertEquals(26L, points, "User should be deducted 24 points");
     }
 }

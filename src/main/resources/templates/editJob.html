@@ -6,11 +6,11 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Edit Job</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    <script th:src="@{/jobRooms.js}"></script>
-    <script th:src="@{/inputForm.js}"></script>
-    <script th:src="@{/imagePreview.js}"></script>
-    <script th:src="@{/jobDateFormatter.js}"></script>
-    <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/javascript/jobRooms.js}"></script>
+    <script th:src="@{/javascript/inputForm.js}"></script>
+    <script th:src="@{/javascript/imagePreview.js}"></script>
+    <script th:src="@{/javascript/jobDateFormatter.js}"></script>
+    <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
 </head>
@@ -55,7 +55,8 @@
                         <span class="requiredText" id="description-required">*</span></label>
                     <textarea class="form-control" data-cy="description" id="description"
                               maxlength="1000"
-                              oninput="descriptionCount(); checkInput(this, 'description-required')"
+                              oninput="descriptionCount(512); checkInput(this,
+                              'description-required')"
                               placeholder="Edit job description..."
                               style="height: 200px;"
                               th:name="jobDescription"
@@ -93,6 +94,7 @@
                         <input autofocus
                                class="form-control"
                                id="jobDate"
+                               maxlength="100"
                                name="jobDate"
                                pattern=".*"
                                placeholder="dd/mm/yyyy"
@@ -161,8 +163,9 @@
 
                 <!-- Other Error Messages -->
                 <div class="alert alert-danger mt-2 "
-                     role="alert" th:if="${roomErrorMessage != null and #strings.trim(roomErrorMessage) != ''}">
-                    <span th:utext="${roomErrorMessage}"></span>
+                     role="alert"
+                     th:if="${editJobGenericErrorMessage != null and #strings.trim(editJobGenericErrorMessage) != ''}">
+                    <span th:utext="${editJobGenericErrorMessage}"></span>
                 </div>
 
                 <!-- Form buttons -->

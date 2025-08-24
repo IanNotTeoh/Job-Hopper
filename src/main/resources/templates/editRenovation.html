@@ -6,9 +6,9 @@
     <title>Edit Record</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
-    <script th:src="@{/renovationRooms.js}"></script>
-    <script th:src="@{/inputForm.js}"></script>
-    <script th:src="@{/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/javascript/renovationRooms.js}"></script>
+    <script th:src="@{/javascript/inputForm.js}"></script>
+    <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
 
@@ -37,7 +37,8 @@
                 <label class="form-label h5 fw-semibold" for="description">Description</label>
                 <textarea class="form-control" data-cy="description" id="description"
                           maxlength="1000"
-                          oninput="descriptionCount()" placeholder="Add description..."
+                          oninput="descriptionCount(512)"
+                          placeholder="Add description..."
                           style="height: 200px; font-size: 16px; resize: vertical;"
                           th:name="description"
                           th:text="${description}"

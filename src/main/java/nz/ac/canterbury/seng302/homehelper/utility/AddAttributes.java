@@ -1,11 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
 
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ public class AddAttributes {
     public static final String ROOMS = "rooms";
 
     /**
-     * Empty constructor to prevent compiler from creating one
+     * Empty constructor to prevent the compiler from creating one
      */
     private AddAttributes() {
 
@@ -167,20 +167,82 @@ public class AddAttributes {
      * @param jobId       the ID of the job being displayed, used for fetching associated data
      */
     public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
-                                               JobPostingService jobPostingService, Job displayJob, Long jobId) {
+                                               JobPostingService jobPostingService, Job displayJob, Long jobId, Long userId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
-            images = List.of("/css/images/default_job.png");
+            images = List.of("/images/default_job.png");
+        }
+        UserProfile displayUser = displayJob.getRenovationRecord().getUserProfile();
+        JobPosting potentialJobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
+        if (potentialJobPosting != null) {
+            boolean workersFull = potentialJobPosting.getJobWorkers().size() >= potentialJobPosting.getRequestedPeople();
+            model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
+            model.addAttribute("workersNeeded", potentialJobPosting.getRequestedPeople() - potentialJobPosting.getJobWorkers().size());
+            model.addAttribute("workersFull", workersFull);
+            if(userId != null) {
+                boolean userAccepted = potentialJobPosting.getJobWorkers().stream()
+                        .anyMatch(worker -> worker.getUid().equals(userId));
+                model.addAttribute("userAccepted", userAccepted);
+            }
         }
         model.addAttribute("isPosted", jobPostingService.isJobPosted(jobId));
         model.addAttribute("images", images);
         model.addAttribute("recordId", displayJob.getRenovationRecord().getRenovationId());
-        model.addAttribute("ownerFirstName", displayJob.getRenovationRecord().getUserProfile().getFirstName());
-        model.addAttribute("ownerLastName", displayJob.getRenovationRecord().getUserProfile().getLastName());
+        model.addAttribute("ownerFirstName", displayUser.getFirstName());
+        model.addAttribute("ownerLastName", displayUser.getLastName());
+        model.addAttribute("ownerId", displayUser.getUid());
         model.addAttribute("iconClass", displayJob.getIconClass());
         model.addAttribute("job", displayJob);
-        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayJob.getRenovationRecord().getUserProfile()));
-        model.addAttribute("price", ""); // TODO: integrate actual price/points
+        model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));
         model.addAttribute("tags", displayJob.getTags());
+        model.addAttribute("isCompleted", displayJob.getCompleted());
     }
+
+    /**
+     * Add the model attributes for the jobs that are pageable on the browse page
+     *
+     * @param model       the Spring MVC {@link Model} to which attributes are added
+     * @param allJobs     to display on the page
+     * @param jobPicPaths the image file paths of the job images
+     */
+    public static void addBrowseJobsAttributes(Model model, Page<JobPosting> allJobs, Map<Long, List<String>> jobPicPaths, String searchString) {
+        model.addAttribute("allJobPostings", allJobs);
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("pageNo", allJobs.getNumber());
+        model.addAttribute("pageSize", allJobs.getSize());
+        model.addAttribute("totalNumPages", allJobs.getTotalPages());
+        model.addAttribute("maxPage", allJobs.getTotalPages() - 1);
+        model.addAttribute("searchString", searchString);
+    }
+
+    /**
+     * Adds attributes related to notifications and job picture paths to the given model.
+     *
+     * @param model the Spring MVC Model to which attributes are added
+     * @param userId the ID of the user whose notifications are being retrieved
+     * @param notificationService the NotificationService used to fetch notifications for the user
+     * @param jobPicPaths a map of job IDs to lists of image file paths, representing job pictures
+     */
+    public static void addNotificationPageAttributes(Model model, Long userId, NotificationService notificationService, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("userId", userId);
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("notificationsToday", notificationService.getTodayNotificationByUserId(userId));
+        model.addAttribute("notificationsYesterday", notificationService.getYesterdayNotificationByUserId(userId));
+        model.addAttribute("notificationsOlder", notificationService.getOlderNotificationByUserId(userId));
+        model.addAttribute("notificationCount", notificationService.getUnreadNotificationCountByUserId(userId));
+    }
+
+    /**
+     * Adds attributes related to a notification and associated job picture paths to the given model.
+     *
+     * @param model          the Spring MVC Model to which attributes are added
+     * @param newNotification the Notification object containing data to populate the model
+     * @param jobPicPaths    a map of job IDs to lists of image file paths, representing job pictures
+     */
+    public static void addNotificationComponentAttributes(Model model, Notification newNotification, Map<Long, List<String>> jobPicPaths) {
+        model.addAttribute("allJobPicPaths", jobPicPaths);
+        model.addAttribute("notification", newNotification);
+        model.addAttribute("job", newNotification.getJobPosting().getAssociatedJob());
+    }
+
 }

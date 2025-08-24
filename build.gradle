@@ -52,6 +52,14 @@ dependencies {
 
     // Playwright
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
+
+    // Spring Websockets
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.webjars:sockjs-client:1.5.1'
+    implementation 'org.webjars:stomp-websocket:2.3.4'
+
+    // GSAP
+    implementation "org.webjars.npm:gsap:3.12.7"
 }
 
 tasks.named("check") {

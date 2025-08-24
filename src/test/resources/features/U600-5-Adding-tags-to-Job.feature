@@ -1,3 +1,4 @@
+@job-tags
 Feature: Add Tags To Job
 
   Background:
