@@ -33,7 +33,7 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #wo
     color: #001A59;
 }
 
-[id^="candidate-name"],[id^="worker-name"],#owner_name {
+[id^="candidate-name"], [id^="worker-name"], #owner_name {
     color: #001A59;
 }
 
@@ -168,9 +168,11 @@ span.requiredText {
     transform: scale(1.05);
     background: #001A59 !important;
 }
-.bi-tags-fill{
+
+.bi-tags-fill {
     color: #5699e3 !important;
 }
+
 #addInput:hover {
     background-color: #5699e3;
     color: white;
@@ -245,7 +247,7 @@ span.requiredText {
     transform: scale(1.1);
 }
 
-#primary, #delete_confirm, #submitApplicationBtn {
+#primary, #delete_confirm {
     border: 0;
     background-color: #FD3735;
     transition: background-color 0.3s ease-in-out,
@@ -255,10 +257,27 @@ span.requiredText {
 
 }
 
-#primary:hover, #delete_confirm:hover, #submitApplicationBtn:hover {
+#submitApplicationBtn {
+    background-color: #FD3735;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+    border: 2px solid #FD3735;
+}
+
+
+#primary:hover, #delete_confirm:hover {
     background-color: #001A59;
     color: white;
     transform: scale(1.1);
+}
+
+#submitApplicationBtn:hover {
+    background-color: #001A59;
+    color: white;
+    transform: scale(1.1);
+    border: 2px solid #001A59;
 }
 
 .cancel-button {
@@ -320,8 +339,7 @@ span.requiredText {
 }
 
 [id^="submit-"],
-[id^="secondaryFull"]
- {
+[id^="secondaryFull"] {
     color: #FFFFFF;
     border: 2px solid #5699e3;
     background: #5699e3;
@@ -365,7 +383,8 @@ span.requiredText {
 }
 
 #isPosted, #appliedBadge, #acceptedBadge, #isCompleted {
-    color: #016a27; !important;
+    color: #016a27;
+!important;
     background: transparent !important;
 }
 
@@ -405,10 +424,11 @@ span.requiredText {
 
 /*tabs*/
 [id^="candidate-clickable-"]:hover,
-[id^="worker-clickable-"]:hover{
+[id^="worker-clickable-"]:hover {
     transform: scale(1.05);
 }
-#jobOwnerProfileLink:hover{
+
+#jobOwnerProfileLink:hover {
     transform: scale(1.02);
 }
 
