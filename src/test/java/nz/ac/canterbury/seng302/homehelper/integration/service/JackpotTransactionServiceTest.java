@@ -90,4 +90,14 @@ public class JackpotTransactionServiceTest {
         Assertions.assertEquals(JACKPOT_STARTING_VALUE, jackpotTransactionService.getJackpotCountAndResetToZero());
         Assertions.assertEquals(0, jackpotTransactionService.getCurrentJackpotAmount());
     }
+
+    @Test
+    void TestJackpotOverflow_NoTraffic_JackpotSetToLongMax() throws Exception {
+        Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
+        jackpot.setAmount(Long.MAX_VALUE - 100);
+        jackpotRepository.save(jackpot);
+        jackpotTransactionService.addToPool(200L);
+        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(Long.MAX_VALUE, finalAmount);
+    }
 }

@@ -37,7 +37,12 @@ public class PointsTransactionService {
                 UserProfile user = userService.getUserById(userId).orElse(null);
                 if (user != null) {
                     long currentPoints = user.getPoints();
-                    user.setPoints(currentPoints + pointsChange);
+                    try {
+                        Long newPoints = Math.addExact(currentPoints, pointsChange);
+                        user.setPoints(newPoints);
+                    } catch (ArithmeticException e) {
+                        user.setPoints(Long.MAX_VALUE);
+                    }
                     userService.updateUser(user);
                 }
                 return;

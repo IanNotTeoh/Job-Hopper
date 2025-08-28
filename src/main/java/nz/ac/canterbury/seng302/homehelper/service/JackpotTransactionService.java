@@ -45,7 +45,12 @@ public class JackpotTransactionService {
         while (true) {
             try {
                 Jackpot j = jackpotRepository.findForUpdate(JACKPOT_GLOBAL_KEY).orElseThrow();
-                j.add(delta);
+                try {
+                    Long newPoints = Math.addExact(j.getAmount(), delta);
+                    j.setAmount(newPoints);
+                } catch (ArithmeticException e) {
+                    j.setAmount(Long.MAX_VALUE);
+                }
                 return j.getAmount();
             } catch (PessimisticLockException | LockTimeoutException e) {
                 if (++attempt > MAX_RETRIES) throw e;
