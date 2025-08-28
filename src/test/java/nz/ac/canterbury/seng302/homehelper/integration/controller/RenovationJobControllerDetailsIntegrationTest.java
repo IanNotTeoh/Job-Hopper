@@ -5,13 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.dto.UserDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.notifications.WebsocketEventType;
-import nz.ac.canterbury.seng302.homehelper.record.WebsocketEventPayload;
+import nz.ac.canterbury.seng302.homehelper.record.JobEventPayload;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.websockets.WebsocketEventType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -370,7 +370,7 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(view().name("loggedInError"))
                 .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
         Assertions.assertEquals(50L, userService.getUserById(otherUser.getUid()).get().getPoints());
-        Assertions.assertEquals(0,userService.getUserById(otherUser.getUid()).get().getTicketBalance());
+        Assertions.assertEquals(0, userService.getUserById(otherUser.getUid()).get().getTicketBalance());
     }
 
     @Test
@@ -488,9 +488,9 @@ class RenovationJobControllerDetailsIntegrationTest {
                 verify(simpMessagingTemplate, atLeastOnce()).convertAndSend(
                         eq("/topic/job/" + testJob.getJobPosting().getJobPostingId() + "/" + subscription.getType()),
                         (Object) argThat(payload ->
-                                payload instanceof WebsocketEventPayload
-                                        && ((WebsocketEventPayload) payload).eventType() == WebsocketEventType.NOTIFICATION_ADDED
-                                        && Objects.equals(((WebsocketEventPayload) payload).message(), notificationMessage)
+                                payload instanceof JobEventPayload
+                                        && ((JobEventPayload) payload).eventType() == WebsocketEventType.NOTIFICATION_ADDED
+                                        && Objects.equals(((JobEventPayload) payload).message(), notificationMessage)
                         )
                 ));
     }

@@ -27,39 +27,17 @@ public class NotificationService {
     }
 
     /**
-     * Creates a new notification object with the specified attributes.
+     * Creates a new notification object with the specified attributes and saves to repository.
      *
      * @param jobPosting the job posting associated with the notification; can be null if not applicable
      * @param recipient  the user profile to whom the notification will be sent
      * @param sender     the user profile who sends the notification
      * @param message    the content of the notification message
-     * @param type       the type of the notification, representing its category or purpose
      * @return a new instance of the Notification entity containing the provided attributes
      */
-    public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message, Notification.NotificationType type) {
-        return new Notification(message, java.time.LocalDateTime.now(), jobPosting, recipient, sender, type);
-    }
-
-    /**
-     * Generates the title of a notification based on its type and sender information.
-     *
-     * @param notification the notification instance containing details such as the sender and type
-     * @return a string representing the notification title, contextualized based on the sender and notification type
-     */
-    public String getNotificationTitle(Notification notification) {
-        String senderName = (notification.getSender() != null)
-                ? (notification.getSender().getFirstName())
-                : "Someone";
-
-        if (notification.getType() == null) {
-            return senderName + DEFAULT_TITLE;
-        }
-        return switch (notification.getType()) {
-            case APPLIED -> senderName + APPLIED_TITLE;
-            case ACCEPTED -> senderName + ACCEPTED_TITLE;
-            case REJECTED -> senderName + REJECTED_TITLE;
-            case JOB_COMPLETE -> senderName + JOB_COMPLETED_TITLE;
-        };
+    public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message) {
+        Notification notification = new Notification(message, java.time.LocalDateTime.now(), jobPosting, recipient, sender);
+        return notificationsRepository.save(notification);
     }
 
     /**

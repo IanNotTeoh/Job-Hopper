@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 
 import java.time.LocalDateTime;
 
@@ -34,10 +35,10 @@ public class Notification {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private NotificationType type;
+    private JobNotifType type;
 
 
-    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender, NotificationType type) {
+    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender, JobNotifType type) {
         this.message = message;
         this.date = date;
         this.jobPosting = jobPosting;
@@ -53,11 +54,11 @@ public class Notification {
     public Notification() {
     }
 
-    public NotificationType getType() {
+    public JobNotifType getType() {
         return type;
     }
 
-    public void setType(NotificationType type) {
+    public void setType(JobNotifType type) {
         this.type = type;
     }
 
@@ -119,18 +120,5 @@ public class Notification {
 
     public void setNotificationToRead() {
         this.isRead = true;
-    }
-
-    /**
-     * Represents the types of notifications that can be associated with the {@link Notification} entity.
-     * This enumeration is used to categorize different types of notifications based on the context
-     * of their associated actions or events.
-     * This enum is stored as a string representation in the database.
-     */
-    public enum NotificationType {
-        APPLIED,
-        REJECTED,
-        ACCEPTED,
-        JOB_COMPLETE
     }
 }
