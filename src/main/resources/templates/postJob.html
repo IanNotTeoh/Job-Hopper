@@ -14,6 +14,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <script th:src="@{/javascript/jobPopup.js}"></script>
     <script th:src="@{/javascript/postJobValidation.js}"></script>
+    <script th:src="@{/javascript/jobDateFormatter.js}"></script>
     <script th:src="@{/javascript/jobLocationAutocomplete.js}"></script>
 </head>
 
@@ -91,6 +92,39 @@
                     </div>
                 </div>
                 <div th:replace="fragments/jobLocationFormFragment.html :: jobLocationFields"></div>
+                <div class="mb-3 position-relative">
+                    <label class="form-label h5 fw-semibold" for="jobDate">Job Due Date</label>
+                    <div class="input-group">
+                        <input autofocus
+                               class="form-control"
+                               id="jobDate"
+                               maxlength="100"
+                               name="jobDate"
+                               pattern=".*"
+                               placeholder="dd/mm/yyyy"
+                               th:disabled="${!editableDate}"
+                               th:value="${jobDate}" type="text"/>
+                        <button class="btn btn-outline-primary fw-semibold rounded-lg"
+                                id="addInput"
+                                onclick="document.getElementById('hiddenDate').showPicker()"
+                                th:disabled="${!editableDate}"
+                                type="button">
+                            <svg class="bi bi-calendar-fill" fill="currentColor" height="16" viewBox="0 0 16 16"
+                                 width="16" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5h16V4H0V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5"/>
+                            </svg>
+                        </button>
+                        <input id="hiddenDate" name="jobDate" style="position:absolute; opacity:0; pointer-events:none;"
+                               type="date">
+                    </div>
+                </div>
+
+
+                <div class="alert alert-danger mt-2"
+                     role="alert"
+                     th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
+                    <span th:utext="${renovationJobDateErrorMessage}"></span>
+                </div>
                 <!--Form Buttons-->
                 <div class="mt-4 d-flex justify-content-around gap-1">
                     <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"

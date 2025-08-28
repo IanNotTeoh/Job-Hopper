@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -109,13 +110,20 @@ public class RenovationJobController {
      * @param model the Model object for post job
      * @param job   The job currently being posted
      */
-    private static void prepopulateAndLockJobPostLocationForm(Model model, Job job) {
+    private static void prepopulateAndLockJobPostLocationDateForm(Model model, Job job) {
         if (job.getLocation() != null) {
             model.addAttribute("suburb", job.getLocation().getSuburb());
             model.addAttribute("city", job.getLocation().getCity());
             model.addAttribute("editable", false);
         } else {
             model.addAttribute("editable", true);
+        }
+
+        boolean editableDate = (job.getDueDate() == null || !job.getDueDate().isAfter(LocalDate.now()));
+        model.addAttribute("editableDate", editableDate);
+
+        if (job.getDueDate() != null) {
+            model.addAttribute("jobDate", job.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         }
     }
 
@@ -737,7 +745,7 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
         Job job = potentialJob.get();
-        prepopulateAndLockJobPostLocationForm(model, job);
+        prepopulateAndLockJobPostLocationDateForm(model, job);
         model.addAttribute("job", job);
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
@@ -770,6 +778,7 @@ public class RenovationJobController {
                                           @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
                                           @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                                           @RequestParam(name = "city", required = false) String city,
+                                          @RequestParam(name = "jobDate", required = false) String jobDate,
                                           Model model) {
 
         logger.info("POST /job/post/{}/{}", userId, jobId);
@@ -789,7 +798,7 @@ public class RenovationJobController {
             return REDIRECT_LOGIN;
         }
         Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
-                suburb, city, jobOwner.get().getPoints());
+                suburb, city, jobOwner.get().getPoints(), jobDate);
         if (errors.isEmpty()) {
             postJobActionShowConfirmation(true, model); //Show confirmation modal
         } else {
@@ -799,10 +808,9 @@ public class RenovationJobController {
             addErrorFields(model, errors);
             postJobActionShowConfirmation(false, model);
         }
-        prepopulateAndLockJobPostLocationForm(model, job);
+        prepopulateAndLockJobPostLocationDateForm(model, job);
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
-        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
-                job.getDueDate() != null ? job.getDueDate().toString() : "");
+        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, jobDate);
         addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
 
         return "postJob";
@@ -832,8 +840,8 @@ public class RenovationJobController {
                                  @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
                                  @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                                  @RequestParam(name = "city", required = false) String city,
+                                 @RequestParam(name = "jobDate", required = false) String jobDate,
                                  Model model) {
-
         logger.info("POST /job/post/{}/{}/confirm", userId, jobId);
 
         String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
@@ -850,8 +858,9 @@ public class RenovationJobController {
         if (!jobOwner.isPresent()) {
             return REDIRECT_LOGIN;
         }
+
         Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
-                suburb, city, jobOwner.get().getPoints());
+                suburb, city, jobOwner.get().getPoints(), jobDate);
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);
@@ -868,8 +877,8 @@ public class RenovationJobController {
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
-            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
-                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            job.setDate(jobService.returnFormattedLocalDate(jobDate));
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, jobDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
@@ -1325,9 +1334,9 @@ public class RenovationJobController {
     public String markJobComplete(@PathVariable("userId") Long userId,
                                   @PathVariable("jobId") Long jobId,
                                   @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
-                                  @RequestParam(required=false) Integer browsePageNo,
-                                  @RequestParam(required=false) Integer browsePageSize,
-                                  @RequestParam(required=false) String  searchString,
+                                  @RequestParam(required = false) Integer browsePageNo,
+                                  @RequestParam(required = false) Integer browsePageSize,
+                                  @RequestParam(required = false) String searchString,
                                   Model model,
                                   RedirectAttributes redirectAttributes) {
         logger.info("POST /job/complete/{}/{}", userId, jobId);
@@ -1358,7 +1367,7 @@ public class RenovationJobController {
                 pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
                 List<JobApplication> applications = jobPosting.getJobApplications();
-                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job,owner, jobPosting.getJobPostingId());
+                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job, owner, jobPosting.getJobPostingId());
                 jobPosting.setJobApplications(remainingApplications);
                 jobPostingService.updateJobPosting(jobPosting);
             } catch (Exception e) {
@@ -1368,7 +1377,7 @@ public class RenovationJobController {
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             if (browsePageSize != null) {
-                redirectAttributes.addAttribute("browsePageNo",   browsePageNo);
+                redirectAttributes.addAttribute("browsePageNo", browsePageNo);
                 redirectAttributes.addAttribute("browsePageSize", browsePageSize);
                 if (searchString != null && !searchString.isBlank())
                     redirectAttributes.addAttribute("searchString", searchString);
@@ -1385,9 +1394,9 @@ public class RenovationJobController {
      * Reject the remaining applicants on a job. Notifies them by system notifs and also email
      *
      * @param remainingApplications remaining applications on a job
-     * @param job the job we are removing applicants from
-     * @param owner of the job
-     * @param jobPostingId posted job Id
+     * @param job                   the job we are removing applicants from
+     * @param owner                 of the job
+     * @param jobPostingId          posted job Id
      * @return list of empty applications
      */
     private List<JobApplication> rejectRemainingApplications(List<JobApplication> remainingApplications, Job job, UserProfile owner, Long jobPostingId) {

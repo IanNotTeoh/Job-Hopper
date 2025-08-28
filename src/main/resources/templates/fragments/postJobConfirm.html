@@ -7,7 +7,8 @@
                     <!-- Job Title name -->
                     <h1 class="modal-title mb-1 p-3">
                         Confirm Post Job -
-                        <span class="fw-normal p-3 break-long-text" th:text="${#strings.abbreviate(job.getName, 25)}"></span>
+                        <span class="fw-normal p-3 break-long-text"
+                              th:text="${#strings.abbreviate(job.getName, 25)}"></span>
                     </h1>
                     <!-- Job Renovation -->
                     <p class="card-text text-muted small mt-1 mb-2 p-3">
@@ -83,8 +84,9 @@
                                 <!-- Job Date -->
                                 <p class="card-text text-muted small mb-3 mt-auto">
                                     <strong>Due Date:</strong>
-                                    <span th:text="${job.dueDate != null ? #temporals.format(job.dueDate, 'dd MMM yyyy') : 'No due date'}"></span>
+                                    <span th:text="${jobDate}"></span>
                                 </p>
+                                <input name="jobDate" th:value="${jobDate}" type="hidden"/>
                             </div>
                         </div>
                     </div>
