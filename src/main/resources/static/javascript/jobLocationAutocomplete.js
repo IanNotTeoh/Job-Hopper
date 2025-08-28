@@ -68,6 +68,11 @@ function addressAutocomplete(containerElement, callback) {
                 /*create a DIV element that will contain the address (values):*/
                 const autocompleteItemsElement = document.createElement("div");
                 autocompleteItemsElement.setAttribute("class", "autocomplete-items");
+                autocompleteItemsElement.setAttribute("role", "listbox");
+                autocompleteItemsElement.setAttribute("id", "address-autocomplete-listbox");
+                autocompleteItemsElement.setAttribute("tabindex", "-1");
+                addressInputField.setAttribute("aria-controls", "address-autocomplete-listbox");
+                addressInputField.setAttribute("aria-expanded", "true");
                 inputContainerElement.appendChild(autocompleteItemsElement);
                 if (data.results.length === 0) {
                     const itemElement = document.createElement("div");
@@ -80,21 +85,24 @@ function addressAutocomplete(containerElement, callback) {
                         const itemElement = document.createElement("div");
                         /* Set formatted address as item value */
                         itemElement.innerHTML = addressResult.formatted;
-                        itemElement.addEventListener("click", function (e) {
-                            let suggestedAddress = suggestedAddresses[index];
-                            /* Populate input fields with selected choice */
-                            if (suggestedAddress.suburb != null) {
-                                addressInputField.value = suggestedAddress.suburb;
-                            } else {
-                                addressInputField.value = null;
-                            }
+                        itemElement.setAttribute("role", "option");
+                        itemElement.setAttribute("tabindex", "0");
+                        const selectAddress = () => { const suggestedAddress = suggestedAddresses[index];
+                            // Fill suburb input
+                            addressInputField.value = suggestedAddress.suburb ?? "";
+                            // Fill city input
                             const cityInputField = document.getElementById("city");
-                            if (suggestedAddress.city != null && cityInputField != null) {
+                            if (suggestedAddress.city && cityInputField) {
                                 cityInputField.value = suggestedAddress.city;
+                            } callback(suggestedAddress);
+                            closeDropDownList();
+                            addressInputField.focus();
+                        };
+                        itemElement.addEventListener("click", selectAddress);
+                        itemElement.addEventListener("keydown", (e) => {
+                            if (e.key === "Enter") {
+                                e.preventDefault(); selectAddress();
                             }
-                            /* Close the list of autocompleted values: */
-                            callback(suggestedAddress);
-                            closeDropDownList()
                         });
                         autocompleteItemsElement.appendChild(itemElement);
                     });
@@ -112,6 +120,7 @@ function addressAutocomplete(containerElement, callback) {
         if (autocompleteItemsElement) {
             inputContainerElement.removeChild(autocompleteItemsElement);
         }
+        addressInputField.setAttribute("aria-expanded", "false");
     }
 
     document.addEventListener("click", function (e) {
