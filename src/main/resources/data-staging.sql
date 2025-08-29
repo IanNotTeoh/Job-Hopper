@@ -4197,15 +4197,3 @@ FROM job j
 WHERE NOT EXISTS (
     SELECT 1 FROM job_posting jp WHERE jp.job_id = j.job_id
 );
-
--- ADD JOHN AS POSTED JOB OWNER IN SUBSCRIPTION TABLE
-INSERT INTO subscription (type, job_posting_id, user_id)
-SELECT 'owner', jp.job_posting_id, 3
-FROM job_posting jp
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM subscription s
-    WHERE s.user_id = 3
-      AND s.job_posting_id = jp.job_posting_id
-      AND s.type = 'owner'
-);
