@@ -6,6 +6,7 @@
     <title>Renovation Record Search Results</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/pagination.css}">
     <link rel="stylesheet" th:href="@{/css/allRenovations.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <script th:src="@{/javascript/search.js}"></script>
@@ -19,11 +20,11 @@
 <header class="custom-nav-bar" th:replace="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container">
     <!-- Search bar -->
-    <form class="d-flex">
-        <div class="input-group h-15 mt-1 my-3">
+    <form class="d-flex justify-content-center my-3">
+        <div class="input-group h-15 mt-1 my-3 search-bar">
             <input aria-label="Search" class="form-control" id="searchBox" placeholder="Search..."
                    type="search" maxlength="70"/>
-            <button class="btn btn-md btn-primary"
+            <button class="btn btn-md custom-searchButton"
                     id="searchButton" onclick="submitSearch()" type="button">
                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
                     <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>

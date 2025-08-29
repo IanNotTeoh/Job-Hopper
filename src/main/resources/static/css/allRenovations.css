@@ -26,13 +26,6 @@
     color: black;
 }
 
-/*pagination active page */
-.page-link.active {
-    color: #FD3735;
-    background-color: #cacaca;
-    border-color: #b6b6b6;
-}
-
 .bi-person-fill-lock {
     fill: currentColor;
 }

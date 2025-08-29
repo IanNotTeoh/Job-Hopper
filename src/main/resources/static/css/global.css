@@ -37,7 +37,7 @@ body {
 }
 
 /*Text*/
-h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title,#h5Title2, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
     font-weight: bold;
     text-align: center;
     color: var(--PRIMARY);
@@ -204,18 +204,6 @@ span.requiredText {
     background-color: var(--PRIMARY);
 }
 
-#goButton {
-    color: var(--PRIMARY);
-    transition: color 0.3s ease;
-    border: 1px solid var(--SECONDARY);
-}
-
-#goButton:hover {
-    transform: scale(1.05);
-    color: var(--DANGER);
-    background: var(--SECONDARY);
-}
-
 .outline-primary {
     color: var(--PRIMARY_BUTTON);
     border: 2px solid var(--PRIMARY_BUTTON);
@@ -368,21 +356,6 @@ span.requiredText {
     border: 2px solid var(--PRIMARY);
     color: var(--SECONDARY);
     transform: scale(1.1);
-}
-
-/*pagination */
-.page-link {
-    color: var(--PRIMARY);
-    transition: color 0.3s ease;
-}
-
-.page-link:hover {
-    transform: scale(1.05);
-    color: var(--DANGER);
-}
-
-#pageInput {
-    max-width: 82px;
 }
 
 /*renovation record badges rooms*/

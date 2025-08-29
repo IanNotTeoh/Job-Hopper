@@ -1,0 +1,31 @@
+.page-link {
+    color: var(--PRIMARY);
+    transition: color 0.3s ease;
+}
+
+.page-link.active {
+    color: var(--SECONDARY);
+    background-color: #cacaca;
+    border-color: #b6b6b6;
+}
+
+.page-link:hover {
+    transform: scale(1.05);
+}
+
+#pageInput {
+    max-width: 82px;
+}
+
+#goButton {
+    color: var(--SECONDARY);
+    background: var(--SECONDARY_BUTTON);
+    border: 1px solid #ccc;
+    transition: color 0.3s ease;
+}
+
+#goButton:hover {
+    transform: scale(1.05);
+    color: var(--SECONDARY);
+    background: var(--PRIMARY);
+}
