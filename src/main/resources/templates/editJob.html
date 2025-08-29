@@ -45,6 +45,7 @@
                            type="text">
                 </div>
                 <div class="alert alert-danger mt-2"
+                     id="jobNameError"
                      role="alert" th:if="${jobNameErrorMessage != null and #strings.trim(jobNameErrorMessage) != ''}">
                     <span th:utext="${jobNameErrorMessage}"></span>
                 </div>
@@ -67,6 +68,7 @@
                 </div>
                 <div class="alert alert-danger mt-2"
                      role="alert"
+                     id="jobDescriptionError"
                      th:if="${jobDescriptionErrorMessage != null and #strings.trim(jobDescriptionErrorMessage) != ''}">
                     <span th:utext="${jobDescriptionErrorMessage}"></span>
                 </div>
@@ -116,6 +118,7 @@
 
                 <div class="alert alert-danger mt-2"
                      role="alert"
+                     id="jobDateError"
                      th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
                     <span th:utext="${renovationJobDateErrorMessage}"></span>
                 </div>
