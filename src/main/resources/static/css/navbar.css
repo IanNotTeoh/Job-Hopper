@@ -1,5 +1,5 @@
 #navbar * {
-    background-color: #001A59 !important;
+    background-color: var(--PRIMARY) !important;
     color: #FFF !important;
 }
 
@@ -21,7 +21,7 @@
 }
 
 #navbar {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
 }
 
 
@@ -45,7 +45,7 @@
 }
 
 .custom-navbar .dropdown-menu {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
     border: 2px solid #c4d1ef;
 }
 
@@ -67,7 +67,7 @@
     position: absolute;
     top: -4px;
     right: -6px;
-    background-color: #FD3735 !important;
+    background-color: var(--DANGER) !important;
     color: #fff !important;
     font-size: 0.75rem;
     line-height: 1;

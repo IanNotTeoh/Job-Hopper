@@ -1,5 +1,15 @@
+:root {
+    --PRIMARY: #435a8c;
+    --SECONDARY: #e9f0fb;
+    --DANGER: #bd0d0d;
+
+    --PRIMARY_BUTTON: #86a767;
+    --SECONDARY_BUTTON: #dcbe76;
+    --CANCEL_BUTTON: #b4b4b4;
+}
+
 body {
-    background: #F2F3F5;
+    background: var(--SECONDARY);
 }
 
 #pageWithNavbar {
@@ -30,11 +40,11 @@ body {
 h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
     font-weight: bold;
     text-align: center;
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 
 [id^="candidate-name"],[id^="worker-name"],#owner_name {
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 
 #searchBox {
@@ -44,16 +54,16 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #wo
 }
 
 label.form-label {
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 
 span.requiredText {
-    color: #FD3735
+    color: var(--DANGER);
 }
 
 [id*="labelProfile"],
 [id*="labelJobProfile"] {
-    color: #001A59;
+    color: var(--PRIMARY);
     font-weight: bold;
 }
 
@@ -70,12 +80,12 @@ span.requiredText {
 }
 
 #locationToggleArrow {
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
-    color: #FD3735;
+    color: var(--DANGER);
 }
 
 .dropdown-arrow {
@@ -166,7 +176,7 @@ span.requiredText {
 
 #searchButton:hover {
     transform: scale(1.05);
-    background: #001A59 !important;
+    background: var(--PRIMARY) !important;
 }
 .bi-tags-fill{
     color: #5699e3 !important;
@@ -178,24 +188,24 @@ span.requiredText {
 }
 
 .btn-hover:hover {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
 }
 
 #goButton {
-    color: #001A59;
+    color: var(--PRIMARY);
     transition: color 0.3s ease;
     border: 1px solid #d6d6d6;
 }
 
 #goButton:hover {
     transform: scale(1.05);
-    color: #FD3735;
+    color: var(--DANGER);
     background: #f6f6f6;
 }
 
 .outline-primary {
-    color: #FD3735;
-    border: 2px solid #FD3735;
+    color: var(--DANGER);
+    border: 2px solid var(--DANGER);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -205,8 +215,8 @@ span.requiredText {
 
 #outlinePrimary,
 #outlinePrimary2 {
-    color: #FD3735;
-    border: 2px solid #FD3735;
+    color: var(--DANGER);
+    border: 2px solid var(--DANGER);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -215,17 +225,17 @@ span.requiredText {
 }
 
 .outline-primary:hover {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
     color: white;
-    border: 2px solid #001A59;
+    border: 2px solid var(--PRIMARY);
     transform: scale(1.1);
 }
 
 #outlinePrimary:hover,
 #outlinePrimary2:hover {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
     color: white;
-    border: 2px solid #001A59;
+    border: 2px solid var(--PRIMARY);
     transform: scale(1.1);
 }
 
@@ -240,14 +250,14 @@ span.requiredText {
 }
 
 .btn-complete:hover {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
     color: white;
     transform: scale(1.1);
 }
 
 #primary, #delete_confirm, #submitApplicationBtn {
     border: 0;
-    background-color: #FD3735;
+    background-color: var(--DANGER);
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease,
@@ -256,7 +266,7 @@ span.requiredText {
 }
 
 #primary:hover, #delete_confirm:hover, #submitApplicationBtn:hover {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
     color: white;
     transform: scale(1.1);
 }
@@ -272,8 +282,8 @@ span.requiredText {
 }
 
 .cancel-button:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
+    background-color: var(--PRIMARY);
+    border: 2px solid var(--PRIMARY);
     color: white;
     transform: scale(1.1);
 }
@@ -287,7 +297,7 @@ span.requiredText {
 }
 
 .approve-application-button:hover {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
     color: white;
     transform: scale(1.1);
 }
@@ -309,8 +319,8 @@ span.requiredText {
 #secondary:hover,
 #secondary2:hover,
 .secondary:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
+    background-color: var(--PRIMARY);
+    border: 2px solid var(--PRIMARY);
     color: white;
     transform: scale(1.1);
 }
@@ -334,21 +344,21 @@ span.requiredText {
 [id^="submit-"]:hover,
 [id^="secondaryFull"]:hover,
 [id^="secondaryFull"]:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
+    background-color: var(--PRIMARY);
+    border: 2px solid var(--PRIMARY);
     color: white;
     transform: scale(1.1);
 }
 
 /*pagination */
 .page-link {
-    color: #001A59;
+    color: var(--PRIMARY);
     transition: color 0.3s ease;
 }
 
 .page-link:hover {
     transform: scale(1.05);
-    color: #FD3735;
+    color: var(--DANGER);
 }
 
 #pageInput {
@@ -371,7 +381,7 @@ span.requiredText {
 
 #rejectedBadge {
     max-width: 9rem;
-    color: #c1121f;
+    color: var(--DANGER);
 }
 
 /* images */
@@ -422,7 +432,7 @@ span.requiredText {
 
 /* nav */
 .nav-link {
-    color: #001A59;
+    color: var(--PRIMARY);
     font-weight: 500;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -432,12 +442,12 @@ span.requiredText {
 }
 
 .nav-link:hover {
-    color: #FD3735;
+    color: var(--DANGER);
     background-color: #f8f9fa;
 }
 
 .nav-link.active {
-    color: #FD3735 !important;
+    color: var(--DANGER) !important;
     font-weight: 700;
     background-color: #fff !important;
 }
