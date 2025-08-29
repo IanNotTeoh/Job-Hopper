@@ -1,6 +1,6 @@
 :root {
     --PRIMARY: #435a8c;
-    --SECONDARY: #e9f0fb;
+    --SECONDARY: #ffffff;
     --DANGER: #bd0d0d;
 
     --PRIMARY_BUTTON: #86a767;
@@ -48,7 +48,7 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #wo
 }
 
 #searchBox {
-    background-color: #FFFFFF !important;
+    background-color: var(--SECONDARY) !important;
     color: #222222 !important;
     height: 3rem;
 }
@@ -109,9 +109,9 @@ span.requiredText {
     left: 0;
     right: 0;
     z-index: 99;
-    border: 1px solid #ccc;
+    border: 1px solid var(--SECONDARY);
     border-top: none;
-    background-color: white;
+    background-color: var(--SECONDARY);
     max-height: 200px;
     overflow-y: auto;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -121,7 +121,7 @@ span.requiredText {
     padding: 10px;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--SECONDARY);
 }
 
 .autocomplete-items div:last-child {
@@ -129,7 +129,7 @@ span.requiredText {
 }
 
 .autocomplete-items div:hover {
-    background-color: #f0f0f0;
+    background-color: var(--SECONDARY);
 }
 
 .image-preview-box {
@@ -140,7 +140,7 @@ span.requiredText {
 }
 
 .image-preview-box .btn-close {
-    background-color: rgb(255, 255, 255) !important;
+    background-color: var(--SECONDARY) !important;
     border-radius: 50% !important;
     padding: 0.25rem !important;
 }
@@ -148,17 +148,17 @@ span.requiredText {
 #autocomplete-nomatch,
 #autocomplete-nomatch:hover {
     pointer-events: none;
-    background-color: #f0f0f0;
+    background-color: var(--SECONDARY);
     color: #aaa !important;
-    border-color: #ccc;
+    border-color: var(--SECONDARY);
     font-style: italic;
     cursor: not-allowed !important;
 }
 
 /*Buttons*/
 #addInput {
-    color: #5699e3;
-    border: 2px solid #5699e3;
+    color: var(--SECONDARY_BUTTON);
+    border: 2px solid var(--SECONDARY_BUTTON);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -168,7 +168,7 @@ span.requiredText {
 
 #searchButton {
     width: 6rem;
-    background-color: #5699e3 !important;
+    background-color: var(--SECONDARY_BUTTON) !important;
     transition: color 0.3s ease;
     border: none;
     outline: none;
@@ -179,11 +179,11 @@ span.requiredText {
     background: var(--PRIMARY) !important;
 }
 .bi-tags-fill{
-    color: #5699e3 !important;
+    color: var(--PRIMARY_BUTTON) !important;
 }
 #addInput:hover {
-    background-color: #5699e3;
-    color: white;
+    background-color: var(--PRIMARY_BUTTON);
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
@@ -194,18 +194,18 @@ span.requiredText {
 #goButton {
     color: var(--PRIMARY);
     transition: color 0.3s ease;
-    border: 1px solid #d6d6d6;
+    border: 1px solid var(--SECONDARY);
 }
 
 #goButton:hover {
     transform: scale(1.05);
     color: var(--DANGER);
-    background: #f6f6f6;
+    background: var(--SECONDARY);
 }
 
 .outline-primary {
-    color: var(--DANGER);
-    border: 2px solid var(--DANGER);
+    color: var(--PRIMARY_BUTTON);
+    border: 2px solid var(--PRIMARY_BUTTON);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -215,8 +215,8 @@ span.requiredText {
 
 #outlinePrimary,
 #outlinePrimary2 {
-    color: var(--DANGER);
-    border: 2px solid var(--DANGER);
+    color: var(--PRIMARY_BUTTON);
+    border: 2px solid var(--PRIMARY_BUTTON);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -226,7 +226,7 @@ span.requiredText {
 
 .outline-primary:hover {
     background-color: var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     border: 2px solid var(--PRIMARY);
     transform: scale(1.1);
 }
@@ -234,15 +234,15 @@ span.requiredText {
 #outlinePrimary:hover,
 #outlinePrimary2:hover {
     background-color: var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     border: 2px solid var(--PRIMARY);
     transform: scale(1.1);
 }
 
 .btn-complete {
     border: 0;
-    background-color: #5da858;
-    color: white;
+    background-color: var(--PRIMARY_BUTTON);
+    color: var(--SECONDARY);
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease,
@@ -251,29 +251,37 @@ span.requiredText {
 
 .btn-complete:hover {
     background-color: var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
-#primary, #delete_confirm, #submitApplicationBtn {
+#primary, #submitApplicationBtn {
+    border: 0;
+    background-color: var(--PRIMARY_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+#delete_confirm {
     border: 0;
     background-color: var(--DANGER);
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease,
     border 0.3s ease-in-out;
-
 }
 
 #primary:hover, #delete_confirm:hover, #submitApplicationBtn:hover {
     background-color: var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
 .cancel-button {
-    color: #5699e3;
-    border: 2px solid #5699e3;
+    color: var(--CANCEL_BUTTON);
+    border: 2px solid var(--CANCEL_BUTTON);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -284,13 +292,13 @@ span.requiredText {
 .cancel-button:hover {
     background-color: var(--PRIMARY);
     border: 2px solid var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
 .approve-application-button {
-    background-color: #5699e3;
-    color: white;
+    background-color: var(--PRIMARY_BUTTON);
+    color: var(--SECONDARY);
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease;
@@ -298,7 +306,7 @@ span.requiredText {
 
 .approve-application-button:hover {
     background-color: var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
@@ -306,8 +314,8 @@ span.requiredText {
 #secondary,
 #secondary2,
 .secondary {
-    color: #5699e3;
-    border: 2px solid #5699e3;
+    color: var(--SECONDARY_BUTTON);
+    border: 2px solid var(--SECONDARY_BUTTON);
     background-color: transparent;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -321,7 +329,7 @@ span.requiredText {
 .secondary:hover {
     background-color: var(--PRIMARY);
     border: 2px solid var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
@@ -332,9 +340,9 @@ span.requiredText {
 [id^="submit-"],
 [id^="secondaryFull"]
  {
-    color: #FFFFFF;
-    border: 2px solid #5699e3;
-    background: #5699e3;
+    color: var(--SECONDARY);
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background: var(--SECONDARY_BUTTON);
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease,
@@ -346,7 +354,7 @@ span.requiredText {
 [id^="secondaryFull"]:hover {
     background-color: var(--PRIMARY);
     border: 2px solid var(--PRIMARY);
-    color: white;
+    color: var(--SECONDARY);
     transform: scale(1.1);
 }
 
@@ -367,7 +375,7 @@ span.requiredText {
 
 /*renovation record badges rooms*/
 #roomBadge {
-    background: rgb(86, 153, 227);
+    background: var(--SECONDARY_BUTTON);
     font-weight: 300;
     font-size: 13px;
     max-width: fit-content;
@@ -375,7 +383,7 @@ span.requiredText {
 }
 
 #isPosted, #appliedBadge, #acceptedBadge, #isCompleted {
-    color: #016a27; !important;
+    color: var(--PRIMARY_BUTTON); !important;
     background: transparent !important;
 }
 
@@ -394,23 +402,23 @@ span.requiredText {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background-color: white;
+    background-color: var(--SECONDARY);
 }
 
 .profile-image-container {
     width: 60px;
     height: 60px;
-    background-color: white;
+    background-color: var(--SECONDARY);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 4px solid #ffffff;
+    border: 4px solid var(--SECONDARY);
 }
 
 /*applicant row*/
 .accepted-applicant {
-    background-color: #e4edf7;
+    background-color: var(--SECONDARY);
 }
 
 /*tabs*/
@@ -443,13 +451,18 @@ span.requiredText {
 
 .nav-link:hover {
     color: var(--DANGER);
-    background-color: #f8f9fa;
+    background-color: var(--SECONDARY);
 }
 
 .nav-link.active {
     color: var(--DANGER) !important;
     font-weight: 700;
-    background-color: #fff !important;
+    background-color: var(--SECONDARY) !important;
+}
+
+.search-bar {
+    width: 100%;
+    max-width: 600px;
 }
 
 @media (min-width: 992px) {
