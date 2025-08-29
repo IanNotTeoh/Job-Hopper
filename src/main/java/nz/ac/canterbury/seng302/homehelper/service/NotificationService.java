@@ -3,8 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.Notification;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.record.JobEventPayload;
 import nz.ac.canterbury.seng302.homehelper.repository.NotificationsRepository;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -15,15 +18,12 @@ import java.util.Optional;
 @Service
 public class NotificationService {
     private final NotificationsRepository notificationsRepository;
-    private final String APPLIED_TITLE = " has applied to your job.";
-    private final String ACCEPTED_TITLE = " has approved your job application.";
-    private final String REJECTED_TITLE = " has rejected your job application.";
-    private final String JOB_COMPLETED_TITLE = " has marked their job as completed.";
-    private final String DEFAULT_TITLE = " has sent you a notification.";
+    private final ApplicationEventPublisher events;
 
     @Autowired
-    public NotificationService(NotificationsRepository notificationsRepository) {
+    public NotificationService(NotificationsRepository notificationsRepository, ApplicationEventPublisher events) {
         this.notificationsRepository = notificationsRepository;
+        this.events = events;
     }
 
     /**
@@ -33,10 +33,12 @@ public class NotificationService {
      * @param recipient  the user profile to whom the notification will be sent
      * @param sender     the user profile who sends the notification
      * @param message    the content of the notification message
+     * @param title      the title of the notification
+     * @param type       {@link JobNotifType} of the notification
      * @return a new instance of the Notification entity containing the provided attributes
      */
-    public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message) {
-        Notification notification = new Notification(message, java.time.LocalDateTime.now(), jobPosting, recipient, sender);
+    public Notification createNotificationObject(JobPosting jobPosting, UserProfile recipient, UserProfile sender, String message, String title, JobNotifType type) {
+        Notification notification = new Notification(title, message, java.time.LocalDateTime.now(), jobPosting, recipient, sender, type);
         return notificationsRepository.save(notification);
     }
 
@@ -48,6 +50,15 @@ public class NotificationService {
      */
     public Notification saveNotification(Notification notification) {
         return notificationsRepository.save(notification);
+    }
+
+    /**
+     * Publishes the {@link JobEventPayload} to be picked up by {@link nz.ac.canterbury.seng302.homehelper.websockets.JobNotificationsEventListener}
+     *
+     * @param jobNotifEvent {@link JobEventPayload}
+     */
+    public void broadcastJobNotificationEvent(JobEventPayload jobNotifEvent) {
+        events.publishEvent(jobNotifEvent);
     }
 
     /**

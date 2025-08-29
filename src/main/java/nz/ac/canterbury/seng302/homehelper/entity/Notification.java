@@ -10,14 +10,14 @@ public class Notification {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)
-    public Long notificationId;
+    private Long notificationId;
 
     @Column(nullable = false)
-    public String message;
-
+    private String title;
     @Column(nullable = false)
-    public LocalDateTime date;
-
+    private LocalDateTime date;
+    @Column(nullable = false)
+    private String message;
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "job_posting_id")
     private JobPosting jobPosting;
@@ -38,7 +38,8 @@ public class Notification {
     private JobNotifType type;
 
 
-    public Notification(String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender, JobNotifType type) {
+    public Notification(String title, String message, LocalDateTime date, JobPosting jobPosting, UserProfile recipient, UserProfile sender, JobNotifType type) {
+        this.title = title;
         this.message = message;
         this.date = date;
         this.jobPosting = jobPosting;
@@ -120,5 +121,13 @@ public class Notification {
 
     public void setNotificationToRead() {
         this.isRead = true;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 }

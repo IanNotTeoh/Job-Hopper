@@ -3,11 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.persistence.EntityNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.record.JobEventPayload;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.JobValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +54,6 @@ public class RenovationJobController {
     private final UserService userService;
     private final JobPostingService jobPostingService;
     private final JobApplicationService jobApplicationService;
-    private final SubscriptionService subscriptionService;
     private final NotificationService notificationService;
     private final PointsService pointsService;
     private final SendEmailService sendEmailService;
@@ -71,7 +72,6 @@ public class RenovationJobController {
                             JobPostingService jobPostingService,
                             JobApplicationService jobApplicationService,
                             NotificationService notificationService,
-                            SubscriptionService subscriptionService,
                             PointsService pointsService, SendEmailService sendEmailService) {
         this.sessionValidator = sessionValidator;
         this.renovationService = renovationService;
@@ -85,7 +85,6 @@ public class RenovationJobController {
         this.jobValidator = jobValidator;
         this.jobApplicationService = jobApplicationService;
         this.notificationService = notificationService;
-        this.subscriptionService = subscriptionService;
         this.pointsService = pointsService;
         this.sendEmailService = sendEmailService;
     }
@@ -859,12 +858,8 @@ public class RenovationJobController {
                 job.setLocation(location);
                 jobService.updateJob(job);
 
-                Subscription jobOwnerSubscription = new Subscription("owner", jobPosting, userService.getUserById(userId).get());
-                subscriptionService.subscribe(jobOwnerSubscription);
-
                 int deductedPoints = -1 * jobPosting.getRequestedPeople() * jobPosting.getPointValue();
                 pointsService.changeUserPoints(userId, (long) deductedPoints);
-
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
@@ -987,11 +982,12 @@ public class RenovationJobController {
                                                           required = false) String messageApplication) {
         Map<String, Object> response = new HashMap<>();
         String userLoggedIn = checkUserIsLoggedIn(userId);
+        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).orElse(null);
         if (userLoggedIn != null) {
             response.put("redirect", userLoggedIn);
             return response;
         }
-        if (!isJobPosted(jobId)) {
+        if (jobPosting == null) {
             response.put("redirect", REDIRECT_MAIN);
             return response;
         }
@@ -1003,13 +999,11 @@ public class RenovationJobController {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, JOB_ALREADY_APPLIED));
             return response;
         }
-        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
         boolean workersFull = jobPosting.getJobWorkers().size() >= jobPosting.getRequestedPeople();
         if (workersFull) {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR));
             return response;
         }
-        messageApplication = messageApplication == null ? "" : messageApplication.trim();
         Map<String, String> error = jobValidator.validateApplication(messageApplication);
         if (!error.isEmpty()) {
             response.put("errors", error);
@@ -1021,14 +1015,14 @@ public class RenovationJobController {
 
             UserProfile applicant = userService.getUserById(userId).get();
             Job job = jobService.getOneJob(jobId).get();
+
             jobApplicationService.sendEmailApplicantConfirmation(applicant.getEmail(), jobId, job.getName(), applicant.getFirstName(), job.getDescription(), messageApplication);
 
             RenovationRecord appliedRecord = job.getRenovationRecord();
             UserProfile owner = appliedRecord.getUserProfile();
             jobApplicationService.sendEmailOwnerConfirmation(owner.getEmail(), jobId, job.getName(), owner.getFirstName(), applicant.getFirstName(), messageApplication);
 
-            notifyOwnerAndSubscribeApplicant(jobId, applicant, owner);
-            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, owner, applicant, messageApplication, Notification.NotificationType.APPLIED));
+            notificationService.broadcastJobNotificationEvent(new JobEventPayload(JobNotifType.APPLIED, owner.getUid(), applicant.getUid(), jobPosting.getJobPostingId(), messageApplication));
         } catch (RuntimeException e) {
             logger.error(e.getMessage());
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, e.getMessage()));
@@ -1140,7 +1134,7 @@ public class RenovationJobController {
 
                 posting.setJobApplications(applications);
                 jobPostingService.updateJobPosting(posting);
-                notifyApplicant(jobPostingId, ownerId, acceptedUser, Notification.NotificationType.ACCEPTED);
+                notificationService.broadcastJobNotificationEvent(new JobEventPayload(JobNotifType.ACCEPTED, acceptedUser.getUid(), ownerId, jobPostingId));
 
                 if (workersFull) {
                     List<JobApplication> remaining =
@@ -1198,105 +1192,11 @@ public class RenovationJobController {
             posting.setJobApplications(applications);
             jobPostingService.updateJobPosting(posting);
 
-            notifyApplicant(jobPostingId, ownerId, applicant, Notification.NotificationType.REJECTED);
+            notificationService.broadcastJobNotificationEvent(new JobEventPayload(JobNotifType.REJECTED, applicant.getUid(), ownerId, jobPostingId));
 
             return REDIRECT_RENOVATION + ownerId + "/job/" + posting.getAssociatedJob().getJobId() + "#viewApplicants";
         } else {
             return "error";
-        }
-    }
-
-    /**
-     * Helper function creates a subscription for the applicant and sends an in-app notification to the job owner.
-     * Registers the applicant under the "applicant" topic for the given job.
-     * Sends a notification to the owner indicating that the applicant has applied.
-     *
-     * @param jobId     the ID of the job posting
-     * @param applicant the profile of the user who applied
-     * @param owner     the profile of the job owner to notify
-     */
-    private void notifyOwnerAndSubscribeApplicant(Long jobId, UserProfile applicant, UserProfile owner) {
-        JobPosting jobPosting = jobPostingService.getJobPostingByJobId(jobId).get();
-
-        Subscription newApplicantSubscription = new Subscription("applicant", jobPosting, applicant);
-        subscriptionService.subscribe(newApplicantSubscription);
-
-        Optional<Subscription> ownerSub = subscriptionService
-                .getSubscriptionByUserIdAndJobPostingId(
-                        owner.getUid(),
-                        jobPosting.getJobPostingId()
-                );
-        ownerSub.ifPresent(subscription -> subscriptionService.sendJobNotification(
-                subscription,
-                applicant.getFirstName() + " has applied to your job!"
-        ));
-    }
-
-    /**
-     * Sends a notification to the applicant indicating job status - accepted or rejected
-     * If application rejected, applicant is unsubscribed to no longer receive notifications about that job
-     *
-     * @param jobPostingId      the ID of the job posting
-     * @param ownerId           the ID of the owner of the job posting
-     * @param applicant         the user that applied to the job posting
-     * @param applicationStatus status of whether applicant is accepted or rejected
-     */
-    private void notifyApplicant(Long jobPostingId, Long ownerId, UserProfile applicant, Notification.NotificationType applicationStatus) {
-        JobPosting jobPosting = jobPostingService.getJobPostingById(jobPostingId).orElse(null);
-        if (jobPosting == null) {
-            return;
-        }
-        UserProfile owner = userService.getUserById(ownerId).orElse(null);
-        Optional<Subscription> applicantSubscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(applicant.getUid(), jobPostingId);
-
-        if (applicantSubscription.isPresent()) {
-            String jobStatusMessage = "Your application for " + jobPosting.getAssociatedJob().getName() +
-                    " has been " + applicationStatus.name().toLowerCase();
-            subscriptionService.sendJobNotification(
-                    applicantSubscription.get(),
-                    jobStatusMessage
-            );
-            notificationService.saveNotification(notificationService.createNotificationObject(jobPosting, applicant, owner, jobStatusMessage, applicationStatus));
-
-            if (Objects.equals(applicationStatus, Notification.NotificationType.REJECTED)) {
-                subscriptionService.unsubscribe(applicantSubscription.get().getSubscriptionId());
-            }
-        }
-    }
-
-
-    /**
-     * Notifies a worker that a job has been marked as complete.
-     * <p>
-     * This method:
-     * <ul>
-     *     <li>Builds and sends a thank-you email to the applicant for helping the owner complete the job.</li>
-     *     <li>Looks up the applicant's subscription for the job posting.</li>
-     *     <li>If the subscription exists, saves a corresponding in-app notification and broadcasts it
-     *     via the subscription service.</li>
-     * </ul>
-     *
-     * @param worker the {@link UserProfile} of the applicant who helped complete the job
-     * @param owner  the {@link UserProfile} of the job owner who posted the job
-     * @param job    the {@link Job} that has been completed
-     */
-    private void notifyApplicantsOfJobCompletion(UserProfile worker, UserProfile owner, Job job) {
-        String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
-                owner.getFirstName() + " complete " + job.getName() +
-                ".\nYour point balance has been updated and a ticket added to your account." +
-                "\n\n– The HomeHelper Team";
-
-        sendEmailService.sendEmail(worker.getEmail(),
-                "Home Helper - Job Complete", message);
-
-        Subscription subscription = subscriptionService.getSubscriptionByUserIdAndJobPostingId(
-                worker.getUid(), job.getJobPosting().getJobPostingId()).orElse(null);
-        if (subscription != null) {
-            notificationService.saveNotification(notificationService.createNotificationObject(
-                    job.getJobPosting(), worker, owner, message,
-                    Notification.NotificationType.JOB_COMPLETE));
-
-            subscriptionService.sendJobNotification(subscription, message);
         }
     }
 
@@ -1325,9 +1225,9 @@ public class RenovationJobController {
     public String markJobComplete(@PathVariable("userId") Long userId,
                                   @PathVariable("jobId") Long jobId,
                                   @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
-                                  @RequestParam(required=false) Integer browsePageNo,
-                                  @RequestParam(required=false) Integer browsePageSize,
-                                  @RequestParam(required=false) String  searchString,
+                                  @RequestParam(required = false) Integer browsePageNo,
+                                  @RequestParam(required = false) Integer browsePageSize,
+                                  @RequestParam(required = false) String searchString,
                                   Model model,
                                   RedirectAttributes redirectAttributes) {
         logger.info("POST /job/complete/{}/{}", userId, jobId);
@@ -1349,7 +1249,8 @@ public class RenovationJobController {
             try {
                 if (owner != null) {
                     for (UserProfile worker : job.getJobPosting().getJobWorkers()) {
-                        notifyApplicantsOfJobCompletion(worker, owner, job);
+                        emailWorkerOnJobCompletion(worker, owner, job);
+                        notificationService.broadcastJobNotificationEvent(new JobEventPayload(JobNotifType.COMPLETED, worker.getUid(), owner.getUid(), job.getJobPosting().getJobPostingId()));
                     }
                 }
                 job.setCompleted(true);
@@ -1358,7 +1259,7 @@ public class RenovationJobController {
                 pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
                 List<JobApplication> applications = jobPosting.getJobApplications();
-                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job,owner, jobPosting.getJobPostingId());
+                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job, owner, jobPosting.getJobPostingId());
                 jobPosting.setJobApplications(remainingApplications);
                 jobPostingService.updateJobPosting(jobPosting);
             } catch (Exception e) {
@@ -1368,7 +1269,7 @@ public class RenovationJobController {
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             if (browsePageSize != null) {
-                redirectAttributes.addAttribute("browsePageNo",   browsePageNo);
+                redirectAttributes.addAttribute("browsePageNo", browsePageNo);
                 redirectAttributes.addAttribute("browsePageSize", browsePageSize);
                 if (searchString != null && !searchString.isBlank())
                     redirectAttributes.addAttribute("searchString", searchString);
@@ -1385,20 +1286,42 @@ public class RenovationJobController {
      * Reject the remaining applicants on a job. Notifies them by system notifs and also email
      *
      * @param remainingApplications remaining applications on a job
-     * @param job the job we are removing applicants from
-     * @param owner of the job
-     * @param jobPostingId posted job Id
+     * @param job                   the job we are removing applicants from
+     * @param owner                 of the job
+     * @param jobPostingId          posted job Id
      * @return list of empty applications
      */
     private List<JobApplication> rejectRemainingApplications(List<JobApplication> remainingApplications, Job job, UserProfile owner, Long jobPostingId) {
         Long ownerId = owner.getUid();
         for (JobApplication rejectedApplication : remainingApplications) {
-            UserProfile worker = rejectedApplication.getUser();
-            jobApplicationService.sendEmailApplicantAcceptedRejected(worker.getEmail(),
-                    job.getName(), worker.getFirstName(), job.getDescription(), owner.getFirstName(), false);
-            notifyApplicant(jobPostingId, ownerId, worker, Notification.NotificationType.REJECTED);
+            UserProfile rejectedUser = rejectedApplication.getUser();
+            jobApplicationService.sendEmailApplicantAcceptedRejected(rejectedUser.getEmail(),
+                    job.getName(), rejectedUser.getFirstName(), job.getDescription(), owner.getFirstName(), false);
+            notificationService.broadcastJobNotificationEvent(new JobEventPayload(JobNotifType.REJECTED, rejectedUser.getUid(), ownerId, jobPostingId));
         }
         remainingApplications.clear();
         return remainingApplications;
+    }
+
+    /**
+     * Notifies a worker that a job has been marked as complete.
+     * <p>
+     * This method:
+     * <ul>
+     *     <li>Builds and sends a thank-you email to the applicant for helping the owner complete the job.</li>
+     * </ul>
+     *
+     * @param worker the {@link UserProfile} of the applicant who helped complete the job
+     * @param owner  the {@link UserProfile} of the job owner who posted the job
+     * @param job    the {@link Job} that has been completed
+     */
+    private void emailWorkerOnJobCompletion(UserProfile worker, UserProfile owner, Job job) {
+        String message = "Hi " + worker.getFirstName() + ",\n\nThanks for helping " +
+                owner.getFirstName() + " complete " + job.getName() +
+                ".\nYour point balance has been updated and a ticket added to your account." +
+                "\n\n– The HomeHelper Team";
+
+        sendEmailService.sendEmail(worker.getEmail(),
+                "Home Helper - Job Complete", message);
     }
 }
