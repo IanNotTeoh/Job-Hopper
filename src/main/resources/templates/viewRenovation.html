@@ -28,10 +28,8 @@
     <div class="container-fluid w-100 m-2 m-md-4 m-lg-5">
         <div>
             <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
-                <a
-                        class="btn btn-md btn-outline-primary"
-                        id="outlinePrimary"
-                        th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
+                <a class="btn custom-cancel-button btn-md"
+                   th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
                     &lt; Back to Search Results
                 </a>
             </div>
@@ -58,15 +56,15 @@
             </div>
             <!--            buttons -->
             <div class="d-flex flex-wrap align-items-center gap-3" th:if="${userOwnsRecord}">
-                <a class="btn btn-md btn-primary" id="secondaryFull"
+                <a class="btn custom-primary-button btn-md" id="primary"
                    th:href="@{/renovation/{id}/job/new/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-plus" fill="currentColor" height="25" viewBox="0 0 16 16"
                          width="25" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
                     </svg>
-                    Add new job
+                    Add Job
                 </a>
-                <a class="btn btn-md btn-outline-primary" id="secondary2"
+                <a class="btn custom-secondary-button btn-md" id="secondary"
                    th:href="@{/renovation/{id}/edit/{recordId}(id=${userId}, recordId=${recordId})}">
                     <svg class="bi bi-pencil-square me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
                          width="20" xmlns="http://www.w3.org/2000/svg">

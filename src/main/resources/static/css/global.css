@@ -5,7 +5,7 @@
 
     --PRIMARY_BUTTON: #86a767;
     --SECONDARY_BUTTON: #dcbe76;
-    --CANCEL_BUTTON: #b4b4b4;
+    --CANCEL_BUTTON: #9c9b9b;
 }
 
 @font-face {
@@ -55,6 +55,80 @@ body {
     font-family: 'Roboto Slab', serif !important;
 }
 
+/*Buttons*/
+.custom-primary-button {
+    border: 0;
+    color: var(--SECONDARY);
+    background-color: var(--PRIMARY_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-primary-button-outline {
+    color: var(--PRIMARY_BUTTON);
+    border: 2px solid var(--PRIMARY_BUTTON);
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+[id^="submit-"],
+.custom-secondary-button {
+    color: var(--SECONDARY);
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background: var(--SECONDARY_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+[id^="reset-"],
+.custom-secondary-button-outline {
+    color: var(--SECONDARY_BUTTON);
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-cancel-button {
+    color: var(--SECONDARY);
+    background-color: var(--CANCEL_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-danger-button {
+    border: 0;
+    color: var(--SECONDARY);
+    background-color: var(--DANGER);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+[id^="reset-"]:hover,
+.custom-danger-button:hover,
+.custom-cancel-button:hover,
+.custom-primary-button:hover,
+.custom-secondary-button:hover,
+.custom-primary-button-outline:hover,
+.custom-secondary-button-outline:hover {
+    background-color: var(--PRIMARY);
+    color: var(--SECONDARY);
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
 #pageWithNavbar {
     padding-top: 150px;
 }
@@ -84,7 +158,7 @@ h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title,#h5Title2, h5, #workersN
     font-family: 'Roboto Slab', serif !important;
     font-weight: bold;
     text-align: center;
-    color: var(--PRIMARY);
+    color: var(--PRIMARY) !important;
 }
 
 [id^="candidate-name"],[id^="worker-name"],#owner_name {
@@ -199,17 +273,11 @@ span.requiredText {
     cursor: not-allowed !important;
 }
 
-/*Buttons*/
-#addInput {
-    color: var(--SECONDARY_BUTTON);
-    border: 2px solid var(--SECONDARY_BUTTON);
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
+[id^="room-"]:hover {
+    transform: scale(1.1);
 }
 
+/*Search Bar*/
 .custom-searchButton {
     width: 6rem;
     background-color: var(--PRIMARY_BUTTON) !important;
@@ -218,11 +286,6 @@ span.requiredText {
     border: 1px solid #ccc;
     border-radius: 8px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-}
-
-.custom-searchButton:hover {
-    transform: scale(1.1);
-    background: var(--PRIMARY) !important;
 }
 
 .search-bar {
@@ -235,171 +298,18 @@ span.requiredText {
     box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
+.search-bar:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.custom-searchButton:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    background-color: var(--PRIMARY) !important;
+    color: var(--SECONDARY) !important;
+}
+
 .bi-tags-fill{
     color: var(--PRIMARY_BUTTON) !important;
-}
-#addInput:hover {
-    background-color: var(--PRIMARY_BUTTON);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
-}
-
-.btn-hover:hover {
-    background-color: var(--PRIMARY);
-}
-
-.outline-primary {
-    color: var(--PRIMARY_BUTTON);
-    border: 2px solid var(--PRIMARY_BUTTON);
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-#outlinePrimary,
-#outlinePrimary2 {
-    color: var(--PRIMARY_BUTTON);
-    border: 2px solid var(--PRIMARY_BUTTON);
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.outline-primary:hover {
-    background-color: var(--PRIMARY);
-    color: var(--SECONDARY);
-    border: 2px solid var(--PRIMARY);
-    transform: scale(1.1);
-}
-
-#outlinePrimary:hover,
-#outlinePrimary2:hover {
-    background-color: var(--PRIMARY);
-    color: var(--SECONDARY);
-    border: 2px solid var(--PRIMARY);
-    transform: scale(1.1);
-}
-
-.btn-complete {
-    border: 0;
-    background-color: var(--PRIMARY_BUTTON);
-    color: var(--SECONDARY);
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.btn-complete:hover {
-    background-color: var(--PRIMARY);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
-}
-
-#primary, #submitApplicationBtn {
-    border: 0;
-    background-color: var(--PRIMARY_BUTTON);
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-#delete_confirm {
-    border: 0;
-    background-color: var(--DANGER);
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-#primary:hover, #delete_confirm:hover, #submitApplicationBtn:hover {
-    background-color: var(--PRIMARY);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
-}
-
-.cancel-button {
-    color: var(--SECONDARY);
-    background-color: var(--CANCEL_BUTTON);
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.cancel-button:hover {
-    background-color: var(--PRIMARY);
-    border: 2px solid var(--PRIMARY);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
-}
-
-.approve-application-button {
-    background-color: var(--PRIMARY_BUTTON);
-    color: var(--SECONDARY);
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease;
-}
-
-.approve-application-button:hover {
-    background-color: var(--PRIMARY);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
-}
-
-[id^="reset-"],
-#secondary,
-#secondary2,
-.secondary {
-    color: var(--SECONDARY_BUTTON);
-    border: 2px solid var(--SECONDARY_BUTTON);
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-[id^="reset-"]:hover,
-#secondary:hover,
-#secondary2:hover,
-.secondary:hover {
-    background-color: var(--PRIMARY);
-    border: 2px solid var(--PRIMARY);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
-}
-
-[id^="room-"]:hover {
-    transform: scale(1.1);
-}
-
-[id^="submit-"],
-[id^="secondaryFull"]
- {
-    color: var(--SECONDARY);
-    border: 2px solid var(--SECONDARY_BUTTON);
-    background: var(--SECONDARY_BUTTON);
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-[id^="submit-"]:hover,
-[id^="secondaryFull"]:hover,
-[id^="secondaryFull"]:hover {
-    background-color: var(--PRIMARY);
-    border: 2px solid var(--PRIMARY);
-    color: var(--SECONDARY);
-    transform: scale(1.1);
 }
 
 /*renovation record badges rooms*/

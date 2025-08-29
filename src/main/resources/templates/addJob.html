@@ -12,7 +12,6 @@
     <script th:src="@{/javascript/jobDateFormatter.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
-    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
 
 </head>
 <body>
@@ -100,7 +99,7 @@
                                pattern=".*"
                                placeholder="dd/mm/yyyy"
                                th:value="${jobDate}" type="text"/>
-                        <button class="btn btn-outline-primary fw-semibold rounded-lg"
+                        <button class="btn custom-secondary-button fw-semibold rounded-lg"
                                 id="addInput"
                                 onclick="document.getElementById('hiddenDate').showPicker()"
                                 type="button">
@@ -161,11 +160,11 @@
 
                 <!-- Form buttons -->
                 <div class="mt-4 d-flex justify-content-around gap-1">
-                    <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                    <button class="btn custom-primary-button btn-lg  px-4 px-md-5 px-lg-6"
                             id="primary"
                             type="submit">Create
                     </button>
-                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
+                    <a class="btn custom-cancel-button btn-lg px-4 px-md-5 px-lg-6"
                        id="secondary" th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
                 </div>
             </form>

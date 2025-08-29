@@ -46,12 +46,12 @@
                     </div>
                     <div class="d-flex justify-content-center mt-4  gap-3">
                         <a
-                                class="btn btn-d btn-primary  px-2 px-md-3 px-lg-4" id="secondary"
+                                class="btn custom-primary-button btn-md px-2 px-md-3 px-lg-4" id="secondary"
                            th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${renovation.getRenovationId()})}">
                             View
                         </a>
                         <button
-                                class="btn btn-md btn-primary px-2 px-md-3 px-lg-4" id ="primary"
+                                class="btn custom-danger-button btn-md px-2 px-md-3 px-lg-4" id ="primary"
                                 data-bs-target="#deleteModal"
                                 data-bs-toggle="modal"
                                 th:attr="data-userid=${userId}, data-id=${renovation.getRenovationId()}">
@@ -82,12 +82,12 @@
                     Are you sure you want to delete this renovation record?
                 </div>
                 <div class="modal-footer">
-                    <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3 cancel-button" style="height: 50px;">
-                        <button class="btn btn-d btn-primary"
+                    <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;">
+                        <button class="btn custom-cancel-button btn-md"
                                 data-bs-dismiss="modal" type="button">
                             Cancel
                         </button>
-                        <button class="btn btn-md delete-button"
+                        <button class="btn custom-danger-button btn-md"
                                 id="delete_confirm" type="submit">
                             Delete
                         </button>

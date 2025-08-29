@@ -10,7 +10,6 @@
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
-    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
 
 </head>
 <body>
@@ -62,7 +61,7 @@
                                id="name_room" maxlength="110"
                                placeholder="Add a name for your room..." type="text">
                         <button type="button" id="addInput"
-                                class="btn btn-outline-primary fw-semibold"
+                                class="btn custom-secondary-button btn-md fw-semibold"
                                 onclick="addRoom()">
                             Add Room
                         </button>
@@ -98,10 +97,10 @@
                    type="hidden" value="true" autofocus/>
 
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons">
-                <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6" id ="primary"
+                <button class="btn custom-primary-button btn-lg  px-4 px-md-5 px-lg-6" id ="primary"
                         type="submit">Submit
                 </button>
-                <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
+                <a class="btn custom-cancel-button btn-lg  px-4 px-md-5 px-lg-6" id="secondary"
                    th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
             </div>
         </form>

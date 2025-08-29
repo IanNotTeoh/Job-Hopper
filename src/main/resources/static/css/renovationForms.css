@@ -8,8 +8,3 @@
             border 0.3s ease-in-out;
 }
 
-#primary:hover {
-    background-color: #001A59;
-    color: white;
-    transform: scale(1.1);
-}

@@ -10,7 +10,7 @@
 }
 
 .slider {
-    background-color: #FD3735;
+    background-color: var(--DANGER);
     border-radius: 25px;
     transition: background-color 0.4s;
 }
@@ -24,13 +24,13 @@
     height: 21px;
     top: 2px;
     left: 2px;
-    background-color: white;
+    background-color: var(--SECONDARY);
     border-radius: 50%;
     transition: transform 0.4s;
 }
 
 input:checked + .slider {
-    background-color: #001A59;
+    background-color: var(--PRIMARY);
 }
 
 input:checked + .slider::before {
@@ -42,16 +42,16 @@ input:checked + .slider::before {
 }
 
 .switch-label.public {
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 
 .switch-label.private {
-    color: #FD3735;
+    color: var(--PRIMARY);
 }
 
 /* tabs in renovation links*/
 .nav-link {
-    color: #001A59;
+    color: var(--PRIMARY);
     font-weight: 500;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
@@ -60,19 +60,19 @@ input:checked + .slider::before {
 }
 
 #tagX:hover {
-    color: white;
+    color: var(--SECONDARY);
 }
 
 .nav-link:hover {
-    color: #FD3735;
-    background-color: #f8f9fa; /* Optional subtle background */
+    color: var(--PRIMARY);
+    background-color: var(--SECONDARY);
 }
 
 .nav-link.active {
-    color: #FD3735 !important;
+    color: var(--SECONDARY_BUTTON) !important;
     font-weight: 700;
-    border-bottom: 3px solid #FD3735; /* Custom underline */
-    background-color: #fff; /* Optional: keep background white */
+    border-bottom: 3px solid var(--SECONDARY_BUTTON);
+    background-color: var(--SECONDARY);
 }
 
 /*renovation description */
