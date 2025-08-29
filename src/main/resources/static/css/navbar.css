@@ -89,7 +89,7 @@
     height: 17px;
 }
 
-.custom-navbar .dropdown-menu .dropdown-item:hover, #rabbitHole-link:hover {
+.navbar-brand:hover, .custom-navbar .dropdown-menu .dropdown-item:hover, #rabbitHole-link:hover {
     transform: scale(1.05);
     transition: transform 0.2s ease, background-color 0.2s ease;
 }
