@@ -107,6 +107,16 @@ body {
     border 0.3s ease-in-out;
 }
 
+.custom-cancel-button-outline {
+    color: #8a8989;
+    border: 2px solid var(--CANCEL_BUTTON);
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
 .custom-danger-button {
     border: 0;
     color: var(--SECONDARY);
@@ -122,6 +132,7 @@ body {
 .custom-cancel-button:hover,
 .custom-primary-button:hover,
 .custom-secondary-button:hover,
+.custom-cancel-button-outline:hover,
 .custom-primary-button-outline:hover,
 .custom-secondary-button-outline:hover {
     background-color: var(--PRIMARY);

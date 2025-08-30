@@ -28,7 +28,7 @@
     <div class="container-fluid w-100 m-2 m-md-4 m-lg-5">
         <div>
             <div class="mb-3 border-bottom pb-2" th:if="${fromSearch != null and fromSearch}">
-                <a class="btn custom-cancel-button btn-md"
+                <a class="btn custom-cancel-button-outline btn-md"
                    th:href="@{/renovation/search/{id}(id=${userId}, pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}">
                     &lt; Back to Search Results
                 </a>

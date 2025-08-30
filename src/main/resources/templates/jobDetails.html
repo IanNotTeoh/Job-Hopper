@@ -32,18 +32,18 @@
             d-flex flex-column flex-sm-row
             justify-content-start justify-content-sm-between
             align-items-start align-items-sm-center">
-            <a class="btn custom-cancel-button btn-md" tabindex="0"
+            <a class="btn custom-cancel-button-outline btn-md" tabindex="0"
                th:href="@{/notifications}"
                th:if="${param.fromNotifications != null}">
                 &lt; Return to Notifications
             </a>
             <div th:if="${param.fromNotifications == null}">
-                <a class="btn custom-cancel-button btn-md" id="outlinePrimary" tabindex="0"
+                <a class="btn custom-cancel-button-outline btn-md" id="outlinePrimary" tabindex="0"
                    th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}"
                    th:unless="${fromSearch != null and fromSearch}">
                     &lt; Return to Renovation
                 </a>
-                <a class="btn custom-cancel-button btn-md" id="backToSearch" tabindex="0"
+                <a class="btn custom-cancel-button-outline btn-md" id="backToSearch" tabindex="0"
                    th:href="@{/main(pageNo=${browsePageNo}, pageSize=${browsePageSize}, searchString=${searchString})}"
                    th:if="${fromSearch != null and fromSearch}">
                     &lt; Return to Posted Jobs

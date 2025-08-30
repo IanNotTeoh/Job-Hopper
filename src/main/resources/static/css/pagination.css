@@ -4,7 +4,7 @@
 }
 
 .page-link.active {
-    color: var(--SECONDARY);
+    color: var(--PRIMARY);
     background-color: #cacaca;
     border-color: #b6b6b6;
 }
@@ -14,12 +14,12 @@
 }
 
 #pageInput {
-    max-width: 90px;
+    max-width: 95px;
 }
 
 #goButton {
-    color: var(--SECONDARY);
-    background: var(--SECONDARY_BUTTON);
+    color: var(--PRIMARY);
+    background: #e7e8ea;
     border: 1px solid #ccc;
     transition: color 0.3s ease;
 }
