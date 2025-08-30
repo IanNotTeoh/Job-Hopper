@@ -87,7 +87,6 @@ body {
     border 0.3s ease-in-out;
 }
 
-[id^="reset-"],
 .custom-secondary-button-outline {
     color: var(--SECONDARY_BUTTON);
     border: 2px solid var(--SECONDARY_BUTTON);
