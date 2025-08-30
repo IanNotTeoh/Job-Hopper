@@ -43,7 +43,7 @@ function updateJobRoomList() {
         badge.classList.add(
             "btn",
             "btn-sm",
-            isSelected ? "custom-secondary-button" : "custom-secondary-button-outline",
+            isSelected ? "custom-room-badge-selection-outline" : "custom-room-badge-selection-outline-grey",
             "mx-2", "mb-2", "text-break"
         );
 
@@ -59,12 +59,12 @@ function updateJobRoomList() {
             hidden.name = "jobRooms";
             hidden.value = room.id;
             badge.style.backgroundColor = "var(--SECONDARY-BUTTON)";
-            badge.style.color = "white";
+            badge.style.color = "var(--SECONDARY_BUTTON)";
             badge.appendChild(hidden);
         } else {
-            badge.style.backgroundColor = "var(--SECONDARY)";
-            badge.style.color = "var(--SECONDARY-BUTTON)";
-            badge.style.border = "2px solid var(--SECONDARY-BUTTON)";
+            badge.style.backgroundColor = "transparent";
+            badge.style.color = "var(--CANCEL_BUTTON)";
+            badge.style.border = "2px solid var(--CANCEL_BUTTON)";
         }
 
         // Makes whole badge clickable

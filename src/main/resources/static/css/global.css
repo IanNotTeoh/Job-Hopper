@@ -147,6 +147,7 @@ body {
     opacity: 0.65 !important;
 }
 
+/*Room badge and toggling*/
 .custom-x-button {
     color: var(--DANGER);
     background: transparent !important;
@@ -158,7 +159,9 @@ body {
     background: transparent !important;
 }
 
-.custom-room-badge-outline {
+.custom-room-badge-outline,
+.custom-room-badge-selection-outline,
+.custom-room-badge-selection-outline:hover {
     color: #c3a767;
     border: 2px solid var(--SECONDARY_BUTTON);
     background-color: transparent;
@@ -166,6 +169,22 @@ body {
     font-size: 13px;
     max-width: fit-content;
     white-space: normal;
+}
+
+.custom-room-badge-outline-grey,
+.custom-room-badge-selection-outline-grey {
+    color: #7e7d7d;
+    border: 2px solid var(--CANCEL_BUTTON);
+    background-color: transparent;
+    font-weight: 400;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+}
+
+.custom-room-badge-selection-outline:hover,
+.custom-room-badge-selection-outline-grey:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
 }
 
 #pageWithNavbar {
