@@ -455,7 +455,7 @@
                         Application</h1>
                 </div>
                 <div class="modal-body">
-                    <form>
+                    <form id="jobApplicationForm">
                         <div class="mb-3">
                             <label class="form-label h5 fw-medium"
                                    for="description">Send a message
@@ -487,7 +487,7 @@
                     <button class="btn custom-primary-button btn-md" id="submitApplicationBtn"
                             th:data-job-id="${jobId}"
                             th:data-user-id="${userId}"
-                            type="button">Submit
+                            type="submit">Submit
                         application
                     </button>
                 </div>

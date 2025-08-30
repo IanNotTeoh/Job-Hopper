@@ -380,10 +380,11 @@ span.requiredText {
 
 /*tabs*/
 [id^="candidate-clickable-"]:hover,
-[id^="worker-clickable-"]:hover{
+[id^="worker-clickable-"]:hover {
     transform: scale(1.05);
 }
-#jobOwnerProfileLink:hover{
+
+#jobOwnerProfileLink:hover {
     transform: scale(1.02);
 }
 
