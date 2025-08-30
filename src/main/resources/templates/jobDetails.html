@@ -363,7 +363,7 @@
                                 <p th:if="${rooms.isEmpty()}"
                                    th:text="'Job has no rooms'"></p>
                                 <li
-                                        class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                                        class="badge custom-room-badge-outline fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
                                         id="roomBadge"
                                         th:each="room : ${rooms}"
                                         th:text="${room.name}"></li>

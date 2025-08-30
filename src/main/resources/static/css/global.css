@@ -147,6 +147,27 @@ body {
     opacity: 0.65 !important;
 }
 
+.custom-x-button {
+    color: var(--DANGER);
+    background: transparent !important;
+}
+
+.custom-x-button:hover {
+    transform: scale(1.5);
+    color: var(--DANGER);
+    background: transparent !important;
+}
+
+.custom-room-badge-outline {
+    color: #c3a767;
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background-color: transparent;
+    font-weight: 400;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+}
+
 #pageWithNavbar {
     padding-top: 150px;
 }
@@ -291,10 +312,6 @@ span.requiredText {
     cursor: not-allowed !important;
 }
 
-[id^="room-"]:hover {
-    transform: scale(1.1);
-}
-
 /*Search Bar*/
 .custom-searchButton {
     width: 6rem;
@@ -328,15 +345,6 @@ span.requiredText {
 
 .bi-tags-fill{
     color: var(--PRIMARY_BUTTON) !important;
-}
-
-/*renovation record badges rooms*/
-#roomBadge {
-    background: var(--SECONDARY_BUTTON);
-    font-weight: 300;
-    font-size: 13px;
-    max-width: fit-content;
-    white-space: normal;
 }
 
 #isPosted, #appliedBadge, #acceptedBadge, #isCompleted {

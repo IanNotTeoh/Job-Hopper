@@ -181,7 +181,7 @@
                 <div class="mb-3" th:if="${not #lists.isEmpty(rooms)}">
                     <ul id="list-container">
                         <li
-                                class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                                class="badge custom-room-badge-outline fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
                                 id="roomBadge"
                                 th:each="room : ${rooms}"
                                 th:text="${room.name}"></li>

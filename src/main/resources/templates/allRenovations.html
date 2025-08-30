@@ -34,7 +34,7 @@
                     <p class="card-text text-center "
                        th:text="${#strings.abbreviate(renovation.getDescription(), 75)}"></p>
                     <ul class="card-text rooms ps-3">
-                        <li class="badge  fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
+                        <li class="badge custom-room-badge-outline fs-6 p-2 mx-1 ms-1 mb-2 d-inline-flex align-items-center justify-content-between gap-2 text-break"
                             id="roomBadge"
                                 th:each="room, iterStat : ${renovation.getRooms()}" th:if="${iterStat.index < 3}"
                             th:text="${#strings.abbreviate(room.name,20)}"></li>
