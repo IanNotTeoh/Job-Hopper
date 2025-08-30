@@ -69,7 +69,7 @@ function tagAutoComplete(containerElement, callback) {
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
                     itemElement.innerHTML = "No matching tags";
-                    itemElement.style.background = '#f0f0f0'
+                    itemElement.style.background = 'var(--SECONDARY)'
                     itemElement.style.pointerEvents = 'none';
                     itemElement.style.cursor = 'default';
                     autocompleteTagElement.appendChild(itemElement);
@@ -163,8 +163,8 @@ function submitTagForm(event) {
                     const tagBadge = document.createElement("span");
                     tagBadge.className = "badge me-2 d-inline-flex align-items-center mt-1 mb-1";
                     tagBadge.style.fontSize = "medium";
-                    tagBadge.style.backgroundColor = "#001A59";
-                    tagBadge.style.color = "white";
+                    tagBadge.style.backgroundColor = "var(--CANCEL_BUTTON)";
+                    tagBadge.style.color = "var(--SECONDARY)";
                     tagBadge.style.wordBreak = "break-word";
                     tagBadge.style.overflowWrap = "break-word";
                     tagBadge.style.whiteSpace = "normal";
@@ -248,5 +248,3 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log("Selected tag:", data);
     });
 });
-
-
