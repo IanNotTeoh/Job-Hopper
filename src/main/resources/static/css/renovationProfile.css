@@ -10,7 +10,7 @@
 }
 
 .slider {
-    background-color: var(--DANGER);
+    background-color: var(--DANGER) !important;
     border-radius: 25px;
     transition: background-color 0.4s;
 }
@@ -24,13 +24,13 @@
     height: 21px;
     top: 2px;
     left: 2px;
-    background-color: var(--SECONDARY);
+    background-color: white;
     border-radius: 50%;
     transition: transform 0.4s;
 }
 
 input:checked + .slider {
-    background-color: var(--PRIMARY);
+    background-color: var(--PRIMARY) !important;
 }
 
 input:checked + .slider::before {
@@ -46,33 +46,7 @@ input:checked + .slider::before {
 }
 
 .switch-label.private {
-    color: var(--PRIMARY);
-}
-
-/* tabs in renovation links*/
-.nav-link {
-    color: var(--PRIMARY);
-    font-weight: 500;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-#tagX:hover {
-    color: var(--SECONDARY);
-}
-
-.nav-link:hover {
-    color: var(--PRIMARY);
-    background-color: var(--SECONDARY);
-}
-
-.nav-link.active {
-    color: var(--SECONDARY_BUTTON) !important;
-    font-weight: 700;
-    border-bottom: 3px solid var(--SECONDARY_BUTTON);
-    background-color: var(--SECONDARY);
+    color: var(--DANGER);
 }
 
 /*renovation description */

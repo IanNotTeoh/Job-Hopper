@@ -385,18 +385,22 @@ span.requiredText {
     color 0.3s ease-in-out,
     transform 0.2s ease,
     border 0.3s ease-in-out;
-    background-color: transparent;
+}
+
+#tagX:hover {
+    color: var(--SECONDARY);
 }
 
 .nav-link:hover {
-    color: var(--DANGER);
+    color: var(--PRIMARY);
     background-color: var(--SECONDARY);
 }
 
 .nav-link.active {
-    color: var(--DANGER) !important;
+    color: var(--SECONDARY_BUTTON) !important;
     font-weight: 700;
-    background-color: var(--SECONDARY) !important;
+    border-bottom: 3px solid var(--SECONDARY_BUTTON);
+    background-color: var(--SECONDARY);
 }
 
 @media (min-width: 992px) {
