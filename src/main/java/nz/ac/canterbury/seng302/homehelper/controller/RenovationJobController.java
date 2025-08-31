@@ -866,6 +866,7 @@ public class RenovationJobController {
                 JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);
                 Location location = new Location(null, suburb, city, null, null);
                 job.setLocation(location);
+                job.setDate(jobService.returnFormattedLocalDate(jobDate));
                 jobService.updateJob(job);
 
                 Subscription jobOwnerSubscription = new Subscription("owner", jobPosting, userService.getUserById(userId).get());
@@ -877,7 +878,6 @@ public class RenovationJobController {
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
-            job.setDate(jobService.returnFormattedLocalDate(jobDate));
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, jobDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;

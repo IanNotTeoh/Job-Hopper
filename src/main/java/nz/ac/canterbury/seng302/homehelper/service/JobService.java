@@ -398,6 +398,9 @@ public class JobService {
      * @return valid LocalDate or null if not.
      */
     public LocalDate returnFormattedLocalDate(String dateInput) {
+        if (dateInput == null || dateInput.isBlank()) {
+            return null;
+        }
         for (Pattern pattern : DATE_PATTERNS) {
             Matcher matcher = pattern.matcher(dateInput);
             if (!matcher.matches()) continue;

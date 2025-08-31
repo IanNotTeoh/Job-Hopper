@@ -96,13 +96,13 @@
                     <label class="form-label h5 fw-semibold" for="jobDate">Job Due Date</label>
                     <div class="input-group">
                         <input autofocus
-                               class="form-control"
+                               class="form-red"
                                id="jobDate"
                                maxlength="100"
                                name="jobDate"
                                pattern=".*"
                                placeholder="dd/mm/yyyy"
-                               th:disabled="${!editableDate}"
+                               th:readonly="${!editableDate}"
                                th:value="${jobDate}" type="text"/>
                         <button class="btn btn-outline-primary fw-semibold rounded-lg"
                                 id="addInput"
@@ -114,7 +114,7 @@
                                 <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5h16V4H0V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5"/>
                             </svg>
                         </button>
-                        <input id="hiddenDate" name="jobDate" style="position:absolute; opacity:0; pointer-events:none;"
+                        <input id="hiddenDate" style="position:absolute; opacity:0; pointer-events:none;"
                                type="date">
                     </div>
                 </div>

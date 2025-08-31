@@ -88,7 +88,7 @@ public class JobValidator {
         validateJobName(jobName, errors);
 
         checkJobDescription(jobDescription, errors);
-        if (!Objects.equals(date, "")) {
+        if (date != null && !date.isBlank()) {
             validateDate(date, errors);
         }
         return errors;
@@ -248,7 +248,9 @@ public class JobValidator {
         validateJobPoints(jobPoints, errors);
         validateNumWorkers(numWorkers, errors);
         validateUserHasEnoughPoints(jobPoints, numWorkers, errors, userPoint);
-        validateDate(date, errors);
+        if (date != null && !date.isEmpty() && !date.isBlank()) {
+            validateDate(date, errors);
+        }
         return errors;
     }
 

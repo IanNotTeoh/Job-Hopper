@@ -24,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
 
@@ -467,5 +469,81 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         long points = userRepository.findById(validUser.getUid()).orElseThrow().getPoints();
         Assertions.assertEquals(26L, points, "User should be deducted 24 points");
+    }
+
+    @Test
+    void testGetPostJobForm_JobHasFutureDate_DateFormPrefilledAndLocked() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+
+        LocalDate futureDate = LocalDate.now().plusDays(10);
+        testJob.setDate(futureDate);
+        jobRepository.save(testJob);
+
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("editableDate", false))
+                .andExpect(model().attribute("jobDate", futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+    }
+
+    @Test
+    void testSubmitPostJobForm_DateInputInPast_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "37";
+        String testWorkers = "41";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("jobDate", "02/02/2000"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR));
+    }
+
+    @Test
+    void testSubmitPostJobForm_InvalidDateInput_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "37";
+        String testWorkers = "41";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("jobDate", "02/02"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT));
+    }
+
+    @Test
+    void testSubmitPostJobForm_ValidDate_DateIsAddedToDatabase() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "2";
+        String testWorkers = "23";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central")
+                        .param("jobDate", "02/02/2100"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+        Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertTrue(testJobPosting.isPresent());
+        LocalDate date = testJobPosting.get().getAssociatedJob().getDueDate();
+        Assertions.assertEquals("2100-02-02", date.toString());
     }
 }

@@ -2,9 +2,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const visibleDate = document.getElementById("jobDate");
     const hiddenDate = document.getElementById("hiddenDate");
 
-    hiddenDate.addEventListener("change", () => {
-        const [year , month ,day] = hiddenDate.value.split("-");
-        if (year && month && day) {
-            visibleDate.value=`${day}/${month}/${year}`;}
-        visibleDate.focus();
-    })})
+    if (visibleDate && hiddenDate) {
+        hiddenDate.addEventListener("change", () => {
+            const selectedDate = hiddenDate.value;
+            if (selectedDate) {
+                const [year, month, day] = selectedDate.split("-");
+                visibleDate.value = `${day}/${month}/${year}`;
+            } else {
+                visibleDate.value = "";
+            }
+        });
+    }
+});
