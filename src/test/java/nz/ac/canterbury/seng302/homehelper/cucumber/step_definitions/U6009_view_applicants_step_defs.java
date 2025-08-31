@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -26,6 +27,7 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -104,15 +106,15 @@ public class U6009_view_applicants_step_defs {
     @And("I click on the applicant’s information")
     public void i_click_on_the_applicant_information() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
-        String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
+        String refererUrl = "http://localhost/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
+                                .with(user(cucumberTestContext.currentUser))
                                 .header("Referer", refererUrl))
                 .andExpect(status().isOk())
                 .andReturn();
-
     }
 
     @Then("I am taken to the applicant’s profile page without being able to edit it")
@@ -136,7 +138,7 @@ public class U6009_view_applicants_step_defs {
         Assertions.assertEquals(model.getModel().get("email"), cucumberTestContext.otherUser.getEmail());
         Assertions.assertEquals(true, model.getModel().get("fromJobDetail"));
         Assertions.assertEquals(
-                "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
+                "/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
                 model.getModel().get("backLink")
         );
 

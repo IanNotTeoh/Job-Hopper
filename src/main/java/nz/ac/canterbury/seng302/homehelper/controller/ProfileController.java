@@ -518,17 +518,20 @@ public class ProfileController {
 
     private String getValidatedJobBackLink(HttpServletRequest request, boolean isMyProfile) {
         String referer = request.getHeader("Referer");
-        UserProfile loggedInUser = userService.getUserByEmail(request.getRemoteUser()).get();
 
-        if (referer == null || isMyProfile || loggedInUser == null) {
+        Optional<UserProfile> loggedInUserOptional = userService.getUserByEmail(request.getRemoteUser());
+        if (referer == null || isMyProfile || loggedInUserOptional.isEmpty()) {
+            System.out.println(isMyProfile);
+            System.out.println(referer);
+            System.out.println(loggedInUserOptional);
             return null;
         }
+        UserProfile loggedInUser = loggedInUserOptional.get();
 
         try {
             URL refererUrl = new URL(referer);
             String refererPath = refererUrl.getPath();
-            String contextPath = request.getContextPath();
-            String expectedPrefix = contextPath + "/renovation/";
+            String expectedPrefix = "/renovation/";
 
             if (refererPath.startsWith(expectedPrefix) && refererPath.contains("/job/")) {
                 String[] pathParts = refererPath.split("/");
