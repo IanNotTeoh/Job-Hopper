@@ -106,8 +106,10 @@ public class U6009_view_applicants_step_defs {
     @And("I click on the applicant’s information")
     public void i_click_on_the_applicant_information() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
-        String refererUrl = "http://localhost/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
-
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        userRepository.save(cucumberTestContext.currentUser);
+        long jobId = cucumberTestContext.postedJob.getAssociatedJob().getJobId();
+        String refererUrl = "https://csse-seng302-team600.canterbury.ac.nz/renovation/job/" + jobId;
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
