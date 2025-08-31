@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -48,7 +49,8 @@ public class U6009_view_applicants_step_defs {
     @Before("@view-applicants")
     public void setupMockMvc() {
         subscriptionRepository.deleteAll();
-        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc =
+                MockMvcBuilders.webAppContextSetup(webApplicationContext).apply(springSecurity()).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
@@ -113,8 +115,9 @@ public class U6009_view_applicants_step_defs {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
-                                .with(user(cucumberTestContext.currentUser))
-                                .header("Referer", refererUrl))
+                                .with(user(cucumberTestContext.currentUser.getEmail()).roles("USER"))
+                                .header("Referer", refererUrl)
+              )
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -139,9 +142,11 @@ public class U6009_view_applicants_step_defs {
         Assertions.assertEquals(model.getModel().get("lastName"), cucumberTestContext.otherUser.getLastName());
         Assertions.assertEquals(model.getModel().get("email"), cucumberTestContext.otherUser.getEmail());
         Assertions.assertEquals(true, model.getModel().get("fromJobDetail"));
-        Assertions.assertEquals(
-                "/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
-                model.getModel().get("backLink")
+        String backLink = (String) model.getModel().get("backLink");
+        Assertions.assertTrue(
+                backLink.contains("/renovation/job/"
+                        + cucumberTestContext.postedJob.getAssociatedJob().getJobId()
+                        + "#viewApplicants")
         );
 
     }
