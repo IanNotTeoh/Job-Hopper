@@ -220,7 +220,7 @@ class RenovationControllerViewIntegrationTest {
 
         UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
-
+        Assertions.assertEquals(savedRenovation.getJobs().size(), 25);
         MvcResult result = mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
                         .param("pageNo", "0")
                         .param("pageSize", "6"))
