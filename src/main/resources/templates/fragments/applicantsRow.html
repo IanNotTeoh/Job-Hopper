@@ -36,13 +36,13 @@
                      th:if="${numWorkersAcceptedForJobErrorMessage != null and #strings.trim(numWorkersAcceptedForJobErrorMessage) != ''}">
                     <span th:utext="${numWorkersAcceptedForJobErrorMessage}"></span>
                 </div>
-                <button class="btn approve-application-button btn-sm me-2 mb-2"
+                <button class="btn custom-primary-button btn-sm me-2 mb-2"
                         data-bs-toggle="modal"
                         data-bs-whatever="@mdo"
                         th:attr="data-bs-target='#approveModal-' + ${jobApplication.getId}">
                     Approve
                 </button>
-                <button class="btn cancel-button btn-sm mb-2"
+                <button class="btn custom-danger-button btn-sm mb-2"
                         data-bs-toggle="modal"
                         data-bs-whatever="@mdo"
                         th:attr="data-bs-target='#rejectModal-' + ${jobApplication.getId}">
@@ -76,12 +76,12 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary" type="button">Cancel
+                    <button class="btn custom-cancel-button btn-md" data-bs-dismiss="modal" id="secondary" type="button">Cancel
                     </button>
                     <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/accept/applicant/{applicantId}/{applicationId}
                         (jobPostingId=${jobPostingId},ownerId=${userId},
                         applicantId=${jobApplication.applicant.uid}, applicationId=${jobApplication.id})}">
-                        <button class="btn btn-primary" id="secondaryFull" type="submit">Accept</button>
+                        <button class="btn custom-primary-button btn-md" id="secondaryFull" type="submit">Accept</button>
                     </form>
                 </div>
             </div>
@@ -112,12 +112,12 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal" id="secondary2" type="button">Cancel
+                    <button class="btn custom-cancel-button btn-md" data-bs-dismiss="modal" id="secondary2" type="button">Cancel
                     </button>
                     <form method="post" th:action="@{/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}
                         (jobPostingId=${jobPostingId},ownerId=${userId},
                         applicationId=${jobApplication.id})}">
-                        <button class="btn btn-primary" id="primary" type="submit">Reject</button>
+                        <button class="btn custom-danger-button btn-md" id="primary" type="submit">Reject</button>
                     </form>
                 </div>
             </div>

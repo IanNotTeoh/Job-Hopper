@@ -2,15 +2,10 @@
     min-width: 20rem;
     max-width: 28rem;
     min-height: 21rem;
-    transition: transform 0.3s ease;
-}
-
-#roomBadge {
-    background: rgb(86, 153, 227);
-    font-weight: 300;
-    font-size: 13px;
-    max-width: fit-content;
-    white-space: normal;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #cols {
@@ -24,13 +19,6 @@
     max-width: fit-content;
     white-space: normal;
     color: black;
-}
-
-/*pagination active page */
-.page-link.active {
-    color: #FD3735;
-    background-color: #cacaca;
-    border-color: #b6b6b6;
 }
 
 .bi-person-fill-lock {
