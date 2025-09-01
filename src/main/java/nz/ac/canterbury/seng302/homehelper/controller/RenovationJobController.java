@@ -105,12 +105,12 @@ public class RenovationJobController {
     }
 
     /**
-     * Used in the job posting form. It will lock the form for location if the job already has one.
+     * Used in the job posting form. It will lock the form for location if the job already has one and date if in the future.
      *
      * @param model the Model object for post job
      * @param job   The job currently being posted
      */
-    private static void prepopulateAndLockJobPostLocationDateForm(Model model, Job job) {
+    private static void prepopulateAndLockJobPostLocationAndDateForm(Model model, Job job) {
         if (job.getLocation() != null) {
             model.addAttribute("suburb", job.getLocation().getSuburb());
             model.addAttribute("city", job.getLocation().getCity());
@@ -745,7 +745,7 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
         Job job = potentialJob.get();
-        prepopulateAndLockJobPostLocationDateForm(model, job);
+        prepopulateAndLockJobPostLocationAndDateForm(model, job);
         model.addAttribute("job", job);
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
@@ -767,6 +767,7 @@ public class RenovationJobController {
      * @param selectedRoomIds an optional list of room IDs included in the job
      * @param suburb          the optional suburb where the job is located, default value is an empty string
      * @param city            the city where the job is located
+     * @param jobDate         the due date of the job
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */
@@ -808,7 +809,7 @@ public class RenovationJobController {
             addErrorFields(model, errors);
             postJobActionShowConfirmation(false, model);
         }
-        prepopulateAndLockJobPostLocationDateForm(model, job);
+        prepopulateAndLockJobPostLocationAndDateForm(model, job);
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, jobDate);
         addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
@@ -829,6 +830,7 @@ public class RenovationJobController {
      * @param selectedRoomIds an optional list of room IDs included in the job
      * @param suburb          the optional suburb where the job is located, default value is an empty string
      * @param city            the city where the job is located
+     * @param jobDate         the due date of the job
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */

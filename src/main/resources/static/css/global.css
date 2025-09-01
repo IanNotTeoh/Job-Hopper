@@ -537,3 +537,19 @@ span.requiredText {
         height: 70px;
     }
 }
+
+.form-control[readonly] {
+    background-color: #e9ecef;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.btn[disabled] {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+}
+
+.btn[disabled] svg {
+    opacity: 0.5;
+}

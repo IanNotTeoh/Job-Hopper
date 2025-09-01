@@ -229,7 +229,7 @@ public class JobValidator {
     }
 
     /**
-     * Validates a job posting form: location, points per worker, number of workers,
+     * Validates a job posting form: location, points per worker, number of workers, date
      * and whether the user has enough points. Returns a map of validation errors.
      *
      * @param jobPoints  points to pay per worker (string)
@@ -237,6 +237,7 @@ public class JobValidator {
      * @param suburb     job suburb
      * @param city       job city
      * @param userPoint  user's available points balance
+     * @param date       due date of job
      * @return a map of field keys to error messages (empty if valid)
      */
     public Map<String, String> validateJobPost(String jobPoints,

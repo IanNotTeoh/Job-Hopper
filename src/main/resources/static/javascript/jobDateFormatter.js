@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const hiddenDate = document.getElementById("hiddenDate");
 
     if (visibleDate && hiddenDate) {
-        hiddenDate.addEventListener("change", () => {
+        const synchronizeDate = () => {
             const selectedDate = hiddenDate.value;
             if (selectedDate) {
                 const [year, month, day] = selectedDate.split("-");
@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 visibleDate.value = "";
             }
-        });
+        };
+
+        hiddenDate.addEventListener("input", synchronizeDate);
+        hiddenDate.addEventListener("change", synchronizeDate);
     }
 });
