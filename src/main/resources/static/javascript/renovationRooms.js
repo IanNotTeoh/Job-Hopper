@@ -43,11 +43,8 @@ function updateRoomList() {
     }
     rooms.forEach((room, index) => {
         const li = document.createElement("span");
-        li.classList.add("badge", "mx-2","mb-2", "d-inline-flex", "align-items-center", "justify-content-between", "gap-2","text-break");
+        li.classList.add("badge", "custom-room-badge-outline", "mx-2","mb-2", "d-inline-flex", "align-items-center", "justify-content-between", "gap-2","text-break");
         li.id = `room-${index}`; // Corrected template string
-        li.style.background ='#5699e3'
-        li.style.fontWeight = "300"
-        li.style.fontSize="13px"
         li.style.maxWidth = "fit-content";
         li.style.whiteSpace = "normal";
 
@@ -55,7 +52,7 @@ function updateRoomList() {
         li.innerHTML = `
            ${room}
            <input type="hidden" name="rooms" value="${room}">
-           <button type="button" class="btn btn-sm text-white btn-hover" onclick="removeRoom(${index})">×</button>
+           <button type="button" class="btn custom-x-button btn-sm" onclick="removeRoom(${index})">×</button>
        `;
         roomList.appendChild(li);
     });

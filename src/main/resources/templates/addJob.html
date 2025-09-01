@@ -6,14 +6,13 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <title>Add Job</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
     <script th:src="@{/javascript/jobRooms.js}"></script>
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/imagePreview.js}"></script>
     <script th:src="@{/javascript/jobDateFormatter.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
     <script th:src="@{/javascript/jobFormValidation.js}"></script>
-    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
-    <link rel="stylesheet" th:href="@{/css/global.css}">
 
 </head>
 <body>
@@ -106,7 +105,7 @@
                                pattern=".*"
                                placeholder="dd/mm/yyyy"
                                th:value="${jobDate}" type="text"/>
-                        <button class="btn btn-outline-primary fw-semibold rounded-lg"
+                        <button class="btn custom-secondary-button fw-semibold rounded-lg"
                                 id="addInput"
                                 onclick="document.getElementById('hiddenDate').showPicker()"
                                 type="button">
@@ -157,7 +156,8 @@
                    data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle"
                    onclick="toggleArrow()">
                     <label class="form-label h4 fw-semibold"
-                           id="locationToggleText">Location (Optional)</label>
+                           id="locationToggleText"
+                           style="color: var(--SECONDARY_DARK_BUTTON)">Location (Optional)</label>
                     <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
                 </p>
                 <div class="collapse" id="locationSection">
@@ -168,11 +168,11 @@
 
                 <!-- Form buttons -->
                 <div class="mt-4 d-flex justify-content-around gap-1">
-                    <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                    <button class="btn custom-primary-button btn-lg  px-4 px-md-5 px-lg-6"
                             id="primary"
                             type="submit">Create
                     </button>
-                    <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6"
+                    <a class="btn custom-cancel-button btn-lg px-4 px-md-5 px-lg-6"
                        id="secondary" th:href="@{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})}">Cancel</a>
                 </div>
             </form>
