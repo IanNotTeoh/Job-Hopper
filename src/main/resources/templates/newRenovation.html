@@ -6,18 +6,16 @@
     <title>New Record</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
     <script th:src="@{/javascript/renovationRooms.js}"></script>
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
-    <link rel="stylesheet" th:href="@{/css/renovationForms.css}">
-    <link rel="stylesheet" th:href="@{/css/global.css}">
 </head>
 <body >
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start w-100">
     <div class="card container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="form">
-        <h1 class="mb-5 text-center">New renovation
-        record</h1>
+        <h1 class="mb-5 text-center">New renovation record</h1>
         <form method="post"
               th:action="@{/renovation/new/{id} (id=${userId})}" >
             <div class="mb-3">
@@ -62,7 +60,7 @@
                                id="name_room" maxlength="110"
                                placeholder="Add a name for your room..." type="text">
                         <button type="button" id="addInput"
-                                class="btn btn-outline-primary fw-semibold"
+                                class="btn custom-secondary-button btn-md fw-semibold"
                                 onclick="addRoom()">
                             Add Room
                         </button>
@@ -72,8 +70,6 @@
                          role="alert" style="display: none;">
                         <span id="roomNameError"></span>
                     </div>
-
-
                 </div>
 
                 <div class="mb-3">
@@ -94,8 +90,9 @@
             <p aria-controls="locationSection" aria-expanded="false" class="location-toggle mb-3"
                data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
                 <label class="form-label h4 fw-semibold"
-                       id="locationToggleText">Edit
-                    Location</label>
+                       id="locationToggleText"
+                        style="color: var(--SECONDARY_DARK_BUTTON)">
+                    Edit Location</label>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
             </p>
             <div class="collapse" id="locationSection">
@@ -104,11 +101,11 @@
             <input autofocus id="locationHasError" th:if="${hasLocationError}"
                    type="hidden" value="true"/>
 
-            <div class="mt-4 d-flex justify-content-around gap-1 register-buttons" >
-                <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+            <div class="mt-4 d-flex justify-content-around gap-1" >
+                <button class="btn custom-primary-button btn-lg px-4 px-md-5 px-lg-6"
                         id ="primary"
                         type="submit">Create </button>
-                <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
+                <a class="btn custom-cancel-button btn-lg px-4 px-md-5 px-lg-6" id="secondary"
                    th:href="@{/renovation/all/{id}(id=${userId})}" tabindex="0">Cancel</a>
             </div>
         </form>

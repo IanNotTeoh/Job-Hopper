@@ -23,7 +23,8 @@
 
 #custom-tag-badge {
     font-size: medium;
-    background-color: #001A59;
+    color: var(--SECONDARY);
+    background-color: var(--CANCEL_BUTTON);
     overflow-wrap: break-word;
     white-space: normal;
     font-weight: 500;
@@ -33,7 +34,7 @@
     margin-left: 0.5rem;
     border: none;
     background: transparent;
-    color: white;
+    color: var(--SECONDARY);
     font-size: 1rem;
     cursor: pointer;
     opacity: 1 !important;
