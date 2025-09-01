@@ -5,54 +5,111 @@
 
     --PRIMARY_BUTTON: #86a767;
     --SECONDARY_BUTTON: #dcbe76;
+    --SECONDARY_DARK_BUTTON: #c3a767;
     --CANCEL_BUTTON: #9c9b9b;
 }
 
 @font-face {
-    font-family: 'Roboto Slab';
-    src: url('../fonts/RobotoSlab-Thin.ttf') format('truetype');
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Thin.ttf') format('truetype');
     font-weight: 100;
     font-style: normal;
 }
 
 @font-face {
-    font-family: 'Roboto Slab';
-    src: url('../fonts/RobotoSlab-Light.ttf') format('truetype');
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-ThinItalic.ttf') format('truetype');
+    font-weight: 100;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-ExtraLight.ttf') format('truetype');
+    font-weight: 200;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-ExtraLightItalic.ttf') format('truetype');
+    font-weight: 200;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Light.ttf') format('truetype');
     font-weight: 300;
     font-style: normal;
 }
 
 @font-face {
-    font-family: 'Roboto Slab';
-    src: url('../fonts/RobotoSlab-Regular.ttf') format('truetype');
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-LightItalic.ttf') format('truetype');
+    font-weight: 300;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Regular.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
 }
 
 @font-face {
-    font-family: 'Roboto Slab';
-    src: url('../fonts/RobotoSlab-Medium.ttf') format('truetype');
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Medium.ttf') format('truetype');
     font-weight: 500;
     font-style: normal;
 }
 
 @font-face {
-    font-family: 'Roboto Slab';
-    src: url('../fonts/RobotoSlab-Bold.ttf') format('truetype');
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-MediumItalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-SemiBoldItalic.ttf') format('truetype');
+    font-weight: 600;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Bold.ttf') format('truetype');
     font-weight: 700;
     font-style: normal;
 }
 
 @font-face {
-    font-family: 'Roboto Slab';
-    src: url('../fonts/RobotoSlab-Black.ttf') format('truetype');
-    font-weight: 900;
-    font-style: normal;
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-BoldItalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
 }
 
 body {
     background: var(--SECONDARY);
-    font-family: 'Roboto Slab', serif !important;
+    font-family: 'Josefin Sans', sans-serif !important;
 }
 
 /*Buttons*/
@@ -162,10 +219,10 @@ body {
 .custom-room-badge-outline,
 .custom-room-badge-selection-outline,
 .custom-room-badge-selection-outline:hover {
-    color: #c3a767;
+    color:var(--SECONDARY_DARK_BUTTON);
     border: 2px solid var(--SECONDARY_BUTTON);
     background-color: transparent;
-    font-weight: 400;
+    font-weight: 700;
     font-size: 13px;
     max-width: fit-content;
     white-space: normal;
@@ -176,7 +233,7 @@ body {
     color: #7e7d7d;
     border: 2px solid var(--CANCEL_BUTTON);
     background-color: transparent;
-    font-weight: 400;
+    font-weight: 700;
     font-size: 13px;
     max-width: fit-content;
     white-space: normal;
@@ -213,7 +270,7 @@ body {
 
 /*Text*/
 h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title,#h5Title2, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
-    font-family: 'Roboto Slab', serif !important;
+    font-family: 'Josefin Sans', sans-serif !important;
     font-weight: bold;
     text-align: center;
     color: var(--PRIMARY) !important;
@@ -256,12 +313,12 @@ span.requiredText {
 }
 
 #locationToggleArrow {
-    color: var(--PRIMARY);
+    color: var(--SECONDARY_DARK_BUTTON);
 }
 
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
-    color: var(--DANGER);
+    color: var(--PRIMARY) !important;
 }
 
 .dropdown-arrow {

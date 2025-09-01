@@ -2,7 +2,10 @@
     min-width: 20rem;
     max-width: 28rem;
     min-height: 21rem;
-    transition: transform 0.3s ease;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #cols {
