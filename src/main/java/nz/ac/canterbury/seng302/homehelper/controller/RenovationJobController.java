@@ -571,6 +571,7 @@ public class RenovationJobController {
                                     @RequestParam(required = false, defaultValue = "") String searchString,
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     @RequestParam(required = false) Long notificationId,
+                                    @RequestParam(required = false) Boolean openApplicantsTab,
                                     Model model) {
         logger.info("GET /renovation/{}/job/{}", userId, jobId);
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
@@ -608,7 +609,7 @@ public class RenovationJobController {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, userId);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, userId, openApplicantsTab);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
             return "jobDetails";
         }
@@ -803,7 +804,7 @@ public class RenovationJobController {
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
-        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
+        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null, null);
 
         return "postJob";
     }
@@ -870,7 +871,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
@@ -1325,9 +1326,9 @@ public class RenovationJobController {
     public String markJobComplete(@PathVariable("userId") Long userId,
                                   @PathVariable("jobId") Long jobId,
                                   @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
-                                  @RequestParam(required=false) Integer browsePageNo,
-                                  @RequestParam(required=false) Integer browsePageSize,
-                                  @RequestParam(required=false) String  searchString,
+                                  @RequestParam(required = false) Integer browsePageNo,
+                                  @RequestParam(required = false) Integer browsePageSize,
+                                  @RequestParam(required = false) String searchString,
                                   Model model,
                                   RedirectAttributes redirectAttributes) {
         logger.info("POST /job/complete/{}/{}", userId, jobId);
@@ -1358,7 +1359,7 @@ public class RenovationJobController {
                 pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
                 List<JobApplication> applications = jobPosting.getJobApplications();
-                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job,owner, jobPosting.getJobPostingId());
+                List<JobApplication> remainingApplications = rejectRemainingApplications(applications, job, owner, jobPosting.getJobPostingId());
                 jobPosting.setJobApplications(remainingApplications);
                 jobPostingService.updateJobPosting(jobPosting);
             } catch (Exception e) {
@@ -1366,9 +1367,9 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null, null);
             if (browsePageSize != null) {
-                redirectAttributes.addAttribute("browsePageNo",   browsePageNo);
+                redirectAttributes.addAttribute("browsePageNo", browsePageNo);
                 redirectAttributes.addAttribute("browsePageSize", browsePageSize);
                 if (searchString != null && !searchString.isBlank())
                     redirectAttributes.addAttribute("searchString", searchString);
@@ -1385,9 +1386,9 @@ public class RenovationJobController {
      * Reject the remaining applicants on a job. Notifies them by system notifs and also email
      *
      * @param remainingApplications remaining applications on a job
-     * @param job the job we are removing applicants from
-     * @param owner of the job
-     * @param jobPostingId posted job Id
+     * @param job                   the job we are removing applicants from
+     * @param owner                 of the job
+     * @param jobPostingId          posted job Id
      * @return list of empty applications
      */
     private List<JobApplication> rejectRemainingApplications(List<JobApplication> remainingApplications, Job job, UserProfile owner, Long jobPostingId) {

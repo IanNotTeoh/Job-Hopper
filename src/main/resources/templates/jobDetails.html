@@ -277,28 +277,33 @@
             </section>
             <ul class="nav nav-tabs" id="jobTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button aria-controls="jobDetails" aria-selected="false"
-                            class="nav-link active" data-bs-target="#jobDetails"
+                    <button aria-controls="jobDetails"
+                            class="nav-link" data-bs-target="#jobDetails"
                             data-bs-toggle="tab" id="jobDetails-tab" role="tab"
+                            th:classappend="${openApplicantsTab} ? '' : 'active'"
+                            th:aria-selected="${openApplicantsTab} ? 'false' : 'true'"
                             type="button">
                         Job Details
                     </button>
                 </li>
                 <li class="nav-item" role="presentation"
                     th:if="${userOwnsJob} and ${isPosted}">
-                    <button aria-controls="viewApplicants" aria-selected="true"
-                            class="nav-link" data-bs-target="#viewApplicants"
-                            data-bs-toggle="tab" id="viewApplicants-tab"
-                            role="tab" type="button">
-                        View Applicants
-                    </button>
+                        <button aria-controls="viewApplicants"
+                                class="nav-link" data-bs-target="#viewApplicants"
+                                data-bs-toggle="tab" id="viewApplicants-tab"
+                                role="tab" type="button"
+                                th:classappend="${openApplicantsTab} ? ' active' : ''"
+                                th:aria-selected="${openApplicantsTab} ? 'true' : 'false'">
+                            View Applicants
+                        </button>
                 </li>
             </ul>
             <div class="tab-content card w-100 pt-5 pb-5 px-3 px-md-5 px-lg-6"
                  id="jobTabsContent">
-                <!--                job details tab-->
+                <!-- job details tab -->
                 <div aria-labelledby="jobDetails-tab"
-                     class="tab-pane fade show active" id="jobDetails"
+                     class="tab-pane fade show" id="jobDetails"
+                     th:classappend="${openApplicantsTab} ? '' : ' active'"
                      role="tabpanel">
                     <div class="row px-3 px-lg-5 px-md-5 px-sm-3">
                         <!-- Main content (left) -->
@@ -412,7 +417,8 @@
                 </div>
                 <div aria-labelledby="viewApplicants-tab"
                      class="tab-pane fade" id="viewApplicants" role="tabpanel"
-                     th:classappend="${!(userOwnsJob and isPosted)} ? 'd-none'">
+                     th:classappend="${!(userOwnsJob and isPosted)} ? ' d-none' : ''
+                     + (${openApplicantsTab} ? ' show active' : '')">
                     <h3 class="h5 text-start pt-3" id="workersNeeded1"
                         th:if="${userOwnsJob}"
                         th:text="'Workers Needed: ' + ${workersNeeded}"></h3>
