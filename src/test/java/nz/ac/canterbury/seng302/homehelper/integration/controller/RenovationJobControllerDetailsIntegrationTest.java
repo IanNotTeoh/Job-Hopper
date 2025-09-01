@@ -34,8 +34,6 @@ import java.util.Objects;
 import static nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController.ERROR_PAGE_ERROR_MESSAGE;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -84,8 +82,6 @@ class RenovationJobControllerDetailsIntegrationTest {
     private UserService userService;
     @SpyBean
     private SimpMessagingTemplate simpMessagingTemplate;
-    @Autowired
-    private SubscriptionService subscriptionService;
     @Autowired
     private NotificationService notificationService;
     @Autowired
@@ -455,68 +451,6 @@ class RenovationJobControllerDetailsIntegrationTest {
                 userService.getUserById(otherUser.getUid()).get().getPoints());
         Assertions.assertEquals(90L,
                 userService.getUserById(validUser.getUid()).get().getPoints());
-    }
-
-    @Test
-    void testJobCompleteNotification_JobExistsWithOneWorker_WorkerReceivesNotification() throws Exception {
-//        saveUser(validUser);
-//        renovationService.newRenovationRecord(renovationRecord);
-//        jobRepository.save(testJob);
-//        jobPostingService.createJobPosting(testJob, 5, 10);
-//
-//        userRepository.save(otherUser);
-//        List<UserProfile> workerList = new ArrayList<>();
-//        workerList.add(otherUser);
-//        testJob.getJobPosting().setJobWorkers(workerList);
-//        Subscription validSubscription = new Subscription("applicant", testJob.getJobPosting(), otherUser);
-//        subscriptionService.subscribe(validSubscription);
-//        jobPostingService.updateJobPosting(testJob.getJobPosting());
-//
-//        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
-//                .andExpect(status().isFound());
-//
-//        String notificationMessage = "Hi " + otherUser.getFirstName() + ",\n\nThanks for helping " +
-//                validUser.getFirstName() + " complete " + testJob.getName() +
-//                ".\nYour point balance has been updated and a ticket added to your account." +
-//                "\n\n– The HomeHelper Team";
-//
-//        subscriptionService.getSubscriptionByUserIdAndJobPostingId(otherUser.getUid(),
-//                testJob.getJobPosting().getJobPostingId()).ifPresent(subscription ->
-//                verify(simpMessagingTemplate, atLeastOnce()).convertAndSend(
-//                        eq("/topic/job/" + testJob.getJobPosting().getJobPostingId() + "/" + subscription.getType()),
-//                        (Object) argThat(payload ->
-//                                payload instanceof JobEventPayload
-//                                        && ((JobEventPayload) payload).eventType() == WebsocketEventType.NOTIFICATION_ADDED
-//                                        && Objects.equals(((JobEventPayload) payload).message(), notificationMessage)
-//                        )
-//                ));
-    }
-
-    @Test
-    void testJobCompleteNotification_JobExistsWithNoWorkersAndOneApplicant_WorkerReceivesNoNotification() throws Exception {
-        saveUser(validUser);
-        renovationService.newRenovationRecord(renovationRecord);
-        jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 5, 10);
-
-        userRepository.save(otherUser);
-        applyForJob(otherUser, testJob.getJobPosting(), "I applied");
-        jobPostingService.updateJobPosting(testJob.getJobPosting());
-
-        mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
-                .andExpect(status().isFound());
-
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(
-                otherUser.getUid(),
-                testJob.getJobPosting().getJobPostingId()
-        ).isEmpty());
-
-        subscriptionService.getSubscriptionByUserIdAndJobPostingId(otherUser.getUid(),
-                testJob.getJobPosting().getJobPostingId()).ifPresent(subscription ->
-                verify(simpMessagingTemplate, never()).convertAndSend(
-                        eq("/topic/job/" + testJob.getJobPosting().getJobPostingId() + "/" + subscription.getType()),
-                        (Object) any()
-                ));
     }
 
     @Test

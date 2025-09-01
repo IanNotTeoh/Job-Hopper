@@ -1004,8 +1004,11 @@ public class RenovationJobController {
             response.put("errors", Map.of(JOB_APPLICATION_MESSAGE_ERROR, MAX_NUM_PEOPLE_FOR_JOB_MET_ERROR));
             return response;
         }
+        messageApplication = messageApplication == null ? "" : messageApplication.trim();
         Map<String, String> error = jobValidator.validateApplication(messageApplication);
         if (!error.isEmpty()) {
+            System.out.println("hina");
+            System.out.println(error.values());
             response.put("errors", error);
             return response;
         }
