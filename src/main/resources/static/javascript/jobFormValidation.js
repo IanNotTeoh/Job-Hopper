@@ -97,6 +97,9 @@ function validateJobLocation() {
 
     console.log("event flow: surface");
 
+    console.log(jobLocationSuburb.length);
+    console.log(jobLocationCity.length);
+
     if (jobLocationSuburb.length === 0 && jobLocationCity.length === 0) {
         handleErrorDisplay(jobLocationCityErrorElement, "");
         handleErrorDisplay(jobLocationSuburbErrorElement, "");
@@ -108,8 +111,11 @@ function validateJobLocation() {
         return false;
     } else {
         console.log("event flow: separate validations");
-        let suburbValid = validateSuburb(jobLocationSuburbErrorElement, jobLocationSuburb);
+        let suburbValid = true;
         let cityValid = validateCity(jobLocationCityErrorElement, jobLocationCity)
+        if (jobLocationSuburb.length !== 0) {
+            suburbValid = validateSuburb(jobLocationSuburbErrorElement, jobLocationSuburb);
+        }
         return (suburbValid && cityValid);
     }
 }

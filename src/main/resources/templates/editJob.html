@@ -12,6 +12,7 @@
     <script th:src="@{/javascript/imagePreview.js}"></script>
     <script th:src="@{/javascript/jobDateFormatter.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/javascript/jobFormValidation.js}"></script>
 </head>
 <body>
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
@@ -32,6 +33,7 @@
             <h3 class="card-title mt-1" id="h5Title">Edit Job:</h3>
             <form enctype="multipart/form-data"
                   id="jobForm"
+                  onsubmit="event.preventDefault(); validateJobForm();"
                   method="post"
                   th:action="@{/renovation/{id}/job/edit/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
                 <!--Job name input-->
@@ -44,10 +46,11 @@
                            type="text">
                 </div>
                 <div class="alert alert-danger mt-2"
-                     id="jobNameError"
                      role="alert" th:if="${jobNameErrorMessage != null and #strings.trim(jobNameErrorMessage) != ''}">
                     <span th:utext="${jobNameErrorMessage}"></span>
                 </div>
+
+                <div class="alert alert-danger mt-2 w-100 d-none" id="jobNameError"></div>
 
                 <!--Job description input-->
                 <div class="mb-3">
@@ -67,10 +70,11 @@
                 </div>
                 <div class="alert alert-danger mt-2"
                      role="alert"
-                     id="jobDescriptionError"
                      th:if="${jobDescriptionErrorMessage != null and #strings.trim(jobDescriptionErrorMessage) != ''}">
                     <span th:utext="${jobDescriptionErrorMessage}"></span>
                 </div>
+
+                <div class="alert alert-danger mt-2 w-100 d-none" id="jobDescriptionError"></div>
 
                 <!--Job room selection-->
                 <div id="jobRoomsData"></div>
@@ -114,13 +118,13 @@
                     </div>
                 </div>
 
-
                 <div class="alert alert-danger mt-2"
                      role="alert"
-                     id="jobDateError"
                      th:if="${renovationJobDateErrorMessage != null and #strings.trim(renovationJobDateErrorMessage) != ''}">
                     <span th:utext="${renovationJobDateErrorMessage}"></span>
                 </div>
+
+                <div class="alert alert-danger mt-2 w-100 d-none" id="jobDateError"></div>
 
                 <!--Job image area-->
                 <div class="mb-3 position-relative">
