@@ -99,7 +99,7 @@
             <div class="input-group w-auto">
                 <input class="form-control" id="pageInput"
                        min="0"
-                       placeholder="Go to..."
+                       placeholder="page..."
                        th:attr="
                           max=${maxPage},
                           data-user-id=${userId},
@@ -118,13 +118,14 @@
                         </h5>
                     </div>
                     <div class="modal-body">
-                        <div  class="alert alert-danger" role="alert">The page number is outside the range of available pages<span id="modalBodyText"> </span>
+                        <div class="alert alert-danger" role="alert">The page number is outside the range of available pages
+                            <span id="modalBodyText"> </span>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-md btn-outline-primary"
+                        <button class="btn custom-cancel-button btn-md"
                                 data-bs-dismiss="modal"
-                                id="secondary" type="button">
+                                type="button">
                             Cancel
                         </button>
                     </div>
