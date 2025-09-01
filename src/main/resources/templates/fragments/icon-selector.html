@@ -18,7 +18,7 @@
                 th:if="${userOwnsRecord}"
                 type="button">
             <svg class="plus-icon bi bi-plus-circle-fill ms-2 position-absolute"
-                 fill="rgba(255, 105, 99)"
+                 fill="var(--PRIMARY_BUTTON)"
                  height="22"
                  opacity="0.8"
                  viewBox="0 0 16 16"
@@ -130,13 +130,13 @@
                 <div
                         class="icon-submit-actions d-grid gap-2 sticky-bottom bg-white justify-content-center align-content-center d-flex"
                         id="iconButtonContainer">
-                    <button class="btn btn-sm btn-outline-primary defaultIconBtn"
+                    <button class="btn custom-danger-button btn-sm defaultIconBtn"
                             th:attr="data-job-id=${job.jobId}"
                             th:id="'reset-' + ${job.jobId}"
                             type="button">Remove
                     </button>
 
-                    <button class="btn btn-sm btn-primary submitIconBtn"
+                    <button class="btn custom-primary-button btn-sm submitIconBtn"
                             th:id="'submit-' + ${job.jobId}"
                             type="button">Change
                     </button>
