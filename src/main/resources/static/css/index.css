@@ -2,7 +2,7 @@
     font-size: clamp(5.5rem, 12vw, 12rem);
     font-weight: bold;
     text-align: center;
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 #indexButton-1 {
     font-size: clamp(1.7rem, 2vw, 2.3rem);
@@ -10,7 +10,7 @@
     width: clamp(15rem, 39vw, 39rem);
     padding: 1rem;
     border: 0;
-    background-color: #FD3735;
+    background-color: var(--PRIMARY_BUTTON);
     transition:
             background-color 0.3s ease-in-out,
             color 0.3s ease-in-out,
@@ -19,8 +19,8 @@
 
 }
 #indexButton-1:hover{
-    background-color: #001A59;
-    color: white;
+    background-color: var(--PRIMARY);
+    color: var(--SECONDARY);
     transform: scale(1.05);
 }
 #indexButton-2 {
@@ -29,7 +29,7 @@
     width: clamp(15rem, 39vw, 39rem);
     padding: 1rem;
     border: 0;
-    background-color: #5699e3;
+    background-color: var(--SECONDARY_BUTTON);
     transition:
             background-color 0.3s ease-in-out,
             color 0.3s ease-in-out,
@@ -38,7 +38,7 @@
 
 }
 #indexButton-2:hover{
-    background-color: #001A59;
-    color: white;
+    background-color: var(--PRIMARY);
+    color: var(--SECONDARY);
     transform: scale(1.05);
 }
