@@ -1,14 +1,14 @@
 <div th:fragment="jobNotificationComponent (notification, job, allJobPicPaths)">
     <div class="card notification-container object-fit-contain mb-3 position-relative">
         <!-- Unread red dot -->
-        <span th:if="${!notification.isRead}"
+        <span aria-label="Unread notification"
               class="unread-dot"
-              aria-label="Unread notification">
+              th:if="${!notification.isRead}">
         </span>
         <!-- Notification title -->
         <div class="card-header text-center">
             <strong class="notification-title"
-                th:text="${@notificationService.getNotificationTitle(notification)}">
+                    th:text="${notification.title}">
             </strong>
         </div>
 
@@ -17,8 +17,8 @@
                 <!-- Job Image -->
                 <div class="me-3 notification-image-container">
                     <img class="img-fluid w-100 h-100 rounded-3 notification-image"
-                        th:alt="${'Image for ' + (job != null ? job.name : 'job')}"
-                        th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
+                         th:alt="${'Image for ' + (job != null ? job.name : 'job')}"
+                         th:src="@{${(allJobPicPaths[job.jobId] != null and #lists.size(allJobPicPaths[job.jobId]) > 0)
                             ? allJobPicPaths[job.jobId][0]
                             : '/images/default_job.png'}}"
                     />
@@ -37,7 +37,8 @@
                           th:text="${notification.date != null ? #temporals.format(notification.date, 'dd MMM yyyy') : 'Unknown Date'}">
                     </span>
                 </div>
-                <p class="mb-0" th:text="${!notification.message.isEmpty() ? notification.message : 'No message provided'}">
+                <p class="mb-0"
+                   th:text="${!notification.message.isEmpty() ? notification.message : 'No message provided'}">
                 </p>
             </div>
         </div>

@@ -9,7 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.Cuc
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -55,12 +54,10 @@ public class U6003_view_job_details_step_defs {
     private SessionValidator sessionValidator;
     @Autowired
     private CucumberTestContext cucumberTestContext;
-    @Autowired
-    private SubscriptionRepository subscriptionRepository;
+
 
     @Before("@job-details")
     public void setupMockMvc() {
-        subscriptionRepository.deleteAll();
         userRepository.deleteAll();
 
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
@@ -71,7 +68,6 @@ public class U6003_view_job_details_step_defs {
 
     @After("@job-details")
     public void cleanUp() {
-        subscriptionRepository.deleteAll();
         userRepository.deleteAll();
     }
 

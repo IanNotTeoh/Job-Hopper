@@ -67,8 +67,6 @@ class RenovationJobControllerTest {
     @MockBean
     private JobApplicationService jobApplicationService;
     @MockBean
-    private SubscriptionService subscriptionService;
-    @MockBean
     private PointsService pointsService;
     @MockBean
     private JavaMailSender javaMailSender;

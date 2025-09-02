@@ -2,19 +2,23 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,8 +26,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -58,6 +66,8 @@ class RenovationControllerViewIntegrationTest {
     private UserService userService;
     @Autowired
     private AuthenticationManager authenticationManager;
+    @Autowired
+    private JobPostingRepository postingRepository;
 
 
     @BeforeEach
@@ -180,6 +190,10 @@ class RenovationControllerViewIntegrationTest {
     void testUserOwnRecords_ViewUser2PublicRecordThatUser1DoesNotOwn_UserOwnsRecordIsFalse() throws Exception {
         saveUser();
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
+        Job firstJob = jobRepository.findAllJobsByRecord(savedRenovation.getRenovationId()).get().getFirst();
+        JobPosting jobPosting = new JobPosting();
+        jobPosting.setAssociatedJob(firstJob);
+        postingRepository.save(jobPosting);
         UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
 
@@ -194,4 +208,33 @@ class RenovationControllerViewIntegrationTest {
                 .andExpect(model().attribute("pageNo", 1))
                 .andExpect(model().attribute("userOwnsRecord", false));
     }
+
+    @Test
+    void testJobVisibility_ViewUser2PublicRecordThatUser1DoesNotOwn_PrivateJobsNotShown() throws Exception {
+        saveUser();
+        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
+        Job firstJob = jobRepository.findAllJobsByRecord(savedRenovation.getRenovationId()).get().getFirst();
+        JobPosting jobPosting = new JobPosting();
+        jobPosting.setAssociatedJob(firstJob);
+        postingRepository.save(jobPosting);
+
+        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
+        when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
+        Assertions.assertEquals(savedRenovation.getJobs().size(), 25);
+        MvcResult result = mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
+                        .param("pageNo", "0")
+                        .param("pageSize", "6"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("viewRenovation"))
+                .andExpect(model().attribute("userOwnsRecord", false))
+                .andReturn();
+
+        ModelAndView modelAndView = result.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        Page<Job> jobsPage = (Page<Job>) modelAndView.getModel().get("renovationJobs");
+        Assertions.assertNotNull(jobsPage);
+        List<Job> jobsList = jobsPage.getContent();
+        Assertions.assertEquals(1, jobsList.size());
+    }
+
 }

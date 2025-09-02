@@ -80,4 +80,13 @@ public interface JobRepository extends CrudRepository<Job, Long> {
      */
     @Query("SELECT f.associatedJob FROM JobPosting f WHERE f.jobPostingId = :job_posting_id")
     Optional<Job> findJobByJobPostingId(@Param("job_posting_id") Long jobPostingId);
+
+    /**
+     * Finds the posted jobs related to a specified renovation record
+     *
+     * @param renovationId The ID of the specified record
+     * @return Posted jobs associated to the renovation record, otherwise an empty page
+     */
+    @Query("SELECT f.associatedJob FROM JobPosting f WHERE f.associatedJob.renovationRecord.renovationId = :renovationId")
+    Page<Job> findPostedJobs(@Param("renovationId") Long renovationId, Pageable pageable);
 }
