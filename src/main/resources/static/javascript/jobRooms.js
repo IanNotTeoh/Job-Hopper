@@ -43,12 +43,10 @@ function updateJobRoomList() {
         badge.classList.add(
             "btn",
             "btn-sm",
-            isSelected ? "btn-primary" : "btn-outline-primary",
+            isSelected ? "custom-room-badge-selection-outline" : "custom-room-badge-selection-outline-grey",
             "mx-2", "mb-2", "text-break"
         );
 
-        badge.style.cursor = "pointer";
-        badge.style.border = "2px solid #5699e3";
         badge.textContent = room.name + (isSelected ? " ×" : " +");
 
         badge.setAttribute("role", "button"); // autofocusing
@@ -60,13 +58,13 @@ function updateJobRoomList() {
             hidden.type = "hidden";
             hidden.name = "jobRooms";
             hidden.value = room.id;
-            badge.style.backgroundColor = "#5699e3";
-            badge.style.color = "white";
+            badge.style.backgroundColor = "var(--SECONDARY-BUTTON)";
+            badge.style.color = "var(--SECONDARY_BUTTON)";
             badge.appendChild(hidden);
         } else {
-            badge.style.backgroundColor = "white";
-            badge.style.color = "#5699e3";
-            badge.style.border = "2px solid #5699e3";
+            badge.style.backgroundColor = "transparent";
+            badge.style.color = "var(--CANCEL_BUTTON)";
+            badge.style.border = "2px solid var(--CANCEL_BUTTON)";
         }
 
         // Makes whole badge clickable
