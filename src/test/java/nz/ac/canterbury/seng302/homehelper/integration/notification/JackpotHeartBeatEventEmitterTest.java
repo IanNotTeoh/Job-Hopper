@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.integration.notification;
 
-import nz.ac.canterbury.seng302.homehelper.notifications.JackpotHeartBeatEventEmitter;
 import nz.ac.canterbury.seng302.homehelper.record.JackpotPoolUpdate;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
+import nz.ac.canterbury.seng302.homehelper.websockets.JackpotHeartBeatEventEmitter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -3,9 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 
 /**
@@ -40,13 +38,6 @@ public class JobPosting {
     @JoinTable(name = "jobs_and_applications", joinColumns = @JoinColumn(name = "job_posting_id"), inverseJoinColumns = @JoinColumn(name = "job_application_id"))
     private List<JobApplication> jobApplications = new ArrayList<>();
 
-    @OneToMany(
-            mappedBy = "jobPosting",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true,
-            fetch = FetchType.LAZY
-    )
-    private List<Subscription> subscriptions = new ArrayList<>();
     @OneToMany(
             mappedBy = "jobPosting",
             cascade = CascadeType.ALL,
@@ -134,30 +125,13 @@ public class JobPosting {
         this.jobApplications.add(jobApplication);
     }
 
-    public List<Subscription> getSubscriptions() {
-        return subscriptions;
-    }
-
-    public void setSubscriptions(List<Subscription> subscriptions) {
-        this.subscriptions = subscriptions;
-    }
-
-    public void addSubscription(Subscription subscription) {
-        subscriptions.add(subscription);
-        subscription.setJobPosting(this);
-    }
-
-    public void removeSubscription(Subscription subscription) {
-        subscriptions.remove(subscription);
-        subscription.setJobPosting(null);
-    }
-
     public void removeJobApplication(JobApplication jobApplication) {
         this.jobApplications.remove(jobApplication);
     }
 
     /**
      * Simple mathematical logic for determining the total points that the job is worth.
+     *
      * @return Integer representing the point value, as calculated below.
      */
     public int getTotalPointsForJob() {

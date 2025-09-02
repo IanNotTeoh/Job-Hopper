@@ -7,13 +7,15 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.SubscriptionService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
@@ -62,8 +64,6 @@ public class U60014_points_economy_step_defs {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private JobRepository jobRepository;
-    @Autowired
-    private SubscriptionService subscriptionService;
 
     private Location location;
     private String pointNumber;
@@ -164,9 +164,6 @@ public class U60014_points_economy_step_defs {
 
         cucumberTestContext.postedJob.setJobWorkers(workerList);
         cucumberTestContext.postedJob = jobPostingService.updateJobPosting(cucumberTestContext.postedJob);
-
-        Subscription subscription = new Subscription("applicant", cucumberTestContext.postedJob, cucumberTestContext.otherUser);
-        subscriptionService.subscribe(subscription);
     }
 
     @When("I mark the job as 'completed'")

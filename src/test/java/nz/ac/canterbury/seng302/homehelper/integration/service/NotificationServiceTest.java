@@ -1,10 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.Notification;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.NotificationsRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -12,20 +8,20 @@ import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.mail.javamail.JavaMailSender;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 
-import static nz.ac.canterbury.seng302.homehelper.entity.Notification.NotificationType.APPLIED;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -58,7 +54,7 @@ class NotificationServiceTest {
         notificationsRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
-        user   = new UserProfile("Grey rat", "Lucy", "user@example.com", "Password123!", 50L);
+        user = new UserProfile("Grey rat", "Lucy", "user@example.com", "Password123!", 50L);
         sender = new UserProfile("System", "Bot", "system@example.com", "noop", 0L);
         userRepository.saveAndFlush(user);
         userRepository.saveAndFlush(sender);
@@ -77,8 +73,8 @@ class NotificationServiceTest {
     private void seedNotifications(UserProfile recipient, UserProfile from, JobPosting posting, int count) {
         for (int i = 0; i < count; i++) {
             Notification notification =
-                    notificationService.createNotificationObject(posting,recipient,
-                            from,"notification"+i,APPLIED);
+                    notificationService.createNotificationObject(posting, recipient,
+                            from, "notification" + i, "Placeholder title", JobNotifType.APPLIED);
             notification.setIsRead(false);
             notificationService.saveNotification(notification);
         }
