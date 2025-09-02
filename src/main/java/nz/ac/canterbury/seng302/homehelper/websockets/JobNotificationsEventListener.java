@@ -18,9 +18,9 @@ import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.USER_N
 
 @Component
 public class JobNotificationsEventListener {
-    private final String ACCEPTED_MESSAGE = "Your application for %s has been accepted!";
-    private final String REJECTED_MESSAGE = "Your application for %s has been rejected!";
-    private final String COMPLETED_MESSAGE = "Your point balance has been updated and a ticket is added to your account";
+    private final String ACCEPTED_MESSAGE = "Your application for %s has been accepted";
+    private final String REJECTED_MESSAGE = "Your application for %s has been rejected";
+    private final String COMPLETED_MESSAGE = "Your point balance has been updated and a ticket has been added to your account";
     private final String APPLIED_DEFAULT_MESSAGE = "Your job %s has a new application!";
 
     private final String COMPLETED_TITLE = "The job %s has been completed!";
@@ -66,29 +66,28 @@ public class JobNotificationsEventListener {
             return;
         }
         if (sender == null) {
-            logger.error("JobEventPayload received for non-existent UserProfile: {}", jobEventPayload.senderId());
+            logger.error("JobEventPayload received from a non-existent UserProfile: {}", jobEventPayload.senderId());
             return;
         }
+        JobNotification payload;
         switch (jobEventPayload.type()) {
             case ACCEPTED:
-                JobNotification payload = getAppliedRejectNotification(jobEventPayload.type(), jobPosting, recipient, sender, ACCEPTED_TITLE, ACCEPTED_MESSAGE);
+                payload = getAppliedRejectNotification(jobEventPayload.type(), jobPosting, recipient, sender, ACCEPTED_TITLE, ACCEPTED_MESSAGE);
                 simpMessagingTemplate.convertAndSend(USER_NOTIFICATIONS + recipient.getUid(), payload);
                 break;
             case COMPLETED:
-                JobNotification completedPayload = getJobCompletedNotification(jobEventPayload.type(), jobPosting, recipient, sender);
-                simpMessagingTemplate.convertAndSend(USER_NOTIFICATIONS + recipient.getUid(), completedPayload);
+                payload = getJobCompletedNotification(jobEventPayload.type(), jobPosting, recipient, sender);
                 break;
             case REJECTED:
-                JobNotification rejectedPayload = getAppliedRejectNotification(jobEventPayload.type(), jobPosting, recipient, sender, REJECTED_TITLE, REJECTED_MESSAGE);
-                simpMessagingTemplate.convertAndSend(USER_NOTIFICATIONS + recipient.getUid(), rejectedPayload);
+                payload = getAppliedRejectNotification(jobEventPayload.type(), jobPosting, recipient, sender, REJECTED_TITLE, REJECTED_MESSAGE);
                 break;
             case APPLIED:
-                JobNotification appliedPayload = getAppliedNotification(jobEventPayload, jobPosting, recipient, sender);
-                simpMessagingTemplate.convertAndSend(USER_NOTIFICATIONS + recipient.getUid(), appliedPayload);
+                payload = getAppliedNotification(jobEventPayload, jobPosting, recipient, sender);
                 break;
             default:
                 throw new IllegalArgumentException("Unknown JobNotifType: " + jobEventPayload.type());
         }
+        simpMessagingTemplate.convertAndSend(USER_NOTIFICATIONS + recipient.getUid(), payload);
     }
 
     /**
