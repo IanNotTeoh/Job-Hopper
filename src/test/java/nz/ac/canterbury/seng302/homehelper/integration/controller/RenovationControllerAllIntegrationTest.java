@@ -35,29 +35,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RenovationControllerAllIntegrationTest {
 
     private static final String VALID_USER_PASSWORD = "Password123!";
-
     @Autowired
     private final AuthenticationManager authenticationManager;
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RenovationRecordController renovationRecordController;
-
-    @Autowired
-    private RenovationService renovationService;
-
-    @MockBean
-    private JavaMailSender javaMailSender;
     private UserProfile currentUserProfile;
     private Long userId;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private RenovationRecordController renovationRecordController;
+    @Autowired
+    private RenovationService renovationService;
+    @MockBean
+    private JavaMailSender javaMailSender;
+
     @Autowired
     private RenovationControllerAllIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
