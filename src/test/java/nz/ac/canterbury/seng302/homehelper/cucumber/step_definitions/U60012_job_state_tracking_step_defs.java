@@ -267,7 +267,7 @@ public class U60012_job_state_tracking_step_defs {
 
     @Then("there is a notification in their notification center")
     public void there_is_a_notification_in_their_notification_center() {
-        String expectedMessage = "Your point balance has been updated and a ticket is added to your account";
+        String expectedMessage = "Your point balance has been updated and a ticket has been added to your account";
 
         Assertions.assertFalse(notificationService.getAllNotificationsByUserId(
                 cucumberTestContext.otherUser.getUid()).isEmpty(), "No notifications found for worker");
