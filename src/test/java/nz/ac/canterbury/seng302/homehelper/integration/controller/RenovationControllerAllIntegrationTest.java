@@ -35,9 +35,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RenovationControllerAllIntegrationTest {
 
     private static final String VALID_USER_PASSWORD = "Password123!";
+
     @Autowired
     private final AuthenticationManager authenticationManager;
-    private UserProfile currentUserProfile;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -55,9 +56,8 @@ public class RenovationControllerAllIntegrationTest {
 
     @MockBean
     private JavaMailSender javaMailSender;
-
+    private UserProfile currentUserProfile;
     private Long userId;
-
     @Autowired
     private RenovationControllerAllIntegrationTest(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
@@ -65,6 +65,12 @@ public class RenovationControllerAllIntegrationTest {
 
     @BeforeEach
     void setup() {
+        if (currentUserProfile != null &&
+                currentUserProfile.getEmail() != null &&
+                userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
+            return;
+        }
+
         String uniqueEmail = "renconallinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
         currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, 50L));
         userId = currentUserProfile.getUid();
@@ -83,15 +89,6 @@ public class RenovationControllerAllIntegrationTest {
 
         renovationService.newRenovationRecord(record1);
         return record1;
-    }
-
-    @Test
-    void RedirectTooAllRenovations_UserIsInvalid_RedirectToLoginPage() throws Exception {
-        SecurityContextHolder.clearContext();
-        mockMvc.perform(get("/redirect-all-renovations"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login")); // HAS TO BE
-        // LIKE THIS AS THE SECURITY IS REDIRECTING NOT THE CONTROLLER
     }
 
     @Test
@@ -151,5 +148,14 @@ public class RenovationControllerAllIntegrationTest {
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
         Assertions.assertTrue(modelRecords.isEmpty());
+    }
+
+    @Test
+    void RedirectTooAllRenovations_UserIsInvalid_RedirectToLoginPage() throws Exception {
+        SecurityContextHolder.clearContext();
+        mockMvc.perform(get("/redirect-all-renovations"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login")); // HAS TO BE
+        // LIKE THIS AS THE SECURITY IS REDIRECTING NOT THE CONTROLLER
     }
 }
