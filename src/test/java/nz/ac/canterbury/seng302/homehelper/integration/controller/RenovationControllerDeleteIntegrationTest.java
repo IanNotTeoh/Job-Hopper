@@ -75,7 +75,7 @@ class RenovationControllerDeleteIntegrationTest {
     }
 
     @BeforeEach
-    void resetRepository() {
+    void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         if (currentUserProfile != null &&
                 currentUserProfile.getEmail() != null &&
