@@ -1,24 +1,19 @@
 // Chat-gpt was used to help build this file
-const subscribed = new Set();
+let notificationStompClient = null;
 let hasConnected = false;
+const notifPrefix = document.head.getAttribute("data-context-path") || "";
+const notifSockUrl = `${notifPrefix}/ws`;
 
-async function prependNewNotificationToToday() {
+async function prependNewNotificationToToday(notificationId) {
     const userEl = document.getElementById('js-context');
     const userId = userEl.dataset.userId;
     const prefix = document.head.getAttribute("data-context-path") || "";
     const panel = document.querySelector('#notif-today .panel-scroll');
     if (!panel) return;
 
-    // fetch the new notification
-    const latestResp = await fetch(`${prefix}/notifications/latest-id/${userId}`);
-    const notificationId = parseInt(await latestResp.text(), 10);
-    if (!Number.isFinite(notificationId) || notificationId < 0) {
-        return;
-    }
-
     // fetch the server-rendered fragment HTML
     const resp = await fetch(`${prefix}/notifications/component/${notificationId}`, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
     });
     if (!resp.ok) {
         console.warn('Failed to fetch notification component:', resp.status);
@@ -68,55 +63,37 @@ function incrementBadge() {
     setBadgeCount(getBadgeCount() + 1);
 }
 
-function subscribeAllTopics(stompClient) {
-    document
-        .querySelectorAll('[data-job-posting-id][data-role]')
-        .forEach(el => {
-            const jobId = el.dataset.jobPostingId;
-            const role = el.dataset.role;
-            const topic = `/topic/job/${jobId}/${role}`;
-
-            if (subscribed.has(topic)) {
-                return;
-            }
-            subscribed.add(topic);
-            console.log('Subscribing to', topic);
-            stompClient.subscribe(topic, msg => {
-                // since msg is STOMP format, need to parse JSON body (WebSocketType record object)
-                const payload = JSON.parse(msg.body);
-                console.log('▶️ got message on', topic, payload.message);
-                console.log(payload.userId)
-                let idUsser = getCurrentUserId();
-                if (payload.eventType === "NOTIFICATION_ADDED" && payload.userId === idUsser) {
-                    incrementBadge();
-                    prependNewNotificationToToday();
-                }
-            });
-        });
+function subscribeToJobNotifications() {
+    const currentUserId = document.getElementById('currentUserId')?.dataset.userId;
+    const topic = `/topic/notif/${currentUserId}`;
+    notificationStompClient.subscribe(topic, (incomingFrame) => {
+        const payload = JSON.parse(incomingFrame.body);
+        if (payload.recipientId == currentUserId) {
+            prependNewNotificationToToday(payload.notificationId);
+            incrementBadge();
+        }
+    })
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+function onSuccessfulJobNotifConnection() {
+    hasConnected = true;
+    subscribeToJobNotifications();
+}
+
+function connectToNotifWebsocket() {
     if (hasConnected) {
+        console.log('Already connected to Web Socket For Notification');
         return;
     }
-    hasConnected = true;
-    if (!document.querySelectorAll('[data-job-posting-id][data-role]').length) return;
-    const prefix = document.head.getAttribute("data-context-path") || "";
-    const sockUrl = `${prefix}/ws`;
-
-    console.log('Opening Web Socket...');
-    const socket = new SockJS(sockUrl);
-    const stompClient = Stomp.over(socket);
-
-    stompClient.connect(
+    console.log('Opening Web Socket For Notification...');
+    const socket = new SockJS(notifSockUrl);
+    notificationStompClient = Stomp.over(socket);
+    notificationStompClient.connect(
         {},
-        frame => {
-            console.log('STOMP connected:', frame);
-            subscribeAllTopics(stompClient);
-        },
-        err => console.error('STOMP error:', err)
+        onSuccessfulJobNotifConnection,
+        err => console.error("Failed to connect to notification web socket: " + err)
     );
-});
+}
 
 function toggleTodayOn() {
     const isMobile = window.matchMedia('(max-width: 1399.98px)').matches;
@@ -124,7 +101,7 @@ function toggleTodayOn() {
     const notifToggles = document.querySelectorAll('[data-collapse-group="notif"][data-bs-toggle="collapse"]');
     if (!isMobile) return;
     notifPanels.forEach((el, idx) => {
-        const inst = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+        const inst = bootstrap.Collapse.getOrCreateInstance(el, {toggle: false});
         if (idx === 0) {
             inst.show();
         } else {
@@ -134,11 +111,9 @@ function toggleTodayOn() {
     notifToggles.forEach((btn, idx) => setArrow(btn, idx === 0));
 }
 
-function getCurrentUserId() {
-    const idUser = document.getElementById('js-context');
-    const id = idUser.getAttribute("data-user-id");
-    console.log("data-user-id =", id);
-
-    return parseInt(id, 10)
-
-}
+document.addEventListener('DOMContentLoaded', function () {
+    if (hasConnected) {
+        return;
+    }
+    connectToNotifWebsocket()
+});

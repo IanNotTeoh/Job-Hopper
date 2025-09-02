@@ -83,8 +83,6 @@ public class U60015_lottery_wheel_step_defs {
     @Autowired
     private JobApplicationRepository jobApplicationRepository;
     @Autowired
-    private SubscriptionRepository subscriptionRepository;
-    @Autowired
     private NotificationsRepository notificationsRepository;
     private UserProfile testUser;
     private boolean awarded;
@@ -112,7 +110,6 @@ public class U60015_lottery_wheel_step_defs {
     @After("@lottery-wheel")
     public void cleanUpJobEntities() {
         notificationsRepository.deleteAll();
-        subscriptionRepository.deleteAll();
         List<JobPosting> postings = jobPostingRepository.findAll();
         for (JobPosting posting : postings) {
             posting.setJobApplications(new ArrayList<>());
