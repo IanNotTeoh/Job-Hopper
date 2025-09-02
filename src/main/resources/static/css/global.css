@@ -2,6 +2,7 @@
     --PRIMARY: #435a8c;
     --SECONDARY: #ffffff;
     --DANGER: #bd0d0d;
+    --BACKGROUND: #f5f7fa;
 
     --PRIMARY_BUTTON: #86a767;
     --SECONDARY_BUTTON: #dcbe76;
@@ -108,7 +109,7 @@
 }
 
 body {
-    background: var(--SECONDARY);
+    background: var(--BACKGROUND);
     font-family: 'Josefin Sans', sans-serif !important;
 }
 
