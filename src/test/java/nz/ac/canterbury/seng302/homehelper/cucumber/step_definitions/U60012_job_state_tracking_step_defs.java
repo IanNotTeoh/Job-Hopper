@@ -13,7 +13,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,8 +56,6 @@ public class U60012_job_state_tracking_step_defs {
     private JobRepository jobRepository;
     @Autowired
     private NotificationService notificationService;
-    @Autowired
-    private SubscriptionService subscriptionService;
 
     private String redirectUrl;
 
@@ -266,11 +267,7 @@ public class U60012_job_state_tracking_step_defs {
 
     @Then("there is a notification in their notification center")
     public void there_is_a_notification_in_their_notification_center() {
-        String expectedMessage = "Hi " + cucumberTestContext.otherUser.getFirstName() + ",\n\nThanks for helping " +
-                cucumberTestContext.currentUser.getFirstName() + " complete " +
-                cucumberTestContext.postedJob.getAssociatedJob().getName() +
-                ".\nYour point balance has been updated and a ticket added to your account." +
-                "\n\n– The HomeHelper Team";
+        String expectedMessage = "Your point balance has been updated and a ticket has been added to your account";
 
         Assertions.assertFalse(notificationService.getAllNotificationsByUserId(
                 cucumberTestContext.otherUser.getUid()).isEmpty(), "No notifications found for worker");

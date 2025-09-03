@@ -7,14 +7,20 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.Notification;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.JobApplicationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.NotificationsRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
-import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
-import nz.ac.canterbury.seng302.homehelper.service.SubscriptionService;
+import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -48,8 +54,6 @@ public class U60011_notifications_step_defs {
     @Autowired
     private NotificationsRepository notificationRepository;
     @Autowired
-    private SubscriptionRepository subscriptionRepository;
-    @Autowired
     private JobApplicationRepository jobApplicationRepository;
     @Autowired
     private JobPostingRepository jobPostingRepository;
@@ -65,13 +69,10 @@ public class U60011_notifications_step_defs {
 
     @Autowired
     private JobPostingService jobPostingService;
-    @Autowired
-    private SubscriptionService subscriptionService;
 
     @Before("@notifications")
     public void setupMockMvc() {
         notificationRepository.deleteAll();
-        subscriptionRepository.deleteAll();
         List<JobPosting> postings = jobPostingRepository.findAll();
         for (JobPosting posting : postings) {
             posting.setJobApplications(new ArrayList<>());
@@ -86,7 +87,6 @@ public class U60011_notifications_step_defs {
     @After("@notifications")
     public void cleanupRepositories() {
         notificationRepository.deleteAll();
-        subscriptionRepository.deleteAll();
 
         List<JobPosting> postings = jobPostingRepository.findAll();
         for (JobPosting posting : postings) {
@@ -121,7 +121,7 @@ public class U60011_notifications_step_defs {
         UserProfile recipient = cucumberTestContext.currentUser;
         UserProfile sender = cucumberTestContext.otherUser;
         JobPosting jobPosting = cucumberTestContext.postedJob;
-        Notification newNotification = new Notification(notificationMessage, notificationDate, jobPosting, recipient, sender, Notification.NotificationType.APPLIED);
+        Notification newNotification = new Notification("", notificationMessage, notificationDate, jobPosting, recipient, sender, JobNotifType.APPLIED);
         testNotification = notificationRepository.save(newNotification);
         assertTrue(notificationService.getNotificationById(newNotification.getNotificationId()).isPresent());
     }
@@ -172,8 +172,8 @@ public class U60011_notifications_step_defs {
     // AC8
     @When("I post the job")
     public void iPostTheJob() throws Exception {
-        cucumberTestContext.ownerId =  cucumberTestContext.currentUser.getUid();
-        Long jobId   = cucumberTestContext.currentJob.getJobId();
+        cucumberTestContext.ownerId = cucumberTestContext.currentUser.getUid();
+        Long jobId = cucumberTestContext.currentJob.getJobId();
 
         when(sessionValidator.isUserLoggedIn(cucumberTestContext.ownerId)).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(cucumberTestContext.ownerId, jobId)).thenReturn(true);
@@ -182,8 +182,6 @@ public class U60011_notifications_step_defs {
         when(sessionValidator.isUserLoggedIn(cucumberTestContext.otherUser.getUid())).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(
                 cucumberTestContext.otherUser.getUid(), jobId)).thenReturn(false);
-
-        assertEquals(0, subscriptionService.getAllSubscriptionsByUserId(cucumberTestContext.ownerId).size());
 
         cucumberTestContext.currentMvcResult =
                 cucumberTestContext.mockMvc.perform(
@@ -201,12 +199,11 @@ public class U60011_notifications_step_defs {
 
         Long jobPostingId = jobPostingService.getJobPostingByJobId(jobId).get().getJobPostingId();
         cucumberTestContext.postedJob = jobPostingService.getJobPostingById(jobPostingId).get();
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(cucumberTestContext.ownerId, jobPostingId).isPresent());
     }
 
     @And("an applicant has applied for the job")
     public void anApplicantHasAppliedForTheJob() throws Exception {
-        Long jobId       = cucumberTestContext.currentJob.getJobId();
+        Long jobId = cucumberTestContext.currentJob.getJobId();
         cucumberTestContext.applicantId = cucumberTestContext.otherUser.getUid();
 
         when(sessionValidator.isUserLoggedIn(cucumberTestContext.applicantId)).thenReturn(true);
@@ -230,16 +227,10 @@ public class U60011_notifications_step_defs {
         boolean hasExpectedNotif = ownerNotifs.stream().anyMatch(n ->
                 n.getJobPosting() != null &&
                         n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
-                        n.getType() == Notification.NotificationType.APPLIED &&
+                        n.getType() == JobNotifType.APPLIED &&
                         Objects.equals(n.getRecipient().getUid(), cucumberTestContext.ownerId)
         );
         assertTrue(hasExpectedNotif);
-    }
-
-    @And("the applicant is subscribed to the job")
-    public void theApplicantIsSubscribedToTheJob() {
-        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(cucumberTestContext.applicantId, jobPostingId).isPresent());
     }
 
     @And("the owner accepts the applicant for the job")
@@ -268,7 +259,7 @@ public class U60011_notifications_step_defs {
         boolean hasExpectedNotif = applicantNotifs.stream().anyMatch(n ->
                 n.getJobPosting() != null &&
                         n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
-                        n.getType() == Notification.NotificationType.ACCEPTED &&
+                        n.getType() == JobNotifType.ACCEPTED &&
                         Objects.equals(n.getRecipient().getUid(), cucumberTestContext.applicantId)
         );
         assertTrue(hasExpectedNotif);
@@ -301,16 +292,10 @@ public class U60011_notifications_step_defs {
         boolean hasExpectedNotif = applicantNotifs.stream().anyMatch(n ->
                 n.getJobPosting() != null &&
                         n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
-                        n.getType() == Notification.NotificationType.REJECTED &&
+                        n.getType() == JobNotifType.REJECTED &&
                         Objects.equals(n.getRecipient().getUid(), cucumberTestContext.applicantId)
         );
         assertTrue(hasExpectedNotif);
-    }
-
-    @And("the applicant is no longer subscribed to the job posting")
-    public void theApplicantIsNoLongerSubscribedToTheJobPosting() {
-        Long jobPostingId = cucumberTestContext.postedJob.getJobPostingId();
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(cucumberTestContext.applicantId, jobPostingId).isEmpty());
     }
 
     /**

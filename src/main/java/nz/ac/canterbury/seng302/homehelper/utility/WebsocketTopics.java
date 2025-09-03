@@ -5,7 +5,7 @@ package nz.ac.canterbury.seng302.homehelper.utility;
  */
 public final class WebsocketTopics {
     public static final String JACKPOT_DISPLAY_TOPIC = "/topic/jackpot";
-    public static final String JOB_TOPIC = "/topic/job/";
+    public static final String USER_NOTIFICATIONS = "/topic/notif/";
 
     private WebsocketTopics() {
         // Empty private constructor for utility classes
