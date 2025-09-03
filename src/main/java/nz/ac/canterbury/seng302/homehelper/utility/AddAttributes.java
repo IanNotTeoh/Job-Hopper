@@ -245,5 +245,4 @@ public class AddAttributes {
         model.addAttribute("notification", newNotification);
         model.addAttribute("job", newNotification.getJobPosting().getAssociatedJob());
     }
-
 }

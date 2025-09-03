@@ -1,5 +1,248 @@
+:root {
+    --PRIMARY: #435a8c;
+    --SECONDARY: #ffffff;
+    --DANGER: #bd0d0d;
+    --BACKGROUND: #f5f7fa;
+
+    --PRIMARY_BUTTON: #86a767;
+    --SECONDARY_BUTTON: #dcbe76;
+    --SECONDARY_DARK_BUTTON: #c3a767;
+    --CANCEL_BUTTON: #9c9b9b;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Thin.ttf') format('truetype');
+    font-weight: 100;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-ThinItalic.ttf') format('truetype');
+    font-weight: 100;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-ExtraLight.ttf') format('truetype');
+    font-weight: 200;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-ExtraLightItalic.ttf') format('truetype');
+    font-weight: 200;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Light.ttf') format('truetype');
+    font-weight: 300;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-LightItalic.ttf') format('truetype');
+    font-weight: 300;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-MediumItalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-SemiBoldItalic.ttf') format('truetype');
+    font-weight: 600;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../fonts/JosefinSans-BoldItalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+
 body {
-    background: #F2F3F5;
+    background: var(--BACKGROUND);
+    font-family: 'Josefin Sans', sans-serif !important;
+}
+
+/*Buttons*/
+.custom-primary-button {
+    border: 0;
+    color: var(--SECONDARY);
+    background-color: var(--PRIMARY_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-primary-button-outline {
+    color: var(--PRIMARY_BUTTON);
+    border: 2px solid var(--PRIMARY_BUTTON);
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+[id^="submit-"],
+.custom-secondary-button {
+    color: var(--SECONDARY);
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background: var(--SECONDARY_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-secondary-button-outline {
+    color: var(--SECONDARY_BUTTON);
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-cancel-button {
+    color: var(--SECONDARY);
+    background-color: var(--CANCEL_BUTTON);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-cancel-button-outline {
+    color: #8a8989;
+    border: 2px solid var(--CANCEL_BUTTON);
+    background-color: transparent;
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+.custom-danger-button {
+    border: 0;
+    color: var(--SECONDARY);
+    background-color: var(--DANGER);
+    transition: background-color 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    transform 0.2s ease,
+    border 0.3s ease-in-out;
+}
+
+[id^="reset-"]:hover,
+.custom-danger-button:hover,
+.custom-cancel-button:hover,
+.custom-primary-button:hover,
+.custom-secondary-button:hover,
+.custom-cancel-button-outline:hover,
+.custom-primary-button-outline:hover,
+.custom-secondary-button-outline:hover {
+    background-color: var(--PRIMARY);
+    color: var(--SECONDARY);
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.custom-secondary-button-outline:disabled,
+.custom-secondary-button-outline[disabled] {
+    color: var(--SECONDARY) !important;
+    border: 2px solid var(--SECONDARY_BUTTON) !important;
+    background: var(--SECONDARY_BUTTON) !important;
+    opacity: 0.65 !important;
+}
+
+/*Room badge and toggling*/
+.custom-x-button {
+    color: var(--DANGER);
+    background: transparent !important;
+}
+
+.custom-x-button:hover {
+    transform: scale(1.5);
+    color: var(--DANGER);
+    background: transparent !important;
+}
+
+.custom-room-badge-outline,
+.custom-room-badge-selection-outline,
+.custom-room-badge-selection-outline:hover {
+    color:var(--SECONDARY_DARK_BUTTON);
+    border: 2px solid var(--SECONDARY_BUTTON);
+    background-color: transparent;
+    font-weight: 700;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+}
+
+.custom-room-badge-outline-grey,
+.custom-room-badge-selection-outline-grey {
+    color: #7e7d7d;
+    border: 2px solid var(--CANCEL_BUTTON);
+    background-color: transparent;
+    font-weight: 700;
+    font-size: 13px;
+    max-width: fit-content;
+    white-space: normal;
+}
+
+.custom-room-badge-selection-outline:hover,
+.custom-room-badge-selection-outline-grey:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
 }
 
 #pageWithNavbar {
@@ -27,33 +270,34 @@ body {
 }
 
 /*Text*/
-h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title,#h5Title2, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
+    font-family: 'Josefin Sans', sans-serif !important;
     font-weight: bold;
     text-align: center;
-    color: #001A59;
+    color: var(--PRIMARY) !important;
 }
 
-[id^="candidate-name"], [id^="worker-name"], #owner_name {
-    color: #001A59;
+[id^="candidate-name"],[id^="worker-name"],#owner_name {
+    color: var(--PRIMARY);
 }
 
 #searchBox {
-    background-color: #FFFFFF !important;
+    background-color: var(--SECONDARY) !important;
     color: #222222 !important;
     height: 3rem;
 }
 
 label.form-label {
-    color: #001A59;
+    color: var(--PRIMARY);
 }
 
 span.requiredText {
-    color: #FD3735
+    color: var(--DANGER);
 }
 
 [id*="labelProfile"],
 [id*="labelJobProfile"] {
-    color: #001A59;
+    color: var(--PRIMARY);
     font-weight: bold;
 }
 
@@ -70,12 +314,12 @@ span.requiredText {
 }
 
 #locationToggleArrow {
-    color: #001A59;
+    color: var(--SECONDARY_DARK_BUTTON);
 }
 
 #locationToggle:hover #locationToggleArrow,
 #locationToggle:hover #locationToggleText {
-    color: #FD3735;
+    color: var(--PRIMARY) !important;
 }
 
 .dropdown-arrow {
@@ -99,9 +343,9 @@ span.requiredText {
     left: 0;
     right: 0;
     z-index: 99;
-    border: 1px solid #ccc;
+    border: 1px solid var(--SECONDARY);
     border-top: none;
-    background-color: white;
+    background-color: var(--SECONDARY);
     max-height: 200px;
     overflow-y: auto;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -111,7 +355,7 @@ span.requiredText {
     padding: 10px;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--SECONDARY);
 }
 
 .autocomplete-items div:last-child {
@@ -119,7 +363,7 @@ span.requiredText {
 }
 
 .autocomplete-items div:hover {
-    background-color: #f0f0f0;
+    background-color: var(--SECONDARY);
 }
 
 .image-preview-box {
@@ -130,7 +374,7 @@ span.requiredText {
 }
 
 .image-preview-box .btn-close {
-    background-color: rgb(255, 255, 255) !important;
+    background-color: var(--SECONDARY) !important;
     border-radius: 50% !important;
     padding: 0.25rem !important;
 }
@@ -138,259 +382,56 @@ span.requiredText {
 #autocomplete-nomatch,
 #autocomplete-nomatch:hover {
     pointer-events: none;
-    background-color: #f0f0f0;
+    background-color: var(--SECONDARY);
     color: #aaa !important;
-    border-color: #ccc;
+    border-color: var(--SECONDARY);
     font-style: italic;
     cursor: not-allowed !important;
 }
 
-/*Buttons*/
-#addInput {
-    color: #5699e3;
-    border: 2px solid #5699e3;
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-#searchButton {
+/*Search Bar*/
+.custom-searchButton {
     width: 6rem;
-    background-color: #5699e3 !important;
+    background-color: var(--PRIMARY_BUTTON) !important;
+    color: var(--SECONDARY) !important;
     transition: color 0.3s ease;
-    border: none;
-    outline: none;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
-#searchButton:hover {
-    transform: scale(1.05);
-    background: #001A59 !important;
+.search-bar {
+    width: 100%;
+    max-width: 600px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--SECONDARY);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
-.bi-tags-fill {
-    color: #5699e3 !important;
+.search-bar:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
 }
 
-#addInput:hover {
-    background-color: #5699e3;
-    color: white;
-    transform: scale(1.1);
+.custom-searchButton:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    background-color: var(--PRIMARY) !important;
+    color: var(--SECONDARY) !important;
 }
 
-.btn-hover:hover {
-    background-color: #001A59;
-}
-
-#goButton {
-    color: #001A59;
-    transition: color 0.3s ease;
-    border: 1px solid #d6d6d6;
-}
-
-#goButton:hover {
-    transform: scale(1.05);
-    color: #FD3735;
-    background: #f6f6f6;
-}
-
-.outline-primary {
-    color: #FD3735;
-    border: 2px solid #FD3735;
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-#outlinePrimary,
-#outlinePrimary2 {
-    color: #FD3735;
-    border: 2px solid #FD3735;
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.outline-primary:hover {
-    background-color: #001A59;
-    color: white;
-    border: 2px solid #001A59;
-    transform: scale(1.1);
-}
-
-#outlinePrimary:hover,
-#outlinePrimary2:hover {
-    background-color: #001A59;
-    color: white;
-    border: 2px solid #001A59;
-    transform: scale(1.1);
-}
-
-.btn-complete {
-    border: 0;
-    background-color: #5da858;
-    color: white;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.btn-complete:hover {
-    background-color: #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
-#primary, #delete_confirm {
-    border: 0;
-    background-color: #FD3735;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-
-}
-
-#submitApplicationBtn {
-    background-color: #FD3735;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-    border: 2px solid #FD3735;
-}
-
-
-#primary:hover, #delete_confirm:hover {
-    background-color: #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
-#submitApplicationBtn:hover {
-    background-color: #001A59;
-    color: white;
-    transform: scale(1.1);
-    border: 2px solid #001A59;
-}
-
-.cancel-button {
-    color: #5699e3;
-    border: 2px solid #5699e3;
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.cancel-button:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
-.approve-application-button {
-    background-color: #5699e3;
-    color: white;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease;
-}
-
-.approve-application-button:hover {
-    background-color: #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
-[id^="reset-"],
-#secondary,
-#secondary2,
-.secondary {
-    color: #5699e3;
-    border: 2px solid #5699e3;
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-[id^="reset-"]:hover,
-#secondary:hover,
-#secondary2:hover,
-.secondary:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
-[id^="room-"]:hover {
-    transform: scale(1.1);
-}
-
-[id^="submit-"],
-[id^="secondaryFull"] {
-    color: #FFFFFF;
-    border: 2px solid #5699e3;
-    background: #5699e3;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-[id^="submit-"]:hover,
-[id^="secondaryFull"]:hover,
-[id^="secondaryFull"]:hover {
-    background-color: #001A59;
-    border: 2px solid #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
-/*pagination */
-.page-link {
-    color: #001A59;
-    transition: color 0.3s ease;
-}
-
-.page-link:hover {
-    transform: scale(1.05);
-    color: #FD3735;
-}
-
-#pageInput {
-    max-width: 82px;
-}
-
-/*renovation record badges rooms*/
-#roomBadge {
-    background: rgb(86, 153, 227);
-    font-weight: 300;
-    font-size: 13px;
-    max-width: fit-content;
-    white-space: normal;
+.bi-tags-fill{
+    color: var(--PRIMARY_BUTTON) !important;
 }
 
 #isPosted, #appliedBadge, #acceptedBadge, #isCompleted {
-    color: #016a27;
-!important;
+    color: var(--PRIMARY_BUTTON); !important;
     background: transparent !important;
 }
 
 #rejectedBadge {
     max-width: 9rem;
-    color: #c1121f;
+    color: var(--DANGER);
 }
 
 /* images */
@@ -403,23 +444,23 @@ span.requiredText {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background-color: white;
+    background-color: var(--SECONDARY);
 }
 
 .profile-image-container {
     width: 60px;
     height: 60px;
-    background-color: white;
+    background-color: var(--SECONDARY);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 4px solid #ffffff;
+    border: 4px solid var(--SECONDARY);
 }
 
 /*applicant row*/
 .accepted-applicant {
-    background-color: #e4edf7;
+    background-color: var(--SECONDARY);
 }
 
 /*tabs*/
@@ -442,24 +483,28 @@ span.requiredText {
 
 /* nav */
 .nav-link {
-    color: #001A59;
+    color: var(--PRIMARY);
     font-weight: 500;
     transition: background-color 0.3s ease-in-out,
     color 0.3s ease-in-out,
     transform 0.2s ease,
     border 0.3s ease-in-out;
-    background-color: transparent;
+}
+
+#tagX:hover {
+    color: var(--SECONDARY);
 }
 
 .nav-link:hover {
-    color: #FD3735;
-    background-color: #f8f9fa;
+    color: var(--PRIMARY);
+    background-color: var(--SECONDARY);
 }
 
 .nav-link.active {
-    color: #FD3735 !important;
+    color: var(--SECONDARY_BUTTON) !important;
     font-weight: 700;
-    background-color: #fff !important;
+    border-bottom: 3px solid var(--SECONDARY_BUTTON);
+    background-color: var(--SECONDARY);
 }
 
 @media (min-width: 992px) {

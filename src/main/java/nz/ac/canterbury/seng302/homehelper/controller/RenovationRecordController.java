@@ -307,7 +307,7 @@ public class RenovationRecordController {
             }
             // userOwnsThisRecord is always false here, but isPublicRecord is always true
             addRecordModelAttributes(model, renovationRecord, userId);
-            Page<Job> allJobs = jobService.getAllJobsPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
+            Page<Job> allJobs = jobService.getPostedJobsPaged(renovationRecord.getRenovationId(), pageNo, pageSize);
             if (pageNo > allJobs.getTotalPages()) {
                 return NOT_FOUND;
             }
