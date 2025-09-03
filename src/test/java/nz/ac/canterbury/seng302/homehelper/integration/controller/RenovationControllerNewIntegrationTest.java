@@ -19,8 +19,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -29,7 +29,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class RenovationControllerNewIntegrationTest {
 
     private static final String VALID_USER_PASSWORD = "Password123!";
@@ -94,12 +93,17 @@ class RenovationControllerNewIntegrationTest {
 
     @Test
     void testSubmitRecord_SuccessfulCreation_RedirectsToView() throws Exception {
-        mockMvc.perform(post("/renovation/new/" + currentUserProfile.getUid())
-                        .param("name", "Kitchen Renovation")
+        MvcResult result = mockMvc.perform(post("/renovation/" + "/new/" + currentUserProfile.getUid())
+                        .param("name", "Greyrats rats")
                         .param("description", "Complete kitchen overhaul")
                         .param("rooms", "kitchen, living room"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + currentUserProfile.getUid() + "/view/1"));
+                .andExpect(redirectedUrlPattern("/renovation/" + currentUserProfile.getUid() + "/view/*"))
+                .andReturn();
+        String redirected = result.getResponse().getRedirectedUrl();
+        RenovationRecord newlyCreatedRecord = renovationService.getRenovationRecord("Greyrats rats", Math.toIntExact(currentUserProfile.getUid()));
+        String expectedUrl = "/renovation/" + currentUserProfile.getUid() + "/view/" + newlyCreatedRecord.getRenovationId();
+        Assertions.assertEquals(expectedUrl, redirected);
     }
 
     @Test
