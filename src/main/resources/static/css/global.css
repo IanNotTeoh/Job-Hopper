@@ -1,3 +1,8 @@
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
 :root {
     --PRIMARY: #435a8c;
     --SECONDARY: #ffffff;
@@ -194,7 +199,7 @@ body {
 .custom-secondary-button-outline:hover {
     background-color: var(--PRIMARY);
     color: var(--SECONDARY);
-    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 .custom-secondary-button-outline:disabled,
@@ -220,7 +225,7 @@ body {
 .custom-room-badge-outline,
 .custom-room-badge-selection-outline,
 .custom-room-badge-selection-outline:hover {
-    color:var(--SECONDARY_DARK_BUTTON);
+    color: var(--SECONDARY_DARK_BUTTON);
     border: 2px solid var(--SECONDARY_BUTTON);
     background-color: transparent;
     font-weight: 700;
@@ -242,7 +247,7 @@ body {
 
 .custom-room-badge-selection-outline:hover,
 .custom-room-badge-selection-outline-grey:hover {
-    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 #pageWithNavbar {
@@ -270,14 +275,14 @@ body {
 }
 
 /*Text*/
-h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title,#h5Title2, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
+h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, #h5Title2, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
     font-family: 'Josefin Sans', sans-serif !important;
     font-weight: bold;
     text-align: center;
     color: var(--PRIMARY) !important;
 }
 
-[id^="candidate-name"],[id^="worker-name"],#owner_name {
+[id^="candidate-name"], [id^="worker-name"], #owner_name {
     color: var(--PRIMARY);
 }
 
@@ -397,7 +402,7 @@ span.requiredText {
     transition: color 0.3s ease;
     border: 1px solid #ccc;
     border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .search-bar {
@@ -407,25 +412,26 @@ span.requiredText {
     border-radius: 8px;
     overflow: hidden;
     background-color: var(--SECONDARY);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .search-bar:hover {
-    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 .custom-searchButton:hover {
-    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
     background-color: var(--PRIMARY) !important;
     color: var(--SECONDARY) !important;
 }
 
-.bi-tags-fill{
+.bi-tags-fill {
     color: var(--PRIMARY_BUTTON) !important;
 }
 
 #isPosted, #appliedBadge, #acceptedBadge, #isCompleted {
-    color: var(--PRIMARY_BUTTON); !important;
+    color: var(--PRIMARY_BUTTON);
+!important;
     background: transparent !important;
 }
 
@@ -465,7 +471,8 @@ span.requiredText {
 
 /*tabs*/
 [id^="candidate-clickable-"]:hover,
-[id^="worker-clickable-"]:hover {
+[id^="worker-clickable-"]:hover,
+[id^="owner-clickable"]:hover {
     transform: scale(1.05);
 }
 
