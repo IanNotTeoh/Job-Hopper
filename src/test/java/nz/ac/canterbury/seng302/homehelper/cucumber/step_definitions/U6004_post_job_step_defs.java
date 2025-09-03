@@ -9,7 +9,10 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
@@ -61,8 +64,6 @@ public class U6004_post_job_step_defs {
     private JobPostingRepository jobPostingRepository;
     @Autowired
     private JobRepository jobRepository;
-    @Autowired
-    private SubscriptionRepository subscriptionRepository;
 
     private RenovationRecord savedRenovation;
     private String dueDate;
@@ -76,7 +77,6 @@ public class U6004_post_job_step_defs {
     @Before("@post-job")
     public void setupMockMvc() {
         userRepository.deleteAll();
-        subscriptionRepository.deleteAll();
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
 
@@ -88,7 +88,6 @@ public class U6004_post_job_step_defs {
 
     @After("@post-job")
     public void cleanUpJobEntities() {
-        subscriptionRepository.deleteAll();
         jobPostingRepository.deleteAll();
         jobRepository.deleteAll();
     }

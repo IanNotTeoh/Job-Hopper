@@ -65,11 +65,13 @@ function tagAutoComplete(containerElement, callback) {
                 suggestedTags = data;
                 const autocompleteTagElement = document.createElement("div");
                 autocompleteTagElement.setAttribute("class", "autocomplete-items position-absolute start-0 end-0 bg-white border border-top-0 overflow-auto shadow");
+                autocompleteTagElement.setAttribute("role", "listbox");
+                autocompleteTagElement.setAttribute("id", "tag-autocomplete-listbox");
                 inputContainerElement.appendChild(autocompleteTagElement);
                 if (data.length === 0) {
                     const itemElement = document.createElement("div");
                     itemElement.innerHTML = "No matching tags";
-                    itemElement.style.background = '#f0f0f0'
+                    itemElement.style.background = 'var(--SECONDARY)'
                     itemElement.style.pointerEvents = 'none';
                     itemElement.style.cursor = 'default';
                     autocompleteTagElement.appendChild(itemElement);
@@ -80,13 +82,28 @@ function tagAutoComplete(containerElement, callback) {
                         const itemElement = document.createElement("div");
                         /* Set formatted address as item value */
                         itemElement.innerHTML = tagResult;
+                        itemElement.setAttribute("role", "option");
+                        itemElement.setAttribute("tabindex", "0");
                         itemElement.addEventListener("click", function (e) {
                             /* Populate input fields with selected choice */
                             tagInputField.value = tagResult;
+                            tagInputField.setAttribute("aria-controls", "tag-autocomplete-listbox");
+                            tagInputField.setAttribute("aria-expanded", "true");
                             submitTagForm()
                             /* Close the list of autocompleted values: */
                             callback(tagResult);
                             closeTagDropDownList();
+                        });
+                        /* allowing for selection via tab key */
+                        itemElement.addEventListener("keydown", (e) => {
+                            if (e.key === "Enter") {
+                                e.preventDefault();
+                                tagInputField.value = tagResult;
+                                submitTagForm();
+                                callback(tagResult);
+                                closeTagDropDownList();
+                                tagInputField.focus();
+                            }
                         });
                         autocompleteTagElement.appendChild(itemElement);
                     });
@@ -96,12 +113,12 @@ function tagAutoComplete(containerElement, callback) {
                     console.log(err);
                 }
             });
-
         }, DEBOUNCE_DELAY)
     })
 
     function closeTagDropDownList() {
         closeDropDownList(inputContainerElement);
+        tagInputField.setAttribute("aria-expanded", "false");
     }
 
     document.addEventListener("click", function (e) {
@@ -163,8 +180,8 @@ function submitTagForm(event) {
                     const tagBadge = document.createElement("span");
                     tagBadge.className = "badge me-2 d-inline-flex align-items-center mt-1 mb-1";
                     tagBadge.style.fontSize = "medium";
-                    tagBadge.style.backgroundColor = "#001A59";
-                    tagBadge.style.color = "white";
+                    tagBadge.style.backgroundColor = "var(--CANCEL_BUTTON)";
+                    tagBadge.style.color = "var(--SECONDARY)";
                     tagBadge.style.wordBreak = "break-word";
                     tagBadge.style.overflowWrap = "break-word";
                     tagBadge.style.whiteSpace = "normal";
@@ -248,5 +265,3 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log("Selected tag:", data);
     });
 });
-
-

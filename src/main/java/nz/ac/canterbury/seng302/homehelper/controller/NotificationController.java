@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Notification;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Notification;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
@@ -12,10 +9,11 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -36,30 +34,15 @@ public class NotificationController {
     private final NotificationService notificationService;
     private final JobService jobService;
     private final UserService userService;
-    private final SimpMessagingTemplate messagingTemplate;
     Logger logger = LoggerFactory.getLogger(NotificationController.class);
 
     @Autowired
     public NotificationController(NotificationService notificationService,
                                   UserService userService,
-                                  SimpMessagingTemplate messagingTemplate,
                                   JobService jobService) {
         this.notificationService = notificationService;
         this.userService = userService;
-        this.messagingTemplate = messagingTemplate;
         this.jobService = jobService;
-    }
-
-    /**
-     * Receives a notification message and broadcasts it to all subscribed clients.
-     *
-     * @param message The notification message to be sent to clients.
-     */
-    @MessageMapping("/notify")
-    public void receiveNotification(String message) {
-        // Broadcast to all clients subscribed to /topic/notifications
-        messagingTemplate.convertAndSend("/topic/notifications", message);
-        logger.info("Notification received: " + message);
     }
 
     /**
@@ -99,7 +82,7 @@ public class NotificationController {
      * @param notificationId The ID of the notification to be retrieved and displayed.
      * @param model          The Spring MVC model to which attributes are added for rendering the notification component.
      * @return A string representing the HTML fragment of the notification component. If the user is not authenticated or valid,
-     *         redirects to the login page.
+     * redirects to the login page.
      */
     @GetMapping(value = "/notifications/component/{notificationId}", produces = MediaType.TEXT_HTML_VALUE)
     public String notificationComponent(@PathVariable Long notificationId, Model model) {

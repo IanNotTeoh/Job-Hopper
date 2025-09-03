@@ -4,8 +4,12 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationJobController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,18 +19,17 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import java.time.LocalDate;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -36,8 +39,6 @@ class RenovationJobControllerNotificationIntegrationTest {
 
     @Autowired
     private NotificationsRepository notificationRepository;
-    @Autowired
-    private SubscriptionRepository subscriptionRepository;
     @Autowired
     private JobApplicationRepository jobApplicationRepository;
     @Autowired
@@ -53,15 +54,14 @@ class RenovationJobControllerNotificationIntegrationTest {
     @Autowired
     private RenovationService renovationService;
     @Autowired
-    private SubscriptionService subscriptionService;
-    @Autowired
     private JobService jobService;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
     private JobRepository jobRepository;
 
-    @MockBean private SessionValidator sessionValidator;
+    @MockBean
+    private SessionValidator sessionValidator;
 
     private MockMvc mockMvc;
     private UserProfile owner;
@@ -76,7 +76,6 @@ class RenovationJobControllerNotificationIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationJobController).build();
 
         notificationRepository.deleteAll();
-        subscriptionRepository.deleteAll();
         jobApplicationRepository.deleteAll();
         jobPostingRepository.deleteAll();
         userRepository.deleteAll();
@@ -116,8 +115,6 @@ class RenovationJobControllerNotificationIntegrationTest {
                 .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId));
 
         jobPostingId = jobPostingService.getJobPostingByJobId(jobId).get().getJobPostingId();
-
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(ownerId, jobPostingId).isPresent());
     }
 
     protected void applicantAppliesSuccessfully() throws Exception {
@@ -130,8 +127,6 @@ class RenovationJobControllerNotificationIntegrationTest {
                         .param("messageApplication", "Please consider me"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
-
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(applicantId, jobPostingId).isPresent());
     }
 
     protected Long latestApplicationIdFor(Long uid) {
@@ -150,10 +145,11 @@ class RenovationJobControllerNotificationIntegrationTest {
         assertTrue(ownerNotifs.stream().anyMatch(n ->
                 n.getJobPosting() != null &&
                         n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
-                        n.getType() == Notification.NotificationType.APPLIED &&
+                        n.getType() == JobNotifType.APPLIED &&
                         Objects.equals(n.getRecipient().getUid(), ownerId)
         ));
     }
+
     @Test
     void acceptApplicant_sendsAcceptedNotification_ApplicantRecieved() throws Exception {
         postJobAsOwner();
@@ -173,34 +169,8 @@ class RenovationJobControllerNotificationIntegrationTest {
         assertTrue(applicantNotifs.stream().anyMatch(n ->
                 n.getJobPosting() != null &&
                         n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
-                        n.getType() == Notification.NotificationType.ACCEPTED &&
+                        n.getType() == JobNotifType.ACCEPTED &&
                         Objects.equals(n.getRecipient().getUid(), applicantId)
         ));
-    }
-
-    @Test
-    void rejectApplicant_sendsRejectedNotification_ApplicantUnsubscribed() throws Exception {
-        postJobAsOwner();
-        applicantAppliesSuccessfully();
-
-        when(sessionValidator.isUserLoggedIn(ownerId)).thenReturn(true);
-        Long applicationId = latestApplicationIdFor(applicantId);
-
-        mockMvc.perform(post("/job/{jobPostingId}/{ownerId}/reject/applicant/{applicationId}",
-                        jobPostingId, ownerId, applicationId)
-                        .with(csrf())
-                        .with(user(owner.getEmail()).roles("USER")))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId + "#viewApplicants"));
-
-        List<Notification> applicantNotifs = notificationService.getAllNotificationsByUserId(applicantId);
-        assertTrue(applicantNotifs.stream().anyMatch(n ->
-                n.getJobPosting() != null &&
-                        n.getJobPosting().getJobPostingId().equals(jobPostingId) &&
-                        n.getType() == Notification.NotificationType.REJECTED &&
-                        Objects.equals(n.getRecipient().getUid(), applicantId)
-        ));
-
-        assertTrue(subscriptionService.getSubscriptionByUserIdAndJobPostingId(applicantId, jobPostingId).isEmpty());
     }
 }

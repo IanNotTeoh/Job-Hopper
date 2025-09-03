@@ -22,13 +22,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
+import jakarta.transaction.Transactional;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
@@ -37,15 +38,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+@Transactional
 class MainControllerIntegrationTest {
-    private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
-    private final RenovationRecord record1 = new RenovationRecord("Record1", "A record", validUser);
-    private final UserProfile validUserImage = new UserProfile("Test", "User", "testemail@example.com",
-            "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!", 50L);
     @Autowired
-    private MainController mainController;
+    private MainController mainController; // kept to ensure controller bean exists
     @Autowired
     private RenovationService renovationService;
     @Autowired
@@ -63,63 +59,68 @@ class MainControllerIntegrationTest {
 
     @MockBean
     private JavaMailSender javaMailSender;
-    RenovationRecord renovationRecord2;
 
-    @BeforeEach
-    void setUpTest() {
-        userRepository.deleteAll();
-        mockMvc = MockMvcBuilders.standaloneSetup(mainController).build();
+    private UserProfile newUser() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        return userRepository.save(new UserProfile("User" + suffix, "Test",
+                "test_" + suffix + "@example.com", "Password123!", 50L));
+    }
+
+    private RenovationRecord newRecord(UserProfile owner, String name) {
+        RenovationRecord r = new RenovationRecord(name, "Desc for " + name, owner);
+        return renovationService.addRenovationRecord(r);
+    }
+
+    private void authenticate(UserProfile user) {
         SecurityContextHolder.clearContext();
-        jobPostingRepository.deleteAll();
-        jobRepository.deleteAll();
-        userRepository.deleteAll();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword())
+        );
     }
 
-    private void saveUser(UserProfile user) {
-        // Register a user in the repository
-        userRepository.save(user);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
-    }
-
-    private void populateJobPostings() {
-        renovationService.newRenovationRecord(record1);
-        for (int i = 1; i <= 100; i++) {
-            Job job = new Job("Job " + i, "Description" + i, null, record1);
+    private void populateJobPostings(RenovationRecord record, int count) {
+        for (int i = 1; i <= count; i++) {
+            Job job = new Job("Job " + i, "Description" + i, null, record);
             jobService.updateJob(job);
             jobPostingService.createJobPosting(job, i, i);
         }
     }
 
-    private void populateJobForSearch() {
-        jobPostingRepository.deleteAll();
-        jobRepository.deleteAll();
-        renovationRecord2 =
-                renovationService.addRenovationRecord(new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser));
+    private RenovationRecord populateJobForSearch(UserProfile owner) {
+        RenovationRecord rec = newRecord(owner, "Kitchen Upgrade");
 
         Job job1 = new Job("Cleaning Toilet", "please clean all toilet",
-                LocalDate.now().plusDays(1),renovationRecord2);
+                LocalDate.now().plusDays(1), rec);
         jobRepository.save(job1);
-        jobPostingService.createJobPosting(job1,1,2);
+        jobPostingService.createJobPosting(job1, 1, 2);
 
         Job job2 = new Job("Cleaning KITCHEN", "CLEAN ALL ROOMS",
-                LocalDate.now().plusDays(1),renovationRecord2);
+                LocalDate.now().plusDays(1), rec);
         jobRepository.save(job2);
-        jobPostingService.createJobPosting(job2,1,2);
+        jobPostingService.createJobPosting(job2, 1, 2);
 
         Job job3 = new Job("painting", "Paint all rooms in the house",
-                LocalDate.now().plusDays(1),renovationRecord2);
+                LocalDate.now().plusDays(1), rec);
         jobRepository.save(job3);
-        jobPostingService.createJobPosting(job3,1,2);
+        jobPostingService.createJobPosting(job3, 1, 2);
 
         Job job4 = new Job("Flooring", "Flooring of the house kitchen",
-                LocalDate.now().plusDays(1),renovationRecord2);
+                LocalDate.now().plusDays(1), rec);
         jobRepository.save(job4);
-        jobPostingService.createJobPosting(job4,1,2);
+        jobPostingService.createJobPosting(job4, 1, 2);
 
-        Job job5Exp= new Job("Expire job", "minus 1 day",
-                LocalDate.now().minusDays(1),renovationRecord2);
+        Job job5Exp = new Job("Expire job", "minus 1 day",
+                LocalDate.now().minusDays(1), rec);
         jobRepository.save(job5Exp);
-        jobPostingService.createJobPosting(job5Exp,1,2);
+        jobPostingService.createJobPosting(job5Exp, 1, 2);
+
+        return rec;
+    }
+
+    @BeforeEach
+    void setUpTest() {
+        mockMvc = MockMvcBuilders.standaloneSetup(mainController).build();
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -131,10 +132,11 @@ class MainControllerIntegrationTest {
 
     @Test
     void ViewAllPostedJobs_PostedJobsExist_AllPostedJobsAreShown() throws Exception {
-        saveUser(validUser);
-        populateJobPostings();
+        UserProfile user = newUser();
+        authenticate(user);
+        RenovationRecord record = newRecord(user,"Record");
+        populateJobPostings(record,100);
 
-        // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
                         .param("pageSize", "6"))
@@ -152,7 +154,8 @@ class MainControllerIntegrationTest {
 
     @Test
     void ViewAllPostedJobs_NoPostedJobsExist_NoJobsAreShown() throws Exception {
-        saveUser(validUser);
+        UserProfile user = newUser();
+        authenticate(user);
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
                         .param("pageSize", "6"))
@@ -170,9 +173,13 @@ class MainControllerIntegrationTest {
 
     @Test
     void ViewPageOfJobs_User1HasPostedJob_User2CanSeeIt() throws Exception {
-        userRepository.save(validUser);
-        saveUser(validUserImage);
-        populateJobPostings();
+        UserProfile poster = newUser();
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+
+        RenovationRecord record = newRecord(poster, "Record1");
+        populateJobPostings(record, 100);
+
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
                         .param("pageSize", "6"))
@@ -191,10 +198,11 @@ class MainControllerIntegrationTest {
 
     @Test
     void ViewPageOfJobs_User1HasNotPostedJob_User2CantSeeIt() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        renovationService.newRenovationRecord(record1);
-        Job job = new Job("Private Job", "Description", null, record1);
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile other = newUser();
+        RenovationRecord otherRec = newRecord(other, "Other Record");
+        Job job = new Job("Private Job", "Description", null, otherRec);
         jobService.updateJob(job);
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
@@ -214,10 +222,12 @@ class MainControllerIntegrationTest {
 
     @Test
     void ViewPageOfJobs_User1HasPostedJobPastDueDate_User2CantSeeIt() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        renovationService.newRenovationRecord(record1);
-        Job job = new Job("Private Job", "Description", jobService.returnFormattedLocalDate("01/01/2000"), record1);
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile poster = newUser();
+        RenovationRecord rec = newRecord(poster, "RecordFour");
+        Job job = new Job("Private Job", "Description",
+                jobService.returnFormattedLocalDate("01/01/2000"), rec);
         jobService.updateJob(job);
         jobPostingService.createJobPosting(job, 2, 2);
         MvcResult result = mockMvc.perform(get("/main")
@@ -235,11 +245,14 @@ class MainControllerIntegrationTest {
         Assertions.assertNotNull(modelJobs);
         Assertions.assertTrue(modelJobs.isEmpty());
     }
+
     @Test
     void mainSearch_givenExactQuery_returnsSingleMatchingJob() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        populateJobForSearch();
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile owner = newUser();
+        populateJobForSearch(owner);
+
         mockMvc.perform(get("/main")
                         .param("searchString", "painting"))
                 .andExpect(status().isOk())
@@ -247,11 +260,13 @@ class MainControllerIntegrationTest {
                 .andExpect(model().attribute("allJobPostings",
                         hasProperty("content", hasSize(1))));
     }
+
     @Test
     void mainSearch_givenExpiredJobTitle_returnsNoResults() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        populateJobForSearch();
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile poster = newUser();
+        populateJobForSearch(poster);
         mockMvc.perform(get("/main")
                         .param("searchString", "minus 1 day"))
                 .andExpect(status().isOk())
@@ -259,11 +274,13 @@ class MainControllerIntegrationTest {
                 .andExpect(model().attribute("allJobPostings",
                         hasProperty("content", hasSize(0))));
     }
+
     @Test
     void mainSearch_givenPartialQuery_returnsMultipleMatchingJobs() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        populateJobForSearch();
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile poster = newUser();
+        populateJobForSearch(poster);
         mockMvc.perform(get("/main")
                         .param("searchString", "C"))
                 .andExpect(status().isOk())
@@ -274,17 +291,18 @@ class MainControllerIntegrationTest {
 
     @Test
     void mainSearch_sameNameOneCompleted_returnsOnlyOpenJob() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        renovationService.newRenovationRecord(record1);
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile owner = newUser();
+        RenovationRecord record = newRecord(owner, "Record1");
 
         String jobName = "Duplicate Job Name";
 
-        Job activeJob = new Job(jobName, "active job", LocalDate.now().plusDays(7), record1);
+        Job activeJob = new Job(jobName, "active job", LocalDate.now().plusDays(7), record);
         jobService.updateJob(activeJob);
         jobPostingService.createJobPosting(activeJob, 1, 1);
 
-        Job completedJob = new Job(jobName, "completed job", LocalDate.now().plusDays(7), record1);
+        Job completedJob = new Job(jobName, "completed job", LocalDate.now().plusDays(7), record);
         completedJob.setCompleted(true);
         jobService.updateJob(completedJob);
         jobPostingService.createJobPosting(completedJob, 1, 1);
@@ -304,13 +322,14 @@ class MainControllerIntegrationTest {
 
     @Test
     void mainSearch_onlyCompletedMatch_returnsNoResults() throws Exception {
-        saveUser(validUserImage);
-        userRepository.save(validUser);
-        renovationService.newRenovationRecord(record1);
+        UserProfile viewer = newUser();
+        authenticate(viewer);
+        UserProfile poster = newUser();
+        RenovationRecord record = newRecord(poster, "RecordTree");
 
         String name = "Unique Completed";
 
-        Job completed = new Job(name, "only completed", LocalDate.now().plusDays(3), record1);
+        Job completed = new Job(name, "only completed", LocalDate.now().plusDays(3), record);
         completed.setCompleted(true);
         jobService.updateJob(completed);
         jobPostingService.createJobPosting(completed, 1, 1);
@@ -325,5 +344,4 @@ class MainControllerIntegrationTest {
                 .andExpect(model().attribute("allJobPostings",
                         hasProperty("content", hasSize(0))));
     }
-
 }

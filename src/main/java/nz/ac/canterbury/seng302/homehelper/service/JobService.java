@@ -1,7 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.EntityNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -469,5 +472,18 @@ public class JobService {
      */
     public List<Job> findAllJobsWithNotificationsForUser(Long userId) {
         return jobRepository.findAllJobsWithNotificationsForUser(userId);
+    }
+
+    /**
+     * Finds and retrieves all posted jobs for that record
+     *
+     * @param recordId the ID of the record that we are finding the posted jobs for
+     * @param pageNo   page number
+     * @param pageSize the amount of records on each page
+     * @return A page of posted jobs for that record
+     */
+    public Page<Job> getPostedJobsPaged(Long recordId, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return jobRepository.findPostedJobs(recordId, pageable);
     }
 }

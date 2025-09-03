@@ -92,7 +92,6 @@ public class RenovationService {
                 jobPosting.getJobApplications().clear();
                 jobPosting.getJobWorkers().clear();
                 jobPosting.getNotifications().clear();
-                jobPosting.getSubscriptions().clear();
                 jobPostingRepository.save(jobPosting);
             }
             jobRepository.save(job);

@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clientErrorBox.classList.add('d-none');
             clientErrorMessage.textContent = '';
         }
-
+        submitButton.disabled = true;
 
         fetch(`${prefix}/job/${jobId}/application/${userId}`, {
             method: "POST",
@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.errors) {
                 clientErrorBox.classList.remove('d-none');
                 clientErrorMessage.textContent = Object.values(data.errors).join(', ');
+                submitButton.disabled = false;
                 return;
             }
             if (data.success) {
@@ -52,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(err => {
                 console.error("Application Submission Error:", err);
                 alert("Application submission failed. Please try again later.");
+                submitButton.disabled = false;
             });
     });
 });
