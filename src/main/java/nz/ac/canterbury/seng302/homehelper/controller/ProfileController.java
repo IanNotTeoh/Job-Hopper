@@ -521,9 +521,6 @@ public class ProfileController {
 
         Optional<UserProfile> loggedInUserOptional = userService.getUserByEmail(request.getRemoteUser());
         if (referer == null || isMyProfile || loggedInUserOptional.isEmpty()) {
-            System.out.println(isMyProfile);
-            System.out.println(referer);
-            System.out.println(loggedInUserOptional);
             return null;
         }
         UserProfile loggedInUser = loggedInUserOptional.get();
@@ -531,7 +528,7 @@ public class ProfileController {
         try {
             URL refererUrl = new URL(referer);
             String refererPath = refererUrl.getPath();
-            String expectedPrefix = "/renovation/";
+            String expectedPrefix = "/local/renovation/";
 
             if (refererPath.startsWith(expectedPrefix) && refererPath.contains("/job/")) {
                 String[] pathParts = refererPath.split("/");
