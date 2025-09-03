@@ -856,7 +856,7 @@ public class RenovationJobController {
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
         Optional<UserProfile> jobOwner = userService.getUserById(userId);
-        if (!jobOwner.isPresent()) {
+        if (jobOwner.isEmpty()) {
             return REDIRECT_LOGIN;
         }
 
