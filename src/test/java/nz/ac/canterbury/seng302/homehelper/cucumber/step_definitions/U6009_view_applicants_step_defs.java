@@ -6,13 +6,11 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.dto.JobApplicationDTO;
-import nz.ac.canterbury.seng302.homehelper.repository.SubscriptionRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -27,8 +25,6 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -42,15 +38,11 @@ public class U6009_view_applicants_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
     @Autowired
-    private SubscriptionRepository subscriptionRepository;
-    @Autowired
     private UserRepository userRepository;
 
     @Before("@view-applicants")
     public void setupMockMvc() {
-        subscriptionRepository.deleteAll();
-        cucumberTestContext.mockMvc =
-                MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
@@ -108,18 +100,15 @@ public class U6009_view_applicants_step_defs {
     @And("I click on the applicant’s information")
     public void i_click_on_the_applicant_information() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
-        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
-        userRepository.saveAndFlush(cucumberTestContext.currentUser);
-        long jobId = cucumberTestContext.postedJob.getAssociatedJob().getJobId();
-        String refererUrl = "https://csse-seng302-team600.canterbury.ac.nz/renovation/job/" + jobId;
+        String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
+
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
-                                .with(req -> { req.setRemoteUser(cucumberTestContext.currentUser.getEmail()); return req; })
-                                .header("Referer", refererUrl)
-              )
+                                .header("Referer", refererUrl))
                 .andExpect(status().isOk())
                 .andReturn();
+
     }
 
     @Then("I am taken to the applicant’s profile page without being able to edit it")
@@ -142,11 +131,9 @@ public class U6009_view_applicants_step_defs {
         Assertions.assertEquals(model.getModel().get("lastName"), cucumberTestContext.otherUser.getLastName());
         Assertions.assertEquals(model.getModel().get("email"), cucumberTestContext.otherUser.getEmail());
         Assertions.assertEquals(true, model.getModel().get("fromJobDetail"));
-        String backLink = (String) model.getModel().get("backLink");
-        Assertions.assertTrue(
-                backLink.contains("/renovation/job/"
-                        + cucumberTestContext.postedJob.getAssociatedJob().getJobId()
-                        + "#viewApplicants")
+        Assertions.assertEquals(
+                "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
+                model.getModel().get("backLink")
         );
 
     }

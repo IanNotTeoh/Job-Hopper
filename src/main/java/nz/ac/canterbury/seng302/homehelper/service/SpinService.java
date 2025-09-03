@@ -117,7 +117,7 @@ public class SpinService {
     /**
      * Get's the current jackpot count and resets it to zero
      * updates the user points
-     * once that is done, fire a JackpotWonUpdate for {@link nz.ac.canterbury.seng302.homehelper.notifications.JackpotWonListener}
+     * once that is done, fire a JackpotWonUpdate for {@link nz.ac.canterbury.seng302.homehelper.websockets.JackpotWonListener}
      *
      * @param userId the user id that spun the jackpot
      * @return the result string

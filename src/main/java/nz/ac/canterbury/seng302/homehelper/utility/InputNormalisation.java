@@ -29,6 +29,10 @@ public class InputNormalisation {
      * @param errors    the map to which a validation message will be added if the limit is exceeded
      */
     public static void checkTextLengthLimit(String textInput, Map<String, String> errors, String errorAttribute, String errorMessage, Integer maxCharacters) {
+        if (textInput == null) {
+            addErrorsToMap(errors, errorAttribute, errorMessage);
+            return;
+        }
         String normalized = Normalizer.normalize(textInput,
                 Normalizer.Form.NFC);
         BreakIterator charIterator = BreakIterator.getCharacterInstance(Locale.getDefault());

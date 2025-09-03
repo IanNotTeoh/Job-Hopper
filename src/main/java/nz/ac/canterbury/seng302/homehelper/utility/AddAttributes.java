@@ -179,7 +179,7 @@ public class AddAttributes {
             model.addAttribute("jobPoints", potentialJobPosting.getPointValue());
             model.addAttribute("workersNeeded", potentialJobPosting.getRequestedPeople() - potentialJobPosting.getJobWorkers().size());
             model.addAttribute("workersFull", workersFull);
-            if(userId != null) {
+            if (userId != null) {
                 boolean userAccepted = potentialJobPosting.getJobWorkers().stream()
                         .anyMatch(worker -> worker.getUid().equals(userId));
                 model.addAttribute("userAccepted", userAccepted);
@@ -218,10 +218,10 @@ public class AddAttributes {
     /**
      * Adds attributes related to notifications and job picture paths to the given model.
      *
-     * @param model the Spring MVC Model to which attributes are added
-     * @param userId the ID of the user whose notifications are being retrieved
+     * @param model               the Spring MVC Model to which attributes are added
+     * @param userId              the ID of the user whose notifications are being retrieved
      * @param notificationService the NotificationService used to fetch notifications for the user
-     * @param jobPicPaths a map of job IDs to lists of image file paths, representing job pictures
+     * @param jobPicPaths         a map of job IDs to lists of image file paths, representing job pictures
      */
     public static void addNotificationPageAttributes(Model model, Long userId, NotificationService notificationService, Map<Long, List<String>> jobPicPaths) {
         model.addAttribute("userId", userId);
@@ -235,14 +235,13 @@ public class AddAttributes {
     /**
      * Adds attributes related to a notification and associated job picture paths to the given model.
      *
-     * @param model          the Spring MVC Model to which attributes are added
+     * @param model           the Spring MVC Model to which attributes are added
      * @param newNotification the Notification object containing data to populate the model
-     * @param jobPicPaths    a map of job IDs to lists of image file paths, representing job pictures
+     * @param jobPicPaths     a map of job IDs to lists of image file paths, representing job pictures
      */
     public static void addNotificationComponentAttributes(Model model, Notification newNotification, Map<Long, List<String>> jobPicPaths) {
         model.addAttribute("allJobPicPaths", jobPicPaths);
         model.addAttribute("notification", newNotification);
         model.addAttribute("job", newNotification.getJobPosting().getAssociatedJob());
     }
-
 }
