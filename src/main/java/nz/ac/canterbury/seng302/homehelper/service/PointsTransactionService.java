@@ -25,6 +25,7 @@ public class PointsTransactionService {
      * Simple service method to change a set user's points by the requested amount, which can be positive or negative.
      * This is essentially a simple arithmetic operation; however, the method is named in such a way to prevent confusion
      * whether it can accept negative inputs for the point value.
+     * Also checks to make sure points don't overflow or go below 0
      *
      * @param userId       The ID of the user that we are changing the points total of
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
@@ -39,7 +40,11 @@ public class PointsTransactionService {
                     long currentPoints = user.getPoints();
                     try {
                         Long newPoints = Math.addExact(currentPoints, pointsChange);
-                        user.setPoints(newPoints);
+                        if(newPoints < 0) {
+                            user.setPoints(0L);
+                        }  else{
+                            user.setPoints(newPoints);
+                        }
                     } catch (ArithmeticException e) {
                         user.setPoints(Long.MAX_VALUE);
                     }
@@ -51,4 +56,6 @@ public class PointsTransactionService {
             }
         }
     }
+
+
 }

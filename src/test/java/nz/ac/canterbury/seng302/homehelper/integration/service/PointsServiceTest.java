@@ -202,12 +202,22 @@ class PointsServiceTest {
     }
 
     @Test
-    void testChangingUserPoints_valueOverflow_pointsLongMax() throws Exception {
+    void TestPointOverflow_NoTraffic_PointsSetToLongMax() throws Exception {
         Long userId = userProfile.getUid();
         pointsService.changeUserPoints(userId, Long.MAX_VALUE);
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
         Assertions.assertEquals(Long.MAX_VALUE, user.get().getPoints());
+    }
+
+    @Test
+    void TestPointsBelowZero_NoTraffic_PointsSetToZero() throws Exception {
+        UserProfile userToTest = userRepository.findById(userProfile.getUid()).orElseThrow();
+        userToTest.setPoints(50L);
+        userRepository.save(userToTest);
+        pointsService.changeUserPoints(userToTest.getUid(), -100L);
+        UserProfile finalUser = userRepository.findById(userToTest.getUid()).orElseThrow();
+        Assertions.assertEquals(0L, finalUser.getPoints());
     }
 }

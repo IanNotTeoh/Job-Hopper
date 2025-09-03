@@ -100,4 +100,108 @@ public class JackpotTransactionServiceTest {
         long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
         Assertions.assertEquals(Long.MAX_VALUE, finalAmount);
     }
+
+    @Test
+    void TestJackpotOverflow_HighTraffic_JackpotSetToLongMax() throws Exception {
+        Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
+        jackpot.setAmount(Long.MAX_VALUE - 500);
+        jackpotRepository.save(jackpot);
+
+        final int threads = 32;
+        final int opsPerThread = 200;
+        final long amountToAdd = 1L;
+
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch done = new CountDownLatch(threads);
+        List<Throwable> failures = Collections.synchronizedList(new ArrayList<>());
+
+        // method to simulate high traffic provided by chatgpt
+        for (int t = 0; t < threads; t++) {
+            pool.submit(() -> {
+                ready.countDown();
+                try {
+                    start.await();
+                    for (int i = 0; i < opsPerThread; i++) {
+                        try {
+
+                            jackpotTransactionService.addToPool(amountToAdd);
+                        } catch (Throwable ex) {
+                            failures.add(ex);
+                        }
+                    }
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    failures.add(ie);
+                } finally {
+                    done.countDown();
+                }
+            });
+        }
+
+        ready.await(5, TimeUnit.SECONDS);
+        start.countDown();
+        done.await(30, TimeUnit.SECONDS);
+        pool.shutdownNow();
+        Assertions.assertTrue(failures.isEmpty());
+        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(Long.MAX_VALUE, finalAmount);
+    }
+
+    @Test
+    void TestJackpotBelowZero_NoTraffic_JackpotSetToZero() throws Exception {
+        Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
+        jackpot.setAmount(100L);
+        jackpotRepository.save(jackpot);
+        jackpotTransactionService.addToPool(-200L);
+        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0L, finalAmount);
+    }
+
+    @Test
+    void TestJackpotBelowZero_HighTraffic_JackpotSetToZero() throws Exception {
+        Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
+        jackpot.setAmount(5000L);
+        jackpotRepository.save(jackpot);
+
+        final int threads = 32;
+        final int opsPerThread = 200;
+        final long amountToSubtract = -1L;
+
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch done = new CountDownLatch(threads);
+        List<Throwable> failures = Collections.synchronizedList(new ArrayList<>());
+
+        // method to simulate high traffic provided by chatgpt
+        for (int t = 0; t < threads; t++) {
+            pool.submit(() -> {
+                ready.countDown();
+                try {
+                    start.await();
+                    for (int i = 0; i < opsPerThread; i++) {
+                        try {
+                            jackpotTransactionService.addToPool(amountToSubtract);
+                        } catch (Throwable ex) {
+                            failures.add(ex);
+                        }
+                    }
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    failures.add(ie);
+                } finally {
+                    done.countDown();
+                }
+            });
+        }
+        ready.await(5, TimeUnit.SECONDS);
+        start.countDown();
+        done.await(30, TimeUnit.SECONDS);
+        pool.shutdownNow();
+        Assertions.assertTrue(failures.isEmpty());
+        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0L, finalAmount);
+    }
 }

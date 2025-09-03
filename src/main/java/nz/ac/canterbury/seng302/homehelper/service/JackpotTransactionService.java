@@ -36,6 +36,7 @@ public class JackpotTransactionService {
      * <p>
      * If there is a lock, wait for a few milliseconds, increasing the wait time per attempt
      * before trying to access the jackpot again.
+     * Also checks to make sure points don't overflow or go below 0
      *
      * @param delta the value to be added to the jackpot pool
      */
@@ -47,7 +48,11 @@ public class JackpotTransactionService {
                 Jackpot j = jackpotRepository.findForUpdate(JACKPOT_GLOBAL_KEY).orElseThrow();
                 try {
                     Long newPoints = Math.addExact(j.getAmount(), delta);
-                    j.setAmount(newPoints);
+                    if(newPoints < 0) {
+                        j.setAmount(0L);
+                    }  else{
+                        j.setAmount(newPoints);
+                    }
                 } catch (ArithmeticException e) {
                     j.setAmount(Long.MAX_VALUE);
                 }
