@@ -163,7 +163,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         jobApplicationService.createApplication(jobPosting.getJobPostingId(),
                 "please hire me",user2.getUid());
         String refererUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/renovation/job/" + jobPosting.getAssociatedJob().getJobId())
+                .path("/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId())
                 .build().toUriString();
 
         mockMvc.perform(get("/profile/" + user2.getUid())
