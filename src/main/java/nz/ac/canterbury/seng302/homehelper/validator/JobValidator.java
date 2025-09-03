@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -249,9 +248,7 @@ public class JobValidator {
         validateJobPoints(jobPoints, errors);
         validateNumWorkers(numWorkers, errors);
         validateUserHasEnoughPoints(jobPoints, numWorkers, errors, userPoint);
-        if (date != null && !date.isEmpty() && !date.isBlank()) {
-            validateDate(date, errors);
-        }
+        validateDate(date, errors);
         return errors;
     }
 
