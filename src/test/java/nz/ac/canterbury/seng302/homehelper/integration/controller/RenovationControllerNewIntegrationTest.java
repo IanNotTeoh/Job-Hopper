@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class RenovationControllerNewIntegrationTest {
+class RenovationControllerNewIntegrationTest {
 
     private static final String VALID_USER_PASSWORD = "Password123!";
 
@@ -50,8 +50,6 @@ public class RenovationControllerNewIntegrationTest {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    public RenovationControllerNewIntegrationTest() {
-    }
 
     @BeforeEach
     void setupBeforeEach() {
@@ -74,28 +72,28 @@ public class RenovationControllerNewIntegrationTest {
     }
 
     @Test
-    public void testNewRecord_NotLoggedIn_RedirectToLogin() throws Exception {
+    void testNewRecord_NotLoggedIn_RedirectToLogin() throws Exception {
         SecurityContextHolder.clearContext();
         mockMvc.perform(get("/renovation/new"))
                 .andExpect(redirectedUrl("/login"));
     }
 
     @Test
-    public void testNewRecord_LoggedIn_ReturnsNewRecordPage() throws Exception {
+    void testNewRecord_LoggedIn_ReturnsNewRecordPage() throws Exception {
         mockMvc.perform(get("/renovation/new"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("new/" + currentUserProfile.getUid()));
     }
 
     @Test
-    public void testDisplayNewRecord_currentUserProfile_ReturnsNewRecordPage() throws Exception {
+    void testDisplayNewRecord_currentUserProfile_ReturnsNewRecordPage() throws Exception {
         mockMvc.perform(get("/renovation/new/" + currentUserProfile.getUid()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("newRenovation.html"));
     }
 
     @Test
-    public void testSubmitRecord_SuccessfulCreation_RedirectsToView() throws Exception {
+    void testSubmitRecord_SuccessfulCreation_RedirectsToView() throws Exception {
         mockMvc.perform(post("/renovation/new/" + currentUserProfile.getUid())
                         .param("name", "Kitchen Renovation")
                         .param("description", "Complete kitchen overhaul")
@@ -119,8 +117,8 @@ public class RenovationControllerNewIntegrationTest {
                 .andExpect(MockMvcResultMatchers.redirectedUrl("/renovation/" + currentUserProfile.getUid() +
                         "/view/" + renovationService.getRenovationRecord("record 1", Math.toIntExact(currentUserProfile.getUid())).getRenovationId()));
         long uid = currentUserProfile.getUid();
-        RenovationRecord record = renovationService.getRenovationRecord("record 1", ((int) uid));
-        Location location = record.getLocation();
+        RenovationRecord testRecord = renovationService.getRenovationRecord("record 1", ((int) uid));
+        Location location = testRecord.getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testAddress", location.getStreetAddress());
         Assertions.assertEquals("testSuburb", location.getSuburb());

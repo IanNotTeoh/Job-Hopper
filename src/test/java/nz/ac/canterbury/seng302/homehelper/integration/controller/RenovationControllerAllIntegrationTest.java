@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class RenovationControllerAllIntegrationTest {
+class RenovationControllerAllIntegrationTest {
 
     private static final String VALID_USER_PASSWORD = "Password123!";
     @Autowired
@@ -124,7 +124,7 @@ public class RenovationControllerAllIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
-        Assertions.assertEquals(modelRecords.getFirst().getRenovationId(), 1L);
+        Assertions.assertEquals(1L, modelRecords.getFirst().getRenovationId());
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
         Assertions.assertEquals(modelRecords.getFirst().getDescription(), userRecord.getDescription());
     }

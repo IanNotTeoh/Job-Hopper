@@ -86,12 +86,8 @@ class RenovationControllerDeleteIntegrationTest {
         String uniqueEmail = "rencondelinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
         currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, 50L));
         userId = currentUserProfile.getUid();
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(
-                        currentUserProfile.getEmail(),
-                        VALID_USER_PASSWORD,
-                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
-                ));
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                currentUserProfile.getEmail(), VALID_USER_PASSWORD, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
     }
 
     public RenovationRecord saveRecords(UserProfile userProfile) {
