@@ -27,8 +27,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.JOB_ALREADY_APPLIED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -38,9 +38,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class JobApplicationControllerIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUserOwner = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
-    private final UserProfile validUserApplicant = new UserProfile(" rat", "Bobbina", "bobbinarat@gmail.com", validUserPassword, 50L);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUserOwner);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
+    private final UserProfile validUserApplicant = new UserProfile(" rat", "Bobbina", "bobbinarat@gmail.com", validUserPassword, 50L);
     private JobPosting posting;
 
     private MockMvc mockMvc;

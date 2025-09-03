@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
-import nz.ac.canterbury.seng302.homehelper.service.SubscriptionService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,10 +27,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -74,9 +70,6 @@ class RenovationJobControllerApplicantAcceptRejectTest {
     @MockBean
     private SendEmailService sendEmailService;
 
-    @MockBean
-    private SubscriptionService subscriptionService;
-
     @Autowired
     private JobService jobService;
     @Autowired
@@ -102,9 +95,6 @@ class RenovationJobControllerApplicantAcceptRejectTest {
         List<JobApplication> applications = List.of(jobApplication);
         jobPosting.setJobApplications(applications);
         jobPostingRepository.save(jobPosting);
-
-        when(subscriptionService.getSubscriptionByUserIdAndJobPostingId(anyLong(), anyLong()))
-                .thenReturn(Optional.of(new Subscription("stub", jobPosting, otherUser)));
     }
 
     @PostConstruct
@@ -135,7 +125,7 @@ class RenovationJobControllerApplicantAcceptRejectTest {
                         jobPosting.getJobPostingId(), validUser.getUid(), jobApplication.getJobApplicationId()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/renovation/" + validUser.getUid() + "/job/" +
-                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants" ));
+                        jobPosting.getAssociatedJob().getJobId() + "#viewApplicants"));
         Assertions.assertTrue(jobApplicationRepository.findAll().isEmpty());
     }
 

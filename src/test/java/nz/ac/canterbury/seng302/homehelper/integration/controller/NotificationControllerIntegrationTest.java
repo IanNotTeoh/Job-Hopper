@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.NotificationsRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.websockets.JobNotifType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.entity.Notification.NotificationType.APPLIED;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -41,9 +41,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class NotificationControllerIntegrationTest {
 
+    public static final String NOTIFICATION_COMPONENT = "fragments/jobNotification :: jobNotificationComponent";
     private static final String USER_EMAIL = "user@example.com";
     private static final String VALID_USER_PASSWORD = "Password123!";
-    public static final String NOTIFICATION_COMPONENT = "fragments/jobNotification :: jobNotificationComponent";
+    private static final String NOTIFICATION_TITLE = "Placeholder title";
 
     @Autowired
     MockMvc mockMvc;
@@ -92,8 +93,8 @@ class NotificationControllerIntegrationTest {
     private void addNotifications() {
         for (int i = 0; i < 4; i++) {
             Notification notification =
-                    notificationService.createNotificationObject(jobPosting,user,
-                    sender,"notification",APPLIED);
+                    notificationService.createNotificationObject(jobPosting, user,
+                            sender, "notification", NOTIFICATION_TITLE, JobNotifType.APPLIED);
             notificationService.saveNotification(notification);
         }
     }
@@ -123,8 +124,8 @@ class NotificationControllerIntegrationTest {
 
         Long notificationId = notificationService.getAllNotificationsByUserId(user.getUid()).get(0).getNotificationId();
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", user.getUid(), job.getJobId())
-                .with(user(USER_EMAIL).roles("USER"))
-                .param("notificationId", notificationId.toString()))
+                        .with(user(USER_EMAIL).roles("USER"))
+                        .param("notificationId", notificationId.toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("jobDetails"))
                 .andReturn();

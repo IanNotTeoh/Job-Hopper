@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.notifications;
+package nz.ac.canterbury.seng302.homehelper.websockets;
 
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
