@@ -160,16 +160,15 @@ public class AddAttributes {
     /**
      * Populates the Spring MVC model with attributes required for displaying the job details page.
      *
-     * @param model             the Spring MVC {@link Model} to which attributes are added
-     * @param jobService        the {@link JobService} used to retrieve job-related data such as image paths
-     * @param userService       the {@link UserService} used to fetch the owner's profile image path
-     * @param displayJob        an {@link Optional} containing the {@link Job} to be displayed
-     * @param jobId             the ID of the job being displayed, used for fetching associated data
-     * @param openApplicantsTab a boolean to make the applicant tab active
+     * @param model       the Spring MVC {@link Model} to which attributes are added
+     * @param jobService  the {@link JobService} used to retrieve job-related data such as image paths
+     * @param userService the {@link UserService} used to fetch the owner's profile image path
+     * @param displayJob  an {@link Optional} containing the {@link Job} to be displayed
+     * @param jobId       the ID of the job being displayed, used for fetching associated data
      */
     public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
                                                JobPostingService jobPostingService, Job displayJob, Long jobId,
-                                               Long userId, Boolean openApplicantsTab) {
+                                               Long userId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
             images = List.of("/images/default_job.png");
@@ -198,7 +197,6 @@ public class AddAttributes {
         model.addAttribute("ownerProfileImage", userService.getUserProfilePicPath(displayUser));
         model.addAttribute("tags", displayJob.getTags());
         model.addAttribute("isCompleted", displayJob.getCompleted());
-        model.addAttribute("openApplicantsTab", openApplicantsTab);
     }
 
     /**

@@ -609,8 +609,11 @@ public class RenovationJobController {
                 addJobLocationAttributes(jobLocation.getSuburb(), jobLocation.getCity(), model);
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, userId, openApplicantsTab);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, userId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
+            if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute("openApplicantsTab", openApplicantsTab);
+            }
             return "jobDetails";
         }
         return REDIRECT_HOME;
@@ -804,7 +807,7 @@ public class RenovationJobController {
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
         addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                 job.getDueDate() != null ? job.getDueDate().toString() : "");
-        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null, null);
+        addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
 
         return "postJob";
     }
@@ -871,7 +874,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null, null);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
             model.addAttribute(ERROR_TITLE, NOT_FOUND_404);
@@ -1367,7 +1370,7 @@ public class RenovationJobController {
             }
             addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
                     job.getDueDate() != null ? job.getDueDate().toString() : "");
-            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null, null);
+            addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             if (browsePageSize != null) {
                 redirectAttributes.addAttribute("browsePageNo", browsePageNo);
                 redirectAttributes.addAttribute("browsePageSize", browsePageSize);
