@@ -203,16 +203,16 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
-.custom-x-button:focus,
-.custom-secondary-button:focus,
-.custom-primary-button:focus,
-.custom-cancel-button:focus,
-.custom-danger-button:focus,
-.custom-room-badge-selection-outline-grey:focus,
-.custom-room-badge-outline-grey:focus,
-.custom-secondary-button-outline:focus,
-.custom-primary-button-outline:focus,
-.custom-cancel-button-outline:focus {
+.custom-x-button:focus-visible,
+.custom-secondary-button:focus-visible,
+.custom-primary-button:focus-visible,
+.custom-cancel-button:focus-visible,
+.custom-danger-button:focus-visible,
+.custom-room-badge-selection-outline-grey:focus-visible,
+.custom-room-badge-outline-grey:focus-visible,
+.custom-secondary-button-outline:focus-visible,
+.custom-primary-button-outline:focus-visible,
+.custom-cancel-button-outline:focus-visible{
     outline: 3px solid var(--FOCUS_COLOUR) !important;
     color: var(--SECONDARY) !important;
     background-color: var(--PRIMARY) !important;
