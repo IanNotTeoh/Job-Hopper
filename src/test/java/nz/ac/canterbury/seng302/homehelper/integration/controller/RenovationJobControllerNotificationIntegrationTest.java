@@ -20,6 +20,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -80,8 +81,8 @@ class RenovationJobControllerNotificationIntegrationTest {
         jobPostingRepository.deleteAll();
         userRepository.deleteAll();
 
-        owner = new UserProfile("Owner", "bob", "owner@gmail.com", "Password123!", 50L);
-        applicant = new UserProfile("Applicant", "petunia", "applicant@gmail.com", "Password123!", 50L);
+        owner = new UserProfile("Owner", "bob", "owner@gmail.com", "Password123!", BigDecimal.valueOf(50));
+        applicant = new UserProfile("Applicant", "petunia", "applicant@gmail.com", "Password123!", BigDecimal.valueOf(50));
         userRepository.save(owner);
         userRepository.save(applicant);
 

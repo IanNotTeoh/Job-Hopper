@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -94,7 +95,7 @@ class RenovationControllerViewIntegrationTest {
         }
 
         String uniqueEmail = "renconvieinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
-        userProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, 50L));
+        userProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 userProfile.getEmail(), VALID_USER_PASSWORD, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
 
@@ -188,6 +189,7 @@ class RenovationControllerViewIntegrationTest {
         RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
         Job firstJob = jobRepository.findAllJobsByRecord(renovationRecord.getRenovationId()).get().getFirst();
         JobPosting jobPosting = new JobPosting();
+        jobPosting.setPointValue(BigDecimal.TEN);
         jobPosting.setAssociatedJob(firstJob);
         postingRepository.save(jobPosting);
         when(sessionValidator.isUserLoggedIn(otherUserProfile.getUid())).thenReturn(true);
@@ -209,6 +211,7 @@ class RenovationControllerViewIntegrationTest {
         RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
         Job secondJob = jobRepository.findAllJobsByRecord(renovationRecord.getRenovationId()).get().get(1);
         JobPosting jobPosting = new JobPosting();
+        jobPosting.setPointValue(BigDecimal.TEN);
         jobPosting.setAssociatedJob(secondJob);
         postingRepository.save(jobPosting);
 

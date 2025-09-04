@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.record;
 
+import java.math.BigDecimal;
+
 /**
  * A record to be returned to the front end via {@link nz.ac.canterbury.seng302.homehelper.controller.GamblingLogicController}
  *
@@ -9,7 +11,7 @@ package nz.ac.canterbury.seng302.homehelper.record;
 public record SpinOutcomeResponse(
         String result,
         int segmentIndex,
-        long userPoints,
+        BigDecimal userPoints,
         long userTicketBalance
 ) implements SpinResponse {
 }

@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
@@ -242,7 +244,7 @@ public class JobValidator {
     public Map<String, String> validateJobPost(String jobPoints,
                                                String numWorkers,
                                                String suburb, String city,
-                                               Long userPoint, String date) {
+                                               BigDecimal userPoint, String date) {
         HashMap<String, String> errors = new HashMap<>();
         locationValidator.validFormatJobLocation(suburb, city, errors);
         validateJobPoints(jobPoints, errors);
@@ -301,18 +303,17 @@ public class JobValidator {
     public void validateUserHasEnoughPoints(String jobPoints,
                                             String numWorkers,
                                             Map<String, String> errors,
-                                            Long userPoints) {
+                                            BigDecimal userPoints) {
         if (!errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
                 && !errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE)) {
 
-            int pointsPreWorker = Integer.parseInt(jobPoints);
-            int workers = Integer.parseInt(numWorkers);
-            long totalSpendForJob = (long) pointsPreWorker * (long) workers;
-            if (totalSpendForJob > userPoints) {
+            BigDecimal pointsPerWorker = new BigDecimal(jobPoints).setScale(2, RoundingMode.FLOOR);
+            BigDecimal workers = new BigDecimal(numWorkers);
+            BigDecimal totalSpendForJob = pointsPerWorker.multiply(workers);
+            if (totalSpendForJob.compareTo(userPoints) > 0) {
                 addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INSUFFICIENT_POINTS_ERROR);
             }
         }
-
     }
 
     /**

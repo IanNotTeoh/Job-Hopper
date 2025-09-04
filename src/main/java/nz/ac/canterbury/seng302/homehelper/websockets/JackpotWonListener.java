@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.math.RoundingMode;
+
 import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JACKPOT_DISPLAY_TOPIC;
 
 @Component
@@ -25,6 +27,6 @@ public class JackpotWonListener {
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onJackpotWon(JackpotWonUpdate jackpotWonUpdate) {
-        simpMessagingTemplate.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(jackpotWonUpdate.newPoolAmount()));
+        simpMessagingTemplate.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(jackpotWonUpdate.newPoolAmount().setScale(2, RoundingMode.FLOOR)));
     }
 }

@@ -28,6 +28,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -70,9 +71,9 @@ public class U60014_points_economy_step_defs {
     private Location location;
     private String pointNumber;
     private String numWorkers;
-    private Long totalPoints;
+    private BigDecimal totalPoints;
     private String redirectUrl;
-    private Long ownerPointsBeforeCompletion;
+    private BigDecimal ownerPointsBeforeCompletion;
 
     @Before("@points-economy")
     public void setupMockMvc() {
@@ -107,9 +108,9 @@ public class U60014_points_economy_step_defs {
 
     @Given("the total points that the job would give out is not greater than the amount of points I have")
     public void total_point_value_valid() {
-        Long userPoints = cucumberTestContext.currentUser.getPoints();
-        this.totalPoints = Long.parseLong(this.pointNumber) * Long.parseLong(this.numWorkers);
-        Assertions.assertFalse(userPoints < this.totalPoints);
+        BigDecimal userPoints = cucumberTestContext.currentUser.getPoints();
+        this.totalPoints = new BigDecimal(this.pointNumber).multiply(new BigDecimal(this.numWorkers));
+        Assertions.assertFalse(userPoints.compareTo(this.totalPoints) < 0);
     }
 
     @When("I try to post the job")
@@ -150,17 +151,17 @@ public class U60014_points_economy_step_defs {
 
     @Then("the correct number of points are deducted from my total")
     public void points_deducted_correctly() {
-        Long currentUserPoints = cucumberTestContext.currentUser.getPoints();
+        BigDecimal currentUserPoints = cucumberTestContext.currentUser.getPoints();
         Optional<UserProfile> newUser = userService.getUserById(cucumberTestContext.currentUser.getUid());
         Assertions.assertTrue(newUser.isPresent());
         Assertions.assertNotSame(currentUserPoints, newUser.get().getPoints());
 
-        Assertions.assertEquals(currentUserPoints - this.totalPoints, newUser.get().getPoints());
+        Assertions.assertEquals(0, currentUserPoints.subtract(this.totalPoints).compareTo(newUser.get().getPoints()));
     }
 
     @Given("there is a worker for my job")
     public void set_as_worker_for_job() {
-        UserProfile worker = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "123!Jeff", 50L);
+        UserProfile worker = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "123!Jeff", BigDecimal.valueOf(50));
         cucumberTestContext.otherUser = userService.addUser(worker);
 
         List<UserProfile> workerList = new ArrayList<>();
@@ -190,14 +191,14 @@ public class U60014_points_economy_step_defs {
         Optional<UserProfile> gottenWorker = userService.getUserById(cucumberTestContext.otherUser.getUid());
         Assertions.assertTrue(gottenWorker.isPresent());
         Assertions.assertNotEquals(cucumberTestContext.otherUser.getPoints(), gottenWorker.get().getPoints());
-        Assertions.assertEquals(cucumberTestContext.otherUser.getPoints() + cucumberTestContext.postedJob.getPointValue(), gottenWorker.get().getPoints());
+        Assertions.assertEquals(0, cucumberTestContext.otherUser.getPoints().add(cucumberTestContext.postedJob.getPointValue()).compareTo(gottenWorker.get().getPoints()));
     }
 
     @And("the total points that the job would give out is greater than the amount of points I have")
     public void job_payout_exceeds_user_points() {
-        Long userPoints = cucumberTestContext.currentUser.getPoints();
-        this.totalPoints = Long.parseLong(this.pointNumber) * Long.parseLong(this.numWorkers);
-        Assertions.assertTrue(userPoints < this.totalPoints);
+        BigDecimal userPoints = cucumberTestContext.currentUser.getPoints();
+        this.totalPoints = new BigDecimal(this.pointNumber).multiply(new BigDecimal(this.numWorkers));
+        Assertions.assertTrue(userPoints.compareTo(this.totalPoints) < 0);
     }
 
     @When("I try to verify the job I want to post")
@@ -240,13 +241,13 @@ public class U60014_points_economy_step_defs {
                 .orElseThrow();
 
         int actualWorkers = jp.getJobWorkers().size();
-        long pp = jp.getPointValue();
+        BigDecimal pp = jp.getPointValue();
 
-        long expectedFinal =
-                ownerPointsBeforeCompletion + (jp.getRequestedPeople() - actualWorkers * pp);
-        long actualFinal = userService.getUserById(cucumberTestContext.currentUser.getUid())
+        BigDecimal expectedFinal =
+                ownerPointsBeforeCompletion.add(BigDecimal.valueOf(jp.getRequestedPeople() - actualWorkers).multiply(pp));
+        BigDecimal actualFinal = userService.getUserById(cucumberTestContext.currentUser.getUid())
                 .orElseThrow().getPoints();
 
-        assertEquals(expectedFinal, actualFinal);
+        assertEquals(0, expectedFinal.compareTo(actualFinal));
     }
 }

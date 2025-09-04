@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.HashMap;
@@ -404,7 +405,7 @@ class JobValidatorTest {
 
     @Test
     void CheckNumWorkersAcceptedNotExceeded_ValidInputs_NoErrorsAdded() {
-        JobPosting jobPosting = new JobPosting(new Job(), 2, 2);
+        JobPosting jobPosting = new JobPosting(new Job(), 2, BigDecimal.valueOf(2));
         jobPosting.setJobWorkers(List.of(new UserProfile()));
 
         when(jobPostingService.getJobPostingById(anyLong())).thenReturn(Optional.of(jobPosting));
@@ -415,7 +416,7 @@ class JobValidatorTest {
 
     @Test
     void CheckNumWorkersAcceptedNotExceeded_InvalidInputs_ErrorsAdded() {
-        JobPosting jobPosting = new JobPosting(new Job(), 2, 2);
+        JobPosting jobPosting = new JobPosting(new Job(), 2, BigDecimal.valueOf(2));
         jobPosting.setJobWorkers(List.of(new UserProfile(), new UserProfile()));
 
         when(jobPostingService.getJobPostingById(anyLong())).thenReturn(Optional.of(jobPosting));
@@ -426,125 +427,125 @@ class JobValidatorTest {
 
     @Test
     void UserTryToPostJob_ButDoesNotHaveEnoughPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("10", "6", null, "Rancagua", 50L, "01/01/2100");
+        Map<String, String> errors = jobValidator.validateJobPost("10", "6", null, "Rancagua", BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_HasExactlyEnoughPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("10", "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_HasExactlyEnoughPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("10","5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertTrue(errors.isEmpty());
     }
 
     @Test
-    void UserTryToPostJob_EnterNegativeNumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("-10", "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterNegativeNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("-10","5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterNegativeNumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", "-5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterNegativeNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","-5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterZeroNumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", "0",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterZeroNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","0",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterOver100NumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", "101",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterOver100NumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","101",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterOverCorrectNumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", "4",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterOverCorrectNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","4",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertTrue(errors.isEmpty());
 
     }
 
     @Test
-    void UserTryToPostJob_EnterZeroNumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("0", "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterZeroNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("0","5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterOver100NumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("110", "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterOver100NumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("110","5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterCorrectNumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("100", "5",
-                null, "Rancagua", 10000L, "01/01/2100");
+    void UserTryToPostJob_EnterCorrectNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("100","5",
+                null,"Rancagua",BigDecimal.valueOf(10000), "01/01/2100");
         assertTrue(errors.isEmpty());
     }
 
     @Test
-    void UserTryToPostJob_EnterEmptyNumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("", "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterEmptyNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("","5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterNullNumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost(null, "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterNullNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost(null,"5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterEmptyNumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", " ",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterEmptyNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2"," ",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterNullNumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", null,
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterNullNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2",null,
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_EnterMathExperionsNumberOfWorkers_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("2", "e",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_EnterMathExperionsNumberOfWorkers_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("2","e",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
 
     @Test
-    void UserTryToPostJob_LettersNumberOfPoints_ErrorMessageDisplay() {
-        Map<String, String> errors = jobValidator.validateJobPost("fdsafa", "5",
-                null, "Rancagua", 50L, "01/01/2100");
+    void UserTryToPostJob_LettersNumberOfPoints_ErrorMessageDisplay(){
+        Map<String, String> errors =  jobValidator.validateJobPost("fdsafa","5",
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }
@@ -553,7 +554,7 @@ class JobValidatorTest {
     void UserTryToPostJob_LongNumberOfWorkers_ErrorMessageDisplay() {
         Map<String, String> errors = jobValidator.validateJobPost("3",
                 "43241353254355432543",
-                null, "Rancagua", 50L, "01/01/2100");
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE));
     }
@@ -563,7 +564,7 @@ class JobValidatorTest {
         Map<String, String> errors = jobValidator.validateJobPost(
                 "42398492038409328493289438",
                 "2",
-                null, "Rancagua", 50L, "01/01/2100");
+                null,"Rancagua",BigDecimal.valueOf(50), "01/01/2100");
         assertFalse(errors.isEmpty());
         assertTrue(errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE));
     }

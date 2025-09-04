@@ -33,7 +33,10 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -50,7 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60015_lottery_wheel_step_defs {
     private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
-    private static final Long JACKPOT_STARTING_VALUE = 10000L;
+    private static final BigDecimal JACKPOT_STARTING_VALUE = BigDecimal.valueOf(10000L);
     private static final int JACKPOT_INDEX = 0;
     private static final int ZERO_X_INDEX = 1;
     private static final int TWO_X_INDEX = 4;
@@ -86,7 +89,7 @@ public class U60015_lottery_wheel_step_defs {
     private NotificationsRepository notificationsRepository;
     private UserProfile testUser;
     private boolean awarded;
-    private Long wageredAmount;
+    private BigDecimal wageredAmount;
     private Long previousTickets;
 
 
@@ -124,7 +127,7 @@ public class U60015_lottery_wheel_step_defs {
     @Given("it is a new calendar day")
     public void it_is_a_new_calendar_day() {
         testUser = userRepository.save(
-                new UserProfile("Test", "User", "test@example.com", "Password123!", 0L)
+                new UserProfile("Test", "User", "test@example.com", "Password123!", BigDecimal.valueOf(0L))
         );
         testUser.setLastDailyTicketDate(LocalDate.now().minusDays(1));
         userRepository.save(testUser);
@@ -145,13 +148,13 @@ public class U60015_lottery_wheel_step_defs {
 
     @Given("I have {long} points")
     public void i_have_x_points(Long points) {
-        cucumberTestContext.currentUser.setPoints(points);
+        cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(points));
         cucumberTestContext.currentUser = userRepository.save(cucumberTestContext.currentUser);
     }
 
     @Given("I wagered {long} points")
     public void i_wagered_x_points(Long points) {
-        this.wageredAmount = points;
+        this.wageredAmount = BigDecimal.valueOf(points);
     }
 
     @When("I rolled a 0x")
@@ -226,28 +229,28 @@ public class U60015_lottery_wheel_step_defs {
         SpinOutcomeResponse spinOutcomeResponse =
                 objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
         Assertions.assertThat(spinOutcomeResponse).isNotNull();
-        Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(updatedPoints);
+        Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(2, RoundingMode.UNNECESSARY));
 
         UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(user).isNotNull();
-        Assertions.assertThat(user.getPoints()).isEqualTo(updatedPoints);
+        Assertions.assertThat(user.getPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(4, RoundingMode.UNNECESSARY));
     }
 
     @Then("{long} points are added to the jackpot pool")
     public void x_points_are_added_to_the_jackpot_pool(long lostPoints) {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(lostPoints + JACKPOT_STARTING_VALUE);
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount().compareTo(BigDecimal.valueOf(lostPoints).add(JACKPOT_STARTING_VALUE))).isEqualTo(0);
     }
 
     @Given("the jackpot pool is currently {long} points")
     public void the_jackpot_is_currently_x_points(long jackpotPoints) {
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(JACKPOT_STARTING_VALUE)));
-        jackpot.setAmount(jackpotPoints);
+        jackpot.setAmount(BigDecimal.valueOf(jackpotPoints));
         jackpotRepository.save(jackpot);
     }
 
     @Then("the jackpot pool resets to zero")
     public void jackpot_resets_to_zero() {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(0);
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(BigDecimal.ZERO.setScale(2, RoundingMode.UNNECESSARY));
     }
 
     @When("I navigate to the Rabbit Hole page")
@@ -262,8 +265,11 @@ public class U60015_lottery_wheel_step_defs {
     @Then("the current jackpot prize pool amount is displayed")
     public void the_current_jackpot_prize_pool_amount_is_displayed() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
+        decimalFormat.setMinimumFractionDigits(2);
+        decimalFormat.setMaximumFractionDigits(2);
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(jackpotTransactionService.getCurrentJackpotAmount()));
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("jackpotPoolAmount", decimalFormat.format(jackpotTransactionService.getCurrentJackpotAmount()));
     }
 
     @Given("I have {long} tickets")
@@ -326,7 +332,7 @@ public class U60015_lottery_wheel_step_defs {
     public void i_see_my_current_points_displayed(long expectedPoints) {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", expectedPoints);
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", BigDecimal.valueOf(expectedPoints).setScale(2, RoundingMode.UNNECESSARY));
     }
 
     @Then("I see that my current ticket balance is {long}")

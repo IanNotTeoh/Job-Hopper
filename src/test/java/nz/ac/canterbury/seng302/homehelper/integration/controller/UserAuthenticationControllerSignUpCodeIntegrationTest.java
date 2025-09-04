@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @Import(UserAuthenticationControllerSignUpCodeIntegrationTest.NoGlobalModelAttributesConfig.class)
-public class UserAuthenticationControllerSignUpCodeIntegrationTest {
+class UserAuthenticationControllerSignUpCodeIntegrationTest {
 
     @Autowired
     private WebApplicationContext context;

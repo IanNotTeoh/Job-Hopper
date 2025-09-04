@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -82,7 +83,7 @@ class RenovationControllerDeleteIntegrationTest {
         }
 
         String uniqueEmail = "rencondelinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
-        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, 50L));
+        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
         userId = currentUserProfile.getUid();
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 currentUserProfile.getEmail(), VALID_USER_PASSWORD, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
@@ -136,7 +137,7 @@ class RenovationControllerDeleteIntegrationTest {
         records.addJob(job);
         renovationService.updateRenovationRecord(records);
         jobRepository.save(job);
-        JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, 3);
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(3));
         jobApplicationService.createApplication(jobPosting.getJobPostingId(), "message", currentUserProfile.getUid());
         assertEquals(1, jobRepository.count());
         assertEquals(1, jobPostingRepository.count());
