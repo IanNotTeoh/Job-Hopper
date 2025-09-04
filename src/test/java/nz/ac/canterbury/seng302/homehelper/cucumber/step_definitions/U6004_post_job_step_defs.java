@@ -224,7 +224,9 @@ public class U6004_post_job_step_defs {
                         .param("jobPoints", "10")
                         .param("numWorkers", "1")
                         .param("suburb", "suburb")
-                        .param("city", "city"))
+                        .param("city", "city")
+                        .param("jobDate", LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                )
                 .andExpect(status().is3xxRedirection()).andReturn();
 
         redirectUrl = cucumberTestContext.currentMvcResult.getResponse().getRedirectedUrl();

@@ -111,7 +111,8 @@ class RenovationJobControllerNotificationIntegrationTest {
                         .param("jobPoints", "10")
                         .param("numWorkers", "1")
                         .param("suburb", "sub")
-                        .param("city", "burbia"))
+                        .param("city", "burbia")
+                        .param("jobDate", "31/12/2080"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + ownerId + "/job/" + jobId));
 

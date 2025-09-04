@@ -16,7 +16,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -90,7 +89,7 @@ public class JobValidator {
         validateJobName(jobName, errors);
 
         checkJobDescription(jobDescription, errors);
-        if (!Objects.equals(date, "")) {
+        if (date != null && !date.isBlank()) {
             validateDate(date, errors);
         }
         return errors;
@@ -231,7 +230,7 @@ public class JobValidator {
     }
 
     /**
-     * Validates a job posting form: location, points per worker, number of workers,
+     * Validates a job posting form: location, points per worker, number of workers, date
      * and whether the user has enough points. Returns a map of validation errors.
      *
      * @param jobPoints  points to pay per worker (string)
@@ -239,17 +238,19 @@ public class JobValidator {
      * @param suburb     job suburb
      * @param city       job city
      * @param userPoint  user's available points balance
+     * @param date       due date of job
      * @return a map of field keys to error messages (empty if valid)
      */
     public Map<String, String> validateJobPost(String jobPoints,
                                                String numWorkers,
                                                String suburb, String city,
-                                               BigDecimal userPoint) {
+                                               BigDecimal userPoint, String date) {
         HashMap<String, String> errors = new HashMap<>();
         locationValidator.validFormatJobLocation(suburb, city, errors);
         validateJobPoints(jobPoints, errors);
         validateNumWorkers(numWorkers, errors);
         validateUserHasEnoughPoints(jobPoints, numWorkers, errors, userPoint);
+        validateDate(date, errors);
         return errors;
     }
 

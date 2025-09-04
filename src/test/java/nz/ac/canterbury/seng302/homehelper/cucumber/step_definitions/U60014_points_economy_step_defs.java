@@ -26,6 +26,8 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -108,8 +110,6 @@ public class U60014_points_economy_step_defs {
     public void total_point_value_valid() {
         BigDecimal userPoints = cucumberTestContext.currentUser.getPoints();
         this.totalPoints = new BigDecimal(this.pointNumber).multiply(new BigDecimal(this.numWorkers));
-        System.out.println("User points: " + userPoints);
-        System.out.println("Total points: " + this.totalPoints);
         Assertions.assertFalse(userPoints.compareTo(this.totalPoints) < 0);
     }
 
@@ -122,7 +122,9 @@ public class U60014_points_economy_step_defs {
                         .param("jobPoints", this.pointNumber)
                         .param("numWorkers", this.numWorkers)
                         .param("suburb", this.location.getSuburb())
-                        .param("city", this.location.getCity()))
+                        .param("city", this.location.getCity())
+                        .param("jobDate", LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                )
                 .andExpect(status().is3xxRedirection()).andReturn();
 
         redirectUrl = cucumberTestContext.currentMvcResult.getResponse().getRedirectedUrl();

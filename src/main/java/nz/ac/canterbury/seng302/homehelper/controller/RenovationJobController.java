@@ -28,6 +28,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -105,18 +106,25 @@ public class RenovationJobController {
     }
 
     /**
-     * Used in the job posting form. It will lock the form for location if the job already has one.
+     * Used in the job posting form. It will lock the form for location if the job already has one and date if in the future.
      *
      * @param model the Model object for post job
      * @param job   The job currently being posted
      */
-    private static void prepopulateAndLockJobPostLocationForm(Model model, Job job) {
+    private static void prepopulateAndLockJobPostLocationAndDateForm(Model model, Job job) {
         if (job.getLocation() != null) {
             model.addAttribute("suburb", job.getLocation().getSuburb());
             model.addAttribute("city", job.getLocation().getCity());
             model.addAttribute("editable", false);
         } else {
             model.addAttribute("editable", true);
+        }
+
+        boolean editableDate = (job.getDueDate() == null || !job.getDueDate().isAfter(LocalDate.now()));
+        model.addAttribute("editableDate", editableDate);
+
+        if (job.getDueDate() != null) {
+            model.addAttribute("jobDate", job.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         }
     }
 
@@ -742,7 +750,7 @@ public class RenovationJobController {
             return REDIRECT_HOME;
         }
         Job job = potentialJob.get();
-        prepopulateAndLockJobPostLocationForm(model, job);
+        prepopulateAndLockJobPostLocationAndDateForm(model, job);
         model.addAttribute("job", job);
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
@@ -764,6 +772,7 @@ public class RenovationJobController {
      * @param selectedRoomIds an optional list of room IDs included in the job
      * @param suburb          the optional suburb where the job is located, default value is an empty string
      * @param city            the city where the job is located
+     * @param jobDate         the due date of the job
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */
@@ -775,6 +784,7 @@ public class RenovationJobController {
                                           @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
                                           @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                                           @RequestParam(name = "city", required = false) String city,
+                                          @RequestParam(name = "jobDate", required = false) String jobDate,
                                           Model model) {
 
         logger.info("POST /job/post/{}/{}", userId, jobId);
@@ -794,7 +804,7 @@ public class RenovationJobController {
             return REDIRECT_LOGIN;
         }
         Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
-                suburb, city, jobOwner.get().getPoints());
+                suburb, city, jobOwner.get().getPoints(), jobDate);
         if (errors.isEmpty()) {
             postJobActionShowConfirmation(true, model); //Show confirmation modal
         } else {
@@ -804,10 +814,9 @@ public class RenovationJobController {
             addErrorFields(model, errors);
             postJobActionShowConfirmation(false, model);
         }
-        prepopulateAndLockJobPostLocationForm(model, job);
+        prepopulateAndLockJobPostLocationAndDateForm(model, job);
         addJobPostingFormAttributes(numWorkers, jobPoints, suburb, city, model);
-        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
-                job.getDueDate() != null ? job.getDueDate().toString() : "");
+        addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, jobDate);
         addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
 
         return "postJob";
@@ -826,6 +835,7 @@ public class RenovationJobController {
      * @param selectedRoomIds an optional list of room IDs included in the job
      * @param suburb          the optional suburb where the job is located, default value is an empty string
      * @param city            the city where the job is located
+     * @param jobDate         the due date of the job
      * @param model           the Model object used to pass attributes to the view
      * @return the logical view name string
      */
@@ -837,8 +847,8 @@ public class RenovationJobController {
                                  @RequestParam(name = "jobRooms", required = false) List<Long> selectedRoomIds,
                                  @RequestParam(name = "suburb", required = false, defaultValue = "") String suburb,
                                  @RequestParam(name = "city", required = false) String city,
+                                 @RequestParam(name = "jobDate", required = false) String jobDate,
                                  Model model) {
-
         logger.info("POST /job/post/{}/{}/confirm", userId, jobId);
 
         String redirect = checkAuthenticatedUserWithJobIdForPosting(userId, jobId);
@@ -852,16 +862,18 @@ public class RenovationJobController {
         model.addAttribute(USER_OWNS_JOB, true);
         Job job = displayJob.get();
         Optional<UserProfile> jobOwner = userService.getUserById(userId);
-        if (!jobOwner.isPresent()) {
+        if (jobOwner.isEmpty()) {
             return REDIRECT_LOGIN;
         }
+
         Map<String, String> errors = jobValidator.validateJobPost(jobPoints, numWorkers,
-                suburb, city, jobOwner.get().getPoints());
+                suburb, city, jobOwner.get().getPoints(), jobDate);
         if (errors.isEmpty() && !jobPostingService.isJobPosted(jobId)) {
             try {
                 JobPosting jobPosting = createJobPostingObject(job, numWorkers, jobPoints);
                 Location location = new Location(null, suburb, city, null, null);
                 job.setLocation(location);
+                job.setDate(jobService.returnFormattedLocalDate(jobDate));
                 jobService.updateJob(job);
 
                 BigDecimal deductedPoints = jobPosting.getPointValue()
@@ -871,8 +883,7 @@ public class RenovationJobController {
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
-            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds,
-                    job.getDueDate() != null ? job.getDueDate().toString() : "");
+            addJobModelAttributes(model, job.getName(), job.getDescription(), job.getRooms(), selectedRoomIds, jobDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, null);
             return REDIRECT_RENOVATION + userId + "/job/" + jobId;
         } else {
