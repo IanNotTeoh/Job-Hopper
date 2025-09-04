@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.Instant;
 
@@ -23,8 +25,8 @@ public class Jackpot {
     @Column(name = "singleton_key", nullable = false, updatable = false, unique = true)
     private String singletonKey = "GLOBAL_JACKPOT";
 
-    @Column(name = "amount", nullable = false)
-    private long amount;
+    @Column(name = "amount", nullable = false, precision = 23, scale = 2)
+    private BigDecimal amount;
 
     /**
      * This column here is to make sure the jackpot maintains consistent.
@@ -44,19 +46,19 @@ public class Jackpot {
     protected Jackpot() {
     }
 
-    public Jackpot(long initialAmount) {
-        this.amount = initialAmount;
+    public Jackpot(BigDecimal initialAmount) {
+        this.amount = initialAmount.setScale(2, RoundingMode.FLOOR);
     }
 
     public Long getId() {
         return id;
     }
 
-    public long getAmount() {
-        return amount;
+    public BigDecimal getAmount() {
+        return amount.setScale(2, RoundingMode.FLOOR);
     }
 
-    public void setAmount(long amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
         this.updatedAt = Timestamp.from(Instant.now());
     }
@@ -76,11 +78,16 @@ public class Jackpot {
     /**
      * Add (or subtract if negative).
      */
-    public void add(long delta) {
-        this.amount += delta;
-        this.updatedAt = Timestamp.from(Instant.now());
-        if (this.amount < 0) {
-            this.amount = 0;
+    public void add(BigDecimal delta) {
+        if (delta == null) {
+            return;
         }
+        delta = delta.setScale(2, RoundingMode.FLOOR);
+        this.amount = this.amount.add(delta);
+        if (this.amount.compareTo(BigDecimal.ZERO) < 0) {
+            this.amount = BigDecimal.ZERO.setScale(2, RoundingMode.FLOOR);
+        }
+        this.updatedAt = Timestamp.from(Instant.now());
     }
+
 }

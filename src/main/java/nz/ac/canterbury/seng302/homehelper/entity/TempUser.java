@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -36,8 +38,8 @@ public class TempUser {
     @Column
     private LocalDateTime creationTimeStamp;
 
-    @Column(name = "points", nullable = false)
-    private Long points = 50L;
+    @Column(name = "points", nullable = false, precision = 23, scale = 4)
+    private BigDecimal points = new BigDecimal(50L);
 
     /**
      * No cascade as to prevent the location from being deleted when temp user is removed.
@@ -131,11 +133,11 @@ public class TempUser {
         this.uniqueCode = code;
     }
 
-    public Long getPoints() {
+    public BigDecimal getPoints() {
         return points;
     }
 
-    public void setPoints(Long points) {
-        this.points = points;
+    public void setPoints(BigDecimal points) {
+        this.points = points.setScale(4, RoundingMode.HALF_UP);
     }
 }
