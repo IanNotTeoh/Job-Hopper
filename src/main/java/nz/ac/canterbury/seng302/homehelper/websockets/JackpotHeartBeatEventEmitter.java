@@ -43,7 +43,7 @@ public class JackpotHeartBeatEventEmitter {
         try {
             BigDecimal currentAmount = spinService.getCurrentJackpotAmount();
             BigDecimal previousSentAmount = lastSentJackpotAmount.get();
-            if (currentAmount.compareTo(previousSentAmount) == 0) {
+            if (currentAmount.compareTo(previousSentAmount) != 0) {
                 lastSentJackpotAmount.set(currentAmount);
                 logger.info("firing jackpotDisplayHeartBeat {}", currentAmount);
                 messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount.setScale(2, RoundingMode.FLOOR)));

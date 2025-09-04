@@ -24,6 +24,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
@@ -862,8 +864,10 @@ public class RenovationJobController {
                 job.setLocation(location);
                 jobService.updateJob(job);
 
-                int deductedPoints = -1 * jobPosting.getRequestedPeople() * jobPosting.getPointValue();
-                pointsService.changeUserPoints(userId, (long) deductedPoints);
+                BigDecimal deductedPoints = jobPosting.getPointValue()
+                        .multiply(BigDecimal.valueOf(jobPosting.getRequestedPeople()))
+                        .negate();
+                pointsService.changeUserPoints(userId, deductedPoints);
             } catch (Exception e) {
                 logger.error(e.getMessage());
             }
@@ -888,7 +892,7 @@ public class RenovationJobController {
      */
     private JobPosting createJobPostingObject(Job job, String numWorkers, String jobPoints) {
         int jobWorkers = Integer.parseInt(numWorkers.trim());
-        int pointValue = Integer.parseInt(jobPoints.trim());
+        BigDecimal pointValue = new BigDecimal(jobPoints.trim()).setScale(2, RoundingMode.FLOOR);
         return jobPostingService.createJobPosting(job, jobWorkers, pointValue);
     }
 

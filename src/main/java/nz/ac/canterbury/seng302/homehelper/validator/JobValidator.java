@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.utility.InputNormalisation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,11 +35,11 @@ public class JobValidator {
     /**
      * Defines the min number of points and workers a posted job can have
      */
-    private static final int MIN_NUMBER_POINT_AND_WORKERS =1;
+    private static final int MIN_NUMBER_POINT_AND_WORKERS = 1;
     /**
      * Defines the max number of points and workers a posted job can have
      */
-    private static final int MAX_NUMBER_POINT_AND_WORKERS =100;
+    private static final int MAX_NUMBER_POINT_AND_WORKERS = 100;
     /**
      * Defines the max length of tag name character limit
      */
@@ -242,12 +244,12 @@ public class JobValidator {
     public Map<String, String> validateJobPost(String jobPoints,
                                                String numWorkers,
                                                String suburb, String city,
-                                               Long userPoint) {
+                                               BigDecimal userPoint) {
         HashMap<String, String> errors = new HashMap<>();
         locationValidator.validFormatJobLocation(suburb, city, errors);
         validateJobPoints(jobPoints, errors);
         validateNumWorkers(numWorkers, errors);
-        validateUserHasEnoughPoints(jobPoints,numWorkers,errors,userPoint);
+        validateUserHasEnoughPoints(jobPoints, numWorkers, errors, userPoint);
         return errors;
     }
 
@@ -268,11 +270,12 @@ public class JobValidator {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT);
             return;
         }
-        try{
+        try {
             int points = Integer.parseInt(pointsStr);
             if (points < MIN_NUMBER_POINT_AND_WORKERS || points > MAX_NUMBER_POINT_AND_WORKERS) {
-                addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);}
-        }catch (NumberFormatException e){
+                addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
+            }
+        } catch (NumberFormatException e) {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
         }
     }
@@ -291,27 +294,25 @@ public class JobValidator {
      * If and error is present on the error list related
      * </p>
      *
-     *
-     * @param jobPoints   points to pay per worker, as a numeric string (e.g. {@code "10"})
-     * @param numWorkers  number of workers requested, as a numeric string (e.g. {@code "3"})
-     * @param errors      mutable map to collect validation errors; this method may add entries
-     * @param userPoints  the user's available points balance (must be non-null)
+     * @param jobPoints  points to pay per worker, as a numeric string (e.g. {@code "10"})
+     * @param numWorkers number of workers requested, as a numeric string (e.g. {@code "3"})
+     * @param errors     mutable map to collect validation errors; this method may add entries
+     * @param userPoints the user's available points balance (must be non-null)
      */
     public void validateUserHasEnoughPoints(String jobPoints,
                                             String numWorkers,
                                             Map<String, String> errors,
-                                            Long userPoints) {
-        if (! errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
+                                            BigDecimal userPoints) {
+        if (!errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
                 && !errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE)) {
 
-            int pointsPreWorker = Integer.parseInt(jobPoints);
-            int workers = Integer.parseInt(numWorkers);
-            long totalSpendForJob = (long) pointsPreWorker * (long) workers;
-            if (totalSpendForJob > userPoints) {
+            BigDecimal pointsPerWorker = new BigDecimal(jobPoints).setScale(2, RoundingMode.FLOOR);
+            BigDecimal workers = new BigDecimal(numWorkers);
+            BigDecimal totalSpendForJob = pointsPerWorker.multiply(workers);
+            if (totalSpendForJob.compareTo(userPoints) > 0) {
                 addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INSUFFICIENT_POINTS_ERROR);
             }
         }
-
     }
 
     /**
@@ -331,7 +332,7 @@ public class JobValidator {
             addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT);
             return;
         }
-        try{
+        try {
             int numberWorkers = Integer.parseInt(numWorkersStr);
             if (numberWorkers < MIN_NUMBER_POINT_AND_WORKERS || numberWorkers > MAX_NUMBER_POINT_AND_WORKERS) {
                 addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS);

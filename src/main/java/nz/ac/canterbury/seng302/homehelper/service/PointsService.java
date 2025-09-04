@@ -70,13 +70,13 @@ public class PointsService {
         if (distributePosting.isPresent()) {
             JobPosting jobPosting = distributePosting.get();
             List<UserProfile> workerList = jobPosting.getJobWorkers();
-            int pointsPerWorker = jobPosting.getPointValue();
+            BigDecimal pointsPerWorker = jobPosting.getPointValue();
 
             if (jobPosting.getRequestedPeople() >= workerList.size()
                     && jobPosting.getAssociatedJob().getCompleted()) {
                 workerList.forEach(worker -> {
                     userService.incrementTicketBalance(worker, 1);
-                    changeUserPoints(worker.getUid(), (long) pointsPerWorker);
+                    changeUserPoints(worker.getUid(), pointsPerWorker);
                 });
                 refundUnusedPointsToOwner(jobPosting);
                 jobPostingService.updateJobPosting(jobPosting);
@@ -104,12 +104,12 @@ public class PointsService {
     public void refundUnusedPointsToOwner(JobPosting jobPosting) {
         int requestedWorkersCount = jobPosting.getRequestedPeople();
         int assignedWorkersCount = jobPosting.getJobWorkers().size();
-        int pointsPerWorker = jobPosting.getPointValue();
+        BigDecimal pointsPerWorker = jobPosting.getPointValue();
         if (requestedWorkersCount > assignedWorkersCount) {
             int workerDeficit = requestedWorkersCount - assignedWorkersCount;
-            int pointToReturn = pointsPerWorker * workerDeficit;
+            BigDecimal pointToReturn = pointsPerWorker.multiply(BigDecimal.valueOf(workerDeficit));
             UserProfile jobOwner = jobPostingService.getOwnerOfPostedJob(jobPosting.getJobPostingId());
-            this.changeUserPoints(jobOwner.getUid(), (long) pointToReturn);
+            this.changeUserPoints(jobOwner.getUid(), pointToReturn);
         }
     }
 }
