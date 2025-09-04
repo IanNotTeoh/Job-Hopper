@@ -27,6 +27,8 @@
             <span th:utext="${suburbErrorMessage}"></span>
         </div>
 
+        <div class="alert alert-danger mt-2 w-100 d-none" id="locationSuburbError"></div>
+
         <!-- City -->
         <div class="mb-3">
             <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
@@ -46,6 +48,9 @@
         <div class="alert alert-danger mt-2 d-none" id="clientSideCityErrorBox" role="alert">
             <span id="clientSideCityErrorMessage"></span>
         </div>
+
+        <div class="alert alert-danger mt-2 w-100 d-none" id="locationCityError"></div>
+
     </div>
     <script th:src="@{/javascript/jobLocationAutocomplete.js}"></script>
 

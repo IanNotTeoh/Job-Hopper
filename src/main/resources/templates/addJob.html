@@ -12,6 +12,7 @@
     <script th:src="@{/javascript/imagePreview.js}"></script>
     <script th:src="@{/javascript/jobDateFormatter.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
+    <script th:src="@{/javascript/jobFormValidation.js}"></script>
 
 </head>
 <body>
@@ -32,6 +33,7 @@
             <!--Add job form-->
             <h3 class="card-title mt-1" id="h5Title">Add Job:</h3>
             <form enctype="multipart/form-data" id="jobForm"
+                  onsubmit="event.preventDefault(); validateJobForm();"
                   method="post"
                   th:action="@{/renovation/{id}/job/new/{recordId} (id=${userId}, recordId=${recordId})}">
                 <!--Job name input-->
@@ -49,6 +51,8 @@
                      role="alert" th:if="${jobNameErrorMessage != null and #strings.trim(jobNameErrorMessage) != ''}">
                     <span th:utext="${jobNameErrorMessage}"></span>
                 </div>
+
+                <div class="alert alert-danger mt-2 w-100 d-none" id="jobNameError"></div>
 
                 <!--Job description input-->
                 <div class="mb-3">
@@ -71,6 +75,8 @@
                      th:if="${jobDescriptionErrorMessage != null and #strings.trim(jobDescriptionErrorMessage) != ''}">
                     <span th:utext="${jobDescriptionErrorMessage}"></span>
                 </div>
+
+                <div class="alert alert-danger mt-2 w-100 d-none" id="jobDescriptionError"></div>
 
                 <!--Job room selection-->
                 <div id="jobRoomsData"></div>
@@ -118,6 +124,7 @@
                     <span th:utext="${renovationJobDateErrorMessage}"></span>
                 </div>
 
+                <div class="alert alert-danger mt-2 w-100 d-none" id="jobDateError"></div>
 
                 <!-- Job images upload area-->
                 <div class="mb-3 position-relative">

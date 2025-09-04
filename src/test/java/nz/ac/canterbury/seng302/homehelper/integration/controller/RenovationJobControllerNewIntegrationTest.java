@@ -135,7 +135,7 @@ class RenovationJobControllerNewIntegrationTest {
         mockMvc.perform(post("/renovation/{id}/job/new/{recordId}", validUser.getUid(), renovationRecord.getRenovationId())
                         .param("jobName", "limpiar")
                         .param("jobDescription", "Limpiar cocina")
-                        .param("jobDate", "03/09/2025"))
+                        .param("jobDate", "03/09/2083"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
     }
@@ -261,7 +261,7 @@ class RenovationJobControllerNewIntegrationTest {
                         .param("jobDescription", "Description")
                         .param("city", "testCity")
                         .param("suburb", "testSuburb")
-                        .param("jobDate", "03/09/2025"))
+                        .param("jobDate", "03/09/2083"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/view/" + renovationRecord.getRenovationId()));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 3", renovationRecord.getRenovationId());
