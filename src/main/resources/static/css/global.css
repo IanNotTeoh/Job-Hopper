@@ -13,6 +13,7 @@ body::-webkit-scrollbar {
     --SECONDARY_BUTTON: #dcbe76;
     --SECONDARY_DARK_BUTTON: #c3a767;
     --CANCEL_BUTTON: #9c9b9b;
+    --FOCUS_COLOUR: #5E9ED6;
 }
 
 @font-face {
@@ -223,6 +224,22 @@ body {
     background-color: var(--PRIMARY);
     color: var(--SECONDARY);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.custom-x-button:focus-visible,
+.custom-secondary-button:focus-visible,
+.custom-primary-button:focus-visible,
+.custom-cancel-button:focus-visible,
+.custom-danger-button:focus-visible,
+.custom-room-badge-selection-outline-grey:focus-visible,
+.custom-room-badge-outline-grey:focus-visible,
+.custom-secondary-button-outline:focus-visible,
+.custom-primary-button-outline:focus-visible,
+.custom-cancel-button-outline:focus-visible{
+    outline: 3px solid var(--FOCUS_COLOUR) !important;
+    color: var(--SECONDARY) !important;
+    background-color: var(--PRIMARY) !important;
+    outline-offset: 3px;
 }
 
 .custom-secondary-button-outline:disabled,

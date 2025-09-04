@@ -31,33 +31,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-public class RenovationControllerAllIntegrationTest {
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class RenovationControllerAllIntegrationTest {
 
-    private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword_1, 50L);
-
+    private static final String VALID_USER_PASSWORD = "Password123!";
     @Autowired
     private final AuthenticationManager authenticationManager;
-
+    private UserProfile currentUserProfile;
+    private Long userId;
     @Autowired
     private MockMvc mockMvc;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private UserRepository userRepository;
-
     @Autowired
     private RenovationRecordController renovationRecordController;
-
     @Autowired
     private RenovationService renovationService;
-
     @MockBean
     private JavaMailSender javaMailSender;
-    private Long userId;
 
     @Autowired
     private RenovationControllerAllIntegrationTest(AuthenticationManager authenticationManager) {
@@ -65,23 +58,24 @@ public class RenovationControllerAllIntegrationTest {
     }
 
     @BeforeEach
-    void resetRepository() {
-        userRepository.deleteAll();
-        SecurityContextHolder.clearContext();
-    }
+    void setup() {
+        if (currentUserProfile != null &&
+                currentUserProfile.getEmail() != null &&
+                userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
+            return;
+        }
 
-
-    private void saveUser1() {
-        UserProfile savedUser = userService.addUser(validUser_1);
-        this.userId = savedUser.getUid();
+        String uniqueEmail = "renconallinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
+        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, 50L));
+        userId = currentUserProfile.getUid();
         Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(validUser_1.getEmail(), validUserPassword_1));
+                new UsernamePasswordAuthenticationToken(currentUserProfile.getEmail(), VALID_USER_PASSWORD));
         SecurityContextHolder.getContext().setAuthentication(key);
     }
 
     public RenovationRecord saveRecords(UserProfile userProfile) {
-
-        RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
+        RenovationRecord record1 = new RenovationRecord("Record1" + java.util.UUID.randomUUID(),
+                "A record", userProfile);
         List<Room> rooms = List.of(new Room("room1", record1), new Room("room2", record1),
                 new Room("room3", record1));
 
@@ -92,16 +86,7 @@ public class RenovationControllerAllIntegrationTest {
     }
 
     @Test
-    void RedirectTooAllRenovations_UserIsInvalid_RedirectToLoginPage() throws Exception {
-        mockMvc.perform(get("/redirect-all-renovations"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login")); // HAS TO BE
-        // LIKE THIS AS THE SECURITY IS REDIRECTING NOT THE CONTROLLER
-    }
-
-    @Test
     void RedirectTooAllRenovations_UserIsValid_RedirectToAllRenovationsPage() throws Exception {
-        saveUser1();
         mockMvc.perform(get("/redirect-all-renovations"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("renovation/all/" + userId));
@@ -109,7 +94,6 @@ public class RenovationControllerAllIntegrationTest {
 
     @Test
     void ViewAllRenovations_UserIsValid_AllRenovationPageShown() throws Exception {
-        saveUser1();
         mockMvc.perform(get("/renovation/all/" + userId))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"));
@@ -117,7 +101,6 @@ public class RenovationControllerAllIntegrationTest {
 
     @Test
     void ViewAllRenovations_UserIsInValid_AllRenovationPageShown() throws Exception {
-        saveUser1();
         mockMvc.perform(get("/renovation/all/2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
@@ -125,8 +108,7 @@ public class RenovationControllerAllIntegrationTest {
 
     @Test
     void ViewAllRenovations_UserHasRenovations_AllRenovationAreShown() throws Exception {
-        saveUser1();
-        RenovationRecord userRecord = saveRecords(validUser_1);
+        RenovationRecord userRecord = saveRecords(currentUserProfile);
 
         // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/" + userId)
@@ -142,16 +124,13 @@ public class RenovationControllerAllIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
-        Assertions.assertEquals(modelRecords.getFirst().getRenovationId(), 1L);
+        Assertions.assertEquals(1L, modelRecords.getFirst().getRenovationId());
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
         Assertions.assertEquals(modelRecords.getFirst().getDescription(), userRecord.getDescription());
     }
 
     @Test
     void ViewAllRenovations_UserHasNoRenovations_NoRenovationAreShown() throws Exception {
-        saveUser1();
-
-        // The user id 1 is the uid of valid_User1
         MvcResult result = mockMvc.perform(get("/renovation/all/" + userId))
                 .andExpect(status().isOk())
                 .andExpect(view().name("allRenovations"))
@@ -163,5 +142,14 @@ public class RenovationControllerAllIntegrationTest {
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
         Assertions.assertTrue(modelRecords.isEmpty());
+    }
+
+    @Test
+    void RedirectTooAllRenovations_UserIsInvalid_RedirectToLoginPage() throws Exception {
+        SecurityContextHolder.clearContext();
+        mockMvc.perform(get("/redirect-all-renovations"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login")); // HAS TO BE
+        // LIKE THIS AS THE SECURITY IS REDIRECTING NOT THE CONTROLLER
     }
 }
