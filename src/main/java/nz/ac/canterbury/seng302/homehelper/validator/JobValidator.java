@@ -75,7 +75,7 @@ public class JobValidator {
     }
 
     /**
-     * Validates the job input fields: name, description, rooms, and date.
+     * Validates the job input fields: name, description, and date.
      * Adds appropriate error messages to the returned HashMap if any validation fails.
      *
      * @param jobName        the renovation job name to validate
