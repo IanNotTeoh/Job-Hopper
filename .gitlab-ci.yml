@@ -3,6 +3,7 @@ stages:
   - build
   - test
   - e2eTests
+  - coverage
   - sonarqube
   - deploy
 workflow:
@@ -57,13 +58,20 @@ sonarqube-report:
     ./gradlew sonarqube
 
 generate-test-coverage-reports:
-  stage: test
+  stage: coverage
+  needs:
+    - job: junit
+      artifacts: true
+    - job: integration-tests
+      artifacts: true
+    - job: cucumber-acceptance-tests
+      artifacts: true
   dependencies:
     - junit
     - integration-tests
     - cucumber-acceptance-tests
   script:
-    ./gradlew jacocoTestReport
+    - ./gradlew -x test -x integration -x cucumber jacocoTestReport
   artifacts:
     paths:
       - build/jacoco/*
