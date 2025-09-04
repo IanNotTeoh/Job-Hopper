@@ -211,6 +211,7 @@ class RenovationControllerViewIntegrationTest {
         RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
         Job secondJob = jobRepository.findAllJobsByRecord(renovationRecord.getRenovationId()).get().get(1);
         JobPosting jobPosting = new JobPosting();
+        jobPosting.setPointValue(BigDecimal.TEN);
         jobPosting.setAssociatedJob(secondJob);
         postingRepository.save(jobPosting);
 
