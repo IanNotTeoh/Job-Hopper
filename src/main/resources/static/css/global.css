@@ -119,6 +119,29 @@ body {
     font-family: 'Josefin Sans', sans-serif !important;
 }
 
+.btn {
+    font-size: 1rem;
+}
+
+@media (max-width: 992px) {
+    .btn {
+        font-size: 0.9rem;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .btn {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .btn {
+        font-size: 0.75rem;
+    }
+}
+
 /*Buttons*/
 .custom-primary-button {
     border: 0;
@@ -561,4 +584,20 @@ span.requiredText {
         width: 70px;
         height: 70px;
     }
+}
+
+.form-control[readonly] {
+    background-color: #e9ecef;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.btn[disabled] {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+}
+
+.btn[disabled] svg {
+    opacity: 0.5;
 }

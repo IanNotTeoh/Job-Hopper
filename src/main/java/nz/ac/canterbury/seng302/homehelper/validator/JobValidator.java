@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -33,11 +32,11 @@ public class JobValidator {
     /**
      * Defines the min number of points and workers a posted job can have
      */
-    private static final int MIN_NUMBER_POINT_AND_WORKERS =1;
+    private static final int MIN_NUMBER_POINT_AND_WORKERS = 1;
     /**
      * Defines the max number of points and workers a posted job can have
      */
-    private static final int MAX_NUMBER_POINT_AND_WORKERS =100;
+    private static final int MAX_NUMBER_POINT_AND_WORKERS = 100;
     /**
      * Defines the max length of tag name character limit
      */
@@ -88,7 +87,7 @@ public class JobValidator {
         validateJobName(jobName, errors);
 
         checkJobDescription(jobDescription, errors);
-        if (!Objects.equals(date, "")) {
+        if (date != null && !date.isBlank()) {
             validateDate(date, errors);
         }
         return errors;
@@ -229,7 +228,7 @@ public class JobValidator {
     }
 
     /**
-     * Validates a job posting form: location, points per worker, number of workers,
+     * Validates a job posting form: location, points per worker, number of workers, date
      * and whether the user has enough points. Returns a map of validation errors.
      *
      * @param jobPoints  points to pay per worker (string)
@@ -237,17 +236,19 @@ public class JobValidator {
      * @param suburb     job suburb
      * @param city       job city
      * @param userPoint  user's available points balance
+     * @param date       due date of job
      * @return a map of field keys to error messages (empty if valid)
      */
     public Map<String, String> validateJobPost(String jobPoints,
                                                String numWorkers,
                                                String suburb, String city,
-                                               Long userPoint) {
+                                               Long userPoint, String date) {
         HashMap<String, String> errors = new HashMap<>();
         locationValidator.validFormatJobLocation(suburb, city, errors);
         validateJobPoints(jobPoints, errors);
         validateNumWorkers(numWorkers, errors);
-        validateUserHasEnoughPoints(jobPoints,numWorkers,errors,userPoint);
+        validateUserHasEnoughPoints(jobPoints, numWorkers, errors, userPoint);
+        validateDate(date, errors);
         return errors;
     }
 
@@ -268,11 +269,12 @@ public class JobValidator {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, INVALID_POINTS_FORMAT);
             return;
         }
-        try{
+        try {
             int points = Integer.parseInt(pointsStr);
             if (points < MIN_NUMBER_POINT_AND_WORKERS || points > MAX_NUMBER_POINT_AND_WORKERS) {
-                addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);}
-        }catch (NumberFormatException e){
+                addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
+            }
+        } catch (NumberFormatException e) {
             addErrorsToMap(errors, JOB_POINTS_ERROR_ATTRIBUTE, POINTS_OUT_OF_BOUNDS);
         }
     }
@@ -291,17 +293,16 @@ public class JobValidator {
      * If and error is present on the error list related
      * </p>
      *
-     *
-     * @param jobPoints   points to pay per worker, as a numeric string (e.g. {@code "10"})
-     * @param numWorkers  number of workers requested, as a numeric string (e.g. {@code "3"})
-     * @param errors      mutable map to collect validation errors; this method may add entries
-     * @param userPoints  the user's available points balance (must be non-null)
+     * @param jobPoints  points to pay per worker, as a numeric string (e.g. {@code "10"})
+     * @param numWorkers number of workers requested, as a numeric string (e.g. {@code "3"})
+     * @param errors     mutable map to collect validation errors; this method may add entries
+     * @param userPoints the user's available points balance (must be non-null)
      */
     public void validateUserHasEnoughPoints(String jobPoints,
                                             String numWorkers,
                                             Map<String, String> errors,
                                             Long userPoints) {
-        if (! errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
+        if (!errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
                 && !errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE)) {
 
             int pointsPreWorker = Integer.parseInt(jobPoints);
@@ -331,7 +332,7 @@ public class JobValidator {
             addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, INVALID_NUM_PEOPLE_FORMAT);
             return;
         }
-        try{
+        try {
             int numberWorkers = Integer.parseInt(numWorkersStr);
             if (numberWorkers < MIN_NUMBER_POINT_AND_WORKERS || numberWorkers > MAX_NUMBER_POINT_AND_WORKERS) {
                 addErrorsToMap(errors, JOB_NUM_WORKERS_ERROR_ATTRIBUTE, NUM_WORKERS_OUT_OF_BOUNDS);
