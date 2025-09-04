@@ -1,4 +1,3 @@
-// Validates the
 function validateJobForm() {
     const jobFormElement = document.getElementById("jobForm");
     if (validateJobName() && validateJobDescription() && validateJobDate() && validateJobLocation()) {
@@ -134,6 +133,7 @@ function validateCity(errorElement, city) {
     return true;
 }
 
+// Helper function that handles all the resulting elements of successful/failed validation that are displayed to the user.
 function handleErrorDisplay(errorElement, opMessage) {
     if (opMessage.length === 0) {
         errorElement.classList.add("d-none");
