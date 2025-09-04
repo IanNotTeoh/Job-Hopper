@@ -570,6 +570,7 @@ public class RenovationJobController {
                                     @RequestParam(required = false, defaultValue = "") String searchString,
                                     @RequestParam(value = "jobRooms", required = false) List<Long> selectedRoomIds,
                                     @RequestParam(required = false) Long notificationId,
+                                    @RequestParam(required = false) Boolean openApplicantsTab,
                                     Model model) {
         logger.info("GET /renovation/{}/job/{}", userId, jobId);
         String redirect = checkAuthenticatedUserWithJobId(userId, jobId, model);
@@ -609,6 +610,9 @@ public class RenovationJobController {
             addJobModelAttributes(model, job.getName(), job.getDescription(), allRooms, selectedRoomIds, dueDate);
             addJobDetailsAttributes(model, jobService, userService, jobPostingService, job, jobId, userId);
             addFromSearchPageAttributes(browsePageNo, browsePageSize, model, fromSearchPage, searchString);
+            if (sessionValidator.doesUserOwnThisJob(userId, jobId)) {
+                model.addAttribute("openApplicantsTab", openApplicantsTab);
+            }
             return "jobDetails";
         }
         return REDIRECT_HOME;
