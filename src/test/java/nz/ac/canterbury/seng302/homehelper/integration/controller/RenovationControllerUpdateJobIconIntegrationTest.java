@@ -19,6 +19,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,7 +57,7 @@ class RenovationControllerUpdateJobIconIntegrationTest {
 
     @BeforeEach
     void setup() {
-        validUser = userRepository.save(new UserProfile("Job", "Tester", "jobtester@example.com", "Password123!", 50L));
+        validUser = userRepository.save(new UserProfile("Job", "Tester", "jobtester@example.com", "Password123!", BigDecimal.valueOf(50)));
         renovationRecord = renovationService.addRenovationRecord(new RenovationRecord("Test Reno", "Testing job icons", validUser));
 
         job = new Job("Test Job", "", null, renovationRecord);

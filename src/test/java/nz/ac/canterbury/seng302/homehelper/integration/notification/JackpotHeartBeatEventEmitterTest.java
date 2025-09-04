@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
-public class JackpotHeartBeatEventEmitterTest {
+class JackpotHeartBeatEventEmitterTest {
     @MockBean
     private JavaMailSender javaMailSender;
     @MockBean

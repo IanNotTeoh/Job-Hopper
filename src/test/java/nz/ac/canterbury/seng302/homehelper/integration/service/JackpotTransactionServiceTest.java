@@ -88,7 +88,7 @@ public class JackpotTransactionServiceTest {
 
     @Test
     void TestResetJackpotPool_NoTraffic_JackpotResetToZero() throws Exception {
-        Assertions.assertEquals(JACKPOT_STARTING_VALUE, jackpotTransactionService.getJackpotCountAndResetToZero());
+        Assertions.assertEquals(0, JACKPOT_STARTING_VALUE.compareTo(jackpotTransactionService.getJackpotCountAndResetToZero()));
         Assertions.assertEquals(0, jackpotTransactionService.getCurrentJackpotAmount().compareTo(BigDecimal.ZERO));
     }
 }

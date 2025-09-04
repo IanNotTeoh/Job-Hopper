@@ -27,6 +27,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -43,18 +45,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationJobControllerDetailsIntegrationTest {
     private final String validUserPassword = "Password123!";
     private final UserProfile validUser = new UserProfile("Grey rat", "Lucy",
-            "lucygreyrat@gmail.com", validUserPassword, 50L);
+            "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecord = new RenovationRecord(
             "Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, BigDecimal.valueOf(50));
     private final UserProfile validUserOwner = new UserProfile("Grey rat",
-            "Lucy", "lucygreyrat@gmail.com", "/image/1.png", validUserPassword, 50L);
+            "Lucy", "lucygreyrat@gmail.com", "/image/1.png", validUserPassword, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecordWithApplicants =
             new RenovationRecord("Name", "Description", validUserOwner);
     private final Job testJobWithApplicants = new Job("test job", "desc", null, renovationRecordWithApplicants);
     private final UserProfile validWorker = new UserProfile("Rat", "Bobbina",
-            "bobbinarat@gmail.com", validUserPassword, 50L);
+            "bobbinarat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     private MockMvc mockMvc;
     private JobPosting posting;
 
@@ -120,7 +122,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         posting.setAssociatedJob(testJobWithApplicants);
 
         posting.setRequestedPeople(1);
-        posting.setPointValue(10);
+        posting.setPointValue(BigDecimal.valueOf(10));
         posting.setJobWorkers(List.of(worker));
 
         JobPosting jobPost = jobPostingRepository.save(posting);
@@ -198,7 +200,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
 
         saveUser(otherUser);
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", otherUser.getUid(), testJob.getJobId()))
@@ -213,7 +215,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
 
 
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
@@ -229,7 +231,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         userRepository.save(otherUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        JobPosting jobPosting = jobPostingService.createJobPosting(testJob, 1, 1);
+        JobPosting jobPosting = jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
 
         applyForJob(otherUser, jobPosting, "I applied for this job");
 
@@ -250,9 +252,9 @@ class RenovationJobControllerDetailsIntegrationTest {
         userRepository.save(otherUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        UserProfile thirdUser = new UserProfile("Third", "User", "third@gmail.com", validUserPassword, 50L);
+        UserProfile thirdUser = new UserProfile("Third", "User", "third@gmail.com", validUserPassword, BigDecimal.valueOf(50));
         userRepository.save(thirdUser);
-        JobPosting jobPosting = jobPostingService.createJobPosting(testJob, 1, 1);
+        JobPosting jobPosting = jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
 
         applyForJob(otherUser, jobPosting, "I applied for this job first");
         applyForJob(thirdUser, jobPosting, "I applied for this job last");
@@ -274,7 +276,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
         SecurityContextHolder.clearContext();
         saveUser(otherUser);
 
@@ -288,7 +290,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
         SecurityContextHolder.clearContext();
         saveUser(otherUser);
 
@@ -304,7 +306,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
 
         mockMvc.perform(get("/renovation/{id}/job/{jobId}", validUser.getUid(), testJob.getJobId()))
                 .andExpect(status().isOk())
@@ -328,7 +330,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
 
         userRepository.save(otherUser);
         List<UserProfile> workerList = new ArrayList<>();
@@ -340,7 +342,7 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(status().is3xxRedirection());
         assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
         Assertions.assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
-        Assertions.assertEquals(51L, userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(51).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(otherUser.getUid()).get().getPoints());
     }
 
     @Test
@@ -348,7 +350,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
         testJob.setCompleted(true);
         jobService.updateJob(testJob);
 
@@ -362,7 +364,7 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("loggedInError"))
                 .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
-        Assertions.assertEquals(50L, userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(otherUser.getUid()).get().getPoints());
         Assertions.assertEquals(0, userService.getUserById(otherUser.getUid()).get().getTicketBalance());
     }
 
@@ -372,7 +374,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         renovationService.newRenovationRecord(renovationRecord);
         testJob.setCompleted(true);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
         mockMvc.perform(post("/job/" + testJob.getJobId() + "/application/" + validUser.getUid()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.errors.jobApplicationMessageError").value(JOB_ALREADY_COMPLETED));
@@ -385,7 +387,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         testJob.setCompleted(true);
         testJob.setLocation(new Location("suburb", "city"));
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 1, 1);
+        jobPostingService.createJobPosting(testJob, 1, BigDecimal.ONE);
         mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/edit/" + renovationRecord.getRenovationId() + "/" + testJob.getJobId())
                         .param("jobName", testJob.getName())
                         .param("jobDescription", testJob.getDescription())
@@ -436,7 +438,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         saveUser(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        jobPostingService.createJobPosting(testJob, 5, 10);
+        jobPostingService.createJobPosting(testJob, 5, BigDecimal.TEN);
 
         userRepository.save(otherUser);
         List<UserProfile> workerList = new ArrayList<>();
@@ -447,9 +449,9 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().is3xxRedirection());
         assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
-        Assertions.assertEquals(60L,
+        Assertions.assertEquals(BigDecimal.valueOf(60).setScale(4, RoundingMode.UNNECESSARY),
                 userService.getUserById(otherUser.getUid()).get().getPoints());
-        Assertions.assertEquals(90L,
+        Assertions.assertEquals(BigDecimal.valueOf(90).setScale(4, RoundingMode.UNNECESSARY),
                 userService.getUserById(validUser.getUid()).get().getPoints());
     }
 
@@ -462,7 +464,7 @@ class RenovationJobControllerDetailsIntegrationTest {
         testJob.setLocation(new Location("default suburb", "default city"));
         jobRepository.save(testJob);
 
-        JobPosting jobPosting = new JobPosting(testJob, 5, 1);
+        JobPosting jobPosting = new JobPosting(testJob, 5, BigDecimal.ONE);
         JobApplication jobApplication = new JobApplication(otherUser, "will you accept me? (to be your stalker)");
         jobPosting.setJobApplications(List.of(jobApplication));
         jobPosting = jobPostingRepository.save(jobPosting);

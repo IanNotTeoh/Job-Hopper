@@ -13,6 +13,7 @@ import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.stream.Stream;
 
@@ -23,8 +24,8 @@ class UserValidatorTest {
     static String weirdCharName = "ëëëëëëëëëëëëëëëëëëëëëëëëëëë";
     static String longInvalidEmail = "blah@greaterthanthreehundredandtwentycharactersblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblahblah.com";
     static String longInvalidPassword = ">120CharactersHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHBHB";
-    static UserProfile user1 = new UserProfile("John", "Winter", "sammY@gmail.com", "Password123!", 50L);
-    static UserProfile user2 = new UserProfile("John", "", "sammY@uclive.ac.nz", "Password123!", 50L);
+    static UserProfile user1 = new UserProfile("John", "Winter", "sammY@gmail.com", "Password123!", BigDecimal.valueOf(50));
+    static UserProfile user2 = new UserProfile("John", "", "sammY@uclive.ac.nz", "Password123!", BigDecimal.valueOf(50));
     TempUserRepository tempUserRepository = Mockito.mock(TempUserRepository.class);
     UserRepository userRepository = Mockito.mock(UserRepository.class);
     PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);

@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RenovationControllerAllIntegrationTest {
 
     private final String validUserPassword_1 = "Password123!";
-    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword_1, 50L);
+    private final UserProfile validUser_1 = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword_1, BigDecimal.valueOf(50));
 
     @Autowired
     private final AuthenticationManager authenticationManager;

@@ -31,6 +31,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -45,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     UserProfile savedUser;
     @Autowired
     private MockMvc mockMvc;
@@ -192,9 +193,10 @@ class RenovationControllerViewIntegrationTest {
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         Job firstJob = jobRepository.findAllJobsByRecord(savedRenovation.getRenovationId()).get().getFirst();
         JobPosting jobPosting = new JobPosting();
+        jobPosting.setPointValue(BigDecimal.TEN);
         jobPosting.setAssociatedJob(firstJob);
         postingRepository.save(jobPosting);
-        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
+        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", BigDecimal.valueOf(50)));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
 
         mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
@@ -215,10 +217,11 @@ class RenovationControllerViewIntegrationTest {
         RenovationRecord savedRenovation = saveRecordForUserWithJobs();
         Job firstJob = jobRepository.findAllJobsByRecord(savedRenovation.getRenovationId()).get().getFirst();
         JobPosting jobPosting = new JobPosting();
+        jobPosting.setPointValue(BigDecimal.TEN);
         jobPosting.setAssociatedJob(firstJob);
         postingRepository.save(jobPosting);
 
-        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
+        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", BigDecimal.valueOf(50)));
         when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
         Assertions.assertEquals(savedRenovation.getJobs().size(), 25);
         MvcResult result = mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
@@ -236,5 +239,4 @@ class RenovationControllerViewIntegrationTest {
         List<Job> jobsList = jobsPage.getContent();
         Assertions.assertEquals(1, jobsList.size());
     }
-
 }

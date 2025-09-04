@@ -34,7 +34,9 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -227,11 +229,11 @@ public class U60015_lottery_wheel_step_defs {
         SpinOutcomeResponse spinOutcomeResponse =
                 objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
         Assertions.assertThat(spinOutcomeResponse).isNotNull();
-        Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(updatedPoints);
+        Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(2, RoundingMode.UNNECESSARY));
 
         UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(user).isNotNull();
-        Assertions.assertThat(user.getPoints()).isEqualTo(updatedPoints);
+        Assertions.assertThat(user.getPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(4, RoundingMode.UNNECESSARY));
     }
 
     @Then("{long} points are added to the jackpot pool")
@@ -248,7 +250,7 @@ public class U60015_lottery_wheel_step_defs {
 
     @Then("the jackpot pool resets to zero")
     public void jackpot_resets_to_zero() {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(0);
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(BigDecimal.ZERO.setScale(2, RoundingMode.UNNECESSARY));
     }
 
     @When("I navigate to the Rabbit Hole page")
@@ -263,8 +265,11 @@ public class U60015_lottery_wheel_step_defs {
     @Then("the current jackpot prize pool amount is displayed")
     public void the_current_jackpot_prize_pool_amount_is_displayed() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
+        decimalFormat.setMinimumFractionDigits(2);
+        decimalFormat.setMaximumFractionDigits(2);
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(jackpotTransactionService.getCurrentJackpotAmount()));
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("jackpotPoolAmount", decimalFormat.format(jackpotTransactionService.getCurrentJackpotAmount()));
     }
 
     @Given("I have {long} tickets")
@@ -327,7 +332,7 @@ public class U60015_lottery_wheel_step_defs {
     public void i_see_my_current_points_displayed(long expectedPoints) {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", expectedPoints);
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", BigDecimal.valueOf(expectedPoints).setScale(2, RoundingMode.UNNECESSARY));
     }
 
     @Then("I see that my current ticket balance is {long}")

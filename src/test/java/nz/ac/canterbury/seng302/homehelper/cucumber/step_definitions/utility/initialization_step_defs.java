@@ -8,6 +8,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ public class initialization_step_defs {
 
     @Given("I am logged in as a user")
     public void i_am_logged_in_as_a_user() {
-        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", 50L);
+        cucumberTestContext.currentUser = new UserProfile("TestUser", "Test", "test" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", BigDecimal.valueOf(50));
         cucumberTestContext.currentUser = userService.addUser(cucumberTestContext.currentUser);
 
         var authToken = new UsernamePasswordAuthenticationToken(cucumberTestContext.currentUser.getEmail(), "Password123!");
@@ -88,17 +89,17 @@ public class initialization_step_defs {
         Location location = new Location(null, "Suburb", "City", null, null);
         job.setLocation(location);
         jobService.updateJob(job);
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, BigDecimal.ONE);
     }
 
     @Given("the job is posted")
     public void the_job_is_posted() {
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(cucumberTestContext.currentJob, 1, 1);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(cucumberTestContext.currentJob, 1, BigDecimal.ONE);
     }
 
     @Given("someone has applied for my job")
     public void someone_has_applied_for_my_job() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherApplicant" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", BigDecimal.valueOf(50));
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         cucumberTestContext.testEmailCounter = cucumberTestContext.testEmailCounter + 1;
         jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job", cucumberTestContext.otherUser.getUid());
@@ -107,11 +108,11 @@ public class initialization_step_defs {
 
     @Given("multiple people have applied for my job")
     public void multiplePeopleHaveAppliedForMyJob() {
-        UserProfile earlyUser = userService.addUser(new UserProfile("MrEarly", "Test", "earlyApplicant" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", 50L));
+        UserProfile earlyUser = userService.addUser(new UserProfile("MrEarly", "Test", "earlyApplicant" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", BigDecimal.valueOf(50)));
         jobApplicationService.createApplication(cucumberTestContext.currentJob.getJobId(), "I have applied for your job early", earlyUser.getUid());
         cucumberTestContext.testEmailCounter = cucumberTestContext.testEmailCounter + 1;
 
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "lateApplicant" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "lateApplicant" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", BigDecimal.valueOf(50));
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         cucumberTestContext.testEmailCounter = cucumberTestContext.testEmailCounter + 1;
 
@@ -120,7 +121,7 @@ public class initialization_step_defs {
 
     @Given("there is an existing job posted by another user")
     public void there_is_an_existing_job_posted_by_another_user() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherJobPost" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherJobPost" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", BigDecimal.valueOf(50));
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         cucumberTestContext.testEmailCounter = cucumberTestContext.testEmailCounter + 1;
 
@@ -131,12 +132,12 @@ public class initialization_step_defs {
         String dueDate = LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
 
-        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job, 2, 3);
+        cucumberTestContext.jobPostingByOtherUser = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(3));
     }
 
     @Given("there are many existing jobs posted by another user")
     public void there_are_many_existing_jobs_posted_by_another_user() {
-        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherManyJobPost" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", 50L);
+        cucumberTestContext.otherUser = new UserProfile("OtherUser", "Test", "otherManyJobPost" + cucumberTestContext.testEmailCounter + "@example.com", "Password123!", BigDecimal.valueOf(50));
         cucumberTestContext.otherUser = userService.addUser(cucumberTestContext.otherUser);
         cucumberTestContext.testEmailCounter = cucumberTestContext.testEmailCounter + 1;
 
@@ -149,7 +150,7 @@ public class initialization_step_defs {
             String jobName = "OtherJob Job " + i;
             String jobDescription = "OtherJob description " + i;
             Job job = jobService.createJob(jobName, jobDescription, roomsList, dueDate, renovation);
-            JobPosting posted = jobPostingService.createJobPosting(job, 2, 3);
+            JobPosting posted = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(3));
             if (i == 3) {
                 cucumberTestContext.oneOfManyOtherJobPosting = posted;
             }

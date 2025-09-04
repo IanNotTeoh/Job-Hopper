@@ -17,6 +17,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.RoundingMode;
 import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.*;
@@ -84,7 +85,7 @@ class GlobalModelAttributesIntegrationTest {
     @Test
     void GlobalModelAttributes_getUserProfile_SetLoggedInTrue_AndSignOutButtonPresent() throws Exception {
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
-                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!", 50L);
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
         userService.addUser(user);
 
         RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
@@ -100,7 +101,7 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
                 .andExpect(model().attribute("notificationCount", 0))
                 .andExpect(content().string(containsString("Sign Out")))
-                .andExpect(model().attribute("points", user.getPoints()));
+                .andExpect(model().attribute("points", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -108,7 +109,7 @@ class GlobalModelAttributesIntegrationTest {
     @WithMockUser(username = "testemail@example.com", roles = "USER")
     void GlobalModelAttributes_getStreamPages_checkNavBarPresence(String view, String url, Boolean shouldItShow) throws Exception {
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
-                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!", 50L);
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
         user = userService.addUser(user);
         RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
         renovationRepository.save(recordTest);
@@ -120,7 +121,7 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid()))
                     .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("points", user.getPoints()));
+                    .andExpect(model().attribute("points", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
         } else {
             mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
                     .andExpect(status().isOk())
@@ -128,7 +129,7 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid().intValue()))
                     .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("points", user.getPoints()));
+                    .andExpect(model().attribute("points", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
         }
     }
 

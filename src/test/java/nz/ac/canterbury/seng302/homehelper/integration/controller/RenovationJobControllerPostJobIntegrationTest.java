@@ -24,12 +24,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.util.AssertionErrors.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,10 +39,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationJobControllerPostJobIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, BigDecimal.valueOf(50));
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;
@@ -157,7 +158,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(testJobPosting);
-        Assertions.assertEquals(testJobPosting.get().getPointValue(), Integer.parseInt(testPoints));
+        Assertions.assertEquals(testJobPosting.get().getPointValue(), new BigDecimal(testPoints).setScale(2, RoundingMode.UNNECESSARY));
         Assertions.assertEquals(testJobPosting.get().getRequestedPeople(), Integer.parseInt(testWorkers));
     }
 
@@ -353,12 +354,10 @@ class RenovationJobControllerPostJobIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        String testPoints = "49";
         String testWorkers = "53";
 
         int jobWorkers = Integer.parseInt(testWorkers.trim());
-        int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
+        jobPostingService.createJobPosting(testJob, jobWorkers, BigDecimal.valueOf(49));
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -377,12 +376,10 @@ class RenovationJobControllerPostJobIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        String testPoints = "49";
         String testWorkers = "53";
 
         int jobWorkers = Integer.parseInt(testWorkers.trim());
-        int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
+        jobPostingService.createJobPosting(testJob, jobWorkers, BigDecimal.valueOf(49));
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -393,6 +390,7 @@ class RenovationJobControllerPostJobIntegrationTest {
         Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertTrue(deletedJobPosting.isPresent());
     }
+
     @Test
     void testSubmitPostJobForm_WithOutEnoughPoint_ErrorMessageShow() throws Exception {
         saveUser(validUser);
@@ -410,7 +408,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(view().name("postJob"))
                 .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "You do not have enough points"));
-        Assertions.assertTrue(userService.getUserById(validUser.getUid()).get().getPoints()==50L );
+        Assertions.assertEquals(0, userService.getUserById(validUser.getUid()).get().getPoints().compareTo(BigDecimal.valueOf(50)));
     }
 
     @Test
@@ -431,6 +429,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "Number of points contains invalid characters."));
     }
+
     @Test
     void testSubmitPostJobForm_WithOutEnoughPointAndCharacterWorker_ErrorMessageShow() throws Exception {
         saveUser(validUser);
@@ -449,6 +448,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(model().attributeExists(JOB_NUM_WORKERS_ERROR_ATTRIBUTE))
                 .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, "Number of people must be an integer."));
     }
+
     @Test
     void testSubmitPostJobForm_WithEnoughPoint_NoErrorMessageShow() throws Exception {
         saveUser(validUser);
@@ -465,7 +465,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("city", "Nevada Central").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
-        long points = userRepository.findById(validUser.getUid()).orElseThrow().getPoints();
-        Assertions.assertEquals(26L, points, "User should be deducted 24 points");
+        BigDecimal points = userRepository.findById(validUser.getUid()).orElseThrow().getPoints();
+        Assertions.assertEquals(0, points.compareTo(new BigDecimal(26)), "User should be deducted 24 points");
     }
 }

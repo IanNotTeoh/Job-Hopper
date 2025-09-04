@@ -17,6 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,7 +47,7 @@ public class CustomAuthenticationProviderTest {
     void Authenticate_ValidCredentials_ReturnsAuthentication() {
         String email = "user@example.com";
         String password = "password123";
-        UserProfile mockUser = new UserProfile("First", "Last", email, password, 50L);
+        UserProfile mockUser = new UserProfile("First", "Last", email, password, BigDecimal.valueOf(50));
         mockUser.grantAuthority("ROLE_USER");
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));
@@ -91,7 +92,7 @@ public class CustomAuthenticationProviderTest {
     void Authenticate_WrongPassword_ThrowsException() {
         String email = "user@example.com";
         String password = "wrongPassword";
-        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode("correctPassword"), 50L);
+        UserProfile mockUser = new UserProfile("First", "Last", email, passwordEncoder.encode("correctPassword"), BigDecimal.valueOf(50));
 
         Mockito.when(userValidator.isValidEmail(email)).thenReturn(true);
         Mockito.when(userService.getUserByEmail(email)).thenReturn(Optional.of(mockUser));

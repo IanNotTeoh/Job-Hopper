@@ -16,6 +16,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
 
 import static org.mockito.Mockito.when;
@@ -23,13 +24,13 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class SpinServiceTest {
+class SpinServiceTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
-    private static final BigDecimal JACKPOT_POOL_AMOUNT = BigDecimal.valueOf(10000L);
+    private static final BigDecimal JACKPOT_POOL_AMOUNT = BigDecimal.valueOf(10000L).setScale(2, RoundingMode.UNNECESSARY);
     private static final int JACKPOT_INDEX = 0;
     private static final int ZERO_X_INDEX = 1;
     private static final int TWO_X_INDEX = 4;
-    private static final String JACKPOT_OUTCOME_STRING = String.format("YOU WON THE JACKPOT. YOU'VE GAINED %d points.", JACKPOT_POOL_AMOUNT);
+    private static final String JACKPOT_OUTCOME_STRING = String.format("YOU WON THE JACKPOT. YOU'VE GAINED %s points.", JACKPOT_POOL_AMOUNT.toPlainString());
     private static final String SPIN_OUTCOME_FORMAT_STRING = "You rolled a %sx, you've %s %s points.";
     @MockBean
     private JavaMailSender mailSender;
@@ -70,7 +71,7 @@ public class SpinServiceTest {
         when(mockedSecureRandom.nextInt(1, 30)).thenReturn(ZERO_X_INDEX);
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
-        BigDecimal wageredAmount = BigDecimal.valueOf(10L);
+        BigDecimal wageredAmount = BigDecimal.valueOf(10L).setScale(2, RoundingMode.UNNECESSARY);
 
         SpinOutcomeResponse spinOutcomeResponse = spinService.spinForUser(currentUserProfile.getUid(), wageredAmount);
         Assertions.assertEquals(String.format(SPIN_OUTCOME_FORMAT_STRING, "0", "lost", wageredAmount.toPlainString()), spinOutcomeResponse.result());
@@ -84,7 +85,7 @@ public class SpinServiceTest {
         when(mockedSecureRandom.nextInt(1, 30)).thenReturn(ZERO_X_INDEX);
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
-        BigDecimal wageredAmount = BigDecimal.valueOf(10L);
+        BigDecimal wageredAmount = BigDecimal.valueOf(10L).setScale(2, RoundingMode.UNNECESSARY);
 
         SpinOutcomeResponse spinOutcomeResponse = spinService.spinForUser(currentUserProfile.getUid(), wageredAmount);
         Assertions.assertEquals(String.format(SPIN_OUTCOME_FORMAT_STRING, "0", "lost", wageredAmount.toPlainString()), spinOutcomeResponse.result());
@@ -97,7 +98,7 @@ public class SpinServiceTest {
         when(mockedSecureRandom.nextInt(1, 30)).thenReturn(TWO_X_INDEX);
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
-        BigDecimal wageredAmount = BigDecimal.valueOf(10L);
+        BigDecimal wageredAmount = BigDecimal.valueOf(10L).setScale(2, RoundingMode.UNNECESSARY);
 
         SpinOutcomeResponse spinOutcomeResponse = spinService.spinForUser(currentUserProfile.getUid(), wageredAmount);
         Assertions.assertEquals(String.format(SPIN_OUTCOME_FORMAT_STRING, "2", "gained", wageredAmount.toPlainString()), spinOutcomeResponse.result());

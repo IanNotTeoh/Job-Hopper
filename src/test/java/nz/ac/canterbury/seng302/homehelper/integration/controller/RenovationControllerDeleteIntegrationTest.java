@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -40,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RenovationControllerDeleteIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, BigDecimal.valueOf(50));
 
     @Autowired
     private final AuthenticationManager authenticationManager;
@@ -158,7 +159,7 @@ class RenovationControllerDeleteIntegrationTest {
         records.addJob(job);
         renovationService.updateRenovationRecord(records);
         jobRepository.save(job);
-        JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, 3);
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(3));
         jobApplicationService.createApplication(jobPosting.getJobPostingId(), "message", validUser.getUid());
         assertEquals(1, jobRepository.count());
         assertEquals(1, jobPostingRepository.count());
