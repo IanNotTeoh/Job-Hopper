@@ -15,38 +15,46 @@ function validateJobForm() {
 function validateJobName() {
     const jobNameElement = document.getElementById("jobName");
     const jobNameErrorElement = document.getElementById("jobNameError");
-
     const nameRegexPattern = /^[\p{L}\p{M}\p{Lo}\p{N}\s'’་།\-–་,.]+$/u;
 
     let jobName = jobNameElement.value.trim();
+    let errorsList = [];
 
     if (!nameRegexPattern.test(jobName) || jobName.length === 0) {
-        handleErrorDisplay(jobNameErrorElement, "Job name cannot be empty and must only" +
-            " include letters, numbers, spaces, dots, hyphens or apostrophes");
-        return false;
-    } else if (jobName.length > 55) {
-        handleErrorDisplay(jobNameErrorElement, "Job name cannot be longer than 55 characters");
-        return false;
-    } else {
-        handleErrorDisplay(jobNameErrorElement, "");
-        return true;
+        errorsList.push("Job name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes");
     }
+    if (jobName.length > 55) {
+        errorsList.push("Job name cannot be longer than 55 characters");
+    }
+
+    if (errorsList.length) {
+        handleErrorDisplay(jobNameErrorElement, errorsList.join("\n"));
+        return false;
+    }
+    handleErrorDisplay(jobNameErrorElement, "");
+    return true;
 }
 
 function validateJobDescription() {
     const jobDescriptionElement = document.getElementById("description");
     const jobDescriptionErrorElement = document.getElementById("jobDescriptionError");
+
     let jobDesc = jobDescriptionElement.value.trim();
+    let errorsList = [];
+
     if (jobDesc.length === 0) {
-        handleErrorDisplay(jobDescriptionErrorElement, "Job description cannot be empty.");
-        return false;
-    } else if (jobDesc.length > 512) {
-        handleErrorDisplay(jobDescriptionErrorElement, "Job description must be 512 characters or less");
-        return false;
-    } else {
-        handleErrorDisplay(jobDescriptionErrorElement, "");
-        return true;
+        errorsList.push("Job description cannot be empty.");
     }
+    if (jobDesc.length > 512) {
+        errorsList.push("Job description must be 512 characters or less");
+    }
+
+    if (errorsList.length) {
+        handleErrorDisplay(jobDescriptionErrorElement, errorsList.join("\n"));
+        return false;
+    }
+    handleErrorDisplay(jobDescriptionErrorElement, "");
+    return true;
 }
 
 function validateJobDate() {
@@ -92,6 +100,7 @@ function validateJobLocation() {
     const jobLocationCityElement = document.getElementById("city");
     const jobLocationSuburbErrorElement = document.getElementById("locationSuburbError");
     const jobLocationCityErrorElement = document.getElementById("locationCityError");
+
     let jobLocationSuburb = jobLocationSuburbElement.value.trim();
     let jobLocationCity = jobLocationCityElement.value.trim();
 
@@ -99,9 +108,6 @@ function validateJobLocation() {
         handleErrorDisplay(jobLocationCityErrorElement, "");
         handleErrorDisplay(jobLocationSuburbErrorElement, "");
         return true;
-    } else if (jobLocationSuburb.length !== 0 && jobLocationCity.length === 0) {
-        handleErrorDisplay(jobLocationCityErrorElement, "City cannot be empty");
-        return false;
     } else {
         let suburbValid = true;
         let cityValid = validateCity(jobLocationCityErrorElement, jobLocationCity)
@@ -114,11 +120,17 @@ function validateJobLocation() {
 
 function validateSuburb(errorElement, suburb) {
     const suburbRegexPattern = /^[\p{L}\p{M}\p{Lo}\s'\-་\p{N}]+$/u;
+    let errorsList = [];
+
     if (suburb.length > 50) {
-        handleErrorDisplay(errorElement, "Suburb cannot be longer than 50 characters");
-        return false;
-    } else if (!(suburbRegexPattern.test(suburb))) {
-        handleErrorDisplay(errorElement, "Suburb contains invalid characters.");
+        errorsList.push("Suburb cannot be longer than 50 characters");
+    }
+    if (!(suburbRegexPattern.test(suburb))) {
+        errorsList.push("Suburb contains invalid characters.");
+    }
+
+    if (errorsList.length) {
+        handleErrorDisplay(errorElement, errorsList.join("\n"));
         return false;
     }
     handleErrorDisplay(errorElement, "");
@@ -127,15 +139,21 @@ function validateSuburb(errorElement, suburb) {
 
 function validateCity(errorElement, city) {
     const cityRegexPattern = /^[\p{L}\p{M}\p{Lo}\s'\\-་\p{N}.]+$/u;
+    let errorsList = [];
+
     if (city.length > 50) {
-        handleErrorDisplay(errorElement, "City cannot be longer than 50 characters");
-        return false;
-    } else if (!(cityRegexPattern.test(city))) {
-        handleErrorDisplay(errorElement, "City contains invalid characters.");
+        errorsList.push("City cannot be longer than 50 characters");
+    }
+    if (!(cityRegexPattern.test(city))) {
+        errorsList.push("City contains invalid characters.");
+    }
+
+    if (errorsList.length) {
+        handleErrorDisplay(errorElement, errorsList.join("\n"));
         return false;
     }
     handleErrorDisplay(errorElement, "");
-    return true;
+    return true
 }
 
 // Helper function that handles all the resulting elements of successful/failed validation that are displayed to the user.
