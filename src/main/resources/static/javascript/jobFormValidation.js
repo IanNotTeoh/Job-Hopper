@@ -1,6 +1,11 @@
 function validateJobForm() {
     const jobFormElement = document.getElementById("jobForm");
-    if (validateJobName() && validateJobDescription() && validateJobDate() && validateJobLocation()) {
+    const validName = validateJobName();
+    const validDesc = validateJobDescription()
+    const validDate = validateJobDate();
+    const validLocation = validateJobLocation();
+
+    if (validName && validDesc && validDate && validLocation) {
         jobFormElement.submit();
         return true;
     }
