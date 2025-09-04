@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,9 +29,9 @@ public class PointsService {
      * to pre-existing controllers and service
      *
      * @param userId       The ID of the user that we are changing the points total of
-     * @param pointsChange The Long amount that we are changing the points by, which may be negative.
+     * @param pointsChange The Big Decimal amount that we are changing the points by, which may be negative.
      */
-    public void changeUserPoints(Long userId, Long pointsChange) {
+    public void changeUserPoints(Long userId, BigDecimal pointsChange) {
         pointsTransactionService.changeUserPoints(userId, pointsChange);
     }
 
@@ -40,7 +41,7 @@ public class PointsService {
      * @param userId id of the user
      * @return the user points, null if userid is invalid
      */
-    public Long getUserPoints(Long userId) {
+    public BigDecimal getUserPoints(Long userId) {
         UserProfile user = userService.getUserById(userId).orElse(null);
         if (user != null) {
             return user.getPoints();
@@ -74,7 +75,7 @@ public class PointsService {
             if (jobPosting.getRequestedPeople() >= workerList.size()
                     && jobPosting.getAssociatedJob().getCompleted()) {
                 workerList.forEach(worker -> {
-                    userService.incrementTicketBalance(worker,1);
+                    userService.incrementTicketBalance(worker, 1);
                     changeUserPoints(worker.getUid(), (long) pointsPerWorker);
                 });
                 refundUnusedPointsToOwner(jobPosting);

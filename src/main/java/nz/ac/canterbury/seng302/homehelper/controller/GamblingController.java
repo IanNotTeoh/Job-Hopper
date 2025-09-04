@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -40,8 +41,8 @@ public class GamblingController {
         }
         model.addAttribute("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(spinService.getCurrentJackpotAmount()));
         UserProfile user = userService.getUserById(userId).get();
-        model.addAttribute("pointBalance", user.getPoints());
-        model.addAttribute("ticketBalance",user.getTicketBalance());
+        model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", user.getTicketBalance());
         return "jackpot";
     }
 }

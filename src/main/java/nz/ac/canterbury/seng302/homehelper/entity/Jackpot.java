@@ -59,7 +59,7 @@ public class Jackpot {
     }
 
     public void setAmount(BigDecimal amount) {
-        this.amount = amount;
+        this.amount = amount.setScale(2, RoundingMode.FLOOR);
         this.updatedAt = Timestamp.from(Instant.now());
     }
 

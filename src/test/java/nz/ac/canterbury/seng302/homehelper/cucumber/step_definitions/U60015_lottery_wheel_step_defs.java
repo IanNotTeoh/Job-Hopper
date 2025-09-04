@@ -33,6 +33,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -50,7 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60015_lottery_wheel_step_defs {
     private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
-    private static final Long JACKPOT_STARTING_VALUE = 10000L;
+    private static final BigDecimal JACKPOT_STARTING_VALUE = BigDecimal.valueOf(10000L);
     private static final int JACKPOT_INDEX = 0;
     private static final int ZERO_X_INDEX = 1;
     private static final int TWO_X_INDEX = 4;
@@ -86,7 +87,7 @@ public class U60015_lottery_wheel_step_defs {
     private NotificationsRepository notificationsRepository;
     private UserProfile testUser;
     private boolean awarded;
-    private Long wageredAmount;
+    private BigDecimal wageredAmount;
     private Long previousTickets;
 
 
@@ -124,7 +125,7 @@ public class U60015_lottery_wheel_step_defs {
     @Given("it is a new calendar day")
     public void it_is_a_new_calendar_day() {
         testUser = userRepository.save(
-                new UserProfile("Test", "User", "test@example.com", "Password123!", 0L)
+                new UserProfile("Test", "User", "test@example.com", "Password123!", BigDecimal.valueOf(0L))
         );
         testUser.setLastDailyTicketDate(LocalDate.now().minusDays(1));
         userRepository.save(testUser);
@@ -145,13 +146,13 @@ public class U60015_lottery_wheel_step_defs {
 
     @Given("I have {long} points")
     public void i_have_x_points(Long points) {
-        cucumberTestContext.currentUser.setPoints(points);
+        cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(points));
         cucumberTestContext.currentUser = userRepository.save(cucumberTestContext.currentUser);
     }
 
     @Given("I wagered {long} points")
     public void i_wagered_x_points(Long points) {
-        this.wageredAmount = points;
+        this.wageredAmount = BigDecimal.valueOf(points);
     }
 
     @When("I rolled a 0x")
@@ -235,13 +236,13 @@ public class U60015_lottery_wheel_step_defs {
 
     @Then("{long} points are added to the jackpot pool")
     public void x_points_are_added_to_the_jackpot_pool(long lostPoints) {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(lostPoints + JACKPOT_STARTING_VALUE);
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount().compareTo(BigDecimal.valueOf(lostPoints).add(JACKPOT_STARTING_VALUE))).isEqualTo(0);
     }
 
     @Given("the jackpot pool is currently {long} points")
     public void the_jackpot_is_currently_x_points(long jackpotPoints) {
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(JACKPOT_STARTING_VALUE)));
-        jackpot.setAmount(jackpotPoints);
+        jackpot.setAmount(BigDecimal.valueOf(jackpotPoints));
         jackpotRepository.save(jackpot);
     }
 

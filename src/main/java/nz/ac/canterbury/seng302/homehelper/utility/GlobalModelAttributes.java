@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.math.RoundingMode;
 import java.util.Optional;
 
 /**
@@ -85,7 +86,7 @@ public class GlobalModelAttributes {
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
-                model.addAttribute("points", user.getPoints());
+                model.addAttribute("points", user.getPoints().setScale(2, RoundingMode.FLOOR));
                 model.addAttribute("navBarUsername", user.getFirstName());
                 model.addAttribute("notificationCount", count);
                 loggedIn = true;

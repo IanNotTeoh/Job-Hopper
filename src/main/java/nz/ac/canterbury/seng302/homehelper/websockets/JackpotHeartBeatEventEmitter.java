@@ -9,8 +9,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicLong;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JACKPOT_DISPLAY_TOPIC;
 
@@ -24,7 +25,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JACKPO
 public class JackpotHeartBeatEventEmitter {
     private final SpinService spinService;
     private final SimpMessagingTemplate messenger;
-    private final AtomicLong lastSentJackpotAmount = new AtomicLong(0);
+    private final AtomicReference<BigDecimal> lastSentJackpotAmount = new AtomicReference<>(BigDecimal.ZERO.setScale(2, RoundingMode.FLOOR));
     Logger logger = LoggerFactory.getLogger(JackpotHeartBeatEventEmitter.class);
 
 
@@ -40,12 +41,12 @@ public class JackpotHeartBeatEventEmitter {
     @Scheduled(fixedRate = 60000)
     public void broadcastUpdateJackpotDisplayHeartBeat() {
         try {
-            Long currentAmount = spinService.getCurrentJackpotAmount();
-            Long previousSentAmount = lastSentJackpotAmount.get();
-            if (!Objects.equals(currentAmount, previousSentAmount)) {
+            BigDecimal currentAmount = spinService.getCurrentJackpotAmount();
+            BigDecimal previousSentAmount = lastSentJackpotAmount.get();
+            if (currentAmount.compareTo(previousSentAmount) == 0) {
                 lastSentJackpotAmount.set(currentAmount);
                 logger.info("firing jackpotDisplayHeartBeat {}", currentAmount);
-                messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount));
+                messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount.setScale(2, RoundingMode.FLOOR)));
             }
         } catch (Exception e) {
             logger.error("Error occurred while sending jackpotDisplayHeartBeat: {}", e.getMessage());

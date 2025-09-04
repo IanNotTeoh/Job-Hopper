@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 /**
  * This is a dedicated class for any transactional functions relating to points
  * <p>
@@ -30,14 +32,14 @@ public class PointsTransactionService {
      * @param pointsChange The Long amount that we are changing the points by, which may be negative.
      */
     @Transactional
-    public void changeUserPoints(Long userId, Long pointsChange) {
+    public void changeUserPoints(Long userId, BigDecimal pointsChange) {
         int attempt = 0;
         while (true) {
             try {
                 UserProfile user = userService.getUserById(userId).orElse(null);
                 if (user != null) {
-                    long currentPoints = user.getPoints();
-                    user.setPoints(currentPoints + pointsChange);
+                    BigDecimal currentPoints = user.getPoints();
+                    user.setPoints(currentPoints.add(pointsChange));
                     userService.updateUser(user);
                 }
                 return;
