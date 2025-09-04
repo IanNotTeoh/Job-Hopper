@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -39,7 +40,10 @@ public class GamblingController {
         if (!sessionValidator.isUserLoggedIn(userId)) {
             return "redirect:/login";
         }
-        model.addAttribute("jackpotPoolAmount", NumberFormat.getNumberInstance(Locale.US).format(spinService.getCurrentJackpotAmount()));
+        DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
+        decimalFormat.setMinimumFractionDigits(2);
+        decimalFormat.setMaximumFractionDigits(2);
+        model.addAttribute("jackpotPoolAmount", decimalFormat.format(spinService.getCurrentJackpotAmount()));
         UserProfile user = userService.getUserById(userId).get();
         model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
         model.addAttribute("ticketBalance", user.getTicketBalance());
