@@ -249,8 +249,18 @@ spinForm.addEventListener("submit", async (e) => {
             }
         }
 
+        let message;
+        if (data.appliedWinnings > 0) {
+            message = `You won ${data.appliedWinnings} points!`;
+        } else if (data.appliedWinnings === 0 && data.rawWinnings > 0) {
+            message = `No winnings (you are already at max points).`;
+        } else if (data.appliedWinnings < 0) {
+            message = `You lost ${Math.abs(data.appliedWinnings)} points.`;
+        }
+
         stopPreSpin();
-        resolveToSegment(data.segmentIndex, data.result, data.userPoints, data.userTicketBalance);
+        resolveToSegment(data.segmentIndex, message, data.userPoints, data.userTicketBalance);
+
     } catch (err) {
         stopPreSpin();
         isSpinning = false;

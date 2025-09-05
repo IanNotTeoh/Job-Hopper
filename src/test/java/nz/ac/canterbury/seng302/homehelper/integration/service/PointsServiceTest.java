@@ -29,6 +29,8 @@ import java.util.Optional;
 class PointsServiceTest {
     private static final BigDecimal POSITIVE_VALUE = BigDecimal.valueOf(6);
     private static final BigDecimal NEGATIVE_VALUE = BigDecimal.valueOf(-17);
+    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
+
     private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", BigDecimal.ZERO);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
@@ -206,20 +208,20 @@ class PointsServiceTest {
     @Test
     void TestPointOverflow_NoTraffic_PointsSetToLongMax() throws Exception {
         Long userId = userProfile.getUid();
-        pointsService.changeUserPoints(userId, Long.MAX_VALUE);
+        pointsService.changeUserPoints(userId, MAX_POINTS);
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
-        Assertions.assertEquals(Long.MAX_VALUE, user.get().getPoints());
+        Assertions.assertEquals(0, user.get().getPoints().compareTo(MAX_POINTS));
     }
 
     @Test
     void TestPointsBelowZero_NoTraffic_PointsSetToZero() throws Exception {
         UserProfile userToTest = userRepository.findById(userProfile.getUid()).orElseThrow();
-        userToTest.setPoints(50L);
+        userToTest.setPoints(BigDecimal.valueOf(50));
         userRepository.save(userToTest);
-        pointsService.changeUserPoints(userToTest.getUid(), -100L);
+        pointsService.changeUserPoints(userToTest.getUid(), BigDecimal.valueOf(-100));
         UserProfile finalUser = userRepository.findById(userToTest.getUid()).orElseThrow();
-        Assertions.assertEquals(0L, finalUser.getPoints());
+        Assertions.assertEquals(0, finalUser.getPoints().compareTo(BigDecimal.ZERO));
     }
 }

@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  */
 @Service
 public class PointsTransactionService {
-
+    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
     private static final int MAX_RETRIES = 5;
     private final UserService userService;
 
@@ -40,18 +40,16 @@ public class PointsTransactionService {
                 UserProfile user = userService.getUserById(userId).orElse(null);
                 if (user != null) {
                     BigDecimal currentPoints = user.getPoints();
-                    try {
-                        BigDecimal newPoints = currentPoints.add(pointsChange);
-                        if(newPoints.compareTo(BigDecimal.ZERO) < 0) {
-                            user.setPoints(BigDecimal.ZERO);
-                        }  else{
-                            user.setPoints(newPoints);
-                        }
-                    } catch (ArithmeticException e) {
-                        // TODO: We need a maximum number value to put here! Currently leaving points untouched for such operations
-                        //user.setPoints(Long.MAX_VALUE);
+                    BigDecimal newPoints = currentPoints.add(pointsChange);
+                    if (newPoints.compareTo(BigDecimal.ZERO) < 0) {
+                        user.setPoints(BigDecimal.ZERO);
+                    } else if (newPoints.compareTo(MAX_POINTS) > 0) {
+                        user.setPoints(MAX_POINTS);
+                    } else {
+                        user.setPoints(newPoints);
                     }
                     userService.updateUser(user);
+
                 }
                 return;
             } catch (OptimisticLockException e) {

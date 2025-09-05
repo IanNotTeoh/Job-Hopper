@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class JackpotTransactionService {
     private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
     private static final int MAX_RETRIES = 5;
-
+    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
     private final JackpotRepository jackpotRepository;
 
     @Autowired
@@ -47,17 +47,16 @@ public class JackpotTransactionService {
         while (true) {
             try {
                 Jackpot j = jackpotRepository.findForUpdate(JACKPOT_GLOBAL_KEY).orElseThrow();
-                try {
-                    Long newPoints = Math.addExact(j.getAmount(), delta);
-                    if(newPoints < 0) {
-                        j.setAmount(0L);
-                    }  else{
-                        j.setAmount(newPoints);
+
+                    BigDecimal newAmount = j.getAmount().add(delta);
+                    if (newAmount.compareTo(BigDecimal.ZERO) < 0) {
+                        j.setAmount(BigDecimal.ZERO);
+                    } else if (newAmount.compareTo(MAX_POINTS) > 0) {
+                        j.setAmount(MAX_POINTS);
+                    } else {
+                        j.setAmount(newAmount);
                     }
-                } catch (ArithmeticException e) {
-                    j.setAmount(Long.MAX_VALUE);
-                }
-                return j.getAmount();
+                    return j.getAmount();
             } catch (PessimisticLockException | LockTimeoutException e) {
                 if (++attempt > MAX_RETRIES) throw e;
                 try {

@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 public class JackpotTransactionServiceTest {
     private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
     private static final BigDecimal JACKPOT_STARTING_VALUE = BigDecimal.valueOf(10000L);
-
+    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
     @Autowired
     private JackpotTransactionService jackpotTransactionService;
     @Autowired
@@ -95,22 +95,22 @@ public class JackpotTransactionServiceTest {
     @Test
     void TestJackpotOverflow_NoTraffic_JackpotSetToLongMax() throws Exception {
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-        jackpot.setAmount(Long.MAX_VALUE - 100);
+        jackpot.setAmount(MAX_POINTS.subtract(BigDecimal.valueOf(100)));
         jackpotRepository.save(jackpot);
-        jackpotTransactionService.addToPool(200L);
-        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
-        Assertions.assertEquals(Long.MAX_VALUE, finalAmount);
+        jackpotTransactionService.addToPool(BigDecimal.valueOf(200));
+        BigDecimal finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0, finalAmount.compareTo(MAX_POINTS));
     }
 
     @Test
     void TestJackpotOverflow_HighTraffic_JackpotSetToLongMax() throws Exception {
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-        jackpot.setAmount(Long.MAX_VALUE - 500);
+        jackpot.setAmount(MAX_POINTS.subtract(BigDecimal.valueOf(500)));
         jackpotRepository.save(jackpot);
 
         final int threads = 32;
         final int opsPerThread = 200;
-        final long amountToAdd = 1L;
+        final BigDecimal amountToAdd = BigDecimal.valueOf(1);
 
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch ready = new CountDownLatch(threads);
@@ -146,29 +146,29 @@ public class JackpotTransactionServiceTest {
         done.await(30, TimeUnit.SECONDS);
         pool.shutdownNow();
         Assertions.assertTrue(failures.isEmpty());
-        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
-        Assertions.assertEquals(Long.MAX_VALUE, finalAmount);
+        BigDecimal finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0, finalAmount.compareTo(MAX_POINTS));
     }
 
     @Test
     void TestJackpotBelowZero_NoTraffic_JackpotSetToZero() throws Exception {
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-        jackpot.setAmount(100L);
+        jackpot.setAmount(BigDecimal.valueOf(100));
         jackpotRepository.save(jackpot);
-        jackpotTransactionService.addToPool(-200L);
-        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
-        Assertions.assertEquals(0L, finalAmount);
+        jackpotTransactionService.addToPool(BigDecimal.valueOf(-200));
+        BigDecimal finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0, finalAmount.compareTo(BigDecimal.ZERO));
     }
 
     @Test
     void TestJackpotBelowZero_HighTraffic_JackpotSetToZero() throws Exception {
         Jackpot jackpot = jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseThrow();
-        jackpot.setAmount(5000L);
+        jackpot.setAmount(BigDecimal.valueOf(5000));
         jackpotRepository.save(jackpot);
 
         final int threads = 32;
         final int opsPerThread = 200;
-        final long amountToSubtract = -1L;
+        final BigDecimal amountToSubtract = BigDecimal.valueOf(-1);
 
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch ready = new CountDownLatch(threads);
@@ -202,7 +202,7 @@ public class JackpotTransactionServiceTest {
         done.await(30, TimeUnit.SECONDS);
         pool.shutdownNow();
         Assertions.assertTrue(failures.isEmpty());
-        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
-        Assertions.assertEquals(0L, finalAmount);
+        BigDecimal finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0, finalAmount.compareTo(BigDecimal.ZERO));
     }
 }
