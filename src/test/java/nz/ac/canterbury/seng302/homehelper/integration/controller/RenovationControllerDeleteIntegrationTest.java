@@ -123,7 +123,8 @@ class RenovationControllerDeleteIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNull(modelRecords);
-        Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
+        Assertions.assertNull(renovationService.getRenovationRecord(userRecord.getName(),
+                Math.toIntExact(userRecord.getRenovationId())));
     }
 
     @Test

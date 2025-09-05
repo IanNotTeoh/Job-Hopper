@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 public class ProfileControllerUpdatePasswordIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
+    UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat+" + System.nanoTime() + "@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
@@ -89,7 +89,6 @@ public class ProfileControllerUpdatePasswordIntegrationTest {
         mockMvc.perform(get("/profile/edit-profile/update-password/999"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
-        userRepository.deleteAll();
     }
 
     @Test

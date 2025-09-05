@@ -36,14 +36,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  class ProfileControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
+    UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat+" + System.nanoTime() + "@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     @Autowired
-    private final AuthenticationManager authenticationManager;
+    private AuthenticationManager authenticationManager;
     private UserProfile user2;
     private Job createdJob;
     private JobPosting jobPosting;
-    @Autowired
-    private AuthenticationManager authenticationManager;
     @Autowired
     private MockMvc mockMvc;
     @MockBean
@@ -83,21 +81,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         return userService.addUser(user2);
     }
 
-    private JobPosting addRenovstionAndPostedJobToUser1(UserProfile user) {
-        RenovationRecord renovationRecord = new RenovationRecord("Home", "this is new", user);
-
-    private void addRenovstionAndPostedJobToUser1() {
+    private JobPosting addRenovstionAndPostedJobToUser1() {
         RenovationRecord renovationRecord = new RenovationRecord("Home", "this" +
                 " is new", validUser);
         renovationService.addRenovationRecord(renovationRecord);
-        Job createdJob = jobService.createJob("job1", "this is a job", new ArrayList<>(), String.valueOf(LocalDate.now().plusDays(10)), renovationRecord);
-        return jobPostingService.createJobPosting(createdJob, 2, 1);
         createdJob = jobService.createJob("job1", "this is a job",
                 new ArrayList<>(),
                 String.valueOf(LocalDate.now().plusDays(10)), renovationRecord);
 
-        jobPosting = jobPostingService.createJobPosting(createdJob, 2, BigDecimal.ONE);
+        return jobPostingService.createJobPosting(createdJob, 2, BigDecimal.ONE);
     }
+
 
     @Test
     void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
@@ -162,7 +156,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     @Test
      void ViewUserProfile_FromJobPosting_UserLoggedIn_ApplicantProfileShownWithBackLink() throws Exception {
         UserProfile jobOwner = saveUser1();
-        JobPosting jobPosting = addRenovstionAndPostedJobToUser1(jobOwner);
+        JobPosting jobPosting = addRenovstionAndPostedJobToUser1();
         UserProfile applicant = saveUser2();
         jobApplicationService.createApplication(jobPosting.getJobPostingId(), "please hire me", applicant.getUid());
         String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
@@ -180,11 +174,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     @Test
      void ViewUserProfile_FromJobPosting_UserLoggedIn_OwnerJobShownWithoutBackLink_() throws Exception {
         UserProfile jobOwner = saveUser1();
-        JobPosting jobPosting = addRenovstionAndPostedJobToUser1(jobOwner);
+        JobPosting jobPosting = addRenovstionAndPostedJobToUser1();
         UserProfile applicant = saveUser2();
         jobApplicationService.createApplication(jobPosting.getJobPostingId(), "please hire me", applicant.getUid());
         String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
-
         mockMvc.perform(get("/profile/" + jobOwner.getUid())
                         .header("Referer", refererUrl))
                 .andExpect(status().isOk())

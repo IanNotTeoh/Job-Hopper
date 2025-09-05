@@ -125,7 +125,7 @@ class RenovationControllerAllIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
-        Assertions.assertEquals(1L, modelRecords.getFirst().getRenovationId());
+        Assertions.assertEquals(userRecord.getRenovationId(), modelRecords.getFirst().getRenovationId());
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
         Assertions.assertEquals(modelRecords.getFirst().getDescription(), userRecord.getDescription());
     }
