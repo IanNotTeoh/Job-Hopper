@@ -43,12 +43,13 @@ public class PointsTransactionService {
                     try {
                         BigDecimal newPoints = currentPoints.add(pointsChange);
                         if(newPoints.compareTo(BigDecimal.ZERO) < 0) {
-                            user.setPoints(0L);
+                            user.setPoints(BigDecimal.ZERO);
                         }  else{
                             user.setPoints(newPoints);
                         }
                     } catch (ArithmeticException e) {
-                        user.setPoints(Long.MAX_VALUE);
+                        // TODO: We need a maximum number value to put here! Currently leaving points untouched for such operations
+                        //user.setPoints(Long.MAX_VALUE);
                     }
                     userService.updateUser(user);
                 }
