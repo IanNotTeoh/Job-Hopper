@@ -16,16 +16,16 @@
 
         <!-- Top Buttons -->
         <div class="mb-3 border-bottom pb-2 d-flex justify-content-between mt-3">
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary"
+            <a class="btn custom-cancel-button-outline btn-md" id="outlinePrimary"
                th:href="@{/main}" th:if="${!fromJobDetail}">
                 &lt; Return to main
             </a>
-            <a class="btn btn-md btn-outline-primary" id="outlinePrimary2"
+            <a class="btn custom-cancel-button-outline btn-md" id="outlinePrimary2"
                th:if="${fromJobDetail}"
                th:href="${backLink}">
                 &lt; Return to Job
             </a>
-            <a class="btn btn-md btn-outline-primary" id="secondary"
+            <a class="btn custom-secondary-button btn-md" id="secondary"
                th:if="${myProfile}" th:href="@{/profile/redirect-edit-profile}">
                 <svg class="bi bi-pencil-square me-2" fill="currentColor"
                      height="25" viewBox="0 0 16 16"
@@ -40,8 +40,8 @@
         </div>
         <!-- Tabs -->
         <div class="row">
-            <div class="col-12 col-md-3 mb-3 mb-md-0">
-                <div class="nav nav-pills flex-row flex-md-column w-100" id="v-pills-tab" role="tablist">
+            <div class="col-12 col-md-2 mb-3 mb-md-0">
+                <div class="nav nav-tabs flex-row flex-sm-column w-60" id="v-pills-tab" role="tablist">
                     <a aria-controls="v-pills-home" aria-selected="true"
                        class="nav-link active flex-fill text-center" data-bs-toggle="pill" href="#v-pills-home"
                        id="v-pills-home-tab" role="tab">Profile</a>
