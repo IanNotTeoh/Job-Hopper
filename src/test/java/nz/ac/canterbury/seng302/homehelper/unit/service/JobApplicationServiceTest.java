@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,9 +32,9 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_NoError_shouldReturnId() {
-        UserProfile user = new UserProfile("Kat", "irish", "kir@gamil.com", "1234Test!", 50L);
+        UserProfile user = new UserProfile("Kat", "irish", "kir@gamil.com", "1234Test!", BigDecimal.valueOf(50));
         Job job = new Job();
-        JobPosting jobPosted = new JobPosting(job, 3, 2);
+        JobPosting jobPosted = new JobPosting(job, 3, BigDecimal.valueOf(2));
         when(userRepository.findById(2L)).thenReturn(Optional.of(user));
         when(jobPostingRepository.findJobPostingByJobId(1L)).thenReturn(Optional.of(jobPosted));
 
@@ -54,7 +55,7 @@ class JobApplicationServiceTest {
     void createApplication_userNotFound_shouldThrowException() {
 
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
-        when(jobPostingRepository.findById(100L)).thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
+        when(jobPostingRepository.findById(100L)).thenReturn(Optional.of(new JobPosting(new Job(), 3, BigDecimal.valueOf(2))));
 
         JobApplicationService service = new JobApplicationService(jobApplicationRepository, jobPostingRepository, userRepository, userService, sendEmailService, events);
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.createApplication(100L, "message", 1L));
@@ -63,7 +64,7 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_jobPostingNotFound_shouldThrowException() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(new UserProfile("Kat", "Irish", "kat@gmail.com", "1234Test!", 50L)));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(new UserProfile("Kat", "Irish", "kat@gmail.com", "1234Test!", BigDecimal.valueOf(50))));
         when(jobPostingRepository.findById(100L)).thenReturn(Optional.empty());
 
         JobApplicationService service = new JobApplicationService(

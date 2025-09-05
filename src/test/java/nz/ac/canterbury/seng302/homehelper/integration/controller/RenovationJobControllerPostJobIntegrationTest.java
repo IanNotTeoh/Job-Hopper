@@ -24,12 +24,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.util.AssertionErrors.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,10 +41,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationJobControllerPostJobIntegrationTest {
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, 50L);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", validUserPassword, BigDecimal.valueOf(50));
     private MockMvc mockMvc;
     @Autowired
     private UserRepository userRepository;
@@ -131,7 +134,8 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("jobPoints", testPoints)
                         .param("numWorkers", testWorkers)
                         .param("suburb", "Somewhere in Nevada")
-                        .param("city", "Nevada Central"))
+                        .param("city", "Nevada Central")
+                        .param("jobDate", "31/12/2080"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("postJob"))
                 .andExpect(model().attribute("displayConfirmation", true))
@@ -152,12 +156,13 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("jobPoints", testPoints)
                         .param("numWorkers", testWorkers)
                         .param("suburb", "Somewhere in Nevada")
-                        .param("city", "Nevada Central"))
+                        .param("city", "Nevada Central")
+                        .param("jobDate", "31/12/2080"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(testJobPosting);
-        Assertions.assertEquals(testJobPosting.get().getPointValue(), Integer.parseInt(testPoints));
+        Assertions.assertEquals(testJobPosting.get().getPointValue(), new BigDecimal(testPoints).setScale(2, RoundingMode.UNNECESSARY));
         Assertions.assertEquals(testJobPosting.get().getRequestedPeople(), Integer.parseInt(testWorkers));
     }
 
@@ -278,7 +283,8 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("jobPoints", testPoints)
                         .param("numWorkers", testWorkers)
                         .param("suburb", "Somewhere in Nevada")
-                        .param("city", "Nevada Central"))
+                        .param("city", "Nevada Central")
+                        .param("jobDate", "31/12/2080"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
@@ -353,12 +359,10 @@ class RenovationJobControllerPostJobIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        String testPoints = "49";
         String testWorkers = "53";
 
         int jobWorkers = Integer.parseInt(testWorkers.trim());
-        int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
+        jobPostingService.createJobPosting(testJob, jobWorkers, BigDecimal.valueOf(49));
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -377,12 +381,10 @@ class RenovationJobControllerPostJobIntegrationTest {
         userRepository.save(validUser);
         renovationService.newRenovationRecord(renovationRecord);
         jobRepository.save(testJob);
-        String testPoints = "49";
         String testWorkers = "53";
 
         int jobWorkers = Integer.parseInt(testWorkers.trim());
-        int pointValue = Integer.parseInt(testPoints.trim());
-        jobPostingService.createJobPosting(testJob, jobWorkers, pointValue);
+        jobPostingService.createJobPosting(testJob, jobWorkers, BigDecimal.valueOf(49));
 
         Optional<JobPosting> presentJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(presentJobPosting);
@@ -393,6 +395,7 @@ class RenovationJobControllerPostJobIntegrationTest {
         Optional<JobPosting> deletedJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertTrue(deletedJobPosting.isPresent());
     }
+
     @Test
     void testSubmitPostJobForm_WithOutEnoughPoint_ErrorMessageShow() throws Exception {
         saveUser(validUser);
@@ -410,7 +413,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(view().name("postJob"))
                 .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "You do not have enough points"));
-        Assertions.assertTrue(userService.getUserById(validUser.getUid()).get().getPoints()==50L );
+        Assertions.assertEquals(0, userService.getUserById(validUser.getUid()).get().getPoints().compareTo(BigDecimal.valueOf(50)));
     }
 
     @Test
@@ -431,6 +434,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(model().attributeExists(JOB_POINTS_ERROR_ATTRIBUTE))
                 .andExpect(model().attribute(JOB_POINTS_ERROR_ATTRIBUTE, "Number of points contains invalid characters."));
     }
+
     @Test
     void testSubmitPostJobForm_WithOutEnoughPointAndCharacterWorker_ErrorMessageShow() throws Exception {
         saveUser(validUser);
@@ -449,6 +453,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(model().attributeExists(JOB_NUM_WORKERS_ERROR_ATTRIBUTE))
                 .andExpect(model().attribute(JOB_NUM_WORKERS_ERROR_ATTRIBUTE, "Number of people must be an integer."));
     }
+
     @Test
     void testSubmitPostJobForm_WithEnoughPoint_NoErrorMessageShow() throws Exception {
         saveUser(validUser);
@@ -462,10 +467,87 @@ class RenovationJobControllerPostJobIntegrationTest {
                         .param("jobPoints", testPoints)
                         .param("numWorkers", testWorkers)
                         .param("suburb", "Somewhere in Nevada")
-                        .param("city", "Nevada Central").with(csrf()))
+                        .param("city", "Nevada Central")
+                        .param("jobDate", "31/12/2080").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
-        long points = userRepository.findById(validUser.getUid()).orElseThrow().getPoints();
-        Assertions.assertEquals(26L, points, "User should be deducted 24 points");
+        BigDecimal points = userRepository.findById(validUser.getUid()).orElseThrow().getPoints();
+        Assertions.assertEquals(0, points.compareTo(new BigDecimal(26)), "User should be deducted 24 points");
+    }
+
+    @Test
+    void testGetPostJobForm_JobHasFutureDate_DateFormPrefilledAndLocked() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+
+        LocalDate futureDate = LocalDate.now().plusDays(10);
+        testJob.setDate(futureDate);
+        jobRepository.save(testJob);
+
+        mockMvc.perform(get("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("editableDate", false))
+                .andExpect(model().attribute("jobDate", futureDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+    }
+
+    @Test
+    void testSubmitPostJobForm_DateInputInPast_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "37";
+        String testWorkers = "41";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("jobDate", "02/02/2000"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR));
+    }
+
+    @Test
+    void testSubmitPostJobForm_InvalidDateInput_ReturnsError() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "37";
+        String testWorkers = "41";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("jobDate", "02/02"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("postJob"))
+                .andExpect(model().attribute("displayConfirmation", false))
+                .andExpect(model().attribute("isPosted", false))
+                .andExpect(model().attribute(RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT));
+    }
+
+    @Test
+    void testSubmitPostJobForm_ValidDate_DateIsAddedToDatabase() throws Exception {
+        saveUser(validUser);
+        renovationService.newRenovationRecord(renovationRecord);
+        jobRepository.save(testJob);
+        String testPoints = "2";
+        String testWorkers = "23";
+
+        mockMvc.perform(post("/job/post/{userId}/{jobId}/confirm", validUser.getUid(), testJob.getJobId())
+                        .param("jobPoints", testPoints)
+                        .param("numWorkers", testWorkers)
+                        .param("suburb", "Somewhere in Nevada")
+                        .param("city", "Nevada Central")
+                        .param("jobDate", "02/02/2100"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
+        Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
+        Assertions.assertTrue(testJobPosting.isPresent());
+        LocalDate date = testJobPosting.get().getAssociatedJob().getDueDate();
+        Assertions.assertEquals("2100-02-02", date.toString());
     }
 }

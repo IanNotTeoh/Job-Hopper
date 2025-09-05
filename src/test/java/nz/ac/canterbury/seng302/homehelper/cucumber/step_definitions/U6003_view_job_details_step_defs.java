@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -75,7 +76,7 @@ public class U6003_view_job_details_step_defs {
     public void i_am_logged_in_as_a_user_with_renovation_that_has_a_job() throws Exception {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
-        UserProfile validUser = new UserProfile("John", "Cucumber", "test@gmail.com", "1234Test!", 50L);
+        UserProfile validUser = new UserProfile("John", "Cucumber", "test@gmail.com", "1234Test!", BigDecimal.valueOf(50));
         cucumberTestContext.currentUser = userService.addUser(validUser);
         SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken("test@gmail.com", "1234Test!")));
 

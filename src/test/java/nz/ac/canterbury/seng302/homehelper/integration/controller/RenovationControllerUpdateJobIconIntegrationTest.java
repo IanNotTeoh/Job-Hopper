@@ -20,6 +20,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+
 import java.util.List;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -74,7 +76,7 @@ class RenovationControllerUpdateJobIconIntegrationTest {
         }
         String uniqueEmail = "renconupdjobicointtest+" + java.util.UUID.randomUUID() + "@gmail.com";
         currentUserProfile = userRepository.save(new UserProfile("Job", "Tester", uniqueEmail,
-                VALID_USER_PASSWORD, 50L));
+                VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
         saveRecordWithJob(currentUserProfile);
     }
 

@@ -9,7 +9,7 @@ let reconnectDelay = 500;
 
 function updateJackpotDisplay(amountToDisplay) {
     console.log("updating jackpot display")
-    const currentValue = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
+    const currentValue = parseFloat(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
     const targetValue = Number(amountToDisplay) || 0;
     gsap.killTweensOf(jackpotPoolText);
     const obj = {val: currentValue};
@@ -19,7 +19,10 @@ function updateJackpotDisplay(amountToDisplay) {
         duration: 1.5,
         ease: "power2.out",
         onUpdate: () => {
-            jackpotPoolText.textContent = Math.round(obj.val).toLocaleString();
+            jackpotPoolText.textContent = obj.val.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
         }
     });
 }

@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -45,7 +46,7 @@ class RenovationJobControllerNewIntegrationTest {
     private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     String currentDir = new File(System.getProperty("user.dir")).getAbsolutePath();
     private MockMvc mockMvc;
@@ -114,7 +115,7 @@ class RenovationJobControllerNewIntegrationTest {
     @Test
     void testAddJob_UnownedRecord_ReturnsAddJobPage() throws Exception {
         saveUser();
-        UserProfile userNathan = new UserProfile("Nathan", "Surname", "another@example.com", "1234Test!", 50L);
+        UserProfile userNathan = new UserProfile("Nathan", "Surname", "another@example.com", "1234Test!", BigDecimal.valueOf(50));
         userRepository.save(userNathan);
         renovationService.newRenovationRecord(new RenovationRecord("Nathan's Renovation", "Mine!", userNathan));
         RenovationRecord nathansRecord = renovationService.getRenovationRecord("Nathan's Renovation", userNathan.getUid().intValue());

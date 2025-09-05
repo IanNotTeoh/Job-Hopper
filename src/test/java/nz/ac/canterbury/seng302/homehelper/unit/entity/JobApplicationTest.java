@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.JobApplication;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -11,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class JobApplicationTest {
     @Test
     void testJobApplicationMessage() {
-        UserProfile user = new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", 50L);
+        UserProfile user = new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", BigDecimal.valueOf(50));
         JobApplication application = new JobApplication(user, "please hire me");
         assertEquals("please hire me", application.getApplicationMessage());
         application.setApplicationMessage(
@@ -21,7 +23,7 @@ class JobApplicationTest {
 
     @Test
     void testJobApplication_noMessage() {
-        UserProfile user = new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", 50L);
+        UserProfile user = new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", BigDecimal.valueOf(50));
         JobApplication application = new JobApplication(user);
         assertNull(application.getApplicationMessage());
     }

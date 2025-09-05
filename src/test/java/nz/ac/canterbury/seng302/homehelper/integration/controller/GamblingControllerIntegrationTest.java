@@ -15,6 +15,9 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -22,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class GamblingControllerIntegrationTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
-    private static final Long USER_POINTS = 50L;
+    private static final BigDecimal USER_POINTS = BigDecimal.valueOf(50L);
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -74,6 +77,6 @@ class GamblingControllerIntegrationTest {
         mockMvc.perform(get("/jackpot/{id}", user.getUid()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("jackpot"))
-                .andExpect(model().attribute("pointBalance", user.getPoints()));
+                .andExpect(model().attribute("pointBalance", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
     }
 }

@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.util.Random;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.NOT_LOGGED_IN;
@@ -44,7 +45,7 @@ class GamblingLogicControllerTest {
 
     @Test
     void TestSpin_UserNotLoggedIn_ErrorReturned() throws Exception {
-        SpinRequest spinRequest = new SpinRequest(50L, random.nextLong(50L, 100L));
+        SpinRequest spinRequest = new SpinRequest(BigDecimal.valueOf(50L), random.nextLong(50L, 100L));
         MvcResult mvcResult = mockMvc.perform(post("/spin")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(spinRequest)))

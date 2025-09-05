@@ -14,7 +14,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-public class TempUserRepositoryTest {
+class TempUserRepositoryTest {
 
     // Injecting the dependencies of the following auto wired beans into this test file
     @Autowired
@@ -27,7 +27,7 @@ public class TempUserRepositoryTest {
     private JavaMailSender javaMailSender;
 
     @Test
-    public void FindByUniqueCode_ValidUniqueCode_ReturnsCorrectTempUser() {
+    void FindByUniqueCode_ValidUniqueCode_ReturnsCorrectTempUser() {
         TempUser user = new TempUser("Alice", "Doe", "alice@example.com", "password123");
         Integer uniqueCode = tempUserService.createUniqueSignupCode();
         user.setUniqueCode(uniqueCode);
@@ -39,8 +39,8 @@ public class TempUserRepositoryTest {
     }
 
     @Test
-    public void ClearUniqueCode_UserWithUniqueCode_TempUserIsDeleted() {
-        TempUser user = new TempUser("Bob","Doe", "bob@example.com",
+    void ClearUniqueCode_UserWithUniqueCode_TempUserIsDeleted() {
+        TempUser user = new TempUser("Bob", "Doe", "bob@example.com",
                 "SecurePassword123");
         Integer uniqueCode = tempUserService.createUniqueSignupCode();
         user.setUniqueCode(uniqueCode);

@@ -12,6 +12,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,7 +25,7 @@ import java.util.concurrent.TimeUnit;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public class JackpotTransactionServiceTest {
     private static final String JACKPOT_GLOBAL_KEY = "GLOBAL_JACKPOT";
-    private static final Long JACKPOT_STARTING_VALUE = 10000L;
+    private static final BigDecimal JACKPOT_STARTING_VALUE = BigDecimal.valueOf(10000L);
 
     @Autowired
     private JackpotTransactionService jackpotTransactionService;
@@ -61,7 +62,7 @@ public class JackpotTransactionServiceTest {
                     start.await();
                     for (int i = 0; i < opsPerThread; i++) {
                         try {
-                            jackpotTransactionService.addToPool(addOneToJackpotPerThread);
+                            jackpotTransactionService.addToPool(BigDecimal.valueOf(addOneToJackpotPerThread));
                         } catch (Throwable ex) {
                             failures.add(ex);
                         }
@@ -81,13 +82,13 @@ public class JackpotTransactionServiceTest {
 
         Assertions.assertTrue(failures.isEmpty(), failures.toString());
 
-        long finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
-        Assertions.assertEquals(expectedAmountAddedToJackpot + JACKPOT_STARTING_VALUE, finalAmount);
+        BigDecimal finalAmount = jackpotTransactionService.getCurrentJackpotAmount();
+        Assertions.assertEquals(0, BigDecimal.valueOf(expectedAmountAddedToJackpot).add(JACKPOT_STARTING_VALUE).compareTo(finalAmount));
     }
 
     @Test
     void TestResetJackpotPool_NoTraffic_JackpotResetToZero() throws Exception {
-        Assertions.assertEquals(JACKPOT_STARTING_VALUE, jackpotTransactionService.getJackpotCountAndResetToZero());
-        Assertions.assertEquals(0, jackpotTransactionService.getCurrentJackpotAmount());
+        Assertions.assertEquals(0, JACKPOT_STARTING_VALUE.compareTo(jackpotTransactionService.getJackpotCountAndResetToZero()));
+        Assertions.assertEquals(0, jackpotTransactionService.getCurrentJackpotAmount().compareTo(BigDecimal.ZERO));
     }
 }

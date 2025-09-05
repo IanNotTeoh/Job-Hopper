@@ -24,6 +24,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -72,7 +73,7 @@ public class U12_delete_record_step_defs {
     public void loggedInWithEmailAndPassword(String email, String password) {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
-        UserProfile validUser = new UserProfile("John", "Cucumber", email, password, 50L);
+        UserProfile validUser = new UserProfile("John", "Cucumber", email, password, BigDecimal.valueOf(50));
         savedUser = userService.addUser(validUser);
         SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, password)));
 

@@ -2,10 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import org.junit.jupiter.api.Assertions;
 import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -33,7 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  class ProfileControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
+    @Autowired
+    private final AuthenticationManager authenticationManager;
     private UserProfile user2;
     private Job createdJob;
     private JobPosting jobPosting;
@@ -73,20 +78,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     private UserProfile saveUser2() {
-        UserProfile user2 = new UserProfile("Kay", "Smith", "ksmith@gmail.com", "P4$$word", 50L);
+        UserProfile user2 = new UserProfile("Kay", "Smith", "ksmith@gmail.com", "P4$$word", BigDecimal.valueOf(50));
         user2.grantAuthority("ROLE_USER");
         return userService.addUser(user2);
     }
 
     private JobPosting addRenovstionAndPostedJobToUser1(UserProfile user) {
         RenovationRecord renovationRecord = new RenovationRecord("Home", "this is new", user);
+
+    private void addRenovstionAndPostedJobToUser1() {
+        RenovationRecord renovationRecord = new RenovationRecord("Home", "this" +
+                " is new", validUser);
         renovationService.addRenovationRecord(renovationRecord);
         Job createdJob = jobService.createJob("job1", "this is a job", new ArrayList<>(), String.valueOf(LocalDate.now().plusDays(10)), renovationRecord);
         return jobPostingService.createJobPosting(createdJob, 2, 1);
+        createdJob = jobService.createJob("job1", "this is a job",
+                new ArrayList<>(),
+                String.valueOf(LocalDate.now().plusDays(10)), renovationRecord);
+
+        jobPosting = jobPostingService.createJobPosting(createdJob, 2, BigDecimal.ONE);
     }
 
     @Test
-     void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
+    void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
         mockMvc.perform(get("/redirect-user-profile"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/login"));
@@ -126,8 +140,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 .andExpect(model().attribute("myProfile", true));
 
     }
+
     @Test
-     void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
+    void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
         saveUser1();
         UserProfile savedUser = saveUser2();
         System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
@@ -143,6 +158,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 .andExpect(model().attribute("fromJobDetail", false)); // not
         // back to renovation page
     }
+
     @Test
      void ViewUserProfile_FromJobPosting_UserLoggedIn_ApplicantProfileShownWithBackLink() throws Exception {
         UserProfile jobOwner = saveUser1();
@@ -160,6 +176,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 .andExpect(model().attribute("backLink", refererUrl + "#viewApplicants"));
 
     }
+
     @Test
      void ViewUserProfile_FromJobPosting_UserLoggedIn_OwnerJobShownWithoutBackLink_() throws Exception {
         UserProfile jobOwner = saveUser1();

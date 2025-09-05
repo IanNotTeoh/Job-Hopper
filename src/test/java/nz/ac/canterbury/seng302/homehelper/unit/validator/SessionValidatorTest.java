@@ -15,13 +15,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 
 @Import(SessionValidator.class)
 class SessionValidatorTest {
     private final String validUserPassword1 = "Password123!";
-    private final UserProfile validUser1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", validUserPassword1, 50L);
+    private final UserProfile validUser1 = new UserProfile("Jane", "Doe", "Jane_Doe@gmail.com", validUserPassword1, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecord = new RenovationRecord("Kitchen Reno", "Description", validUser1);
     private final Job mockJob = new Job("Kitchen demo", "description", LocalDate.now().plusDays(1), renovationRecord);
 

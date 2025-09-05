@@ -28,7 +28,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -192,6 +194,7 @@ public class U60011_notifications_step_defs {
                                         .param("numWorkers", "1")
                                         .param("suburb", "sub")
                                         .param("city", "burb")
+                                        .param("jobDate", LocalDate.now().plusDays(10).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                         )
                         .andExpect(status().is3xxRedirection())
                         .andExpect(redirectedUrl("/renovation/" + cucumberTestContext.ownerId + "/job/" + jobId))
