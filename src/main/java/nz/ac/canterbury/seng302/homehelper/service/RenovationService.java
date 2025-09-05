@@ -65,8 +65,19 @@ public class RenovationService {
      * @param uid  uid
      * @return the renovation record, if none found, returns null
      */
-    public RenovationRecord getRenovationRecord(String name, int uid) {
+    public RenovationRecord getRenovationRecordByNameAndId(String name, int uid) {
         Optional<RenovationRecord> renovationRecord = this.renovationRepository.findRecordByNameAndUid(name, (long) uid);
+        return renovationRecord.orElse(null);
+    }
+
+    /**
+     * Fetch renovation record by its id
+     *
+     * @param id the id associated with the record
+     * @return the renovation record, if none found, returns null
+     */
+    public RenovationRecord getRenovationRecordById(long id) {
+        Optional<RenovationRecord> renovationRecord = this.renovationRepository.findById(id);
         return renovationRecord.orElse(null);
     }
 

@@ -22,7 +22,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.math.BigDecimal;
@@ -114,7 +113,7 @@ class RenovationControllerDeleteIntegrationTest {
     void DeleteRenovation_UserIsValid_DeleteRenovation() throws Exception {
         RenovationRecord userRecord = saveRecords(currentUserProfile);
 
-        Assertions.assertNotNull(renovationService.getRenovationRecord(userRecord.getName(), Math.toIntExact(userRecord.getRenovationId())));
+        Assertions.assertNotNull(renovationService.getRenovationRecordById(userRecord.getRenovationId()));
         MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete/" + userRecord.getRenovationId()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/redirect-all-renovations"))
@@ -123,12 +122,16 @@ class RenovationControllerDeleteIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNull(modelRecords);
-        Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
+        Assertions.assertNull(renovationService.getRenovationRecordByNameAndId("Record1", 1));
     }
 
     @Test
-    @Transactional
     void deletingRenovationRecord_cascadesToJobsAndApplications() {
+        long beforeRenovations = renovationRepository.count();
+        long beforeJobs = jobRepository.count();
+        long beforePostings = jobPostingRepository.count();
+        long beforeApplications = jobApplicationRepository.count();
+
         RenovationRecord records = new RenovationRecord("Record1", "A record", currentUserProfile);
         records = renovationService.addRenovationRecord(records);
 
@@ -139,15 +142,17 @@ class RenovationControllerDeleteIntegrationTest {
         jobRepository.save(job);
         JobPosting jobPosting = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(3));
         jobApplicationService.createApplication(jobPosting.getJobPostingId(), "message", currentUserProfile.getUid());
-        assertEquals(1, jobRepository.count());
-        assertEquals(1, jobPostingRepository.count());
-        assertEquals(1, jobApplicationRepository.count());
+
+        assertEquals(beforeJobs + 1, jobRepository.count());
+        assertEquals(beforePostings + 1, jobPostingRepository.count());
+        assertEquals(beforeApplications + 1, jobApplicationRepository.count());
 
         renovationService.deleteRenovationRecord(records.getRenovationId());
 
-        assertEquals(0, renovationRepository.count());
-        assertEquals(0, jobRepository.count());
-        assertEquals(0, jobPostingRepository.count());
-        assertEquals(0, jobApplicationRepository.count());
+        assertEquals(beforeRenovations, renovationRepository.count());
+        assertEquals(beforeJobs, jobRepository.count());
+        assertEquals(beforePostings, jobPostingRepository.count());
+        assertEquals(beforeApplications, jobApplicationRepository.count());
     }
+
 }

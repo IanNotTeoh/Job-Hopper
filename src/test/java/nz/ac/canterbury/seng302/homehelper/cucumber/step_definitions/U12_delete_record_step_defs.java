@@ -103,7 +103,7 @@ public class U12_delete_record_step_defs {
 
     @Then("The renovation record is permanently deleted")
     public void renovationRecordIsPermanentlyDeleted() {
-        Assertions.assertNull(renovationService.getRenovationRecord("My Record", savedUser.getUid().intValue()));
+        Assertions.assertNull(renovationService.getRenovationRecordByNameAndId("My Record", savedUser.getUid().intValue()));
     }
 
     @And("I am redirected back to the My Renovations page")
@@ -127,14 +127,14 @@ public class U12_delete_record_step_defs {
 
     @Then("The renovation record is not deleted")
     public void renovationRecordIsNotDeleted() {
-        Assertions.assertNotNull(renovationService.getRenovationRecord("My Record", savedUser.getUid().intValue()));
+        Assertions.assertNotNull(renovationService.getRenovationRecordByNameAndId("My Record", savedUser.getUid().intValue()));
     }
 
     @Given("The renovation record has been permanently deleted")
     public void renovationRecordAlreadyPermanentlyDeleted() throws Exception {
         result = cucumberTestContext.mockMvc.perform(post("/renovation/" + savedUser.getUid() + "/delete/" + savedRecord.getRenovationId()))
                 .andReturn();
-        Assertions.assertNull(renovationService.getRenovationRecord("My Record", savedUser.getUid().intValue()));
+        Assertions.assertNull(renovationService.getRenovationRecordByNameAndId("My Record", savedUser.getUid().intValue()));
     }
 
     @Then("The deleted renovation record is no longer visible in the list of renovation records")

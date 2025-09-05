@@ -103,7 +103,7 @@ class RenovationControllerNewIntegrationTest {
                 .andExpect(redirectedUrlPattern("/renovation/" + currentUserProfile.getUid() + "/view/*"))
                 .andReturn();
         String redirected = result.getResponse().getRedirectedUrl();
-        RenovationRecord newlyCreatedRecord = renovationService.getRenovationRecord("Greyrats rats", Math.toIntExact(currentUserProfile.getUid()));
+        RenovationRecord newlyCreatedRecord = renovationService.getRenovationRecordByNameAndId("Greyrats rats", Math.toIntExact(currentUserProfile.getUid()));
         String expectedUrl = "/renovation/" + currentUserProfile.getUid() + "/view/" + newlyCreatedRecord.getRenovationId();
         Assertions.assertEquals(expectedUrl, redirected);
     }
@@ -121,9 +121,9 @@ class RenovationControllerNewIntegrationTest {
                         .param("country", "testCountry"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(MockMvcResultMatchers.redirectedUrl("/renovation/" + currentUserProfile.getUid() +
-                        "/view/" + renovationService.getRenovationRecord("record 1", Math.toIntExact(currentUserProfile.getUid())).getRenovationId()));
+                        "/view/" + renovationService.getRenovationRecordByNameAndId("record 1", Math.toIntExact(currentUserProfile.getUid())).getRenovationId()));
         long uid = currentUserProfile.getUid();
-        RenovationRecord testRecord = renovationService.getRenovationRecord("record 1", ((int) uid));
+        RenovationRecord testRecord = renovationService.getRenovationRecordByNameAndId("record 1", ((int) uid));
         Location location = testRecord.getLocation();
         Assertions.assertEquals("testCity", location.getCity());
         Assertions.assertEquals("testAddress", location.getStreetAddress());

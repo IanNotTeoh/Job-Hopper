@@ -118,7 +118,7 @@ class RenovationJobControllerNewIntegrationTest {
         UserProfile userNathan = new UserProfile("Nathan", "Surname", "another@example.com", "1234Test!", BigDecimal.valueOf(50));
         userRepository.save(userNathan);
         renovationService.newRenovationRecord(new RenovationRecord("Nathan's Renovation", "Mine!", userNathan));
-        RenovationRecord nathansRecord = renovationService.getRenovationRecord("Nathan's Renovation", userNathan.getUid().intValue());
+        RenovationRecord nathansRecord = renovationService.getRenovationRecordByNameAndId("Nathan's Renovation", userNathan.getUid().intValue());
 
         mockMvc.perform(get("/renovation/{id}/job/new/{recordId}", validUser.getUid(), nathansRecord.getRenovationId()))
                 .andExpect(status().is3xxRedirection())

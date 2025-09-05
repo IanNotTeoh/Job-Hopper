@@ -111,7 +111,7 @@ class RenovationValidatorTest {
         // Mocking the behavior of renovationRecord and userProfile
         when(renovationRecord.getName()).thenReturn(renovationRecordName);
         when(userProfile.getUid()).thenReturn((long) userId);
-        when(recordService.getRenovationRecord(renovationRecordName, userId)).thenReturn(null);
+        when(recordService.getRenovationRecordByNameAndId(renovationRecordName, userId)).thenReturn(null);
 
         renovationValidator.duplicateRenovationName(renovationRecordName, userId, errors);
         assertTrue(errors.isEmpty(), "Duplicate renovation record should not produce validation errors: " + errors);
@@ -129,7 +129,7 @@ class RenovationValidatorTest {
         // Mock the behavior of recordService to return a non-null record (indicating a duplicate)
         when(renovationRecord.getName()).thenReturn(renovationRecordName);
         when(userProfile.getUid()).thenReturn((long) userId);
-        when(recordService.getRenovationRecord(renovationRecordName, userId)).thenReturn(mockRecord);
+        when(recordService.getRenovationRecordByNameAndId(renovationRecordName, userId)).thenReturn(mockRecord);
 
         renovationValidator.duplicateRenovationName(renovationRecordName, userId, errors);
         assertFalse(errors.isEmpty(), "Received errors: " + errors);

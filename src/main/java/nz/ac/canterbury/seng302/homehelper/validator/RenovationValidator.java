@@ -144,7 +144,7 @@ public class RenovationValidator {
      * @param errors               Map<String, String> of errors
      */
     public void duplicateRenovationName(String renovationRecordName, int uid, Map<String, String> errors) {
-        RenovationRecord renovationRecord = recordService.getRenovationRecord(renovationRecordName, uid);
+        RenovationRecord renovationRecord = recordService.getRenovationRecordByNameAndId(renovationRecordName, uid);
         if (renovationRecord != null) {
             addErrorsToMap(errors, RENOVATION_NAME_ERROR_ATTRIBUTE, PREEXISTING_RENOVATION_NAME);
         }
