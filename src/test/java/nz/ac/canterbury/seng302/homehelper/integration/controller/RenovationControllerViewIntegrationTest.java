@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -22,15 +19,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -41,12 +38,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class RenovationControllerViewIntegrationTest {
 
-    private final String validUserPassword = "Password123!";
-    UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
-    UserProfile savedUser;
+    private static final String VALID_USER_PASSWORD = "Password123!";
+
+    private UserProfile currentUserProfile;
+    private UserProfile otherUserProfile;
+
     @Autowired
     private MockMvc mockMvc;
     @MockBean
@@ -61,7 +60,6 @@ class RenovationControllerViewIntegrationTest {
     private JobRepository jobRepository;
     @Autowired
     private RenovationService renovationService;
-    private RenovationRecord renovationRecord;
     @Autowired
     private UserService userService;
     @Autowired
@@ -70,79 +68,82 @@ class RenovationControllerViewIntegrationTest {
     private JobPostingRepository postingRepository;
 
 
+    public void saveRenovationWithJobs(UserProfile userProfile) {
+        RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
+        renovationRecord.setPublicity(true);
+        Room room1 = new Room("room1", renovationRecord);
+        Room room2 = new Room("room2", renovationRecord);
+        Room room3 = new Room("room3", renovationRecord);
+        List<Room> rooms = List.of(room1, room2, room3);
+        renovationRecord.setRoomsList(rooms);
+
+        renovationRecord = renovationService.newRenovationRecord(renovationRecord);
+        for (int i = 1; i <= 25; i++) {
+            Job job = new Job("Test Job " + i, "description", null, renovationRecord);
+            Job savedJob = jobRepository.save(job);
+            renovationRecord.addJob(savedJob);
+        }
+        renovationService.updateRenovationRecord(renovationRecord);
+    }
+
+
+    private UserProfile saveUser(UserProfile userProfile) {
+        if (userProfile != null &&
+                userProfile.getEmail() != null &&
+                userRepository.findByEmail(userProfile.getEmail()).isPresent()) {
+            return null;
+        }
+
+        String uniqueEmail = "renconvieinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
+        userProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                userProfile.getEmail(), VALID_USER_PASSWORD, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+
+        saveRenovationWithJobs(userProfile);
+        userProfile = userService.getUserById(userProfile.getUid()).orElse(null);
+
+        return userProfile;
+    }
+
+
     @BeforeEach
     void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
+        currentUserProfile = saveUser(currentUserProfile);
+        otherUserProfile = saveUser(otherUserProfile);
     }
 
-    @BeforeEach
-    void resetRepository() {
-        SecurityContextHolder.clearContext();
-    }
-
-    private void saveUser() {
-        // Register a user in the repository
-        savedUser = userRepository.save(validUser);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(savedUser.getEmail(), "Password123!"));
-    }
-
-    private RenovationRecord saveRecordForUserWithJobs() {
-        saveUser();
-        renovationRecord = new RenovationRecord("Name", "Description", savedUser);
-        renovationRecord.setPublicity(true);
-        RenovationRecord savedRenovation = renovationService.newRenovationRecord(renovationRecord);
-        for (int i = 1; i <= 25; i++) {
-            Job job = new Job("Test Job " + i, "description", null, savedRenovation);
-            Job savedJob = jobRepository.save(job);
-            savedRenovation.addJob(savedJob);
-        }
-        renovationService.updateRenovationRecord(savedRenovation);
-        return savedRenovation;
-    }
-
-    private UserProfile saveValidUser(UserProfile userToSave) {
-        UserProfile savedUser = userService.addUser(userToSave);
-        Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(savedUser.getEmail(), validUserPassword));
-        SecurityContextHolder.getContext().setAuthentication(key);
-        return savedUser;
-    }
 
     @Test
-    @Transactional
     void testViewRecord_ValidUserAndRecord_ReturnsRecordPage() throws Exception {
-        saveUser();
-        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisRecord(savedUser.getUid(), savedRenovation.getRenovationId())).thenReturn(true);
-        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+        RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
+        when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisRecord(currentUserProfile.getUid(), renovationRecord.getRenovationId())).thenReturn(true);
+        mockMvc.perform(get("/renovation/" + currentUserProfile.getUid() + "/view/" + renovationRecord.getRenovationId())
                         .param("pageNo", "1")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viewRenovation"))
-                .andExpect(model().attribute("name", savedRenovation.getName()))
-                .andExpect(model().attribute("description", savedRenovation.getDescription()))
-                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("name", renovationRecord.getName()))
+                .andExpect(model().attribute("description", renovationRecord.getDescription()))
+                .andExpect(model().attribute("userId", currentUserProfile.getUid().intValue()))
                 .andExpect(model().attribute("pageNo", 1))
-                .andExpect(model().attribute("userId", savedUser.getUid().intValue()));
+                .andExpect(model().attribute("userId", currentUserProfile.getUid().intValue()));
     }
 
     @Test
     void testViewRecord_UserNotLoggedIn_RedirectToLoginPage() throws Exception {
-        saveUser();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         mockMvc.perform(get("/renovation/1/view/1")).andExpect(view().name("loggedInError"));
     }
 
     @Test
-    @Transactional
     void testPagination_PageOutOfRange_NotFoundPage() throws Exception {
-        saveUser();
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
+        when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisRecord(eq(currentUserProfile.getUid()), anyLong()))
                 .thenReturn(true);
-        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+        RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
+        mockMvc.perform(get("/renovation/" + currentUserProfile.getUid() + "/view/" + renovationRecord.getRenovationId())
                         .param("pageNo", "10")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
@@ -150,14 +151,12 @@ class RenovationControllerViewIntegrationTest {
     }
 
     @Test
-    @Transactional
     void testPagination_InvalidNegativePage_NotFoundPage() throws Exception {
-        saveUser();
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
-        when(sessionValidator.doesUserOwnThisRecord(eq(savedUser.getUid()), anyLong()))
+        when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
+        when(sessionValidator.doesUserOwnThisRecord(eq(currentUserProfile.getUid()), anyLong()))
                 .thenReturn(true);
-        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+        RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
+        mockMvc.perform(get("/renovation/" + currentUserProfile.getUid() + "/view/" + renovationRecord.getRenovationId())
                         .param("pageNo", "-1")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
@@ -166,62 +165,59 @@ class RenovationControllerViewIntegrationTest {
 
     @Test
     void testIsFromSearch_ViewRecordFromSearchResult_FromSearchIsTrue() throws Exception {
-        saveUser();
-        RenovationRecord publicRecord1 = new RenovationRecord("user 1 public record", "its public", savedUser);
+        RenovationRecord publicRecord1 = new RenovationRecord("user 1 public record", "its public", currentUserProfile);
         publicRecord1.setPublicity(true);
-        when(sessionValidator.isUserLoggedIn(savedUser.getUid())).thenReturn(true);
-        RenovationRecord savedRenovation = renovationService.addRenovationRecord(publicRecord1);
-        mockMvc.perform(get("/renovation/" + savedUser.getUid() + "/view/" + savedRenovation.getRenovationId())
+        when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
+        RenovationRecord renovationRecord = renovationService.addRenovationRecord(publicRecord1);
+        mockMvc.perform(get("/renovation/" + currentUserProfile.getUid() + "/view/" + renovationRecord.getRenovationId())
                         .param("pageNo", "0")
                         .param("pageSize", "6")
                         .param("browsePageNo", "5")
                         .param("browsePageSize", "5"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viewRenovation"))
-                .andExpect(model().attribute("name", savedRenovation.getName()))
-                .andExpect(model().attribute("description", savedRenovation.getDescription()))
-                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("name", renovationRecord.getName()))
+                .andExpect(model().attribute("description", renovationRecord.getDescription()))
+                .andExpect(model().attribute("userId", currentUserProfile.getUid().intValue()))
                 .andExpect(model().attribute("pageNo", 0))
-                .andExpect(model().attribute("userId", savedUser.getUid().intValue()))
+                .andExpect(model().attribute("userId", currentUserProfile.getUid().intValue()))
                 .andExpect(model().attribute("fromSearch", true));
     }
 
     @Test
-    void testUserOwnRecords_ViewUser2PublicRecordThatUser1DoesNotOwn_UserOwnsRecordIsFalse() throws Exception {
-        saveUser();
-        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        Job firstJob = jobRepository.findAllJobsByRecord(savedRenovation.getRenovationId()).get().getFirst();
+    void testUserOwnRecords_ViewOtherUserProfilePublicRecordThatUser1DoesNotOwn_UserOwnsRecordIsFalse() throws Exception {
+        RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
+        Job firstJob = jobRepository.findAllJobsByRecord(renovationRecord.getRenovationId()).get().getFirst();
         JobPosting jobPosting = new JobPosting();
+        jobPosting.setPointValue(BigDecimal.TEN);
         jobPosting.setAssociatedJob(firstJob);
         postingRepository.save(jobPosting);
-        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
-        when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(otherUserProfile.getUid())).thenReturn(true);
 
-        mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
+        mockMvc.perform(get("/renovation/" + otherUserProfile.getUid() + "/view/" + renovationRecord.getRenovationId())
                         .param("pageNo", "1")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viewRenovation"))
-                .andExpect(model().attribute("name", savedRenovation.getName()))
-                .andExpect(model().attribute("description", savedRenovation.getDescription()))
-                .andExpect(model().attribute("userId", user2.getUid().intValue()))
+                .andExpect(model().attribute("name", renovationRecord.getName()))
+                .andExpect(model().attribute("description", renovationRecord.getDescription()))
+                .andExpect(model().attribute("userId", otherUserProfile.getUid().intValue()))
                 .andExpect(model().attribute("pageNo", 1))
                 .andExpect(model().attribute("userOwnsRecord", false));
     }
 
     @Test
-    void testJobVisibility_ViewUser2PublicRecordThatUser1DoesNotOwn_PrivateJobsNotShown() throws Exception {
-        saveUser();
-        RenovationRecord savedRenovation = saveRecordForUserWithJobs();
-        Job firstJob = jobRepository.findAllJobsByRecord(savedRenovation.getRenovationId()).get().getFirst();
+    void testJobVisibility_ViewOtherUserProfilePublicRecordThatUser1DoesNotOwn_PrivateJobsNotShown() throws Exception {
+        RenovationRecord renovationRecord = currentUserProfile.getRenovationRecords().getFirst();
+        Job secondJob = jobRepository.findAllJobsByRecord(renovationRecord.getRenovationId()).get().get(1);
         JobPosting jobPosting = new JobPosting();
-        jobPosting.setAssociatedJob(firstJob);
+        jobPosting.setPointValue(BigDecimal.TEN);
+        jobPosting.setAssociatedJob(secondJob);
         postingRepository.save(jobPosting);
 
-        UserProfile user2 = saveValidUser(new UserProfile("user2", "user2", "usertwo@gmail.com", "Password123!", 50L));
-        when(sessionValidator.isUserLoggedIn(user2.getUid())).thenReturn(true);
-        Assertions.assertEquals(savedRenovation.getJobs().size(), 25);
-        MvcResult result = mockMvc.perform(get("/renovation/" + user2.getUid() + "/view/" + savedRenovation.getRenovationId())
+        when(sessionValidator.isUserLoggedIn(otherUserProfile.getUid())).thenReturn(true);
+        Assertions.assertEquals(25, renovationRecord.getJobs().size());
+        MvcResult result = mockMvc.perform(get("/renovation/" + otherUserProfile.getUid() + "/view/" + renovationRecord.getRenovationId())
                         .param("pageNo", "0")
                         .param("pageSize", "6"))
                 .andExpect(status().isOk())
@@ -236,5 +232,4 @@ class RenovationControllerViewIntegrationTest {
         List<Job> jobsList = jobsPage.getContent();
         Assertions.assertEquals(1, jobsList.size());
     }
-
 }

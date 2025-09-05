@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
@@ -41,23 +43,21 @@ public class SpinValidator {
      * @param wagerAmount the wager amount
      * @return a string of error messages joined via \n newline characters
      */
-    public String validateSpinRequest(Long userId, Long wagerAmount) {
+    public String validateSpinRequest(Long userId, BigDecimal wagerAmount) {
         String errorMessage = "";
         UserProfile userProfile = userRepository.findById(userId).orElse(null);
         if (userProfile == null) {
-            errorMessage = INVALID_SPIN_REQUEST;
-        } else {
-            if (wagerAmount <= 0) {
-                errorMessage = INVALID_WAGER_TYPE;
-            }
-            if (wagerAmount > userProfile.getPoints()) {
-                errorMessage = conjoinErrorMessage(errorMessage, WAGER_TOO_LARGE_ERROR);
-            }
-            if (userProfile.getTicketBalance() - 1 < 0) {
-                errorMessage = conjoinErrorMessage(errorMessage, NEED_AT_LEAST_ONE_TICKET_ERROR);
-            }
+            return INVALID_SPIN_REQUEST;
         }
-
+        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            errorMessage = INVALID_WAGER_TYPE;
+        }
+        if (wagerAmount != null && wagerAmount.compareTo(userProfile.getPoints()) > 0) {
+            errorMessage = conjoinErrorMessage(errorMessage, WAGER_TOO_LARGE_ERROR);
+        }
+        if (userProfile.getTicketBalance() < 1) {
+            errorMessage = conjoinErrorMessage(errorMessage, NEED_AT_LEAST_ONE_TICKET_ERROR);
+        }
         return errorMessage;
     }
 }

@@ -26,6 +26,8 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -106,7 +108,7 @@ public class U6006_browse_jobs_step_defs {
         for (int i = 1; i <= 100; i++) {
             Job job = new Job("Job " + i, "Description" + i, null, renovation);
             jobService.updateJob(job);
-            jobPostingService.createJobPosting(job, i, i);
+            jobPostingService.createJobPosting(job, i, BigDecimal.valueOf(i));
         }
     }
 
@@ -225,7 +227,7 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertEquals(expectedJob.getLocation().getCity(), posted.getAssociatedJob().getLocation().getCity());
         Assertions.assertEquals(expectedJob.getDueDate(), posted.getAssociatedJob().getDueDate());
         Assertions.assertEquals(cucumberTestContext.postedJob.getRequestedPeople(), posted.getRequestedPeople());
-        Assertions.assertEquals(cucumberTestContext.postedJob.getPointValue(), posted.getPointValue());
+        Assertions.assertEquals(cucumberTestContext.postedJob.getPointValue().setScale(2, RoundingMode.UNNECESSARY), posted.getPointValue());
     }
 
     // AC12
@@ -237,7 +239,7 @@ public class U6006_browse_jobs_step_defs {
         Location location = new Location(null, "Suburb", "City", null, null);
         job.setLocation(location);
         jobService.updateJob(job);
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, BigDecimal.ONE);
     }
 
     // AC12
@@ -298,7 +300,7 @@ public class U6006_browse_jobs_step_defs {
                 renovation
         );
 
-        jobPostingService.createJobPosting(job, 2, 3);
+        jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(3));
     }
 
     @When("I go to the main page, enter the title of the expired job in the search bar, and click Search")

@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.MainController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
@@ -26,8 +27,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
-import jakarta.transaction.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -63,7 +64,7 @@ class MainControllerIntegrationTest {
     private UserProfile newUser() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         return userRepository.save(new UserProfile("User" + suffix, "Test",
-                "test_" + suffix + "@example.com", "Password123!", 50L));
+                "test_" + suffix + "@example.com", "Password123!", BigDecimal.valueOf(50L)));
     }
 
     private RenovationRecord newRecord(UserProfile owner, String name) {
@@ -82,7 +83,7 @@ class MainControllerIntegrationTest {
         for (int i = 1; i <= count; i++) {
             Job job = new Job("Job " + i, "Description" + i, null, record);
             jobService.updateJob(job);
-            jobPostingService.createJobPosting(job, i, i);
+            jobPostingService.createJobPosting(job, i, BigDecimal.valueOf(i));
         }
     }
 
@@ -92,27 +93,27 @@ class MainControllerIntegrationTest {
         Job job1 = new Job("Cleaning Toilet", "please clean all toilet",
                 LocalDate.now().plusDays(1), rec);
         jobRepository.save(job1);
-        jobPostingService.createJobPosting(job1, 1, 2);
+        jobPostingService.createJobPosting(job1, 1, BigDecimal.valueOf(2));
 
         Job job2 = new Job("Cleaning KITCHEN", "CLEAN ALL ROOMS",
                 LocalDate.now().plusDays(1), rec);
         jobRepository.save(job2);
-        jobPostingService.createJobPosting(job2, 1, 2);
+        jobPostingService.createJobPosting(job2, 1, BigDecimal.valueOf(2));
 
         Job job3 = new Job("painting", "Paint all rooms in the house",
                 LocalDate.now().plusDays(1), rec);
         jobRepository.save(job3);
-        jobPostingService.createJobPosting(job3, 1, 2);
+        jobPostingService.createJobPosting(job3, 1, BigDecimal.valueOf(2));
 
         Job job4 = new Job("Flooring", "Flooring of the house kitchen",
                 LocalDate.now().plusDays(1), rec);
         jobRepository.save(job4);
-        jobPostingService.createJobPosting(job4, 1, 2);
+        jobPostingService.createJobPosting(job4, 1, BigDecimal.valueOf(2));
 
         Job job5Exp = new Job("Expire job", "minus 1 day",
                 LocalDate.now().minusDays(1), rec);
         jobRepository.save(job5Exp);
-        jobPostingService.createJobPosting(job5Exp, 1, 2);
+        jobPostingService.createJobPosting(job5Exp, 1, BigDecimal.valueOf(2));
 
         return rec;
     }
@@ -134,8 +135,8 @@ class MainControllerIntegrationTest {
     void ViewAllPostedJobs_PostedJobsExist_AllPostedJobsAreShown() throws Exception {
         UserProfile user = newUser();
         authenticate(user);
-        RenovationRecord record = newRecord(user,"Record");
-        populateJobPostings(record,100);
+        RenovationRecord record = newRecord(user, "Record");
+        populateJobPostings(record, 100);
 
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
@@ -229,7 +230,7 @@ class MainControllerIntegrationTest {
         Job job = new Job("Private Job", "Description",
                 jobService.returnFormattedLocalDate("01/01/2000"), rec);
         jobService.updateJob(job);
-        jobPostingService.createJobPosting(job, 2, 2);
+        jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(2));
         MvcResult result = mockMvc.perform(get("/main")
                         .param("pageNo", "4")
                         .param("pageSize", "6"))
@@ -300,12 +301,12 @@ class MainControllerIntegrationTest {
 
         Job activeJob = new Job(jobName, "active job", LocalDate.now().plusDays(7), record);
         jobService.updateJob(activeJob);
-        jobPostingService.createJobPosting(activeJob, 1, 1);
+        jobPostingService.createJobPosting(activeJob, 1, BigDecimal.valueOf(1));
 
         Job completedJob = new Job(jobName, "completed job", LocalDate.now().plusDays(7), record);
         completedJob.setCompleted(true);
         jobService.updateJob(completedJob);
-        jobPostingService.createJobPosting(completedJob, 1, 1);
+        jobPostingService.createJobPosting(completedJob, 1, BigDecimal.valueOf(1));
 
         MvcResult result = mockMvc.perform(get("/main")
                         .param("searchString", jobName))
@@ -332,7 +333,7 @@ class MainControllerIntegrationTest {
         Job completed = new Job(name, "only completed", LocalDate.now().plusDays(3), record);
         completed.setCompleted(true);
         jobService.updateJob(completed);
-        jobPostingService.createJobPosting(completed, 1, 1);
+        jobPostingService.createJobPosting(completed, 1, BigDecimal.valueOf(1));
 
         mockMvc.perform(get("/main")
                         .param("searchString", name)

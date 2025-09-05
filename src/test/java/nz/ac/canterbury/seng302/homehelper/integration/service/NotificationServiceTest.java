@@ -18,6 +18,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
@@ -54,8 +55,8 @@ class NotificationServiceTest {
         notificationsRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
-        user = new UserProfile("Grey rat", "Lucy", "user@example.com", "Password123!", 50L);
-        sender = new UserProfile("System", "Bot", "system@example.com", "noop", 0L);
+        user = new UserProfile("Grey rat", "Lucy", "user@example.com", "Password123!", BigDecimal.valueOf(50));
+        sender = new UserProfile("System", "Bot", "system@example.com", "noop", BigDecimal.ZERO);
         userRepository.saveAndFlush(user);
         userRepository.saveAndFlush(sender);
 
@@ -66,7 +67,7 @@ class NotificationServiceTest {
                 "test job", "desc", Collections.emptyList(),
                 LocalDateTime.now().toString(), reno
         );
-        jobPosting = jobPostingService.createJobPosting(job, 2, 2);
+        jobPosting = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(2));
         seedNotifications(user, sender, jobPosting, 4);
     }
 

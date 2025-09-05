@@ -21,10 +21,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -33,12 +33,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RenovationControllerPublicityToggleTest {
+    private static final String VALID_USER_PASSWORD = "Password123!";
 
-    private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Jane", "Doe", "janedoe@gmail.com", validUserPassword, 50L);
-
+    private UserProfile currentUserProfile;
     private Long userId;
 
     @MockBean
@@ -65,17 +63,6 @@ class RenovationControllerPublicityToggleTest {
     @Autowired
     private RenovationRecordController renovationRecordController;
 
-    RenovationControllerPublicityToggleTest() {
-    }
-
-    private UserProfile saveUser() {
-        UserProfile savedUser = userService.addUser(validUser);
-        this.userId = savedUser.getUid();
-        Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(validUser.getEmail(), validUserPassword));
-        SecurityContextHolder.getContext().setAuthentication(key);
-        return savedUser;
-    }
 
     public void saveRecords(UserProfile userProfile) {
         RenovationRecord record1 = new RenovationRecord("Record1", "A record", userProfile);
@@ -92,13 +79,24 @@ class RenovationControllerPublicityToggleTest {
     @BeforeEach
     void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
-        SecurityContextHolder.clearContext();
+        if (currentUserProfile != null &&
+                currentUserProfile.getEmail() != null &&
+                userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
+            return;
+        }
+
+        String uniqueEmail = "renconpubtogtest+" + java.util.UUID.randomUUID() + "@gmail.com";
+        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
+        userId = currentUserProfile.getUid();
+        Authentication key = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(currentUserProfile.getEmail(), VALID_USER_PASSWORD));
+        SecurityContextHolder.getContext().setAuthentication(key);
     }
 
     @Test
     @WithMockUser
     void CheckboxTicked_PublicityToggles_PersistedToDatabase() throws Exception {
-        saveRecords(saveUser());
+        saveRecords(currentUserProfile);
         RenovationRecord mockRecord = userService.getUserById(userId).get().getRenovationRecords().get(0);
         Assertions.assertFalse(mockRecord.getPublicity());
         mockMvc.perform(post("/renovation/{userId}/view/{recordId}/publicity", userId, mockRecord.getRenovationId())

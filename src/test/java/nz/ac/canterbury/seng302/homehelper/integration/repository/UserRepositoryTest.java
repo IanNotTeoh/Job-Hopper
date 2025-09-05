@@ -47,7 +47,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void GetRegisterReq_ValidParamProvided_ParamAddedToModel() throws Exception {
+    void GetRegisterReq_ValidParamProvided_ParamAddedToModel() throws Exception {
         mockMvc.perform(get("/register")
                         .param("displayFirstName", "John")
                         .param("displayLastName", "Smith")
@@ -63,7 +63,7 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void RegisterUser_ValidUserParamProvided_UserAddedToRepo() throws Exception {
+    void RegisterUser_ValidUserParamProvided_UserAddedToRepo() throws Exception {
         mockMvc.perform(post("/register")
                         .param("firstName", "John")
                         .param("lastName", "Smith")
