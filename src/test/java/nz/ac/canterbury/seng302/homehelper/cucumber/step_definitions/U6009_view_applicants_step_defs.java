@@ -43,7 +43,10 @@ public class U6009_view_applicants_step_defs {
     @Before("@view-applicants")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenAnswer(invocation -> {
+            Long id = invocation.getArgument(0);
+            return id.equals(cucumberTestContext.currentUser.getUid());
+        });
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
     }
@@ -99,8 +102,11 @@ public class U6009_view_applicants_step_defs {
 
     @And("I click on the applicant’s information")
     public void i_click_on_the_applicant_information() throws Exception {
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
-        String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
+        String refererUrl = "/local/renovation/job/"
+                + cucumberTestContext.postedJob.getAssociatedJob().getJobId()
+                + "#viewApplicants";
+        System.out.println("currentUser UID = " + cucumberTestContext.currentUser.getUid());
+        System.out.println("otherUser UID   = " + cucumberTestContext.otherUser.getUid());
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())

@@ -11,9 +11,11 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,15 +23,20 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+import static org.hamcrest.CoreMatchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class ProfileControllerViewIntegrationTest {
 
@@ -40,6 +47,7 @@ class ProfileControllerViewIntegrationTest {
     private UserProfile user2;
     private Job createdJob;
     private JobPosting jobPosting;
+    @Autowired
     private MockMvc mockMvc;
     @MockBean
     private JavaMailSender javaMailSender;
@@ -72,7 +80,8 @@ class ProfileControllerViewIntegrationTest {
 
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(profileController).build();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
     }
 
     private void saveUser1() {
@@ -121,7 +130,7 @@ class ProfileControllerViewIntegrationTest {
     void TryToViewUserProfile2_UserNotLoggedIn_RedirectedToErrorPage() throws Exception {
         mockMvc.perform(get("/profile/2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/login"));
+                .andExpect(header().string("Location", endsWith("/login")));
         userRepository.deleteAll();
     }
 
@@ -166,7 +175,10 @@ class ProfileControllerViewIntegrationTest {
         saveUser2();
         jobApplicationService.createApplication(jobPosting.getJobPostingId(),
                 "please hire me", user2.getUid());
-        String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
+        String refererUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId())
+                .build().toUriString();
+
 
         mockMvc.perform(get("/profile/" + user2.getUid())
                         .header("Referer", refererUrl))

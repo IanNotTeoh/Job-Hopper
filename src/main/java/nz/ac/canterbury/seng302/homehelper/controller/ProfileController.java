@@ -518,33 +518,39 @@ public class ProfileController {
 
     private String getValidatedJobBackLink(HttpServletRequest request, boolean isMyProfile) {
         String referer = request.getHeader("Referer");
-
-        Optional<UserProfile> loggedInUserOptional = userService.getUserByEmail(request.getRemoteUser());
-        if (referer == null || isMyProfile || loggedInUserOptional.isEmpty()) {
+        if (referer == null || isMyProfile || !sessionValidator.isUserAuthenticated()) {
             return null;
         }
-        UserProfile loggedInUser = loggedInUserOptional.get();
-
         try {
-            URL refererUrl = new URL(referer);
-            String refererPath = refererUrl.getPath();
+            String refererPath;
+            if (referer.startsWith("http://") || referer.startsWith("https://")) {
+                URL refererUrl = new URL(referer);
+                refererPath = refererUrl.getPath();
+            } else {
+                refererPath = referer;
+                int queryIdx = refererPath.indexOf('?');
+                if (queryIdx >= 0) {
+                    refererPath = refererPath.substring(0, queryIdx);
+                }
+            }
             String expectedPrefix = "/local/renovation/";
-
             if (refererPath.startsWith(expectedPrefix) && refererPath.contains("/job/")) {
                 String[] pathParts = refererPath.split("/");
                 Long jobId = null;
-
                 for (int i = 0; i < pathParts.length - 1; i++) {
                     if ("job".equals(pathParts[i])) {
-                        jobId = Long.parseLong(pathParts[i + 1]);
+                        String idPart = pathParts[i + 1];
+                        int hashIdx = idPart.indexOf('#');
+                        if (hashIdx >= 0) {
+                            idPart = idPart.substring(0, hashIdx);
+                        }
+                        jobId = Long.parseLong(idPart);
                         break;
                     }
                 }
-
                 if (jobId != null) {
                     boolean canViewJob = jobService.getOneJob(jobId).isPresent() &&
-                            (sessionValidator.doesUserOwnThisJob(loggedInUser.getUid(), jobId) ||
-                                    jobPostingService.isJobPosted(jobId));
+                            jobPostingService.isJobPosted(jobId);
 
                     if (canViewJob) {
                         return referer.contains("#viewApplicants") ? referer : referer + "#viewApplicants";
