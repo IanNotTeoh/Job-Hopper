@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.record;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import java.math.BigDecimal;
+
 /**
  * The structure of the body of the spin /POST request
  *
@@ -10,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record SpinRequest(
-        Long wagerPoints,
+        BigDecimal wagerPoints,
         Long userID
 ) {
 }

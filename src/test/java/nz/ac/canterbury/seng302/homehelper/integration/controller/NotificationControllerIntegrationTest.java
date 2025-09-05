@@ -22,6 +22,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Comparator;
@@ -79,14 +80,14 @@ class NotificationControllerIntegrationTest {
         userRepository.deleteAll();
         SecurityContextHolder.clearContext();
 
-        user = new UserProfile("Grey rat", "Lucy", USER_EMAIL, VALID_USER_PASSWORD, 50L);
+        user = new UserProfile("Grey rat", "Lucy", USER_EMAIL, VALID_USER_PASSWORD, BigDecimal.valueOf(50));
         userRepository.saveAndFlush(user);
-        sender = new UserProfile("System", "Bot", "system@example.com", "noop", 0L);
+        sender = new UserProfile("System", "Bot", "system@example.com", "noop", BigDecimal.ZERO);
         userRepository.saveAndFlush(sender);
         renovationRecord = new RenovationRecord("Name", "Description", sender);
         renovationService.addRenovationRecord(renovationRecord);
         job = jobService.createJob("test job", "desc", Collections.emptyList(), LocalDateTime.now().toString(), renovationRecord);
-        jobPosting = jobPostingService.createJobPosting(job, 2, 2);
+        jobPosting = jobPostingService.createJobPosting(job, 2, BigDecimal.valueOf(2));
         addNotifications();
     }
 

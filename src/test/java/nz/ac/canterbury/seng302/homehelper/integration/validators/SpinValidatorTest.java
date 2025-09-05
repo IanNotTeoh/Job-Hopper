@@ -11,6 +11,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
 import java.util.Random;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
@@ -19,7 +20,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class SpinValidatorTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
-    private static final Long USER_POINTS = 50L;
+    private static final BigDecimal USER_POINTS = BigDecimal.valueOf(50L);
 
     @Autowired
     UserService userService;
@@ -37,7 +38,7 @@ class SpinValidatorTest {
 
     @Test
     void TestSpinValidator_UserDoesNotExist_ErrorReturned() {
-        String errorMessage = spinValidator.validateSpinRequest(random.nextLong(50L, 100L), 10L);
+        String errorMessage = spinValidator.validateSpinRequest(random.nextLong(50L, 100L), BigDecimal.valueOf(10L));
         Assertions.assertEquals(INVALID_SPIN_REQUEST, errorMessage);
     }
 
@@ -47,7 +48,7 @@ class SpinValidatorTest {
         currentUserProfile.setTicketBalance(1L);
         currentUserProfile = userService.addUser(currentUserProfile);
 
-        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), 0L);
+        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), BigDecimal.valueOf(0L));
         Assertions.assertEquals(INVALID_WAGER_TYPE, errorMessage);
     }
 
@@ -57,7 +58,7 @@ class SpinValidatorTest {
         currentUserProfile.setTicketBalance(1L);
         currentUserProfile = userService.addUser(currentUserProfile);
 
-        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), -10L);
+        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), BigDecimal.valueOf(-10L));
         Assertions.assertEquals(INVALID_WAGER_TYPE, errorMessage);
     }
 
@@ -67,7 +68,7 @@ class SpinValidatorTest {
         currentUserProfile.setTicketBalance(1L);
         currentUserProfile = userService.addUser(currentUserProfile);
 
-        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), USER_POINTS + 50L);
+        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), USER_POINTS.add(BigDecimal.valueOf(50L)));
         Assertions.assertEquals(WAGER_TOO_LARGE_ERROR, errorMessage);
     }
 
@@ -77,7 +78,7 @@ class SpinValidatorTest {
         currentUserProfile.setTicketBalance(0L);
         currentUserProfile = userService.addUser(currentUserProfile);
 
-        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), 10L);
+        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), BigDecimal.valueOf(10L));
         Assertions.assertEquals(NEED_AT_LEAST_ONE_TICKET_ERROR, errorMessage);
     }
 
@@ -87,7 +88,7 @@ class SpinValidatorTest {
         currentUserProfile.setTicketBalance(1L);
         currentUserProfile = userService.addUser(currentUserProfile);
 
-        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), 10L);
+        String errorMessage = spinValidator.validateSpinRequest(currentUserProfile.getUid(), BigDecimal.valueOf(10L));
         Assertions.assertTrue(errorMessage.isEmpty());
     }
 }

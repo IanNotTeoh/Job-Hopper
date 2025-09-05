@@ -18,6 +18,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,13 +27,13 @@ import java.util.Optional;
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class PointsServiceTest {
-    private static final long POSITIVE_VALUE = 6L;
-    private static final long NEGATIVE_VALUE = -17L;
-    private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", 0L);
+    private static final BigDecimal POSITIVE_VALUE = BigDecimal.valueOf(6);
+    private static final BigDecimal NEGATIVE_VALUE = BigDecimal.valueOf(-17);
+    private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", BigDecimal.ZERO);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
     private final Job testJob = new Job("test job", "desc", null, renovationRecord);
-    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "P4$$word", 50L);
-    private final UserProfile otherUser2 = new UserProfile("John", "Michaels", "gm@gmg.com", "P4$$word", 50L);
+    private final UserProfile otherUser = new UserProfile("Greg", "Davies", "greg@taskmaster.com", "P4$$word", BigDecimal.valueOf(50));
+    private final UserProfile otherUser2 = new UserProfile("John", "Michaels", "gm@gmg.com", "P4$$word", BigDecimal.valueOf(50));
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
@@ -62,12 +64,12 @@ class PointsServiceTest {
         renovationRepository.deleteAll();
 
         userService.addUser(userProfile);
-        userProfile.setPoints(20L);
+        userProfile.setPoints(BigDecimal.valueOf(20));
         userService.updateUser(userProfile);
 
         renovationService.newRenovationRecord(renovationRecord);
         jobService.updateJob(testJob);
-        jobPosting = jobPostingService.createJobPosting(testJob, 4, 10);
+        jobPosting = jobPostingService.createJobPosting(testJob, 4, BigDecimal.TEN);
     }
 
     @Test
@@ -77,7 +79,7 @@ class PointsServiceTest {
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
-        Assertions.assertEquals(26L, user.get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(26).setScale(4, RoundingMode.UNNECESSARY), user.get().getPoints());
     }
 
     @Test
@@ -87,23 +89,23 @@ class PointsServiceTest {
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
-        Assertions.assertEquals(3L, user.get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(3).setScale(4, RoundingMode.UNNECESSARY), user.get().getPoints());
     }
 
     @Test
     void testChangingUserPoints_valueIsZero_pointsDontChange() {
         Long userId = userProfile.getUid();
-        pointsService.changeUserPoints(userId, 0L);
+        pointsService.changeUserPoints(userId, BigDecimal.ZERO);
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
-        Assertions.assertEquals(20L, user.get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(20).setScale(4, RoundingMode.UNNECESSARY), user.get().getPoints());
     }
 
     @Test
     void testCompletionDistributingPoints_postingIsValidAndCompleted_workersReceivePoints() {
         UserProfile savedOther = userService.addUser(otherUser);
-        Assertions.assertEquals(50L, savedOther.getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50), savedOther.getPoints());
 
         List<UserProfile> workerList = new ArrayList<>();
         workerList.add(savedOther);
@@ -116,13 +118,13 @@ class PointsServiceTest {
         pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertNotNull(userService.getUserById(savedOther.getUid()));
-        Assertions.assertEquals(60L, userService.getUserById(savedOther.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(60).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(savedOther.getUid()).get().getPoints());
     }
 
     @Test
     void testCompletionDistributingPoints_postingIsNotCompleted_pointsNotDistributed() {
         UserProfile savedOther = userService.addUser(otherUser);
-        Assertions.assertEquals(50L, savedOther.getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50), savedOther.getPoints());
 
         List<UserProfile> workerList = new ArrayList<>();
         workerList.add(savedOther);
@@ -133,15 +135,15 @@ class PointsServiceTest {
         pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertFalse(userService.getUserById(savedOther.getUid()).isEmpty());
-        Assertions.assertEquals(50L, userService.getUserById(savedOther.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(savedOther.getUid()).get().getPoints());
     }
 
     @Test
     void testCompletionDistributingPoints_postingHasTooManyWorkers_pointsSetToZero() {
         UserProfile savedOther = userService.addUser(otherUser);
         UserProfile savedOther2 = userService.addUser(otherUser2);
-        Assertions.assertEquals(50L, savedOther.getPoints());
-        Assertions.assertEquals(50L, savedOther2.getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50), savedOther.getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50), savedOther2.getPoints());
 
         List<UserProfile> workerList = new ArrayList<>();
         workerList.add(savedOther);
@@ -153,16 +155,16 @@ class PointsServiceTest {
         pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
         Assertions.assertFalse(userService.getUserById(savedOther.getUid()).isEmpty());
-        Assertions.assertEquals(50L, userService.getUserById(savedOther.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(savedOther.getUid()).get().getPoints());
 
         Assertions.assertFalse(userService.getUserById(savedOther2.getUid()).isEmpty());
-        Assertions.assertEquals(50L, userService.getUserById(savedOther2.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(savedOther2.getUid()).get().getPoints());
     }
 
     @Test
     void testCompletionDistributingPoints_partialFill_refundsUnusedPointsToOwner() {
         Long ownerId = userProfile.getUid();
-        Assertions.assertEquals(20L, userService.getUserById(ownerId).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(20).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(ownerId).get().getPoints());
 
         UserProfile savedOther = userService.addUser(otherUser);
         UserProfile savedOther2 = userService.addUser(otherUser2);
@@ -176,7 +178,7 @@ class PointsServiceTest {
 
         pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
-        Assertions.assertEquals(40L, userService.getUserById(ownerId).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(40).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(ownerId).get().getPoints());
         Assertions.assertEquals(1, userService.getUserById(otherUser.getUid()).get().getTicketBalance());
         Assertions.assertEquals(1, userService.getUserById(otherUser2.getUid()).get().getTicketBalance());
     }
@@ -184,7 +186,7 @@ class PointsServiceTest {
     @Test
     void testCompletionDistributingPoints_fullFill_refundsUnusedPointsToOwner() {
         Long ownerId = userProfile.getUid();
-        Assertions.assertEquals(20L, userService.getUserById(ownerId).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(20).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(ownerId).get().getPoints());
 
         UserProfile savedOther = userService.addUser(otherUser);
         UserProfile savedOther2 = userService.addUser(otherUser2);
@@ -197,7 +199,7 @@ class PointsServiceTest {
 
         pointsService.distributePointsAndTicketOnJobCompletion(jobPosting.getJobPostingId());
 
-        Assertions.assertEquals(20L,
+        Assertions.assertEquals(BigDecimal.valueOf(20).setScale(4, RoundingMode.UNNECESSARY),
                 userService.getUserById(ownerId).get().getPoints());
     }
 

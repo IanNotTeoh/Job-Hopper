@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -41,7 +42,7 @@ public class JackpotTransactionService {
      * @param delta the value to be added to the jackpot pool
      */
     @Transactional
-    public long addToPool(long delta) {
+    public BigDecimal addToPool(BigDecimal delta) {
         int attempt = 0;
         while (true) {
             try {
@@ -74,7 +75,7 @@ public class JackpotTransactionService {
      */
     @Transactional
     protected void ensureSingletonRow() {
-        jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(10000L)));
+        jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).orElseGet(() -> jackpotRepository.saveAndFlush(new Jackpot(BigDecimal.valueOf(10000L))));
     }
 
     /**
@@ -86,13 +87,13 @@ public class JackpotTransactionService {
      * @return the current jackpot count
      */
     @Transactional
-    public long getJackpotCountAndResetToZero() {
+    public BigDecimal getJackpotCountAndResetToZero() {
         int attempt = 0;
         while (true) {
             try {
                 Jackpot j = jackpotRepository.findForUpdate(JACKPOT_GLOBAL_KEY).orElseThrow();
-                long payout = j.getAmount();
-                j.setAmount(0L);
+                BigDecimal payout = j.getAmount();
+                j.setAmount(BigDecimal.ZERO);
                 return payout;
             } catch (PessimisticLockException | LockTimeoutException e) {
                 if (++attempt > MAX_RETRIES) throw e;
@@ -112,7 +113,7 @@ public class JackpotTransactionService {
      * @return current jackpot amount
      */
     @Transactional(readOnly = true)
-    public long getCurrentJackpotAmount() {
-        return jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).map(Jackpot::getAmount).orElse(0L);
+    public BigDecimal getCurrentJackpotAmount() {
+        return jackpotRepository.findBySingletonKey(JACKPOT_GLOBAL_KEY).map(Jackpot::getAmount).orElse(BigDecimal.ZERO);
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,17 +48,17 @@ public class TestDataLoader {
      */
     private void createTestUsers() {
         List<UserProfile> usersToAdd = new ArrayList<>();
-        usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!", 50L));
-        usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!", 50L));
-        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word", 1000000L);
+        usersToAdd.add(new UserProfile("Mr Test", "Smith", "testemail@gmail.com", "1234Test!", BigDecimal.valueOf(50L)));
+        usersToAdd.add(new UserProfile("HomeHelper", "", "homehelper942@gmail.com", "HomeHelper123!", BigDecimal.valueOf(50L)));
+        UserProfile john = new UserProfile("John", "", "john@example.com", "P4$$word", BigDecimal.valueOf(1000000L));
         john.setTicketBalance(1000000L);
         usersToAdd.add(john);
-        usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word", 50L));
-        usersToAdd.add(new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", 50L));
+        usersToAdd.add(new UserProfile("Jane", "", "jane@example.com", "P4$$word", BigDecimal.valueOf(50L)));
+        usersToAdd.add(new UserProfile("Mr Renovation", "Record", "testrecords@gmail.com", "1234Test!", BigDecimal.valueOf(50L)));
         for (UserProfile user : usersToAdd) {
             user.grantAuthority("ROLE_USER");
             if (userService.getUserByEmail(user.getEmail()).isEmpty()) {
-                logger.info("Adding intital user: {}", user.getEmail());
+                logger.info("Adding initial user: {}", user.getEmail());
                 userService.addUser(user);
             } else {
                 logger.info("Initial user {} already exists", user.getEmail());

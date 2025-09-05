@@ -23,6 +23,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,7 +35,7 @@ import static org.mockito.Mockito.*;
 public class SendEmailServiceTest {
 
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Blah", "Test", "blah@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Blah", "Test", "blah@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     @Value("${spring.mail.username}")
     private String email;
     @Autowired

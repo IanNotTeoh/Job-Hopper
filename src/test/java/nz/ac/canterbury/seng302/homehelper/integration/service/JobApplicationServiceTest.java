@@ -11,6 +11,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,7 +43,7 @@ class JobApplicationServiceTest {
     @BeforeEach
     void setup() {
         userProfile = userRepository.save(
-                new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", 50L)
+                new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", BigDecimal.valueOf(50))
         );
         renovationRecord = new RenovationRecord("Kitchen Upgrade", "New cabinets", userProfile);
         renovationRecord = renovationRepository.save(renovationRecord);
@@ -52,7 +53,7 @@ class JobApplicationServiceTest {
         postedJob = new JobPosting();
         postedJob.setAssociatedJob(postableJob1);
         postedJob.setRequestedPeople(1);
-        postedJob.setPointValue(10);
+        postedJob.setPointValue(BigDecimal.TEN);
         postedJob = jobPostingRepository.save(postedJob);
     }
 
@@ -93,7 +94,7 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_persistsJobApplicationAndError_UserNotFound() {
-        Long nonExistentUserId = 9999L;
+        long nonExistentUserId = 9999L;
         Long jobPosted = postedJob.getJobPostingId();
 
         Exception exception = assertThrows(RuntimeException.class, () -> jobApplicationService.createApplication(
