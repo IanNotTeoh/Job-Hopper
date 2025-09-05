@@ -7,6 +7,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
 
 @Service
@@ -80,16 +82,16 @@ public class SpinService {
      * @return returns a {@link SpinOutcomeResponse}
      */
     @Transactional
-    public SpinOutcomeResponse spinForUser(Long userId, Long wagerAmount) {
+    public SpinOutcomeResponse spinForUser(Long userId, BigDecimal wagerAmount) {
         int rollForJackpot = random.nextInt(10000);
-        if (rollForJackpot == 0 || wagerAmount == 31122004) {
+        if (rollForJackpot == 0 || wagerAmount.compareTo(BigDecimal.valueOf(31122004)) == 0) {
             String jackpotEarnings = handleJackpot(userId);
-            long userPointsAfterSpin = pointsService.getUserPoints(userId);
+            BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
             return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
         } else {
             int outcomeIndex = random.nextInt(1, 30);
             String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount);
-            long userPointsAfterSpin = pointsService.getUserPoints(userId);
+            BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
 
             return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
         }
@@ -100,7 +102,7 @@ public class SpinService {
      *
      * @return the current jackpot pool amount
      */
-    public Long getCurrentJackpotAmount() {
+    public BigDecimal getCurrentJackpotAmount() {
         return jackpotTransactionService.getCurrentJackpotAmount();
     }
 
@@ -110,12 +112,12 @@ public class SpinService {
      * @param amount amount to add to the jackpot pool
      * @return the new jackpot pool amount
      */
-    public long addToJackpotAmount(long amount) {
+    public BigDecimal addToJackpotAmount(BigDecimal amount) {
         return jackpotTransactionService.addToPool(amount);
     }
 
     /**
-     * Get's the current jackpot count and resets it to zero
+     * Gets the current jackpot count and resets it to zero
      * updates the user points
      * once that is done, fire a JackpotWonUpdate for {@link nz.ac.canterbury.seng302.homehelper.websockets.JackpotWonListener}
      *
@@ -124,10 +126,10 @@ public class SpinService {
      */
     @Transactional
     public String handleJackpot(Long userId) {
-        long currentJackpot = jackpotTransactionService.getJackpotCountAndResetToZero();
+        BigDecimal currentJackpot = jackpotTransactionService.getJackpotCountAndResetToZero();
         pointsService.changeUserPoints(userId, currentJackpot);
-        events.publishEvent(new JackpotWonUpdate(0L));
-        return String.format("YOU WON THE JACKPOT. YOU'VE GAINED %d points.", currentJackpot);
+        events.publishEvent(new JackpotWonUpdate(BigDecimal.ZERO));
+        return String.format("YOU WON THE JACKPOT. YOU'VE GAINED %s points.", currentJackpot.toPlainString());
     }
 
     /**
@@ -136,12 +138,16 @@ public class SpinService {
      *
      * @param outcomeString string of the result Eg: "0.6x"
      * @param pointsChanged points changed
-     * @return
+     * @return the formatted result string
      */
-    private String formatOutcomeString(String outcomeString, long pointsChanged) {
-        String action = pointsChanged >= 0 ? "gained" : "lost";
-        long absolutePoints = Math.abs(pointsChanged);
-        return String.format("You rolled a %sx, you've %s %d points.", outcomeString, action, absolutePoints);
+    private String formatOutcomeString(String outcomeString, BigDecimal pointsChanged) {
+        String action = pointsChanged.compareTo(BigDecimal.ZERO) >= 0 ? "gained" : "lost";
+        BigDecimal absolutePoints = pointsChanged.abs().setScale(2, RoundingMode.DOWN);
+        return String.format("You rolled a %sx, you've %s %s points.",
+                outcomeString,
+                action,
+                absolutePoints.toPlainString()
+        );
     }
 
     /**
@@ -153,16 +159,16 @@ public class SpinService {
      * @param wagerAmount  the amount of points wagered
      * @return the formatted result string to display in the status
      */
-    private String handleOutcome(int outcomeIndex, long userId, long wagerAmount) {
+    private String handleOutcome(int outcomeIndex, long userId, BigDecimal wagerAmount) {
         if (outcomeIndex == JACKPOT_INDEX) {
             return null;
         } else {
             String outcomeString = WHEEL_SEGMENTS[outcomeIndex];
             float outcomeMultiplier = Float.parseFloat(outcomeString);
-            long multipliedWagerAmount = Math.round(wagerAmount * outcomeMultiplier);
-            long differenceInUserPoints = multipliedWagerAmount - wagerAmount;
-            if (differenceInUserPoints < 0) {
-                addToJackpotAmount(Math.abs(differenceInUserPoints));
+            BigDecimal multipliedWagerAmount = wagerAmount.multiply(BigDecimal.valueOf(outcomeMultiplier).setScale(4, RoundingMode.FLOOR));
+            BigDecimal differenceInUserPoints = multipliedWagerAmount.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR);
+            if (differenceInUserPoints.compareTo(BigDecimal.ZERO) < 0) {
+                addToJackpotAmount(differenceInUserPoints.abs());
             }
             pointsService.changeUserPoints(userId, differenceInUserPoints);
             return formatOutcomeString(outcomeString, differenceInUserPoints);

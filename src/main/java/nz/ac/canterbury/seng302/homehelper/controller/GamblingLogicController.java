@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.RoundingMode;
+
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.NOT_LOGGED_IN;
 
 /**
@@ -60,7 +62,7 @@ public class GamblingLogicController {
         }
         try {
             dailyTicketService.deductOneTicketFromUser(spinRequest.userID());
-            SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints());
+            SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints().setScale(2, RoundingMode.FLOOR));
             logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {

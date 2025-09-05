@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +38,8 @@ public class UserProfile {
     @Column()
     private UUID resetCode;
 
-    @Column(name = "points", nullable = false)
-    private Long points = 50L;
+    @Column(name = "points", nullable = false, precision = 23, scale = 4)
+    private BigDecimal points = new BigDecimal(50L);
 
     @Column(name = "ticket_balance", nullable = false)
     private Long ticketBalance = 0L;
@@ -102,7 +104,7 @@ public class UserProfile {
      * @param points     the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String profilePic, String password,
-                       Long points) {
+                       BigDecimal points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -128,7 +130,7 @@ public class UserProfile {
         this.profilePicFilePath = profilePic;
         this.password = password;
         this.renovationRecords = new ArrayList<>();
-        this.points = 50L;
+        this.points = BigDecimal.valueOf(50L);
         this.ticketBalance = 0L;
         this.lastDailyTicketDate = LocalDate.now();
     }
@@ -143,7 +145,7 @@ public class UserProfile {
      * @param points    the number of points a user has
      */
     public UserProfile(String firstName, String lastName, String email, String password, LocalDate createdTimestamp,
-                       Long points) {
+                       BigDecimal points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -163,7 +165,7 @@ public class UserProfile {
      * @param password  the hashed password of the user
      * @param points    the number of points a user has
      */
-    public UserProfile(String firstName, String lastName, String email, String password, Long points) {
+    public UserProfile(String firstName, String lastName, String email, String password, BigDecimal points) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -292,12 +294,12 @@ public class UserProfile {
         this.resetCode = resetCode;
     }
 
-    public Long getPoints() {
+    public BigDecimal getPoints() {
         return points;
     }
 
-    public void setPoints(Long points) {
-        this.points = points;
+    public void setPoints(BigDecimal points) {
+        this.points = points.setScale(4, RoundingMode.HALF_UP);
     }
 
     public Long getTicketBalance() {

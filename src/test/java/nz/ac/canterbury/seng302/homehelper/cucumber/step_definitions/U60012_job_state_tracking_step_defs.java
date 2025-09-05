@@ -28,6 +28,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -111,7 +112,7 @@ public class U60012_job_state_tracking_step_defs {
         job.setLocation(location);
         jobService.updateJob(job);
 
-        JobPosting jobPosting = jobPostingService.createJobPosting(job, 1, 1);
+        JobPosting jobPosting = jobPostingService.createJobPosting(job, 1, BigDecimal.ONE);
 
         cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
         cucumberTestContext.currentJob = jobService.updateJob(job);
@@ -173,7 +174,7 @@ public class U60012_job_state_tracking_step_defs {
 
         cucumberTestContext.currentRenovation = renovationService.updateRenovationRecord(renovation);
         cucumberTestContext.currentJob = jobService.updateJob(job);
-        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, 1);
+        cucumberTestContext.postedJob = jobPostingService.createJobPosting(job, 1, BigDecimal.ONE);
 
         cucumberTestContext.mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + cucumberTestContext.currentUser.getUid() +
                                 "/job/" + cucumberTestContext.currentJob.getJobId())

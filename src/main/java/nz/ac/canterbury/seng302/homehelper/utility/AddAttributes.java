@@ -167,7 +167,8 @@ public class AddAttributes {
      * @param jobId       the ID of the job being displayed, used for fetching associated data
      */
     public static void addJobDetailsAttributes(Model model, JobService jobService, UserService userService,
-                                               JobPostingService jobPostingService, Job displayJob, Long jobId, Long userId) {
+                                               JobPostingService jobPostingService, Job displayJob, Long jobId,
+                                               Long userId) {
         List<String> images = jobService.getJobImagePaths(jobId);
         if (images == null || images.isEmpty()) {
             images = List.of("/images/default_job.png");

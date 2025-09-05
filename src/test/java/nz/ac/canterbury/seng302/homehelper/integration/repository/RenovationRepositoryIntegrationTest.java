@@ -15,6 +15,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,7 +41,7 @@ class RenovationRepositoryIntegrationTest {
 
     @BeforeEach
     void setup() {
-        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", 50L);
+        validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", BigDecimal.valueOf(50));
         validUser = userRepository.save(validUser);
         renovationRecord1 = new RenovationRecord("Kitchen Upgrade", "New cabinets", validUser);
         renovationRecord2 = new RenovationRecord("Bathroom Renovation", "Replaced sink", validUser);

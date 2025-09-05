@@ -8,20 +8,8 @@
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
-
-
-    <script>
-        //  display the file name when a file is selected
-        function displayFileName() {
-            var input = document.getElementById('image');
-            var fileName = input.files[0]?.name || "No file selected";
-            document.getElementById('fileName').innerText = "Selected file: " + fileName;
-        }
-    </script>
-    <style>
-    </style>
+    <script th:src="@{/javascript/editProfile.js}"></script>
 </head>
-
 
 <body>
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
@@ -35,7 +23,7 @@
                 <div class="form-group">
                     <input accept="image/*" class="form-control" id="image" name="image" onchange="displayFileName()"
                            style="display: none;" type="file"/>
-                    <button class="btn btn-md btn-primary" id="secondaryFull"
+                    <button class="btn custom-secondary-button btn-md" id="secondaryFull"
                             onclick="document.getElementById('image').click();"
                             type="button">
                         <svg class="bi bi-cloud-upload-fill ms-2" fill="currentColor"
@@ -46,8 +34,6 @@
                                   fill-rule="evenodd"/>
                         </svg>
                         Edit Profile Picture
-
-
                     </button>
                     <p class="mt-2" id="fileName"></p>
                     <div class="alert alert-danger mt-3"
@@ -57,7 +43,7 @@
                     </div>
 
 
-                    <a class="btn btn-md btn-primary" id="secondaryFull2"
+                    <a class="btn custom-primary-button-outline btn-md" id="secondaryFull2"
                        th:href="@{/redirect-update-password}">
                         <svg class="bi bi-key-fill ms-2" fill="currentColor" height="30" viewBox="0 0 16 16"
                              width="30" xmlns="http://www.w3.org/2000/svg">
@@ -135,12 +121,12 @@
 
 
             <div class="mt-4 d-flex justify-content-around gap-1 register-buttons">
-                <button class="btn btn-lg btn-primary  px-4 px-md-5 px-lg-6"
+                <button class="btn custom-primary-button btn-lg  px-4 px-md-5 px-lg-6"
                         id="primary"
                         type="submit">
                     Submit
                 </button>
-                <a class="btn btn-lg btn-outline-primary  px-4 px-md-5 px-lg-6" id="secondary"
+                <a class="btn custom-cancel-button btn-lg  px-4 px-md-5 px-lg-6" id="secondary"
                    th:href="@{/redirect-user-profile}"> Cancel
                 </a>
             </div>

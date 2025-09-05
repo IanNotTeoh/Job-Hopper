@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,8 +25,8 @@ public class JobPosting {
     @Column(nullable = false)
     private int requestedPeople;
 
-    @Column(nullable = false)
-    private int pointValue;
+    @Column(nullable = false, precision = 23, scale = 2)
+    private BigDecimal pointValue;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -59,7 +61,7 @@ public class JobPosting {
      * @param people Requested number of people
      * @param points Assigned number of points
      */
-    public JobPosting(Job job, int people, int points) {
+    public JobPosting(Job job, int people, BigDecimal points) {
         this.associatedJob = job;
         this.requestedPeople = people;
         this.pointValue = points;
@@ -97,12 +99,12 @@ public class JobPosting {
         this.requestedPeople = people;
     }
 
-    public int getPointValue() {
+    public BigDecimal getPointValue() {
         return pointValue;
     }
 
-    public void setPointValue(int points) {
-        this.pointValue = points;
+    public void setPointValue(BigDecimal points) {
+        this.pointValue = points.setScale(4, RoundingMode.HALF_UP);
     }
 
     public List<JobApplication> getJobApplications() {
@@ -127,14 +129,5 @@ public class JobPosting {
 
     public void removeJobApplication(JobApplication jobApplication) {
         this.jobApplications.remove(jobApplication);
-    }
-
-    /**
-     * Simple mathematical logic for determining the total points that the job is worth.
-     *
-     * @return Integer representing the point value, as calculated below.
-     */
-    public int getTotalPointsForJob() {
-        return this.pointValue * this.requestedPeople;
     }
 }

@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -207,7 +208,7 @@ class RenovationJobControllerTest {
         when(sessionValidator.isUserLoggedIn(1L)).thenReturn(true);
         when(jobPostingService.isJobPosted(1L)).thenReturn(true);
         when(jobPostingService.getJobPostingByJobId(1L))
-                .thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
+                .thenReturn(Optional.of(new JobPosting(new Job(), 3, BigDecimal.valueOf(2))));
         when(jobService.getOneJob(1L))
                 .thenReturn(Optional.of(new Job()));
         when(jobValidator.validateApplication(anyString())).thenReturn(Collections.emptyMap());
@@ -223,7 +224,7 @@ class RenovationJobControllerTest {
         when(sessionValidator.isUserLoggedIn(1L)).thenReturn(false);
         when(jobPostingService.isJobPosted(1L)).thenReturn(true);
         when(jobPostingService.getJobPostingByJobId(1L))
-                .thenReturn(Optional.of(new JobPosting(new Job(), 3, 2)));
+                .thenReturn(Optional.of(new JobPosting(new Job(), 3, BigDecimal.valueOf(2))));
         when(jobValidator.validateApplication(anyString())).thenReturn(Collections.emptyMap());
         when(jobApplicationService.createApplication(1L, "message", 1L)).thenReturn(1L);
         mockMvc.perform(post("/job/{jobId}/application/{userId}", 1L, 1L)

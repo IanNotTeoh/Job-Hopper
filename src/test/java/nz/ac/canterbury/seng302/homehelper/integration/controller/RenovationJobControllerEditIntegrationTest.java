@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -53,7 +54,7 @@ public class RenovationJobControllerEditIntegrationTest {
     private final byte[] lessThanFiveMb = new byte[1];
     private final byte[] largerThanFiveMb = new byte[5 * 1024 * 1024];
     private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, 50L);
+    private final UserProfile validUser = new UserProfile("Grey rat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", validUser);
     private final Job renovationJob = new Job("JobName", "JobDescription", null, renovationRecord);
     private final Location validLocation = new Location(null, "Hongyuan", "The City", null, null);
@@ -142,7 +143,7 @@ public class RenovationJobControllerEditIntegrationTest {
     void testEditJob_RecordNotOwnedByUser_RedirectsToAllRenovations() throws Exception {
         saveUser();
         RenovationRecord user1Record = saveRecordForUserWithRooms();
-        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!", 50L));
+        UserProfile user2 = userRepository.save(new UserProfile("Markus", "Wulfhart", "huntsmarshal2518@sgmr.com", "1234Test!", BigDecimal.valueOf(50)));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user2.getEmail(), "1234Test!"));
         String dueDate = "10/11/2101";
 
@@ -417,7 +418,7 @@ public class RenovationJobControllerEditIntegrationTest {
                         .param("jobDescription", "Many")
                         .param("city", "testCity")
                         .param("suburb", "testSuburb")
-                        .param("jobDate", "03/09/2025"))
+                        .param("jobDate", "03/09/2083"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + user1Job.getJobId()));
         Optional<Job> testJob = jobService.getJobByJobNameAndRenovationId("Job 4", renovationRecord.getRenovationId());
@@ -566,7 +567,7 @@ public class RenovationJobControllerEditIntegrationTest {
                 renovationJob.getDescription(), List.of(), dueDate, user1Record);
         user1Job = jobService.updateJob(user1Job);
 
-        jobPostingService.createJobPosting(user1Job, 1, 1);
+        jobPostingService.createJobPosting(user1Job, 1, BigDecimal.ONE);
         mockMvc.perform(post("/renovation/" + validUser.getUid() + "/job/edit/" + renovationRecord.getRenovationId() + "/" + user1Job.getJobId())
                         .param("jobName", user1Job.getName())
                         .param("jobDescription", user1Job.getDescription())

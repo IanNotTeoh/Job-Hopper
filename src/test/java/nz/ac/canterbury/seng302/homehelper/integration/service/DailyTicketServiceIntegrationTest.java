@@ -11,6 +11,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,7 +31,7 @@ class DailyTicketServiceIntegrationTest {
 
     @BeforeEach
     void setup() {
-        userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", 0L);
+        userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", BigDecimal.ZERO);
         userProfile.setTicketBalance(0L);
         userProfile.setLastDailyTicketDate(null);
         userProfile = userRepository.save(userProfile);
