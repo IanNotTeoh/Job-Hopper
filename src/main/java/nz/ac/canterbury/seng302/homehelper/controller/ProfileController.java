@@ -125,7 +125,6 @@ public class ProfileController {
      * "notFound.html" if the user does not exist,
      * or a redirect to the login page if the user is not authenticated
      */
-
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
         if (!sessionValidator.isUserAuthenticated()) {
@@ -144,7 +143,6 @@ public class ProfileController {
 
         addProfileFields(model, user, request, myProfile, backLink, fromJobDetail);
         return "userProfile";
-
     }
 
 
@@ -515,7 +513,6 @@ public class ProfileController {
      * @param isMyProfile checks if the user is viewing their own profile
      * @return URL string to take user back to correct job details page on success otherwise null
      */
-
     private String getValidatedJobBackLink(HttpServletRequest request, boolean isMyProfile) {
         String referer = request.getHeader("Referer");
         if (referer == null || isMyProfile || !sessionValidator.isUserAuthenticated()) {
