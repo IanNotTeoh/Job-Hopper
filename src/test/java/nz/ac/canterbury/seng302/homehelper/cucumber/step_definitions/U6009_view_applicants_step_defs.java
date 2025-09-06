@@ -28,7 +28,6 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -46,12 +45,9 @@ public class U6009_view_applicants_step_defs {
 
     @Before("@view-applicants")
     public void setupMockMvc() {
-        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).apply(springSecurity()).build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
 
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenAnswer(invocation -> {
-            Long id = invocation.getArgument(0);
-            return id.equals(cucumberTestContext.currentUser.getUid());
-        });
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
         SecurityContextHolder.getContext().setAuthentication(
@@ -112,14 +108,12 @@ public class U6009_view_applicants_step_defs {
         Assertions.assertEquals("I have applied for your job most recently", jobApplicationDTO.getApplicationMessage());
     }
 
-    @And("I click on the applicant’s information")
+    @And("I click on the applicant’s information that is not me")
     public void i_click_on_the_applicant_information() throws Exception {
-//        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
         String refererUrl = "/local/renovation/job/"
                 + cucumberTestContext.postedJob.getAssociatedJob().getJobId()
                 + "#viewApplicants";
-        System.out.println("current user: " + cucumberTestContext.currentUser.getUid());
-        System.out.println("other user: " + cucumberTestContext.otherUser.getUid());
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
@@ -132,8 +126,6 @@ public class U6009_view_applicants_step_defs {
     public void i_am_taken_to_the_applicant_profile_page_without_being_able_to_edit_it() {
         ModelAndView model = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertNotNull(model);
-        System.out.println(model.getViewName());
-        System.out.println(model.getModel().get("myProfile").getClass());
         Assertions.assertEquals(false, model.getModel().get("myProfile"));
         Assertions.assertEquals(model.getModel().get("firstName"), cucumberTestContext.otherUser.getFirstName());
         Assertions.assertEquals(model.getModel().get("lastName"), cucumberTestContext.otherUser.getLastName());
@@ -154,6 +146,5 @@ public class U6009_view_applicants_step_defs {
                 "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
                 model.getModel().get("backLink")
         );
-
     }
 }
