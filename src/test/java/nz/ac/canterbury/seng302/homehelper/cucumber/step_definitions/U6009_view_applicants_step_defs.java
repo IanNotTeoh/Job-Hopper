@@ -11,6 +11,9 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -43,12 +46,20 @@ public class U6009_view_applicants_step_defs {
     @Before("@view-applicants")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+
         when(sessionValidator.isUserLoggedIn(anyLong())).thenAnswer(invocation -> {
             Long id = invocation.getArgument(0);
             return id.equals(cucumberTestContext.currentUser.getUid());
         });
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        cucumberTestContext.currentUser.getEmail(),
+                        "Password123!", // or whatever dummy value you use
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                )
+        );
     }
 
     @Then("I see a view applicants tab")
@@ -105,9 +116,6 @@ public class U6009_view_applicants_step_defs {
         String refererUrl = "/local/renovation/job/"
                 + cucumberTestContext.postedJob.getAssociatedJob().getJobId()
                 + "#viewApplicants";
-        System.out.println("currentUser UID = " + cucumberTestContext.currentUser.getUid());
-        System.out.println("otherUser UID   = " + cucumberTestContext.otherUser.getUid());
-
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
