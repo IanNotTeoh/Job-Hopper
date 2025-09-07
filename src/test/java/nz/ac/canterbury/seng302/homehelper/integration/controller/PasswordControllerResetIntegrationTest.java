@@ -36,8 +36,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public class PasswordControllerResetIntegrationTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
+    private UUID user1ResetCode;
     private UserProfile user;
-    private final UUID user1ResetCode = UUID.fromString("e44589fc-18ad-4f51-87ba-fd69dd4735c4");
     @Autowired
     private final AuthenticationManager authenticationManager;
     private MockMvc mockMvc;
@@ -67,12 +67,6 @@ public class PasswordControllerResetIntegrationTest {
         this.authenticationManager = authenticationManager;
     }
 
-    @BeforeEach
-    void resetRepository() {
-        userRepository.deleteAll();
-        SecurityContextHolder.clearContext();
-    }
-
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(passwordController).build();
@@ -84,6 +78,7 @@ public class PasswordControllerResetIntegrationTest {
         UserProfile userNotSaved  = new UserProfile("Grey rat", "Lucy",
                 uniqueEmail,
                 VALID_USER_PASSWORD, BigDecimal.valueOf(50));
+        user1ResetCode = UUID.randomUUID();
         userNotSaved.setResetPasswordCode(user1ResetCode);
         user = userService.addUser(userNotSaved);
         Authentication key = authenticationManager.authenticate(
@@ -118,6 +113,7 @@ public class PasswordControllerResetIntegrationTest {
 
     @Test
     void PostResetPassword_WeakPassword_PasswordResetFails() throws Exception {
+        saveUser1();
         String newPassword = "weak";
         HashMap<String, String> errors = new HashMap<>();
         userValidator.validatePassword(newPassword, errors);

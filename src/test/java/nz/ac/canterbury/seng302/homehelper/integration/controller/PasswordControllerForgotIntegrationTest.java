@@ -3,12 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.PasswordController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.validator.UserValidator;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,12 +41,6 @@ class PasswordControllerForgotIntegrationTest {
     private SendEmailService sendEmailService;
 
     @Autowired
-    private UserValidator userValidator;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
@@ -60,11 +51,6 @@ class PasswordControllerForgotIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(passwordController).build();
     }
 
-    @BeforeEach
-    void resetRepository() {
-        userRepository.deleteAll();
-        SecurityContextHolder.clearContext();
-    }
 
     private void saveUser1() {
         String uniqueEmail = "passwword+" + java.util.UUID.randomUUID() +
