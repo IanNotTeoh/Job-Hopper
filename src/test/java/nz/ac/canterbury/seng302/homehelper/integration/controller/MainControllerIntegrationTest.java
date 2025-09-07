@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
@@ -55,14 +54,13 @@ class MainControllerIntegrationTest {
     private JobPostingService jobPostingService;
     @Autowired
     private JobRepository jobRepository;
-    @Autowired
-    private JobPostingRepository jobPostingRepository;
+
 
     @MockBean
     private JavaMailSender javaMailSender;
 
     private UserProfile newUser() {
-        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String suffix = UUID.randomUUID().toString();
         return userRepository.save(new UserProfile("User" + suffix, "Test",
                 "test_" + suffix + "@example.com", "Password123!", BigDecimal.valueOf(50L)));
     }
