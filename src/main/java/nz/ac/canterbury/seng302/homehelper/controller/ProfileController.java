@@ -31,6 +31,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -500,6 +502,7 @@ public class ProfileController {
                                   HttpServletRequest request,
                                   boolean myProfile,String referer,boolean fromJobDetail
     ) {
+        userService.initiateLevel(loggedInUser, loggedInUser.getPoints());
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());
@@ -509,5 +512,6 @@ public class ProfileController {
         model.addAttribute("myProfile", myProfile);
         model.addAttribute("fromJobDetail", fromJobDetail);
         model.addAttribute("backLink", referer);
+        model.addAttribute("level", loggedInUser.getLevel());
     }
 }

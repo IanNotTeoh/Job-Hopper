@@ -1026,8 +1026,6 @@ public class RenovationJobController {
         messageApplication = messageApplication == null ? "" : messageApplication.trim();
         Map<String, String> error = jobValidator.validateApplication(messageApplication);
         if (!error.isEmpty()) {
-            System.out.println("hina");
-            System.out.println(error.values());
             response.put("errors", error);
             return response;
         }

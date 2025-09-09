@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * This is a dedicated class for any transactional functions relating to points
@@ -40,6 +41,7 @@ public class PointsTransactionService {
                 if (user != null) {
                     BigDecimal currentPoints = user.getPoints();
                     user.setPoints(currentPoints.add(pointsChange));
+                    updateUserLevel(user, currentPoints.add(pointsChange));
                     userService.updateUser(user);
                 }
                 return;
@@ -47,5 +49,20 @@ public class PointsTransactionService {
                 if (++attempt >= MAX_RETRIES) throw e;
             }
         }
+    }
+
+    /**
+     * Increments User level based on their point balance
+     *
+     * @param user user having level updated
+     * @param numberOfPoints number of points user has
+     */
+    public void updateUserLevel(UserProfile user, BigDecimal numberOfPoints) {
+        int level = numberOfPoints
+                .divide(BigDecimal.valueOf(1000), 0, RoundingMode.DOWN)
+                .intValue();
+        level = Math.min(level, 50);
+        level = Math.max(level, 1);
+        user.setLevel(level);
     }
 }
