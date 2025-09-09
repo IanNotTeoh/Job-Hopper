@@ -11,108 +11,100 @@
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 </head>
 
-<body id="pageWithNavbar">
+<body id="pageWithNavbar" style="overflow-x: hidden;">
 
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-<div>
-    <h1 class="mb-2 text-center">Points Shop</h1>
-</div>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-md-6">
-        <div class="nav nav-tabs justify-content-center" id="shop-tabs" role="tablist">
-            <a aria-controls="themes-pane" aria-selected="true" class="nav-link active" data-bs-toggle="tab"
-               href="#themes-pane"
-               id="themes-tab" role="tab">Themes</a>
-            <a aria-controls="tickets-pane" aria-selected="false" class="nav-link" data-bs-toggle="tab"
-               href="#tickets-pane"
-               id="tickets-tab" role="tab">Tickets</a>
+<div class="container">
+    <div>
+        <h1 class="mb-2 text-center">Points Shop</h1>
+    </div>
+    <div class="row justify-content-center mb-3">
+        <div class="col-12 col-md-6">
+            <div class="nav nav-tabs border-0 justify-content-center" id="shop-tabs" role="tablist">
+                <a aria-controls="themes-pane" aria-selected="true" class="nav-link active me-2"
+                   data-bs-toggle="tab"
+                   href="#themes-pane"
+                   id="themes-tab" role="tab">Themes</a>
+                <a aria-controls="tickets-pane" aria-selected="false" class="nav-link ms-2" data-bs-toggle="tab"
+                   href="#tickets-pane"
+                   id="tickets-tab" role="tab">Tickets</a>
+            </div>
         </div>
     </div>
-</div>
-
-<div class="d-flex justify-content-center gap-4 mb-5">
-    <h3 th:text="'My Points: ' + ${points}"></h3>
-    <h3 th:text="'My Tickets: ' + ${tickets}"></h3>
-</div>
-
-<div class="tab-content container mt-4" id="shop-tabs-content">
-    <!-- THEMES PANE -->
-    <div aria-labelledby="themes-tab" class="tab-pane fade show active" id="themes-pane" role="tabpanel">
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
-            <div class="col d-flex justify-content-center" th:each="theme : ${themes}">
-                <div class="card d-flex flex-column w-100 object-fit-contain shop-card">
-                    <img alt="Theme Image"
-                         class="img-fluid w-100 h-100 object-fit-cover"
-                         th:src="@{${theme.imagePath}}"/>
-                    <div class="card-body d-flex flex-column text-center">
-                        <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word;">
-                            <span th:text="${theme.name}">Theme Name</span>
-                        </h5>
-                        <p class="card-text text-muted small mb-3">
-                            <svg class="bi bi-coin me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
-                                 width="20" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846
-                                 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396
-                                 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01
-                                 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836
-                                 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435
-                                 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
-                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                                <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0
-                                 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
-                            </svg>
-                            <span th:text="${theme.cost}">50</span>&nbsp;Points
-                        </p>
-                        <div class="mt-auto d-flex justify-content-center">
-                            <a class="btn custom-primary-button">
-                                Buy
-                            </a>
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 gap-sm-5 mb-1">
+        <h3 class="text-center" id="points-balance" th:text="'My Points: ' + ${points}"></h3>
+        <h3 class="text-center" id="tickets-balance" th:text="'My Tickets: ' + ${tickets}"></h3>
+    </div>
+    <div class="tab-content" id="shop-tabs-content">
+        <div aria-labelledby="themes-tab" class="tab-pane fade show active" id="themes-pane" role="tabpanel">
+            <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
+                <div class="col d-flex justify-content-center" th:each="theme : ${themes}">
+                    <div class="card d-flex flex-column w-100 object-fit-contain">
+                        <div class="position-relative overflow-hidden" style="height:200px;">
+                            <img alt="Theme Image"
+                                 class="img-fluid w-100 h-100 object-fit-cover"
+                                 th:src="@{${theme.imagePath}}"/>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title mb-2 text-center" style="word-break: break-word;">
+                                <span th:text="${theme.name}">Theme Name</span>
+                            </h5>
+                            <div class="d-flex gap-2 align-items-center mb-3 justify-content-center">
+                                <svg class="bi bi-coin" fill="currentColor" height="20" viewBox="0 0 16 16"
+                                     width="20" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                </svg>
+                                <span th:text="${theme.cost}">Points</span>
+                            </div>
+                            <div class="mt-auto d-flex justify-content-center">
+                                <a class="btn custom-primary-button w-100" id="buy-theme">Buy</a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-    </div>
-
-</div>
-<!-- TICKETS PANE -->
-<div aria-labelledby="tickets-tab" class="tab-pane fade" id="tickets-pane" role="tabpanel">
-    <div class="d-flex justify-content-center mt-4">
-        <div class="card d-flex flex-column shop-card">
-            <svg class="ticket-icon" fill="none" height="200" stroke="currentColor"
-                 stroke-width="3" viewBox="0 0 64 64" width="200"
-                 xmlns="http://www.w3.org/2000/svg">
-                <path d="M58.13,37.74,16.62,54.46,14.69,49s4.08-2.13,2.74-5.84-6.19-2.9-6.19-2.9L9.35,34.64,51,18.21l2.06,4.87S48.62,25.79,50,29.63s6.25,2.94,6.25,2.94Z"/>
-                <line stroke-dasharray="9 4" x1="18.5" x2="20.77" y1="31.04" y2="36.18"/>
-                <line stroke-dasharray="9 4" x1="21.83" x2="23.75" y1="38.65" y2="42.99"/>
-                <line stroke-dasharray="9 4" x1="24.47" x2="26.75" y1="45.04" y2="50.18"/>
-                <path d="M9.4,34.54,41.52,10.71l3.38,4.06s-3.47,3.89-1,7.15"/>
-            </svg>
-            <div class="card-body d-flex flex-column text-center">
-                <h5 class="card-title mb-2" style="max-width: 100%; word-break: break-word;">
-                    Ticket
-                </h5>
-                <p class="card-text text-muted small mb-3">
-                    <svg class="bi bi-coin me-2" fill="currentColor" height="20" viewBox="0 0 16 16"
-                         width="20" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846
-                                 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396
-                                 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01
-                                 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836
-                                 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435
-                                 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
-                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                        <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0
-                                 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
-                    </svg>
-                    <span>100 Points</span>
-                </p>
-                <div class="mt-auto d-flex justify-content-center">
-                    <a class="btn custom-primary-button">
-                        Buy
-                    </a>
+        <div aria-labelledby="tickets-tab" class="tab-pane fade" id="tickets-pane" role="tabpanel">
+            <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
+                <div class="col d-flex justify-content-center">
+                    <div class="card d-flex flex-column w-100">
+                        <div class="position-relative d-flex justify-content-center">
+                            <svg class="ticket-icon" fill="none" height="15rem" stroke="currentColor"
+                                 stroke-width="3" style="transform: translateY(-10px);" viewBox="0 0 64 64"
+                                 width="15rem" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M58.13,37.74,16.62,54.46,14.69,49s4.08-2.13,2.74-5.84-6.19-2.9-6.19-2.9L9.35,34.64,51,18.21l2.06,4.87S48.62,25.79,50,29.63s6.25,2.94,6.25,2.94Z"/>
+                                <line stroke-dasharray="9 4" x1="18.5" x2="20.77" y1="31.04" y2="36.18"/>
+                                <line stroke-dasharray="9 4" x1="21.83" x2="23.75" y1="38.65" y2="42.99"/>
+                                <line stroke-dasharray="9 4" x1="24.47" x2="26.75" y1="45.04" y2="50.18"/>
+                                <path d="M9.4,34.54,41.52,10.71l3.38,4.06s-3.47,3.89-1,7.15"/>
+                            </svg>
+                        </div>
+                        <div class="card-body d-flex flex-column text-center">
+                            <h5 class="card-title mb-2" style="margin-top:-40px;">
+                                <span>Ticket</span>
+                            </h5>
+                            <div class="d-flex gap-2 align-items-center justify-content-center">
+                                <svg class="bi bi-coin" fill="currentColor" height="20"
+                                     style="position: relative; top: 1rem;"
+                                     viewBox="0 0 16 16" width="20"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                </svg>
+                                <span style="position: relative; top: 1rem;">100 Points</span>
+                            </div>
+                            <p style="margin: 0; padding: 0;">Available:
+                                <span style="font-size: 3rem; position: relative; top: 8px; margin: 0; padding: 0;">∞</span>
+                            </p>
+                            <div class="d-flex justify-content-center" style="margin-top: -0.5rem;">
+                                <a class="btn custom-primary-button w-100" id="buy-ticket">Buy</a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

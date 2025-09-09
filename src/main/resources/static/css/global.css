@@ -235,7 +235,7 @@ body {
 .custom-room-badge-outline-grey:focus-visible,
 .custom-secondary-button-outline:focus-visible,
 .custom-primary-button-outline:focus-visible,
-.custom-cancel-button-outline:focus-visible{
+.custom-cancel-button-outline:focus-visible {
     outline: 3px solid var(--FOCUS_COLOUR) !important;
     color: var(--SECONDARY) !important;
     background-color: var(--PRIMARY) !important;
@@ -600,4 +600,14 @@ span.requiredText {
 
 .btn[disabled] svg {
     opacity: 0.5;
+}
+
+#shop-tabs .nav-link {
+    border-radius: 0.75rem !important;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+#shop-tabs .nav-link.active {
+    border-radius: 0.75rem !important;
+    border-bottom: 1px solid var(--SECONDARY_BUTTON);
 }

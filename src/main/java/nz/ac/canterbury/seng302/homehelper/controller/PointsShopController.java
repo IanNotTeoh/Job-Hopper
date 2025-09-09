@@ -42,7 +42,9 @@ public class PointsShopController {
             themes.add(new Theme("Theme1", 50, "/images/smart.jpg"));
             themes.add(new Theme("Theme2", 75, "/images/smart.jpg"));
             themes.add(new Theme("Theme3", 100, "/images/smart.jpg"));
-
+            themes.add(new Theme("Theme4", 50, "/images/smart.jpg"));
+            themes.add(new Theme("Theme5", 75, "/images/smart.jpg"));
+            themes.add(new Theme("Theme6", 100, "/images/smart.jpg"));
 
             model.addAttribute("themes", themes);
             return "pointsShop";
