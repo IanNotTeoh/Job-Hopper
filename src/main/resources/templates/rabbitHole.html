@@ -12,15 +12,17 @@
 
 <body id="pageWithNavbar" overflow>
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
-
-<div class="full-screen-container">
+<div class="container text-center ">
+    <h2 class="fw-bold">Down the Rabbit Hole...</h2>
+</div>
+<div class="container">
     <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-2 g-4" id="mainPage">
         <div class="col d-flex justify-content-center">
             <div class="card d-flex flex-column w-100">
                 <a class="text-decoration-none d-block w-100"
                    th:href="@{/rabbitHole/{id}/rabbitRoulette(id=${userId})}">
                     <div class="overflow-hidden card-img-fixed-height" id="rabbitRouletteImage">
-                        <img alt="Rabbit Roulette Game" class="img-fluid w-100 h-100 object-fit-cover"
+                        <img alt="Rabbit Roulette Game" class="card-img-top img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{'/images/rabbitRoulette.png'}">
                     </div>
                 </a>
@@ -39,7 +41,7 @@
                 <a class="text-decoration-none d-block w-100"
                    th:href="@{/rabbitHole/{id}/diceDen(id=${userId})}">
                     <div class="overflow-hidden card-img-fixed-height" id="diceImage">
-                        <img alt="Dice Game" class="img-fluid w-100 h-100 object-fit-cover"
+                        <img alt="Dice Game" class="card-img-top img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{'/images/dice.png'}">
                     </div>
                 </a>
@@ -58,7 +60,7 @@
                 <a class="text-decoration-none d-block w-100"
                    th:href="@{/rabbitHole/{id}/luckyWarren(id=${userId})}">
                     <div class="overflow-hidden card-img-fixed-height" id="luckyWarrenImage">
-                        <img alt="Lucky Warren Game" class="img-fluid w-100 h-100 object-fit-cover"
+                        <img alt="Lucky Warren Game" class="card-img-top img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{'/images/luckyWarren.png'}">
                     </div>
                 </a>
@@ -77,7 +79,7 @@
                 <a class="text-decoration-none d-block w-100"
                    th:href="@{/rabbitHole/{id}/carrotCache(id=${userId})}">
                     <div class="overflow-hidden card-img-fixed-height" id="carrotCacheImage">
-                        <img alt="Carrot Cache Game" class="img-fluid w-100 h-100 object-fit-cover"
+                        <img alt="Carrot Cache Game" class="card-img-top img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{'/images/carrotCache.jpg'}">
                     </div>
                 </a>
