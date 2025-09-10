@@ -29,12 +29,12 @@ public class GamblingController {
     }
 
     /**
-     * Returns the jackpot page, checks to see if the user is logged in or not.
+     * Returns the rabbit roulette page, checks to see if the user is logged in or not.
      *
      * @param userId current logged in user id
-     * @return the jackpot page, if the user is not logged in, redirect to login
+     * @return the rabbit roulette page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/jackpot/{id}")
+    @GetMapping("/rabbitHole/{id}/rabbitRoulette")
     public String getMainPage(Model model,
                               @PathVariable("id") Long userId) {
         if (!sessionValidator.isUserLoggedIn(userId)) {
@@ -47,6 +47,21 @@ public class GamblingController {
         UserProfile user = userService.getUserById(userId).get();
         model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
         model.addAttribute("ticketBalance", user.getTicketBalance());
-        return "jackpot";
+        return "rabbitRoulette";
+    }
+
+    /**
+     * Returns the rabbit hole menu page, checks to see if the user is logged in or not.
+     *
+     * @param userId current logged in user id
+     * @return the rabbit hole page, if the user is not logged in, redirect to login
+     */
+    @GetMapping("/rabbitHole/{id}")
+    public String getMenuPage(Model model,
+                              @PathVariable("id") Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
+        return "rabbitHole";
     }
 }

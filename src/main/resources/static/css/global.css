@@ -601,3 +601,13 @@ span.requiredText {
 .btn[disabled] svg {
     opacity: 0.5;
 }
+
+#mainPage {
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
