@@ -49,4 +49,9 @@ public class GamblingController {
         model.addAttribute("ticketBalance", user.getTicketBalance());
         return "jackpot";
     }
+
+    @GetMapping("/lucky-warren")
+    public String getLuckyWarren(Model model) {
+        return "luckyWarren";
+    }
 }
