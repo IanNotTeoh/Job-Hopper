@@ -60,7 +60,7 @@ class GamblingControllerIntegrationTest {
         saveUser(user);
         mockMvc.perform(get("/rabbit-hole/rabbit-roulette"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("rabbit-roulette"))
+                .andExpect(view().name("rabbitRoulette"))
                 .andExpect(model().attribute("ticketBalance", user.getTicketBalance()));
     }
 
@@ -70,7 +70,7 @@ class GamblingControllerIntegrationTest {
         saveUser(user);
         mockMvc.perform(get("/rabbit-hole/rabbit-roulette"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("rabbit-roulette"))
+                .andExpect(view().name("rabbitRoulette"))
                 .andExpect(model().attribute("pointBalance", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
     }
 
