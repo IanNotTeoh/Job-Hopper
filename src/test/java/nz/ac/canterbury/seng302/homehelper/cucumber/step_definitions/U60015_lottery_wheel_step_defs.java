@@ -256,7 +256,7 @@ public class U60015_lottery_wheel_step_defs {
     @When("I navigate to the Rabbit Hole page")
     public void i_navigate_to_the_rabbit_hole_page() throws Exception {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
-                        MockMvcRequestBuilders.get("/rabbitHole/{id}/rabbitRoulette", cucumberTestContext.currentUser.getUid())
+                        MockMvcRequestBuilders.get("/rabbitHole/rabbitRoulette")
                                 .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
