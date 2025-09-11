@@ -4,7 +4,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,16 +17,19 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.Optional;
 
 @Controller
 public class GamblingController {
-    private final SessionValidator sessionValidator;
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String UNABLE_TO_OBTAIN_USER_EMAIL = "Unable to obtain user email";
+    public static final String ANONYMOUS_USER = "anonymousUser";
     private final SpinService spinService;
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(GamblingController.class);
 
     @Autowired
-    public GamblingController(SessionValidator sessionValidator, SpinService spinService, UserService userService) {
-        this.sessionValidator = sessionValidator;
+    public GamblingController(SpinService spinService, UserService userService) {
         this.spinService = spinService;
         this.userService = userService;
     }
@@ -31,22 +37,32 @@ public class GamblingController {
     /**
      * Returns the rabbit roulette page, checks to see if the user is logged in or not.
      *
-     * @param userId current logged in user id
      * @return the rabbit roulette page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/{id}/rabbitRoulette")
-    public String getMainPage(Model model,
-                              @PathVariable("id") Long userId) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            return "redirect:/login";
+    @GetMapping("/rabbitHole/rabbitRoulette")
+    public String getMainPage(Model model) {
+
+        logger.info("GET /rabbitHole/rabbitRoulette");
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
+        }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
+            return REDIRECT_LOGIN;
         }
         DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
         decimalFormat.setMinimumFractionDigits(2);
         decimalFormat.setMaximumFractionDigits(2);
         model.addAttribute("jackpotPoolAmount", decimalFormat.format(spinService.getCurrentJackpotAmount()));
-        UserProfile user = userService.getUserById(userId).get();
-        model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
-        model.addAttribute("ticketBalance", user.getTicketBalance());
+        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
         return "rabbitRoulette";
     }
 
@@ -57,16 +73,49 @@ public class GamblingController {
      * @return the rabbit hole page, if the user is not logged in, redirect to login
      */
     @GetMapping("/rabbitHole/{id}")
-    public String getMenuPage(Model model,
-                              @PathVariable("id") Long userId) {
-        if (!sessionValidator.isUserLoggedIn(userId)) {
-            return "redirect:/login";
+    public String getMenuPage(Model model, @PathVariable("id") Long userId) {
+        logger.info("GET /rabbitHole/{}", userId);
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
+        }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
+            return REDIRECT_LOGIN;
         }
         return "rabbitHole";
     }
 
-    @GetMapping("/lucky-warren")
+    /**
+     * Handles the GET request for the "/rabbitHole/luckyWarren" endpoint.
+     * Verifies the authentication of the user and their profile existence before returning a view.
+     *
+     * @param model The model object used to pass attributes to the view.
+     * @return A string representing the*/
+    @GetMapping("/rabbitHole/luckyWarren")
     public String getLuckyWarren(Model model) {
+
+        logger.info("GET /rabbitHole/luckyWarren");
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
+        }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
         return "luckyWarren";
     }
 }
