@@ -65,8 +65,8 @@ public class GamblingController {
         return "rabbitHole";
     }
 
-    @GetMapping("/lucky-warren")
-    public String getLuckyWarren(Model model) {
+    @GetMapping("/rabbitHole/{id}/luckyWarren")
+    public String getLuckyWarren(Model model,@PathVariable("id") Long userId) {
         return "luckyWarren";
     }
 }
