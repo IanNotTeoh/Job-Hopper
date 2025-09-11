@@ -235,7 +235,7 @@ body {
 .custom-room-badge-outline-grey:focus-visible,
 .custom-secondary-button-outline:focus-visible,
 .custom-primary-button-outline:focus-visible,
-.custom-cancel-button-outline:focus-visible{
+.custom-cancel-button-outline:focus-visible {
     outline: 3px solid var(--FOCUS_COLOUR) !important;
     color: var(--SECONDARY) !important;
     background-color: var(--PRIMARY) !important;
@@ -611,3 +611,33 @@ span.requiredText {
     transform: scale(1.05);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
+
+/*Duel colour slider*/
+/* Chrome, Edge, Safari */
+#rollThresholdRange::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--track-fill, grey);
+}
+
+/* Firefox */
+#rollThresholdRange::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: green;
+}
+
+#rollThresholdRange::-moz-range-progress {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: red;
+}
+
+#rollThresholdRange {
+    --track-fill: linear-gradient(to right, red 50%, green 50%);
+}
+
+#rollThresholdRange::-webkit-slider-thumb {
+    background: #435a8c;
+}
+

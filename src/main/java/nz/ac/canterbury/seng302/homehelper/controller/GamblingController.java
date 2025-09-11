@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +22,8 @@ public class GamblingController {
     private final SessionValidator sessionValidator;
     private final SpinService spinService;
     private final UserService userService;
+    private final Logger logger = LoggerFactory.getLogger(GamblingController.class);
+
 
     @Autowired
     public GamblingController(SessionValidator sessionValidator, SpinService spinService, UserService userService) {
@@ -68,5 +72,14 @@ public class GamblingController {
     @GetMapping("/rabbitHole/{id}/luckyWarren")
     public String getLuckyWarren(Model model,@PathVariable("id") Long userId) {
         return "luckyWarren";
+    }
+
+    @GetMapping("/rabbitHole/{id}/diceDen")
+    public String getDiceDenPage(@PathVariable("id") Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
+        logger.info("GET /diceDen for user id: {}", userId);
+        return "diceDen";
     }
 }
