@@ -14,6 +14,19 @@ body::-webkit-scrollbar {
     --SECONDARY_DARK_BUTTON: #c3a767;
     --CANCEL_BUTTON: #9c9b9b;
     --FOCUS_COLOUR: #5E9ED6;
+
+    --CASINO-BG-DARK: #1C2633;
+    --CASINO-BG-MID: #202B39;
+    --CASINO-SLATE-1: #323C49;
+    --CASINO-SLATE-2: #46515F;
+    --CASINO-SLATE-3: #18202B;
+
+    --CASINO-GOLD: #A87F1E;
+    --CASINO-GOLD-DARK: #6B4F0E;
+    --CASINO-GOLD-LITE: #C89A2A;
+    --CASINO-FOCUS: #5E9ED6;
+    --CASINO-WHITE: #ffffff;
+    --CASINO-MUTED: #d8d8d8;
 }
 
 @font-face {
@@ -624,17 +637,17 @@ span.requiredText {
 #rollThresholdRange::-moz-range-track {
     height: 0.5rem;
     border-radius: 0.25rem;
-    background: green;
+    background: var(--CASINO-GOLD);
 }
 
 #rollThresholdRange::-moz-range-progress {
     height: 0.5rem;
     border-radius: 0.25rem;
-    background: red;
+    background: var(--CASINO-MUTED);
 }
 
 #rollThresholdRange {
-    --track-fill: linear-gradient(to right, red 50%, green 50%);
+    --track-fill: linear-gradient(to right, var(--CASINO-MUTED) 50%, var(--CASINO-GOLD) 50%);
 }
 
 #rollThresholdRange::-webkit-slider-thumb {

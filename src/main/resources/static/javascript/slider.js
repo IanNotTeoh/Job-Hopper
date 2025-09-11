@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateColour() {
         const value = (range.value - range.min) / (range.max - range.min) * 100;
-        range.style.setProperty('--track-fill', `linear-gradient(to right, red ${value}%, green ${value}%)`);
+        range.style.setProperty('--track-fill',
+            `linear-gradient(to right, var(--CASINO-MUTED) ${value}%, var(--CASINO-GOLD) ${value}%)`);
         rangeValue.textContent = range.value;
     }
 
