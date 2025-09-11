@@ -55,6 +55,8 @@ class PointsServiceTest {
     @Autowired
     private JobPostingService jobPostingService;
     private JobPosting jobPosting;
+    @Autowired
+    private PointsTransactionService pointsTransactionService;
 
     @BeforeEach
     void setup() {
@@ -204,7 +206,7 @@ class PointsServiceTest {
     }
 
     @Test
-    void testChangePoints_positiveValue_increasesUserLevel () {
+    void testChangePoints_positiveValue_increasesUserLevel() {
         Long userId = userProfile.getUid();
         pointsService.changeUserPoints(userId, BigDecimal.valueOf(25000));
 
@@ -214,12 +216,14 @@ class PointsServiceTest {
     }
 
     @Test
-    void testChangePoints_negativeValue_decreasesUserLevel () {
+    void testChangePoints_negativeValue_decreasesUserLevel() {
         Long userId = userProfile.getUid();
 
         UserProfile dbUser = userRepository.findById(userId).orElseThrow();
         dbUser.setPoints(BigDecimal.valueOf(50000));
+        pointsTransactionService.updateUserLevel(dbUser, dbUser.getPoints());
         userService.updateUser(dbUser);
+        Assertions.assertEquals(50, dbUser.getLevel());
 
         pointsService.changeUserPoints(userId, BigDecimal.valueOf(-25000));
 

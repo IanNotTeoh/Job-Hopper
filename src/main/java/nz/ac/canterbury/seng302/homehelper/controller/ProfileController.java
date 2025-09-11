@@ -4,10 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.service.FileUploadService;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -31,8 +28,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -59,10 +54,12 @@ public class ProfileController {
     private final UserValidator userValidator;
     private final LocationService locationService;
     private final LocationValidator locationValidator;
+    private final SpinService spinService;
+    private final PointsTransactionService pointsTransactionService;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, SpinService spinService, PointsTransactionService pointsTransactionService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
@@ -70,6 +67,8 @@ public class ProfileController {
         this.fileUploadValidation = fileUploadValidation;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
+        this.spinService = spinService;
+        this.pointsTransactionService = pointsTransactionService;
     }
 
     /**
@@ -122,8 +121,8 @@ public class ProfileController {
      * @param model   the model used to pass profile attributes to the view
      * @param request the HTTP request, used to retrieve the Referer and URI
      * @return the "userProfile" view on success,
-     *         "notFound.html" if the user does not exist,
-     *         or a redirect to the login page if the user is not authenticated
+     * "notFound.html" if the user does not exist,
+     * or a redirect to the login page if the user is not authenticated
      */
 
     @GetMapping("/profile/{id}")
@@ -135,20 +134,20 @@ public class ProfileController {
         if (userToDisplay.isEmpty()) {
             return "notFound.html";
         }
-        boolean myProfile=
+        boolean myProfile =
                 sessionValidator.isUserLoggedIn(userId);
 
         UserProfile user = userToDisplay.get();
         String referer = request.getHeader("Referer");
         boolean fromJobDetail = referer != null
                 && referer.contains("/job")
-                && referer.contains("/local/renovation") && !myProfile ;
+                && referer.contains("/local/renovation") && !myProfile;
 
         if (fromJobDetail && !referer.contains("#viewApplicants")) {
-            referer+= "#viewApplicants";
+            referer += "#viewApplicants";
         }
 
-        addProfileFields(model, user, request,myProfile,referer,fromJobDetail);
+        addProfileFields(model, user, request, myProfile, referer, fromJobDetail);
         return "userProfile";
 
     }
@@ -500,9 +499,9 @@ public class ProfileController {
      */
     private void addProfileFields(Model model, UserProfile loggedInUser,
                                   HttpServletRequest request,
-                                  boolean myProfile,String referer,boolean fromJobDetail
+                                  boolean myProfile, String referer, boolean fromJobDetail
     ) {
-        userService.initiateLevel(loggedInUser, loggedInUser.getPoints());
+        pointsTransactionService.updateUserLevel(loggedInUser, loggedInUser.getPoints());
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());

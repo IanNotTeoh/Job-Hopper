@@ -10,8 +10,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -247,7 +245,7 @@ public class UserService {
     /**
      * Increments User tickets by the given amount
      *
-     * @param user profile to increase tickets
+     * @param user            profile to increase tickets
      * @param numberOfTickets to give to user
      */
     @Transactional
@@ -255,20 +253,5 @@ public class UserService {
         user.setTicketBalance(user.getTicketBalance() + numberOfTickets);
         userRepository.save(user);
 
-    }
-
-    /**
-     * Initiates user level when user starts with more than 50 points only really used for testing
-     * @param user user being updated
-     * @param numberOfPoints number of points user has
-     */
-
-    public void initiateLevel(UserProfile user, BigDecimal numberOfPoints) {
-        int level = numberOfPoints
-                .divide(BigDecimal.valueOf(1000), 0, RoundingMode.DOWN)
-                .intValue();
-        level = Math.min(level, 50);
-        level = Math.max(level, 1);
-        user.setLevel(level);
     }
 }
