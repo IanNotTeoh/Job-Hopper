@@ -82,4 +82,13 @@ class GamblingControllerIntegrationTest {
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
+
+    @Test
+    void TestRabbitHoleRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
+        UserProfile user = createUserProfile();
+        userRepository.save(user);
+        mockMvc.perform(get("/rabbitHole/{id}", user.getUid()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/login"));
+    }
 }
