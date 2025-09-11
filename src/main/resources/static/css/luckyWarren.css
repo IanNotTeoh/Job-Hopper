@@ -90,6 +90,13 @@ body {
 
 @media (max-width: 576px) {
     .payout-table th, .payout-table td {
-        font-size: .7rem;
+        font-size: .65rem;
     }
+}
+
+.btn-square {
+    aspect-ratio: 1 / 1;
+    width: clamp(40px, 8vw, 70px) !important;
+    font-weight: bold;
+    font-size: clamp(2rem,8vw,1rem);
 }
