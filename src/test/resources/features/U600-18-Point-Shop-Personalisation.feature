@@ -16,7 +16,7 @@ Feature: Point Shop Personalisation
     When I click on the “Tickets” tab
     Then I can see a reusable purchasable option to buy more tickets to gamble with
 
-  Scenario:
+  Scenario: AC7 - Buy Button
     Given I navigate to the points shop page
     When I see any purchasable item
     Then I can see a “Buy” button for that item

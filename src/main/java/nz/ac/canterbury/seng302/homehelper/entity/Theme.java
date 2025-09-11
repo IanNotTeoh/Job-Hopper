@@ -17,7 +17,7 @@ public class Theme {
     @Column(name = "cost", nullable = false)
     private int cost;
 
-    @Column(name = "image_path", length = 1024)
+    @Column(name = "image_path")
     private String imagePath;
 
     public Theme() {
