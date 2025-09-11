@@ -67,6 +67,12 @@ public class GamblingController {
 
     @GetMapping("/rabbitHole/{id}/luckyWarren")
     public String getLuckyWarren(Model model,@PathVariable("id") Long userId) {
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return "redirect:/login";
+        }
+        UserProfile user = userService.getUserById(userId).get();
+        model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", user.getTicketBalance());
         return "luckyWarren";
     }
 }
