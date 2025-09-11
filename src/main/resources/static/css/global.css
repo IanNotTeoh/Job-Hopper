@@ -291,7 +291,7 @@ body {
 }
 
 #pageWithNavbar {
-    padding-top: 150px;
+    padding-top: 110px;
 }
 
 #form {
@@ -607,7 +607,7 @@ span.requiredText {
     padding: 0 1rem;
 }
 
-.card:hover {
+.game-card:hover {
     transform: scale(1.05);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
