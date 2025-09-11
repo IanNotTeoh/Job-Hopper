@@ -648,6 +648,7 @@ span.requiredText {
 
 #rollThresholdRange {
     --track-fill: linear-gradient(to right, var(--CASINO-MUTED) 50%, var(--CASINO-GOLD) 50%);
+    touch-action: pan-y;
 }
 
 #rollThresholdRange::-webkit-slider-thumb {
