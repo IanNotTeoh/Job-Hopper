@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/luckyWarren.css}">
+    <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
 
 </head>
 <body id="pageWithNavbar">
@@ -31,11 +32,27 @@
                         <span class="point-span">Points:</span>
                         <span id="pointBalance" th:text="${pointBalance}"></span>
                     </p>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20"
-                             height="20" fill="currentColor"
-                             class="bi bi-info-circle-fill" viewBox="0 0 16 16">
-                            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>
-                        </svg>
+                        <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
+                                data-bs-container="body"
+                                data-bs-placement="left"
+                                data-bs-toggle="tooltip"
+                                data-bs-trigger="hover focus click"
+                                tabindex="0"
+                                title="Lucky Warren (Keno)
+                                • Each game costs 1 ticket
+                                • Earn tickets by:
+                                – Logging in daily (+2 tickets)
+                                – Helping complete another user's job (+1 ticket)
+                                • Pick 1–10 numbers from the 1–40 grid
+                                • Place a point wager to multiply winnings
+                                • 10 numbers are drawn each round
+                                • Matches pay out based on spots chosen and the pay table">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                 height="20" fill="currentColor"
+                                 class="bi bi-info-circle-fill" viewBox="0 0 16 16">
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>
+                            </svg>
+                        </button>
                     </div>
 
                     <p class="balanceDisplay d-flex align-items-center gap-2 mb-0">
