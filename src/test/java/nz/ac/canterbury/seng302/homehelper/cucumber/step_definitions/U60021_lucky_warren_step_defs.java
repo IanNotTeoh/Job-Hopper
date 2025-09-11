@@ -31,7 +31,7 @@ public class U60021_lucky_warren_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
 
-    @Before("@notifications")
+    @Before("@lucky-warren")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
