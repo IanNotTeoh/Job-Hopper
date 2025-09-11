@@ -235,7 +235,7 @@ body {
 .custom-room-badge-outline-grey:focus-visible,
 .custom-secondary-button-outline:focus-visible,
 .custom-primary-button-outline:focus-visible,
-.custom-cancel-button-outline:focus-visible {
+.custom-cancel-button-outline:focus-visible{
     outline: 3px solid var(--FOCUS_COLOUR) !important;
     color: var(--SECONDARY) !important;
     background-color: var(--PRIMARY) !important;
@@ -291,7 +291,7 @@ body {
 }
 
 #pageWithNavbar {
-    padding-top: 150px;
+    padding-top: 110px;
 }
 
 #form {
@@ -610,4 +610,14 @@ span.requiredText {
 #shop-tabs .nav-link.active {
     border-radius: 0.75rem !important;
     border-bottom: 1px solid var(--SECONDARY_BUTTON);
+}
+
+#mainPage {
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.game-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
