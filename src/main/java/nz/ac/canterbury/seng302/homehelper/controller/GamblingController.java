@@ -126,16 +126,15 @@ public class GamblingController {
     /**
      * Returns the dice den game page, checks to see if the user is logged in or not.
      *
-     * @param userId current logged in user id
      * @return the dice den page, if the user is not logged in, redirect to log in
      */
-    @GetMapping("/rabbit-hole/{id}/dice-den")
-    public String getDiceDenPage(@PathVariable("id") Long userId) {
+    @GetMapping("/rabbit-hole/dice-den")
+    public String getDiceDenPage(Model model) {
         logger.info("GET /rabbit-hole/dice-den");
         String redirect = checkPermissions();
         if (redirect != null) {
             return redirect;
         }
-        return "luckyWarren";
+        return "diceDen";
     }
 }
