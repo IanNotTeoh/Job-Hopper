@@ -25,7 +25,7 @@ public class GamblingController {
     public static final String ANONYMOUS_USER = "anonymousUser";
     private final SpinService spinService;
     private final UserService userService;
-    Logger logger = LoggerFactory.getLogger(GamblingController.class);
+    private final Logger logger = LoggerFactory.getLogger(GamblingController.class);
 
     @Autowired
     public GamblingController(SpinService spinService, UserService userService) {
@@ -38,10 +38,9 @@ public class GamblingController {
      *
      * @return the rabbit roulette page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/rabbitRoulette")
+    @GetMapping("/rabbit-hole/rabbit-roulette")
     public String getRabbitRoulette(Model model) {
-
-        logger.info("GET /rabbitHole/rabbitRoulette");
+        logger.info("GET /rabbit-hole/rabbit-roulette");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
@@ -59,25 +58,23 @@ public class GamblingController {
      * @param userId current logged in user id
      * @return the rabbit hole page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/{id}")
+    @GetMapping("/rabbit-hole/{id}")
     public String getMenuPage(Model model, @PathVariable("id") Long userId) {
-        logger.info("GET /rabbitHole/{}", userId);
+        logger.info("GET /rabbit-hole/{}", userId);
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         return "rabbitHole";
     }
 
     /**
-     * Handles the GET request for the "/rabbitHole/luckyWarren" endpoint.
+     * Handles the GET request for the "/rabbit-hole/lucky-warren" endpoint.
      * Verifies the authentication of the user and their profile existence before returning a view.
      *
      * @param model The model object used to pass attributes to the view.
-     * @return A string representing the
-     */
-    @GetMapping("/rabbitHole/luckyWarren")
+    */
+    @GetMapping("/rabbit-hole/lucky-warren")
     public String getLuckyWarren(Model model) {
-
-        logger.info("GET /rabbitHole/luckyWarren");
+        logger.info("GET /rabbit-hole/lucky-warren");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         return "luckyWarren";
@@ -121,5 +118,18 @@ public class GamblingController {
             return Optional.empty();
         }
         return userProfileOptional;
+    }
+
+    /**
+     * Returns the dice den game page, checks to see if the user is logged in or not.
+     *
+     * @return the dice den page, if the user is not logged in, redirect to log in
+     */
+    @GetMapping("/rabbit-hole/dice-den")
+    public String getDiceDenPage(Model model) {
+        logger.info("GET /rabbit-hole/dice-den");
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
+        return "diceDen";
     }
 }

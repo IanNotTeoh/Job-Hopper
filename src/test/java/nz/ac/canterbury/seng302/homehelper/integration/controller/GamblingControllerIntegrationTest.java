@@ -49,7 +49,7 @@ class GamblingControllerIntegrationTest {
     void TestRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);
-        mockMvc.perform(get("/rabbitHole/rabbitRoulette"))
+        mockMvc.perform(get("/rabbit-hole/rabbit-roulette"))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -59,7 +59,7 @@ class GamblingControllerIntegrationTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(2L);
         saveUser(user);
-        mockMvc.perform(get("/rabbitHole/rabbitRoulette"))
+        mockMvc.perform(get("/rabbit-hole/rabbit-roulette"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("rabbitRoulette"))
                 .andExpect(model().attribute("ticketBalance", user.getTicketBalance()));
@@ -69,7 +69,7 @@ class GamblingControllerIntegrationTest {
     void TestDataPrepopulation_UserHas50Points_PointCountIs50() throws Exception {
         UserProfile user = createUserProfile();
         saveUser(user);
-        mockMvc.perform(get("/rabbitHole/rabbitRoulette"))
+        mockMvc.perform(get("/rabbit-hole/rabbit-roulette"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("rabbitRoulette"))
                 .andExpect(model().attribute("pointBalance", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
@@ -79,7 +79,7 @@ class GamblingControllerIntegrationTest {
     void TestLuckyWarrenRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);
-        mockMvc.perform(get("/rabbitHole/luckyWarren"))
+        mockMvc.perform(get("/rabbit-hole/lucky-warren"))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -88,7 +88,7 @@ class GamblingControllerIntegrationTest {
     void TestRabbitHoleRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);
-        mockMvc.perform(get("/rabbitHole/{id}", user.getUid()))
+        mockMvc.perform(get("/rabbit-hole/{id}", user.getUid()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
