@@ -47,7 +47,7 @@ On Linux & Windows:
 
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
-###  3 - Using the application
+### 3 - Using the application
 
 Default users (use to login for testing purposes):
 | Email | Password |
@@ -60,18 +60,23 @@ Home page link: http://localhost:8080/index
 ## External APIs / Libraries
 
 #### GeoAPIFY
+
 - This is used for location autocomplete and IP Geolocation
 
 #### Bucket4j 7.6.0 External API
+
 - This is to implement the limit on daily usage for the GEOAPIFY API key
 
 #### Perspective API
+
 - This is used for tag moderation to prevent profanity.
 
 #### Spring WebSockets
+
 - This is used for our notification system, for users to subscribe and listen to different channels.
 
 #### GSAP and AnimeJS
+
 - This is used for animations related to the jackpot.
 
 ## How to run tests
@@ -113,6 +118,11 @@ Home page link: http://localhost:8080/index
 #### Licensing
 
 This project bundles the Google Comment Analyzer (Perspective) Java client library as part of Perspective API:
+
 - **Library:** `google-api-services-commentanalyzer` v1alpha1-rev20200813-1.31.0
 - **License:** Apache 2.0 (see [LICENSE](./LICENSE))
 - **Service Terms:** Google APIs Terms of Service ([developers.google.com/terms](https://developers.google.com/terms))
+
+This project also makes use of SVGs sourced from [SvgRepo](https://www.svgrepo.com)
+
+- The [Bomb Icon] is published under the [Apache License](https://www.svgrepo.com/page/licensing/#Apache)

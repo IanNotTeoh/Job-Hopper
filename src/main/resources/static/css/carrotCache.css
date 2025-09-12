@@ -25,6 +25,7 @@ body {
 
 .casino-dark-card {
     background: linear-gradient(180deg, #1A2330, var(--casino-slate-3));
+    border-radius: 0.5rem;
     margin: 0.75rem;
     padding: 1rem;
 }
@@ -46,6 +47,25 @@ body {
     color: var(--casino-gold-lite);
 }
 
+.bet-button {
+    background: linear-gradient(180deg, var(--casino-gold-lite), var(--casino-gold));
+    border-color: transparent !important;
+    color: var(--casino-white);
+    font-weight: bold;
+    transition: background-color .25s ease,
+    transform .12s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.bet-button:hover {
+    background: linear-gradient(180deg, var(--casino-gold), var(--casino-gold-dark));
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+
 .carrot-cache-grid {
     display: grid;
     gap: 1rem;
@@ -63,6 +83,39 @@ body {
     justify-content: center;
     font-weight: 700;
     font-size: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hidden-cache-button.revealed {
+    color: transparent;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+    border: 0 !important;
+}
+
+.hidden-cache-button.revealed::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 80% 80%;
+    border-radius: inherit;
+}
+
+.hidden-cache-button.reveal-win::after {
+    background-image: url('../images/carrot.svg');
+}
+
+.hidden-cache-button.reveal-lose::after {
+    background-image: url('../images/bomb.svg');
+}
+
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
 }
 
 @media (max-width: 576px) {

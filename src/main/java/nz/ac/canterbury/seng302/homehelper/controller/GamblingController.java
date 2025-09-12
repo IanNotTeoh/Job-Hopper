@@ -123,19 +123,25 @@ public class GamblingController {
     public String getCarrotCache(Model model) {
         logger.info("GET /carrot-cache");
         String userEmail;
+
         try {
             userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         } catch (NullPointerException e) {
             logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
             return REDIRECT_LOGIN;
         }
+        logger.info("userEmail1: " + userEmail);
         if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
             return REDIRECT_LOGIN;
         }
+        logger.info("userEmail2: " + userEmail);
         Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        logger.info("userProfileOptional: " + userProfileOptional);
         if (userProfileOptional.isEmpty()) {
             return REDIRECT_LOGIN;
         }
+        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
         return "carrotCache";
     }
 }
