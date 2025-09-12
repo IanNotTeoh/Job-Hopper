@@ -1,0 +1,12 @@
+body {
+    background: linear-gradient(280deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
+    color: var(--CASINO-WHITE);
+}
+
+.card {
+    background: linear-gradient(180deg, #36404D, var(--CASINO-SLATE-1));
+}
+
+.white-text {
+    color: var(--CASINO-WHITE) !important;
+}
