@@ -602,6 +602,16 @@ span.requiredText {
     opacity: 0.5;
 }
 
+#shop-tabs .nav-link {
+    border-radius: 0.75rem !important;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+#shop-tabs .nav-link.active {
+    border-radius: 0.75rem !important;
+    border-bottom: 1px solid var(--SECONDARY_BUTTON);
+}
+
 #mainPage {
     margin: 0 auto;
     padding: 0 1rem;
