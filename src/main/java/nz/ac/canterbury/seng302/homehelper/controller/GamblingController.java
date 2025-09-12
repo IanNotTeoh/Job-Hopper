@@ -39,7 +39,7 @@ public class GamblingController {
      * @return the rabbit roulette page, if the user is not logged in, redirect to login
      */
     @GetMapping("/rabbitHole/rabbitRoulette")
-    public String getMainPage(Model model) {
+    public String getRabbitRoulette(Model model) {
 
         logger.info("GET /rabbitHole/rabbitRoulette");
         String userEmail;
@@ -96,7 +96,8 @@ public class GamblingController {
      * Verifies the authentication of the user and their profile existence before returning a view.
      *
      * @param model The model object used to pass attributes to the view.
-     * @return A string representing the*/
+     * @return A string representing the
+     */
     @GetMapping("/rabbitHole/luckyWarren")
     public String getLuckyWarren(Model model) {
 
@@ -116,5 +117,25 @@ public class GamblingController {
             return REDIRECT_LOGIN;
         }
         return "luckyWarren";
+    }
+
+    @GetMapping("/carrot-cache")
+    public String getCarrotCache(Model model) {
+        logger.info("GET /carrot-cache");
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return REDIRECT_LOGIN;
+        }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
+            return REDIRECT_LOGIN;
+        }
+        return "carrotCache";
     }
 }

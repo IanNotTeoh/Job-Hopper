@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:data-context-path="${appContextPath}">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Home Helper Main</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/carrotCache.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script lang="javascript" th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
+</head>
+
+<body id="pageWithNavbar" style="overflow-x: hidden;">
+<header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div class="container my-5">
+    <div class="card shadow casino-card w-100">
+        <div class="card-body casino-card p-0">
+            <div class="row g-0 ">
+                <!-- Left: controls -->
+                <div class="col-12 col-lg-5 order-2 order-lg-1 casino-card full-bg-col align-items-center">
+                    <div class="casino-left-column-section">
+                        <div class="d-flex justify-content-start">
+                            <p class="white-text d-flex align-items-center gap-2">
+                                <svg class="bi bi-coin" fill="currentColor" height="20"
+                                     viewBox="0 0 16 16"
+                                     width="20" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z"/>
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
+                                </svg>
+
+                                <span>Points: </span>
+                                <span id="pointBalance" th:text="${pointBalance}"></span>
+                            </p>
+                        </div>
+                        <div class="d-flex justify-content-start">
+                            <p class="white-text d-flex align-items-center gap-2">
+                                <svg class="ticket-icon" fill="none" height="25"
+                                     stroke="currentColor" stroke-width="3" viewBox="0 0 64 64"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M58.13,37.74,16.62,54.46,14.69,49s4.08-2.13,2.74-5.84-6.19-2.9-6.19-2.9L9.35,34.64,51,18.21l2.06,4.87S48.62,25.79,50,29.63s6.25,2.94,6.25,2.94Z"/>
+                                    <line stroke-dasharray="9 4" x1="18.5" x2="20.77" y1="31.04" y2="36.18"/>
+                                    <line stroke-dasharray="9 4" x1="21.83" x2="23.75" y1="38.65" y2="42.99"/>
+                                    <line stroke-dasharray="9 4" x1="24.47" x2="26.75" y1="45.04" y2="50.18"/>
+                                    <path d="M9.4,34.54,41.52,10.71l3.38,4.06s-3.47,3.89-1,7.15"/>
+                                </svg>
+
+                                <span>Tickets: </span>
+                                <span id="ticketBalance" th:text="${ticketBalance}"></span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="casino-left-column-section position-relative">
+                        <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
+                                data-bs-container="body"
+                                data-bs-placement="left"
+                                data-bs-toggle="tooltip"
+                                data-bs-trigger="hover focus click"
+                                tabindex="0"
+                                title="Spin the Wheel
+                                    • Each spin costs 1 ticket
+                                    • Earn tickets by:
+                                       – Logging in daily (+2 tickets)
+                                       – Helping complete another user's job (+1 ticket)
+                                    • Place your points as a wager to multiply them
+                                    • Wheel colors show outcome types, hover/click each for their odds">
+                            <i class="bi bi-info-circle-fill casino-tooltip"></i>
+                        </button>
+                        <form class="position-relative" id="spinForm">
+                            <label class="form-label h6 fw-semibold white-text" for="wagerAmount">Wager Amount</label>
+                            <input class="form-control mb-2 w-100" id="wagerAmount"
+                                   maxlength="1000" name="wagerAmount">
+                            <button class="btn btn-primary spin-button w-100" type="submit">Spin</button>
+                            <div class="alert alert-danger mt-2 w-100 d-none" id="spinErrorDisplay"></div>
+                            <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none" id="spinResult"
+                            ></output>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: wheel -->
+                <div class="col-12 col-lg-7 order-1 order-lg-2">
+                    <div class="casino-dark-card full-bg-col align-items-center d-flex justify-content-center">
+                        <div class="carrot-cache-grid w-100 p-3">
+                            <button
+                                    aria-pressed="false"
+                                    class="btn hidden-cache-button"
+                                    th:attr="data-number=${number}"
+                                    th:each="number : ${#numbers.sequence(1,25)}"
+                                    th:text="${number}"
+                                    type="button">
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
