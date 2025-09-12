@@ -1,0 +1,49 @@
+.no-x-overflow {
+    overflow-x: hidden;
+}
+
+.theme-image-container {
+    position: relative;
+    overflow: hidden;
+    height: 12.5rem;
+}
+
+.break-word {
+    word-break: break-word;
+}
+
+.translate-up {
+    position: relative;
+    transform: translateY(-0.625rem);
+}
+
+.negative-margin-top {
+    margin-top: -2.5rem;
+}
+
+.coin-offset {
+    position: relative;
+    top: 1rem;
+}
+
+.availability-text {
+    margin: 0;
+    padding: 0;
+}
+
+.tickets-available {
+    font-size: 3rem;
+    position: relative;
+    top: 0.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.mt-negative-small {
+    margin-top: -0.5rem;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
