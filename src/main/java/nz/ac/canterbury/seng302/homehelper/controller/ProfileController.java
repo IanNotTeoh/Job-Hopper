@@ -28,6 +28,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -54,12 +55,14 @@ public class ProfileController {
     private final UserValidator userValidator;
     private final LocationService locationService;
     private final LocationValidator locationValidator;
+    private final JobService jobService;
+    private final JobPostingService jobPostingService;
     private final SpinService spinService;
     private final PointsTransactionService pointsTransactionService;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, SpinService spinService, PointsTransactionService pointsTransactionService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, SpinService spinService, PointsTransactionService pointsTransactionService, JobService jobService, JobPostingService jobPostingService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
@@ -69,6 +72,8 @@ public class ProfileController {
         this.locationValidator = locationValidator;
         this.spinService = spinService;
         this.pointsTransactionService = pointsTransactionService;
+        this.jobService = jobService;
+        this.jobPostingService = jobPostingService;
     }
 
     /**
@@ -124,7 +129,6 @@ public class ProfileController {
      * "notFound.html" if the user does not exist,
      * or a redirect to the login page if the user is not authenticated
      */
-
     @GetMapping("/profile/{id}")
     public String displayProfile(@PathVariable("id") Long userId, Model model, HttpServletRequest request) {
         if (!sessionValidator.isUserAuthenticated()) {
@@ -134,22 +138,15 @@ public class ProfileController {
         if (userToDisplay.isEmpty()) {
             return "notFound.html";
         }
-        boolean myProfile =
-                sessionValidator.isUserLoggedIn(userId);
+        boolean myProfile = sessionValidator.isUserLoggedIn(userId);
 
         UserProfile user = userToDisplay.get();
-        String referer = request.getHeader("Referer");
-        boolean fromJobDetail = referer != null
-                && referer.contains("/job")
-                && referer.contains("/local/renovation") && !myProfile;
 
-        if (fromJobDetail && !referer.contains("#viewApplicants")) {
-            referer += "#viewApplicants";
-        }
+        String backLink = getValidatedJobBackLink(request, myProfile);
+        boolean fromJobDetail = (backLink != null);
 
-        addProfileFields(model, user, request, myProfile, referer, fromJobDetail);
+        addProfileFields(model, user, request, myProfile, backLink, fromJobDetail);
         return "userProfile";
-
     }
 
 
@@ -512,5 +509,60 @@ public class ProfileController {
         model.addAttribute("fromJobDetail", fromJobDetail);
         model.addAttribute("backLink", referer);
         model.addAttribute("level", loggedInUser.getLevel());
+    }
+
+    /**
+     * Validates the referer header to determine if user navigated from a job details page they are permitted to view
+     * If all checks pass constructs link back to the job details page
+     *
+     * @param request     HttpServetRequest used to access the referer header and context path
+     * @param isMyProfile checks if the user is viewing their own profile
+     * @return URL string to take user back to correct job details page on success otherwise null
+     */
+    private String getValidatedJobBackLink(HttpServletRequest request, boolean isMyProfile) {
+        String referer = request.getHeader("Referer");
+        if (referer == null || isMyProfile || !sessionValidator.isUserAuthenticated()) {
+            return null;
+        }
+        try {
+            String refererPath;
+            if (referer.startsWith("http://") || referer.startsWith("https://")) {
+                URL refererUrl = new URL(referer);
+                refererPath = refererUrl.getPath();
+            } else {
+                refererPath = referer;
+                int queryIdx = refererPath.indexOf('?');
+                if (queryIdx >= 0) {
+                    refererPath = refererPath.substring(0, queryIdx);
+                }
+            }
+            String expectedPrefix = "/local/renovation/";
+            if (refererPath.startsWith(expectedPrefix) && refererPath.contains("/job/")) {
+                String[] pathParts = refererPath.split("/");
+                Long jobId = null;
+                for (int i = 0; i < pathParts.length - 1; i++) {
+                    if ("job".equals(pathParts[i])) {
+                        String idPart = pathParts[i + 1];
+                        int hashIdx = idPart.indexOf('#');
+                        if (hashIdx >= 0) {
+                            idPart = idPart.substring(0, hashIdx);
+                        }
+                        jobId = Long.parseLong(idPart);
+                        break;
+                    }
+                }
+                if (jobId != null) {
+                    boolean canViewJob = jobService.getOneJob(jobId).isPresent() &&
+                            jobPostingService.isJobPosted(jobId);
+
+                    if (canViewJob) {
+                        return referer.contains("#viewApplicants") ? referer : referer + "#viewApplicants";
+                    }
+                }
+            }
+        } catch (Exception e) {
+            return null;
+        }
+        return null;
     }
 }
