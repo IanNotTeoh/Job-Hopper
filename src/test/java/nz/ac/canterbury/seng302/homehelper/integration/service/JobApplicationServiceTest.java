@@ -2,23 +2,23 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
-import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.test.annotation.DirtiesContext;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class JobApplicationServiceTest {
+    private static final String VALID_USER_PASSWORD = "Password123!";
     @Autowired
     JobApplicationRepository jobApplicationRepository;
     @Autowired
@@ -27,47 +27,67 @@ class JobApplicationServiceTest {
     UserRepository userRepository;
     @Autowired
     JobRepository jobRepository;
+    @Autowired
+    RenovationService renovationService;
+    @Autowired
+    UserService userService;
+    @Autowired
+    JobService jobService;
+    @Autowired
+    private JobPostingService jobPostingService;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
     private JobApplicationService jobApplicationService;
     @Autowired
     private RenovationRepository renovationRepository;
+    private UserProfile currentUserProfile;
+
+    public RenovationRecord saveRecord(UserProfile currentUserProfile) {
+        RenovationRecord record1 = new
+                RenovationRecord("Record1" + java.util.UUID.randomUUID(), "A record", currentUserProfile);
+        renovationService.newRenovationRecord(record1);
+        return record1;
+    }
 
 
-    private UserProfile userProfile;
-    private RenovationRecord renovationRecord;
-    private Job postableJob1;
-    private JobPosting postedJob;
+    public Job saveJob(RenovationRecord renovationRecord) {
+        LocalDate today = LocalDate.now().minusDays(1L);
+        return jobService.createJob("testJob", "description", new ArrayList<>(),
+                String.valueOf(today), renovationRecord);
+    }
+
 
     @BeforeEach
     void setup() {
-        userProfile = userRepository.save(
-                new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", "Password123!", BigDecimal.valueOf(50))
-        );
-        renovationRecord = new RenovationRecord("Kitchen Upgrade", "New cabinets", userProfile);
-        renovationRecord = renovationRepository.save(renovationRecord);
-        LocalDate today = LocalDate.now().minusDays(1L);
-        postableJob1 = new Job("testJob", "description", today, renovationRecord);
-        postableJob1 = jobRepository.save(postableJob1);
-        postedJob = new JobPosting();
-        postedJob.setAssociatedJob(postableJob1);
-        postedJob.setRequestedPeople(1);
-        postedJob.setPointValue(BigDecimal.TEN);
-        postedJob = jobPostingRepository.save(postedJob);
+        if (currentUserProfile != null &&
+                currentUserProfile.getEmail() != null &&
+                userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
+            return;
+        }
+
+        String uniqueEmail = "renconallinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
+        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail,
+                VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
+        RenovationRecord renovationRecord = saveRecord(currentUserProfile);
+        Job job = saveJob(renovationRecord);
+        jobPostingService.createJobPosting(job, 1, BigDecimal.TEN);
+        userService.updateUser(currentUserProfile);
+        currentUserProfile = userService.getUserById(currentUserProfile.getUid()).orElse(null);
     }
 
     @Test
     void createApplication_persistsJobApplicationAndLinksEntities() {
+        JobPosting postedJob = currentUserProfile.getRenovationRecords().getFirst().getJobs().getFirst().getJobPosting();
         Long applicationId = jobApplicationService.createApplication(
-                postedJob.getJobPostingId(),
+                postedJob.getAssociatedJob().getJobId(),
                 "I am interested",
-                userProfile.getUid()
+                currentUserProfile.getUid()
         );
         JobApplication application = jobApplicationRepository.findById(applicationId)
                 .orElseThrow(() -> new AssertionError("JobApplication was not saved"));
         assertEquals("I am interested", application.getApplicationMessage());
-        assertEquals(userProfile.getUid(), application.getUser().getUid());
+        assertEquals(currentUserProfile.getUid(), application.getUser().getUid());
 
         JobPosting refreshedPosting = jobPostingRepository.findById(postedJob.getJobPostingId())
                 .orElseThrow(() -> new AssertionError("JobPosting not found"));
@@ -81,8 +101,8 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_persistsJobApplicationAndError_JobNotFound() {
-        Long nonExistentJobPostingId = 9999L;
-        Long userId = userProfile.getUid();
+        long nonExistentJobPostingId = 9999L;
+        Long userId = currentUserProfile.getUid();
 
         Exception exception = assertThrows(RuntimeException.class, () ->
                 jobApplicationService.createApplication(nonExistentJobPostingId,
@@ -94,6 +114,7 @@ class JobApplicationServiceTest {
 
     @Test
     void createApplication_persistsJobApplicationAndError_UserNotFound() {
+        JobPosting postedJob = currentUserProfile.getRenovationRecords().getFirst().getJobs().getFirst().getJobPosting();
         long nonExistentUserId = 9999L;
         Long jobPosted = postedJob.getJobPostingId();
 

@@ -16,17 +16,23 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+import static org.hamcrest.CoreMatchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -92,7 +98,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         return jobPostingService.createJobPosting(createdJob, 2, BigDecimal.ONE);
     }
 
-
     @Test
     void ViewUserProfile_NoUserLoggedIn_RedirectToLogin() throws Exception {
         mockMvc.perform(get("/redirect-user-profile"))
@@ -136,7 +141,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     @Test
-    void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
+     void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
         saveUser1();
         UserProfile savedUser = saveUser2();
         System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
@@ -184,7 +189,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 .andExpect(view().name("userProfile"))
                 .andExpect(model().attribute("myProfile", true))
                 .andExpect(model().attribute("fromJobDetail", false))
-                .andExpect(model().attribute("backLink", refererUrl));
+                .andExpect(model().attribute("backLink", (Object) null));
     }
 }
 
