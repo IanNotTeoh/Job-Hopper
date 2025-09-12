@@ -40,7 +40,7 @@ public class U60021_lucky_warren_step_defs {
     // AC18
     @Given("I am on the Rabbit Hole page")
     public void I_am_on_the_Rabbit_Hole_page() throws Exception {
-        String request = "/rabbitHole/{id}";
+        String request = "/rabbit-hole/{id}";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get(request,
                         cucumberTestContext.currentUser.getUid())
                         .with(csrf()))
@@ -52,7 +52,7 @@ public class U60021_lucky_warren_step_defs {
     // AC18
     @When("I click on the Lucky Warren game card")
     public void i_click_on_the_lucky_warren_game_card() throws Exception{
-        String request = "/rabbitHole/luckyWarren";
+        String request = "/rabbit-hole/lucky-warren";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get(request,
                         cucumberTestContext.currentUser.getUid())
                         .with(csrf()))
