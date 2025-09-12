@@ -64,9 +64,10 @@ public class GamblingController {
      *
      * @return the rabbit roulette page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/rabbitRoulette")
+    @GetMapping("/rabbit-hole/rabbit-roulette")
     public String getMainPage(Model model) {
-        logger.info("GET /rabbitHole/rabbitRoulette");
+
+        logger.info("GET /rabbit-hole/rabbit-roulette");
         String userEmail;
         try {
             userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -96,9 +97,9 @@ public class GamblingController {
      * @param userId current logged in user id
      * @return the rabbit hole page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/{id}")
+    @GetMapping("/rabbit-hole/{id}")
     public String getMenuPage(Model model, @PathVariable("id") Long userId) {
-        logger.info("GET /rabbitHole/{}", userId);
+        logger.info("GET /rabbit-hole/{}", userId);
         String redirect = checkPermissions();
         if (redirect != null) {
             return redirect;
@@ -107,15 +108,14 @@ public class GamblingController {
     }
 
     /**
-     * Handles the GET request for the "/rabbitHole/luckyWarren" endpoint.
+     * Handles the GET request for the "/rabbit-hole/lucky-warren" endpoint.
      * Verifies the authentication of the user and their profile existence before returning a view.
      *
      * @param model The model object used to pass attributes to the view.
-     * @return A string representing the
-     */
-    @GetMapping("/rabbitHole/luckyWarren")
+    */
+    @GetMapping("/rabbit-hole/lucky-warren")
     public String getLuckyWarren(Model model) {
-        logger.info("GET /rabbitHole/luckyWarren");
+        logger.info("GET /rabbit-hole/lucky-warren");
         String redirect = checkPermissions();
         if (redirect != null) {
             return redirect;
@@ -126,16 +126,15 @@ public class GamblingController {
     /**
      * Returns the dice den game page, checks to see if the user is logged in or not.
      *
-     * @param userId current logged in user id
      * @return the dice den page, if the user is not logged in, redirect to log in
      */
-    @GetMapping("/rabbitHole/{id}/diceDen")
-    public String getDiceDenPage(@PathVariable("id") Long userId) {
-        logger.info("GET /rabbitHole/diceDen");
+    @GetMapping("/rabbit-hole/dice-den")
+    public String getDiceDenPage(Model model) {
+        logger.info("GET /rabbit-hole/dice-den");
         String redirect = checkPermissions();
         if (redirect != null) {
             return redirect;
         }
-        return "luckyWarren";
+        return "diceDen";
     }
 }
