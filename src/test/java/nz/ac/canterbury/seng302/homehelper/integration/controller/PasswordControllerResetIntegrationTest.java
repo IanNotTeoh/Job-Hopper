@@ -33,11 +33,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public class PasswordControllerResetIntegrationTest {
-    private final String validUserPassword = "Password123!";
-    private final UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat@gmail.com", validUserPassword, BigDecimal.valueOf(50));
-    private final UUID user1ResetCode = UUID.fromString("e44589fc-18ad-4f51-87ba-fd69dd4735c4");
+    private static final String VALID_USER_PASSWORD = "Password123!";
+    private UUID user1ResetCode;
+    private UserProfile user;
     @Autowired
     private final AuthenticationManager authenticationManager;
     private MockMvc mockMvc;
@@ -67,23 +67,23 @@ public class PasswordControllerResetIntegrationTest {
         this.authenticationManager = authenticationManager;
     }
 
-    @BeforeEach
-    void resetRepository() {
-        userRepository.deleteAll();
-        SecurityContextHolder.clearContext();
-    }
-
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(passwordController).build();
     }
 
     private void saveUser1() {
-        validUser.setResetPasswordCode(user1ResetCode);
-        UserProfile user = userService.addUser(validUser);
+        String uniqueEmail = "passwwordre+" + java.util.UUID.randomUUID() +
+                "@gmail.com";
+        UserProfile userNotSaved  = new UserProfile("Grey rat", "Lucy",
+                uniqueEmail,
+                VALID_USER_PASSWORD, BigDecimal.valueOf(50));
+        user1ResetCode = UUID.randomUUID();
+        userNotSaved.setResetPasswordCode(user1ResetCode);
+        user = userService.addUser(userNotSaved);
         Authentication key = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(validUser.getEmail(),
-                        validUserPassword));
+                new UsernamePasswordAuthenticationToken(uniqueEmail,
+                        VALID_USER_PASSWORD));
         SecurityContextHolder.getContext().setAuthentication(key);
     }
 
@@ -113,10 +113,11 @@ public class PasswordControllerResetIntegrationTest {
 
     @Test
     void PostResetPassword_WeakPassword_PasswordResetFails() throws Exception {
+        saveUser1();
         String newPassword = "weak";
         HashMap<String, String> errors = new HashMap<>();
         userValidator.validatePassword(newPassword, errors);
-        userValidator.validatePasswordUnique(newPassword, validUser, errors);
+        userValidator.validatePasswordUnique(newPassword, user, errors);
 
         mockMvc.perform(post("/reset-password/{resetCode}", user1ResetCode)
                         .param("newPassword", newPassword)

@@ -3,17 +3,15 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.GamblingController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -22,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@AutoConfigureMockMvc
 class GamblingControllerIntegrationTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
     private static final BigDecimal USER_POINTS = BigDecimal.valueOf(50L);
@@ -32,12 +30,8 @@ class GamblingControllerIntegrationTest {
     private GamblingController gamblingController;
     @MockBean
     private JavaMailSender mailSender;
+    @Autowired
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(gamblingController).build();
-    }
 
     private UserProfile createUserProfile() {
         String uniqueEmail = "grey.rat+" + java.util.UUID.randomUUID() + "@gmail.com";
@@ -54,7 +48,7 @@ class GamblingControllerIntegrationTest {
     void TestRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);
-        mockMvc.perform(get("/jackpot/{id}", user.getUid()))
+        mockMvc.perform(get("/rabbitHole/rabbitRoulette"))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -64,9 +58,9 @@ class GamblingControllerIntegrationTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(2L);
         saveUser(user);
-        mockMvc.perform(get("/jackpot/{id}", user.getUid()))
+        mockMvc.perform(get("/rabbitHole/rabbitRoulette"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jackpot"))
+                .andExpect(view().name("rabbitRoulette"))
                 .andExpect(model().attribute("ticketBalance", user.getTicketBalance()));
     }
 
@@ -74,9 +68,27 @@ class GamblingControllerIntegrationTest {
     void TestDataPrepopulation_UserHas50Points_PointCountIs50() throws Exception {
         UserProfile user = createUserProfile();
         saveUser(user);
-        mockMvc.perform(get("/jackpot/{id}", user.getUid()))
+        mockMvc.perform(get("/rabbitHole/rabbitRoulette"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("jackpot"))
+                .andExpect(view().name("rabbitRoulette"))
                 .andExpect(model().attribute("pointBalance", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
+    }
+
+    @Test
+    void TestLuckyWarrenRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
+        UserProfile user = createUserProfile();
+        userRepository.save(user);
+        mockMvc.perform(get("/rabbitHole/luckyWarren"))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/login"));
+    }
+
+    @Test
+    void TestRabbitHoleRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
+        UserProfile user = createUserProfile();
+        userRepository.save(user);
+        mockMvc.perform(get("/rabbitHole/{id}", user.getUid()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/login"));
     }
 }

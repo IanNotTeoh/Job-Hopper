@@ -32,6 +32,12 @@ public class PointsShopController {
         this.sessionValidator = sessionValidator;
     }
 
+    /**
+     * Gets point shop page if user is logged in else redirects to login page
+     * @param userId user who is accessing page id
+     * @return the point shop page, if the user is not logged in, redirect to login
+     */
+
     @GetMapping("/pointsShop/{id}")
     public String getPointsShop(@PathVariable("id") Long userId,
                                 Model model) {
@@ -42,7 +48,9 @@ public class PointsShopController {
             themes.add(new Theme("Theme1", 50, "/images/smart.jpg"));
             themes.add(new Theme("Theme2", 75, "/images/smart.jpg"));
             themes.add(new Theme("Theme3", 100, "/images/smart.jpg"));
-
+            themes.add(new Theme("Theme4", 50, "/images/smart.jpg"));
+            themes.add(new Theme("Theme5", 75, "/images/smart.jpg"));
+            themes.add(new Theme("Theme6", 100, "/images/smart.jpg"));
 
             model.addAttribute("themes", themes);
             return "pointsShop";
