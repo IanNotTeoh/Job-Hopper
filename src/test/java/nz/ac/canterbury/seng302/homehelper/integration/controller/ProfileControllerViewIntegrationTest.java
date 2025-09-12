@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import org.junit.jupiter.api.Assertions;
 import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
@@ -8,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,31 +15,25 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
-import static org.hamcrest.CoreMatchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
- class ProfileControllerViewIntegrationTest {
+class ProfileControllerViewIntegrationTest {
 
     private final String validUserPassword = "Password123!";
     UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat+" + System.nanoTime() + "@gmail.com", validUserPassword, BigDecimal.valueOf(50));
@@ -106,7 +100,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     @Test
-     void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
+    void ViewUserProfile_UserLoggedIn_RedirectToUserProfile() throws Exception {
         UserProfile savedUser = saveUser1();
 
         mockMvc.perform(get("/redirect-user-profile"))
@@ -115,7 +109,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     @Test
-     void TryToViewUserProfile2_UserNotLoggedIn_RedirectedToErrorPage() throws Exception {
+    void TryToViewUserProfile2_UserNotLoggedIn_RedirectedToErrorPage() throws Exception {
         MvcResult result = mockMvc.perform(get("/profile/999"))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
@@ -124,10 +118,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     @Test
-     void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
+    void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
         UserProfile savedUser = saveUser1();
-
-        System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
         mockMvc.perform(get("/profile/" + savedUser.getUid()))
                 .andExpect(status().isOk())
                 .andExpect(view().name(("userProfile")))
@@ -137,14 +129,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 .andExpect(model().attribute("timeStamp", validUser.getCreatedTimestamp()))
                 .andExpect(model().attribute("fromJobDetail", false))
                 .andExpect(model().attribute("myProfile", true));
-
     }
 
     @Test
-     void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
+    void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
         saveUser1();
         UserProfile savedUser = saveUser2();
-        System.out.println(userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).get().getUid());
         mockMvc.perform(get("/profile/" + savedUser.getUid()))
                 .andExpect(status().isOk())
                 .andExpect(view().name(("userProfile")))
@@ -159,7 +149,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     @Test
-     void ViewUserProfile_FromJobPosting_UserLoggedIn_ApplicantProfileShownWithBackLink() throws Exception {
+    void ViewUserProfile_FromJobPosting_UserLoggedIn_ApplicantProfileShownWithBackLink() throws Exception {
         UserProfile jobOwner = saveUser1();
         JobPosting jobPosting = addRenovstionAndPostedJobToUser1();
         UserProfile applicant = saveUser2();
@@ -177,7 +167,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     }
 
     @Test
-     void ViewUserProfile_FromJobPosting_UserLoggedIn_OwnerJobShownWithoutBackLink_() throws Exception {
+    void ViewUserProfile_FromJobPosting_UserLoggedIn_OwnerJobShownWithoutBackLink_() throws Exception {
         UserProfile jobOwner = saveUser1();
         JobPosting jobPosting = addRenovstionAndPostedJobToUser1();
         UserProfile applicant = saveUser2();
