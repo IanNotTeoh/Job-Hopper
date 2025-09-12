@@ -157,14 +157,16 @@
         </div>
  <!--           right hand and top in small screens , 5x8 table             -->
         <div class="col-12 col-lg-8 order-1 order-lg-2">
-            <div class="card card-40-grid p-3 p-md-4 h-100" >
-                <div class="container">
-                    <div class="row row-cols-5 g-3 ">
-                        <div class="col" th:each="number : ${#numbers.sequence(1,40)}">
-                            <button class="btn btn-square btn-primary w-100"
-                                    th:text="${number}"></button>
-                        </div>
-                    </div>
+            <div class="card card-40-grid p-3 p-md-4 h-100">
+                <div class="keno-grid">
+                    <button
+                            type="button"
+                            class="btn btn-keno mb-lg-4"
+                            th:each="number : ${#numbers.sequence(1,40)}"
+                            th:text="${number}"
+                            th:attr="data-number=${number}"
+                            aria-pressed="false">
+                    </button>
                 </div>
             </div>
         </div>
