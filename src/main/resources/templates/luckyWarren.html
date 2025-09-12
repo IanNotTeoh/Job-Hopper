@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/luckyWarren.css}">
+    <script th:src="@{/javascript/luckyWarrenGameLogic.js}"></script>
 
 </head>
 <body id="pageWithNavbar">
@@ -158,7 +159,7 @@
  <!--           right hand and top in small screens , 5x8 table             -->
         <div class="col-12 col-lg-8 order-1 order-lg-2">
             <div class="card card-40-grid p-3 p-md-3 h-100">
-                <div class="keno-grid">
+                <div class="keno-grid" id="kenoGrid">
                     <button
                             type="button"
                             class="btn btn-keno mb-lg-4"
