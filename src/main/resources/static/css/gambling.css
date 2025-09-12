@@ -228,15 +228,6 @@
     white-space: pre-line;
 }
 
-.full-screen-container {
-    display: flex;
-    align-items: flex-start;
-    margin-top: 0;
-    padding-top: 0;
-    justify-content: center;
-    min-height: calc(100vh - 80px);
-}
-
 .card-img-fixed-height {
     height: 250px;
 }

@@ -33,54 +33,16 @@ public class GamblingController {
         this.userService = userService;
     }
 
-
-    /**
-     * Checks the permissions of the currently authenticated user to determine if they are logged in
-     * and associated with a valid user profile.
-     *
-     * @return null if the user is authenticated and has a valid profile, otherwise a redirect string
-     * to the login page if the user is not authenticated or their profile could not be found.
-     */
-    private String checkPermissions() {
-        String userEmail;
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
-            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
-            return REDIRECT_LOGIN;
-        }
-        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
-        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
-        if (userProfileOptional.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
-        return null;
-    }
-
     /**
      * Returns the rabbit roulette page, checks to see if the user is logged in or not.
      *
      * @return the rabbit roulette page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/rabbitRoulette")
-    public String getMainPage(Model model) {
-        logger.info("GET /rabbitHole/rabbitRoulette");
-        String userEmail;
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
-            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
-            return REDIRECT_LOGIN;
-        }
-        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
-        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
-        if (userProfileOptional.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
+    @GetMapping("/rabbit-hole/rabbit-roulette")
+    public String getRabbitRoulette(Model model) {
+        logger.info("GET /rabbit-hole/rabbit-roulette");
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
         decimalFormat.setMinimumFractionDigits(2);
         decimalFormat.setMaximumFractionDigits(2);
@@ -96,49 +58,81 @@ public class GamblingController {
      * @param userId current logged in user id
      * @return the rabbit hole page, if the user is not logged in, redirect to login
      */
-    @GetMapping("/rabbitHole/{id}")
+    @GetMapping("/rabbit-hole/{id}")
     public String getMenuPage(Model model, @PathVariable("id") Long userId) {
-        logger.info("GET /rabbitHole/{}", userId);
-        String redirect = checkPermissions();
-        if (redirect != null) {
-            return redirect;
-        }
+        logger.info("GET /rabbit-hole/{}", userId);
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         return "rabbitHole";
     }
 
     /**
-     * Handles the GET request for the "/rabbitHole/luckyWarren" endpoint.
+     * Handles the GET request for the "/rabbit-hole/lucky-warren" endpoint.
      * Verifies the authentication of the user and their profile existence before returning a view.
      *
      * @param model The model object used to pass attributes to the view.
-     * @return A string representing the
-     */
-    @GetMapping("/rabbitHole/luckyWarren")
+    */
+    @GetMapping("/rabbit-hole/lucky-warren")
     public String getLuckyWarren(Model model) {
-        logger.info("GET /rabbitHole/luckyWarren");
-        String redirect = checkPermissions();
-        if (redirect != null) {
-            return redirect;
-        }
+        logger.info("GET /rabbit-hole/lucky-warren");
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         return "luckyWarren";
+    }
+
+    /**
+     * Handles the GET request for the "/carrot-cache" endpoint.
+     * Verifies the authentication of the user and their profile existence before returning a view.
+     *
+     * @param model The model object used to pass attributes to the view.
+     * @return A string representing the view
+     */
+    @GetMapping("/carrot-cache")
+    public String getCarrotCache(Model model) {
+        logger.info("GET /carrot-cache");
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
+        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
+        return "carrotCache";
+    }
+
+    /**
+     * Helper method to fetch the logged-in user from the Spring Security Context
+     *
+     * @return the logged-in {@link UserProfile} else an empty optional
+     */
+    private Optional<UserProfile> getLoggedInUser() {
+        String userEmail;
+        try {
+            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (NullPointerException e) {
+            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
+            return Optional.empty();
+        }
+        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
+        if (userProfileOptional.isEmpty()) {
+            return Optional.empty();
+        }
+        return userProfileOptional;
     }
 
     /**
      * Returns the dice den game page, checks to see if the user is logged in or not.
      *
-     * @param userId current logged in user id
      * @return the dice den page, if the user is not logged in, redirect to log in
      */
-    @GetMapping("/rabbitHole/{id}/diceDen")
-    public String getDiceDenPage(@PathVariable("id") Long userId) {
-        logger.info("GET /rabbitHole/diceDen");
-        String redirect = checkPermissions();
-        if (redirect != null) {
-            return redirect;
-        }
+    @GetMapping("/rabbit-hole/dice-den")
+    public String getDiceDenPage(Model model) {
+        logger.info("GET /rabbit-hole/dice-den");
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         UserProfile user = userProfileOptional.get();
         model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
         model.addAttribute("ticketBalance", user.getTicketBalance());
-        return "luckyWarren";
+        return "diceDen";
     }
 }
