@@ -89,12 +89,6 @@ body {
     background-color: rgba(70,81,95,0.85) !important;
 }
 
-@media (max-width: 576px) {
-    .payout-table th, .payout-table td {
-        font-size: .65rem;
-    }
-}
-
 
 .btn-keno{
     width: 100%;
@@ -120,10 +114,34 @@ body {
     }
     .btn-keno {
         aspect-ratio: 1 / 1;
-        font-size: 1rem;
+        font-size: 1rem !important;
         padding: 0;
     }
+    .container {
+        max-width: 720px!important;
+    }
+    .payout-table th, .payout-table td {
+        font-size: .65rem;
+    }
 }
+@media (max-width: 1000px) {
+    .keno-grid {
+        gap: 0.25rem;
+        grid-template-columns: repeat(8, 1fr);
+    }
+    .btn-keno {
+        aspect-ratio: 1 / 1;
+        font-size: 1.5rem;
+        padding: 0;
+    }
+    .container, .container-md, .container-sm {
+        max-width: 720px!important;
+    }
+    .payout-table th, .payout-table td {
+        font-size: 1rem;
+    }
+}
+
 
 
 
