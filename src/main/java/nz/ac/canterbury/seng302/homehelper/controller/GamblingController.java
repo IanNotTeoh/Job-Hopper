@@ -42,20 +42,8 @@ public class GamblingController {
     public String getRabbitRoulette(Model model) {
 
         logger.info("GET /rabbitHole/rabbitRoulette");
-        String userEmail;
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
-            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
-            return REDIRECT_LOGIN;
-        }
-        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
-        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
-        if (userProfileOptional.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
         decimalFormat.setMinimumFractionDigits(2);
         decimalFormat.setMaximumFractionDigits(2);
@@ -74,20 +62,8 @@ public class GamblingController {
     @GetMapping("/rabbitHole/{id}")
     public String getMenuPage(Model model, @PathVariable("id") Long userId) {
         logger.info("GET /rabbitHole/{}", userId);
-        String userEmail;
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
-            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
-            return REDIRECT_LOGIN;
-        }
-        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
-        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
-        if (userProfileOptional.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         return "rabbitHole";
     }
 
@@ -102,46 +78,48 @@ public class GamblingController {
     public String getLuckyWarren(Model model) {
 
         logger.info("GET /rabbitHole/luckyWarren");
-        String userEmail;
-        try {
-            userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        } catch (NullPointerException e) {
-            logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
-            return REDIRECT_LOGIN;
-        }
-        if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
-        Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
-        if (userProfileOptional.isEmpty()) {
-            return REDIRECT_LOGIN;
-        }
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         return "luckyWarren";
     }
 
+    /**
+     * Handles the GET request for the "/carrot-cache" endpoint.
+     * Verifies the authentication of the user and their profile existence before returning a view.
+     *
+     * @param model The model object used to pass attributes to the view.
+     * @return A string representing the view
+     */
     @GetMapping("/carrot-cache")
     public String getCarrotCache(Model model) {
         logger.info("GET /carrot-cache");
-        String userEmail;
+        Optional<UserProfile> userProfileOptional = getLoggedInUser();
+        if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
+        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
+        return "carrotCache";
+    }
 
+    /**
+     * Helper method to fetch the logged-in user from the Spring Security Context
+     *
+     * @return the logged-in {@link UserProfile} else an empty optional
+     */
+    private Optional<UserProfile> getLoggedInUser() {
+        String userEmail;
         try {
             userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         } catch (NullPointerException e) {
             logger.error(UNABLE_TO_OBTAIN_USER_EMAIL);
-            return REDIRECT_LOGIN;
+            return Optional.empty();
         }
-        logger.info("userEmail1: " + userEmail);
         if (userEmail.equals(ANONYMOUS_USER) || userEmail.isEmpty()) {
-            return REDIRECT_LOGIN;
+            return Optional.empty();
         }
-        logger.info("userEmail2: " + userEmail);
         Optional<UserProfile> userProfileOptional = userService.getUserByEmail(userEmail);
-        logger.info("userProfileOptional: " + userProfileOptional);
         if (userProfileOptional.isEmpty()) {
-            return REDIRECT_LOGIN;
+            return Optional.empty();
         }
-        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
-        model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
-        return "carrotCache";
+        return userProfileOptional;
     }
 }
