@@ -23,7 +23,7 @@ Feature: Lottery Wheel
     Given I have 50 points
     And I wagered 10 points
     When I press spin
-    Then I see a spin error message in Json "You need at least 1 ticket to spin"
+    Then I see a spin error message in Json "You need at least 1 ticket to play"
 
   Scenario: AC6 - Ticket is deducted on spin
     Given I have 50 points
@@ -74,7 +74,7 @@ Feature: Lottery Wheel
     And I have 1 tickets
     And I wagered <numPoints> points
     When I press spin
-    Then I see a spin error message in Json "Your wager must be a non-zero positive whole number"
+    Then I see a spin error message in Json "Your wager must be at least one point and can have up to two decimal places"
     Examples:
       | numPoints |
       | 0         |
