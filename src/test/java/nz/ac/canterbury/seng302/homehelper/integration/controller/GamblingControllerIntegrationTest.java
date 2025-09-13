@@ -98,7 +98,7 @@ class GamblingControllerIntegrationTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(2L);
         saveUser(user);
-        mockMvc.perform(get("/rabbitHole/luckyWarren"))
+        mockMvc.perform(get("/rabbit-hole/lucky-warren"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("luckyWarren"))
                 .andExpect(model().attribute("ticketBalance", user.getTicketBalance()))
