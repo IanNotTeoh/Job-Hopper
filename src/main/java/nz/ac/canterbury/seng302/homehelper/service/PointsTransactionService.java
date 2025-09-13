@@ -18,6 +18,8 @@ import java.math.RoundingMode;
 public class PointsTransactionService {
 
     private static final int MAX_RETRIES = 5;
+    private static final int MAX_LEVEL = 50;
+    private static final int MIN_LEVEL = 1;
     private final UserService userService;
 
     public PointsTransactionService(UserService userService) {
@@ -61,8 +63,8 @@ public class PointsTransactionService {
         int level = numberOfPoints
                 .divide(BigDecimal.valueOf(1000), 0, RoundingMode.DOWN)
                 .intValue();
-        level = Math.min(level, 50);
-        level = Math.max(level, 1);
+        level = Math.min(level, MAX_LEVEL);
+        level = Math.max(level, MIN_LEVEL);
         user.setLevel(level);
     }
 }
