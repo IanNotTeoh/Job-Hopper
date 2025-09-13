@@ -39,7 +39,7 @@ class SpinValidatorTest {
     @Test
     void TestSpinValidator_UserDoesNotExist_ErrorReturned() {
         String errorMessage = spinValidator.validateSpinRequest(random.nextLong(50L, 100L), BigDecimal.valueOf(10L));
-        Assertions.assertEquals(INVALID_SPIN_REQUEST, errorMessage);
+        Assertions.assertEquals(INVALID_WAGER_REQUEST, errorMessage);
     }
 
     @Test

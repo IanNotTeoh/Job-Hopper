@@ -47,7 +47,7 @@ public class SpinValidator {
         String errorMessage = "";
         UserProfile userProfile = userRepository.findById(userId).orElse(null);
         if (userProfile == null) {
-            return INVALID_SPIN_REQUEST;
+            return INVALID_WAGER_REQUEST;
         }
         if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ZERO) <= 0) {
             errorMessage = INVALID_WAGER_TYPE;
