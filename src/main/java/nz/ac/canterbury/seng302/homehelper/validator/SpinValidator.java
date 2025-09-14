@@ -49,7 +49,7 @@ public class SpinValidator {
         if (userProfile == null) {
             return INVALID_WAGER_REQUEST;
         }
-        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ZERO) <= 0) {
+        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ONE) < 0 || wagerAmount.scale() > 2) {
             errorMessage = INVALID_WAGER_TYPE;
         }
         if (wagerAmount != null && wagerAmount.compareTo(userProfile.getPoints()) > 0) {

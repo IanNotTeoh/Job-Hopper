@@ -89,7 +89,6 @@ public class U60015_lottery_wheel_step_defs {
     private NotificationsRepository notificationsRepository;
     private UserProfile testUser;
     private boolean awarded;
-    private BigDecimal wageredAmount;
     private Long previousTickets;
 
 
@@ -152,9 +151,10 @@ public class U60015_lottery_wheel_step_defs {
         cucumberTestContext.currentUser = userRepository.save(cucumberTestContext.currentUser);
     }
 
-    @Given("I wagered {long} points")
-    public void i_wagered_x_points(Long points) {
-        this.wageredAmount = BigDecimal.valueOf(points);
+    @Given("I wagered {string} points")
+    public void i_wagered_x_points(String points) {
+        // takes in a string to mimic JS post req to Big Decimal conversion
+        this.cucumberTestContext.currentWager = new BigDecimal(points);
     }
 
     @When("I rolled a 0x")
@@ -165,7 +165,7 @@ public class U60015_lottery_wheel_step_defs {
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
 
-        SpinRequest spinRequest = new SpinRequest(this.wageredAmount, cucumberTestContext.currentUser.getUid());
+        SpinRequest spinRequest = new SpinRequest(this.cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(spinRequest)))
@@ -175,7 +175,7 @@ public class U60015_lottery_wheel_step_defs {
 
     @When("I press spin")
     public void i_press_spin() throws Exception {
-        SpinRequest spinRequest = new SpinRequest(this.wageredAmount, cucumberTestContext.currentUser.getUid());
+        SpinRequest spinRequest = new SpinRequest(this.cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(spinRequest)))
@@ -190,7 +190,7 @@ public class U60015_lottery_wheel_step_defs {
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
 
-        SpinRequest spinRequest = new SpinRequest(this.wageredAmount, cucumberTestContext.currentUser.getUid());
+        SpinRequest spinRequest = new SpinRequest(this.cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(spinRequest)))
@@ -206,7 +206,7 @@ public class U60015_lottery_wheel_step_defs {
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
 
-        SpinRequest spinRequest = new SpinRequest(this.wageredAmount, cucumberTestContext.currentUser.getUid());
+        SpinRequest spinRequest = new SpinRequest(this.cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/spin")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(spinRequest)))
@@ -223,8 +223,8 @@ public class U60015_lottery_wheel_step_defs {
         Assertions.assertThat(spinOutcomeResponse.result()).isEqualTo(spinResultMessage);
     }
 
-    @Then("my point balance is updated to {long}")
-    public void my_point_balance_is_updated_to(long updatedPoints) throws JsonProcessingException, UnsupportedEncodingException {
+    @Then("my point balance is updated to {double}")
+    public void my_point_balance_is_updated_to(Double updatedPoints) throws JsonProcessingException, UnsupportedEncodingException {
         String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         SpinOutcomeResponse spinOutcomeResponse =
                 objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
@@ -238,7 +238,7 @@ public class U60015_lottery_wheel_step_defs {
 
     @Then("{long} points are added to the jackpot pool")
     public void x_points_are_added_to_the_jackpot_pool(long lostPoints) {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount().compareTo(BigDecimal.valueOf(lostPoints).add(JACKPOT_STARTING_VALUE))).isEqualTo(0);
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualByComparingTo(BigDecimal.valueOf(lostPoints).add(JACKPOT_STARTING_VALUE));
     }
 
     @Given("the jackpot pool is currently {long} points")
