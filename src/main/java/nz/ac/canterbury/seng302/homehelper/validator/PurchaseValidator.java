@@ -27,6 +27,16 @@ public class PurchaseValidator {
         }
     }
 
+    /**
+     * Validates a purchase by checking whether the provided user points are sufficient
+     * to cover the specified price. If the validation fails, error messages are added
+     * to the given error map.
+     *
+     * @param price      the price of the item to be purchased
+     * @param userPoints the available points the user has for making the purchase
+     * @param errors     the map to which validation errors will be added
+     * @return the updated map of errors containing any validation messages
+     */
     public Map<String, String> validatePurchase(Integer price, BigDecimal userPoints, Map<String, String> errors) {
         if (price == null || userPoints.compareTo(BigDecimal.valueOf(price)) < 0) {
             addErrorsToMap(errors, INVALID_PURCHASE_ATTRIBUTE, INVALID_POINT_AMOUNT);
