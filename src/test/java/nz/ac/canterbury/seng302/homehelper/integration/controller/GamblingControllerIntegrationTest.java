@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.GamblingController;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.stream.Stream;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -27,12 +30,18 @@ class GamblingControllerIntegrationTest {
     private static final BigDecimal USER_POINTS = BigDecimal.valueOf(50L);
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private GamblingController gamblingController;
     @MockBean
     private JavaMailSender mailSender;
     @Autowired
     private MockMvc mockMvc;
+
+    static Stream<Arguments> differentGamePageUrls() {
+        return Stream.of(
+                Arguments.of("/rabbit-hole/rabbit-roulette"),
+                Arguments.of("/rabbit-hole/lucky-warren"),
+                Arguments.of("/carrot-cache")
+        );
+    }
 
     private UserProfile createUserProfile() {
         String uniqueEmail = "grey.rat+" + java.util.UUID.randomUUID() + "@gmail.com";
@@ -45,11 +54,12 @@ class GamblingControllerIntegrationTest {
                 new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
 
-    @Test
-    void TestRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
+    @ParameterizedTest
+    @MethodSource("differentGamePageUrls")
+    void TestRedirection_UserIsNotLoggedIn_RedirectedToLogin(String url) throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);
-        mockMvc.perform(get("/rabbit-hole/rabbit-roulette"))
+        mockMvc.perform(get(url))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
@@ -76,28 +86,10 @@ class GamblingControllerIntegrationTest {
     }
 
     @Test
-    void TestLuckyWarrenRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
-        UserProfile user = createUserProfile();
-        userRepository.save(user);
-        mockMvc.perform(get("/rabbit-hole/lucky-warren"))
-                .andExpect(status().isFound())
-                .andExpect(view().name("redirect:/login"));
-    }
-
-    @Test
     void TestRabbitHoleRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);
         mockMvc.perform(get("/rabbit-hole/{id}", user.getUid()))
-                .andExpect(status().isFound())
-                .andExpect(view().name("redirect:/login"));
-    }
-
-    @Test
-    void TestCarrotCacheRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
-        UserProfile user = createUserProfile();
-        userRepository.save(user);
-        mockMvc.perform(get("/carrot-cache"))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/login"));
     }
