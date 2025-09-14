@@ -13,6 +13,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.io.UnsupportedEncodingException;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -33,7 +34,7 @@ public class U60018_point_shop_personalisation_step_defs {
 
     @Given("I navigate to the points shop page")
     public void navigate_to_points_shop() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/pointsShop/" + +cucumberTestContext.currentUser.getUid()))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/pointsShop/" + +cucumberTestContext.currentUser.getUid()).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pointsShop"))
                 .andReturn();
