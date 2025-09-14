@@ -131,6 +131,12 @@ public class ValidationMessages {
     public static final String INVALID_WAGER_TYPE = "Your wager must be a non-zero positive whole number";
     public static final String INVALID_SPIN_REQUEST = "Invalid Spin Request";
 
+    /**
+     * Purchase errors
+     */
+    public static final String INVALID_POINT_AMOUNT = "You do not have enough points to purchase this item";
+    public static final String INVALID_PURCHASE_ATTRIBUTE = "purchaseErrorMessage";
+
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");
     }
