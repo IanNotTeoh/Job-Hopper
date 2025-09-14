@@ -15,78 +15,79 @@
 }
 
 body {
-    background:
-            linear-gradient(180deg, var(--casino-bg-mid), var(--casino-bg-dark));
-    color: var(--casino-white);
+    background: linear-gradient(180deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
+    color: var(--CASINO-WHITE);
 }
 
 .card-containing-others,
 .card-payout, .card-bets,
 .card-40-grid {
-    box-shadow: 0 10px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.02);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
 .card-containing-others {
-    background: linear-gradient(180deg, #36404D, var(--casino-slate-1));
+    background: linear-gradient(180deg, #36404D, var(--CASINO-SLATE-1));
 }
+
 .card-payout, .card-bets {
-    background: linear-gradient(180deg, #4B5665, var(--casino-slate-2));
+    background: linear-gradient(180deg, #4B5665, var(--CASINO-SLATE-2));
 }
+
 .card-40-grid {
-    background: linear-gradient(180deg, #1A2330, var(--casino-slate-3));
+    background: linear-gradient(180deg, #1A2330, var(--CASINO-SLATE-3));
 }
 
 
 .white-text,
 .point-span,
 .ticket-span {
-    color: var(--casino-white) !important;
+    color: var(--CASINO-WHITE) !important;
     text-align: start !important;
 }
 
 .caption-Text {
-    color: var(--casino-muted) !important;
+    color: var(--CASINO-MUTED) !important;
 }
 
 
 .ticket-icon,
 .coin-icon,
 .bi-info-circle-fill {
-    color: var(--casino-gold-lite);
+    color: var(--CASINO-GOLD-LITE);
 }
 
 
 .bet-button {
-    background: linear-gradient(180deg, var(--casino-gold-lite), var(--casino-gold));
-    color: var(--casino-white);
+    background: linear-gradient(180deg, var(--CASINO-GOLD-LITE), var(--CASINO-GOLD));
+    color: var(--CASINO-WHITE);
     font-weight: bold;
-    transition:
-            background-color .25s ease,
-            transform .12s ease,
-            box-shadow .25s ease,
-            filter .25s ease;
+    transition: background-color .25s ease,
+    transform .12s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 
 .bet-button:hover {
-    background: linear-gradient(180deg, var(--casino-gold), var(--casino-gold-dark));
+    background: linear-gradient(180deg, var(--CASINO-GOLD), var(--CASINO-GOLD-DARK));
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 /* Payout table */
 .payout-table th {
-    background: linear-gradient(180deg, #253041, var(--casino-bg-dark)) !important;
+    background: linear-gradient(180deg, #253041, var(--CASINO-BG-DARK)) !important;
     font-size: .75rem;
 }
+
 .payout-table td {
     font-size: .75rem;
-    color: var(--casino-white) !important;
-    background-color: rgba(50,60,73,0.85) !important;
+    color: var(--CASINO-WHITE) !important;
+    background-color: rgba(50, 60, 73, 0.85) !important;
 }
 
 .payout-table tr:nth-child(even) td {
-    background-color: rgba(70,81,95,0.85) !important;
+    background-color: rgba(70, 81, 95, 0.85) !important;
 }
 
 
@@ -128,42 +129,7 @@ body {
 }
 
 @media (max-width: 576px) {
-    .keno-grid {
-        gap: 0.25rem;
-        grid-template-columns: repeat(8, 1fr);
-    }
-    .btn-keno {
-        aspect-ratio: 1 / 1;
-        font-size: 1rem !important;
-        padding: 0;
-    }
-    .container {
-        max-width: 720px!important;
-    }
     .payout-table th, .payout-table td {
-        font-size: .65rem;
+        font-size: .7rem;
     }
 }
-@media (max-width: 1000px) {
-    .keno-grid {
-        gap: 0.25rem;
-        grid-template-columns: repeat(8, 1fr);
-    }
-    .btn-keno {
-        aspect-ratio: 1 / 1;
-        font-size: 1.5rem;
-        padding: 0;
-    }
-    .container, .container-md, .container-sm {
-        max-width: 720px!important;
-    }
-    .payout-table th, .payout-table td {
-        font-size: 1rem;
-    }
-}
-
-
-
-
-
-
