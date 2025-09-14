@@ -10,6 +10,7 @@ const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
 const spinErrorDisplay = document.getElementById("spinErrorDisplay");
 const JACKPOT_MAX = 1000000000;
+const POINT_MAX = 1000000000;
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -257,7 +258,7 @@ spinForm.addEventListener("submit", async (e) => {
             message = `No winnings (you are already at max points).`;
         } else if (data.appliedWinnings < 0) {
             message = `You lost ${Math.abs(data.appliedWinnings)} points.`;
-        } else if (data.result.includes("WON THE JACKPOT") && currentPoints == JACKPOT_MAX) {
+        } else if (data.result.includes("WON THE JACKPOT") && currentPoints === POINT_MAX) {
             message = data.result + " No winnings (you are already at max points)."
         } else {
             message = data.result;
