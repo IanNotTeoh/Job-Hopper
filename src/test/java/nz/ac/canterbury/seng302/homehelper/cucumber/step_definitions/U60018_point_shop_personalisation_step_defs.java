@@ -5,13 +5,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.repository.JobPostingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobPostingService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
@@ -53,6 +46,7 @@ public class U60018_point_shop_personalisation_step_defs {
         Assertions.assertTrue(content.contains("id=\"text-8\""));
 
     }
+
     @When("I click on the profile dropdown element that says “Point Shop”")
     public void i_click_on_the_profile_dropdown_element_that_says_point_shop() throws Exception {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/pointsShop/" + cucumberTestContext.currentUser.getUid()))
