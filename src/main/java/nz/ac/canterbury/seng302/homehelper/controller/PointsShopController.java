@@ -34,11 +34,12 @@ public class PointsShopController {
 
     /**
      * Gets point shop page if user is logged in else redirects to login page
+     *
      * @param userId user who is accessing page id
      * @return the point shop page, if the user is not logged in, redirect to login
      */
 
-    @GetMapping("/pointsShop/{id}")
+    @GetMapping("/shop/{id}")
     public String getPointsShop(@PathVariable("id") Long userId,
                                 Model model) {
         Optional<UserProfile> user = this.userService.getUserById(userId);
@@ -53,7 +54,7 @@ public class PointsShopController {
             themes.add(new Theme("Theme6", 100, "/images/smart.jpg"));
 
             model.addAttribute("themes", themes);
-            return "pointsShop";
+            return "shop";
         }
         return REDIRECT_LOGIN;
     }
