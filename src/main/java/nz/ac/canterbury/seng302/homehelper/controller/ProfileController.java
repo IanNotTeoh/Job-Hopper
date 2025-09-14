@@ -57,10 +57,12 @@ public class ProfileController {
     private final LocationValidator locationValidator;
     private final JobService jobService;
     private final JobPostingService jobPostingService;
+    private final SpinService spinService;
+    private final PointsTransactionService pointsTransactionService;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, JobService jobService, JobPostingService jobPostingService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, SpinService spinService, PointsTransactionService pointsTransactionService, JobService jobService, JobPostingService jobPostingService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
@@ -68,6 +70,8 @@ public class ProfileController {
         this.fileUploadValidation = fileUploadValidation;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
+        this.spinService = spinService;
+        this.pointsTransactionService = pointsTransactionService;
         this.jobService = jobService;
         this.jobPostingService = jobPostingService;
     }
@@ -494,6 +498,7 @@ public class ProfileController {
                                   HttpServletRequest request,
                                   boolean myProfile, String referer, boolean fromJobDetail
     ) {
+        pointsTransactionService.updateUserLevel(loggedInUser, loggedInUser.getPoints());
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());
@@ -503,6 +508,7 @@ public class ProfileController {
         model.addAttribute("myProfile", myProfile);
         model.addAttribute("fromJobDetail", fromJobDetail);
         model.addAttribute("backLink", referer);
+        model.addAttribute("level", loggedInUser.getLevel());
     }
 
     /**

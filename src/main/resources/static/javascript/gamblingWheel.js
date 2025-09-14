@@ -9,6 +9,8 @@ const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
 const spinErrorDisplay = document.getElementById("spinErrorDisplay");
+const JACKPOT_MAX = 1000000000;
+const POINT_MAX = 1000000000;
 
 
 const NUM_OF_SEGMENTS = 30;
@@ -248,9 +250,28 @@ spinForm.addEventListener("submit", async (e) => {
                 window.__updateJackpotDisplay(lastPoolBeforeSpin);
             }
         }
+        const currentPoints = parseFloat(pointBalance.textContent.replace(/,/g, '')) || 0;
+        let message;
+        if (data.appliedWinnings > 0) {
+            message = `You won ${data.appliedWinnings} points!`;
+        } else if (data.appliedWinnings === 0 && data.rawWinnings > 0) {
+            message = `No winnings (you are already at max points).`;
+        } else if (data.appliedWinnings < 0) {
+            message = `You lost ${Math.abs(data.appliedWinnings)} points.`;
+        } else if (data.result.includes("WON THE JACKPOT") && currentPoints === POINT_MAX) {
+            message = data.result + " No winnings (you are already at max points)."
+        } else {
+            message = data.result;
+        }
+
+        const currentJackpot = parseFloat((document.getElementById("jackpotPool")?.textContent || "0").replace(/,/g, '')) || 0;
+        if (currentJackpot >= JACKPOT_MAX && !data.result.includes("WON THE JACKPOT")) {
+            message = message ? `${message} Jackpot is at max.` : `Jackpot is at max.`;
+        }
 
         stopPreSpin();
-        resolveToSegment(data.segmentIndex, data.result, data.userPoints, data.userTicketBalance);
+        resolveToSegment(data.segmentIndex, message, data.userPoints, data.userTicketBalance);
+
     } catch (err) {
         stopPreSpin();
         isSpinning = false;
