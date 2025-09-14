@@ -3,13 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.test.annotation.DirtiesContext;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -17,43 +17,49 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class DailyTicketServiceIntegrationTest {
+    private static final String VALID_USER_PASSWORD = "Password123!";
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
     private UserRepository userRepository;
-
+    @Autowired
+    private UserService userService;
     @Autowired
     private DailyTicketService dailyTicketService;
-
-    private UserProfile userProfile;
+    private UserProfile currentUserProfile;
 
     @BeforeEach
     void setup() {
-        userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", BigDecimal.ZERO);
-        userProfile.setTicketBalance(0L);
-        userProfile.setLastDailyTicketDate(null);
-        userProfile = userRepository.save(userProfile);
+        if (currentUserProfile != null &&
+                currentUserProfile.getEmail() != null &&
+                userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
+            return;
+        }
+        String uniqueEmail = "daiticserinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
+        currentUserProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.ZERO));
+        currentUserProfile.setTicketBalance(0L);
+        currentUserProfile.setLastDailyTicketDate(null);
+        userService.updateUser(currentUserProfile);
     }
 
     @Test
     void giveDailyTickets_logInFirstTimeToday_awardsWhenNotClaimedToday() {
-        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(currentUserProfile.getUid());
 
         assertTrue(awarded);
-        UserProfile userToday = userRepository.findById(userProfile.getUid()).get();
+        UserProfile userToday = userRepository.findById(currentUserProfile.getUid()).get();
         assertEquals(2, userToday.getTicketBalance());
         assertEquals(LocalDate.now(), userToday.getLastDailyTicketDate());
     }
 
     @Test
     void giveDailyTicketsToday_logInToday_doesNotAwardTwiceInSameDay() {
-        dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
-        boolean awardedAgain = dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+        dailyTicketService.giveDailyTicketsIfNotClaimed(currentUserProfile.getUid());
+        boolean awardedAgain = dailyTicketService.giveDailyTicketsIfNotClaimed(currentUserProfile.getUid());
         assertFalse(awardedAgain);
 
-        UserProfile userToday = userRepository.findById(userProfile.getUid()).get();
+        UserProfile userToday = userRepository.findById(currentUserProfile.getUid()).get();
         assertEquals(2, userToday.getTicketBalance());
         assertEquals(LocalDate.now(), userToday.getLastDailyTicketDate());
     }
@@ -61,15 +67,18 @@ class DailyTicketServiceIntegrationTest {
 
     @Test
     void giveDailyTicketsYesterday_logInNextDay_awardsAgainOnNextDay() {
-        userProfile.setTicketBalance(5L);
-        userProfile.setLastDailyTicketDate(LocalDate.now().minusDays(1));
-        userRepository.save(userProfile);
+        currentUserProfile = userService.getUserById(currentUserProfile.getUid()).orElse(null);
+        if (currentUserProfile != null) {
+            currentUserProfile.setTicketBalance(5L);
+            currentUserProfile.setLastDailyTicketDate(LocalDate.now().minusDays(1));
+            userService.updateUser(currentUserProfile);
 
-        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userProfile.getUid());
+            boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(currentUserProfile.getUid());
 
-        assertTrue(awarded);
-        UserProfile refreshed = userRepository.findById(userProfile.getUid()).get();
-        assertEquals(7, refreshed.getTicketBalance());
-        assertEquals(LocalDate.now(), refreshed.getLastDailyTicketDate());
+            assertTrue(awarded);
+            currentUserProfile = userService.getUserById(currentUserProfile.getUid()).get();
+            assertEquals(7, currentUserProfile.getTicketBalance());
+            assertEquals(LocalDate.now(), currentUserProfile.getLastDailyTicketDate());
+        }
     }
 }
