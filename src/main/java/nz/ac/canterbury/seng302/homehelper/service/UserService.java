@@ -245,7 +245,7 @@ public class UserService {
     /**
      * Increments User tickets by the given amount
      *
-     * @param user profile to increase tickets
+     * @param user            profile to increase tickets
      * @param numberOfTickets to give to user
      */
     @Transactional
