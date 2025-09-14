@@ -94,6 +94,18 @@ class GamblingControllerIntegrationTest {
     }
 
     @Test
+    void TestLuckyWarren_ValidUser_UserPointTicketBalanceDisplayed() throws Exception {
+        UserProfile user = createUserProfile();
+        user.setTicketBalance(2L);
+        saveUser(user);
+        mockMvc.perform(get("/rabbit-hole/lucky-warren"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("luckyWarren"))
+                .andExpect(model().attribute("ticketBalance", user.getTicketBalance()))
+                .andExpect(model().attribute("pointBalance", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
+    }
+
+    @Test
     void TestCarrotCacheRedirection_UserIsNotLoggedIn_RedirectedToLogin() throws Exception {
         UserProfile user = createUserProfile();
         userRepository.save(user);

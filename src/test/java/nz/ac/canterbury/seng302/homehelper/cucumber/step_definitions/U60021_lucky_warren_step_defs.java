@@ -4,13 +4,17 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.RoundingMode;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
@@ -30,11 +34,24 @@ public class U60021_lucky_warren_step_defs {
     private AuthenticationManager authenticationManager;
     @Autowired
     private WebApplicationContext webApplicationContext;
+    @Autowired
+    private UserRepository userRepository;
 
     @Before("@lucky-warren")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+    }
+
+    //AC1
+    @Then("I can see my current ticket and point balance")
+    public void I_can_see_my_current_ticket_and_point_balance() {
+        ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
+        UserProfile currentUser = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        Assertions.assertThat(modelAndView).isNotNull();
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("ticketBalance", currentUser.getTicketBalance());
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance",
+                currentUser.getPoints().setScale(2, RoundingMode.UNNECESSARY));
     }
 
     // AC18
