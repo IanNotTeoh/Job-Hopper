@@ -14,6 +14,8 @@ public record SpinOutcomeResponse(
         String result,
         int segmentIndex,
         BigDecimal userPoints,
-        long userTicketBalance
+        long userTicketBalance,
+        BigDecimal rawWinnings,
+        BigDecimal appliedWinnings
 ) implements SpinResponse {
 }
