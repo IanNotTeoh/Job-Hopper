@@ -49,16 +49,16 @@ public class U60018_point_shop_personalisation_step_defs {
 
     @When("I click on the profile dropdown element that says “Point Shop”")
     public void i_click_on_the_profile_dropdown_element_that_says_point_shop() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/pointsShop/" + cucumberTestContext.currentUser.getUid()))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + cucumberTestContext.currentUser.getUid()))
                 .andExpect(status().isOk())
                 .andReturn();
     }
 
     @Given("I go to the points shop page.")
     public void go_to_points_shop() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/pointsShop/" + +cucumberTestContext.currentUser.getUid()))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + +cucumberTestContext.currentUser.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("pointsShop"))
+                .andExpect(view().name("shop"))
                 .andReturn();
     }
 
