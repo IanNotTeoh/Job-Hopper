@@ -66,19 +66,60 @@ grid.addEventListener('click', async (event) => {
     await handleTileClick(clickedButton, buttonNumber);
 });
 
-function validateCarrotCacheWager(wager) {
-    const errors = [];
+function convertWagerTextToBigInt(wagerText) {
+    const [intPart, deciRawPart = ""] = wagerText.split("."); // split into 47 and 5
+    const deciPartTwoDigits = (deciRawPart + "00").slice(0, 2); // 5 becomes 500 then "50"
 
-    if (!isFinite(wager)) {
-        errors.push("Your wager must be at least one point and can have up to two decimal places.");
-    } else {
-        if (wager < 1 || !/^\d+(\.\d{1,2})?$/.test(carrotWagerInput.value)) {
-            errors.push("Your wager must be at least one point and can have up to two decimal places.");
-        }
+    // here BigInt represents numbers in cents so 100n is equal to 1
+    return (BigInt(intPart) * 100n) + BigInt(deciPartTwoDigits); // 47 * 100 => 4700 + 50 == 4750n== 47.5
+}
+
+function validateCarrotCacheWager(rawWagerText) {
+    const errors = [];
+    const pushUniqueErrorMsg = (msg) => {
+        if (!errors.includes(msg)) errors.push(msg);
+    };
+
+    const FORMAT_ERROR_MSG = "Your wager must be at least one point and can have up to two decimal places.";
+    const MAX_WAGER_ERROR_MSG = "Your wager cannot exceed the maximum wager limit of 999,999,999,999,999.99";
+    const EXCEED_BALANCE_ERROR_MSG = "Your wager must not exceed your current balance.";
+    const validWagerRegex = /^\d+(?:\.\d{1,2})?$/.test(rawWagerText); // digits only, and optionally 1–2 dp
+    const userPointBalanceInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+
+    if (rawWagerText.length === 0) {
+        pushUniqueErrorMsg(FORMAT_ERROR_MSG);
     }
 
-    if (!Number.isNaN(wager) && !Number.isSafeInteger(Math.floor(wager))) {
-        errors.push("Your wager must not exceed your current balance.");
+    let wagerAmountInCents = null;
+    try {
+        wagerAmountInCents = convertWagerTextToBigInt(rawWagerText);
+    } catch {
+        // not numerically valid at all (eg "12abc.34") so skip numeric checks via null checks down the line
+    }
+
+    if (!validWagerRegex) {
+        pushUniqueErrorMsg(FORMAT_ERROR_MSG);
+        if (wagerAmountInCents !== null) { // means the input is numerically valid, but has too much decimal places
+            const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+            if (wagerAmountInCents > userBalanceCents) {
+                pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+            }
+        }
+        return errors;
+    }
+
+    if (wagerAmountInCents !== null) { // run the validation ONLY if the wager input is numerically valid
+        if (wagerAmountInCents < 100n) {
+            pushUniqueErrorMsg(FORMAT_ERROR_MSG);
+        }
+        const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+        if (wagerAmountInCents > userBalanceCents) {
+            pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+        }
+        const intPart = rawWagerText.split(".")[0] || "";
+        if (intPart.length > 15) {
+            pushUniqueErrorMsg(MAX_WAGER_ERROR_MSG);
+        }
     }
     return errors;
 }
@@ -89,8 +130,8 @@ carrotCacheForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     hideCarrotCacheError();
 
-    const wager = Number(carrotWagerInput.value);
-    const errors = validateCarrotCacheWager(wager);
+    const rawWagerText = carrotWagerInput.value.trim();
+    const errors = validateCarrotCacheWager(rawWagerText);
 
     if (errors.length) {
         showCarrotCacheError(errors.join("\n"));
@@ -109,7 +150,7 @@ carrotCacheForm.addEventListener('submit', async (event) => {
             },
             body: JSON.stringify({
                 userID: userId,
-                wagerPoints: wager
+                wagerPoints: rawWagerText // Server backend will automatically do new BigDecimal(String)
             })
         });
         const carrotCacheWagerResponse = await res.json();
