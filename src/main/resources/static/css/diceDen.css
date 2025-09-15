@@ -10,3 +10,20 @@ body {
 .white-text {
     color: var(--CASINO-WHITE) !important;
 }
+
+.bet-button {
+    background: linear-gradient(180deg, var(--CASINO-GOLD-LITE), var(--CASINO-GOLD));
+    color: var(--CASINO-WHITE);
+    font-weight: bold;
+    transition: background-color .25s ease,
+    transform .12s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.bet-button:hover {
+    background: linear-gradient(180deg, var(--CASINO-GOLD), var(--CASINO-GOLD-DARK));
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
