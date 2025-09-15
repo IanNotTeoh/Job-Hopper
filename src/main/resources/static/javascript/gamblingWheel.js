@@ -178,6 +178,64 @@ function hideSpinStatus() {
     spinResultDisplay.classList.add("d-none");
 }
 
+function convertWagerTextToBigInt(wagerText) {
+    const [intPart, deciRawPart = ""] = wagerText.split("."); // split into 47 and 5
+    const deciPartTwoDigits = (deciRawPart + "00").slice(0, 2); // 5 becomes 500 then "50"
+
+    // here BigInt represents numbers in cents so 100n is equal to 1
+    return (BigInt(intPart) * 100n) + BigInt(deciPartTwoDigits); // 47 * 100 => 4700 + 50 == 4750n== 47.5
+}
+
+function validateWheelWager(rawWagerText) {
+    const errors = [];
+    const pushUniqueErrorMsg = (msg) => {
+        if (!errors.includes(msg)) errors.push(msg);
+    };
+
+    const FORMAT_ERROR_MSG = "Your wager must be at least one point and can have up to two decimal places.";
+    const MAX_WAGER_ERROR_MSG = "Your wager cannot exceed the maximum wager limit of 999,999,999,999,999.99";
+    const EXCEED_BALANCE_ERROR_MSG = "Your wager must not exceed your current balance.";
+    const validWagerRegex = /^\d+(?:\.\d{1,2})?$/.test(rawWagerText); // digits only, and optionally 1–2 dp
+    const userPointBalanceInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+
+    if (rawWagerText.length === 0) {
+        pushUniqueErrorMsg(FORMAT_ERROR_MSG);
+    }
+
+    let wagerAmountInCents = null;
+    try {
+        wagerAmountInCents = convertWagerTextToBigInt(rawWagerText);
+    } catch {
+        // not numerically valid at all (eg "12abc.34") so skip numeric checks via null checks down the line
+    }
+
+    if (!validWagerRegex) {
+        pushUniqueErrorMsg(FORMAT_ERROR_MSG);
+        if (wagerAmountInCents !== null) { // means the input is numerically valid, but has too much decimal places
+            const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+            if (wagerAmountInCents > userBalanceCents) {
+                pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+            }
+        }
+        return errors;
+    }
+
+    if (wagerAmountInCents !== null) { // run the validation ONLY if the wager input is numerically valid
+        if (wagerAmountInCents < 100n) {
+            pushUniqueErrorMsg(FORMAT_ERROR_MSG);
+        }
+        const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+        if (wagerAmountInCents > userBalanceCents) {
+            pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+        }
+        const intPart = rawWagerText.split(".")[0] || "";
+        if (intPart.length > 15) {
+            pushUniqueErrorMsg(MAX_WAGER_ERROR_MSG);
+        }
+    }
+    return errors;
+}
+
 /**
  * Listens for the press of the "spin" button and posts a POST request for /spin to the server
  * While waiting for response it calls startPreSpinTween()
@@ -196,17 +254,8 @@ spinForm.addEventListener("submit", async (e) => {
     showSpinStatus("Spinning…");
     hideError();
 
-    const wager = Number(wagerInput.value);
-    const errors = [];
-
-    if (!Number.isFinite(wager) || wager < 1 || (!Number.isSafeInteger(wager) && wager < 0)) {
-        errors.push("Your wager must be a non-zero positive whole number");
-    }
-
-    if (!Number.isSafeInteger(wager) && wager > 0) {
-        errors.push("Your wager must not exceed your current balance");
-    }
-
+    const rawWagerText = wagerInput.value.trim();
+    const errors = validateWheelWager(rawWagerText);
     if (errors.length) {
         showError(errors.join("\n"));
         return;
@@ -227,7 +276,7 @@ spinForm.addEventListener("submit", async (e) => {
             },
             body: JSON.stringify({
                 userID: userId,
-                wagerPoints: wager
+                wagerPoints: rawWagerText
             })
         });
         const data = await res.json();

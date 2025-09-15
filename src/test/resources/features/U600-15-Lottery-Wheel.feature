@@ -21,21 +21,21 @@ Feature: Lottery Wheel
 
   Scenario: AC5 - Requires at least one ticket to spin
     Given I have 50 points
-    And I wagered 10 points
+    And I wagered "10" points
     When I press spin
-    Then I see a spin error message in Json "You need at least 1 ticket to spin"
+    Then I see a spin error message in Json "You need at least 1 ticket to play"
 
   Scenario: AC6 - Ticket is deducted on spin
     Given I have 50 points
     And I have 1 tickets
-    And I wagered 10 points
+    And I wagered "10" points
     When I press spin
     Then one ticket is deducted from my account and my current balance is 0 tickets
 
   Scenario: AC7.1 - Result of the negative spin is shown and point balance is updated
     Given I have 50 points
     And I have 1 tickets
-    And I wagered 10 points
+    And I wagered "10" points
     When I rolled a 0x
     Then the spin result is displayed as "You rolled a 0x, you've lost 10.00 points."
     And my point balance is updated to 40
@@ -43,7 +43,7 @@ Feature: Lottery Wheel
   Scenario: AC7.2 - Result of the positive spin is shown and point balance is updated
     Given I have 50 points
     And I have 1 tickets
-    And I wagered 10 points
+    And I wagered "10" points
     When I rolled a 2x
     Then the spin result is displayed as "You rolled a 2x, you've gained 10.00 points."
     And my point balance is updated to 60
@@ -51,14 +51,14 @@ Feature: Lottery Wheel
   Scenario: AC8 - Loss points added to jackpot pool
     Given I have 50 points
     And I have 1 tickets
-    And I wagered 10 points
+    And I wagered "10" points
     When I rolled a 0x
     Then 10 points are added to the jackpot pool
 
   Scenario: AC10 - Jackpot pool added to user on jackpot
     Given I have 50 points
     And I have 1 tickets
-    And I wagered 10 points
+    And I wagered "10" points
     And the jackpot pool is currently 10000 points
     When I rolled a jackpot
     Then my point balance is updated to 10050
@@ -69,21 +69,24 @@ Feature: Lottery Wheel
     When I navigate to the Rabbit Hole page
     Then the current jackpot prize pool amount is displayed
 
-  Scenario Outline: AC12 - Wager must be a non-zero positive whole number
+  Scenario Outline: AC12 - Wager must be at least one point and can have up to two decimal places
     Given I have 50 points
     And I have 1 tickets
     And I wagered <numPoints> points
     When I press spin
-    Then I see a spin error message in Json "Your wager must be a non-zero positive whole number"
+    Then I see a spin error message in Json "Your wager must be at least one point and can have up to two decimal places"
     Examples:
       | numPoints |
-      | 0         |
-      | -10       |
+      | "0"       |
+      | "-10"     |
+      | "3.123"   |
+      | "0.12"    |
+      | "1.0000"  |
 
   Scenario: AC13 - Wager must not exceed current point balance
     Given I have 10 points
     And I have 1 tickets
-    And I wagered 11 points
+    And I wagered "11" points
     When I press spin
     Then I see a spin error message in Json "Your wager must not exceed your current balance"
 
