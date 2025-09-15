@@ -65,7 +65,7 @@ public class U60018_point_shop_personalisation_step_defs {
                 .andReturn();
     }
 
-    @Given("I go to the points shop page.")
+    @Given("I go to the points shop page")
     public void go_to_points_shop() throws Exception {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + +cucumberTestContext.currentUser.getUid()))
                 .andExpect(status().isOk())
@@ -150,7 +150,7 @@ public class U60018_point_shop_personalisation_step_defs {
     }
 
     @Transactional
-    @Then("I can no longer buy that item again.")
+    @Then("I can no longer buy that item again")
     public void i_can_no_longer_buy_that_item_again() throws Exception {
         Long themeId = themeService.getAllThemes().getLast().getId();
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(

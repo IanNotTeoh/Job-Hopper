@@ -81,7 +81,7 @@ public class PointsShopController {
                     convertToIds(user.get().getThemes()) : new ArrayList<>());
             model.addAttribute("points", user.get().getPoints());
             logger.info("GET /pointsShop/" + userId);
-            return "pointsShop";
+            return "shop";
         }
         return REDIRECT_LOGIN;
     }
