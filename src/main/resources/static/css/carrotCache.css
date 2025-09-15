@@ -1,0 +1,133 @@
+:root {
+    --casino-bg-dark: #1C2633;
+    --casino-bg-mid: #202B39;
+    --casino-slate-1: #323C49;
+    --casino-slate-2: #46515F;
+    --casino-slate-3: #18202B;
+
+    --casino-gold: #A87F1E;
+    --casino-gold-dark: #6B4F0E;
+    --casino-gold-lite: #C89A2A;
+    --casino-focus: #5E9ED6;
+    --casino-white: #ffffff;
+    --casino-muted: #d8d8d8;
+}
+
+body {
+    background: linear-gradient(180deg, var(--casino-bg-mid), var(--casino-bg-dark));
+    color: var(--casino-white);
+}
+
+
+.casino-card {
+    background: linear-gradient(180deg, #36404D, var(--casino-slate-1));
+}
+
+.casino-dark-card {
+    background: linear-gradient(180deg, #1A2330, var(--casino-slate-3));
+    border-radius: 0.5rem;
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.casino-left-column-section {
+    background: linear-gradient(180deg, #4B5665, var(--casino-slate-2));
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.white-text {
+    color: var(--casino-white) !important;
+    text-align: start !important;
+}
+
+.casino-tooltip {
+    color: var(--casino-gold-lite);
+}
+
+.bet-button {
+    background: linear-gradient(180deg, var(--casino-gold-lite), var(--casino-gold));
+    border-color: transparent !important;
+    color: var(--casino-white);
+    font-weight: bold;
+    transition: background-color .25s ease,
+    transform .12s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.bet-button:hover {
+    background: linear-gradient(180deg, var(--casino-gold), var(--casino-gold-dark));
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.carrot-cache-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.hidden-cache-button {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    color: var(--casino-white);
+    background: linear-gradient(180deg, #4B5665, var(--casino-slate-2));
+    box-shadow: 0 0 10px rgba(0, 0, 0, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hidden-cache-button.revealed {
+    color: transparent;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+    border: 0 !important;
+}
+
+.hidden-cache-button.revealed::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 80% 80%;
+    border-radius: inherit;
+}
+
+.hidden-cache-button.reveal-win::after {
+    background-image: url('../images/carrot.svg');
+}
+
+.hidden-cache-button.reveal-lose::after {
+    background-image: url('../images/bomb.svg');
+}
+
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}
+
+#carrotCacheErrorDisplay {
+    white-space: pre-line;
+}
+
+@media (max-width: 576px) {
+    .carrot-cache-grid {
+        gap: 0.25rem;
+    }
+
+    .hidden-cache-button {
+        font-size: 1rem;
+    }
+}

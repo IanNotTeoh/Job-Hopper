@@ -127,9 +127,9 @@ public class ValidationMessages {
      * Gambling errors
      */
     public static final String WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance";
-    public static final String NEED_AT_LEAST_ONE_TICKET_ERROR = "You need at least 1 ticket to spin";
-    public static final String INVALID_WAGER_TYPE = "Your wager must be a non-zero positive whole number";
-    public static final String INVALID_SPIN_REQUEST = "Invalid Spin Request";
+    public static final String NEED_AT_LEAST_ONE_TICKET_ERROR = "You need at least 1 ticket to play";
+    public static final String INVALID_WAGER_TYPE = "Your wager must be at least one point and can have up to two decimal places";
+    public static final String INVALID_WAGER_REQUEST = "Invalid Wager Request";
 
     /**
      * Purchase errors

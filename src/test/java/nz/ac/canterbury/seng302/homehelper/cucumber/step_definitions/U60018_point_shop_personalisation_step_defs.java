@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ModelMap;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 
@@ -24,7 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60018_point_shop_personalisation_step_defs {
-
     @Autowired
     private WebApplicationContext webApplicationContext;
 
@@ -42,11 +43,33 @@ public class U60018_point_shop_personalisation_step_defs {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 
-    @Given("I navigate to the points shop page")
-    public void navigate_to_points_shop() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/pointsShop/" + +cucumberTestContext.currentUser.getUid()))
+    @Given("I can see the navigation bar")
+    public void i_can_see_the_navigation_bar() throws UnsupportedEncodingException {
+        MvcResult getPageResult = cucumberTestContext.currentMvcResult;
+
+        String content = getPageResult.getResponse().getContentAsString();
+        ModelAndView modelAndView = getPageResult.getModelAndView();
+        Assertions.assertNotNull(modelAndView);
+        ModelMap modelMap = modelAndView.getModelMap();
+        Assertions.assertNotNull(modelMap);
+
+        Assertions.assertTrue(content.contains("Point Shop"));
+        Assertions.assertTrue(content.contains("id=\"text-8\""));
+
+    }
+
+    @When("I click on the profile dropdown element that says “Point Shop”")
+    public void i_click_on_the_profile_dropdown_element_that_says_point_shop() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + cucumberTestContext.currentUser.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("pointsShop"))
+                .andReturn();
+    }
+
+    @Given("I go to the points shop page.")
+    public void go_to_points_shop() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + +cucumberTestContext.currentUser.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("shop"))
                 .andReturn();
     }
 
@@ -63,6 +86,7 @@ public class U60018_point_shop_personalisation_step_defs {
     public void see_theme_and_ticket_tabs() throws Exception {
         MvcResult result = cucumberTestContext.currentMvcResult;
         String content = result.getResponse().getContentAsString();
+        Assertions.assertTrue(content.contains("Points Shop"));
 
         Assertions.assertTrue(content.contains("id=\"themes-pane\""));
         Assertions.assertTrue(content.contains("id=\"tickets-pane\""));

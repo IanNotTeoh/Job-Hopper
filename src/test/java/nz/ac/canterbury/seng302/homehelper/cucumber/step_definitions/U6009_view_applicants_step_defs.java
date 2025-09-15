@@ -11,6 +11,9 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -43,9 +46,17 @@ public class U6009_view_applicants_step_defs {
     @Before("@view-applicants")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
         when(sessionValidator.doesUserOwnThisJob(anyLong(), anyLong())).thenReturn(true);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        cucumberTestContext.currentUser.getEmail(),
+                        "Password123!", // or whatever dummy value you use
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                )
+        );
     }
 
     @Then("I see a view applicants tab")
@@ -97,18 +108,18 @@ public class U6009_view_applicants_step_defs {
         Assertions.assertEquals("I have applied for your job most recently", jobApplicationDTO.getApplicationMessage());
     }
 
-    @And("I click on the applicant’s information")
+    @And("I click on the applicant’s information that is not me")
     public void i_click_on_the_applicant_information() throws Exception {
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(false);
-        String refererUrl = "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId();
-
+        String refererUrl = "/local/renovation/job/"
+                + cucumberTestContext.postedJob.getAssociatedJob().getJobId()
+                + "#viewApplicants";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.otherUser.getUid())
                                 .with(csrf())
                                 .header("Referer", refererUrl))
                 .andExpect(status().isOk())
                 .andReturn();
-
     }
 
     @Then("I am taken to the applicant’s profile page without being able to edit it")
@@ -135,6 +146,5 @@ public class U6009_view_applicants_step_defs {
                 "/local/renovation/job/" + cucumberTestContext.postedJob.getAssociatedJob().getJobId() + "#viewApplicants",
                 model.getModel().get("backLink")
         );
-
     }
 }
