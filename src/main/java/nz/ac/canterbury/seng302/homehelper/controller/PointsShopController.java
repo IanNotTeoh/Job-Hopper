@@ -113,6 +113,7 @@ public class PointsShopController {
             } else {
                 addErrorFields(redirectAttributes, errors);
                 redirectAttributes.addFlashAttribute("failedThemeId", themeId);
+                return "redirect:/pointsShop/" + userId + "#theme-" + themeId;
             }
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");

@@ -37,7 +37,8 @@
     <div class="tab-content" id="shop-tabs-content">
         <div aria-labelledby="themes-tab" class="tab-pane fade show active" id="themes-pane" role="tabpanel">
             <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
-                <div class="col d-flex justify-content-center" th:each="theme : ${themes}">
+                <div class="col d-flex justify-content-center" th:each="theme : ${themes}"
+                     th:id="'theme-' + ${theme.id}">
                     <div class="card card-no-border d-flex flex-column w-100 pt-3 object-fit-contain">
                         <div class="position-relative overflow-hidden theme-image-container">
                             <img alt="Theme Pic"

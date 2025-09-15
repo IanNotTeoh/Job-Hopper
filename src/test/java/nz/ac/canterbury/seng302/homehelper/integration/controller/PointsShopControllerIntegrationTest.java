@@ -126,7 +126,8 @@ class PointsShopControllerIntegrationTest {
         mockMvc.perform(post("/buyTheme/" + themeId + "/" + currentUserProfile.getUid())
                         .with(csrf()))
                 .andExpect(status().isFound())
-                .andExpect(view().name("redirect:/pointsShop/" + currentUserProfile.getUid()))
+                .andExpect(view().name("redirect:/pointsShop/" + currentUserProfile.getUid()
+                        + "#theme-" + themeId))
                 .andExpect(flash().attributeExists("failedThemeId"))
                 .andExpect(flash().attribute("failedThemeId", themeId));
 
