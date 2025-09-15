@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -80,10 +81,10 @@ public class AddAttributes {
     }
 
     /**
-     * Adds the error messages to the respective error attribute fields
+     * Adds error messages as attributes to the provided model.
      *
-     * @param model  the model to set the fields to
-     * @param errors map of errorAttribute : errorMessage
+     * @param model  the Spring MVC Model to which error attributes are added
+     * @param errors a map containing field names as keys and their respective error messages as values
      */
     public static void addErrorFields(Model model, Map<String, String> errors) {
         for (Map.Entry<String, String> entry : errors.entrySet()) {
@@ -92,6 +93,21 @@ public class AddAttributes {
             model.addAttribute(errorAttribute, errorMessage);
         }
     }
+
+    /**
+     * Adds error messages to the provided RedirectAttributes as flash attributes, allowing them
+     * to be displayed during redirection of a web request.
+     *
+     * @param redirectAttributes the RedirectAttributes object to which error messages are added
+     * @param errors             a map containing error attributes as keys and their corresponding
+     *                           error messages as values
+     */
+    public static void addErrorFields(RedirectAttributes redirectAttributes, Map<String, String> errors) {
+        for (Map.Entry<String, String> entry : errors.entrySet()) {
+            redirectAttributes.addFlashAttribute(entry.getKey(), entry.getValue());
+        }
+    }
+
 
     /**
      * Sets the error message from e, and adds user input to html to retain input fields

@@ -47,6 +47,10 @@
                         <div class="card-body d-flex flex-column">
                             <div class="mt-auto d-flex justify-content-center">
                                 <button class="btn custom-primary-button w-100" id="buy-theme" type="submit"
+                                        th:class="${ownedThemes.contains(theme.id)} ?
+                                                      'btn custom-secondary-button w-100' :
+                                                      'btn custom-primary-button w-100'"
+                                        th:disabled="${ownedThemes.contains(theme.id)}"
                                         data-bs-target="#confirmPurchaseModal"
                                         data-bs-toggle="modal"
                                         th:attr="data-purchasetype=${'theme'}, data-userid=${userId},
@@ -57,8 +61,14 @@
                                         <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
                                         <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/>
                                     </svg>
-                                    <span th:text="${theme.cost}">Points</span>
+                                    <span th:text="${ownedThemes.contains(theme.id) ? 'Owned' : theme.cost}">Points</span>
                                 </button>
+                            </div>
+                            <div class="alert alert-danger mt-2"
+                                 role="alert"
+                                 th:if="${failedThemeId != null and failedThemeId == theme.id and
+                                     purchaseErrorMessage != null and #strings.trim(purchaseErrorMessage) != ''}">
+                                <span th:utext="${purchaseErrorMessage}"></span>
                             </div>
                         </div>
                     </div>
