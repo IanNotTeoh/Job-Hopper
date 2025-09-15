@@ -85,13 +85,13 @@ class PointsShopControllerIntegrationTest {
     @Test
     void GetPointsShopPage_ValidUser_PointsShopPageShown() throws Exception {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
-        mockMvc.perform(get("/pointsShop/" + currentUserProfile.getUid())
+        mockMvc.perform(get("/shop/" + currentUserProfile.getUid())
                         .param("tickets", currentUserProfile.getTicketBalance().toString())
                         .param("themes", themeService.getAllThemes().toString())
                         .param("ownedThemes", currentUserProfile.getThemes().toString())
                         .param("points", currentUserProfile.getPoints().toString()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("pointsShop"));
+                .andExpect(view().name("shop"));
     }
 
     @Test
