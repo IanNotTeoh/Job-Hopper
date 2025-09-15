@@ -66,7 +66,7 @@ public class PointsShopController {
      * @param userId user who is accessing page id
      * @return the point shop page, if the user is not logged in, then redirect to the login page
      */
-    @GetMapping("/pointsShop/{id}")
+    @GetMapping("/shop/{id}")
     public String getPointsShop(@PathVariable("id") Long userId,
                                 Model model) {
         Optional<UserProfile> user = this.userService.getUserById(userId);

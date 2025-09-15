@@ -31,8 +31,8 @@ Feature: Point Shop Personalisation
     Then I can see a range of one-time purchasable colour themes with names <name> and <name2>
 
     Examples:
-      | name      | price | image                 | name2    | price2 | image2               |
-      | "Default" | 0     | "/images/Default.png" | "Carrot" | 100    | "/images/Carrot.png" |
+      | name         | price | image                    | name2    | price2 | image2               |
+      | "Deep Ocean" | 50    | "/images/Deep Ocean.png" | "Carrot" | 100    | "/images/Carrot.png" |
 
   Scenario: AC7 - Buy Button
     Given I go to the points shop page
