@@ -78,8 +78,8 @@ body {
 .btn-keno {
     width: 100%;
     aspect-ratio: 1 / 1;
-    color: var(--casino-white);
-    background: linear-gradient(180deg, #4B5665, var(--casino-slate-2));
+    color: var(--CASINO-WHITE);
+    background: linear-gradient(180deg, #4B5665, var(--CASINO-SLATE-2));
     box-shadow: 0 0 10px rgba(0, 0, 0, 1);
     display: flex; align-items: center; justify-content: center;
     font-weight: 700;
@@ -89,18 +89,18 @@ body {
 .btn-keno:not([aria-pressed="true"]):not(:disabled):hover {
     background: linear-gradient(180deg, #718096, #718096);
     cursor: pointer;
-    box-shadow: 0 0 8px var(--casino-gold-lite);
-    color: var(--casino-white);
+    box-shadow: 0 0 8px var(--CASINO-GOLD-LITE);
+    color: var(--CASINO-WHITE);
 }
 
 .btn-keno[aria-pressed="true"] {
-    background: linear-gradient(180deg, var(--casino-gold-lite), var(--casino-gold));
+    background: linear-gradient(180deg, var(--CASINO-GOLD-LITE), var(--CASINO-GOLD));
     box-shadow: inset 0 -3px 7px 3px rgba(0, 0, 0, 0.4);
 }
 
 .btn-keno:disabled {
-    background: linear-gradient(180deg, var(--casino-slate-1), var(--casino-slate-1));
-    color: var(--casino-muted);
+    background: linear-gradient(180deg, var(--CASINO-SLATE-1), var(--CASINO-SLATE-1));
+    color: var(--CASINO-MUTED);
     cursor: not-allowed;
     box-shadow:inset 0 1px 7px 3px rgba(0, 0, 0, 1);
     opacity: 0.6;
