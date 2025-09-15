@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.record.SpinResponse;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.SpinService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.SpinValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,16 +29,16 @@ public class GamblingLogicController {
     private final SessionValidator sessionValidator;
     private final SpinService spinService;
     private final DailyTicketService dailyTicketService;
-    private final SpinValidator spinValidator;
+    private final WagerValidator wagerValidator;
     Logger logger = LoggerFactory.getLogger(GamblingLogicController.class);
 
 
     @Autowired
-    public GamblingLogicController(SessionValidator sessionValidator, SpinService spinService, DailyTicketService dailyTicketService, SpinValidator spinValidator) {
+    public GamblingLogicController(SessionValidator sessionValidator, SpinService spinService, DailyTicketService dailyTicketService, WagerValidator wagerValidator) {
         this.sessionValidator = sessionValidator;
         this.spinService = spinService;
         this.dailyTicketService = dailyTicketService;
-        this.spinValidator = spinValidator;
+        this.wagerValidator = wagerValidator;
     }
 
     /**
@@ -56,7 +56,7 @@ public class GamblingLogicController {
                     .status(HttpStatus.UNAUTHORIZED)
                     .body(new SpinErrorResponse(NOT_LOGGED_IN));
         }
-        String errorMessage = spinValidator.validateSpinRequest(spinRequest.userID(), spinRequest.wagerPoints());
+        String errorMessage = wagerValidator.validateWagerRequest(spinRequest.userID(), spinRequest.wagerPoints());
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SpinErrorResponse(errorMessage));
         }
