@@ -135,6 +135,7 @@ public class ValidationMessages {
      * Purchase errors
      */
     public static final String INVALID_POINT_AMOUNT = "You do not have enough points to purchase this item";
+    public static final String INVALID_DUPLICATE_PURCHASE = "You have already purchased this item";
     public static final String INVALID_PURCHASE_ATTRIBUTE = "purchaseErrorMessage";
 
     private ValidationMessages() {

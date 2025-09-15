@@ -105,7 +105,8 @@ public class PointsShopController {
         Theme theme = themeService.getThemeById(themeId).orElse(null);
         UserProfile currentUser = userService.getUserById(userId).orElse(null);
         if (theme != null && currentUser != null) {
-            errors = purchaseValidator.validatePurchase(theme.getCost(), currentUser.getPoints(), errors);
+            errors = purchaseValidator.validateFunds(theme.getCost(), currentUser.getPoints(), errors);
+            errors = purchaseValidator.validateNoDuplicateTheme(currentUser, theme, errors);
             if (errors.isEmpty()) {
                 currentUser.getThemes().add(theme);
                 currentUser.setPoints(currentUser.getPoints().subtract(BigDecimal.valueOf(theme.getCost())));
