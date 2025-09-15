@@ -71,8 +71,12 @@ public class PointsShopController {
                                 Model model) {
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
+            List<Theme> allThemes = themeService.getAllThemes();
+            List<Theme> themesExcludingDefault = allThemes.stream()
+                    .filter(theme -> !theme.getName().equalsIgnoreCase("Default"))
+                    .toList();
+            model.addAttribute("themes", themesExcludingDefault);
             model.addAttribute("tickets", user.get().getTicketBalance());
-            model.addAttribute("themes", themeService.getAllThemes());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToIds(user.get().getThemes()) : new ArrayList<>());
             model.addAttribute("points", user.get().getPoints());

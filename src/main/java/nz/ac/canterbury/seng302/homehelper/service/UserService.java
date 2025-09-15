@@ -30,13 +30,15 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
+    private final ThemeService themeService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository, ThemeService themeService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.sendEmailService = sendEmailService;
         this.scheduledExecutorService = scheduledExecutorService;
+        this.themeService = themeService;
     }
 
     public Optional<UserProfile> getUserByEmail(String email) {
@@ -84,6 +86,7 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
+        user.getThemes().add(themeService.getThemeByName("Default").orElseThrow());
         return userRepository.save(user);
     }
 
@@ -245,7 +248,7 @@ public class UserService {
     /**
      * Increments User tickets by the given amount
      *
-     * @param user profile to increase tickets
+     * @param user            profile to increase tickets
      * @param numberOfTickets to give to user
      */
     @Transactional
