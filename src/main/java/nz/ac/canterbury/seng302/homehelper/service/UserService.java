@@ -86,7 +86,7 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
-        user.getThemes().add(themeService.getThemeByName("Default").orElseThrow());
+        user.getThemes().add(themeService.getThemeByName("Default").orElse(null));
         return userRepository.save(user);
     }
 
