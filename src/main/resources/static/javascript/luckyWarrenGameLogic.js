@@ -1,13 +1,11 @@
 document.addEventListener("DOMContentLoaded", function() {
     const buttonContainer = document.getElementById("kenoGrid");
-    console.log(buttonContainer);
 
     const selectedButtons = new Set();
     const MAXSELECTIONNUMBER = 10;
 
     buttonContainer.addEventListener('click', (event) => {
         const clickedButton = event.target.closest(".btn-keno");
-        console.log(clickedButton);
         if (!clickedButton) return;
 
         const buttonNumberString = clickedButton.dataset.number;
@@ -15,8 +13,6 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!Number.isInteger(buttonNumber) || buttonNumber > 40 || buttonNumber < 1) return;
 
         if (selectedButtons.size < MAXSELECTIONNUMBER) {
-
-            console.log(buttonNumberString);
 
             if (!(selectedButtons.has(buttonNumber))) {
                 selectedButtons.add(buttonNumber);
@@ -35,8 +31,6 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         }
 
-        console.log(selectedButtons);
-
         function checkMaxSelection(increase) {
             if (selectedButtons.size >= 10 && increase) {
                 document.querySelectorAll(".btn-keno").forEach(btn => {
@@ -51,7 +45,3 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 });
-
-// function isNumber(str){
-//     return !isNaN(str) && str.trim()!= "";
-// }
