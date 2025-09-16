@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.record.*;
+import nz.ac.canterbury.seng302.homehelper.record.InvalidLuckyWarrenWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
+import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.ValidLuckyWarrenWagerResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +21,7 @@ public class LuckyWarrenSessionService {
     }
 
     /**
-     * The method that handles deducting the user wager amount for carrot cache and creating a carrot cache game session
+     * The method that handles deducting the user wager amount for lucky warren and creating a lucky warren game session
      * for the user.
      *
      * @param luckyWarrenWagerRequest {@link LuckyWarrenWagerRequest}

@@ -1,3 +1,19 @@
+:root {
+    --casino-bg-dark: #1C2633;
+    --casino-bg-mid: #202B39;
+    --casino-slate-1: #323C49;
+    --casino-slate-2: #46515F;
+    --casino-slate-3: #18202B;
+
+    --casino-gold: #A87F1E;
+    --casino-gold-dark: #6B4F0E;
+    --casino-gold-lite: #C89A2A;
+    --casino-focus: #5E9ED6;
+    --casino-white: #ffffff;
+    --casino-muted: #d8d8d8;
+}
+
+
 body {
     background: linear-gradient(180deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
     color: var(--CASINO-WHITE);
@@ -38,6 +54,28 @@ body {
 .coin-icon,
 .bi-info-circle-fill {
     color: var(--CASINO-GOLD-LITE);
+}
+
+.custom-gambling-modal-title {
+    color: var(--casino-muted) !important;
+    font-weight: bold !important;
+}
+
+.custom-gambling-modal-header {
+    border-bottom: 1px solid var(--casino-slate-2) !important;
+}
+
+.custom-gambling-modal-content {
+    background-color: var(--casino-slate-1) !important;
+    color: var(--casino-muted) !important;
+}
+
+.custom-gambling-modal-body {
+    border-top: 1px solid var(--casino-slate-2) !important;
+}
+
+.custom-gambling-modal-footer {
+    border-top: 1px solid var(--casino-slate-1) !important;
 }
 
 

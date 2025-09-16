@@ -167,7 +167,6 @@ async function submitRequest() {
 }
 
 carrotCacheForm.addEventListener('submit', async (event) => {
-
     event.preventDefault();
     hideCarrotCacheError();
 
@@ -184,9 +183,8 @@ carrotCacheForm.addEventListener('submit', async (event) => {
     const userPointsInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
     const ratio = Number(wagerInCents * 100n / userPointsInCents); // percent integer
     if (ratio >= 70) {
-        new bootstrap.Modal(document.getElementById('confirmHighWagerModal')).show();
-    }
-    else {
+        new bootstrap.Modal(document.getElementById('confirmWager')).show();
+    } else {
         submitRequest();
     }
 })

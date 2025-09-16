@@ -67,14 +67,14 @@ public class GamblingController {
     }
 
     /**
-     * Handles the GET request for the "/rabbit-hole/lucky-warren" endpoint.
+     * Handles the GET request for the "/lucky-warren" endpoint.
      * Verifies the authentication of the user and their profile existence before returning a view.
      *
      * @param model The model object used to pass attributes to the view.
-    */
-    @GetMapping("/rabbit-hole/lucky-warren")
+     */
+    @GetMapping("/lucky-warren")
     public String getLuckyWarren(Model model) {
-        logger.info("GET /rabbit-hole/lucky-warren");
+        logger.info("GET /lucky-warren");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         UserProfile user = userProfileOptional.get();

@@ -106,30 +106,7 @@
 </div>
 
 <!-- Confirmation Modal For a High Wager -->
-<div class="modal fade" id="confirmHighWagerModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content custom-gambling-modal-content">
-            <div class="modal-header custom-gambling-modal-header">
-                <h5 class="modal-title custom-gambling-modal-title">High Wager Warning!!</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body custom-gambling-modal-body">
-                <p>You are wagering more than 70% of your total points!</p>
-                <p>Are you sure you want to proceed?</p>
-            </div>
-            <div class="modal-footer custom-gambling-modal-footer">
-                <button
-                  type="button"
-                  class="btn custom-cancel-button btn-md"
-                  id="cancelHighWager"
-                  data-bs-dismiss="modal">
-                  Cancel
-                </button>
-                <button type="button" class="btn custom-danger-button btn-md" id="confirmHighWager" data-bs-dismiss="modal">Place Bet</button>
-            </div>
-        </div>
-    </div>
-</div>
+<div th:replace="~{fragments/confirmWager :: confirmWager}"></div>
 
 <script th:src="@{/javascript/carrotCache.js}"></script>
 <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
