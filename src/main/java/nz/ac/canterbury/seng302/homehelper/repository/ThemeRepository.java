@@ -16,7 +16,7 @@ public interface ThemeRepository extends JpaRepository<Theme, String> {
      * @param themeName the name of the theme to search for
      * @return an Optional containing the Theme entity if found, or an empty Optional if no theme exists with the given name
      */
-    @Query("SELECT theme FROM Theme theme WHERE theme.name = :themeName")
+    @Query("SELECT t FROM Theme t WHERE t.name = :themeName")
     Optional<Theme> findByName(@Param("themeName") String themeName);
 
     /**
@@ -25,6 +25,6 @@ public interface ThemeRepository extends JpaRepository<Theme, String> {
      * @param themeId the ID of the theme to search for
      * @return an Optional containing the Theme entity if found, or an empty Optional if no theme exists with the given ID
      */
-    @Query("SELECT theme FROM Theme theme WHERE theme.id = :themeId")
+    @Query("SELECT t FROM Theme t WHERE t.id = :themeId")
     Optional<Theme> findById(@Param("themeId") Long themeId);
 }

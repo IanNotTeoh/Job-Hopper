@@ -52,7 +52,7 @@ public class PointsShopController {
      * @param themes the list of Theme objects to be converted
      * @return a list of IDs extracted from the provided Theme objects
      */
-    private List<Long> convertToIds(List<Theme> themes) {
+    private List<Long> convertToThemeIds(List<Theme> themes) {
         List<Long> ids = new ArrayList<>();
         for (Theme theme : themes) {
             ids.add(theme.getId());
@@ -78,9 +78,9 @@ public class PointsShopController {
             model.addAttribute("themes", themesExcludingDefault);
             model.addAttribute("tickets", user.get().getTicketBalance());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
-                    convertToIds(user.get().getThemes()) : new ArrayList<>());
+                    convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
             model.addAttribute("points", user.get().getPoints());
-            logger.info("GET /pointsShop/" + userId);
+            logger.info("GET /shop/" + userId);
             return "shop";
         }
         return REDIRECT_LOGIN;
@@ -122,6 +122,6 @@ public class PointsShopController {
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
         }
-        return "redirect:/pointsShop/" + userId;
+        return "redirect:/shop/" + userId;
     }
 }
