@@ -14,7 +14,7 @@ import java.util.UUID;
 @Table(
         name = "carrot_game",
         indexes = {
-                @Index(name = "CARROT_GAME_USER_INDEX", columnList = "user_id"),
+//                @Index(name = "CARROT_GAME_USER_INDEX", columnList = "user_id"),
                 @Index(name = "CARROT_GAME_UPDATED_AT_INDEX", columnList = "updated_at")
         }
 )
