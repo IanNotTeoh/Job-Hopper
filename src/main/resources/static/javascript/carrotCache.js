@@ -77,7 +77,7 @@ function validateCarrotCacheWager(wager) {
         }
     }
 
-    if (Number.isNaN(wager)) {
+    if (!Number.isNaN(wager) && !Number.isSafeInteger(Math.floor(wager))) {
         errors.push("Your wager must not exceed your current balance.");
     }
     return errors;

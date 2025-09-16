@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.h2entity;
+package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -24,6 +25,10 @@ public class CarrotGame {
     @Column(updatable = false, nullable = false)
     private UUID gameSessionID;
 
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserProfile connectedUser;
+
     @CreatedDate
     @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
@@ -38,11 +43,6 @@ public class CarrotGame {
     @Column(nullable = false)
     private int numberOfCarrotsRemaining;
 
-    @ElementCollection
-    @CollectionTable(
-            name = "revealed_tiles",
-            joinColumns = @JoinColumn(name = "game_session_id")
-    )
     @Column(nullable = false)
     private List<Integer> revealedTiles;
 
@@ -50,13 +50,14 @@ public class CarrotGame {
         // EMPTY CONSTRUCTOR FOR JPA
     }
 
-    public CarrotGame(int numberOfBombs) {
+    public CarrotGame(UserProfile user, int numberOfBombs) {
+        this.connectedUser = Objects.requireNonNull(user);
         this.numberOfBombsRemaining = numberOfBombs;
         this.numberOfCarrotsRemaining = 25 - numberOfBombs;
         Instant now = Instant.now();
         this.createdAt = now;
         this.updatedAt = now;
-        this.revealedTiles = new ArrayList<>(25);
+        this.revealedTiles = new ArrayList<>();
     }
 
     public UUID getId() {
@@ -65,6 +66,10 @@ public class CarrotGame {
 
     public void setId(UUID id) {
         this.gameSessionID = id;
+    }
+
+    public void setUser(UserProfile user) {
+        this.connectedUser = Objects.requireNonNull(user);
     }
 
     public Instant getCreatedAt() {
