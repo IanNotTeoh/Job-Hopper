@@ -83,8 +83,10 @@ function validateCarrotCacheWager(rawWagerText) {
     const FORMAT_ERROR_MSG = "Your wager must be at least one point and can have up to two decimal places.";
     const MAX_WAGER_ERROR_MSG = "Your wager cannot exceed the maximum wager limit of 999,999,999,999,999.99";
     const EXCEED_BALANCE_ERROR_MSG = "Your wager must not exceed your current balance.";
+    const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
     const validWagerRegex = /^\d+(?:\.\d{1,2})?$/.test(rawWagerText); // digits only, and optionally 1–2 dp
-    const userPointBalanceInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+    const rawTicketBalance = ticketBalance?.textContent?.trim() ?? "";
+    const ticketBalanceValue = Number(rawTicketBalance.replace(/[^\d.-]/g, ""));
 
     if (rawWagerText.length === 0) {
         pushUniqueErrorMsg(FORMAT_ERROR_MSG);
@@ -120,6 +122,10 @@ function validateCarrotCacheWager(rawWagerText) {
         if (intPart.length > 15) {
             pushUniqueErrorMsg(MAX_WAGER_ERROR_MSG);
         }
+    }
+
+    if (!(Number.isFinite(ticketBalanceValue) && ticketBalanceValue >= 1)) {
+        pushUniqueErrorMsg(INSUFFICIENT_TICKETS_ERROR_MSG);
     }
     return errors;
 }
