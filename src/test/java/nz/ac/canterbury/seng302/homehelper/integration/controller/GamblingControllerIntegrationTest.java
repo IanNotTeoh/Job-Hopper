@@ -38,7 +38,7 @@ class GamblingControllerIntegrationTest {
     static Stream<Arguments> differentGamePageUrls() {
         return Stream.of(
                 Arguments.of("/rabbit-hole/rabbit-roulette"),
-                Arguments.of("/rabbit-hole/lucky-warren"),
+                Arguments.of("/lucky-warren"),
                 Arguments.of("/carrot-cache")
         );
     }
@@ -99,7 +99,7 @@ class GamblingControllerIntegrationTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(2L);
         saveUser(user);
-        mockMvc.perform(get("/rabbit-hole/lucky-warren"))
+        mockMvc.perform(get("/lucky-warren"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("luckyWarren"))
                 .andExpect(model().attribute("ticketBalance", user.getTicketBalance()))

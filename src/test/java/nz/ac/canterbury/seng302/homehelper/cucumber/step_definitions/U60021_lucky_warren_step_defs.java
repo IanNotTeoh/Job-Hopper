@@ -69,7 +69,7 @@ public class U60021_lucky_warren_step_defs {
     // AC18
     @When("I click on the Lucky Warren game card")
     public void i_click_on_the_lucky_warren_game_card() throws Exception{
-        String request = "/rabbit-hole/lucky-warren";
+        String request = "/lucky-warren";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get(request,
                         cucumberTestContext.currentUser.getUid())
                         .with(csrf()))
