@@ -47,8 +47,8 @@ public class TestDataLoader {
         if (!loadTestData) {
             return;
         }
-        createTestUsers();
         createThemes();
+        createTestUsers();
     }
 
     /**

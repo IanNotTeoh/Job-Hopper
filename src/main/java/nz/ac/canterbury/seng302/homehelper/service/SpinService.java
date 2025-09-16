@@ -17,6 +17,7 @@ public class SpinService {
      * This is the index of the jackpot segment of the wheel
      */
     private static final int JACKPOT_INDEX = 0;
+    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
 
     /**
      * This is an array of the results of the wheel at each index.
@@ -87,15 +88,38 @@ public class SpinService {
         if (rollForJackpot == 0 || wagerAmount.compareTo(BigDecimal.valueOf(31122004)) == 0) {
             String jackpotEarnings = handleJackpot(userId);
             BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
-            return new SpinOutcomeResponse(jackpotEarnings, JACKPOT_INDEX, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
+            return new SpinOutcomeResponse(
+                    jackpotEarnings,
+                    JACKPOT_INDEX,
+                    userPointsAfterSpin,
+                    dailyTicketService.getUserTicketBalance(userId),
+                    BigDecimal.ZERO,
+                    BigDecimal.ZERO
+            );
         } else {
             int outcomeIndex = random.nextInt(1, 30);
-            String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount);
+            String outcomeString = WHEEL_SEGMENTS[outcomeIndex];
+            float outcomeMultiplier = Float.parseFloat(outcomeString);
+            BigDecimal currentPoints = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
+            BigDecimal multipliedWagerAmount = wagerAmount.multiply(
+                    BigDecimal.valueOf(outcomeMultiplier).setScale(4, RoundingMode.FLOOR)
+            );
+            BigDecimal rawWinnings = multipliedWagerAmount.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR);
+            String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount, rawWinnings);
             BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
-
-            return new SpinOutcomeResponse(pointChange, outcomeIndex, userPointsAfterSpin, dailyTicketService.getUserTicketBalance(userId));
+            BigDecimal appliedWinnings = userPointsAfterSpin.subtract(currentPoints);
+            return new SpinOutcomeResponse(
+                    pointChange,
+                    outcomeIndex,
+                    userPointsAfterSpin,
+                    dailyTicketService.getUserTicketBalance(userId),
+                    rawWinnings,
+                    appliedWinnings
+            );
         }
     }
+
+
 
     /**
      * Fetches the current jackpot pool amount
@@ -159,19 +183,30 @@ public class SpinService {
      * @param wagerAmount  the amount of points wagered
      * @return the formatted result string to display in the status
      */
-    private String handleOutcome(int outcomeIndex, long userId, BigDecimal wagerAmount) {
+    private String handleOutcome(int outcomeIndex, long userId, BigDecimal wagerAmount, BigDecimal rawWinnings) {
         if (outcomeIndex == JACKPOT_INDEX) {
             return null;
         } else {
             String outcomeString = WHEEL_SEGMENTS[outcomeIndex];
-            float outcomeMultiplier = Float.parseFloat(outcomeString);
-            BigDecimal multipliedWagerAmount = wagerAmount.multiply(BigDecimal.valueOf(outcomeMultiplier).setScale(4, RoundingMode.FLOOR));
-            BigDecimal differenceInUserPoints = multipliedWagerAmount.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR);
-            if (differenceInUserPoints.compareTo(BigDecimal.ZERO) < 0) {
-                addToJackpotAmount(differenceInUserPoints.abs());
+            BigDecimal currentPoints = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
+            BigDecimal newBalance = currentPoints.add(rawWinnings);
+
+            BigDecimal appliedWinnings;
+            if (newBalance.compareTo(MAX_POINTS) > 0) {
+                appliedWinnings = MAX_POINTS.subtract(currentPoints);
+                newBalance = MAX_POINTS;
+            } else {
+                appliedWinnings = rawWinnings;
             }
-            pointsService.changeUserPoints(userId, differenceInUserPoints);
-            return formatOutcomeString(outcomeString, differenceInUserPoints);
+
+            if (rawWinnings.compareTo(BigDecimal.ZERO) < 0) {
+                addToJackpotAmount(rawWinnings.abs());
+            }
+            pointsService.changeUserPoints(userId, appliedWinnings);
+
+            return formatOutcomeString(outcomeString, appliedWinnings);
         }
     }
+
 }
+

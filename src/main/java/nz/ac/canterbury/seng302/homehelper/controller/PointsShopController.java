@@ -66,18 +66,22 @@ public class PointsShopController {
      * @param userId user who is accessing page id
      * @return the point shop page, if the user is not logged in, then redirect to the login page
      */
-    @GetMapping("/pointsShop/{id}")
+    @GetMapping("/shop/{id}")
     public String getPointsShop(@PathVariable("id") Long userId,
                                 Model model) {
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
+            List<Theme> allThemes = themeService.getAllThemes();
+            List<Theme> themesExcludingDefault = allThemes.stream()
+                    .filter(theme -> !theme.getName().equalsIgnoreCase("Default"))
+                    .toList();
+            model.addAttribute("themes", themesExcludingDefault);
             model.addAttribute("tickets", user.get().getTicketBalance());
-            model.addAttribute("themes", themeService.getAllThemes());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToIds(user.get().getThemes()) : new ArrayList<>());
             model.addAttribute("points", user.get().getPoints());
             logger.info("GET /pointsShop/" + userId);
-            return "pointsShop";
+            return "shop";
         }
         return REDIRECT_LOGIN;
     }
@@ -105,7 +109,8 @@ public class PointsShopController {
         Theme theme = themeService.getThemeById(themeId).orElse(null);
         UserProfile currentUser = userService.getUserById(userId).orElse(null);
         if (theme != null && currentUser != null) {
-            errors = purchaseValidator.validatePurchase(theme.getCost(), currentUser.getPoints(), errors);
+            errors = purchaseValidator.validateFunds(theme.getCost(), currentUser.getPoints(), errors);
+            errors = purchaseValidator.validateNoDuplicateTheme(currentUser, theme, errors);
             if (errors.isEmpty()) {
                 currentUser.getThemes().add(theme);
                 currentUser.setPoints(currentUser.getPoints().subtract(BigDecimal.valueOf(theme.getCost())));

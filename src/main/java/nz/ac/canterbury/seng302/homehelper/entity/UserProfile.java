@@ -47,6 +47,9 @@ public class UserProfile {
     @Column(name = "last_daily_ticket_date")
     private LocalDate lastDailyTicketDate;
 
+    @Column(nullable = false)
+    private int level = 0;
+
     /**
      * The hashed version of the password
      */
@@ -318,5 +321,13 @@ public class UserProfile {
 
     public List<Theme> getThemes() {
         return themes;
+    }
+
+    public void setLevel(int level) {
+        this.level = level;
+    }
+
+    public int getLevel() {
+        return level;
     }
 }

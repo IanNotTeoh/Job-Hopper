@@ -4,11 +4,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -27,6 +29,8 @@ public class UserServiceTest {
     private ScheduledExecutorService scheduledExecutorService;
     @MockBean
     private LocationRepository locationRepository;
+    @Autowired
+    private ThemeService themeService;
 
     @Test
     public void AddUser_ValidUser_UserAddedToRepo() {
@@ -34,7 +38,7 @@ public class UserServiceTest {
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository, themeService);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
@@ -59,7 +63,7 @@ public class UserServiceTest {
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository, themeService);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
