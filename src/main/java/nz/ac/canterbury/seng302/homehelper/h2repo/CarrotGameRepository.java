@@ -1,6 +1,6 @@
-package nz.ac.canterbury.seng302.homehelper.repository;
+package nz.ac.canterbury.seng302.homehelper.h2repo;
 
-import nz.ac.canterbury.seng302.homehelper.entity.CarrotGame;
+import nz.ac.canterbury.seng302.homehelper.h2entity.CarrotGame;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
