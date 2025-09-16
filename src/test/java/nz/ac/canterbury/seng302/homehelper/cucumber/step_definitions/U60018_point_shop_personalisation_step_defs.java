@@ -148,7 +148,7 @@ public class U60018_point_shop_personalisation_step_defs {
     public void i_purchase_a_one_time_purchasable_item() throws Exception {
         Long themeId = themeService.getAllThemes().getLast().getId();
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
-                        post("/buyTheme/" + themeId + "/" + cucumberTestContext.currentUser.getUid()))
+                        post("/buy-theme/" + themeId + "/" + cucumberTestContext.currentUser.getUid()))
                 .andExpect(status().isFound()).andReturn();
     }
 
@@ -157,7 +157,7 @@ public class U60018_point_shop_personalisation_step_defs {
     public void i_can_no_longer_buy_that_item_again() throws Exception {
         Long themeId = themeService.getAllThemes().getLast().getId();
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
-                        post("/buyTheme/" + themeId + "/" + cucumberTestContext.currentUser.getUid()))
+                        post("/buy-theme/" + themeId + "/" + cucumberTestContext.currentUser.getUid()))
                 .andExpect(status().isFound()).andReturn();
 
         cucumberTestContext.currentUser = userService.getUserById(cucumberTestContext.currentUser.getUid()).orElseThrow();
