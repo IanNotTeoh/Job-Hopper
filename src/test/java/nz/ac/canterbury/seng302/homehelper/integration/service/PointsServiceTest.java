@@ -29,7 +29,7 @@ import java.util.Optional;
 class PointsServiceTest {
     private static final BigDecimal POSITIVE_VALUE = BigDecimal.valueOf(6);
     private static final BigDecimal NEGATIVE_VALUE = BigDecimal.valueOf(-17);
-    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
+    private static final BigDecimal MAX_POINTS = new BigDecimal("9223372036854775807");
 
     private final UserProfile userProfile = new UserProfile("Smith", "John", "john.smith@example.com", "Password123!", BigDecimal.ZERO);
     private final RenovationRecord renovationRecord = new RenovationRecord("Name", "Description", userProfile);
