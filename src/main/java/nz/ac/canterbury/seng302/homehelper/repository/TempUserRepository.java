@@ -21,8 +21,7 @@ public interface TempUserRepository extends JpaRepository<TempUser, String> {
      * @param uniqueCode the unique sign up code to search for user
      * @return User object if found else null
      */
-    @Query("SELECT user FROM TempUser user WHERE user.uniqueCode = " +
-            ":uniqueCode")
+    @Query("SELECT user FROM TempUser user WHERE user.uniqueCode = :uniqueCode")
     Optional<TempUser> findByUniqueCode(@Param("uniqueCode") Integer uniqueCode);
 
     /**
