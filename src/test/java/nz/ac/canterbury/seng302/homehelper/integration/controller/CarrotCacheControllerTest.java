@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -108,7 +109,7 @@ class CarrotCacheControllerTest {
         ValidCarrotWagerResponse wagerErrorResponse =
                 objectMapper.readValue(responseJson, ValidCarrotWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
-        Assertions.assertThat(wagerErrorResponse.userPointBalance().compareTo(pointsBefore.subtract(wagerAmount))).isZero();
+        Assertions.assertThat(wagerErrorResponse.userPointBalance().setScale(4, RoundingMode.UNNECESSARY)).isEqualByComparingTo(pointsBefore.subtract(wagerAmount));
     }
 
     @Test

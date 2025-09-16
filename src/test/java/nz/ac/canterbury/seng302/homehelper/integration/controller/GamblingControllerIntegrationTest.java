@@ -94,6 +94,18 @@ class GamblingControllerIntegrationTest {
                 .andExpect(view().name("redirect:/login"));
     }
 
+    @Test
+    void TestLuckyWarren_ValidUser_UserPointTicketBalanceDisplayed() throws Exception {
+        UserProfile user = createUserProfile();
+        user.setTicketBalance(2L);
+        saveUser(user);
+        mockMvc.perform(get("/rabbit-hole/lucky-warren"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("luckyWarren"))
+                .andExpect(model().attribute("ticketBalance", user.getTicketBalance()))
+                .andExpect(model().attribute("pointBalance", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
+    }
+
     @WithMockUser(username = "fakeEmail@gmail.com", roles = "USER")
     @Test
     void TestCarrotCacheRedirection_UserDoesNotExist_RedirectedToLogin() throws Exception {

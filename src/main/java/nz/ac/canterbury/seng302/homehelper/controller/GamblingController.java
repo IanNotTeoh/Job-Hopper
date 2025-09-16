@@ -77,6 +77,9 @@ public class GamblingController {
         logger.info("GET /rabbit-hole/lucky-warren");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
+        UserProfile user = userProfileOptional.get();
+        model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("ticketBalance", user.getTicketBalance());
         return "luckyWarren";
     }
 
