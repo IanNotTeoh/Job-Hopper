@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.math.BigDecimal;
+
 @Component
 @ScenarioScope
 public class CucumberTestContext {
@@ -27,4 +29,5 @@ public class CucumberTestContext {
     public int testEmailCounter = 0;
     public Long ownerId;
     public Long applicantId;
+    public BigDecimal currentWager;
 }
