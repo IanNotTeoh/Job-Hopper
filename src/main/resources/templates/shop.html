@@ -47,7 +47,7 @@
                             <div class="mt-auto d-flex justify-content-center">
                                 <form class="w-50"
                                       method="post"
-                                      th:action="@{/buyTheme/{themeId}/{userId}(themeId=${theme.id}, userId=${userId})}">
+                                      th:action="@{/buy/theme/{themeId}/{userId}(themeId=${theme.id}, userId=${userId})}">
                                     <button id="buy-theme" th:class="${ownedThemes.contains(theme.id)} ?
                                                       'btn custom-secondary-button w-100' :
                                                       'btn custom-primary-button w-100'"
