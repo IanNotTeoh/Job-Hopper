@@ -131,6 +131,13 @@ public class ValidationMessages {
     public static final String INVALID_WAGER_TYPE = "Your wager must be at least one point and can have up to two decimal places";
     public static final String INVALID_WAGER_REQUEST = "Invalid Wager Request";
 
+    /**
+     * Purchase errors
+     */
+    public static final String INVALID_POINT_AMOUNT = "You do not have enough points to purchase this item";
+    public static final String INVALID_DUPLICATE_PURCHASE = "You have already purchased this item";
+    public static final String INVALID_PURCHASE_ATTRIBUTE = "purchaseErrorMessage";
+
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");
     }
