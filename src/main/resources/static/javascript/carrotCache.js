@@ -131,8 +131,7 @@ function validateCarrotCacheWager(rawWagerText) {
 }
 
 carrotCacheForm.addEventListener('submit', async (event) => {
-    const token = document.querySelector('meta[name="_csrf"]').content;
-    const header = document.querySelector('meta[name="_csrf_header"]').content;
+
     event.preventDefault();
     hideCarrotCacheError();
 
@@ -143,6 +142,29 @@ carrotCacheForm.addEventListener('submit', async (event) => {
         showCarrotCacheError(errors.join("\n"));
         return;
     }
+
+    // Check if user is placing a big wager
+    const wagerInCents = convertWagerTextToBigInt(rawWagerText);
+    const userPointsInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+    const ratio = Number(wagerInCents * 100n / userPointsInCents); // percent integer
+    console.log(ratio);
+    if (ratio >= 70) {
+        new bootstrap.Modal(document.getElementById('confirmHighWagerModal')).show();
+    }
+    else {
+        submitRequest();
+    }
+})
+
+document.getElementById('confirmHighWager').addEventListener('click', async () => {
+    submitRequest();
+});
+
+
+async function submitRequest() {
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const header = document.querySelector('meta[name="_csrf_header"]').content;
+    const rawWagerText = carrotWagerInput.value.trim();
 
     try {
         betButton.disabled = true;
@@ -173,5 +195,4 @@ carrotCacheForm.addEventListener('submit', async (event) => {
         showCarrotCacheError("Network error. Please try again.");
         console.error(err);
     }
-})
-
+}
