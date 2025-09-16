@@ -96,7 +96,7 @@ public class PointsShopController {
      * @param redirectAttributes used to store error messages or any feedback messages for redirection
      * @return a redirect URL to the points shop page of the user
      */
-    @PostMapping("/buyTheme/{themeId}/{userId}")
+    @PostMapping("/buy-theme/{themeId}/{userId}")
     public String buyTheme(
             @PathVariable("themeId") Long themeId,
             @PathVariable("userId") Long userId,
@@ -118,11 +118,11 @@ public class PointsShopController {
             } else {
                 addErrorFields(redirectAttributes, errors);
                 redirectAttributes.addFlashAttribute("failedThemeId", themeId);
-                return "redirect:/pointsShop/" + userId + "#theme-" + themeId;
+                return "redirect:/shop/" + userId + "#theme-" + themeId;
             }
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
         }
-        return "redirect:/pointsShop/" + userId;
+        return "redirect:/shop/" + userId;
     }
 }
