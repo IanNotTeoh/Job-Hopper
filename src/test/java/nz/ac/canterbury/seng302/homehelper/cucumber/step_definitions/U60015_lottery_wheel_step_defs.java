@@ -129,6 +129,7 @@ public class U60015_lottery_wheel_step_defs {
                 new UserProfile("Test", "User", "test@example.com", "Password123!", BigDecimal.valueOf(0L))
         );
         testUser.setLastDailyTicketDate(LocalDate.now().minusDays(1));
+        testUser.setLevel(1);
         userRepository.save(testUser);
     }
 
