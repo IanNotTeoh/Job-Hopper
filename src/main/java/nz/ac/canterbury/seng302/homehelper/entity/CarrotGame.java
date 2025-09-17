@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
@@ -15,7 +16,7 @@ import java.util.UUID;
 @Table(
         name = "carrot_game",
         indexes = {
-//                @Index(name = "CARROT_GAME_USER_INDEX", columnList = "user_id"),
+                @Index(name = "CARROT_GAME_USER_INDEX", columnList = "user_id"),
                 @Index(name = "CARROT_GAME_UPDATED_AT_INDEX", columnList = "updated_at")
         }
 )
@@ -28,6 +29,10 @@ public class CarrotGame {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private UserProfile connectedUser;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="status", nullable=false)
+    private CarrotGameStatus status;
 
     @CreatedDate
     @Column(name = "created_at", updatable = false, nullable = false)
@@ -43,7 +48,8 @@ public class CarrotGame {
     @Column(nullable = false)
     private int numberOfCarrotsRemaining;
 
-    @Column(nullable = false)
+    @Column(name= "revealed_tiles" ,columnDefinition = "TEXT", nullable = false)
+    @Convert(converter = RevealedTilesConverter.class)
     private List<Integer> revealedTiles;
 
     protected CarrotGame() {
@@ -57,7 +63,8 @@ public class CarrotGame {
         Instant now = Instant.now();
         this.createdAt = now;
         this.updatedAt = now;
-        this.revealedTiles = new ArrayList<>();
+        this.revealedTiles = new ArrayList<>(java.util.Collections.nCopies(25, null));
+        this.status=CarrotGameStatus.ACTIVE;
     }
 
     public UUID getId() {
@@ -88,4 +95,44 @@ public class CarrotGame {
         if (updatedAt == null) return false;
         return updatedAt.isBefore(Instant.now().minus(maxIdle));
     }
+    public CarrotGameStatus getStatus() {
+        return status;
+    }
+
+    public boolean isActive() {
+        return status == CarrotGameStatus.ACTIVE;
+    }
+
+    public void markWon() {
+        this.status = CarrotGameStatus.WON;
+        touch();
+    }
+
+    public void markLost() {
+        this.status = CarrotGameStatus.LOST;
+        touch();
+    }
+    public UserProfile getConnectedUser() {
+        return connectedUser;
+    }
+    public void setOneReveledTile(int index, int outcome){
+        this.revealedTiles.set(index,outcome);
+    }
+    public List<Integer> getRevealedTiles() {
+        return revealedTiles;
+    }
+    public int getNumberOfCarrotsRemaining() {
+        return numberOfCarrotsRemaining;
+    }
+    public void setNumberOfCarrotsRemaining(int numberOfCarrotsRemaining) {
+        this.numberOfCarrotsRemaining = numberOfCarrotsRemaining;
+    }
+    public int getNumberOfBombsRemaining(){
+        return numberOfBombsRemaining;
+    }
+    public void setNumberOfBombsRemaining(int numberOfBombsRemaining){
+        this.numberOfBombsRemaining=numberOfBombsRemaining;
+    }
+
+
 }

@@ -1,8 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.entity.CarrotGame;
+import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.service.CarrotCacheSessionService;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -12,9 +11,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.NoSuchElementException;
+import java.util.UUID;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.NOT_LOGGED_IN;
 
@@ -64,5 +68,46 @@ public class CarrotCacheController {
             logger.warn("Error spinning the wheel occurred: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).body(new InvalidCarrotWagerResponse(e.getMessage()));
         }
+    }
+
+    @PostMapping("/carrot-wager/{gameId}/click")
+    public ResponseEntity<CarrotCacheClickResponse> submitCarrotCacheClickTile(@PathVariable UUID gameId , @RequestBody ClickTileRequest clickLocation ) {
+        logger.info(String.valueOf(clickLocation.tileIndex()));
+        logger.info("POST /carrot-wager/click");
+        CarrotGame game = null;
+        try {
+            game = carrotCacheSessionService.getCarrotCacheSession(gameId);
+        } catch (Exception e) {
+            logger.warn("Game not found: {}", e.getMessage());
+//            TODO:ERROR RESPONSE
+        }
+        assert game != null;
+        Long ownerId = game.getConnectedUser().getUid();
+        boolean loggedIn = sessionValidator.isUserLoggedIn(ownerId);
+        if (!loggedIn) {
+            //            TODO:ERROR RESPONSE
+        }
+        String errorMessage = wagerValidator.validateTileIndex(clickLocation.tileIndex());
+        if (!errorMessage.isEmpty()) {
+            //            TODO:ERROR RESPONSE
+        }
+        int boom = carrotCacheSessionService.playClick(game,
+                clickLocation.tileIndex());
+        logger.info(game.getStatus().toString());
+        return switch (game.getStatus()) {
+            case ACTIVE -> ResponseEntity.ok(new ActiveClickResponse(
+                    "ACTIVE",
+                    clickLocation.tileIndex(),
+                    boom
+            ));
+            case WON -> ResponseEntity.ok(new TerminalClickResponse(
+                    "WON",
+                    game.getRevealedTiles()
+            ));
+            case LOST -> ResponseEntity.ok(new TerminalClickResponse(
+                    "LOST",
+                    game.getRevealedTiles()
+            ));
+        };
     }
 }

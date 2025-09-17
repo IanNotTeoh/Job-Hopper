@@ -130,6 +130,8 @@ public class ValidationMessages {
     public static final String NEED_AT_LEAST_ONE_TICKET_ERROR = "You need at least 1 ticket to play";
     public static final String INVALID_WAGER_TYPE = "Your wager must be at least one point and can have up to two decimal places";
     public static final String INVALID_WAGER_REQUEST = "Invalid Wager Request";
+    public static final String INVALID_TILE_INDEX = "Tile index must " +
+            "be between 1 and 25 ";
 
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");

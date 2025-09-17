@@ -8,21 +8,94 @@ const betButton = document.getElementById("carrotBetButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+let currentGameId = null;
 
+document.addEventListener("DOMContentLoaded", function () {
+    lockGrid(true)
+})
 async function handleTileClick(btn, buttonNumber) {
+    if (!currentGameId)
+        return showCarrotCacheError("No active game. Place a wager first.");
     lockGrid(true);
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const header = document.querySelector('meta[name="_csrf_header"]').content;
 
     try {
-        const win = Math.random() < 0.5;
+        console.log(buttonNumber)
+        const url = prefix + "/carrot-wager/" + currentGameId + "/click";
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [header]: token
+            },
+            body: JSON.stringify({
+                tileIndex: buttonNumber,
+            })
+        });
+        const payload = await res.json();
+        if (!res.ok) {
+            return showCarrotCacheError(payload.message || "Click failed.");
+        }
 
-        btn.classList.add('revealed', win ? 'reveal-win' : 'reveal-lose');
-        btn.textContent = '';
-        btn.setAttribute('aria-pressed', 'true');
-        btn.disabled = true;
-    } finally {
-        lockGrid(false);
+        if (payload.status === "ACTIVE") {
+            revealSingle(btn, payload.tileOutcome);
+            hideCarrotCacheError();
+            lockGrid(false);
+            return;
+        }
+        if (payload.status === "WON") {
+            console.log("WON")
+            revealBoard(payload.reveledTiles);
+            hideCarrotCacheError();
+            setTimeout(() => {
+                resetGridUI();
+            }, 2000);
+            return;
+        }
+        if (payload.status === "LOST") {
+            console.log("LOST")
+            revealBoard(payload.reveledTiles);
+            hideCarrotCacheError();
+            setTimeout(() => {
+                resetGridUI();
+            }, 2000);
+            return;
+        }
+    }catch{
+
     }
+
 }
+function resetGridUI() {
+    grid.querySelectorAll('.hidden-cache-button').forEach(b => {
+        b.classList.remove('revealed', 'reveal-win', 'reveal-lose');
+        b.textContent = "?";
+        b.removeAttribute('aria-pressed');
+        b.disabled = false;
+    });
+    currentGameId = null;
+    lockGrid(true);
+    betButton.disabled = false;
+}
+
+function revealSingle(btn, outcome) {
+    const isCarrot = outcome === 0;
+    btn.classList.add('revealed', isCarrot ? 'reveal-win' : 'reveal-lose');
+    btn.textContent = '';
+    btn.setAttribute('aria-pressed', 'true');
+    btn.disabled = true;
+}
+function revealBoard(board) {
+    if (!Array.isArray(board) || board.length !== 25) return;
+
+    grid.querySelectorAll('.hidden-cache-button').forEach(b => {
+        const idx = Number(b.dataset.number) - 1;
+        const v = board[idx];
+        if (v === 0 || v === 1) revealSingle(b, v);
+    });
+}
+
 
 /**
  * This just locks all the grid buttons for carrot cache
@@ -154,13 +227,16 @@ carrotCacheForm.addEventListener('submit', async (event) => {
             })
         });
         const carrotCacheWagerResponse = await res.json();
+        console.log(carrotCacheWagerResponse)
 
         if (!res.ok) {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
+            currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
-            betButton.disabled = false;
+            betButton.disabled = true;
+            lockGrid(false)
         }
     } catch (err) {
         betButton.disabled = false;
