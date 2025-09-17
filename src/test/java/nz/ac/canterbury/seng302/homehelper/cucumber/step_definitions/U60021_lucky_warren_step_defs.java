@@ -20,6 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -44,11 +45,13 @@ public class U60021_lucky_warren_step_defs {
     private UserRepository userRepository;
     @Autowired
     private ObjectMapper objectMapper;
+    private List<Integer> selectedNumbers;
 
     @Before("@lucky-warren")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        selectedNumbers = List.of(1, 2, 3);
     }
 
     //AC1
@@ -79,7 +82,7 @@ public class U60021_lucky_warren_step_defs {
         String request = "/warren-wager";
         cucumberTestContext.currentWager = null;
         try { cucumberTestContext.currentWager = new BigDecimal(wager); } catch (NumberFormatException ignored) {}
-        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), selectedNumbers);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
                         .with(csrf())
@@ -95,7 +98,7 @@ public class U60021_lucky_warren_step_defs {
         String request = "/warren-wager";
         cucumberTestContext.currentWager = BigDecimal.valueOf(100);
         cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(50));
-        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), selectedNumbers);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
                         .with(csrf())
@@ -109,9 +112,10 @@ public class U60021_lucky_warren_step_defs {
     @When("I start the game")
     public void i_start_the_game() throws Exception {
         String request = "/warren-wager";
-        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), selectedNumbers);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(wagerRequest)))
@@ -121,7 +125,7 @@ public class U60021_lucky_warren_step_defs {
     // AC8
     @When("I have not selected any numbers")
     public void i_have_not_selected_any_numbers() {
-        assertTrue(true);
+        selectedNumbers = List.of();
     }
 
     // AC3, AC4, AC5, AC8
@@ -144,13 +148,19 @@ public class U60021_lucky_warren_step_defs {
     // AC9
     @Given("I have at least one ticket, a valid wager, and have selected at least one number")
     public void i_have_valid_ticket_wager_and_selection() {
-        assertTrue(true);
+        cucumberTestContext.currentUser.setTicketBalance(1L);
+        cucumberTestContext.currentWager = BigDecimal.valueOf(50);
+        cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(100));
+        selectedNumbers = List.of(1);
     }
 
     // AC9
     @Then("My ticket and wager are deducted and the round begins.")
     public void my_ticket_and_wager_are_deducted_and_the_round_begins() {
-        assertTrue(true);
+        Long uid = cucumberTestContext.currentUser.getUid();
+        UserProfile reloaded = userRepository.findById(uid).orElseThrow();
+        assertEquals(0L, reloaded.getTicketBalance().longValue());
+        assertEquals(BigDecimal.valueOf(50), reloaded.getPoints().setScale(0, RoundingMode.UNNECESSARY));
     }
 
     // AC18

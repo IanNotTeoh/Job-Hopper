@@ -2,9 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.ValidCarrotWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -23,6 +21,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -41,6 +40,7 @@ class LuckyWarrenControllerIntegrationTest {
     private ObjectMapper objectMapper;
     @MockBean
     private JavaMailSender mailSender;
+    private List<Integer> selectedNumbers = List.of(1, 2, 3);
 
 
     private UserProfile createUserProfile() {
@@ -54,8 +54,8 @@ class LuckyWarrenControllerIntegrationTest {
                 new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
 
-    public MvcResult wagerForUser(BigDecimal wagerAmount, Long userId) throws Exception {
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(wagerAmount, userId);
+    public MvcResult wagerForUser(BigDecimal wagerAmount, Long userId, List<Integer> selectedNumbers) throws Exception {
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(wagerAmount, userId, selectedNumbers);
         return mockMvc.perform(post("/warren-wager").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(wagerRequest)))
@@ -65,9 +65,9 @@ class LuckyWarrenControllerIntegrationTest {
     @Test
     void TestUserValidation_UserNotLoggedIn_ReturnedUserErrorMessage() throws Exception {
         UserProfile user = userRepository.save(createUserProfile());
-        String responseJson = wagerForUser(BigDecimal.ONE, user.getUid()).getResponse().getContentAsString();
-        InvalidCarrotWagerResponse wagerErrorResponse =
-                objectMapper.readValue(responseJson, InvalidCarrotWagerResponse.class);
+        String responseJson = wagerForUser(BigDecimal.ONE, user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        InvalidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(NOT_LOGGED_IN);
     }
@@ -78,9 +78,9 @@ class LuckyWarrenControllerIntegrationTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(1L);
         saveUser(user);
-        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid()).getResponse().getContentAsString();
-        InvalidCarrotWagerResponse wagerErrorResponse =
-                objectMapper.readValue(responseJson, InvalidCarrotWagerResponse.class);
+        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        InvalidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(INVALID_WAGER_TYPE);
     }
@@ -91,9 +91,9 @@ class LuckyWarrenControllerIntegrationTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(1L);
         saveUser(user);
-        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid()).getResponse().getContentAsString();
-        InvalidCarrotWagerResponse wagerErrorResponse =
-                objectMapper.readValue(responseJson, InvalidCarrotWagerResponse.class);
+        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        InvalidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(WAGER_TOO_LARGE_ERROR);
     }
@@ -105,9 +105,9 @@ class LuckyWarrenControllerIntegrationTest {
         BigDecimal pointsBefore = user.getPoints();
         BigDecimal wagerAmount = new BigDecimal("49");
         saveUser(user);
-        String responseJson = wagerForUser(wagerAmount, user.getUid()).getResponse().getContentAsString();
-        ValidCarrotWagerResponse wagerErrorResponse =
-                objectMapper.readValue(responseJson, ValidCarrotWagerResponse.class);
+        String responseJson = wagerForUser(wagerAmount, user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        ValidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.userPointBalance().setScale(4, RoundingMode.UNNECESSARY)).isEqualByComparingTo(pointsBefore.subtract(wagerAmount));
     }
@@ -118,9 +118,9 @@ class LuckyWarrenControllerIntegrationTest {
         user.setTicketBalance(1L);
         Long ticketBefore = user.getTicketBalance();
         saveUser(user);
-        String responseJson = wagerForUser(BigDecimal.TEN, user.getUid()).getResponse().getContentAsString();
-        ValidCarrotWagerResponse wagerErrorResponse =
-                objectMapper.readValue(responseJson, ValidCarrotWagerResponse.class);
+        String responseJson = wagerForUser(BigDecimal.TEN, user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        ValidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.userTicketBalance()).isEqualTo(ticketBefore - 1);
     }
