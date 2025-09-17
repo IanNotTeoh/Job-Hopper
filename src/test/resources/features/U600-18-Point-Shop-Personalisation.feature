@@ -18,11 +18,13 @@ Feature: Point Shop Personalisation
     Then I can see two tabs for different purchasable elements labelled  “Themes” and “Tickets”
 
   Scenario: AC6 - Tickets Purchase Display
-    Given I go to the points shop page.
+    Given I am logged in as a user
+    And I go to the points shop page.
     When I click on the “Tickets” tab
     Then I can see a reusable purchasable option to buy more tickets to gamble with
 
   Scenario: AC7 - Buy Button
-    Given I go to the points shop page.
+    Given I am logged in as a user
+    And I go to the points shop page.
     When I see any purchasable item
     Then I can see a “Buy” button for that item

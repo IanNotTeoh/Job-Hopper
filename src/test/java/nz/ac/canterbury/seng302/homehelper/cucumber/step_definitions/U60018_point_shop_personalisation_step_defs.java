@@ -1,10 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
@@ -15,6 +18,8 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -27,9 +32,21 @@ public class U60018_point_shop_personalisation_step_defs {
     @Autowired
     private CucumberTestContext cucumberTestContext;
 
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private SessionValidator sessionValidator;
+
     @Before("@point-shop-personalisation")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+    }
+
+    @After("@point-shop-personalisation")
+    public void cleanUp() {
+        userRepository.deleteAll();
     }
 
     @Given("I can see the navigation bar")

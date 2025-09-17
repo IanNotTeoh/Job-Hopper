@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -9,9 +10,11 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.Cuc
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerRequest;
 import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,6 +26,7 @@ import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,11 +46,20 @@ public class U60020_carrot_cache_step_defs {
     private ObjectMapper objectMapper;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private CarrotGameRepository carrotGameRepository;
 
     @Before("@carrot-cache")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+    }
+
+    @After("@carrot-cache")
+    public void tearDown() {
+        carrotGameRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     @When("I navigate to the Carrot Cache page")
@@ -59,12 +72,14 @@ public class U60020_carrot_cache_step_defs {
     }
 
     @When("I press bet on carrot cache")
-    public void i_press_spin() throws Exception {
+    public void i_press_bet() throws Exception {
         CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/carrot-wager")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(wagerRequest)))
-                .andReturn();
+        cucumberTestContext.currentMvcResult =
+                cucumberTestContext.mockMvc.perform(post("/carrot-wager")
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(wagerRequest)))
+                        .andReturn();
     }
 
     @Then("I see a carrot wager error message in Json {string}")
