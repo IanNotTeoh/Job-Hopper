@@ -157,8 +157,7 @@ async function submitRequest() {
             },
             body: JSON.stringify({
                 userID: userId,
-                wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
-                selectedNumbers: Array.from(selectedButtons)
+                wagerPoints: rawWagerText // Server backend will automatically do new BigDecimal(String)
             })
         });
         const luckyWarrenWagerResponse = await res.json();
