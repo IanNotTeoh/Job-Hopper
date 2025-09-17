@@ -4,6 +4,7 @@
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
     <link rel="stylesheet" th:href="@{/css/diceDen.css}"/>
     <script th:src="@{/javascript/slider.js}"></script>
@@ -20,5 +21,25 @@
     <input class="form-range" id="rollThresholdRange" max="100" min="0" step="1" type="range" value="50">
 </div>
 
+<div class="card px-3 py-5 px-lg-6 mx-5 my-3">
+    <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
+            data-bs-container="body"
+            data-bs-placement="left"
+            data-bs-toggle="tooltip"
+            data-bs-trigger="hover focus click"
+            data-bs-custom-class="tooltip-left-align"
+            tabindex="0"
+            title="Dice Den
+                • Each spin costs 1 ticket
+                • Earn tickets by:
+                   – Logging in daily
+                   – Helping complete another user's job
+                • Place your points as a wager to multiply them
+                • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing">
+        <i class="bi bi-info-circle white-text"></i>
+    </button>
+</div>
+
+<script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
 </body>
 </html>

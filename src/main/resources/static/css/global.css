@@ -327,6 +327,12 @@ body {
     padding-right: 0;
 }
 
+/*Tooltips*/
+.tooltip-left-align .tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}
+
 /*Text*/
 h1, h3, h2, #jobTitle, #confirmPageModalLabel, #h5Title, #h5Title2, h5, #workersNeeded, #workersNeeded1, .balanceDisplay {
     font-family: 'Josefin Sans', sans-serif !important;
