@@ -7,7 +7,57 @@ const betButton = document.getElementById("warrenBetButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+const buttonContainer = document.getElementById("kenoGrid");
+const selectedButtons = new Set();
+const MAX_SELECTION_NUMBER = 10;
 
+
+/**
+ * Handles clicks on Keno number buttons.
+ *
+ * - Toggles a button between selected and unselected.
+ * - Tracks selected numbers in `selectedButtons`.
+ * - Limits the user to MAX_SELECTION_NUMBER choices (10).
+ * - Disables unselected buttons once the max is reached.
+ */
+buttonContainer.addEventListener('click', (event) => {
+    const clickedButton = event.target.closest(".btn-keno");
+    if (!clickedButton) return;
+
+    const buttonNumberString = clickedButton.dataset.number;
+    const buttonNumber = Number(buttonNumberString);
+    if (!Number.isInteger(buttonNumber) || buttonNumber > 40 || buttonNumber < 1) return;
+
+    if (selectedButtons.size < MAX_SELECTION_NUMBER) {
+        if (!(selectedButtons.has(buttonNumber))) {
+            selectedButtons.add(buttonNumber);
+            clickedButton.setAttribute("aria-pressed", "true");
+            checkMaxSelection(true);
+        } else {
+            selectedButtons.delete(buttonNumber);
+            clickedButton.setAttribute("aria-pressed", "false");
+            checkMaxSelection(false);
+        }
+    } else {
+        if (selectedButtons.has(buttonNumber)) {
+            selectedButtons.delete(buttonNumber);
+            clickedButton.setAttribute("aria-pressed", "false");
+            checkMaxSelection(false);
+        }
+    }
+    function checkMaxSelection(increase) {
+        if (selectedButtons.size >= 10 && increase) {
+            document.querySelectorAll(".btn-keno").forEach(btn => {
+                const buttonNumber = Number(btn.dataset.number);
+                btn.disabled = !selectedButtons.has(buttonNumber);
+            })
+        } else if (selectedButtons.size === 9 && !increase) {
+            document.querySelectorAll(".btn-keno").forEach(btn => {
+                btn.disabled = false;
+            });
+        }
+    }
+});
 
 /**
  * shows the error message
@@ -22,7 +72,6 @@ function hideLuckyWarrenError() {
     luckyWarrenErrorDisplay.textContent = "";
     luckyWarrenErrorDisplay.classList.add("d-none");
 }
-
 
 function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
     const pointValue = Number(newPointToDisplay) || 0;
