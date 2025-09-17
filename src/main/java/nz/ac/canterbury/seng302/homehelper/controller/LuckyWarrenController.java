@@ -42,7 +42,7 @@ public class LuckyWarrenController {
      */
     @PostMapping("/warren-wager")
     public ResponseEntity<LuckyWarrenWagerResponse>submitLuckyWarrenWager(@RequestBody LuckyWarrenWagerRequest wagerRequest) {
-        logger.info("POST /warren-wager");
+        logger.info("POST /warren-wager user={} wager={} picks={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.selectedNumbers());
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(wagerRequest.userID());
         if (!isLoggedIn) {
             return ResponseEntity
@@ -50,7 +50,7 @@ public class LuckyWarrenController {
                     .body(new InvalidLuckyWarrenWagerResponse(NOT_LOGGED_IN));
         }
 
-        String errorMessage = wagerValidator.validateWagerRequest(wagerRequest.userID(), wagerRequest.wagerPoints());
+        String errorMessage = wagerValidator.validateLuckyWarrenRoundRequest(wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.selectedNumbers());
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidLuckyWarrenWagerResponse(errorMessage));
         }

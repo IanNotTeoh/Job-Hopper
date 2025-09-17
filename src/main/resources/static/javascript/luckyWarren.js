@@ -93,7 +93,8 @@ function validateLuckyWarrenWager(rawWagerText) {
     const pushUniqueErrorMsg = (msg) => {
         if (!errors.includes(msg)) errors.push(msg);
     };
-
+    const MAX_WARREN_SELECTION_REACHED = "You have reached the maximum grid numbers you can select";
+    const INSUFFICIENT_WARREN_SELECTION = "You must select at least 1 grid number";
     const FORMAT_ERROR_MSG = "Your wager must be a non-zero positive whole number.";
     const WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999.";
     const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
@@ -137,6 +138,14 @@ function validateLuckyWarrenWager(rawWagerText) {
     if (!(Number.isFinite(ticketBalanceValue) && ticketBalanceValue >= 1)) {
         pushUniqueErrorMsg(INSUFFICIENT_TICKETS_ERROR_MSG);
     }
+
+    if (!selectedButtons || selectedButtons.size === 0) {
+        pushUniqueErrorMsg(INSUFFICIENT_WARREN_SELECTION);
+    }
+
+    if (selectedButtons.size > 10) {
+        pushUniqueErrorMsg(MAX_WARREN_SELECTION_REACHED);
+    }
     return errors;
 }
 
@@ -157,7 +166,8 @@ async function submitRequest() {
             },
             body: JSON.stringify({
                 userID: userId,
-                wagerPoints: rawWagerText // Server backend will automatically do new BigDecimal(String)
+                wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
+                selectedNumbers: Array.from(selectedButtons)
             })
         });
         const luckyWarrenWagerResponse = await res.json();
