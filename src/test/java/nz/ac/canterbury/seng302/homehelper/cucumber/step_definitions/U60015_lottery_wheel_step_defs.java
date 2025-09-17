@@ -134,7 +134,7 @@ public class U60015_lottery_wheel_step_defs {
 
     @When("I log in for the first time that day")
     public void iLogInForTheFirstTimeThatDay() {
-        awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(testUser.getUid());
+        awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(testUser);
     }
 
     @Then("I automatically receive {long} free tickets")
