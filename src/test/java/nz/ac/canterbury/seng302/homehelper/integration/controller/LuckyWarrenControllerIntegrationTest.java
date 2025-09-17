@@ -124,4 +124,34 @@ class LuckyWarrenControllerIntegrationTest {
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.userTicketBalance()).isEqualTo(ticketBefore - 1);
     }
+
+    @Test
+    void TestSelectedNumbersValidation_NoSelectedNumbers_ReturnedNoSelectedNumbersMessage() throws Exception {
+        UserProfile user = createUserProfile();
+        user.setTicketBalance(1L);
+        user.setPoints(BigDecimal.valueOf(100L));
+        String wagerString = "50";
+        selectedNumbers = List.of();
+        saveUser(user);
+        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        InvalidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
+        Assertions.assertThat(wagerErrorResponse).isNotNull();
+        Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(INSUFFICIENT_WARREN_SELECTION);
+    }
+
+    @Test
+    void TestSelectedNumbersValidation_MaxSelectedNumbers_ReturnedMaxSelectedNumbersMessage() throws Exception {
+        UserProfile user = createUserProfile();
+        user.setTicketBalance(1L);
+        user.setPoints(BigDecimal.valueOf(100L));
+        String wagerString = "50";
+        selectedNumbers = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
+        saveUser(user);
+        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        InvalidLuckyWarrenWagerResponse wagerErrorResponse =
+                objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
+        Assertions.assertThat(wagerErrorResponse).isNotNull();
+        Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(MAX_WARREN_SELECTION_REACHED);
+    }
 }
