@@ -10,10 +10,17 @@ Scenario: AC1 - Loading lucky warren page
   When I click on the Lucky Warren game card
   Then I can see my current ticket and point balance
 
-Scenario: AC3 - Invalid Wager Type
-  Given I am on the Luck Warren page
-  When I enter an invalid wager (not a positive whole number of at least one point) and try to start the game.
+Scenario Outline: AC3 - Invalid Wager Type
+  Given I am on the Lucky Warren page
+  When I enter an invalid wager of <wager> (not a positive whole number of at least one point) and try to start the game.
   Then I receive an error and the game does not start.
+  Examples:
+    | wager     |
+    | "0"       |
+    | "-10"     |
+    | "3.123"   |
+    | "hello"    |
+    | "1.0000"  |
 
 Scenario: AC4 - Invalid Wager, too large
   Given I am on the Lucky Warren page

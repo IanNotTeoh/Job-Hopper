@@ -1,26 +1,32 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.record.InvalidLuckyWarrenWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -36,6 +42,8 @@ public class U60021_lucky_warren_step_defs {
     private WebApplicationContext webApplicationContext;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Before("@lucky-warren")
     public void setupMockMvc() {
@@ -50,38 +58,64 @@ public class U60021_lucky_warren_step_defs {
         UserProfile currentUser = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(modelAndView).isNotNull();
         Assertions.assertThat(modelAndView.getModel()).containsEntry("ticketBalance", currentUser.getTicketBalance());
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance",
-                currentUser.getPoints().setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", currentUser.getPoints().setScale(2, RoundingMode.UNNECESSARY));
     }
 
-    // AC3
-    @Given("I am on the Luck Warren page")
-    public void i_am_on_the_luck_warren_page() {
-        assertTrue(true);
-    }
-
-    // AC4, AC8
+    // AC3 AC4, AC8
     @Given("I am on the Lucky Warren page")
-    public void i_am_on_the_lucky_warren_page() {
-        assertTrue(true);
+    public void i_am_on_the_lucky_warren_page() throws Exception {
+        String request = "/lucky-warren";
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get(request,
+                        cucumberTestContext.currentUser.getUid())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("luckyWarren"))
+                .andReturn();
     }
 
     // AC3
-    @When("I enter an invalid wager \\(not a positive whole number of at least one point) and try to start the game.")
-    public void i_enter_an_invalid_wager_and_try_to_start_the_game() {
-        assertTrue(true);
+    @When("I enter an invalid wager of {string} \\(not a positive whole number of at least one point) and try to start the game.")
+    public void i_enter_an_invalid_wager_and_try_to_start_the_game(String wager) throws Exception {
+        String request = "/warren-wager";
+        cucumberTestContext.currentWager = null;
+        try { cucumberTestContext.currentWager = new BigDecimal(wager); } catch (NumberFormatException ignored) {}
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(wagerRequest)))
+                .andReturn();
     }
 
     // AC4
     @When("I enter a wager larger than my current point balance and try to start the game")
-    public void i_enter_a_wager_larger_than_my_current_point_balance_and_try_to_start_the_game() {
-        assertTrue(true);
+    public void i_enter_a_wager_larger_than_my_current_point_balance_and_try_to_start_the_game() throws Exception {
+        String request = "/warren-wager";
+        cucumberTestContext.currentWager = BigDecimal.valueOf(100);
+        cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(50));
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(wagerRequest)))
+                .andReturn();
     }
 
     // AC5, AC8, AC9
     @When("I start the game")
-    public void i_start_the_game() {
-        assertTrue(true);
+    public void i_start_the_game() throws Exception {
+        String request = "/warren-wager";
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(wagerRequest)))
+                .andReturn();
     }
 
     // AC8
@@ -92,14 +126,19 @@ public class U60021_lucky_warren_step_defs {
 
     // AC3, AC4, AC5, AC8
     @Then("I receive an error and the game does not start.")
-    public void i_receive_an_error_and_the_game_does_not_start() {
-        assertTrue(true);
+    public void i_receive_an_error_and_the_game_does_not_start() throws Exception {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        InvalidLuckyWarrenWagerResponse wagerErrorResponse = objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
+
+        Assertions.assertThat(wagerErrorResponse).isNotNull();
+        Assertions.assertThat(wagerErrorResponse).isInstanceOf(InvalidLuckyWarrenWagerResponse.class);
+        Assertions.assertThat(wagerErrorResponse.errorMessage()).isNotBlank();
     }
 
     // AC5
     @Given("I have no tickets")
     public void i_have_no_tickets() {
-        assertTrue(true);
+        cucumberTestContext.currentUser.setTicketBalance(0L);
     }
 
     // AC9

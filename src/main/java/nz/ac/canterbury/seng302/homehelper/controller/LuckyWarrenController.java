@@ -37,7 +37,7 @@ public class LuckyWarrenController {
      * The post request for the user to submit their wager for a game of lucky warren
      *
      * @param wagerRequest contains the user id and the amount of points wagered
-     * @return returns a {@link CarrotCacheWagerResponse} on success, containing the updated user ticket and point balance
+     * @return returns a {@link LuckyWarrenWagerResponse} on success, containing the updated user ticket and point balance
      * after the wager deduction, as well as the id of the newly created game session id.
      */
     @PostMapping("/warren-wager")
