@@ -44,10 +44,10 @@ public class GamblingController {
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
-        decimalFormat.setMinimumFractionDigits(2);
-        decimalFormat.setMaximumFractionDigits(2);
+        decimalFormat.setMinimumFractionDigits(0);
+        decimalFormat.setMaximumFractionDigits(0);
         model.addAttribute("jackpotPoolAmount", decimalFormat.format(spinService.getCurrentJackpotAmount()));
-        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(0, RoundingMode.FLOOR));
         model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
         return "rabbitRoulette";
     }
@@ -78,7 +78,7 @@ public class GamblingController {
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         UserProfile user = userProfileOptional.get();
-        model.addAttribute("pointBalance", user.getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("pointBalance", user.getPoints().setScale(0, RoundingMode.FLOOR));
         model.addAttribute("ticketBalance", user.getTicketBalance());
         return "luckyWarren";
     }
@@ -95,7 +95,7 @@ public class GamblingController {
         logger.info("GET /carrot-cache");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
-        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(2, RoundingMode.FLOOR));
+        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(0, RoundingMode.FLOOR));
         model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
         return "carrotCache";
     }
