@@ -58,7 +58,7 @@ public class U60021_lucky_warren_step_defs {
         UserProfile currentUser = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(modelAndView).isNotNull();
         Assertions.assertThat(modelAndView.getModel()).containsEntry("ticketBalance", currentUser.getTicketBalance());
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", currentUser.getPoints().setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", currentUser.getPoints());
     }
 
     // AC3 AC4, AC8
