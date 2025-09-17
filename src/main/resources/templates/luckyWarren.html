@@ -10,6 +10,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/luckyWarren.css}">
+    <script th:src="@{/javascript/luckyWarrenGameLogic.js}"></script>
     <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
@@ -21,7 +22,7 @@
     <div class="card card-containing-others p-2 p-lg-5 p-md-5 p-xl-5">
         <div class="row g-4 ">
             <!--        left side ad bottom on mobile  -->
-            <div class="col-12 col-lg-7 order-2 order-lg-1 ">
+            <div class="col-12 col-lg-4 order-2 order-lg-1 ">
                 <div class="card card-bets p-3 p-md-4">
                     <div class="d-flex flex-column gap-2">
                         <div class="d-flex flex-row justify-content-between">
@@ -133,8 +134,7 @@
                                 <td>x3</td>
                                 <td>-</td>
                                 <td>-</td>
-                                <td>-
-                                </td>
+                                <td>-</td>
                                 <td>-</td>
                                 <td>-</td>
                                 <td>-</td>
@@ -148,8 +148,7 @@
                                 <td>x0.1</td>
                                 <td>x2</td>
                                 <td>-</td>
-                                <td>-
-                                </td>
+                                <td>-</td>
                                 <td>-</td>
                                 <td>-</td>
                                 <td>-</td>
@@ -162,8 +161,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.5</td>
-                                <td>x3
-                                </td>
+                                <td>x3</td>
                                 <td>-</td>
                                 <td>-</td>
                                 <td>-</td>
@@ -177,8 +175,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.3</td>
-                                <td>x1
-                                </td>
+                                <td>x1</td>
                                 <td>x4</td>
                                 <td>-</td>
                                 <td>-</td>
@@ -192,9 +189,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.2</td>
-                                <td>x0
-                                    .5
-                                </td>
+                                <td>x0.5</td>
                                 <td>x2</td>
                                 <td>x6</td>
                                 <td>-</td>
@@ -208,9 +203,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.2</td>
-                                <td>x0
-                                    .5
-                                </td>
+                                <td>x0.5</td>
                                 <td>x1</td>
                                 <td>x3</td>
                                 <td>x8</td>
@@ -224,9 +217,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.2</td>
-                                <td>x0
-                                    .5
-                                </td>
+                                <td>x0.5</td>
                                 <td>x1</td>
                                 <td>x2</td>
                                 <td>x5</td>
@@ -240,9 +231,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.2</td>
-                                <td>x0
-                                    .5
-                                </td>
+                                <td>x0.5</td>
                                 <td>x1</td>
                                 <td>x2</td>
                                 <td>x4</td>
@@ -256,9 +245,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.2</td>
-                                <td>x0
-                                    .5
-                                </td>
+                                <td>x0.5</td>
                                 <td>x1</td>
                                 <td>x2</td>
                                 <td>x3</td>
@@ -272,9 +259,7 @@
                                 <td>-</td>
                                 <td>x0.1</td>
                                 <td>x0.2</td>
-                                <td>x0
-                                    .5
-                                </td>
+                                <td>x0.5</td>
                                 <td>x1</td>
                                 <td>x2</td>
                                 <td>x3</td>
@@ -289,9 +274,18 @@
                 </div>
             </div>
             <!--           right hand and top in small screens , 5x8 table             -->
-            <div class="col-12 col-lg-5 order-1 order-lg-2">
-                <div class="card card-40-grid p-3 p-md-4 h-100">
-                    <h1 class="h5 mb-0 white-text">5x8 Numbers go here</h1>
+            <div class="col-12 col-lg-8 order-1 order-lg-2">
+                <div class="card card-40-grid p-3 p-md-3 h-100">
+                    <div class="keno-grid" id="kenoGrid">
+                        <button
+                                type="button"
+                                class="btn btn-keno "
+                                th:each="number : ${#numbers.sequence(1,40)}"
+                                th:text="${number}"
+                                th:attr="data-number=${number}"
+                                aria-pressed="false">
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
