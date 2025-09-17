@@ -1,11 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.record.*;
-import nz.ac.canterbury.seng302.homehelper.service.CarrotCacheSessionService;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.LuckyWarrenSessionService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.GamblingValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,15 +19,15 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.NOT
 @RestController
 public class LuckyWarrenController {
     private final SessionValidator sessionValidator;
-    private final WagerValidator wagerValidator;
+    private final GamblingValidator gamblingValidator;
     private final DailyTicketService dailyTicketService;
     private final LuckyWarrenSessionService luckyWarrenSessionService;
     Logger logger = LoggerFactory.getLogger(LuckyWarrenController.class);
 
     @Autowired
-    public LuckyWarrenController(SessionValidator sessionValidator, WagerValidator wagerValidator, DailyTicketService dailyTicketService, LuckyWarrenSessionService luckyWarrenSessionService) {
+    public LuckyWarrenController(SessionValidator sessionValidator, GamblingValidator gamblingValidator, DailyTicketService dailyTicketService, LuckyWarrenSessionService luckyWarrenSessionService) {
         this.sessionValidator = sessionValidator;
-        this.wagerValidator = wagerValidator;
+        this.gamblingValidator = gamblingValidator;
         this.dailyTicketService = dailyTicketService;
         this.luckyWarrenSessionService = luckyWarrenSessionService;
     }
@@ -42,7 +41,7 @@ public class LuckyWarrenController {
      */
     @PostMapping("/warren-wager")
     public ResponseEntity<LuckyWarrenWagerResponse>submitLuckyWarrenWager(@RequestBody LuckyWarrenWagerRequest wagerRequest) {
-        logger.info("POST /warren-wager");
+        logger.info("POST /warren-wager user={} wager={} picks={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.selectedNumbers());
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(wagerRequest.userID());
         if (!isLoggedIn) {
             return ResponseEntity
@@ -50,7 +49,7 @@ public class LuckyWarrenController {
                     .body(new InvalidLuckyWarrenWagerResponse(NOT_LOGGED_IN));
         }
 
-        String errorMessage = wagerValidator.validateWagerRequest(wagerRequest.userID(), wagerRequest.wagerPoints());
+        String errorMessage = gamblingValidator.validateWagerRequest(wagerRequest.userID(), wagerRequest.wagerPoints());
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidLuckyWarrenWagerResponse(errorMessage));
         }

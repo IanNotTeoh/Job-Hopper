@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.service.CarrotCacheSessionService;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.GamblingValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,16 +21,16 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.NOT
 @RestController
 public class CarrotCacheController {
     private final SessionValidator sessionValidator;
-    private final WagerValidator wagerValidator;
+    private final GamblingValidator gamblingValidator;
     private final DailyTicketService dailyTicketService;
     private final CarrotCacheSessionService carrotCacheSessionService;
     Logger logger = LoggerFactory.getLogger(CarrotCacheController.class);
 
 
     @Autowired
-    public CarrotCacheController(SessionValidator sessionValidator, WagerValidator wagerValidator, DailyTicketService dailyTicketService, CarrotCacheSessionService carrotCacheSessionService) {
+    public CarrotCacheController(SessionValidator sessionValidator, GamblingValidator gamblingValidator, DailyTicketService dailyTicketService, CarrotCacheSessionService carrotCacheSessionService) {
         this.sessionValidator = sessionValidator;
-        this.wagerValidator = wagerValidator;
+        this.gamblingValidator = gamblingValidator;
         this.dailyTicketService = dailyTicketService;
         this.carrotCacheSessionService = carrotCacheSessionService;
     }
@@ -52,7 +52,7 @@ public class CarrotCacheController {
                     .body(new InvalidCarrotWagerResponse(NOT_LOGGED_IN));
         }
 
-        String errorMessage = wagerValidator.validateWagerRequest(wagerRequest.userID(), wagerRequest.wagerPoints());
+        String errorMessage = gamblingValidator.validateWagerRequest(wagerRequest.userID(), wagerRequest.wagerPoints());
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidCarrotWagerResponse(errorMessage));
         }

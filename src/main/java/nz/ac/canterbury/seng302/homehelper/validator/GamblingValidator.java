@@ -9,11 +9,11 @@ import java.math.BigDecimal;
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
-public class WagerValidator {
+public class GamblingValidator {
     private final UserRepository userRepository;
     private final BigDecimal MAX_WAGER_AMOUNT = new BigDecimal("999999999999999");
 
-    public WagerValidator(UserRepository userRepository) {
+    public GamblingValidator(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
