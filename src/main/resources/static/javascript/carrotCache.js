@@ -53,8 +53,8 @@ function hideCarrotCacheError() {
 
 function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
     const pointValue = Number(newPointToDisplay) || 0;
-    navbarPointDisplay.textContent = pointValue.toFixed(2);
-    pointBalance.textContent = pointValue.toFixed(2);
+    navbarPointDisplay.textContent = pointValue.toFixed(0);
+    pointBalance.textContent = pointValue.toFixed(0);
     ticketBalance.textContent = newTicketToDisplay;
 }
 
@@ -80,11 +80,10 @@ function validateCarrotCacheWager(rawWagerText) {
         if (!errors.includes(msg)) errors.push(msg);
     };
 
-    const FORMAT_ERROR_MSG = "Your wager must be at least one point and can have up to two decimal places.";
-    const MAX_WAGER_ERROR_MSG = "Your wager cannot exceed the maximum wager limit of 999,999,999,999,999";
-    const EXCEED_BALANCE_ERROR_MSG = "Your wager must not exceed your current balance.";
+    const FORMAT_ERROR_MSG = "Your wager must be a non-zero positive whole number.";
+    const WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999.";
     const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
-    const validWagerRegex = /^\d+(?:\.\d{1,2})?$/.test(rawWagerText); // digits only, and optionally 1–2 dp
+    const validWagerRegex = /^[1-9][0-9]*$/.test(rawWagerText); // digits only, and optionally 1–2 dp
     const rawTicketBalance = ticketBalance?.textContent?.trim() ?? "";
     const ticketBalanceValue = Number(rawTicketBalance.replace(/[^\d.-]/g, ""));
 
@@ -104,7 +103,7 @@ function validateCarrotCacheWager(rawWagerText) {
         if (wagerAmountInCents !== null) { // means the input is numerically valid, but has too much decimal places
             const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
             if (wagerAmountInCents > userBalanceCents) {
-                pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+                pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
             }
         }
         return errors;
@@ -115,12 +114,9 @@ function validateCarrotCacheWager(rawWagerText) {
             pushUniqueErrorMsg(FORMAT_ERROR_MSG);
         }
         const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
-        if (wagerAmountInCents > userBalanceCents) {
-            pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
-        }
-        const intPart = rawWagerText.split(".")[0] || "";
-        if (intPart.length > 15) {
-            pushUniqueErrorMsg(MAX_WAGER_ERROR_MSG);
+        const limit = 999999999999999n;
+        if (wagerAmountInCents > userBalanceCents || wagerAmountInCents > limit) {
+            pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
         }
     }
 
@@ -185,10 +181,10 @@ carrotCacheForm.addEventListener('submit', async (event) => {
     if (ratio >= 70) {
         new bootstrap.Modal(document.getElementById('confirmWager')).show();
     } else {
-        submitRequest();
+        await submitRequest();
     }
 })
 
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
-    submitRequest();
+    await submitRequest();
 });

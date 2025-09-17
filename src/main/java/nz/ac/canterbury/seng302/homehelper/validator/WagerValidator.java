@@ -11,6 +11,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @Service
 public class WagerValidator {
     private final UserRepository userRepository;
+    private final BigDecimal MAX_WAGER_AMOUNT = new BigDecimal("999999999999999");
 
     public WagerValidator(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -49,10 +50,10 @@ public class WagerValidator {
         if (userProfile == null) {
             return INVALID_WAGER_REQUEST;
         }
-        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ONE) < 0 || wagerAmount.scale() > 2) {
+        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ONE) < 0 || wagerAmount.scale() > 0) {
             errorMessage = INVALID_WAGER_TYPE;
         }
-        if (wagerAmount != null && wagerAmount.compareTo(userProfile.getPoints()) > 0) {
+        if (wagerAmount != null && (wagerAmount.compareTo(userProfile.getPoints()) > 0 || wagerAmount.compareTo(MAX_WAGER_AMOUNT) > 0)) {
             errorMessage = conjoinErrorMessage(errorMessage, WAGER_TOO_LARGE_ERROR);
         }
         if (userProfile.getTicketBalance() < 1) {
