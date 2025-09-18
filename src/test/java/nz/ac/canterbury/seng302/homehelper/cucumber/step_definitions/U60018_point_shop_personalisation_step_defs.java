@@ -41,9 +41,14 @@ public class U60018_point_shop_personalisation_step_defs {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private SessionValidator sessionValidator;
+
     @Before("@point-shop-personalisation")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
     }
 
     @Given("I can see the navigation bar")
@@ -182,10 +187,10 @@ public class U60018_point_shop_personalisation_step_defs {
                 .andReturn();
     }
 
-    @Then("I can see the colour theme with name {string}")
-    public void i_can_see_the_colour_theme_with_properties_name_price_image(String name) throws Exception {
+    @Then("I can see the colour theme with image {string}")
+    public void i_can_see_the_colour_theme_with_properties_name_price_image(String imgPath) throws Exception {
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        Assertions.assertTrue(html.contains(name));
+        Assertions.assertTrue(html.contains(imgPath));
     }
 
     @Then("I can see a button to equip the colour theme")

@@ -46,9 +46,7 @@ public class U60019_user_point_level {
 
     @Before("@User-Point-Level")
     public void setupMockMvc() {
-        cucumberTestContext.mockMvc = MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
     }
@@ -56,7 +54,7 @@ public class U60019_user_point_level {
     @When("I go to my profile page,")
     public void i_go_to_my_profile_page() throws Exception {
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
-                        MockMvcRequestBuilders.get("/profile/", cucumberTestContext.currentUser.getUid())
+                        MockMvcRequestBuilders.get("/profile/{id}", cucumberTestContext.currentUser.getUid())
                                 .with(csrf())
                 )
                 .andExpect(status().isOk())

@@ -46,15 +46,15 @@ Feature: Point Shop Personalisation
     Then I can no longer buy that item again
 
   Scenario Outline: AC13 - See theme in profile once bought
-    Given the points shop contains a theme with properties <name> 0 "/images/Carrot.png"
+    Given the points shop contains a theme with properties <name> 0 <image path>
     And I have purchased a colour theme with name <name>
     When I go to my profile page,
-    Then I can see the colour theme with name <name>
+    Then I can see the colour theme with image <image path>
 
     Examples:
-    | name      |
-    | "Carrot2" |
-    | "Snow"    |
+    | name      | image path           |
+    | "Carrot2" | "/images/Carrot.png" |
+    | "Snow"    | "/images/Snow.png"   |
 
   Scenario Outline: AC14 - Equip theme button exists
     Given the points shop contains a theme with properties <name> 0 "/images/Carrot.png"
