@@ -18,6 +18,21 @@
 
         <div class="col-md-4 order-2 order-md-1 mt-4 mt-md-0">
             <div class="card p-4">
+                <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
+                        data-bs-container="body"
+                        data-bs-placement="left"
+                        data-bs-toggle="tooltip"
+                        data-bs-trigger="hover focus click"
+                        tabindex="0"
+                        title="Dice Den
+                • Each spin costs 1 ticket
+                • Earn tickets by:
+                   – Logging in daily
+                   – Helping complete another user's job
+                • Place your points as a wager to multiply them
+                • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing">
+                    <i class="bi bi-info-circle-fill casino-tooltip"></i>
+                </button>
             </div>
         </div>
 
@@ -47,24 +62,6 @@
             </div>
         </div>
     </div>
-</div>
-
-<div class="card px-3 py-5 px-lg-6 mx-5 my-3">
-    <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
-            data-bs-container="body"
-            data-bs-placement="left"
-            data-bs-toggle="tooltip"
-            data-bs-trigger="hover focus click"
-            tabindex="0"
-            title="Dice Den
-                • Each spin costs 1 ticket
-                • Earn tickets by:
-                   – Logging in daily
-                   – Helping complete another user's job
-                • Place your points as a wager to multiply them
-                • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing">
-        <i class="bi bi-info-circle-fill casino-tooltip"></i>
-    </button>
 </div>
 
 <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
