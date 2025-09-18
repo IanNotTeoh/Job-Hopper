@@ -53,8 +53,8 @@ function hideCarrotCacheError() {
 
 function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
     const pointValue = Number(newPointToDisplay) || 0;
-    navbarPointDisplay.textContent = pointValue.toFixed(2);
-    pointBalance.textContent = pointValue.toFixed(2);
+    navbarPointDisplay.textContent = pointValue.toFixed(0);
+    pointBalance.textContent = pointValue.toFixed(0);
     ticketBalance.textContent = newTicketToDisplay;
 }
 
@@ -80,11 +80,12 @@ function validateCarrotCacheWager(rawWagerText) {
         if (!errors.includes(msg)) errors.push(msg);
     };
 
-    const FORMAT_ERROR_MSG = "Your wager must be at least one point and can have up to two decimal places.";
-    const MAX_WAGER_ERROR_MSG = "Your wager cannot exceed the maximum wager limit of 999,999,999,999,999.99";
-    const EXCEED_BALANCE_ERROR_MSG = "Your wager must not exceed your current balance.";
-    const validWagerRegex = /^\d+(?:\.\d{1,2})?$/.test(rawWagerText); // digits only, and optionally 1–2 dp
-    const userPointBalanceInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+    const FORMAT_ERROR_MSG = "Your wager must be a non-zero positive whole number.";
+    const WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999.";
+    const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
+    const validWagerRegex = /^[1-9][0-9]*$/.test(rawWagerText); // digits only, and optionally 1–2 dp
+    const rawTicketBalance = ticketBalance?.textContent?.trim() ?? "";
+    const ticketBalanceValue = Number(rawTicketBalance.replace(/[^\d.-]/g, ""));
 
     if (rawWagerText.length === 0) {
         pushUniqueErrorMsg(FORMAT_ERROR_MSG);
@@ -102,7 +103,7 @@ function validateCarrotCacheWager(rawWagerText) {
         if (wagerAmountInCents !== null) { // means the input is numerically valid, but has too much decimal places
             const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
             if (wagerAmountInCents > userBalanceCents) {
-                pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+                pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
             }
         }
         return errors;
@@ -113,30 +114,22 @@ function validateCarrotCacheWager(rawWagerText) {
             pushUniqueErrorMsg(FORMAT_ERROR_MSG);
         }
         const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
-        if (wagerAmountInCents > userBalanceCents) {
-            pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+        const limit = 999999999999999n;
+        if (wagerAmountInCents > userBalanceCents || wagerAmountInCents > limit) {
+            pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
         }
-        const intPart = rawWagerText.split(".")[0] || "";
-        if (intPart.length > 15) {
-            pushUniqueErrorMsg(MAX_WAGER_ERROR_MSG);
-        }
+    }
+
+    if (!(Number.isFinite(ticketBalanceValue) && ticketBalanceValue >= 1)) {
+        pushUniqueErrorMsg(INSUFFICIENT_TICKETS_ERROR_MSG);
     }
     return errors;
 }
 
-carrotCacheForm.addEventListener('submit', async (event) => {
+async function submitRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
-    event.preventDefault();
-    hideCarrotCacheError();
-
     const rawWagerText = carrotWagerInput.value.trim();
-    const errors = validateCarrotCacheWager(rawWagerText);
-
-    if (errors.length) {
-        showCarrotCacheError(errors.join("\n"));
-        return;
-    }
 
     try {
         betButton.disabled = true;
@@ -167,5 +160,31 @@ carrotCacheForm.addEventListener('submit', async (event) => {
         showCarrotCacheError("Network error. Please try again.");
         console.error(err);
     }
+}
+
+carrotCacheForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    hideCarrotCacheError();
+
+    const rawWagerText = carrotWagerInput.value.trim();
+    const errors = validateCarrotCacheWager(rawWagerText);
+
+    if (errors.length) {
+        showCarrotCacheError(errors.join("\n"));
+        return;
+    }
+
+    // Check if user is placing a big wager
+    const wagerInCents = convertWagerTextToBigInt(rawWagerText);
+    const userPointsInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+    const ratio = Number(wagerInCents * 100n / userPointsInCents); // percent integer
+    if (ratio >= 70) {
+        new bootstrap.Modal(document.getElementById('confirmWager')).show();
+    } else {
+        await submitRequest();
+    }
 })
 
+document.getElementById('confirmHighWager').addEventListener('click', async () => {
+    await submitRequest();
+});

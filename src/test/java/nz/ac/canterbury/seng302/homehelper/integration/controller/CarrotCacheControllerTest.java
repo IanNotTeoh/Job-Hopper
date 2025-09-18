@@ -86,7 +86,7 @@ class CarrotCacheControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"50.01", "100"})
+    @ValueSource(strings = {"100"})
     void TestWagerValidation_WagerIsTooLarge_ReturnedWagerTooLargeMessage(String wagerString) throws Exception {
         UserProfile user = createUserProfile();
         user.setTicketBalance(1L);
@@ -103,7 +103,7 @@ class CarrotCacheControllerTest {
         UserProfile user = createUserProfile();
         user.setTicketBalance(1L);
         BigDecimal pointsBefore = user.getPoints();
-        BigDecimal wagerAmount = new BigDecimal("49.1");
+        BigDecimal wagerAmount = new BigDecimal("49");
         saveUser(user);
         String responseJson = wagerForUser(wagerAmount, user.getUid()).getResponse().getContentAsString();
         ValidCarrotWagerResponse wagerErrorResponse =

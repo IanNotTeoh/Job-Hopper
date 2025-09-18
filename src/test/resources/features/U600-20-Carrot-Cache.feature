@@ -19,7 +19,7 @@ Feature: Carrot Cache
     And I have 1 tickets
     And I wagered <numPoints> points
     When I press bet on carrot cache
-    Then I see a carrot wager error message in Json "Your wager must be at least one point and can have up to two decimal places"
+    Then I see a carrot wager error message in Json "Your wager must be a non-zero positive whole number"
     Examples:
       | numPoints |
       | "0"       |
@@ -33,11 +33,11 @@ Feature: Carrot Cache
     And I have 1 tickets
     And I wagered <numPoints> points
     When I press bet on carrot cache
-    Then I see a carrot wager error message in Json "Your wager must not exceed your current balance"
+    Then I see a carrot wager error message in Json "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999"
     Examples:
-      | numPoints |
-      | "11"      |
-      | "10.01"   |
+      | numPoints         |
+      | "11"              |
+      | "999999999999999" |
 
   Scenario: AC4 - Requires at least one ticket to bet on carrot wager
     Given I have 50 points
@@ -55,6 +55,6 @@ Feature: Carrot Cache
   Scenario: AC6.2 - Wager amount is deducted on bet
     Given I have 50 points
     And I have 1 tickets
-    And I wagered "10.1" points
+    And I wagered "10" points
     When I press bet on carrot cache
-    Then my point balance is updated to 39.9 after submitting the carrot cache wager
+    Then my point balance is updated to 40 after submitting the carrot cache wager
