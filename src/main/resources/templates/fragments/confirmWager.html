@@ -1,0 +1,32 @@
+<div th:fragment="confirmWager" xmlns:th="http://www.thymeleaf.org">
+    <div aria-hidden="true" class="modal fade" id="confirmWager" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-gambling-modal-content">
+                <div class="modal-header custom-gambling-modal-header">
+                    <h5 class="modal-title custom-gambling-modal-title">High Wager Warning!!</h5>
+                    <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                </div>
+                <div class="modal-body custom-gambling-modal-body">
+                    <p>You are wagering more than 70% of your total points!</p>
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer custom-gambling-modal-footer">
+                    <button
+                            class="btn custom-cancel-button btn-md"
+                            data-bs-dismiss="modal"
+                            id="cancelHighWager"
+                            type="button">
+                        Cancel
+                    </button>
+                    <button
+                            class="btn custom-danger-button btn-md"
+                            data-bs-dismiss="modal"
+                            id="confirmHighWager"
+                            type="button">
+                        Place Bet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

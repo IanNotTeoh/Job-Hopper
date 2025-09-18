@@ -80,6 +80,6 @@ public class U60020_carrot_cache_step_defs {
     public void my_point_balance_is_updated_to(Double updatedPoints) {
         UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(user).isNotNull();
-        Assertions.assertThat(user.getPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(4, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(user.getPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(0, RoundingMode.UNNECESSARY));
     }
 }
