@@ -152,8 +152,8 @@
                                 <div class="card border-0 shadow-0 d-flex flex-column p-3">
                                     <div class="theme-image-container h-75">
                                         <img alt="Theme Pic"
-                                             th:src="${theme != null} ? ${theme.imagePath} : '/images/Default.png'"
-                                             class="w-100 h-100 object-fit-cover rounded-top" />
+                                             th:src="@{${theme != null ? theme.imagePath : '/images/Default.png'}}"
+                                             class="w-100 h-100 object-fit-contain rounded-top" />
                                     </div>
                                     <div class="card-body d-flex flex-column">
                                         <div class="mt-auto d-flex justify-content-center">
