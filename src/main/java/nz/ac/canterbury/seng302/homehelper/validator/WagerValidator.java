@@ -5,12 +5,14 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 
 @Service
 public class WagerValidator {
     private final UserRepository userRepository;
+    private final BigDecimal MAX_WAGER_AMOUNT = new BigDecimal("999999999999999");
 
     public WagerValidator(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -49,14 +51,38 @@ public class WagerValidator {
         if (userProfile == null) {
             return INVALID_WAGER_REQUEST;
         }
-        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ONE) < 0 || wagerAmount.scale() > 2) {
+        if (wagerAmount == null || wagerAmount.compareTo(BigDecimal.ONE) < 0 || wagerAmount.scale() > 0) {
             errorMessage = INVALID_WAGER_TYPE;
         }
-        if (wagerAmount != null && wagerAmount.compareTo(userProfile.getPoints()) > 0) {
+        if (wagerAmount != null && (wagerAmount.compareTo(userProfile.getPoints()) > 0 || wagerAmount.compareTo(MAX_WAGER_AMOUNT) > 0)) {
             errorMessage = conjoinErrorMessage(errorMessage, WAGER_TOO_LARGE_ERROR);
         }
         if (userProfile.getTicketBalance() < 1) {
             errorMessage = conjoinErrorMessage(errorMessage, NEED_AT_LEAST_ONE_TICKET_ERROR);
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates the request for a Lucky Warren round by checking the provided user ID, wager amount,
+     * and selected numbers. The validation includes ensuring the user's wager is valid, that the
+     * selected numbers are within the allowed range, and that there are no insufficient or excessive
+     * selections.
+     *
+     * @param userId the ID of the user making the request
+     * @param wagerAmount the amount being wagered
+     * @param selectedNumbers the list of numbers selected by the user
+     * @return a string containing error messages if validation fails, or an empty string if the request is valid
+     */
+    public String validateLuckyWarrenRoundRequest(Long userId, BigDecimal wagerAmount, List<Integer> selectedNumbers) {
+        String errorMessage = "";
+        errorMessage = conjoinErrorMessage(errorMessage, validateWagerRequest(userId, wagerAmount));
+
+        if (selectedNumbers.size() > 10) {
+            errorMessage = conjoinErrorMessage(errorMessage, MAX_WARREN_SELECTION_REACHED);
+        }
+        if (selectedNumbers.isEmpty()) {
+            errorMessage = conjoinErrorMessage(errorMessage, INSUFFICIENT_WARREN_SELECTION);
         }
         return errorMessage;
     }

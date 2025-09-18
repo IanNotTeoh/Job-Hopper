@@ -21,6 +21,7 @@ body::-webkit-scrollbar {
     --CASINO-SLATE-1: #323C49;
     --CASINO-SLATE-2: #46515F;
     --CASINO-SLATE-3: #18202B;
+    --CASINO-SHADOW: #272C32;
 
     --CASINO-GOLD: #A87F1E;
     --CASINO-GOLD-DARK: #6B4F0E;
@@ -326,6 +327,16 @@ body {
 .full-bg-col {
     padding-left: 0;
     padding-right: 0;
+}
+
+/*Tooltips*/
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}
+
+.casino-tooltip {
+    color: var(--CASINO-GOLD-LITE);
 }
 
 /*Text*/
@@ -666,3 +677,13 @@ span.requiredText {
     background: #435a8c;
 }
 
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}
+
+.ticket-icon,
+.coin-icon,
+.bi-info-circle-fill {
+    color: var(--CASINO-GOLD-LITE) !important;
+}

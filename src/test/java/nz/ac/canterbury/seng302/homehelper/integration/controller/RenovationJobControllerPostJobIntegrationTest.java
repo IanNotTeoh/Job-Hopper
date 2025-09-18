@@ -162,7 +162,7 @@ class RenovationJobControllerPostJobIntegrationTest {
                 .andExpect(redirectedUrl("/renovation/" + validUser.getUid() + "/job/" + testJob.getJobId()));
         Optional<JobPosting> testJobPosting = jobPostingService.getJobPostingByJobId(testJob.getJobId());
         Assertions.assertNotNull(testJobPosting);
-        Assertions.assertEquals(testJobPosting.get().getPointValue(), new BigDecimal(testPoints).setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertEquals(testJobPosting.get().getPointValue(), new BigDecimal(testPoints).setScale(0, RoundingMode.UNNECESSARY));
         Assertions.assertEquals(testJobPosting.get().getRequestedPeople(), Integer.parseInt(testWorkers));
     }
 
