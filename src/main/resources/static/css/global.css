@@ -328,9 +328,13 @@ body {
 }
 
 /*Tooltips*/
-.tooltip-left-align .tooltip-inner {
+.tooltip-inner {
     text-align: left;
     white-space: pre-line;
+}
+
+.casino-tooltip {
+    color: var(--CASINO-GOLD-LITE);
 }
 
 /*Text*/
