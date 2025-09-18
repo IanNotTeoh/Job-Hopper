@@ -3,11 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.record;
 import java.math.BigDecimal;
 
 /**
- * A record returned by /warren-wager post request containing the newly created game session id upon a successful wager
- * submission, as well as the new ticket and point balance for the user
+ * Represents a valid response for a Lucky Warren wager request.
+ * This response is used when a wager submission has been successfully processed.
  *
- * @param userPointBalance  the new balance of the user points
- * @param userTicketBalance the new updated ticket balance for the user
+ * @param userPointBalance The user's updated point balance after the wager.
+ * @param userTicketBalance The user's updated ticket balance after the wager.
  */
 public record ValidLuckyWarrenWagerResponse(BigDecimal userPointBalance,
                                             long userTicketBalance) implements LuckyWarrenWagerResponse {
