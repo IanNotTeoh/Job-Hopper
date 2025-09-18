@@ -35,7 +35,7 @@ async function handleTileClick(btn, buttonNumber) {
         });
         const payload = await res.json();
         if (!res.ok) {
-            return showCarrotCacheError(payload.message || "Click failed.");
+            return showCarrotCacheError(payload.errorMessage);
         }
 
         if (payload.status === "ACTIVE") {

@@ -79,17 +79,23 @@ public class CarrotCacheController {
             game = carrotCacheSessionService.getCarrotCacheSession(gameId);
         } catch (Exception e) {
             logger.warn("Game not found: {}", e.getMessage());
-//            TODO:ERROR RESPONSE
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorClickResponse("Game not found"));
         }
         assert game != null;
         Long ownerId = game.getConnectedUser().getUid();
         boolean loggedIn = sessionValidator.isUserLoggedIn(ownerId);
         if (!loggedIn) {
-            //            TODO:ERROR RESPONSE
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorClickResponse("Please login first"));
         }
         String errorMessage = wagerValidator.validateTileIndex(clickLocation.tileIndex());
         if (!errorMessage.isEmpty()) {
-            //            TODO:ERROR RESPONSE
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorClickResponse(errorMessage));
         }
         int boom = carrotCacheSessionService.playClick(game,
                 clickLocation.tileIndex());
