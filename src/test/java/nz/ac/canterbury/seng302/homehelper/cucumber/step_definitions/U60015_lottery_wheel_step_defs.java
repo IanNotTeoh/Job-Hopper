@@ -234,7 +234,7 @@ public class U60015_lottery_wheel_step_defs {
 
         UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(user).isNotNull();
-        Assertions.assertThat(user.getPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(4, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(user.getPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(0, RoundingMode.UNNECESSARY));
     }
 
     @Then("{long} points are added to the jackpot pool")
@@ -267,8 +267,8 @@ public class U60015_lottery_wheel_step_defs {
     public void the_current_jackpot_prize_pool_amount_is_displayed() {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         DecimalFormat decimalFormat = (DecimalFormat) NumberFormat.getNumberInstance(Locale.US);
-        decimalFormat.setMinimumFractionDigits(2);
-        decimalFormat.setMaximumFractionDigits(2);
+        decimalFormat.setMinimumFractionDigits(0);
+        decimalFormat.setMaximumFractionDigits(0);
         Assertions.assertThat(modelAndView).isNotNull();
         Assertions.assertThat(modelAndView.getModel()).containsEntry("jackpotPoolAmount", decimalFormat.format(jackpotTransactionService.getCurrentJackpotAmount()));
     }
@@ -333,7 +333,7 @@ public class U60015_lottery_wheel_step_defs {
     public void i_see_my_current_points_displayed(long expectedPoints) {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         Assertions.assertThat(modelAndView).isNotNull();
-        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", BigDecimal.valueOf(expectedPoints).setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(modelAndView.getModel()).containsEntry("pointBalance", BigDecimal.valueOf(expectedPoints));
     }
 
     @Then("I see that my current ticket balance is {long}")
