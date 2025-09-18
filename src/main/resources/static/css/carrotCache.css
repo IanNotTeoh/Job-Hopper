@@ -68,10 +68,6 @@ body {
     text-align: start !important;
 }
 
-.casino-tooltip {
-    color: var(--casino-gold-lite);
-}
-
 .bet-button {
     background: linear-gradient(180deg, var(--casino-gold-lite), var(--casino-gold));
     border-color: transparent !important;
