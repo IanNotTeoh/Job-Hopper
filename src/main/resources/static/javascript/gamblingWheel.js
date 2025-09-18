@@ -163,13 +163,13 @@ function showSpinStatus(msg) {
 function updateNavBarPointDisplay(newPointToDisplay) {
     const pointValue = Number(newPointToDisplay) || 0;
 
-    navbarPointDisplay.textContent = pointValue.toFixed(2);
+    navbarPointDisplay.textContent = pointValue.toFixed(0);
 }
 
 function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
     const pointValue = Number(newPointToDisplay) || 0;
 
-    pointBalance.textContent = pointValue.toFixed(2);
+    pointBalance.textContent = pointValue.toFixed(0);
     ticketBalance.textContent = newTicketToDisplay;
 }
 

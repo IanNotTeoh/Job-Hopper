@@ -16,7 +16,7 @@ import java.math.RoundingMode;
  */
 @Service
 public class PointsTransactionService {
-    private static final BigDecimal MAX_POINTS = new BigDecimal("1000000000");
+    private static final BigDecimal MAX_POINTS = new BigDecimal("9223372036854775807");
     private static final int MAX_RETRIES = 5;
     private static final int MAX_LEVEL = 50;
     private static final int MIN_LEVEL = 1;
