@@ -12,19 +12,40 @@
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
-<div class="card px-3 py-5 px-lg-6 mx-5 my-3">
-    <label class="form-label white-text" for="rollThresholdRange">
-        Roll Threshold:
-        <span id="rangeValue">50</span>
-    </label>
-    <input class="form-range" id="rollThresholdRange" max="100" min="0" step="1" type="range" value="50">
-</div>
+<div class="container my-5">
+    <div class="row">
 
-<div class="card px-3 py-5 px-lg-6 mx-5 my-3">
-    <label class="form-label white-text" for="rollThresholdRange">
-        Win Chance:
-        <span id="winChanceValue">50%</span>
-    </label>
+        <div class="col-md-4 order-2 order-md-1 mt-4 mt-md-0">
+            <div class="card p-4">
+            </div>
+        </div>
+
+        <div class="col-md-8 d-flex flex-column align-items-center order-1 order-md-2">
+
+            <label for="rollThresholdRange"></label>
+            <input class="form-range mb-4 w-75" id="rollThresholdRange" max="100" min="0" step="1" type="range" value="50">
+
+            <div class="card p-4 w-75">
+                <div class="d-flex justify-content-center gap-5 flex-wrap">
+
+                    <div class="text-center">
+                        <label class="form-label text-light">Win Chance</label>
+                        <div class="rounded stat-field p-2 mt-2">
+                            <span id="winChanceValue">50%</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <label class="form-label text-light">Roll Threshold</label>
+                        <div class="rounded stat-field p-2 mt-2">
+                            <span id="rangeValue">50</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 </body>
