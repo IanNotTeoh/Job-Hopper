@@ -54,7 +54,9 @@
             <strong class="me-auto">Daily Tickets</strong>
             <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
-        <div class="toast-body">Thanks for visiting today! You claimed your 2 free daily tickets!</div>
+        <div class="toast-body"
+             th:text="'Thanks for visiting today! You claimed your ' + ${userLevel} + ' free daily tickets!'">
+        </div>
     </div>
 </div>
 <div class="container">
