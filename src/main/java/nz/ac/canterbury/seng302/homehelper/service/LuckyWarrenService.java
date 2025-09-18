@@ -10,12 +10,12 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 
 @Service
-public class LuckyWarrenSessionService {
+public class LuckyWarrenService {
     private final PointsService pointsService;
     private final DailyTicketService dailyTicketService;
 
     @Autowired
-    public LuckyWarrenSessionService(PointsService pointsService, DailyTicketService dailyTicketService) {
+    public LuckyWarrenService(PointsService pointsService, DailyTicketService dailyTicketService) {
         this.pointsService = pointsService;
         this.dailyTicketService = dailyTicketService;
     }
@@ -32,8 +32,7 @@ public class LuckyWarrenSessionService {
         BigDecimal wagerPoints = luckyWarrenWagerRequest.wagerPoints();
         try {
             pointsService.changeUserPoints(userId, wagerPoints.negate());
-            // TODO: CALL THE GAME SESSION CREATION HERE :)
-            return new ValidLuckyWarrenWagerResponse(1L, pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
+            return new ValidLuckyWarrenWagerResponse(pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
         } catch (Exception e) {
             return new InvalidLuckyWarrenWagerResponse(e.getMessage());
         }

@@ -1,9 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.record.*;
-import nz.ac.canterbury.seng302.homehelper.service.CarrotCacheSessionService;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
-import nz.ac.canterbury.seng302.homehelper.service.LuckyWarrenSessionService;
+import nz.ac.canterbury.seng302.homehelper.service.LuckyWarrenService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
 import org.slf4j.Logger;
@@ -22,15 +21,15 @@ public class LuckyWarrenController {
     private final SessionValidator sessionValidator;
     private final WagerValidator wagerValidator;
     private final DailyTicketService dailyTicketService;
-    private final LuckyWarrenSessionService luckyWarrenSessionService;
+    private final LuckyWarrenService luckyWarrenService;
     Logger logger = LoggerFactory.getLogger(LuckyWarrenController.class);
 
     @Autowired
-    public LuckyWarrenController(SessionValidator sessionValidator, WagerValidator wagerValidator, DailyTicketService dailyTicketService, LuckyWarrenSessionService luckyWarrenSessionService) {
+    public LuckyWarrenController(SessionValidator sessionValidator, WagerValidator wagerValidator, DailyTicketService dailyTicketService, LuckyWarrenService luckyWarrenService) {
         this.sessionValidator = sessionValidator;
         this.wagerValidator = wagerValidator;
         this.dailyTicketService = dailyTicketService;
-        this.luckyWarrenSessionService = luckyWarrenSessionService;
+        this.luckyWarrenService = luckyWarrenService;
     }
 
     /**
@@ -56,7 +55,7 @@ public class LuckyWarrenController {
         }
         try {
             dailyTicketService.deductOneTicketFromUser(wagerRequest.userID());
-            LuckyWarrenWagerResponse outcome = luckyWarrenSessionService.handleValidLuckyWarrenRequest(wagerRequest);
+            LuckyWarrenWagerResponse outcome = luckyWarrenService.handleValidLuckyWarrenRequest(wagerRequest);
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {
             logger.warn("Error spinning the wheel occurred: {}", e.getMessage());
