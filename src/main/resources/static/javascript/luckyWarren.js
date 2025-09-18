@@ -113,6 +113,18 @@ function validateLuckyWarrenWager(rawWagerText) {
         // not numerically valid at all (eg "12abc.34") so skip numeric checks via null checks down the line
     }
 
+    if (!(Number.isFinite(ticketBalanceValue) && ticketBalanceValue >= 1)) {
+        pushUniqueErrorMsg(INSUFFICIENT_TICKETS_ERROR_MSG);
+    }
+
+    if (!selectedButtons || selectedButtons.size === 0) {
+        pushUniqueErrorMsg(INSUFFICIENT_WARREN_SELECTION);
+    }
+
+    if (selectedButtons.size > 10) {
+        pushUniqueErrorMsg(MAX_WARREN_SELECTION_REACHED);
+    }
+
     if (!validWagerRegex) {
         pushUniqueErrorMsg(FORMAT_ERROR_MSG);
         if (wagerAmountInCents !== null) { // means the input is numerically valid, but has too much decimal places
@@ -133,18 +145,6 @@ function validateLuckyWarrenWager(rawWagerText) {
         if (wagerAmountInCents > userBalanceCents || wagerAmountInCents > limit) {
             pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
         }
-    }
-
-    if (!(Number.isFinite(ticketBalanceValue) && ticketBalanceValue >= 1)) {
-        pushUniqueErrorMsg(INSUFFICIENT_TICKETS_ERROR_MSG);
-    }
-
-    if (!selectedButtons || selectedButtons.size === 0) {
-        pushUniqueErrorMsg(INSUFFICIENT_WARREN_SELECTION);
-    }
-
-    if (selectedButtons.size > 10) {
-        pushUniqueErrorMsg(MAX_WARREN_SELECTION_REACHED);
     }
     return errors;
 }

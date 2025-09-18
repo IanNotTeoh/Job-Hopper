@@ -666,3 +666,13 @@ span.requiredText {
     background: #435a8c;
 }
 
+.tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
+}
+
+.ticket-icon,
+.coin-icon,
+.bi-info-circle-fill {
+    color: var(--CASINO-GOLD-LITE) !important;
+}

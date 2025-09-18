@@ -138,16 +138,9 @@ body {
     background-image: url('../images/bomb.svg');
 }
 
-.tooltip-inner {
-    text-align: left;
-    white-space: pre-line;
-}
-
 #carrotCacheErrorDisplay {
     white-space: pre-line;
 }
-
-
 
 @media (max-width: 576px) {
     .carrot-cache-grid {
