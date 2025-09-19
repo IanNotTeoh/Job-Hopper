@@ -214,17 +214,7 @@
     transform: scale(1.1);
 }
 
-.ticket-icon {
-    color: #001A59 !important;
-}
-
-
 #spinErrorDisplay {
-    white-space: pre-line;
-}
-
-.tooltip-inner {
-    text-align: left;
     white-space: pre-line;
 }
 

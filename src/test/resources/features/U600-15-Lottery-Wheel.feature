@@ -74,7 +74,7 @@ Feature: Lottery Wheel
     And I have 1 tickets
     And I wagered <numPoints> points
     When I press spin
-    Then I see a spin error message in Json "Your wager must be at least one point and can have up to two decimal places"
+    Then I see a spin error message in Json "Your wager must be a non-zero positive whole number"
     Examples:
       | numPoints |
       | "0"       |
@@ -88,7 +88,7 @@ Feature: Lottery Wheel
     And I have 1 tickets
     And I wagered "11" points
     When I press spin
-    Then I see a spin error message in Json "Your wager must not exceed your current balance"
+    Then I see a spin error message in Json "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999"
 
   Scenario: AC15-
     Given there is an existing job posted by another user
