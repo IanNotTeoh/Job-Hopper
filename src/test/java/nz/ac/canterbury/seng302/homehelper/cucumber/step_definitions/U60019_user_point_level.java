@@ -1,11 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.PointsService;
 import nz.ac.canterbury.seng302.homehelper.service.PointsTransactionService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -17,6 +19,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
@@ -43,6 +46,13 @@ public class U60019_user_point_level {
 
     @Autowired
     private PointsTransactionService pointsTransactionService;
+
+    @Autowired
+    private DailyTicketService dailyTicketService;
+
+    private int prevLevel;
+    private long prevNumDailyTickets;
+    private long priorTicketBalance;
 
     @Before("@User-Point-Level")
     public void setupMockMvc() {
@@ -82,7 +92,41 @@ public class U60019_user_point_level {
 
     @Then("my level increases")
     public void my_level_increases() {
-        UserProfile updatedUser = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElseThrow();
+        UserProfile updatedUser = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertEquals(2, updatedUser.getLevel());
+    }
+
+    @Given("I am level {int}")
+    public void i_am_level(int level) {
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+
+        prevLevel = level;
+        prevNumDailyTickets = level + 1;
+        priorTicketBalance = cucumberTestContext.currentUser.getTicketBalance();
+
+        user.setLevel(level);
+        user.setTicketBalance(0L);
+        user.setLastDailyTicketDate(LocalDate.now().minusDays(1));
+        userRepository.save(user);
+    }
+
+    @When("I level up by one")
+    public void i_level_up_by_one() {
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        user.setLevel(prevLevel + 1);
+        userRepository.save(user);
+    }
+
+    @Then("I receive one additional daily ticket")
+    public void i_receive_one_additional_daily_ticket() {
+        UserProfile userBefore = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+
+        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userBefore);
+        Assertions.assertTrue(awarded);
+
+        UserProfile after = userRepository.findById(userBefore.getUid()).orElseThrow();
+        long newNumDailyTickets = after.getTicketBalance() - priorTicketBalance;
+        Assertions.assertEquals(prevNumDailyTickets + 1, newNumDailyTickets);
+        Assertions.assertEquals(LocalDate.now(), after.getLastDailyTicketDate());
     }
 }

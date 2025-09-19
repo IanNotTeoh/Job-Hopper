@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.configuration;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.PointsTransactionService;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -26,6 +27,7 @@ public class TestDataLoader {
 
     private final UserService userService;
     private final ThemeService themeService;
+    private final PointsTransactionService pointsTransactionService;
     Logger logger = LoggerFactory.getLogger(TestDataLoader.class);
     /**
      * Flag to determine whether to load test data with default=false
@@ -34,9 +36,10 @@ public class TestDataLoader {
     private boolean loadTestData;
 
 
-    public TestDataLoader(UserService userService, ThemeService themeService) {
+    public TestDataLoader(UserService userService, ThemeService themeService, PointsTransactionService pointsTransactionService) {
         this.userService = userService;
         this.themeService = themeService;
+        this.pointsTransactionService = pointsTransactionService;
     }
 
     /**
@@ -67,6 +70,7 @@ public class TestDataLoader {
             user.grantAuthority("ROLE_USER");
             if (userService.getUserByEmail(user.getEmail()).isEmpty()) {
                 logger.info("Adding initial user: {}", user.getEmail());
+                pointsTransactionService.updateUserLevel(user, user.getPoints());  // this gives the users the correct level per their given points
                 userService.addUser(user);
             } else {
                 logger.info("Initial user {} already exists", user.getEmail());
