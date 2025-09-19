@@ -70,9 +70,23 @@ public class CarrotCacheController {
         }
     }
 
+    /**
+     * Handles a tile click for a Carrot Cache game.
+     * <p>
+     * Validates the game session, user login, and tile index, then processes the click.
+     * Returns:
+     * <ul>
+     *   <li>{@link ActiveClickResponse} – game still active</li>
+     *   <li>{@link TerminalClickResponse} – game ended (WON/LOST)</li>
+     *   <li>{@link ErrorClickResponse} – invalid or unauthorized request</li>
+     * </ul>
+     *
+     * @param gameId        the game session ID
+     * @param clickLocation the clicked tile index
+     * @return a response entity with the game outcome
+     */
     @PostMapping("/carrot-wager/{gameId}/click")
     public ResponseEntity<CarrotCacheClickResponse> submitCarrotCacheClickTile(@PathVariable UUID gameId , @RequestBody ClickTileRequest clickLocation ) {
-        logger.info(String.valueOf(clickLocation.tileIndex()));
         logger.info("POST /carrot-wager/click");
         CarrotGame game = null;
         try {
@@ -99,7 +113,6 @@ public class CarrotCacheController {
         }
         int boom = carrotCacheSessionService.playClick(game,
                 clickLocation.tileIndex());
-        logger.info(game.getStatus().toString());
         return switch (game.getStatus()) {
             case ACTIVE -> ResponseEntity.ok(new ActiveClickResponse(
                     "ACTIVE",

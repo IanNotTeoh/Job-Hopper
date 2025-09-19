@@ -77,33 +77,85 @@ public class CarrotCacheSessionService {
                         .orElseThrow(() -> new IllegalArgumentException("Game session not found: " + sessionId));
 
     }
-
+    /**
+     * Handles a user's tile click in the Carrot Cache game.
+     * <p>
+     * The method determines randomly whether the clicked tile is a bomb or a carrot.
+     * - If the tile is a bomb: marks the game as lost and reveals all
+     * remaining tiles randomly and sets winnings to 0.
+     * - If the tile is a carrot: decreases the number of carrots left and
+     * increases number of winnings.
+     *   If this was the last carrot, the game is marked as won and the
+     *   remaining tiles are revealed and winnings are apply to players
+     *   points.
+     * </p>
+     *
+     * <p>
+     * After processing the click, the game state is updated (tiles, carrots/bombs remaining,
+     * win/loss status, last activity timestamp) and persisted in the repository.
+     * </p>
+     *
+     * @param game          the {@link CarrotGame} instance being played
+     * @param indexClickTile the 1-based index of the clicked tile (converted internally to 0-based)
+     * @return              the outcome of the click:
+     *                      <ul>
+     *                        <li>1 if the tile was a bomb</li>
+     *                        <li>0 if the tile was a carrot</li>
+     *                      </ul>
+     */
     public int playClick(CarrotGame game ,int indexClickTile){
         indexClickTile= indexClickTile-1;
         boolean bomb = new Random().nextBoolean();
         int outcome = bomb ? 1 : 0;
-
+        //TODO: CHANGE PROBALILITY
         game.setOneReveledTile(indexClickTile, outcome);
         if(bomb) {
           game.markLost();
           int carrotsLeft = game.getNumberOfCarrotsRemaining();
           int bombsLeft = game.getNumberOfBombsRemaining() - 1;
           revealRemainingTilesRandomly(game, carrotsLeft, bombsLeft);
+          game.setWinnings(BigDecimal.ZERO);
+          game.touch();
+          carrotGameRepository.delete(game);
         } else {
            int carrotsLeft =game.getNumberOfCarrotsRemaining()-1;
+           BigDecimal winnings =game.getWinnings();
+           //todo: currently we add 5 each time it get a carrot
+            game.setWinnings(winnings.add(BigDecimal.valueOf(0.5)));
            if (carrotsLeft==0){
                int bombsLeft = game.getNumberOfBombsRemaining();
                game.markWon();
                revealRemainingTilesRandomly(game, carrotsLeft, bombsLeft);
+               carrotGameRepository.delete(game);
            } else {
                game.setNumberOfCarrotsRemaining(carrotsLeft);
+               game.touch();
+               carrotGameRepository.save(game);
            }
+
         }
-        game.touch();
-        carrotGameRepository.save(game);
+
         return outcome;
     }
 
+    /**
+     * Reveals all remaining unrevealed tiles on the game board randomly.
+     * <p>
+     * The method collects indices of all unrevealed tiles, shuffles them randomly,
+     * and then assigns outcomes based on the remaining counts of carrots and bombs:
+     * - Places carrots (0) until no carrots are left.
+     * - Then places bombs (1) until no bombs are left.
+     * </p>
+     *
+     * <p>
+     * After assignment, the game's remaining carrot and bomb counts are set to zero,
+     * since all tiles have been revealed.
+     * </p>
+     *
+     * @param game        the {@link CarrotGame} instance whose board will be updated
+     * @param carrotsLeft the number of carrots left to reveal
+     * @param bombsLeft   the number of bombs left to reveal
+     */
     private void revealRemainingTilesRandomly(CarrotGame game, int carrotsLeft, int bombsLeft) {
         List<Integer> board = game.getRevealedTiles();
         List<Integer> unrevealedIndices = new ArrayList<>();

@@ -87,6 +87,12 @@ public class WagerValidator {
         return errorMessage;
     }
 
+    /**
+     * Validates that the given tile index is within the allowed range (1–24).
+     *
+     * @param tilePressIndex the 1-based index of the tile pressed
+     * @return an error message if invalid, or an empty string if valid
+     */
     public String validateTileIndex(int tilePressIndex) {
         String errorMessage = "";
         if (tilePressIndex < 1 || tilePressIndex >= 25) {

@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -48,6 +49,9 @@ public class CarrotGame {
     @Column(nullable = false)
     private int numberOfCarrotsRemaining;
 
+    @Column(nullable = false, precision = 19)
+    private BigDecimal winnings;
+
     @Column(name= "revealed_tiles" ,columnDefinition = "TEXT", nullable = false)
     @Convert(converter = RevealedTilesConverter.class)
     private List<Integer> revealedTiles;
@@ -65,6 +69,7 @@ public class CarrotGame {
         this.updatedAt = now;
         this.revealedTiles = new ArrayList<>(java.util.Collections.nCopies(25, null));
         this.status=CarrotGameStatus.ACTIVE;
+        this.winnings=new BigDecimal(0L);
     }
 
     public UUID getId() {
@@ -95,6 +100,7 @@ public class CarrotGame {
         if (updatedAt == null) return false;
         return updatedAt.isBefore(Instant.now().minus(maxIdle));
     }
+
     public CarrotGameStatus getStatus() {
         return status;
     }
@@ -112,27 +118,40 @@ public class CarrotGame {
         this.status = CarrotGameStatus.LOST;
         touch();
     }
+
     public UserProfile getConnectedUser() {
         return connectedUser;
     }
+
     public void setOneReveledTile(int index, int outcome){
         this.revealedTiles.set(index,outcome);
     }
+
     public List<Integer> getRevealedTiles() {
         return revealedTiles;
     }
+
     public int getNumberOfCarrotsRemaining() {
         return numberOfCarrotsRemaining;
     }
+
     public void setNumberOfCarrotsRemaining(int numberOfCarrotsRemaining) {
         this.numberOfCarrotsRemaining = numberOfCarrotsRemaining;
     }
+
     public int getNumberOfBombsRemaining(){
         return numberOfBombsRemaining;
     }
+
     public void setNumberOfBombsRemaining(int numberOfBombsRemaining){
         this.numberOfBombsRemaining=numberOfBombsRemaining;
     }
 
+    public BigDecimal getWinnings() {
+        return winnings;
+    }
 
+    public void setWinnings(BigDecimal winnings) {
+       this.winnings=winnings;
+    }
 }

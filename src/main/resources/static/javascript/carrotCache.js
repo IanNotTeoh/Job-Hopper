@@ -34,19 +34,25 @@ async function handleTileClick(btn, buttonNumber) {
             })
         });
         const payload = await res.json();
-        if (!res.ok) {
+        if (!res.ok ) {
             return showCarrotCacheError(payload.errorMessage);
         }
 
+
         if (payload.status === "ACTIVE") {
-            revealSingle(btn, payload.tileOutcome);
-            hideCarrotCacheError();
-            lockGrid(false);
-            return;
+            if (buttonNumber != payload.tileIndexClicked) {
+                return showCarrotCacheError(
+                    "An error has occurred. Please try again later."
+                );
+            } else{
+                revealSingle(btn, payload.tileOutcome);
+                hideCarrotCacheError();
+                lockGrid(false);
+                return;}
         }
         if (payload.status === "WON") {
             console.log("WON")
-            revealBoard(payload.reveledTiles);
+            revealBoard(payload.revealedTiles);
             hideCarrotCacheError();
             setTimeout(() => {
                 resetGridUI();
@@ -55,7 +61,7 @@ async function handleTileClick(btn, buttonNumber) {
         }
         if (payload.status === "LOST") {
             console.log("LOST")
-            revealBoard(payload.reveledTiles);
+            revealBoard(payload.revealedTiles);
             hideCarrotCacheError();
             setTimeout(() => {
                 resetGridUI();
