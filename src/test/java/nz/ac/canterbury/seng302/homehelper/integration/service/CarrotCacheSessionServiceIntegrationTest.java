@@ -16,17 +16,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Random;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
-class CarrotCacheIntegrationTest {
+class CarrotCacheSessionServiceIntegrationTest {
     @Autowired
     UserService userService;
     @Autowired
@@ -192,15 +190,24 @@ class CarrotCacheIntegrationTest {
 
         }
     }
-//    @Test
-//    void deletingUser_doesNotCascadesAndRemovesTheirGames() {
-//        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.ONE, userProfile.getUid());
-//        UUID id = game.getId();
-//        assertTrue(carrotGameRepository.existsById(id));
-//        userRepository.delete(userProfile);
-//        assertDoesNotThrow(
-//                () -> carrotCacheSessionService.getCarrotCacheSession(game.getId())
-//        );
-//    }
 
+    @Test
+    void deletingGameSession_doesNotDeleteUser(){
+        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.ONE, userProfile.getUid());
+        gameRepository.delete(game);
+        assertDoesNotThrow(
+                () -> userRepository.findById(userProfile.getUid())
+        );
+    }
+
+    @Test
+    void revealedTiles_persistedAndRestoredCorrectly() {
+        CarrotGame game = carrotCacheSessionService
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+        game.setOneReveledTile(2,1);
+        CarrotGame saved = carrotGameRepository.save(game);
+        CarrotGame loaded = carrotGameRepository.findById(saved.getId()).orElseThrow();
+
+        assertEquals(game.getRevealedTiles(), loaded.getRevealedTiles());
+    }
 }

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
+import nz.ac.canterbury.seng302.homehelper.utility.RevealedTilesConverter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 

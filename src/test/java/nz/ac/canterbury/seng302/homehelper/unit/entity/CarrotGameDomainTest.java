@@ -43,5 +43,4 @@ public class CarrotGameDomainTest {
         game.markLost();
         assertNotEquals(game.getUpdatedAt(),updatedAt);
     }
-
 }

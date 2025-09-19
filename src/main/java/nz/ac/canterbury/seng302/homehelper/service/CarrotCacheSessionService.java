@@ -114,23 +114,22 @@ public class CarrotCacheSessionService {
         game.setOneReveledTile(indexClickTile, outcome);
         if(bomb) {
           game.markLost();
-          int carrotsLeft = game.getNumberOfCarrotsRemaining();
           int bombsLeft = game.getNumberOfBombsRemaining() - 1;
-          revealRemainingTilesRandomly(game, carrotsLeft, bombsLeft);
+          game.setNumberOfBombsRemaining(bombsLeft);
+          revealRemainingTilesRandomly(game);
           game.setWinnings(BigDecimal.ZERO);
           carrotGameRepository.delete(game);
         } else {
            int carrotsLeft =game.getNumberOfCarrotsRemaining()-1;
+           game.setNumberOfCarrotsRemaining(carrotsLeft);
            BigDecimal winnings =game.getWinnings();
            //todo: currently we add 5 each time it get a carrot
             game.setWinnings(winnings.add(BigDecimal.valueOf(0.5)));
            if (carrotsLeft==0){
-               int bombsLeft = game.getNumberOfBombsRemaining();
                game.markWon();
-               revealRemainingTilesRandomly(game, carrotsLeft, bombsLeft);
+               revealRemainingTilesRandomly(game);
                carrotGameRepository.delete(game);
            } else {
-               game.setNumberOfCarrotsRemaining(carrotsLeft);
                game.touch();
                carrotGameRepository.save(game);
            }
@@ -153,14 +152,17 @@ public class CarrotCacheSessionService {
      * After assignment, the game's remaining carrot and bomb counts are set to zero,
      * since all tiles have been revealed.
      * </p>
+     * Note: make sure the remaining carrots adn the remaining bombs are
+     * always equal to the number of nulls in the Reveled tile if not you
+     * will end up with nulls in the board after calling this function
      *
-     * @param game        the {@link CarrotGame} instance whose board will be updated
-     * @param carrotsLeft the number of carrots left to reveal
-     * @param bombsLeft   the number of bombs left to reveal
+     * @param game the {@link CarrotGame} instance whose board will be updated
      */
-    private void revealRemainingTilesRandomly(CarrotGame game, int carrotsLeft, int bombsLeft) {
+    private void revealRemainingTilesRandomly(CarrotGame game) {
         List<Integer> board = game.getRevealedTiles();
         List<Integer> unrevealedIndices = new ArrayList<>();
+        int carrotsLeft = game.getNumberOfCarrotsRemaining();
+        int bombsLeft= game.getNumberOfBombsRemaining();
         for (int i = 0; i < board.size(); i++) {
             if (board.get(i) == null) {
                 unrevealedIndices.add(i);

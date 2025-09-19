@@ -1,11 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import nz.ac.canterbury.seng302.homehelper.entity.CarrotGame;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerRequest;
+import nz.ac.canterbury.seng302.homehelper.record.ClickTileRequest;
 import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.record.ValidCarrotWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,10 +28,14 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.UUID;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -41,6 +50,8 @@ class CarrotCacheControllerTest {
     private ObjectMapper objectMapper;
     @MockBean
     private JavaMailSender mailSender;
+    @Autowired
+    private CarrotGameRepository carrotGameRepository;
 
 
     private UserProfile createUserProfile() {
@@ -124,4 +135,31 @@ class CarrotCacheControllerTest {
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.userTicketBalance()).isEqualTo(ticketBefore - 1);
     }
+
+    @Test
+    void gameNotFound_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        mockMvc.perform(post("/carrot-wager/{gameId}/click",id).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString((new ClickTileRequest(1))))).andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.errorMessage").value(
+                                        "Game " +
+                                        "not found"));
+    }
+
+    @Test
+    void userNotLoggedIn_returns401() throws Exception {
+        UserProfile user =createUserProfile();
+        UserProfile owner = userRepository.save(user);
+        CarrotGame game = carrotGameRepository.save(new CarrotGame(owner, BigDecimal.TEN, 10));
+        mockMvc.perform(post("/carrot-wager/{gameId}/click", game.getId())
+                        .with(csrf())
+                        .with(user("someoneelse@site.com"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ClickTileRequest(1))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorMessage").value("Please login first"));
+    }
+
 }
+
