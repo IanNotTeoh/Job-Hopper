@@ -52,6 +52,9 @@ public class CarrotGame {
     @Column(nullable = false, precision = 19)
     private BigDecimal winnings;
 
+    @Column(nullable = false, precision = 19)
+    private BigDecimal wager;
+
     @Column(name= "revealed_tiles" ,columnDefinition = "TEXT", nullable = false)
     @Convert(converter = RevealedTilesConverter.class)
     private List<Integer> revealedTiles;
@@ -60,7 +63,7 @@ public class CarrotGame {
         // EMPTY CONSTRUCTOR FOR JPA
     }
 
-    public CarrotGame(UserProfile user, int numberOfBombs) {
+    public CarrotGame(UserProfile user,BigDecimal wager, int numberOfBombs) {
         this.connectedUser = Objects.requireNonNull(user);
         this.numberOfBombsRemaining = numberOfBombs;
         this.numberOfCarrotsRemaining = 25 - numberOfBombs;
@@ -69,7 +72,8 @@ public class CarrotGame {
         this.updatedAt = now;
         this.revealedTiles = new ArrayList<>(java.util.Collections.nCopies(25, null));
         this.status=CarrotGameStatus.ACTIVE;
-        this.winnings=new BigDecimal(0L);
+        this.winnings=BigDecimal.valueOf(0L, 2);
+        this.wager = wager;
     }
 
     public UUID getId() {
@@ -153,5 +157,9 @@ public class CarrotGame {
 
     public void setWinnings(BigDecimal winnings) {
        this.winnings=winnings;
+    }
+
+    public BigDecimal getWager() {
+        return wager;
     }
 }

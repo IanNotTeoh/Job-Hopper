@@ -43,7 +43,8 @@ public class CarrotCacheSessionService {
         BigDecimal wagerPoints = carrotCacheWagerRequest.wagerPoints();
         try {
             pointsService.changeUserPoints(userId, wagerPoints.negate());
-            CarrotGame carrotGameSession =createCarrotCacheSession(userId);
+            CarrotGame carrotGameSession =
+                    createCarrotCacheSession(wagerPoints,userId);
             String sessionNumber = carrotGameSession.getId().toString();
             return new ValidCarrotWagerResponse(sessionNumber,
                     pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
@@ -63,10 +64,12 @@ public class CarrotCacheSessionService {
      * @throws IllegalArgumentException if the user does not exist
      */
 
-    public CarrotGame createCarrotCacheSession(Long userId) {
+    public CarrotGame createCarrotCacheSession(BigDecimal wagerPoints,
+                                               Long userId) {
         UserProfile user = userService.getUserById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-        CarrotGame carrotGameSession = new CarrotGame(user,NUMBER_OF_BOOMS);
+        CarrotGame carrotGameSession = new CarrotGame(user,wagerPoints,
+                NUMBER_OF_BOOMS);
         carrotGameRepository.save(carrotGameSession);
         return carrotGameSession;
 
@@ -115,7 +118,6 @@ public class CarrotCacheSessionService {
           int bombsLeft = game.getNumberOfBombsRemaining() - 1;
           revealRemainingTilesRandomly(game, carrotsLeft, bombsLeft);
           game.setWinnings(BigDecimal.ZERO);
-          game.touch();
           carrotGameRepository.delete(game);
         } else {
            int carrotsLeft =game.getNumberOfCarrotsRemaining()-1;

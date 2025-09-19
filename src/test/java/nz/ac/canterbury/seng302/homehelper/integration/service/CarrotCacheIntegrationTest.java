@@ -1,0 +1,206 @@
+package nz.ac.canterbury.seng302.homehelper.integration.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.CarrotGame;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
+import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.CarrotCacheSessionService;
+import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.PointsService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mail.javamail.JavaMailSender;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.Random;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@SpringBootTest
+class CarrotCacheIntegrationTest {
+    @Autowired
+    UserService userService;
+    @Autowired
+    UserRepository userRepository;
+    @Autowired
+    PointsService pointsService;
+    @Autowired
+    DailyTicketService dailyTicketService;
+    @Autowired
+    CarrotGameRepository carrotGameRepository;
+    @MockBean
+    private JavaMailSender javaMailSender;
+    UserProfile userProfile;
+    private static final String VALID_USER_PASSWORD = "Password123!";
+    @Autowired
+    private CarrotCacheSessionService carrotCacheSessionService;
+    @Autowired
+    private CarrotGameRepository gameRepository;
+
+    @BeforeEach
+    void setUp(){
+        if (userProfile==null){
+        String uniqueEmail = "carrot_cache" + java.util.UUID.randomUUID() +
+                "@gmail.com";
+        userProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail,
+                VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
+        }
+    }
+
+    @Test
+    void createSession_userNotFound_ExceptionCatch(){
+        long missingUserId = Long.MAX_VALUE;
+        assertThrows(IllegalArgumentException.class, () ->
+                carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, missingUserId)
+        );
+    }
+
+    @Test
+    void createSession_userFound_success(){
+        CarrotGame game = assertDoesNotThrow(() ->
+                carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid())
+        );
+        assertNotNull(game.getId());
+        assertTrue(game.isActive());
+        assertEquals(BigDecimal.TEN, game.getWager());
+        assertEquals(userProfile.getUid(), game.getConnectedUser().getUid());
+        CarrotGame fromDb = assertDoesNotThrow(() ->
+                carrotCacheSessionService.getCarrotCacheSession(game.getId())
+        );
+        assertEquals(game.getId(), fromDb.getId());
+    }
+    @Test
+    void playOneClick_hitBomb_gameLost(){
+        try (MockedConstruction<Random> mocked = mockConstruction(Random.class,
+                (mock, context) -> when(mock.nextBoolean()).thenReturn(true))) {
+
+            CarrotGame game = carrotCacheSessionService
+                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+
+            int outcome = carrotCacheSessionService.playClick(game, 1);
+            assertEquals(game.getRevealedTiles().get(0),outcome);
+
+            assertEquals(1, outcome);
+            assertEquals(game.getNumberOfBombsRemaining(),0);
+            assertEquals(game.getNumberOfCarrotsRemaining(),0);
+            assertEquals(CarrotGameStatus.LOST, game.getStatus());
+            assertTrue(
+                    game.getRevealedTiles()
+                            .stream()
+                            .allMatch(v -> v != null && (v == 0 || v == 1))
+            );
+        }
+    }
+
+    @Test
+    void playOneClick_hitBomb_gameNotInDB(){
+        try (MockedConstruction<Random> mocked = mockConstruction(Random.class,
+                (mock, context) -> when(mock.nextBoolean()).thenReturn(true))) {
+
+            CarrotGame game = carrotCacheSessionService
+                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+
+            carrotCacheSessionService.playClick(game, 1);
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> carrotCacheSessionService.getCarrotCacheSession(game.getId())
+            );
+            assertTrue(exception.getMessage().contains("Game session not " +
+                    "found: "+game.getId()));
+
+        }
+    }
+    @Test
+    void playOneClick_hitCarrot_gameInProgress(){
+        try (MockedConstruction<Random> mocked = mockConstruction(Random.class,
+                (mock, context) -> when(mock.nextBoolean()).thenReturn(false))) {
+
+            CarrotGame game = carrotCacheSessionService
+                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+            int outcome = carrotCacheSessionService.playClick(game, 1);
+            game = carrotCacheSessionService.getCarrotCacheSession(game.getId());
+
+            assertEquals(game.getRevealedTiles().get(0),outcome);
+
+            assertEquals(0, outcome);
+            assertEquals(game.getNumberOfBombsRemaining(),13);
+            assertEquals(game.getNumberOfCarrotsRemaining(),11);
+            assertEquals(CarrotGameStatus.ACTIVE, game.getStatus());
+            assertTrue(
+                    game.getRevealedTiles()
+                            .subList(1, game.getRevealedTiles().size()) // skip index 0
+                            .stream()
+                            .allMatch(Objects::isNull)
+            );
+        }
+    }
+
+    @Test
+    void playOneClick_hitCarrot_gameWon(){
+        try (MockedConstruction<Random> mocked = mockConstruction(Random.class,
+                (mock, context) -> when(mock.nextBoolean()).thenReturn(false))) {
+
+            CarrotGame game = carrotCacheSessionService
+                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+            game.setNumberOfCarrotsRemaining(1);
+            game.setNumberOfBombsRemaining(24);
+            gameRepository.save(game);
+            game = carrotCacheSessionService.getCarrotCacheSession(game.getId());
+            int outcome = carrotCacheSessionService.playClick(game, 1);
+
+            assertEquals(game.getRevealedTiles().get(0),outcome);
+
+            assertEquals(0, outcome);
+            assertEquals(game.getNumberOfBombsRemaining(),0);
+            assertEquals(game.getNumberOfCarrotsRemaining(),0);
+            assertEquals(CarrotGameStatus.WON, game.getStatus());
+            assertTrue(
+                    game.getRevealedTiles()
+                            .stream()
+                            .allMatch(v -> v != null && (v == 0 || v == 1))
+            );
+        }
+    }
+
+    @Test
+    void playOneClick_hitCarrot_gameWonNotInDB(){
+        try (MockedConstruction<Random> mocked = mockConstruction(Random.class,
+                (mock, context) -> when(mock.nextBoolean()).thenReturn(false))) {
+
+            CarrotGame game = carrotCacheSessionService
+                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+            game.setNumberOfCarrotsRemaining(1);
+            game.setNumberOfBombsRemaining(24);
+            gameRepository.save(game);
+
+            carrotCacheSessionService.playClick(game, 1);
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> carrotCacheSessionService.getCarrotCacheSession(game.getId())
+            );
+            assertTrue(exception.getMessage().contains("Game session not " +
+                    "found: "+game.getId()));
+
+        }
+    }
+//    @Test
+//    void deletingUser_doesNotCascadesAndRemovesTheirGames() {
+//        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.ONE, userProfile.getUid());
+//        UUID id = game.getId();
+//        assertTrue(carrotGameRepository.existsById(id));
+//        userRepository.delete(userProfile);
+//        assertDoesNotThrow(
+//                () -> carrotCacheSessionService.getCarrotCacheSession(game.getId())
+//        );
+//    }
+
+}
