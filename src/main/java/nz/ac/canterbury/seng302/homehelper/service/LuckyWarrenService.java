@@ -90,11 +90,12 @@ public class LuckyWarrenService {
         int matchedNumbersCount = matchedNumbers.size();
         BigDecimal multiplier = getMultiplier(selectedNumbers.size(), matchedNumbersCount);
         BigDecimal rawWinnings = wagerPoints.multiply(multiplier).setScale(2, RoundingMode.FLOOR);
-        BigDecimal appliedWinnings = rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
 
-        if (appliedWinnings.compareTo(BigDecimal.ZERO) != 0) {
-            pointsService.changeUserPoints(userId, appliedWinnings);
+        if (rawWinnings.compareTo(BigDecimal.ZERO) != 0) {
+            pointsService.changeUserPoints(userId, rawWinnings);
         }
+
+        BigDecimal appliedWinnings = rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
         BigDecimal newUserPointBalance = pointsService.getUserPoints(userId);
         Long updatedTickets = dailyTicketService.getUserTicketBalance(userId);
 

@@ -18,8 +18,8 @@ import java.util.List;
  * @param message message for note that winnings are floored
  */
 public record ValidLuckyWarrenWagerResponse(
-        BigDecimal newUserPointBalance,
-        long newUserTicketBalance,
+        BigDecimal userPointBalance,
+        long userTicketBalance,
         List<Integer> drawnSystemNumbers,
         List<Integer> matchedNumbers,
         int matchedNumbersCount,
