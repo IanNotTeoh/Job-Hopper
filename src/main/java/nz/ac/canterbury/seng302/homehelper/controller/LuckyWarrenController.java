@@ -53,13 +53,16 @@ public class LuckyWarrenController {
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidLuckyWarrenWagerResponse(errorMessage));
         }
+
         try {
-            dailyTicketService.deductOneTicketFromUser(wagerRequest.userID());
-            LuckyWarrenWagerResponse outcome = luckyWarrenService.handleValidLuckyWarrenRequest(wagerRequest);
+            ValidLuckyWarrenWagerResponse outcome = luckyWarrenService.playRound(wagerRequest);
+            logger.info("result - {} matched numbers giving {} multiplier and {} total winnings",
+                    outcome.matchedNumbers(), outcome.multiplier(), outcome.flooredWinnings());
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {
             logger.warn("Error spinning the wheel occurred: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(new InvalidLuckyWarrenWagerResponse(e.getMessage()));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                    new InvalidLuckyWarrenWagerResponse(e.getMessage()));
         }
     }
 }

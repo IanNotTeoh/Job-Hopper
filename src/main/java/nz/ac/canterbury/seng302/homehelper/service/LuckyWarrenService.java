@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.InvalidLuckyWarrenWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
 import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerResponse;
@@ -8,11 +10,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 public class LuckyWarrenService {
     private final PointsService pointsService;
     private final DailyTicketService dailyTicketService;
+    private final UserService userService;
+    private final Integer DRAW_COUNT = 10;
+    private final Integer MAX_GRID_NUM = 40;
 
     // CHATGPT generated bd() method, multipliers and payout table, reflects the payout table in HTML
     private static BigDecimal bd(double v) {
@@ -52,33 +61,75 @@ public class LuckyWarrenService {
 
 
     @Autowired
-    public LuckyWarrenService(PointsService pointsService, DailyTicketService dailyTicketService) {
+    public LuckyWarrenService(PointsService pointsService, DailyTicketService dailyTicketService, UserService userService) {
         this.pointsService = pointsService;
         this.dailyTicketService = dailyTicketService;
+        this.userService = userService;
     }
 
-    /**
-     * The method that handles deducting the user wager amount for lucky warren and creating a lucky warren game session
-     * for the user.
-     *
-     * @param luckyWarrenWagerRequest {@link LuckyWarrenWagerRequest}
-     * @return a {@link ValidLuckyWarrenWagerResponse} upon success, {@link InvalidLuckyWarrenWagerResponse} otherwise
-     */
-    public LuckyWarrenWagerResponse handleValidLuckyWarrenRequest(LuckyWarrenWagerRequest luckyWarrenWagerRequest) {
-        Long userId = luckyWarrenWagerRequest.userID();
-        BigDecimal wagerPoints = luckyWarrenWagerRequest.wagerPoints();
-        try {
-            pointsService.changeUserPoints(userId, wagerPoints.negate());
-            return new ValidLuckyWarrenWagerResponse(pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
-        } catch (Exception e) {
-            return new InvalidLuckyWarrenWagerResponse(e.getMessage());
-        }
-    }
+
 
     private static BigDecimal getMultiplier(int selectedNumbersCount, int matchesCount) {
         if (selectedNumbersCount < 1 || selectedNumbersCount >= PAY_OUT_TABLE.length) return X0;
         BigDecimal[] row = PAY_OUT_TABLE[selectedNumbersCount];
         if (row == null || matchesCount < 0 || matchesCount >= row.length) return X0;
         return row[matchesCount];
+    }
+
+    @Transactional
+    public ValidLuckyWarrenWagerResponse playRound(LuckyWarrenWagerRequest request) {
+        final Long userId = request.userID();
+        userService.getUserById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+
+        dailyTicketService.deductOneTicketFromUser(userId);
+        BigDecimal wagerPoints = request.wagerPoints();
+        pointsService.changeUserPoints(userId, wagerPoints.negate());
+
+        List<Integer> selectedNumbers = request.selectedNumbers();
+        List<Integer> drawnNumbers = drawSystemNumbers();
+        List<Integer> matchedNumbers = findMatches(selectedNumbers, drawnNumbers);
+        int selectedNumbersCount = selectedNumbers.size();
+        int matchedNumbersCount = matchedNumbers.size();
+
+        BigDecimal multiplier = getMultiplier(selectedNumbersCount, matchedNumbersCount);
+        BigDecimal multipliedWager = wagerPoints.multiply(multiplier).setScale(4, RoundingMode.FLOOR);
+        BigDecimal flooredWinnings = multipliedWager.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
+
+        if (flooredWinnings.compareTo(BigDecimal.ZERO) != 0) {
+            pointsService.changeUserPoints(userId, flooredWinnings);
+        }
+        BigDecimal newUserPointBalance = pointsService.getUserPoints(userId);
+        Long updatedTickets = dailyTicketService.getUserTicketBalance(userId);
+
+        return new ValidLuckyWarrenWagerResponse(
+                newUserPointBalance,
+                updatedTickets,
+                drawnNumbers,
+                matchedNumbers,
+                matchedNumbersCount,
+                multiplier,
+                flooredWinnings,
+                "Note: your final winnings are floored to 2 decimal places."
+        );
+    }
+
+    public List<Integer> drawSystemNumbers() {
+        List<Integer> potentialNums = new ArrayList<>();
+        for (int i = 1; i <= MAX_GRID_NUM; i++) {
+            potentialNums.add(i);
+        }
+        Collections.shuffle(potentialNums);
+        return new ArrayList<>(potentialNums.subList(0, DRAW_COUNT));
+    }
+
+    public List<Integer> findMatches(List<Integer> selectedNumbers, List<Integer> drawnNumbers) {
+        List<Integer> matches = new ArrayList<>();
+        for (Integer n : selectedNumbers) {
+            if (drawnNumbers.contains(n)) {
+                matches.add(n);
+            }
+        }
+        return matches;
     }
 }
