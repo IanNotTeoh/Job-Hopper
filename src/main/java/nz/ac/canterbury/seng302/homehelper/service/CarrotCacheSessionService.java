@@ -5,10 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
 import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 @Service
@@ -19,6 +22,7 @@ public class CarrotCacheSessionService {
     private final UserService userService;
     private final CarrotGameRepository carrotGameRepository;
     private final Random random = new Random();
+    private final Logger logger = LoggerFactory.getLogger(CarrotCacheSessionService.class);
 
     @Autowired
     public CarrotCacheSessionService(PointsService pointsService,
@@ -134,7 +138,9 @@ public class CarrotCacheSessionService {
         int carrotsLeft = game.getNumberOfCarrotsRemaining() - 1;
         game.setNumberOfCarrotsRemaining(carrotsLeft);
         // TODO: T4 people, please implement proper logic to the winnings increment :)
+        logger.info("current winnings before: " + game.getWinnings());
         BigDecimal currentWinnings = game.getWinnings().add(BigDecimal.valueOf(0.5));
+        logger.info("current winnings after: " + currentWinnings);
         game.setWinnings(currentWinnings);
         if (carrotsLeft == 0) {
             game.markWon();
@@ -216,6 +222,6 @@ public class CarrotCacheSessionService {
      * @param wager    the original wager amount
      */
     private void payOutWinnings(Long userId, BigDecimal winnings, BigDecimal wager) {
-        this.pointsService.changeUserPoints(userId, winnings.add(wager));
+        this.pointsService.changeUserPoints(userId, winnings.add(wager).setScale(0, RoundingMode.FLOOR));
     }
 }

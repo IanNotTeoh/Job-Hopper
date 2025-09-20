@@ -1,5 +1,8 @@
 const grid = document.querySelector('.carrot-cache-grid');
-const carrotCacheForm = document.getElementById("carrotCacheForm");
+const wagerForm = document.getElementById("carrotCacheForm");
+const cashoutForm = document.getElementById("cashoutForm");
+const cashoutButton = document.getElementById("cashoutButton");
+const carrotCacheStatus = document.getElementById("carrotCacheStatusDisplay");
 const carrotCacheErrorDisplay = document.getElementById("carrotCacheErrorDisplay");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
@@ -13,15 +16,17 @@ let currentGameId = null;
 document.addEventListener("DOMContentLoaded", function () {
     lockGrid(true)
 })
+
 async function handleTileClick(btn, buttonNumber) {
     if (!currentGameId)
         return showCarrotCacheError("No active game. Place a wager first.");
     lockGrid(true);
+    cashoutButton.disabled = true;
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
 
     try {
-        console.log(buttonNumber)
+        console.log("Tile number " + buttonNumber + " is clicked");
         const url = prefix + "/carrot-wager/" + currentGameId + "/click";
         const res = await fetch(url, {
             method: "POST",
@@ -34,21 +39,26 @@ async function handleTileClick(btn, buttonNumber) {
             })
         });
         const payload = await res.json();
-        if (!res.ok ) {
+        if (!res.ok) {
             return showCarrotCacheError(payload.errorMessage);
         }
+        console.log(payload);
 
 
         if (payload.status === "ACTIVE") {
             if (buttonNumber != payload.tileIndexClicked) {
+                hideCashoutFormAndShowBetForm()
                 return showCarrotCacheError(
                     "An error has occurred. Please try again later."
                 );
-            } else{
+            } else {
                 revealSingle(btn, payload.tileOutcome);
+                carrotCacheStatus.textContent = "Current Winnings: " + payload.currentWinnings;
                 hideCarrotCacheError();
                 lockGrid(false);
-                return;}
+                cashoutButton.disabled = false;
+                return;
+            }
         }
         if (payload.status === "WON") {
             console.log("WON")
@@ -66,13 +76,16 @@ async function handleTileClick(btn, buttonNumber) {
             setTimeout(() => {
                 resetGridUI();
             }, 2000);
-            return;
         }
-    }catch{
+    } catch (err) {
+        cashoutButton.disabled = false;
 
+        hideCashoutFormAndShowBetForm();
+        showCarrotCacheError("Network error. Please try again.");
+        console.error(err);
     }
-
 }
+
 function resetGridUI() {
     grid.querySelectorAll('.hidden-cache-button').forEach(b => {
         b.classList.remove('revealed', 'reveal-win', 'reveal-lose');
@@ -83,15 +96,17 @@ function resetGridUI() {
     currentGameId = null;
     lockGrid(true);
     betButton.disabled = false;
+    cashoutButton.disabled = false;
+    hideCashoutFormAndShowBetForm();
 }
 
-function revealSingle(btn, outcome) {
-    const isCarrot = outcome === 0;
-    btn.classList.add('revealed', isCarrot ? 'reveal-win' : 'reveal-lose');
+function revealSingle(btn, isBomb) {
+    btn.classList.add('revealed', isBomb ? 'reveal-lose' : 'reveal-win');
     btn.textContent = '';
     btn.setAttribute('aria-pressed', 'true');
     btn.disabled = true;
 }
+
 function revealBoard(board) {
     if (!Array.isArray(board) || board.length !== 25) return;
 
@@ -137,20 +152,24 @@ function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
     ticketBalance.textContent = newTicketToDisplay;
 }
 
-grid.addEventListener('click', async (event) => {
-    const clickedButton = event.target.closest('button.hidden-cache-button');
-    if (!clickedButton || clickedButton.disabled || clickedButton.classList.contains('revealed')) return;
-
-    const buttonNumber = Number(clickedButton.dataset.number);
-    await handleTileClick(clickedButton, buttonNumber);
-});
-
 function convertWagerTextToBigInt(wagerText) {
     const [intPart, deciRawPart = ""] = wagerText.split("."); // split into 47 and 5
     const deciPartTwoDigits = (deciRawPart + "00").slice(0, 2); // 5 becomes 500 then "50"
 
     // here BigInt represents numbers in cents so 100n is equal to 1
     return (BigInt(intPart) * 100n) + BigInt(deciPartTwoDigits); // 47 * 100 => 4700 + 50 == 4750n== 47.5
+}
+
+function hideBetFormAndActivateCashoutDisplay() {
+    wagerForm.classList.add("d-none");
+    cashoutForm.classList.remove("d-none");
+    carrotCacheStatus.textContent = "Current Winnings: 0";
+}
+
+function hideCashoutFormAndShowBetForm() {
+    wagerForm.classList.remove("d-none");
+    carrotCacheStatus.textContent = "";
+    cashoutForm.classList.add("d-none");
 }
 
 function validateCarrotCacheWager(rawWagerText) {
@@ -234,7 +253,8 @@ async function submitRequest() {
         } else {
             currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
-            betButton.disabled = true;
+            hideBetFormAndActivateCashoutDisplay();
+            betButton.disabled = false;
             lockGrid(false)
         }
     } catch (err) {
@@ -244,7 +264,7 @@ async function submitRequest() {
     }
 }
 
-carrotCacheForm.addEventListener('submit', async (event) => {
+wagerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     hideCarrotCacheError();
 
@@ -266,6 +286,15 @@ carrotCacheForm.addEventListener('submit', async (event) => {
         await submitRequest();
     }
 })
+
+grid.addEventListener('click', async (event) => {
+    const clickedButton = event.target.closest('button.hidden-cache-button');
+    if (!clickedButton || clickedButton.disabled || clickedButton.classList.contains('revealed')) return;
+
+    const buttonNumber = Number(clickedButton.dataset.number);
+    await handleTileClick(clickedButton, buttonNumber);
+});
+
 
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
     await submitRequest();

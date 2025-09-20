@@ -50,7 +50,7 @@ public class CarrotGame {
     @Column(nullable = false)
     private int numberOfCarrotsRemaining;
 
-    @Column(nullable = false, precision = 19)
+    @Column(nullable = false, precision = 21, scale = 2)
     private BigDecimal winnings;
 
     @Column(nullable = false, precision = 19)
