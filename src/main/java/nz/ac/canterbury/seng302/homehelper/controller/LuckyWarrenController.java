@@ -20,27 +20,26 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.NOT
 public class LuckyWarrenController {
     private final SessionValidator sessionValidator;
     private final WagerValidator wagerValidator;
-    private final DailyTicketService dailyTicketService;
     private final LuckyWarrenService luckyWarrenService;
     Logger logger = LoggerFactory.getLogger(LuckyWarrenController.class);
 
     @Autowired
-    public LuckyWarrenController(SessionValidator sessionValidator, WagerValidator wagerValidator, DailyTicketService dailyTicketService, LuckyWarrenService luckyWarrenService) {
+    public LuckyWarrenController(SessionValidator sessionValidator, WagerValidator wagerValidator, LuckyWarrenService luckyWarrenService) {
         this.sessionValidator = sessionValidator;
         this.wagerValidator = wagerValidator;
-        this.dailyTicketService = dailyTicketService;
         this.luckyWarrenService = luckyWarrenService;
     }
 
     /**
-     * The post request for the user to submit their wager for a game of lucky warren
+     * The post request for the user to submit their wager for a game of lucky warren,
+     *  and initiates playing a round of lucky warren game
      *
      * @param wagerRequest contains the user id and the amount of points wagered
      * @return returns a {@link LuckyWarrenWagerResponse} on success, containing the updated user ticket and point balance
      * after the wager deduction, as well as the id of the newly created game session id.
      */
     @PostMapping("/warren-wager")
-    public ResponseEntity<LuckyWarrenWagerResponse>submitLuckyWarrenWager(@RequestBody LuckyWarrenWagerRequest wagerRequest) {
+    public ResponseEntity<LuckyWarrenWagerResponse> submitLuckyWarrenWager(@RequestBody LuckyWarrenWagerRequest wagerRequest) {
         logger.info("POST /warren-wager user={} wager={} picks={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.selectedNumbers());
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(wagerRequest.userID());
         if (!isLoggedIn) {
@@ -53,7 +52,6 @@ public class LuckyWarrenController {
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidLuckyWarrenWagerResponse(errorMessage));
         }
-
         try {
             ValidLuckyWarrenWagerResponse outcome = luckyWarrenService.playRound(wagerRequest);
             logger.info("Lucky Warren result - {} matched numbers giving {} multiplier and {} winnings",

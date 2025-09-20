@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidLuckyWarrenWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.record.ValidLuckyWarrenWagerResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,11 +20,14 @@ public class LuckyWarrenService {
     private final Integer DRAW_COUNT = 10;
     private final Integer MAX_GRID_NUM = 40;
 
-    // CHATGPT generated bd() method, multipliers and payout table, reflects the payout table in HTML
+    /* CHATGPT generated bd() method, multipliers and payout table */
+
+    /* Helper to convert value to BigDecimals */
     private static BigDecimal bd(double v) {
         return BigDecimal.valueOf(v);
     }
 
+    /* Multiplier values */
     private static final BigDecimal X0  = bd(0);    // loss
     private static final BigDecimal X01 = bd(0.1);
     private static final BigDecimal X02 = bd(0.2);
@@ -45,6 +45,7 @@ public class LuckyWarrenService {
     private static final BigDecimal X14 = bd(14);
     private static final BigDecimal X15 = bd(15);
 
+    /* Payout multipliers by (selectedCount, matches), reflects HTML payout table */
     private static final BigDecimal[][] PAY_OUT_TABLE = new BigDecimal[][]{
             null,
             new BigDecimal[]{ X0, X3 },
@@ -66,6 +67,14 @@ public class LuckyWarrenService {
         this.userService = userService;
     }
 
+    /**
+     * Handles playing a round of Lucky Warren. Recieeves input from request, draws system numbers,
+     * compares to the users selected numbers to find matches, determines multipliers and calculates payout and winnings
+     * from wager and updates user points and ticket balance.
+     *
+     * @param request body that holds selected numbers, wager, user for game play
+     * @return ValidLuckyWarrenWagerResponse on valid play which holds various attributes to be reflected on frontend
+     */
     @Transactional
     public ValidLuckyWarrenWagerResponse playRound(LuckyWarrenWagerRequest request) {
         final Long userId = request.userID();
@@ -102,6 +111,13 @@ public class LuckyWarrenService {
         );
     }
 
+    /**
+     * Returns the payout multiplier for a given selection size and count of matches to drawn system numbers
+     *
+     * @param selectedNumbersCount count of numbers user selected (1-10)
+     * @param matchesCount count of how many of the selected numbers matched the system drawn numbers
+     * @return the payout multiplier
+     */
     private BigDecimal getMultiplier(int selectedNumbersCount, int matchesCount) {
         if (selectedNumbersCount < 1 || selectedNumbersCount >= PAY_OUT_TABLE.length) return X0;
         BigDecimal[] row = PAY_OUT_TABLE[selectedNumbersCount];
@@ -109,11 +125,21 @@ public class LuckyWarrenService {
         return row[matchesCount];
     }
 
+    /**
+     * Deducts one ticket and the wager amount from the user's balances.
+     *
+     * @param userId the user ID
+     * @param wager the wager amount to deduct
+     */
     private void chargeTicketAndWager(Long userId, BigDecimal wager) {
         dailyTicketService.deductOneTicketFromUser(userId);
         pointsService.changeUserPoints(userId, wager.negate());
     }
 
+    /**
+     * Draws random unique numbers from the grid range
+     * @return a list of drawn numbers of size DRAW_COUNT (10)
+     */
     public List<Integer> drawSystemNumbers() {
         List<Integer> potentialNums = new ArrayList<>();
         for (int i = 1; i <= MAX_GRID_NUM; i++) {
@@ -123,6 +149,13 @@ public class LuckyWarrenService {
         return new ArrayList<>(potentialNums.subList(0, DRAW_COUNT));
     }
 
+    /**
+     * Computes the number of matches between user and system drawn numbers
+     *
+     * @param selectedNumbers the user's selected numbers
+     * @param drawnNumbers the system's drawn numbers
+     * @return a list of numbers present in both lists
+     */
     public List<Integer> findMatches(List<Integer> selectedNumbers, List<Integer> drawnNumbers) {
         List<Integer> matches = new ArrayList<>();
         for (Integer n : selectedNumbers) {
