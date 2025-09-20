@@ -33,7 +33,7 @@ public class CarrotGame {
     private UserProfile connectedUser;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="status", nullable=false)
+    @Column(name = "status", nullable = false)
     private CarrotGameStatus status;
 
     @CreatedDate
@@ -56,7 +56,13 @@ public class CarrotGame {
     @Column(nullable = false, precision = 19)
     private BigDecimal wager;
 
-    @Column(name= "revealed_tiles" ,columnDefinition = "TEXT", nullable = false)
+    /**
+     * A list of null/integers of length 25, representing the 25 tiles of the carrot cache game
+     * If the tile is null, it means it is not revealed
+     * If the tile is a bomb, it set to 1
+     * If the tile is a carrot, it is set to 0
+     */
+    @Column(name = "revealed_tiles", columnDefinition = "TEXT", nullable = false)
     @Convert(converter = RevealedTilesConverter.class)
     private List<Integer> revealedTiles;
 
@@ -64,7 +70,7 @@ public class CarrotGame {
         // EMPTY CONSTRUCTOR FOR JPA
     }
 
-    public CarrotGame(UserProfile user,BigDecimal wager, int numberOfBombs) {
+    public CarrotGame(UserProfile user, BigDecimal wager, int numberOfBombs) {
         this.connectedUser = Objects.requireNonNull(user);
         this.numberOfBombsRemaining = numberOfBombs;
         this.numberOfCarrotsRemaining = 25 - numberOfBombs;
@@ -72,8 +78,8 @@ public class CarrotGame {
         this.createdAt = now;
         this.updatedAt = now;
         this.revealedTiles = new ArrayList<>(java.util.Collections.nCopies(25, null));
-        this.status=CarrotGameStatus.ACTIVE;
-        this.winnings=BigDecimal.valueOf(0L, 2);
+        this.status = CarrotGameStatus.ACTIVE;
+        this.winnings = BigDecimal.valueOf(0L, 2);
         this.wager = wager;
     }
 
@@ -128,8 +134,8 @@ public class CarrotGame {
         return connectedUser;
     }
 
-    public void setOneReveledTile(int index, int outcome){
-        this.revealedTiles.set(index,outcome);
+    public void setOneRevealedTile(int index, int outcome) {
+        this.revealedTiles.set(index, outcome);
     }
 
     public List<Integer> getRevealedTiles() {
@@ -144,12 +150,12 @@ public class CarrotGame {
         this.numberOfCarrotsRemaining = numberOfCarrotsRemaining;
     }
 
-    public int getNumberOfBombsRemaining(){
+    public int getNumberOfBombsRemaining() {
         return numberOfBombsRemaining;
     }
 
-    public void setNumberOfBombsRemaining(int numberOfBombsRemaining){
-        this.numberOfBombsRemaining=numberOfBombsRemaining;
+    public void setNumberOfBombsRemaining(int numberOfBombsRemaining) {
+        this.numberOfBombsRemaining = numberOfBombsRemaining;
     }
 
     public BigDecimal getWinnings() {
@@ -157,7 +163,7 @@ public class CarrotGame {
     }
 
     public void setWinnings(BigDecimal winnings) {
-       this.winnings=winnings;
+        this.winnings = winnings;
     }
 
     public BigDecimal getWager() {

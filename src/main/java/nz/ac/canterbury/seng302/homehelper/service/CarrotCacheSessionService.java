@@ -2,10 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.CarrotGame;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.ValidCarrotWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
+import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,20 +13,21 @@ import java.util.*;
 
 @Service
 public class CarrotCacheSessionService {
+    private static final int NUMBER_OF_BOOMS = 13;
     private final PointsService pointsService;
     private final DailyTicketService dailyTicketService;
     private final UserService userService;
     private final CarrotGameRepository carrotGameRepository;
-    private static final int NUMBER_OF_BOOMS= 13;
+    private final Random random = new Random();
 
     @Autowired
     public CarrotCacheSessionService(PointsService pointsService,
                                      DailyTicketService dailyTicketService,
-                                     UserService userService,CarrotGameRepository carrotGameRepository) {
+                                     UserService userService, CarrotGameRepository carrotGameRepository) {
         this.pointsService = pointsService;
         this.dailyTicketService = dailyTicketService;
         this.userService = userService;
-        this.carrotGameRepository=carrotGameRepository;
+        this.carrotGameRepository = carrotGameRepository;
     }
 
     /**
@@ -44,7 +43,7 @@ public class CarrotCacheSessionService {
         try {
             pointsService.changeUserPoints(userId, wagerPoints.negate());
             CarrotGame carrotGameSession =
-                    createCarrotCacheSession(wagerPoints,userId);
+                    createCarrotCacheSession(wagerPoints, userId);
             String sessionNumber = carrotGameSession.getId().toString();
             return new ValidCarrotWagerResponse(sessionNumber,
                     pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
@@ -52,6 +51,7 @@ public class CarrotCacheSessionService {
             return new InvalidCarrotWagerResponse(e.getMessage());
         }
     }
+
     /**
      * Creates and saves a new Carrot Cache game session for the given user.
      * <p>
@@ -63,23 +63,27 @@ public class CarrotCacheSessionService {
      * @return the created game session
      * @throws IllegalArgumentException if the user does not exist
      */
-
     public CarrotGame createCarrotCacheSession(BigDecimal wagerPoints,
                                                Long userId) {
         UserProfile user = userService.getUserById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-        CarrotGame carrotGameSession = new CarrotGame(user,wagerPoints,
+        CarrotGame carrotGameSession = new CarrotGame(user, wagerPoints,
                 NUMBER_OF_BOOMS);
         carrotGameRepository.save(carrotGameSession);
         return carrotGameSession;
 
     }
 
+    /**
+     * @param sessionId
+     * @return
+     */
     public CarrotGame getCarrotCacheSession(UUID sessionId) {
         return carrotGameRepository.findCarrotGameByUUID(sessionId)
-                        .orElseThrow(() -> new IllegalArgumentException("Game session not found: " + sessionId));
+                .orElseThrow(() -> new IllegalArgumentException("Game session not found: " + sessionId));
 
     }
+
     /**
      * Handles a user's tile click in the Carrot Cache game.
      * <p>
@@ -88,9 +92,9 @@ public class CarrotCacheSessionService {
      * remaining tiles randomly and sets winnings to 0.
      * - If the tile is a carrot: decreases the number of carrots left and
      * increases number of winnings.
-     *   If this was the last carrot, the game is marked as won and the
-     *   remaining tiles are revealed and winnings are apply to players
-     *   points.
+     * If this was the last carrot, the game is marked as won and the
+     * remaining tiles are revealed and winnings are apply to players
+     * points.
      * </p>
      *
      * <p>
@@ -98,49 +102,70 @@ public class CarrotCacheSessionService {
      * win/loss status, last activity timestamp) and persisted in the repository.
      * </p>
      *
-     * @param game          the {@link CarrotGame} instance being played
+     * @param game           the {@link CarrotGame} instance being played
      * @param indexClickTile the 1-based index of the clicked tile (converted internally to 0-based)
-     * @return              the outcome of the click:
-     *                      <ul>
-     *                        <li>1 if the tile was a bomb</li>
-     *                        <li>0 if the tile was a carrot</li>
-     *                      </ul>
+     * @return the outcome of the click {@link CarrotCacheClickResponse}
      */
-    public int playClick(CarrotGame game ,int indexClickTile){
-        indexClickTile= indexClickTile-1;
-        boolean bomb = new Random().nextBoolean();
-        int outcome = bomb ? 1 : 0;
-        //TODO: CHANGE PROBALILITY
-        game.setOneReveledTile(indexClickTile, outcome);
-        if(bomb) {
-          game.markLost();
-          int bombsLeft = game.getNumberOfBombsRemaining() - 1;
-          game.setNumberOfBombsRemaining(bombsLeft);
-          revealRemainingTilesRandomly(game);
-          game.setWinnings(BigDecimal.ZERO);
-          carrotGameRepository.delete(game);
+    public CarrotCacheClickResponse playClick(CarrotGame game, int indexClickTile) {
+        int arrayIndex = indexClickTile - 1;
+        //TODO: CHANGE PROBALILITY T4 PEOPLE
+        boolean isBomb = random.nextBoolean();
+
+        game.setOneRevealedTile(arrayIndex, isBomb ? 1 : 0);
+        if (isBomb) {
+            return handleGameLost(game);
         } else {
-           int carrotsLeft =game.getNumberOfCarrotsRemaining()-1;
-           game.setNumberOfCarrotsRemaining(carrotsLeft);
-           BigDecimal winnings =game.getWinnings();
-           //todo: currently we add 5 each time it get a carrot
-            game.setWinnings(winnings.add(BigDecimal.valueOf(0.5)));
-           if (carrotsLeft==0){
-               game.markWon();
-               revealRemainingTilesRandomly(game);
-               carrotGameRepository.delete(game);
-           } else {
-               game.touch();
-               carrotGameRepository.save(game);
-           }
-
+            return handleCarrotClicked(game, indexClickTile);
         }
-
-        return outcome;
     }
 
     /**
-     * Reveals all remaining unrevealed tiles on the game board randomly.
+     * Handles the logic for when a carrot tile is revealed.
+     * <p>
+     * Deducts the number of carrot tiles remaining and updates the current winnings
+     * If there no more carrot tiles remaining, then pays out the winnings and returns a WON {@link TerminalClickResponse}
+     * Otherwise, returns an {@link ActiveClickResponse}
+     *
+     * @param game           the current {@link CarrotGame} session object
+     * @param indexClickTile the 1-based index of the clicked tile (converted internally to 0-based)
+     * @return {@link TerminalClickResponse} upon winning, otherwise {@link ActiveClickResponse}
+     */
+    private CarrotCacheClickResponse handleCarrotClicked(CarrotGame game, int indexClickTile) {
+        int carrotsLeft = game.getNumberOfCarrotsRemaining() - 1;
+        game.setNumberOfCarrotsRemaining(carrotsLeft);
+        // TODO: T4 people, please implement proper logic to the winnings increment :)
+        BigDecimal currentWinnings = game.getWinnings().add(BigDecimal.valueOf(0.5));
+        game.setWinnings(currentWinnings);
+        if (carrotsLeft == 0) {
+            game.markWon();
+            payOutWinnings(game.getConnectedUser().getUid(), currentWinnings, game.getWager());
+            List<Integer> allRevealedTiles = revealRemainingTilesRandomly(game);
+            carrotGameRepository.delete(game);
+            return new TerminalClickResponse(CarrotGameStatus.WON, allRevealedTiles);
+        } else {
+            carrotGameRepository.save(game);
+            return new ActiveClickResponse(CarrotGameStatus.ACTIVE, indexClickTile, false, currentWinnings);
+        }
+    }
+
+    /**
+     * Marks the game as lost, reveals all remaining unrevealed tiles, and deletes the game session from the database
+     *
+     * @param game the current {@link CarrotGame} session object
+     * @return {@link TerminalClickResponse} with the LOST status
+     */
+    private CarrotCacheClickResponse handleGameLost(CarrotGame game) {
+        game.markLost();
+        int bombsLeft = game.getNumberOfBombsRemaining() - 1;
+        game.setNumberOfBombsRemaining(bombsLeft);
+        game.setWinnings(BigDecimal.ZERO);
+        List<Integer> allRevealedTiles = revealRemainingTilesRandomly(game);
+        carrotGameRepository.delete(game);
+        return new TerminalClickResponse(CarrotGameStatus.LOST, allRevealedTiles);
+    }
+
+    /**
+     * Reveals all remaining unrevealed tiles on the game board randomly and returns the final tile arrangement
      * <p>
      * The method collects indices of all unrevealed tiles, shuffles them randomly,
      * and then assigns outcomes based on the remaining counts of carrots and bombs:
@@ -158,11 +183,11 @@ public class CarrotCacheSessionService {
      *
      * @param game the {@link CarrotGame} instance whose board will be updated
      */
-    private void revealRemainingTilesRandomly(CarrotGame game) {
+    private List<Integer> revealRemainingTilesRandomly(CarrotGame game) {
         List<Integer> board = game.getRevealedTiles();
         List<Integer> unrevealedIndices = new ArrayList<>();
         int carrotsLeft = game.getNumberOfCarrotsRemaining();
-        int bombsLeft= game.getNumberOfBombsRemaining();
+        int bombsLeft = game.getNumberOfBombsRemaining();
         for (int i = 0; i < board.size(); i++) {
             if (board.get(i) == null) {
                 unrevealedIndices.add(i);
@@ -180,6 +205,17 @@ public class CarrotCacheSessionService {
         }
         game.setNumberOfCarrotsRemaining(0);
         game.setNumberOfBombsRemaining(0);
+        return game.getRevealedTiles();
     }
 
+    /**
+     * Adds the current winnings to the user's account, on top of the original wager amount
+     *
+     * @param userId   the user who won
+     * @param winnings the current winnings
+     * @param wager    the original wager amount
+     */
+    private void payOutWinnings(Long userId, BigDecimal winnings, BigDecimal wager) {
+        this.pointsService.changeUserPoints(userId, winnings.add(wager));
+    }
 }

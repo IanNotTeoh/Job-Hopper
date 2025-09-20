@@ -11,8 +11,12 @@ import java.util.UUID;
 
 @Repository
 public interface CarrotGameRepository extends JpaRepository<CarrotGame, UUID> {
-
-
+    /**
+     * Returns the game session object based on the given UUID
+     *
+     * @param gameSessionID the game session id
+     * @return the corresponding {@link CarrotGame} with the given UUID
+     */
     @Query("SELECT n FROM CarrotGame n WHERE n.gameSessionID = :gameSessionId")
     Optional<CarrotGame> findCarrotGameByUUID(@Param("gameSessionId") UUID gameSessionID);
 }
