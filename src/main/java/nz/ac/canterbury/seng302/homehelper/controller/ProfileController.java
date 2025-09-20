@@ -498,7 +498,6 @@ public class ProfileController {
                                   HttpServletRequest request,
                                   boolean myProfile, String referer, boolean fromJobDetail
     ) {
-        pointsTransactionService.updateUserLevel(loggedInUser, loggedInUser.getPoints());
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());

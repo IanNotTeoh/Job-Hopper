@@ -48,7 +48,7 @@ public class UserProfile {
     private LocalDate lastDailyTicketDate;
 
     @Column(nullable = false)
-    private int level = 0;
+    private int level = 1;
 
     /**
      * The hashed version of the password

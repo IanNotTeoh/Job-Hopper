@@ -129,12 +129,13 @@ public class U60015_lottery_wheel_step_defs {
                 new UserProfile("Test", "User", "test@example.com", "Password123!", BigDecimal.valueOf(0L))
         );
         testUser.setLastDailyTicketDate(LocalDate.now().minusDays(1));
+        testUser.setLevel(1);
         userRepository.save(testUser);
     }
 
     @When("I log in for the first time that day")
     public void iLogInForTheFirstTimeThatDay() {
-        awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(testUser.getUid());
+        awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(testUser);
     }
 
     @Then("I automatically receive {long} free tickets")
