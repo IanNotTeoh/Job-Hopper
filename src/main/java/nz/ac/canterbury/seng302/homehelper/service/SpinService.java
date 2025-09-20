@@ -31,33 +31,33 @@ public class SpinService {
     private static final String[] WHEEL_SEGMENTS = new String[]{
             /*  0 */ "jackpot",
             /*  1 */ "0",
-            /*  2 */ "0.5",
-            /*  3 */ "1.5",
-            /*  4 */ "2",
+            /*  2 */ "2",
+            /*  3 */ "0",
+            /*  4 */ "4",
             /*  5 */ "0",
-            /*  6 */ "0.5",
-            /*  7 */ "1.5",
-            /*  8 */ "2",
+            /*  6 */ "2",
+            /*  7 */ "0",
+            /*  8 */ "4",
             /*  9 */ "0",
-            /* 10 */ "0.5",
-            /* 11 */ "1.5",
-            /* 12 */ "1.7",
-            /* 13 */ "2",
-            /* 14 */ "0",
-            /* 15 */ "0.5",
-            /* 16 */ "1.5",
-            /* 17 */ "2",
-            /* 18 */ "0",
-            /* 19 */ "0.5",
-            /* 20 */ "1.5",
-            /* 21 */ "2",
-            /* 22 */ "0",
-            /* 23 */ "0.5",
-            /* 24 */ "3",
-            /* 25 */ "1.5",
-            /* 26 */ "2",
+            /* 10 */ "2",
+            /* 11 */ "0",
+            /* 12 */ "4",
+            /* 13 */ "0",
+            /* 14 */ "3",
+            /* 15 */ "0",
+            /* 16 */ "2",
+            /* 17 */ "0",
+            /* 18 */ "4",
+            /* 19 */ "0",
+            /* 20 */ "2",
+            /* 21 */ "0",
+            /* 22 */ "4",
+            /* 23 */ "0",
+            /* 24 */ "5",
+            /* 25 */ "0",
+            /* 26 */ "4",
             /* 27 */ "0",
-            /* 28 */ "0.5",
+            /* 28 */ "2",
             /* 29 */ "0"
     };
     private final JackpotTransactionService jackpotTransactionService;
@@ -120,7 +120,6 @@ public class SpinService {
     }
 
 
-
     /**
      * Fetches the current jackpot pool amount
      *
@@ -166,7 +165,7 @@ public class SpinService {
      */
     private String formatOutcomeString(String outcomeString, BigDecimal pointsChanged) {
         String action = pointsChanged.compareTo(BigDecimal.ZERO) >= 0 ? "gained" : "lost";
-        BigDecimal absolutePoints = pointsChanged.abs().setScale(2, RoundingMode.DOWN);
+        BigDecimal absolutePoints = pointsChanged.abs().setScale(0, RoundingMode.FLOOR);
         return String.format("You rolled a %sx, you've %s %s points.",
                 outcomeString,
                 action,
@@ -207,6 +206,5 @@ public class SpinService {
             return formatOutcomeString(outcomeString, appliedWinnings);
         }
     }
-
 }
 
