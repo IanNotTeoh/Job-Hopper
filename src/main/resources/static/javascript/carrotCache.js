@@ -224,7 +224,7 @@ function validateCarrotCacheWager(rawWagerText) {
     return errors;
 }
 
-async function submitRequest() {
+async function submitWagerRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = carrotWagerInput.value.trim();
@@ -251,6 +251,7 @@ async function submitRequest() {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
+            wagerInput.value = "";
             currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
             hideBetFormAndActivateCashoutDisplay();
@@ -283,7 +284,7 @@ wagerForm.addEventListener('submit', async (event) => {
     if (ratio >= 70) {
         new bootstrap.Modal(document.getElementById('confirmWager')).show();
     } else {
-        await submitRequest();
+        await submitWagerRequest();
     }
 })
 
@@ -297,5 +298,5 @@ grid.addEventListener('click', async (event) => {
 
 
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
-    await submitRequest();
+    await submitWagerRequest();
 });
