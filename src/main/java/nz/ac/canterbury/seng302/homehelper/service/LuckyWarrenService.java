@@ -59,21 +59,11 @@ public class LuckyWarrenService {
             new BigDecimal[]{ X0, X01, X02, X05, X1,  X2,  X3,  X5,  X6,  X12, X15 }
     };
 
-
     @Autowired
     public LuckyWarrenService(PointsService pointsService, DailyTicketService dailyTicketService, UserService userService) {
         this.pointsService = pointsService;
         this.dailyTicketService = dailyTicketService;
         this.userService = userService;
-    }
-
-
-
-    private static BigDecimal getMultiplier(int selectedNumbersCount, int matchesCount) {
-        if (selectedNumbersCount < 1 || selectedNumbersCount >= PAY_OUT_TABLE.length) return X0;
-        BigDecimal[] row = PAY_OUT_TABLE[selectedNumbersCount];
-        if (row == null || matchesCount < 0 || matchesCount >= row.length) return X0;
-        return row[matchesCount];
     }
 
     @Transactional
@@ -82,22 +72,19 @@ public class LuckyWarrenService {
         userService.getUserById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-        dailyTicketService.deductOneTicketFromUser(userId);
         BigDecimal wagerPoints = request.wagerPoints();
-        pointsService.changeUserPoints(userId, wagerPoints.negate());
+        chargeTicketAndWager(userId, wagerPoints);
 
         List<Integer> selectedNumbers = request.selectedNumbers();
         List<Integer> drawnNumbers = drawSystemNumbers();
         List<Integer> matchedNumbers = findMatches(selectedNumbers, drawnNumbers);
-        int selectedNumbersCount = selectedNumbers.size();
         int matchedNumbersCount = matchedNumbers.size();
+        BigDecimal multiplier = getMultiplier(selectedNumbers.size(), matchedNumbersCount);
+        BigDecimal rawWinnings = wagerPoints.multiply(multiplier).setScale(2, RoundingMode.FLOOR);
+        BigDecimal appliedWinnings = rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
 
-        BigDecimal multiplier = getMultiplier(selectedNumbersCount, matchedNumbersCount);
-        BigDecimal multipliedWager = wagerPoints.multiply(multiplier).setScale(4, RoundingMode.FLOOR);
-        BigDecimal flooredWinnings = multipliedWager.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
-
-        if (flooredWinnings.compareTo(BigDecimal.ZERO) != 0) {
-            pointsService.changeUserPoints(userId, flooredWinnings);
+        if (appliedWinnings.compareTo(BigDecimal.ZERO) != 0) {
+            pointsService.changeUserPoints(userId, appliedWinnings);
         }
         BigDecimal newUserPointBalance = pointsService.getUserPoints(userId);
         Long updatedTickets = dailyTicketService.getUserTicketBalance(userId);
@@ -109,9 +96,22 @@ public class LuckyWarrenService {
                 matchedNumbers,
                 matchedNumbersCount,
                 multiplier,
-                flooredWinnings,
+                rawWinnings,
+                appliedWinnings,
                 "Note: your final winnings are floored to 2 decimal places."
         );
+    }
+
+    private BigDecimal getMultiplier(int selectedNumbersCount, int matchesCount) {
+        if (selectedNumbersCount < 1 || selectedNumbersCount >= PAY_OUT_TABLE.length) return X0;
+        BigDecimal[] row = PAY_OUT_TABLE[selectedNumbersCount];
+        if (matchesCount < 0 || matchesCount >= row.length) return X0;
+        return row[matchesCount];
+    }
+
+    private void chargeTicketAndWager(Long userId, BigDecimal wager) {
+        dailyTicketService.deductOneTicketFromUser(userId);
+        pointsService.changeUserPoints(userId, wager.negate());
     }
 
     public List<Integer> drawSystemNumbers() {
