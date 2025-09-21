@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -73,6 +74,7 @@ public class PointsShopController {
      */
     @GetMapping("/shop/{id}")
     public String getPointsShop(@PathVariable("id") Long userId,
+                                @RequestParam(required = false) Boolean openTicketTab,
                                 Model model) {
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
@@ -85,6 +87,9 @@ public class PointsShopController {
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
             model.addAttribute("points", user.get().getPoints());
+            if (openTicketTab != null) {
+                model.addAttribute("openTicketTab", openTicketTab);
+            }
             logger.info("GET /shop/" + userId);
             return "shop";
         }
@@ -162,6 +167,7 @@ public class PointsShopController {
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
         }
+        redirectAttributes.addFlashAttribute("openTicketTab", true);
         return "redirect:/shop/" + userId;
     }
 }
