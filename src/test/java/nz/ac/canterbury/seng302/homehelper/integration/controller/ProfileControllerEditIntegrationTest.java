@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
-import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,10 +53,6 @@ public class ProfileControllerEditIntegrationTest {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private ProfileController profileController;
-    @Autowired
-    private LocationService locationService;
 
     @BeforeEach
     void setup() {

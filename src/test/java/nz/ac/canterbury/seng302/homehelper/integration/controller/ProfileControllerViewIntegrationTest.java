@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.ProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobPosting;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,19 +37,13 @@ class ProfileControllerViewIntegrationTest {
     UserProfile validUser = new UserProfile("Greyrat", "Lucy", "lucygreyrat+" + System.nanoTime() + "@gmail.com", validUserPassword, BigDecimal.valueOf(50));
     @Autowired
     private AuthenticationManager authenticationManager;
-    private UserProfile user2;
     private Job createdJob;
-    private JobPosting jobPosting;
     @Autowired
     private MockMvc mockMvc;
     @MockBean
     private JavaMailSender javaMailSender;
     @Autowired
     private UserService userService;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private ProfileController profileController;
     @Autowired
     private JobService jobService;
     @Autowired
