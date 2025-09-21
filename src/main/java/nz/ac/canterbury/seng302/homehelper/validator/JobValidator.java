@@ -111,6 +111,25 @@ public class JobValidator {
     }
 
     /**
+     * Checks that the input date is valid for job posting, in the correct format, and in the future
+     *
+     * @param dateInput the date input from the user on the job post form
+     * @param errors    Map<String, String> of errors
+     */
+    public void validateJobPostDate(String dateInput, Map<String, String> errors) {
+        if(dateInput == null || dateInput.isBlank()) {
+            return;
+        }
+        LocalDate validatedLocalDate = jobService.returnFormattedLocalDate(dateInput);
+        if(validatedLocalDate == null) {
+            addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
+        }
+        else if (validatedLocalDate.isBefore(LocalDate.now())) {
+            addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
+        }
+    }
+
+    /**
      * Validates that the provided renovation job description does not exceed the length limit of 512 characters.
      * This method delegates the actual validation to a helper method that checks the character count using grapheme clusters
      * and adds an error to the map if the description is too long.
@@ -250,7 +269,7 @@ public class JobValidator {
         validateJobPoints(jobPoints, errors);
         validateNumWorkers(numWorkers, errors);
         validateUserHasEnoughPoints(jobPoints, numWorkers, errors, userPoint);
-        validateDate(date, errors);
+        validateJobPostDate(date, errors);
         return errors;
     }
 

@@ -86,7 +86,7 @@ public class GlobalModelAttributes {
                 model.addAttribute("userId", userId);
                 model.addAttribute("navProfileImage", userService.getUserProfilePicPath(user));
                 model.addAttribute("navRenovationRecords", renovationService.getAllRenovationRecords(userId.intValue()));
-                model.addAttribute("points", user.getPoints().setScale(2, RoundingMode.FLOOR));
+                model.addAttribute("points", user.getPoints().setScale(0, RoundingMode.FLOOR));
                 model.addAttribute("navBarUsername", user.getFirstName());
                 model.addAttribute("notificationCount", count);
                 loggedIn = true;

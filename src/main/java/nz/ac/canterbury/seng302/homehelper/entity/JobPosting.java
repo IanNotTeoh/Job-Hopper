@@ -25,7 +25,7 @@ public class JobPosting {
     @Column(nullable = false)
     private int requestedPeople;
 
-    @Column(nullable = false, precision = 23, scale = 2)
+    @Column(nullable = false, precision = 19)
     private BigDecimal pointValue;
 
     @ManyToMany(fetch = FetchType.EAGER)

@@ -106,7 +106,7 @@ class GlobalModelAttributesIntegrationTest {
                 .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
                 .andExpect(model().attribute("notificationCount", 0))
                 .andExpect(content().string(containsString("Sign Out")))
-                .andExpect(model().attribute("points", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
+                .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -126,7 +126,7 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid()))
                     .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("points", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
+                    .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
         } else {
             mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
                     .andExpect(status().isOk())
@@ -134,7 +134,7 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
                     .andExpect(model().attribute("userId", user.getUid().intValue()))
                     .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("points", user.getPoints().setScale(2, RoundingMode.UNNECESSARY)));
+                    .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
         }
     }
 

@@ -38,7 +38,7 @@ public class UserProfile {
     @Column()
     private UUID resetCode;
 
-    @Column(name = "points", nullable = false, precision = 23, scale = 4)
+    @Column(name = "points", nullable = false, precision = 19)
     private BigDecimal points = new BigDecimal(50L);
 
     @Column(name = "ticket_balance", nullable = false)
@@ -46,6 +46,9 @@ public class UserProfile {
 
     @Column(name = "last_daily_ticket_date")
     private LocalDate lastDailyTicketDate;
+
+    @Column(nullable = false)
+    private int level = 1;
 
     /**
      * The hashed version of the password
@@ -72,6 +75,14 @@ public class UserProfile {
 
     @ManyToMany(mappedBy = "jobWorkers", fetch = FetchType.LAZY)
     private List<JobPosting> jobsWorkedOn;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_theme",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "theme_id")
+    )
+    private List<Theme> themes = new ArrayList<>();
 
 
     /**
@@ -153,6 +164,7 @@ public class UserProfile {
         this.profilePicFilePath = null;
         this.createdTimestamp = createdTimestamp;
         this.renovationRecords = new ArrayList<>();
+        this.themes = new ArrayList<>();
         this.points = points;
     }
 
@@ -239,16 +251,6 @@ public class UserProfile {
         profilePicFilePath = imagePath;
     }
 
-    public String getProfilePicWebPath() {
-        String userFilePath = this.getProfilePicFilePath();
-        if (userFilePath != null) {
-            String filePath = userFilePath.replace("\\", "/");
-            return "/profilePic/" + filePath.substring(filePath.lastIndexOf("/") + 1);
-        } else {
-            return "/images/default_profile.png";
-        }
-    }
-
     public List<JobPosting> getJobsWorkedOn() {
         return jobsWorkedOn;
     }
@@ -257,11 +259,6 @@ public class UserProfile {
         return password;
     }
 
-    /**
-     * Sets the user's password.
-     *
-     * @param hashedPassword the hashed password to be stored.
-     */
     public void setPassword(String hashedPassword) {
         password = hashedPassword;
     }
@@ -320,5 +317,17 @@ public class UserProfile {
      */
     public void setLastDailyTicketDate(LocalDate lastDailyTicketDate) {
         this.lastDailyTicketDate = lastDailyTicketDate;
+    }
+
+    public List<Theme> getThemes() {
+        return themes;
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public void setLevel(int level) {
+        this.level = level;
     }
 }
