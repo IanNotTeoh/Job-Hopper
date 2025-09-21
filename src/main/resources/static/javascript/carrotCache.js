@@ -26,7 +26,6 @@ async function handleTileClick(btn, buttonNumber) {
     const header = document.querySelector('meta[name="_csrf_header"]').content;
 
     try {
-        console.log("Tile number " + buttonNumber + " is clicked");
         const url = prefix + "/carrot-wager/" + currentGameId + "/click";
         const res = await fetch(url, {
             method: "POST",
@@ -42,8 +41,6 @@ async function handleTileClick(btn, buttonNumber) {
         if (!res.ok) {
             return showCarrotCacheError(payload.errorMessage);
         }
-        console.log(payload);
-
 
         if (payload.status === "ACTIVE") {
             if (buttonNumber != payload.tileIndexClicked) {
@@ -61,7 +58,6 @@ async function handleTileClick(btn, buttonNumber) {
             }
         }
         if (payload.status === "WON") {
-            console.log("WON")
             revealBoard(payload.revealedTiles);
             hideCarrotCacheError();
             setTimeout(() => {
@@ -70,7 +66,6 @@ async function handleTileClick(btn, buttonNumber) {
             return;
         }
         if (payload.status === "LOST") {
-            console.log("LOST")
             revealBoard(payload.revealedTiles);
             hideCarrotCacheError();
             setTimeout(() => {
@@ -79,10 +74,8 @@ async function handleTileClick(btn, buttonNumber) {
         }
     } catch (err) {
         cashoutButton.disabled = false;
-
         hideCashoutFormAndShowBetForm();
         showCarrotCacheError("Network error. Please try again.");
-        console.error(err);
     }
 }
 
@@ -245,7 +238,6 @@ async function submitWagerRequest() {
             })
         });
         const carrotCacheWagerResponse = await res.json();
-        console.log(carrotCacheWagerResponse)
 
         if (!res.ok) {
             betButton.disabled = false;
@@ -261,7 +253,6 @@ async function submitWagerRequest() {
     } catch (err) {
         betButton.disabled = false;
         showCarrotCacheError("Network error. Please try again.");
-        console.error(err);
     }
 }
 
