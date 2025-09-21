@@ -21,7 +21,10 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
 import org.assertj.core.api.Assertions;
 
+import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -62,14 +65,18 @@ public class U60021_lucky_warren_step_defs {
     private UserRepository userRepository;
     @Autowired
     private ObjectMapper objectMapper;
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private PointsService pointsService;
-    @Autowired
-    private DailyTicketService dailyTicketService;
-
-
+    @Mock
+    PointsService pointsService;
+    @Mock
+    DailyTicketService dailyTicketService;
+    @Mock
+    UserService userService;
+//    @Autowired
+//    private UserService userService;
+//    @Autowired
+//    private PointsService pointsService;
+//    @Autowired
+//    private DailyTicketService dailyTicketService;
     @Autowired
     private SessionValidator sessionValidator;
     @Autowired
@@ -79,11 +86,18 @@ public class U60021_lucky_warren_step_defs {
     private List<Integer> drawnNumbers;
     private ValidLuckyWarrenWagerResponse validWagerResponse;
 
+    @Autowired
+    private LuckyWarrenService luckyWarrenService;
+//    @SpyBean(proxyTargetAware = true)
+//    private LuckyWarrenService spyLuckyWarrenService;
+
+
     @Before("@lucky-warren")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = mockMvc; // don’t rebuild it
         selectedNumbers = List.of(1, 2, 3);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+//        spyLuckyWarrenService = Mockito.spy(luckyWarrenService);
     }
 
     //AC1
@@ -230,6 +244,11 @@ public class U60021_lucky_warren_step_defs {
         assertEquals("luckyWarren", modelAndView.getViewName());
     }
 
+    @Given("the system will draw {string}")
+    public void theSystemWillDraw(String expectedDrawnNumbers) throws UnsupportedEncodingException, JsonProcessingException {
+        this.drawnNumbers = parseList(expectedDrawnNumbers);
+        Mockito.doReturn(drawnNumbers).when(luckyWarrenService.drawSystemNumbers());
+    }
     @When("I select numbers {string}")
     public void i_play_a_round_with_selections(String userSelections) {
         cucumberTestContext.currentUser.setTicketBalance(1L);
@@ -279,4 +298,6 @@ public class U60021_lucky_warren_step_defs {
         validWagerResponse = objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
         this.drawnNumbers = validWagerResponse.drawnSystemNumbers();
     }
+
+
 }
