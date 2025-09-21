@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -46,8 +45,6 @@ class RenovationControllerAllIntegrationTest {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private RenovationRecordController renovationRecordController;
     @Autowired
     private RenovationService renovationService;
     @MockBean
