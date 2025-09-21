@@ -129,4 +129,13 @@ public class U60019_user_point_level {
         Assertions.assertEquals(prevNumDailyTickets + 1, newNumDailyTickets);
         Assertions.assertEquals(LocalDate.now(), after.getLastDailyTicketDate());
     }
+
+    @Then("I can see my level {int} with a tooltip next to it explaining how it works")
+    public void i_can_see_my_current_level_with_a_tooltip_next_to_it_explaining_how_it_works(int level) throws Exception {
+        String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+
+        Assertions.assertTrue(html.contains(String.valueOf(level)));
+        Assertions.assertTrue(html.contains("data-bs-toggle=\"tooltip\""));
+    }
+
 }

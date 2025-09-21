@@ -1,3 +1,7 @@
 .tab-pane {
     min-height: 30rem;
 }
+
+.secondary {
+    color: var(--SECONDARY_BUTTON) !important;
+}
