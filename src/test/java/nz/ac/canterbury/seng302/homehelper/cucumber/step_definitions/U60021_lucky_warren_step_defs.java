@@ -24,7 +24,6 @@ import org.assertj.core.api.Assertions;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -65,23 +64,24 @@ public class U60021_lucky_warren_step_defs {
     private UserRepository userRepository;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private SessionValidator sessionValidator;
+    @Autowired
+    private WagerValidator wagerValidator;
+
+    @Autowired
+    private LuckyWarrenService luckyWarrenService;
+
     @Mock
     PointsService pointsService;
     @Mock
     DailyTicketService dailyTicketService;
     @Mock
     UserService userService;
-    @Autowired
-    private SessionValidator sessionValidator;
-    @Autowired
-    private WagerValidator wagerValidator;
 
     private List<Integer> selectedNumbers;
     private List<Integer> drawnNumbers;
     private ValidLuckyWarrenWagerResponse validWagerResponse;
-
-    @Autowired
-    private LuckyWarrenService luckyWarrenService;
 
     @Before("@lucky-warren")
     public void setupMockMvc() {
@@ -202,6 +202,50 @@ public class U60021_lucky_warren_step_defs {
         assertEquals(BigDecimal.valueOf(50), reloaded.getPoints().setScale(0, RoundingMode.UNNECESSARY));
     }
 
+    //AC11 and AC17
+    @Given("the system will draw {string}")
+    public void theSystemWillDraw(String expectedDrawnNumbers) {
+        this.drawnNumbers = parseList(expectedDrawnNumbers);
+        Mockito.doReturn(drawnNumbers).when(luckyWarrenService).drawSystemNumbers();
+    }
+
+    //AC11 and AC17
+    @When("I select numbers {string}")
+    public void i_play_a_round_with_selections(String userSelections) {
+        cucumberTestContext.currentUser.setTicketBalance(1L);
+        cucumberTestContext.currentUser.setPoints(new BigDecimal("500"));
+        cucumberTestContext.currentWager = new BigDecimal("50");
+        userRepository.save(cucumberTestContext.currentUser);
+        this.selectedNumbers = parseList(userSelections);
+    }
+
+    //AC11
+    @Then("I see {int} matches")
+    public void i_see_matches(Integer numMatches) throws UnsupportedEncodingException, JsonProcessingException {
+        setValidWagerResponseAndSetDrawnNumbers();
+        System.out.println(validWagerResponse.drawnSystemNumbers());
+        System.out.println(validWagerResponse.matchedNumbers());
+        org.junit.jupiter.api.Assertions.assertEquals(numMatches, validWagerResponse.matchedNumbersCount());
+    }
+
+    //AC11 and AC17
+    @Then("the multiplier is {double}")
+    public void the_multiplier_is(Double multiplier) throws UnsupportedEncodingException, JsonProcessingException {
+        setValidWagerResponseAndSetDrawnNumbers();
+        assertEquals(0, validWagerResponse.multiplier()
+                .compareTo(new BigDecimal(multiplier.toString())));
+    }
+
+    //AC11 and AC17
+    @And("the raw winnings are {int} and the applied winnings are {int}")
+    public void theRawWinningsAreRawWinningsAndTheAppliedWinningsAreAppliedWinnings(Integer rawWinnings,
+                                                                                    Integer appliedWinnings)
+            throws UnsupportedEncodingException, JsonProcessingException {
+        setValidWagerResponseAndSetDrawnNumbers();
+        assertEquals(0, validWagerResponse.rawWinnings().compareTo(new BigDecimal(rawWinnings.toString())));
+        assertEquals(0, validWagerResponse.appliedWinnings().compareTo(new BigDecimal(appliedWinnings.toString())));
+    }
+
     // AC18
     @Given("I am on the Rabbit Hole page")
     public void I_am_on_the_Rabbit_Hole_page() throws Exception {
@@ -234,47 +278,10 @@ public class U60021_lucky_warren_step_defs {
         assertEquals("luckyWarren", modelAndView.getViewName());
     }
 
-    @Given("the system will draw {string}")
-    public void theSystemWillDraw(String expectedDrawnNumbers) {
-        this.drawnNumbers = parseList(expectedDrawnNumbers);
-        Mockito.doReturn(drawnNumbers).when(luckyWarrenService).drawSystemNumbers();
-    }
-
-    @When("I select numbers {string}")
-    public void i_play_a_round_with_selections(String userSelections) {
-        cucumberTestContext.currentUser.setTicketBalance(1L);
-        cucumberTestContext.currentUser.setPoints(new BigDecimal("500"));
-        cucumberTestContext.currentWager = new BigDecimal("50");
-        userRepository.save(cucumberTestContext.currentUser);
-        this.selectedNumbers = parseList(userSelections);
-    }
-
-    @Then("I see {int} matches")
-    public void i_see_matches(Integer numMatches) throws UnsupportedEncodingException, JsonProcessingException {
-        setValidWagerResponse();
-        System.out.println(validWagerResponse.drawnSystemNumbers());
-        System.out.println(validWagerResponse.matchedNumbers());
-        org.junit.jupiter.api.Assertions.assertEquals(numMatches, validWagerResponse.matchedNumbersCount());
-    }
-
-    @Then("the multiplier is {int}")
-    public void the_multiplier_is(Integer multiplier) throws UnsupportedEncodingException, JsonProcessingException {
-        setValidWagerResponse();
-        assertEquals(0, validWagerResponse.multiplier()
-                .compareTo(new BigDecimal(multiplier.toString())));
-    }
-
-    @And("the raw winnings are {int} and the applied winnings are {int}")
-    public void theRawWinningsAreRawWinningsAndTheAppliedWinningsAreAppliedWinnings(Integer rawWinnings,
-                                                                                    Integer appliedWinnings)
-            throws UnsupportedEncodingException, JsonProcessingException {
-        setValidWagerResponse();
-        assertEquals(0, validWagerResponse.rawWinnings()
-                .compareTo(new BigDecimal(rawWinnings.toString())));
-        assertEquals(0, validWagerResponse.appliedWinnings()
-                .compareTo(new BigDecimal(appliedWinnings.toString())));
-    }
-
+    /**
+     * Helper function to parse a string-ified list of integers from the feature file to a list of integers
+     * Since cucumbers does not allow integer lists as example parameters
+     */
     private List<Integer> parseList(String input) {
         return Arrays.stream(input.replaceAll("[\\[\\] ]", "").split(","))
                 .filter(s -> !s.isEmpty())
@@ -282,7 +289,11 @@ public class U60021_lucky_warren_step_defs {
                 .collect(Collectors.toList());
     }
 
-    private void setValidWagerResponse() throws JsonProcessingException, UnsupportedEncodingException {
+    /**
+     * Helper function to keep the valid wager response and the drawn numbers to later assert that the expected
+     * results were returned from response after playing the lucky warren game
+     */
+    private void setValidWagerResponseAndSetDrawnNumbers() throws JsonProcessingException, UnsupportedEncodingException {
         MockHttpServletResponse response = cucumberTestContext.currentMvcResult.getResponse();
         String responseJson = response.getContentAsString();
         org.junit.jupiter.api.Assertions.assertEquals(200, response.getStatus());
