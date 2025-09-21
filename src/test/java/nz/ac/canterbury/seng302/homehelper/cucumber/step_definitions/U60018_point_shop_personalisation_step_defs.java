@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
@@ -181,5 +182,30 @@ public class U60018_point_shop_personalisation_step_defs {
                 .count();
 
         Assertions.assertEquals(1, count);
+    }
+
+    @Given("I have purchased a colour theme with name {string}")
+    public void i_have_purchased_a_colour_theme_with_properties_name_price_image(String name) throws Exception {
+        Theme theme = themeService.getThemeByName(name).orElse(null);
+        Assertions.assertNotNull(theme);
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc
+                .perform(post("/buy/theme/" + theme.getId() + "/" + cucumberTestContext.currentUser.getUid())
+                        .param("themeId", theme.getId().toString())
+                        .param("userId", cucumberTestContext.currentUser.getUid().toString()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/shop/" + cucumberTestContext.currentUser.getUid()))
+                .andReturn();
+    }
+
+    @Then("I can see the colour theme with image {string}")
+    public void i_can_see_the_colour_theme_with_properties_name_price_image(String imgPath) throws Exception {
+        String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertTrue(html.contains(imgPath));
+    }
+
+    @Then("I can see a button to equip the colour theme")
+    public void i_can_see_a_button_to_equip_the_colour_theme() throws Exception {
+        String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertTrue(html.contains("id=\"equip-theme\""));
     }
 }

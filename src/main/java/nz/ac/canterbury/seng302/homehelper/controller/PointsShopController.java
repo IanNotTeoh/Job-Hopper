@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
@@ -79,7 +80,7 @@ public class PointsShopController {
             model.addAttribute("tickets", user.get().getTicketBalance());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
-            model.addAttribute("points", user.get().getPoints());
+            model.addAttribute("points", user.get().getPoints().setScale(2, RoundingMode.FLOOR));
             logger.info("GET /shop/" + userId);
             return "shop";
         }
