@@ -38,7 +38,7 @@ public class UserProfile {
     @Column()
     private UUID resetCode;
 
-    @Column(name = "points", nullable = false, precision = 23, scale = 4)
+    @Column(name = "points", nullable = false, precision = 19)
     private BigDecimal points = new BigDecimal(50L);
 
     @Column(name = "ticket_balance", nullable = false)
@@ -48,7 +48,7 @@ public class UserProfile {
     private LocalDate lastDailyTicketDate;
 
     @Column(nullable = false)
-    private int level = 0;
+    private int level = 1;
 
     /**
      * The hashed version of the password
@@ -323,11 +323,11 @@ public class UserProfile {
         return themes;
     }
 
-    public void setLevel(int level) {
-        this.level = level;
-    }
-
     public int getLevel() {
         return level;
+    }
+
+    public void setLevel(int level) {
+        this.level = level;
     }
 }

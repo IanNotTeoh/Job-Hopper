@@ -13,7 +13,7 @@ import java.time.LocalDate;
  */
 @Service
 public class DailyTicketService {
-    private static final int DAILY_TICKETS = 2;
+    private static final int BASE_DAILY_TICKET_NUM = 2;
     private static final int MAX_RETRIES = 5;
     private final UserRepository userRepository;
 
@@ -23,14 +23,17 @@ public class DailyTicketService {
 
     /**
      * Gives user daily tickets if they haven't already claimed them for the current day
+     * Number of daily tickets is minimum 2 + the level they are on (derived from num points)
      *
-     * @param userId of user to give tickets to
+     * @param user profile to give tickets to
      * @return True if daily tickets were given on method call
      */
     @Transactional
-    public boolean giveDailyTicketsIfNotClaimed(long userId) {
+    public boolean giveDailyTicketsIfNotClaimed(UserProfile user) {
         var today = LocalDate.now();
-        int rows = userRepository.awardDailyTicketsIfNotClaimed(userId, today, DAILY_TICKETS);
+        Long userId = user.getUid();
+        int dailyNumTickets = BASE_DAILY_TICKET_NUM + (user.getLevel() - 1);
+        int rows = userRepository.awardDailyTicketsIfNotClaimed(userId, today, dailyNumTickets);
         return rows == 1;
     }
 

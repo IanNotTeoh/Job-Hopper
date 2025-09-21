@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addErrorFields;
@@ -52,7 +53,7 @@ public class PointsShopController {
      * @param themes the list of Theme objects to be converted
      * @return a list of IDs extracted from the provided Theme objects
      */
-    private List<Long> convertToIds(List<Theme> themes) {
+    private List<Long> convertToThemeIds(List<Theme> themes) {
         List<Long> ids = new ArrayList<>();
         for (Theme theme : themes) {
             ids.add(theme.getId());
@@ -78,9 +79,9 @@ public class PointsShopController {
             model.addAttribute("themes", themesExcludingDefault);
             model.addAttribute("tickets", user.get().getTicketBalance());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
-                    convertToIds(user.get().getThemes()) : new ArrayList<>());
-            model.addAttribute("points", user.get().getPoints());
-            logger.info("GET /pointsShop/" + userId);
+                    convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
+            model.addAttribute("points", user.get().getPoints().setScale(2, RoundingMode.FLOOR));
+            logger.info("GET /shop/" + userId);
             return "shop";
         }
         return REDIRECT_LOGIN;
@@ -96,7 +97,7 @@ public class PointsShopController {
      * @param redirectAttributes used to store error messages or any feedback messages for redirection
      * @return a redirect URL to the points shop page of the user
      */
-    @PostMapping("/buy-theme/{themeId}/{userId}")
+    @PostMapping("/buy/theme/{themeId}/{userId}")
     public String buyTheme(
             @PathVariable("themeId") Long themeId,
             @PathVariable("userId") Long userId,
@@ -118,11 +119,10 @@ public class PointsShopController {
             } else {
                 addErrorFields(redirectAttributes, errors);
                 redirectAttributes.addFlashAttribute("failedThemeId", themeId);
-                return "redirect:/shop/" + userId + "#theme-" + themeId;
             }
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
         }
-        return "redirect:/shop/" + userId;
+        return "redirect:/shop/" + userId + "#theme-" + themeId;
     }
 }

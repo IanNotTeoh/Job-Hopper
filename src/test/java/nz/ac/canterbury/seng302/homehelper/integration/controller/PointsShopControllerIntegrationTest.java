@@ -103,7 +103,7 @@ class PointsShopControllerIntegrationTest {
         userRepository.save(currentUserProfile);
         Long themeId = themeService.getAllThemes().get(1).getId();
 
-        mockMvc.perform(post("/buy-theme/" + themeId + "/" + currentUserProfile.getUid())
+        mockMvc.perform(post("/buy/theme/" + themeId + "/" + currentUserProfile.getUid())
                         .with(csrf()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()));
@@ -123,7 +123,7 @@ class PointsShopControllerIntegrationTest {
         int initialSize = currentUserProfile.getThemes().size();
         Long themeId = themeService.getAllThemes().getFirst().getId();
 
-        mockMvc.perform(post("/buy-theme/" + themeId + "/" + currentUserProfile.getUid())
+        mockMvc.perform(post("/buy/theme/" + themeId + "/" + currentUserProfile.getUid())
                         .with(csrf()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()

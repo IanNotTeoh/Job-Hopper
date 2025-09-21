@@ -27,6 +27,6 @@ public class JackpotWonListener {
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onJackpotWon(JackpotWonUpdate jackpotWonUpdate) {
-        simpMessagingTemplate.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(jackpotWonUpdate.newPoolAmount().setScale(2, RoundingMode.FLOOR)));
+        simpMessagingTemplate.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(jackpotWonUpdate.newPoolAmount().setScale(0, RoundingMode.FLOOR)));
     }
 }
