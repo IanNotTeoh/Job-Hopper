@@ -6,7 +6,17 @@ Feature: User-Point-Level
     When I go to my profile page,
     Then I can see my current level
 
-    Scenario: AC5 -
-      Given I am logged in as a user
-      When My points increase
-      Then my level increases
+  Scenario Outline: AC3 - Daily tickets adjust to level
+    Given I am level <level>
+    When I level up by one
+    Then I receive one additional daily ticket
+    Examples:
+    | level |
+    | 2     |
+    | 5     |
+    | 10    |
+
+  Scenario: AC5 -
+    Given I am logged in as a user
+    When My points increase
+    Then my level increases

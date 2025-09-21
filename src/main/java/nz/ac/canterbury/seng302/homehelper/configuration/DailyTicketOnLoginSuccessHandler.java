@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.configuration;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -53,8 +54,8 @@ public class DailyTicketOnLoginSuccessHandler extends SavedRequestAwareAuthentic
                                         Authentication authentication)
             throws IOException, ServletException {
         String userEmail = sessionValidator.getLoggedInUserEmail();
-        Long userId = userService.getUserByEmail(userEmail).get().getUid();
-        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(userId);
+        UserProfile user = userService.getUserByEmail(userEmail).get();
+        boolean awarded = dailyTicketService.giveDailyTicketsIfNotClaimed(user);
 
         if (awarded) {
             clearAuthenticationAttributes(request); // clear leftover auth attributes, redirect once, exit
