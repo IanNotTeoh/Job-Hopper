@@ -227,7 +227,7 @@ public class U6006_browse_jobs_step_defs {
         Assertions.assertEquals(expectedJob.getLocation().getCity(), posted.getAssociatedJob().getLocation().getCity());
         Assertions.assertEquals(expectedJob.getDueDate(), posted.getAssociatedJob().getDueDate());
         Assertions.assertEquals(cucumberTestContext.postedJob.getRequestedPeople(), posted.getRequestedPeople());
-        Assertions.assertEquals(cucumberTestContext.postedJob.getPointValue().setScale(2, RoundingMode.UNNECESSARY), posted.getPointValue());
+        Assertions.assertEquals(cucumberTestContext.postedJob.getPointValue(), posted.getPointValue());
     }
 
     // AC12

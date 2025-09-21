@@ -85,7 +85,7 @@ public class MainController {
         Page<JobPosting> jobPostings = jobPostingService.getAllJobPostings(pageNo, pageSize, searchString);
         Page<Job> allJobs = jobPostingService.getAllPostedJobs(jobPostings);
         addBrowseJobsAttributes(model, jobPostings, jobService.getAllJobPicPaths(allJobs), searchString);
-
+        model.addAttribute("userLevel", userProfileOptional.get().getLevel()+1);
         return "main.html";
     }
 }

@@ -18,6 +18,31 @@ body {
     color: var(--casino-white);
 }
 
+.custom-gambling-modal-title {
+    color: var(--casino-muted) !important;
+    font-weight: bold !important;
+}
+
+.custom-gambling-modal-header {
+    border-bottom: 1px solid var(--casino-slate-2) !important;
+}
+
+.custom-gambling-modal-content {
+    background-color: var(--casino-slate-1) !important;
+    color: var(--casino-muted) !important;
+}
+
+.custom-gambling-modal-body {
+    border-top: 1px solid var(--casino-slate-2) !important;
+}
+
+.custom-gambling-modal-footer {
+    border-top: 1px solid var(--casino-slate-1) !important;
+}
+
+.btn-close {
+    filter: invert(1) !important;
+}
 
 .casino-card {
     background: linear-gradient(180deg, #36404D, var(--casino-slate-1));
@@ -41,10 +66,6 @@ body {
 .white-text {
     color: var(--casino-white) !important;
     text-align: start !important;
-}
-
-.casino-tooltip {
-    color: var(--casino-gold-lite);
 }
 
 .bet-button {
@@ -113,8 +134,7 @@ body {
     background-image: url('../images/bomb.svg');
 }
 
-.tooltip-inner {
-    text-align: left;
+#carrotCacheErrorDisplay {
     white-space: pre-line;
 }
 

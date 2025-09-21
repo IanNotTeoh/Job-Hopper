@@ -140,7 +140,12 @@
                         class="dropdown-menu fs-lg-5 fs-md-6 fs-sm-8 me-2">
                         <li><a class="dropdown-item fs-lg-5 fs-md-6 fs-sm-8"
                                id="text-6"
-                               th:href="@{/redirect-user-profile}">View Profile</a></li>
+                               th:href="@{/redirect-user-profile}">View Profile</a>
+                        </li>
+                        <li><a class="dropdown-item fs-lg-5 fs-md-6 fs-sm-8"
+                               id="text-8"
+                               th:href="@{/shop/{id}(id=${userId})}">Point Shop</a></li>
+                        <li>
                         <li>
                             <form method="post" th:action="@{/logout}">
                                 <button

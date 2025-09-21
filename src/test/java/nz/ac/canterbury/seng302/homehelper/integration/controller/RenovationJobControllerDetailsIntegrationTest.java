@@ -342,7 +342,7 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(status().is3xxRedirection());
         assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
         Assertions.assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
-        Assertions.assertEquals(BigDecimal.valueOf(51).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(51).setScale(0, RoundingMode.UNNECESSARY), userService.getUserById(otherUser.getUid()).get().getPoints());
     }
 
     @Test
@@ -364,7 +364,7 @@ class RenovationJobControllerDetailsIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("loggedInError"))
                 .andExpect(model().attribute(ERROR_PAGE_ERROR_MESSAGE, ERROR_DIRECTION_MESSAGE));
-        Assertions.assertEquals(BigDecimal.valueOf(50).setScale(4, RoundingMode.UNNECESSARY), userService.getUserById(otherUser.getUid()).get().getPoints());
+        Assertions.assertEquals(BigDecimal.valueOf(50).setScale(0, RoundingMode.UNNECESSARY), userService.getUserById(otherUser.getUid()).get().getPoints());
         Assertions.assertEquals(0, userService.getUserById(otherUser.getUid()).get().getTicketBalance());
     }
 
@@ -449,9 +449,9 @@ class RenovationJobControllerDetailsIntegrationTest {
         mockMvc.perform(post("/job/complete/" + validUser.getUid() + "/" + testJob.getJobId()))
                 .andExpect(status().is3xxRedirection());
         assertTrue(jobService.getOneJob(testJob.getJobId()).get().getCompleted());
-        Assertions.assertEquals(BigDecimal.valueOf(60).setScale(4, RoundingMode.UNNECESSARY),
+        Assertions.assertEquals(BigDecimal.valueOf(60).setScale(0, RoundingMode.UNNECESSARY),
                 userService.getUserById(otherUser.getUid()).get().getPoints());
-        Assertions.assertEquals(BigDecimal.valueOf(90).setScale(4, RoundingMode.UNNECESSARY),
+        Assertions.assertEquals(BigDecimal.valueOf(90).setScale(0, RoundingMode.UNNECESSARY),
                 userService.getUserById(validUser.getUid()).get().getPoints());
     }
 
