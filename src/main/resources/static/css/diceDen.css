@@ -88,3 +88,16 @@ body {
 #diceDenErrorDisplay {
     white-space: pre-line;
 }
+
+.trophy-icon {
+    width: 40px !important;
+    height: 40px !important;
+}
+
+.winnings-card {
+    min-height: 217px;
+}
+
+.custom-main-container {
+    min-height: 60vh;
+}
