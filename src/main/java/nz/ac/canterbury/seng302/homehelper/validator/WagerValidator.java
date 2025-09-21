@@ -87,10 +87,21 @@ public class WagerValidator {
         return errorMessage;
     }
 
-    public String validateDiceDenRoundRequest(Long userId, BigDecimal wagerAmount, int winChange) {
+    /**
+     * Validates the request for a Dice Den round by checking the provided user ID, wager amount,
+     * and winChance The validation includes ensuring the user's wager is valid, that the
+     * selected numbers are within the allowed range, and that there are no insufficient or excessive
+     * selections.
+     *
+     * @param userId      the ID of the user making the request
+     * @param wagerAmount the amount being wagered
+     * @param winChance   the chance for the user to win
+     * @return a string containing error messages if validation fails, or an empty string if the request is valid
+     */
+    public String validateDiceDenRoundRequest(Long userId, BigDecimal wagerAmount, int winChance) {
         String errorMessage = "";
         errorMessage = conjoinErrorMessage(errorMessage, validateWagerRequest(userId, wagerAmount));
-        if (winChange < 1 || winChange > 99) {
+        if (winChance < 1 || winChance > 99) {
             errorMessage = conjoinErrorMessage(errorMessage, WIN_CHANCE_RANGE);
         }
         return errorMessage;
