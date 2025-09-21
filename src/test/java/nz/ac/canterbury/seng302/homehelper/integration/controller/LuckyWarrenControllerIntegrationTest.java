@@ -6,8 +6,11 @@ import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
 import org.assertj.core.api.Assertions;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -21,7 +24,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -138,5 +143,43 @@ class LuckyWarrenControllerIntegrationTest {
                 objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(MAX_WARREN_SELECTION_REACHED);
+    }
+
+    static Stream<Arguments> rangeOfValidSelectedNumbers() {
+        return Stream.of(
+                Arguments.of(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
+                Arguments.of(List.of(4, 5, 6)),
+                Arguments.of(List.of(23, 34, 1, 6, 3, 17)),
+                Arguments.of(List.of(32, 3, 1)),
+                Arguments.of(List.of(8, 29, 10)),
+                Arguments.of(List.of(5, 20)),
+                Arguments.of(List.of(6, 9, 17, 40, 2))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("rangeOfValidSelectedNumbers")
+    void TestWagerDeduction_ValidWagerPlayRound_CorrectResponseValues(List<Integer> userSelectedNumbers) throws Exception {
+        UserProfile user = createUserProfile();
+        saveUserWithValidPointsAndTickets(user);
+        BigDecimal pointsBefore = user.getPoints();
+        BigDecimal wagerAmount = new BigDecimal("49");
+
+        String responseJson = wagerForUser(wagerAmount, user.getUid(), userSelectedNumbers).getResponse().getContentAsString();
+        ValidLuckyWarrenWagerResponse validWagerResponse =
+                objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
+
+        Assertions.assertThat(validWagerResponse).isNotNull();
+
+        BigDecimal multiplier = validWagerResponse.multiplier();
+        BigDecimal rawWinnings = validWagerResponse.rawWinnings();
+        BigDecimal appliedWinnings = validWagerResponse.appliedWinnings();
+
+        BigDecimal calculatedRawWinnings = multiplier.multiply(wagerAmount).setScale(2, RoundingMode.FLOOR);
+        Assertions.assertThat(calculatedRawWinnings).isEqualTo(rawWinnings);
+        Assertions.assertThat(calculatedRawWinnings.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR)).isEqualTo(appliedWinnings);
+
+        BigDecimal userPointAfter = pointsBefore.add(appliedWinnings);
+        Assertions.assertThat(userPointAfter).isEqualTo(validWagerResponse.userPointBalance());
     }
 }

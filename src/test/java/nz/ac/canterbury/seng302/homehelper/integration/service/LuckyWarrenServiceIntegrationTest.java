@@ -8,7 +8,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.LuckyWarrenService;
 import org.assertj.core.api.Assertions;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,15 +20,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-
 @SpringBootTest
-public class LuckyWarrenServiceIntegrationTest {
+class LuckyWarrenServiceIntegrationTest {
 
     private static final String VALID_USER_PASSWORD = "Password123!";
     private static final BigDecimal USER_POINTS = BigDecimal.valueOf(50L);
@@ -42,8 +37,6 @@ public class LuckyWarrenServiceIntegrationTest {
     private LuckyWarrenService luckyWarrenService;
     @MockBean
     private JavaMailSender mailSender;
-
-    private List<Integer> selectedNumbers = List.of(1, 2, 3);
 
     private UserProfile createUserProfile() {
         String uniqueEmail = "grey.rat+" + java.util.UUID.randomUUID() + "@gmail.com";
@@ -62,22 +55,6 @@ public class LuckyWarrenServiceIntegrationTest {
                 new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
     }
 
-    @Test
-    void TestWagerDeduction_ValidWagerPlayRound_CorrectPointsAddedToPointBalance() throws Exception {
-        UserProfile user = createUserProfile();
-        saveUserWithValidPointsAndTickets(user);
-        BigDecimal pointsBefore = user.getPoints();
-        BigDecimal wagerAmount = new BigDecimal("49");
-
-        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(wagerAmount, user.getUid(), selectedNumbers);
-        ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
-        Assertions.assertThat(validWagerResponse).isNotNull();
-
-        BigDecimal actual = validWagerResponse.userPointBalance();
-        BigDecimal expected = pointsBefore.subtract(wagerAmount);
-        Assertions.assertThat(actual).isGreaterThanOrEqualTo(expected);
-    }
-
     static Stream<Arguments> rangeOfValidSelectedNumbers() {
         return Stream.of(
                 Arguments.of(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
@@ -89,18 +66,13 @@ public class LuckyWarrenServiceIntegrationTest {
 
     @ParameterizedTest
     @MethodSource("rangeOfValidSelectedNumbers")
-    void TestPlayRound_ValidInputs_SystemDrawsTenNumbers(List<Integer> userSelectedNumbers) throws Exception {
+    void TestPlayRound_ValidInputs_SystemDrawsTenNumbers(List<Integer> userSelectedNumbers) {
         UserProfile user = createUserProfile();
         saveUserWithValidPointsAndTickets(user);
         String wagerString = "50";
-        selectedNumbers = userSelectedNumbers;
-        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(new BigDecimal(wagerString), user.getUid(), selectedNumbers);
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(new BigDecimal(wagerString), user.getUid(), userSelectedNumbers);
         ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
 
         Assertions.assertThat(validWagerResponse.drawnSystemNumbers().size()).isEqualTo(10);
     }
-    // test set of integers
-    // matched numbers test and size
-    // test multiplier with mocks
-    // winning tests
 }

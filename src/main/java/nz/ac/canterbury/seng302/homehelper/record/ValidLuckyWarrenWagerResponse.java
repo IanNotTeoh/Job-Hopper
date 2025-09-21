@@ -7,8 +7,8 @@ import java.util.List;
  * Represents a valid response for a Lucky Warren wager request.
  * This response is used when a wager submission has been successfully processed.
  *
- * @param newUserPointBalance updated user point balance
- * @param newUserTicketBalance updated user ticket balance
+ * @param userPointBalance updated user point balance
+ * @param userTicketBalance updated user ticket balance
  * @param drawnSystemNumbers the 10 unique numbers the system drew
  * @param matchedNumbers subset of drawn numbers the user selected
  * @param matchedNumbersCount size of matchedNumbers

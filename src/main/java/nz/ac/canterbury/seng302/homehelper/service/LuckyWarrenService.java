@@ -141,7 +141,7 @@ public class LuckyWarrenService {
      * Draws random unique numbers from the grid range
      * @return a list of drawn numbers of size DRAW_COUNT (10)
      */
-    private List<Integer> drawSystemNumbers() {
+    public List<Integer> drawSystemNumbers() {
         List<Integer> potentialNums = new ArrayList<>();
         for (int i = 1; i <= MAX_GRID_NUM; i++) {
             potentialNums.add(i);
