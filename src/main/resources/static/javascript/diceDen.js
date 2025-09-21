@@ -7,7 +7,10 @@ const betButton = document.getElementById("diceWagerButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
-const winChance = document.getElementById('rollThresholdRange');
+const winningsDisplay = document.getElementById('profitAmount');
+const winChanceDisplay = document.getElementById('rangeValue');
+const winChanceSlider = document.getElementById('rollThresholdRange');
+const multiplierDisplay = document.getElementById('multiplierValue');
 
 /**
  * shows the error message
@@ -38,13 +41,27 @@ function convertWagerTextToBigInt(wagerText) {
     return (BigInt(intPart) * 100n) + BigInt(deciPartTwoDigits); // 47 * 100 => 4700 + 50 == 4750n== 47.5
 }
 
+// Adjust winnings, multiplier display depending on wager amount and win chance
+function updateGameValues() {
+    const winChance = parseInt(winChanceSlider.value, 10);
+    if (isNaN(winChance)) return;
+
+    winChanceDisplay.textContent = winChance;
+    const multiplier = (100 / winChance) * 0.99;
+    multiplierDisplay.textContent = `x${multiplier.toFixed(2)}`;
+
+    const wagerAmount = parseFloat(diceWagerInput.value) || 0;
+    const potentialWinnings = Math.floor(wagerAmount * multiplier);
+    winningsDisplay.textContent = `Winnings: ${potentialWinnings}`;
+}
+
 function validateDiceDenWager(rawWagerText) {
     const errors = [];
     const pushUniqueErrorMsg = (msg) => {
         if (!errors.includes(msg)) errors.push(msg);
     };
     const NOT_A_NUMBER = "The slider value must be a number."
-    const OUT_OF_RANGE = "The slider value must be between 1 and 99 inclusive."
+    const OUT_OF_RANGE = "The slider value must be between 2 and 98 inclusive."
     const FORMAT_ERROR_MSG = "Your wager must be a non-zero positive whole number.";
     const WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999.";
     const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
@@ -94,7 +111,7 @@ function validateDiceDenWager(rawWagerText) {
         pushUniqueErrorMsg(NOT_A_NUMBER);
         return false;
     }
-    if (value < 1 || value > 99) {
+    if (value < 2 || value > 98) {
         pushUniqueErrorMsg(OUT_OF_RANGE);
         return false;
     }
@@ -119,7 +136,7 @@ async function submitRequest() {
             body: JSON.stringify({
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
-                winChance: parseInt(winChance.value, 10)
+                winChanceSlider: parseInt(winChanceSlider.value, 10)
             })
         });
         const diceDenWagerResponse = await res.json();
@@ -137,6 +154,11 @@ async function submitRequest() {
         console.error(err);
     }
 }
+
+// Check wager input & slider to change winnings, multiplier
+winChanceSlider.addEventListener('input', updateGameValues);
+diceWagerInput.addEventListener('input', updateGameValues);
+
 
 diceDenForm.addEventListener('submit', async (event) => {
     event.preventDefault();
