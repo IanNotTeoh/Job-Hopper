@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // post to different URLs depending on theme or ticket purchase
         if (purchaseType === 'theme') {
-            const actionUrl = `${prefix}/buy-theme/${purchaseId}/${userId}`;
+            const actionUrl = `${prefix}/buy/theme/${purchaseId}/${userId}`;
             confirmPurchaseForm.setAttribute('action', actionUrl);
         }
     });
