@@ -95,7 +95,7 @@ public class WagerValidator {
      */
     public String validateTileIndex(int tilePressIndex) {
         String errorMessage = "";
-        if (tilePressIndex < 1 || tilePressIndex >= 25) {
+        if (tilePressIndex < 1 || tilePressIndex > 25) {
             errorMessage =INVALID_TILE_INDEX;
         }
         return errorMessage;
