@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -8,19 +11,32 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.Cuc
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.InvalidLuckyWarrenWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
+import nz.ac.canterbury.seng302.homehelper.record.ValidLuckyWarrenWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
+import nz.ac.canterbury.seng302.homehelper.service.LuckyWarrenService;
+import nz.ac.canterbury.seng302.homehelper.service.PointsService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
+import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
 import org.assertj.core.api.Assertions;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.web.servlet.MockMvc;
+
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -34,9 +50,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class U60021_lucky_warren_step_defs {
 
     @Autowired
-    private CucumberTestContext cucumberTestContext;
+    private MockMvc mockMvc;
     @Autowired
-    private SessionValidator sessionValidator;
+    private CucumberTestContext cucumberTestContext;
+
     @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
@@ -45,13 +62,28 @@ public class U60021_lucky_warren_step_defs {
     private UserRepository userRepository;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private PointsService pointsService;
+    @Autowired
+    private DailyTicketService dailyTicketService;
+
+
+    @Autowired
+    private SessionValidator sessionValidator;
+    @Autowired
+    private WagerValidator wagerValidator;
+
     private List<Integer> selectedNumbers;
+    private List<Integer> drawnNumbers;
+    private ValidLuckyWarrenWagerResponse validWagerResponse;
 
     @Before("@lucky-warren")
     public void setupMockMvc() {
-        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        cucumberTestContext.mockMvc = mockMvc; // don’t rebuild it
         selectedNumbers = List.of(1, 2, 3);
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
     }
 
     //AC1
@@ -81,7 +113,10 @@ public class U60021_lucky_warren_step_defs {
     public void i_enter_an_invalid_wager_and_try_to_start_the_game(String wager) throws Exception {
         String request = "/warren-wager";
         cucumberTestContext.currentWager = null;
-        try { cucumberTestContext.currentWager = new BigDecimal(wager); } catch (NumberFormatException ignored) {}
+        try {
+            cucumberTestContext.currentWager = new BigDecimal(wager);
+        } catch (NumberFormatException ignored) {
+        }
         LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), selectedNumbers);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
@@ -177,7 +212,7 @@ public class U60021_lucky_warren_step_defs {
 
     // AC18
     @When("I click on the Lucky Warren game card")
-    public void i_click_on_the_lucky_warren_game_card() throws Exception{
+    public void i_click_on_the_lucky_warren_game_card() throws Exception {
         String request = "/lucky-warren";
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get(request,
                         cucumberTestContext.currentUser.getUid())
@@ -193,5 +228,55 @@ public class U60021_lucky_warren_step_defs {
         ModelAndView modelAndView = cucumberTestContext.currentMvcResult.getModelAndView();
         assertNotNull(modelAndView);
         assertEquals("luckyWarren", modelAndView.getViewName());
+    }
+
+    @When("I select numbers {string}")
+    public void i_play_a_round_with_selections(String userSelections) {
+        cucumberTestContext.currentUser.setTicketBalance(1L);
+        cucumberTestContext.currentUser.setPoints(new BigDecimal("500"));
+        cucumberTestContext.currentWager = new BigDecimal("50");
+        userRepository.save(cucumberTestContext.currentUser);
+        this.selectedNumbers = parseList(userSelections);
+    }
+
+    @Then("I see {int} matches")
+    public void i_see_matches(Integer numMatches) throws UnsupportedEncodingException, JsonProcessingException {
+        setValidWagerResponse();
+        System.out.println(validWagerResponse.drawnSystemNumbers());
+        System.out.println(validWagerResponse.matchedNumbers());
+        org.junit.jupiter.api.Assertions.assertEquals(numMatches, validWagerResponse.matchedNumbersCount());
+    }
+
+    @Then("the multiplier is {int}")
+    public void the_multiplier_is(Integer multiplier) throws UnsupportedEncodingException, JsonProcessingException {
+        setValidWagerResponse();
+        assertEquals(0, validWagerResponse.multiplier()
+                .compareTo(new BigDecimal(multiplier.toString())));
+    }
+
+    @And("the raw winnings are {int} and the applied winnings are {int}")
+    public void theRawWinningsAreRawWinningsAndTheAppliedWinningsAreAppliedWinnings(Integer rawWinnings,
+                                                                                    Integer appliedWinnings)
+            throws UnsupportedEncodingException, JsonProcessingException {
+        setValidWagerResponse();
+        assertEquals(0, validWagerResponse.rawWinnings()
+                .compareTo(new BigDecimal(rawWinnings.toString())));
+        assertEquals(0, validWagerResponse.appliedWinnings()
+                .compareTo(new BigDecimal(appliedWinnings.toString())));
+    }
+
+    private List<Integer> parseList(String input) {
+        return Arrays.stream(input.replaceAll("[\\[\\] ]", "").split(","))
+                .filter(s -> !s.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toList());
+    }
+
+    private void setValidWagerResponse() throws JsonProcessingException, UnsupportedEncodingException {
+        MockHttpServletResponse response = cucumberTestContext.currentMvcResult.getResponse();
+        String responseJson = response.getContentAsString();
+        org.junit.jupiter.api.Assertions.assertEquals(200, response.getStatus());
+        validWagerResponse = objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
+        this.drawnNumbers = validWagerResponse.drawnSystemNumbers();
     }
 }
