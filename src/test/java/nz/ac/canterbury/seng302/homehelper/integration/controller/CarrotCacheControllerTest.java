@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.record.ValidCarrotWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -160,6 +159,23 @@ class CarrotCacheControllerTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.errorMessage").value("Please login first"));
     }
+
+    @Test
+    void tileClickOutOfBound_returns400() throws Exception {
+        UserProfile user = createUserProfile();
+        saveUser(user);
+        CarrotGame game = carrotGameRepository.save(new CarrotGame(user,
+                BigDecimal.TEN, 10));
+        mockMvc.perform(post("/carrot-wager/{gameId}/click", game.getId()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString((new ClickTileRequest(100))))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorMessage").value(
+                        "Tile index must " +
+                                "be between 1 and 25"));
+    }
+
+
+
 
 }
 

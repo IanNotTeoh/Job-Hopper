@@ -79,8 +79,15 @@ public class CarrotCacheSessionService {
     }
 
     /**
-     * @param sessionId
-     * @return
+     * Retrieves a Carrot Cache game session by its unique identifier.
+     * <p>
+     * Looks up the game session in the repository using the provided UUID.
+     * If the session does not exist, an {@link IllegalArgumentException} is thrown.
+     * </p>
+     *
+     * @param sessionId the unique identifier of the game session to retrieve
+     * @return the {@link CarrotGame} associated with the given session ID
+     * @throws IllegalArgumentException if no game session is found for the given ID
      */
     public CarrotGame getCarrotCacheSession(UUID sessionId) {
         return carrotGameRepository.findCarrotGameByUUID(sessionId)
