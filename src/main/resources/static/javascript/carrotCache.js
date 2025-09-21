@@ -251,7 +251,7 @@ async function submitWagerRequest() {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
-            wagerInput.value = "";
+            carrotWagerInput.value = "";
             currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
             hideBetFormAndActivateCashoutDisplay();
