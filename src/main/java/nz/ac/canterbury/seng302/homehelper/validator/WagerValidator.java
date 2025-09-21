@@ -69,8 +69,8 @@ public class WagerValidator {
      * selected numbers are within the allowed range, and that there are no insufficient or excessive
      * selections.
      *
-     * @param userId the ID of the user making the request
-     * @param wagerAmount the amount being wagered
+     * @param userId          the ID of the user making the request
+     * @param wagerAmount     the amount being wagered
      * @param selectedNumbers the list of numbers selected by the user
      * @return a string containing error messages if validation fails, or an empty string if the request is valid
      */
@@ -84,6 +84,13 @@ public class WagerValidator {
         if (selectedNumbers.isEmpty()) {
             errorMessage = conjoinErrorMessage(errorMessage, INSUFFICIENT_WARREN_SELECTION);
         }
+        return errorMessage;
+    }
+
+    public String validateDiceDenRoundRequest(Long userId, BigDecimal wagerAmount) {
+        String errorMessage = "";
+        errorMessage = conjoinErrorMessage(errorMessage, validateWagerRequest(userId, wagerAmount));
+
         return errorMessage;
     }
 }

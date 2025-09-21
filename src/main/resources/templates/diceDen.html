@@ -3,6 +3,8 @@
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
@@ -71,12 +73,14 @@
                 • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing">
                                 <i class="bi bi-info-circle-fill casino-tooltip"></i>
                             </button>
-                            <form class="position-relative" id="diceForms">
+                            <form class="position-relative" id="diceForm">
                                 <label class="white-text h6" for="wagerAmount">Wager Amount</label>
                                 <input autofocus class="form-control" data-cy="wagerAmount" id="wagerAmount"
                                        maxlength="160"
                                        name="wageAmount" placeholder="" type="text" value="">
-                                <button class="btn bet-button btn-lg mt-3 w-100" type="submit">Roll</button>
+                                <button class="btn bet-button btn-lg mt-3 w-100" id="diceWagerButton" type="submit">
+                                    Roll
+                                </button>
                                 <div class="alert alert-danger mt-2 w-100 d-none" id="diceDenErrorDisplay"></div>
                                 <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none"
                                         id="diceDenStatusDisplay"
@@ -117,7 +121,7 @@
 </div>
 <!-- Confirmation Modal For a High Wager -->
 <div th:replace="~{fragments/confirmWager :: confirmWager}"></div>
-<script th:src="@{/javascript/carrotCache.js}"></script>
+<script th:src="@{/javascript/diceDen.js}"></script>
 <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
 </body>
 </html>
