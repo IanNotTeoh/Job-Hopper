@@ -58,7 +58,7 @@ Scenario: AC9: Blue Sky Scenario
       | [6,9,17,40,2]                    | [6,9,2,12,15,20,21,23,25,30]           | 3          | 0.5        | 25          | -25             |
 
 
-  Scenario Outline: AC17 - payout computed from wager and pay-table multiplier
+  Scenario Outline: AC17 - payout computed from wager and pay table multiplier
     Given the system will draw "<drawn>"
     When I select numbers "<selections>"
     And I start the game

@@ -17,8 +17,8 @@ public class LuckyWarrenService {
     private final PointsService pointsService;
     private final DailyTicketService dailyTicketService;
     private final UserService userService;
-    private final Integer DRAW_COUNT = 10;
-    private final Integer MAX_GRID_NUM = 40;
+    private static final Integer DRAW_COUNT = 10;
+    private static final Integer MAX_GRID_NUM = 40;
 
     /* CHATGPT generated bd() method, multipliers and payout table */
 

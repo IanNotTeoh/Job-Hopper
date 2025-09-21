@@ -73,6 +73,6 @@ class LuckyWarrenServiceIntegrationTest {
         LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(new BigDecimal(wagerString), user.getUid(), userSelectedNumbers);
         ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
 
-        Assertions.assertThat(validWagerResponse.drawnSystemNumbers().size()).isEqualTo(10);
+        Assertions.assertThat(validWagerResponse.drawnSystemNumbers()).hasSize(10);
     }
 }
