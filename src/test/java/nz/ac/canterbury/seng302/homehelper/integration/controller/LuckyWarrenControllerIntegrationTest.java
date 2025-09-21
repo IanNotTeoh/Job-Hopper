@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,6 +25,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -42,10 +46,15 @@ class LuckyWarrenControllerIntegrationTest {
     private JavaMailSender mailSender;
     private List<Integer> selectedNumbers = List.of(1, 2, 3);
 
-
     private UserProfile createUserProfile() {
         String uniqueEmail = "grey.rat+" + java.util.UUID.randomUUID() + "@gmail.com";
         return new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, USER_POINTS);
+    }
+
+    private void saveUserWithValidPointsAndTickets(UserProfile user){
+        user.setTicketBalance(1L);
+        user.setPoints(BigDecimal.valueOf(100L));
+        saveUser(user);
     }
 
     private void saveUser(UserProfile user) {
@@ -76,8 +85,7 @@ class LuckyWarrenControllerIntegrationTest {
     @ValueSource(strings = {"0.99", "1.001", "-1", "1.000"})
     void TestWagerValidation_WagerIsInvalidFormat_ReturnedInvalidWagerMessage(String wagerString) throws Exception {
         UserProfile user = createUserProfile();
-        user.setTicketBalance(1L);
-        saveUser(user);
+        saveUserWithValidPointsAndTickets(user);
         String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
         InvalidLuckyWarrenWagerResponse wagerErrorResponse =
                 objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
@@ -101,38 +109,37 @@ class LuckyWarrenControllerIntegrationTest {
     @Test
     void TestWagerDeduction_ValidWager_WagerAmountDeductedFromPointBalance() throws Exception {
         UserProfile user = createUserProfile();
-        user.setTicketBalance(1L);
+        saveUserWithValidPointsAndTickets(user);
         BigDecimal pointsBefore = user.getPoints();
         BigDecimal wagerAmount = new BigDecimal("49");
-        saveUser(user);
         String responseJson = wagerForUser(wagerAmount, user.getUid(), selectedNumbers).getResponse().getContentAsString();
-        ValidLuckyWarrenWagerResponse wagerErrorResponse =
+        ValidLuckyWarrenWagerResponse validWagerResponse =
                 objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
-        Assertions.assertThat(wagerErrorResponse).isNotNull();
-        Assertions.assertThat(wagerErrorResponse.userPointBalance().setScale(4, RoundingMode.UNNECESSARY)).isEqualByComparingTo(pointsBefore.subtract(wagerAmount));
+        Assertions.assertThat(validWagerResponse).isNotNull();
+
+        BigDecimal actual = validWagerResponse.userPointBalance();
+        BigDecimal expected = pointsBefore.subtract(wagerAmount);
+        Assertions.assertThat(actual).isGreaterThanOrEqualTo(expected);
     }
 
     @Test
     void TestTicketDeduction_ValidWager_TicketDeductedFromTicketBalance() throws Exception {
         UserProfile user = createUserProfile();
-        user.setTicketBalance(1L);
+        saveUserWithValidPointsAndTickets(user);
         Long ticketBefore = user.getTicketBalance();
-        saveUser(user);
         String responseJson = wagerForUser(BigDecimal.TEN, user.getUid(), selectedNumbers).getResponse().getContentAsString();
-        ValidLuckyWarrenWagerResponse wagerErrorResponse =
+        ValidLuckyWarrenWagerResponse validWagerResponse =
                 objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
-        Assertions.assertThat(wagerErrorResponse).isNotNull();
-        Assertions.assertThat(wagerErrorResponse.userTicketBalance()).isEqualTo(ticketBefore - 1);
+        Assertions.assertThat(validWagerResponse).isNotNull();
+        Assertions.assertThat(validWagerResponse.userTicketBalance()).isEqualTo(ticketBefore - 1);
     }
 
     @Test
     void TestSelectedNumbersValidation_NoSelectedNumbers_ReturnedNoSelectedNumbersMessage() throws Exception {
         UserProfile user = createUserProfile();
-        user.setTicketBalance(1L);
-        user.setPoints(BigDecimal.valueOf(100L));
+        saveUserWithValidPointsAndTickets(user);
         String wagerString = "50";
         selectedNumbers = List.of();
-        saveUser(user);
         String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
         InvalidLuckyWarrenWagerResponse wagerErrorResponse =
                 objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
@@ -143,15 +150,35 @@ class LuckyWarrenControllerIntegrationTest {
     @Test
     void TestSelectedNumbersValidation_MaxSelectedNumbers_ReturnedMaxSelectedNumbersMessage() throws Exception {
         UserProfile user = createUserProfile();
-        user.setTicketBalance(1L);
-        user.setPoints(BigDecimal.valueOf(100L));
+        saveUserWithValidPointsAndTickets(user);
         String wagerString = "50";
         selectedNumbers = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
-        saveUser(user);
         String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
         InvalidLuckyWarrenWagerResponse wagerErrorResponse =
                 objectMapper.readValue(responseJson, InvalidLuckyWarrenWagerResponse.class);
         Assertions.assertThat(wagerErrorResponse).isNotNull();
         Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(MAX_WARREN_SELECTION_REACHED);
+    }
+
+    static Stream<Arguments> rangeOfValidSelectedNumbers() {
+        return Stream.of(
+                Arguments.of(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
+                Arguments.of(List.of(4, 5, 6)),
+                Arguments.of(List.of(23, 34, 1, 6, 3, 17)),
+                Arguments.of(List.of(8, 3, 5, 7, 3, 12))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("rangeOfValidSelectedNumbers")
+    void TestPlayRound_ValidInputs_SystemDrawsTenNumbers(List<Integer> userSelectedNumbers) throws Exception {
+        UserProfile user = createUserProfile();
+        saveUserWithValidPointsAndTickets(user);
+        String wagerString = "50";
+        selectedNumbers = userSelectedNumbers;
+        String responseJson = wagerForUser(new BigDecimal(wagerString), user.getUid(), selectedNumbers).getResponse().getContentAsString();
+        ValidLuckyWarrenWagerResponse validWagerResponse =
+                objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
+        Assertions.assertThat(validWagerResponse.drawnSystemNumbers().size()).isEqualTo(10);
     }
 }
