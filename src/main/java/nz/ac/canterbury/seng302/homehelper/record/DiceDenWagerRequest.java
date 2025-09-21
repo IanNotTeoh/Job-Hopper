@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record DiceDenWagerRequest(
         BigDecimal wagerPoints,
-        Long userID
+        Long userID,
+        int winChance
 ) {
 }

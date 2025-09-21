@@ -130,10 +130,10 @@ public class ValidationMessages {
     public static final String NEED_AT_LEAST_ONE_TICKET_ERROR = "You need at least 1 ticket to play";
     public static final String INVALID_WAGER_TYPE = "Your wager must be a non-zero positive whole number";
     public static final String INVALID_SPIN_REQUEST = "Invalid Spin Request";
-    public static final String INVALID_DICE_REQUEST = "Invalid Dice Request";
     public static final String INVALID_WAGER_REQUEST = "Invalid Wager Request";
     public static final String MAX_WARREN_SELECTION_REACHED = "You have reached the maximum grid numbers you can select";
     public static final String INSUFFICIENT_WARREN_SELECTION = "You must select at least 1 grid number";
+    public static final String WIN_CHANCE_RANGE = "Your slider value must be in the range of 1 and 99 inclusive";
 
     /**
      * Purchase errors

@@ -43,7 +43,7 @@ public class DiceDenController {
      */
     @PostMapping("/dice-wager")
     public ResponseEntity<DiceDenWagerResponse> submitDiceDenWager(@RequestBody DiceDenWagerRequest wagerRequest) {
-        logger.info("POST /dice-wager user={} wager={}", wagerRequest.userID(), wagerRequest.wagerPoints());
+        logger.info("POST /dice-wager user={} wager={}, winChance={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.winChance());
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(wagerRequest.userID());
         if (!isLoggedIn) {
             return ResponseEntity
@@ -51,7 +51,7 @@ public class DiceDenController {
                     .body(new InvalidDiceDenWagerResponse(NOT_LOGGED_IN));
         }
 
-        String errorMessage = wagerValidator.validateDiceDenRoundRequest(wagerRequest.userID(), wagerRequest.wagerPoints());
+        String errorMessage = wagerValidator.validateDiceDenRoundRequest(wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.winChance());
         if (!errorMessage.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidDiceDenWagerResponse(errorMessage));
         }

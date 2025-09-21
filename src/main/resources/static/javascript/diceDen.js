@@ -7,6 +7,7 @@ const betButton = document.getElementById("diceWagerButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+const winChance = document.getElementById('rollThresholdRange');
 
 /**
  * shows the error message
@@ -42,6 +43,8 @@ function validateDiceDenWager(rawWagerText) {
     const pushUniqueErrorMsg = (msg) => {
         if (!errors.includes(msg)) errors.push(msg);
     };
+    const NOT_A_NUMBER = "The slider value must be a number."
+    const OUT_OF_RANGE = "The slider value must be between 1 and 99 inclusive."
     const FORMAT_ERROR_MSG = "Your wager must be a non-zero positive whole number.";
     const WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999.";
     const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
@@ -85,6 +88,16 @@ function validateDiceDenWager(rawWagerText) {
             pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
         }
     }
+
+    const value = parseInt(winChance.value, 10);
+    if (isNaN(value)) {
+        pushUniqueErrorMsg(NOT_A_NUMBER);
+        return false;
+    }
+    if (value < 1 || value > 99) {
+        pushUniqueErrorMsg(OUT_OF_RANGE);
+        return false;
+    }
     return errors;
 }
 
@@ -105,7 +118,8 @@ async function submitRequest() {
             },
             body: JSON.stringify({
                 userID: userId,
-                wagerPoints: rawWagerText // Server backend will automatically do new BigDecimal(String)
+                wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
+                winChance: parseInt(winChance.value, 10)
             })
         });
         const diceDenWagerResponse = await res.json();
