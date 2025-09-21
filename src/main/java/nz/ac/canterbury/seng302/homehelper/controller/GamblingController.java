@@ -133,8 +133,6 @@ public class GamblingController {
         logger.info("GET /rabbit-hole/dice-den");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
-        model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(0, RoundingMode.FLOOR));
-        model.addAttribute("ticketBalance", userProfileOptional.get().getTicketBalance());
         return "diceDen";
     }
 }
