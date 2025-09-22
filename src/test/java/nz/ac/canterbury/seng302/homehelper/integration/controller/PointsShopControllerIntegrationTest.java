@@ -106,7 +106,7 @@ class PointsShopControllerIntegrationTest {
         mockMvc.perform(post("/buy/theme/" + themeId + "/" + currentUserProfile.getUid())
                         .with(csrf()))
                 .andExpect(status().isFound())
-                .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()));
+                .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid() + "#theme-" + themeId));
         currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
         Assertions.assertEquals(initialSize + 1, currentUserProfile.getThemes().size());
