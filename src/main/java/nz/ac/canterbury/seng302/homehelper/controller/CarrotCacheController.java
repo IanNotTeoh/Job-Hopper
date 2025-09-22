@@ -106,4 +106,8 @@ public class CarrotCacheController {
         CarrotCacheClickResponse outcome = carrotCacheSessionService.playClick(game, clickLocation.tileIndex());
         return ResponseEntity.ok(outcome);
     }
+
+    @PostMapping("carrot-wager/cashout/{gameId}")
+    public ResponseEntity<ValidCarrotWagerCashoutRequest> cashoutCarrotCache(@PathVariable UUID gameId, @RequestBody ValidCarrotWagerCashoutRequest request) {
+    }
 }

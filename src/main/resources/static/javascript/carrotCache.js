@@ -11,6 +11,8 @@ const betButton = document.getElementById("carrotBetButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+const token = document.querySelector('meta[name="_csrf"]').content;
+const header = document.querySelector('meta[name="_csrf_header"]').content;
 let currentGameId = null;
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -41,7 +43,7 @@ async function handleTileClick(btn, buttonNumber) {
         if (!res.ok) {
             return showCarrotCacheError(payload.errorMessage);
         }
-        handleCarrotCachePayload(payload,btn, buttonNumber);
+        handleCarrotCachePayload(payload, btn, buttonNumber);
     } catch (err) {
         cashoutButton.disabled = false;
         hideCashoutFormAndShowBetForm();
@@ -223,10 +225,7 @@ function validateCarrotCacheWager(rawWagerText) {
 }
 
 async function submitWagerRequest() {
-    const token = document.querySelector('meta[name="_csrf"]').content;
-    const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = carrotWagerInput.value.trim();
-
     try {
         betButton.disabled = true;
 
@@ -284,6 +283,31 @@ wagerForm.addEventListener('submit', async (event) => {
         await submitWagerRequest();
     }
 })
+wagerForm.addEvenListener('cashout', async (event) => {
+    event.preventDefault();
+    hideCarrotCacheError();
+
+    // call to backend to cashout
+    try {
+        betButton.disabled = true;
+
+        const url = prefix + "/carrot-wager/cashout/" + currentGameId;
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [header]: token
+            },
+            body: JSON.stringify({
+                userID: userId,
+                gameId: currentGameId
+            })
+        });
+        const carrotCacheWagerResponse = await res.json();
+    } catch (err) {
+        //todo
+    }
+});
 
 grid.addEventListener('click', async (event) => {
     const clickedButton = event.target.closest('button.hidden-cache-button');
