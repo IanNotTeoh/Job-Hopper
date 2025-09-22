@@ -88,6 +88,20 @@ public class WagerValidator {
     }
 
     /**
+     * Validates that the given tile index is within the allowed range (1–24).
+     *
+     * @param tilePressIndex the 1-based index of the tile pressed
+     * @return an error message if invalid, or an empty string if valid
+     */
+    public String validateTileIndex(int tilePressIndex) {
+        String errorMessage = "";
+        if (tilePressIndex < 1 || tilePressIndex > 25) {
+            errorMessage =INVALID_TILE_INDEX;
+        }
+        return errorMessage;
+    }
+
+    /**
      * Validates the request for a Dice Den round by checking the provided user ID, wager amount,
      * and winChance The validation includes ensuring the user's wager is valid, that the
      * selected numbers are within the allowed range, and that there are no insufficient or excessive

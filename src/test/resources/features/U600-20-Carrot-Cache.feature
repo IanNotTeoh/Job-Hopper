@@ -58,3 +58,26 @@ Feature: Carrot Cache
     And I wagered "10" points
     When I press bet on carrot cache
     Then my point balance is updated to 40 after submitting the carrot cache wager
+
+  Scenario: AC7.1 – Carrot is revealed
+    Given I bet 5.00 points and the Carrot Cache game has started
+    When I click a tile that contains a "carrot"
+    Then that tile is revealed as a "carrot"
+
+  Scenario: AC7.2 – Bomb is revealed
+    Given I bet 5.00 points and the Carrot Cache game has started
+    When I click a tile that contains a "bomb"
+    Then that tile is revealed as a "bomb"
+
+  Scenario: AC8 – Lost game
+    Given I bet 5.00 points and the Carrot Cache game has started
+    When I click a tile that contains a "bomb"
+    Then all tiles are revealed
+    And the game is finished
+
+  Scenario: AC9 – Click carrot increases winnings
+    Given I bet 5.00 points and the Carrot Cache game has started
+    And my current winnings are 100.00
+    When I click a tile that contains a "carrot"
+    Then my displayed winnings equal 100.00 + 0.5
+    And the game remains in progress
