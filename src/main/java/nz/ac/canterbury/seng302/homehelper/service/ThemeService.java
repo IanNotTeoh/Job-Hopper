@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
+import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.ThemeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -59,5 +60,20 @@ public class ThemeService {
      */
     public List<Theme> getAllThemes() {
         return themeRepository.findAll();
+    }
+
+    /**
+     * Checks to see if the user owns the given theme
+     *
+     * @param userProfile the user
+     * @param theme       the theme we are checking for
+     * @return true if the user owns the theme
+     */
+    public boolean doesUserOwnTheme(UserProfile userProfile, Theme theme) {
+        if (userProfile == null || theme == null) {
+            return false;
+        } else {
+            return userProfile.getThemes().contains(theme);
+        }
     }
 }

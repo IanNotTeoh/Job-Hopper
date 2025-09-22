@@ -84,6 +84,15 @@ public class UserProfile {
     )
     private List<Theme> themes = new ArrayList<>();
 
+    /**
+     * The currently active theme
+     * <p>
+     * If it is null, the default theme is assumed to be used
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "active_theme_id", foreignKey = @ForeignKey(name = "fk_user_active_theme"))
+    private Theme activeTheme;
+
 
     /**
      * This column here is to make sure the user maintains consistent.
@@ -329,5 +338,13 @@ public class UserProfile {
 
     public void setLevel(int level) {
         this.level = level;
+    }
+
+    public Theme getActiveTheme() {
+        return activeTheme;
+    }
+
+    public void setActiveTheme(Theme activeTheme) {
+        this.activeTheme = activeTheme;
     }
 }

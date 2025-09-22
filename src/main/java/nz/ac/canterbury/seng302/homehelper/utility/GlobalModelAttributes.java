@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.NotificationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.math.RoundingMode;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
 
 /**
  * GlobalModelAttributes is a {@link ControllerAdvice} class responsible for injecting common
@@ -94,5 +97,19 @@ public class GlobalModelAttributes {
         }
 
         model.addAttribute("loggedIn", loggedIn);
+    }
+
+    @ModelAttribute("activeTheme")
+    public String addActiveTheme(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null || auth.getName().equalsIgnoreCase("anonymousUser"))
+            return DEFAULT_THEME_FILE;
+        Optional<UserProfile> optionalUser = userService.getUserByEmail(auth.getName());
+        if (optionalUser.isPresent()) {
+            Theme activeTheme = optionalUser.get().getActiveTheme();
+            if (activeTheme != null) {
+                return activeTheme.getStylePath();
+            }
+        }
+        return DEFAULT_THEME_FILE;
     }
 }

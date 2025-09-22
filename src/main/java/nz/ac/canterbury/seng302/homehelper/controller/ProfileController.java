@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
@@ -57,12 +58,11 @@ public class ProfileController {
     private final LocationValidator locationValidator;
     private final JobService jobService;
     private final JobPostingService jobPostingService;
-    private final SpinService spinService;
-    private final PointsTransactionService pointsTransactionService;
+    private final ThemeService themeService;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, SpinService spinService, PointsTransactionService pointsTransactionService, JobService jobService, JobPostingService jobPostingService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, JobService jobService, JobPostingService jobPostingService, ThemeService themeService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
@@ -70,10 +70,9 @@ public class ProfileController {
         this.fileUploadValidation = fileUploadValidation;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
-        this.spinService = spinService;
-        this.pointsTransactionService = pointsTransactionService;
         this.jobService = jobService;
         this.jobPostingService = jobPostingService;
+        this.themeService = themeService;
     }
 
     /**
@@ -442,6 +441,21 @@ public class ProfileController {
         model.addAttribute("oldPassword", oldPassword);
         model.addAttribute("newPassword", newPassword);
         model.addAttribute("retypeNewPassword", retypeNewPassword);
+        return "updatePassword.html";
+    }
+
+    @PostMapping("/theme/{userId}")
+    public String setUserTheme(@RequestParam Long themeId,
+                               @PathVariable("userId") Long userId) {
+        logger.info("POST /theme/{userId}");
+
+        UserProfile user = userService.getUserById(userId).orElse(null);
+        Theme newActiveTheme = themeService.getThemeById(themeId).orElse(null);
+
+        if (themeService.doesUserOwnTheme(user, newActiveTheme)) {
+            user.setActiveTheme(newActiveTheme);
+            userService.updateUser(user);
+        }
         return "updatePassword.html";
     }
 
