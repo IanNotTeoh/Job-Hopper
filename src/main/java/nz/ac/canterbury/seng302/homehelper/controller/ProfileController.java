@@ -498,7 +498,6 @@ public class ProfileController {
                                   HttpServletRequest request,
                                   boolean myProfile, String referer, boolean fromJobDetail
     ) {
-        pointsTransactionService.updateUserLevel(loggedInUser, loggedInUser.getPoints());
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("firstName", loggedInUser.getFirstName());
         model.addAttribute("lastName", loggedInUser.getLastName());
@@ -509,6 +508,9 @@ public class ProfileController {
         model.addAttribute("fromJobDetail", fromJobDetail);
         model.addAttribute("backLink", referer);
         model.addAttribute("level", loggedInUser.getLevel());
+        model.addAttribute("ownedThemes", loggedInUser.getThemes());
+        model.addAttribute("showThemesTab", loggedInUser.getThemes().size() > 1);
+        model.addAttribute("userId", loggedInUser.getUid());
     }
 
     /**
