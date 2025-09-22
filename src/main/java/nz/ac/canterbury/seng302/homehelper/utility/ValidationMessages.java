@@ -139,8 +139,7 @@ public class ValidationMessages {
     public static final String INVALID_POINT_AMOUNT = "You do not have enough points to purchase this item";
     public static final String INVALID_DUPLICATE_PURCHASE = "You have already purchased this item";
     public static final String INVALID_PURCHASE_ATTRIBUTE = "purchaseErrorMessage";
-    public static final String INVALID_TILE_INDEX = "Tile index must " +
-            "be between 1 and 25";
+    public static final String INVALID_TILE_INDEX = "Tile index must be between 1 and 25";
 
     private ValidationMessages() {
         throw new IllegalStateException("Utility class");

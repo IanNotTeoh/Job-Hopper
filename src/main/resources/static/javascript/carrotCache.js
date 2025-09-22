@@ -41,43 +41,48 @@ async function handleTileClick(btn, buttonNumber) {
         if (!res.ok) {
             return showCarrotCacheError(payload.errorMessage);
         }
-
-        if (payload.status === "ACTIVE") {
-            if (buttonNumber != payload.tileIndexClicked) {
-                hideCashoutFormAndShowBetForm()
-                return showCarrotCacheError(
-                    "An error has occurred. Please try again later."
-                );
-            } else {
-                revealSingle(btn, payload.tileOutcome);
-                carrotCacheStatus.textContent = "Current Winnings: " + payload.currentWinnings;
-                hideCarrotCacheError();
-                lockGrid(false);
-                cashoutButton.disabled = false;
-                return;
-            }
-        }
-        if (payload.status === "WON") {
-            revealBoard(payload.revealedTiles);
-            hideCarrotCacheError();
-            setTimeout(() => {
-                resetGridUI();
-            }, 2000);
-            return;
-        }
-        if (payload.status === "LOST") {
-            revealBoard(payload.revealedTiles);
-            hideCarrotCacheError();
-            setTimeout(() => {
-                resetGridUI();
-            }, 2000);
-        }
+        handleCarrotCachePayload(payload,btn, buttonNumber);
     } catch (err) {
         cashoutButton.disabled = false;
         hideCashoutFormAndShowBetForm();
-        showCarrotCacheError("Network error. Please try again.");
+        const message = err?.message || String(err) || "Network error. Please try again.";
+        showCarrotCacheError(message);
     }
 }
+
+function handleCarrotCachePayload(payload, btn, buttonNumber) {
+    if (payload.status === "ACTIVE") {
+        if (buttonNumber !== payload.tileIndexClicked) {
+            hideCashoutFormAndShowBetForm()
+            return showCarrotCacheError(
+                "An error has occurred. Please try again later."
+            );
+        } else {
+            revealSingle(btn, payload.tileOutcome);
+            carrotCacheStatus.textContent = "Current Winnings: " + payload.currentWinnings;
+            hideCarrotCacheError();
+            lockGrid(false);
+            cashoutButton.disabled = false;
+            return;
+        }
+    }
+    if (payload.status === "WON") {
+        revealBoard(payload.revealedTiles);
+        hideCarrotCacheError();
+        setTimeout(() => {
+            resetGridUI();
+        }, 2000);
+        return;
+    }
+    if (payload.status === "LOST") {
+        revealBoard(payload.revealedTiles);
+        hideCarrotCacheError();
+        setTimeout(() => {
+            resetGridUI();
+        }, 2000);
+    }
+}
+
 
 function resetGridUI() {
     grid.querySelectorAll('.hidden-cache-button').forEach(b => {
@@ -252,7 +257,8 @@ async function submitWagerRequest() {
         }
     } catch (err) {
         betButton.disabled = false;
-        showCarrotCacheError("Network error. Please try again.");
+        const message = err?.message || String(err) || "Network error. Please try again.";
+        showCarrotCacheError(message);
     }
 }
 

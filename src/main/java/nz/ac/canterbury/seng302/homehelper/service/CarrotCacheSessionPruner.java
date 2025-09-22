@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 
 @Service
 public class CarrotCacheSessionPruner {
@@ -21,10 +22,13 @@ public class CarrotCacheSessionPruner {
     /**
      * Checks every minute for any game sessions inactive for more than or equal to five minutes and deletes them
      */
-    @Scheduled(fixedRate = 60000)
+    @Scheduled(fixedRateString = "60000")
     private void deleteInactiveCarrotGames() {
         for (CarrotGame carrotGame : carrotGameRepository.findAll()) {
-            if (Duration.between(carrotGame.getUpdatedAt(), Instant.now()).toMinutes() >= 5) {
+            if (Duration.between(
+                    carrotGame.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant(),
+                    Instant.now()
+            ).toMinutes() >=5) {
                 carrotGameRepository.delete(carrotGame);
             }
         }
