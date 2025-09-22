@@ -12,10 +12,20 @@
     <link rel="stylesheet" th:href="@{/css/luckyWarren.css}">
     <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 
 </head>
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+<!--hidden win animation overlay-->
+<div id="winOverlay">
+    <!-- different z axis layers to control which animations show over each other -->
+    <div id="cards"></div>
+    <div id="winTextContainer">
+        <img alt="Win" class="win-text" id="winText" th:src="@{/images/jackpotText.svg}">
+    </div>
+</div>
 
 <main class="container py-4 py-lg-5">
     <div class="card card-containing-others p-2 p-lg-5 p-md-5 p-xl-5">
@@ -289,7 +299,8 @@
 
     <!-- Confirmation Modal For a High Wager -->
     <div th:replace="~{fragments/confirmWager :: confirmWager}"></div>
-    <script th:src="@{/javascript/luckyWarren.js}"></script>
+    <script type="module" th:src="@{/javascript/luckyWarren.js}"></script>
+
 
 </main>
 </body>

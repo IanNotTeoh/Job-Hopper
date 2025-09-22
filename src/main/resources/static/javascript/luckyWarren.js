@@ -9,8 +9,9 @@ const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
 const buttonContainer = document.getElementById("kenoGrid");
 const selectedButtons = new Set();
+const drawnSystemNumbers= new Set();
 const MAX_SELECTION_NUMBER = 10;
-import {animation} from "./luckyWarrenAnimation";
+import {animation} from "./luckyWarrenAnimation.js";
 
 /**
  * Handles clicks on Keno number buttons.
@@ -168,11 +169,15 @@ async function submitRequest() {
             body: JSON.stringify({
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
+                drawnSystemNumbers: Array.from(drawnSystemNumbers),
                 selectedNumbers: Array.from(selectedButtons)
             })
         });
         const luckyWarrenWagerResponse = await res.json();
-        animation(luckyWarrenWagerResponse.selectedNumbers);
+        console.log("Full response:", luckyWarrenWagerResponse);
+
+        console.log("bing", luckyWarrenWagerResponse.drawnSystemNumbers)
+        animation(luckyWarrenWagerResponse.drawnSystemNumbers);
         if (!res.ok) {
             betButton.disabled = false;
             showLuckyWarrenError(luckyWarrenWagerResponse.errorMessage);
