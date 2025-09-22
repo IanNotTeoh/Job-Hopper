@@ -22,13 +22,13 @@
                 <a aria-controls="themes-pane" aria-selected="true" class="nav-link me-2"
                    data-bs-toggle="tab"
                    href="#themes-pane"
-                   th:classappend="${openTicketTab} ? '' : 'active'"
+                   th:classappend="${openTicketTab} ? '' : 'show active'"
                    th:aria-selected="${openTicketTab} ? 'false' : 'true'"
                    id="themes-tab" role="tab">Themes</a>
                 <a aria-controls="tickets-pane" aria-selected="false" class="nav-link ms-2" data-bs-toggle="tab"
                    href="#tickets-pane"
                    data-bs-target="#tickets-pane"
-                   th:classappend="${openTicketTab} ? 'active' : ''"
+                   th:classappend="${openTicketTab} ? 'show active' : ''"
                    th:aria-selected="${openTicketTab} ? 'true' : 'false'"
                    id="tickets-tab" role="tab">Tickets</a>
             </div>
@@ -40,7 +40,7 @@
     </div>
     <div class="tab-content" id="shop-tabs-content">
         <div aria-labelledby="themes-tab" class="tab-pane fade show" id="themes-pane" role="tabpanel"
-             th:classappend="${openTicketTab} ? '' : 'active'">
+             th:classappend="${openTicketTab} ? '' : 'show active'">
             <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
                 <div class="col d-flex justify-content-center" th:each="theme : ${themes}">
                     <div class="d-flex flex-column align-items-center w-100">
@@ -83,7 +83,7 @@
             </div>
         </div>
         <div aria-labelledby="tickets-tab" class="tab-pane fade" id="tickets-pane" role="tabpanel"
-            th:classappend="${openTicketTab} ? 'active' : ''">
+            th:classappend="${openTicketTab} ? 'show active' : ''">
             <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
                 <div class="col d-flex justify-content-center">
                     <div class="card d-flex flex-column card-img-top w-100">
