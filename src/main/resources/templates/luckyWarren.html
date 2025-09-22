@@ -272,14 +272,14 @@
             <!--           right hand and top in small screens , 5x8 table             -->
             <div class="col-12 col-lg-8 order-1 order-lg-2">
                 <div class="card card-40-grid p-3 p-md-3 h-100">
-                    <div class="keno-grid" id="kenoGrid">
+                    <div class="keno-grid" id="kenoGrid" th:attr="data-number=${number}">
                         <button
-                                type="button"
+                                aria-pressed="false"
                                 class="btn btn-keno "
+                                th:attr="data-number=${number}"
                                 th:each="number : ${#numbers.sequence(1,40)}"
                                 th:text="${number}"
-                                th:attr="data-number=${number}"
-                                aria-pressed="false">
+                                type="button">
                         </button>
                     </div>
                 </div>

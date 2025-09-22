@@ -10,7 +10,7 @@ const ticketBalance = document.getElementById("ticketBalance");
 const buttonContainer = document.getElementById("kenoGrid");
 const selectedButtons = new Set();
 const MAX_SELECTION_NUMBER = 10;
-
+import {animation} from "./luckyWarrenAnimation";
 
 /**
  * Handles clicks on Keno number buttons.
@@ -45,6 +45,7 @@ buttonContainer.addEventListener('click', (event) => {
             checkMaxSelection(false);
         }
     }
+
     function checkMaxSelection(increase) {
         if (selectedButtons.size >= 10 && increase) {
             document.querySelectorAll(".btn-keno").forEach(btn => {
@@ -171,7 +172,7 @@ async function submitRequest() {
             })
         });
         const luckyWarrenWagerResponse = await res.json();
-
+        animation(luckyWarrenWagerResponse.selectedNumbers);
         if (!res.ok) {
             betButton.disabled = false;
             showLuckyWarrenError(luckyWarrenWagerResponse.errorMessage);
