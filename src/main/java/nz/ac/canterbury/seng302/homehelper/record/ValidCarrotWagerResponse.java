@@ -10,6 +10,7 @@ import java.math.BigDecimal;
  * @param userPointBalance  the new balance of the user points
  * @param userTicketBalance the new updated ticket balance for the user
  */
-public record ValidCarrotWagerResponse(long gameId, BigDecimal userPointBalance,
+public record ValidCarrotWagerResponse(String gameId,
+                                       BigDecimal userPointBalance,
                                        long userTicketBalance) implements CarrotCacheWagerResponse {
 }

@@ -56,9 +56,7 @@ public class U60019_user_point_level {
 
     @Before("@User-Point-Level")
     public void setupMockMvc() {
-        cucumberTestContext.mockMvc = MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .build();
+        cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
     }
