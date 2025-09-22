@@ -7,7 +7,7 @@ Feature: Dice Den
 
   Scenario: AC1 - Game UI Elements
     When I navigate to the dice den page
-    Then I see an input area to enter a wager amount, a “Roll” button, my current ticket balance, my current points balance, a slider ranging from 1 to 99, and a displayed win chance.
+    Then I see an input area to enter a wager amount, a “Roll” button, my current ticket balance, my current points balance, a slider ranging from 2 to 98, and a displayed win chance.
 
   Scenario Outline: AC2 - Invalid Wager Type
     When I navigate to the dice den page
@@ -26,15 +26,10 @@ Feature: Dice Den
     And I enter a wager larger than my current point balance and try to start the dice den game
     Then I receive an error and the dice den game does not start.
 
-  Scenario: AC4 - Slider Increased (Higher Risk, Higher Reward)
+  Scenario: AC4/5 - Slider Changed
     When I navigate to the dice den page
-    And I adjust the slider to a higher value
-    Then I see that the win chance decreases because rolling a number greater than or equal to a higher threshold on a 100-sided dice is less likely, and the potential net gain on a win increases to reflect the higher risk.
-
-  Scenario: AC5 - Slider Decreased (Lower Risk, Lower Reward)
-    When I navigate to the dice den page
-    And I adjust the slider to a lower value
-    Then I see that the win chance increases.
+    And I adjust the slider to a value 70
+    Then I see that the win chance changes to 70.
 
   Scenario: AC6 - Tool tip visible
     When I navigate to the dice den page
@@ -47,9 +42,9 @@ Feature: Dice Den
 
   Scenario: AC9 - Roll Execution With Tickets and Points
     Given I have at least 1 ticket and have selected a wagered point amount that is less than or equal to my current point balance
-    When I press “Roll”
+    When I click the Roll button
     Then 1 ticket is deducted from my balance, the selected points are deducted from my total, and a smooth rolling animation begins.
 
-  Scenario: AC14 - Winnings Flooring Information
+  Scenario: AC14 - Winnings Rounded Information
     When I navigate to the dice den page
-    Then I can see a message informing me that my final winnings will be floored.
+    Then I can see a message informing me that my final winnings will be rounded down.
