@@ -135,6 +135,11 @@
                         </div>
                     </div>
                 </div>
+                <div class="alert alert-danger mt-2 w-100"
+                     role="alert"
+                     th:if="${purchaseErrorMessage != null and #strings.trim(purchaseErrorMessage) != ''}">
+                    <span th:utext="${purchaseErrorMessage}"></span>
+                </div>
             </div>
         </div>
     </div>
