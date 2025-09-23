@@ -1,6 +1,21 @@
+:root {
+    --casino-bg-dark: #1C2633;
+    --casino-bg-mid: #202B39;
+    --casino-slate-1: #323C49;
+    --casino-slate-2: #46515F;
+    --casino-slate-3: #18202B;
+
+    --casino-gold: #A87F1E;
+    --casino-gold-dark: #6B4F0E;
+    --casino-gold-lite: #C89A2A;
+    --casino-focus: #5E9ED6;
+    --casino-white: #ffffff;
+    --casino-muted: #d8d8d8;
+}
+
 body {
-    background: linear-gradient(280deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
-    color: var(--CASINO-WHITE);
+    background: linear-gradient(180deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
+    color: var(--casino-white);
 }
 
 .card {
@@ -8,5 +23,89 @@ body {
 }
 
 .white-text {
-    color: var(--CASINO-WHITE) !important;
+    color: var(--casino-white) !important;
+    text-align: start !important;
+}
+
+.casino-dark-card {
+    background: linear-gradient(180deg, #1A2330, var(--casino-slate-3));
+    border-radius: 0.5rem;
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.custom-gambling-modal-title {
+    color: var(--casino-muted) !important;
+    font-weight: bold !important;
+}
+
+.custom-gambling-modal-header {
+    border-bottom: 1px solid var(--casino-slate-2) !important;
+}
+
+.custom-gambling-modal-content {
+    background-color: var(--casino-slate-1) !important;
+    color: var(--casino-muted) !important;
+}
+
+.custom-gambling-modal-body {
+    border-top: 1px solid var(--casino-slate-2) !important;
+}
+
+.custom-gambling-modal-footer {
+    border-top: 1px solid var(--casino-slate-1) !important;
+}
+
+.btn-close {
+    filter: invert(1) !important;
+}
+
+.casino-left-column-section {
+    background: linear-gradient(180deg, #4B5665, var(--casino-slate-2));
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.bet-button {
+    background: linear-gradient(180deg, var(--CASINO-GOLD-LITE), var(--CASINO-GOLD));
+    color: var(--CASINO-WHITE);
+    font-weight: bold;
+    transition: background-color .25s ease,
+    transform .12s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.bet-button:hover {
+    background: linear-gradient(180deg, var(--CASINO-GOLD), var(--CASINO-GOLD-DARK));
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+#diceDenErrorDisplay {
+    white-space: pre-line;
+}
+
+.trophy-icon {
+    width: 40px !important;
+    height: 40px !important;
+}
+
+.winnings-card {
+    min-height: 217px;
+}
+
+.custom-main-container {
+    min-height: 60vh;
+}
+
+
+.stat-field {
+    background-color: var(--CASINO-SLATE-1);
+    color: var(--CASINO-GOLD);
+    font-weight: bold;
+    border: 2px solid var(--CASINO-GREY);
 }
