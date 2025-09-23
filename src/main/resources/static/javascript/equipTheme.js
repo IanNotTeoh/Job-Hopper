@@ -16,9 +16,6 @@ function activateTabFromQuery() {
     if (!tab) return;
     const tabMap = {
         'profile': '#v-pills-home',
-        'about': '#v-pills-profile',
-        'jobs': '#v-pills-messages',
-        'reviews': '#v-pills-settings',
         'themes': '#v-pills-themes'
     };
     const target = tabMap[tab];
@@ -59,10 +56,7 @@ document.querySelectorAll('[data-bs-toggle="pill"]').forEach(tabElement => {
         const id = event.target.getAttribute('href');
         const tabKey =
             id === '#v-pills-home' ? 'profile' :
-                id === '#v-pills-profile' ? 'about' :
-                    id === '#v-pills-messages' ? 'jobs' :
-                        id === '#v-pills-settings' ? 'reviews' :
-                            id === '#v-pills-themes' ? 'themes' : null;
+                id === '#v-pills-themes' ? 'themes' : null;
         if (tabKey) setTabParam(tabKey);
     });
 });

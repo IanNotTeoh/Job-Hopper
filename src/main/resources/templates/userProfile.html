@@ -47,15 +47,6 @@
                     <a aria-controls="v-pills-home" aria-selected="true"
                        class="nav-link active flex-fill text-center" data-bs-toggle="pill" href="#v-pills-home"
                        id="v-pills-home-tab" role="tab">Profile</a>
-                    <a aria-controls="v-pills-profile" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-profile"
-                       id="v-pills-profile-tab" role="tab">About Me</a>
-                    <a aria-controls="v-pills-messages" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-messages"
-                       id="v-pills-messages-tab" role="tab">Jobs Completed</a>
-                    <a aria-controls="v-pills-settings" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-settings"
-                       id="v-pills-settings-tab" role="tab">Reviews</a>
                     <a aria-controls="v-pills-themes" aria-selected="false" class="nav-link flex-fill text-center"
                        data-bs-toggle="pill" href="#v-pills-themes" id="v-pills-themes-tab"
                        role="tab" th:if="${showThemesTab}">Themes</a>
@@ -140,15 +131,6 @@
                         </div>
                     </div>
                     <!-- Other tabs -->
-                    <div aria-labelledby="v-pills-profile-tab" class="tab-pane card fade" id="v-pills-profile"
-                         role="tabpanel">
-                    </div>
-                    <div aria-labelledby="v-pills-messages-tab" class="tab-pane card fade" id="v-pills-messages"
-                         role="tabpanel">
-                    </div>
-                    <div aria-labelledby="v-pills-settings-tab" class="tab-pane card fade" id="v-pills-settings"
-                         role="tabpanel">
-                    </div>
                     <div aria-labelledby="v-pills-themes-tab" class="tab-pane fade" id="v-pills-themes" role="tabpanel">
                         <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
                             <div class="col d-flex justify-content-center" th:each="themeDTO : ${ownedThemes}">
