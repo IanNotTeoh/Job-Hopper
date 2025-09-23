@@ -1,11 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -42,13 +45,20 @@ public class U60018_point_shop_personalisation_step_defs {
     private UserService userService;
 
     @Autowired
+    private UserRepository userRepository;
+    @Autowired
     private SessionValidator sessionValidator;
 
     @Before("@point-shop-personalisation")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+    }
+
+    @After("@point-shop-personalisation")
+    public void cleanUp() {
+        userRepository.deleteAll();
     }
 
     @Given("I can see the navigation bar")

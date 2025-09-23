@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
@@ -46,8 +45,6 @@ class RenovationControllerAllIntegrationTest {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private RenovationRecordController renovationRecordController;
     @Autowired
     private RenovationService renovationService;
     @MockBean
@@ -125,7 +122,7 @@ class RenovationControllerAllIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNotNull(modelRecords);
-        Assertions.assertEquals(1L, modelRecords.getFirst().getRenovationId());
+        Assertions.assertEquals(userRecord.getRenovationId(), modelRecords.getFirst().getRenovationId());
         Assertions.assertEquals(modelRecords.getFirst().getName(), userRecord.getName());
         Assertions.assertEquals(modelRecords.getFirst().getDescription(), userRecord.getDescription());
     }
