@@ -10,3 +10,10 @@ body {
 .white-text {
     color: var(--CASINO-WHITE) !important;
 }
+
+.stat-field {
+    background-color: var(--CASINO-SLATE-1);
+    color: var(--CASINO-GOLD);
+    font-weight: bold;
+    border: 2px solid var(--CASINO-GREY);
+}
