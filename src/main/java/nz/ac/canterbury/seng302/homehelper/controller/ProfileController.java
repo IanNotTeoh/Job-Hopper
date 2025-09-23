@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.record.UserThemeRequest;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
@@ -14,6 +15,8 @@ import org.apache.tomcat.util.http.fileupload.FileUploadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,10 +24,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -444,19 +444,19 @@ public class ProfileController {
         return "updatePassword.html";
     }
 
-    @PostMapping("/theme/{userId}")
-    public String setUserTheme(@RequestParam Long themeId,
-                               @PathVariable("userId") Long userId) {
-        logger.info("POST /theme/{userId}");
+    @PostMapping("/theme")
+    public ResponseEntity<String> setUserTheme(@RequestBody UserThemeRequest userThemeRequest) {
+        logger.info("POST /theme");
 
-        UserProfile user = userService.getUserById(userId).orElse(null);
-        Theme newActiveTheme = themeService.getThemeById(themeId).orElse(null);
+        UserProfile user = userService.getUserById(userThemeRequest.userId()).orElse(null);
+        Theme newActiveTheme = themeService.getThemeById(userThemeRequest.themeId()).orElse(null);
 
-        if (themeService.doesUserOwnTheme(user, newActiveTheme)) {
+        if (user != null && newActiveTheme != null && themeService.doesUserOwnTheme(user, newActiveTheme)) {
             user.setActiveTheme(newActiveTheme);
             userService.updateUser(user);
+            return ResponseEntity.ok(newActiveTheme.getStylePath());
         }
-        return "updatePassword.html";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid theme");
     }
 
     /**
