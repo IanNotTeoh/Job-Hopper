@@ -107,8 +107,7 @@ public class LuckyWarrenService {
                 matchedNumbersCount,
                 multiplier,
                 rawWinnings,
-                appliedWinnings,
-                "Note: your final winnings are floored to 2 decimal places."
+                appliedWinnings
         );
     }
 
