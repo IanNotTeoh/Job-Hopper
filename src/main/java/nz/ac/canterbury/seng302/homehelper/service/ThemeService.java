@@ -89,10 +89,9 @@ public class ThemeService {
             return null;
         } else {
             List<Theme> themes = userProfile.getThemes();
-            List<UserThemeDTO> dtos = themes.stream()
+            return themes.stream()
                     .map(theme -> new UserThemeDTO(theme, userProfile.getActiveTheme()))
                     .toList();
-            return dtos;
         }
     }
 }
