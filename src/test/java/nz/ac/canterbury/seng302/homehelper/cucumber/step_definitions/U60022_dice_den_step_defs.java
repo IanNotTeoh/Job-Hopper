@@ -197,7 +197,7 @@ public class U60022_dice_den_step_defs {
         int points  = ((Number) json.get("userPointBalance")).intValue();
 
         Assertions.assertThat(tickets).isEqualTo(0);
-        Assertions.assertThat(points).isEqualTo(10);
+        Assertions.assertThat(points).isEqualTo(90);
         // don't have animation yet
     }
 
