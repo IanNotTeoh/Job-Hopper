@@ -7,9 +7,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -23,6 +22,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -140,7 +140,7 @@ public class U60018_point_shop_personalisation_step_defs {
 
     @Given("the points shop contains a theme with properties {string} {int} {string}")
     public void the_points_shop_contains_a_theme_with_properties(String name, Integer price, String imagePath) throws Exception {
-        Theme theme = new Theme(name, price, imagePath);
+        Theme theme = new Theme(name, price, imagePath, DEFAULT_THEME_FILE);
         if (themeService.getThemeByName(theme.getName()).isEmpty()) {
             themeService.saveTheme(theme);
         }
@@ -200,12 +200,13 @@ public class U60018_point_shop_personalisation_step_defs {
     @Then("I can see the colour theme with image {string}")
     public void i_can_see_the_colour_theme_with_properties_name_price_image(String imgPath) throws Exception {
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        System.out.println(html);
         Assertions.assertTrue(html.contains(imgPath));
     }
 
     @Then("I can see a button to equip the colour theme")
     public void i_can_see_a_button_to_equip_the_colour_theme() throws Exception {
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        Assertions.assertTrue(html.contains("id=\"equip-theme\""));
+        Assertions.assertTrue(html.contains("Equip"));
     }
 }

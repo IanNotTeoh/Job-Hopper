@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -59,9 +60,9 @@ class PointsShopControllerIntegrationTest {
 
     void initialiseThemes() {
         List<Theme> themesToAdd = new ArrayList<>();
-        themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png"));
-        themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png"));
-        themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png"));
+        themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE));
+        themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png", DEEP_OCEAN_THEME_FILE));
+        themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png", STRAWBERRY_THEME_FILE));
 
         for (Theme theme : themesToAdd) {
             if (themeService.getThemeByName(theme.getName()).isEmpty()) {

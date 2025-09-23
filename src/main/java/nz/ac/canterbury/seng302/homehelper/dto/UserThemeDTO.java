@@ -13,8 +13,8 @@ public class UserThemeDTO {
     private Boolean isActive;
 
     public UserThemeDTO(Theme theme, Theme userActiveTheme) {
-        this.themeImagePath = theme.getImagePath();
-        this.themeId = theme.getId();
+        this.themeImagePath = theme != null ? theme.getImagePath() : "/images/Default.png";
+        this.themeId = theme != null ? theme.getId() : 1L;
         Long activeThemeId = userActiveTheme != null ? userActiveTheme.getId() : 1L;
         this.isActive = activeThemeId.equals(themeId);
     }
