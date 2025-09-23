@@ -74,3 +74,9 @@ Scenario: AC18 - Loading lucky warren page
   Given I am on the Rabbit Hole page
   When I click on the Lucky Warren game card
   Then I am taken to the Lucky Warren page
+
+Scenario: AC22 - Floored winnings message
+  Given I am on the Rabbit Hole page
+  When I click on the Lucky Warren game card
+  And I am taken to the Lucky Warren page
+  Then I can see a message informing me that my "Final winnings are floored"

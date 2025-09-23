@@ -301,4 +301,11 @@ public class U60021_lucky_warren_step_defs {
         validWagerResponse = objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
         this.drawnNumbers = validWagerResponse.drawnSystemNumbers();
     }
+
+    //AC22
+    @Then("I can see a message informing me that my {string}")
+    public void i_can_see_message_of_floored_winnings(String flooredWinningsMessage) throws UnsupportedEncodingException {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertThat(responseJson.contains(flooredWinningsMessage)).isTrue();
+    }
 }
