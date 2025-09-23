@@ -15,6 +15,8 @@ const ticketBalance = document.getElementById("ticketBalance");
 const token = document.querySelector('meta[name="_csrf"]').content;
 const header = document.querySelector('meta[name="_csrf_header"]').content;
 let currentGameId = null;
+let hasMadeBet = false;
+let hasMadeSelection = false;
 
 document.addEventListener("DOMContentLoaded", function () {
     lockGrid(true)
@@ -27,7 +29,11 @@ async function handleTileClick(btn, buttonNumber) {
     cashoutButton.disabled = true;
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
-
+    hasMadeSelection = true;
+    if (hasMadeBet) {
+        hideBetFormAndActivateCashoutDisplay();
+        betButton.disabled = false;
+    }
     try {
         const url = prefix + "/carrot-wager/" + currentGameId + "/click";
         const res = await fetch(url, {
@@ -103,6 +109,7 @@ function resetGridUI() {
     betButton.disabled = false;
     cashoutButton.disabled = false;
     hideCashoutFormAndShowBetForm();
+    hasMadeBet = false;
 }
 
 function revealSingle(btn, isBomb) {
@@ -175,6 +182,8 @@ function hideCashoutFormAndShowBetForm() {
     wagerForm.classList.remove("d-none");
     carrotCacheStatus.textContent = "";
     cashoutForm.classList.add("d-none");
+    hasMadeBet = false;
+    hasMadeSelection = false;
 }
 
 function validateCarrotCacheWager(rawWagerText) {
@@ -252,11 +261,14 @@ async function submitWagerRequest() {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
+            hasMadeBet = true;
+            if (hasMadeSelection) {
+                hideBetFormAndActivateCashoutDisplay();
+                betButton.disabled = false;
+            }
             carrotWagerInput.value = "";
             currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
-            hideBetFormAndActivateCashoutDisplay();
-            betButton.disabled = false;
             lockGrid(false)
         }
     } catch (err) {
@@ -295,6 +307,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
     // call to backend to cashout
     try {
         betButton.disabled = true;
+        cashoutButton.disabled = true;
 
         const url = prefix + "/carrot-wager/cashout/" + currentGameId;
         const res = await fetch(url, {
