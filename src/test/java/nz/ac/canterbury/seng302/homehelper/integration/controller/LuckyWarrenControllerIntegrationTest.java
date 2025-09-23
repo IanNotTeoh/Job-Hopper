@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -168,18 +169,21 @@ class LuckyWarrenControllerIntegrationTest {
         String responseJson = wagerForUser(wagerAmount, user.getUid(), userSelectedNumbers).getResponse().getContentAsString();
         ValidLuckyWarrenWagerResponse validWagerResponse =
                 objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
-
         Assertions.assertThat(validWagerResponse).isNotNull();
 
-        BigDecimal multiplier = validWagerResponse.multiplier();
-        BigDecimal rawWinnings = validWagerResponse.rawWinnings();
-        BigDecimal appliedWinnings = validWagerResponse.appliedWinnings();
+        UserProfile userAfter = userRepository.findById(user.getUid()).orElseThrow();
+        BigDecimal pointsAfter = userAfter.getPoints();
 
-        BigDecimal calculatedRawWinnings = multiplier.multiply(wagerAmount).setScale(2, RoundingMode.FLOOR);
-        Assertions.assertThat(calculatedRawWinnings).isEqualTo(rawWinnings);
-        Assertions.assertThat(calculatedRawWinnings.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR)).isEqualTo(appliedWinnings);
+        assertEquals(0, validWagerResponse.userPointBalance().compareTo(pointsAfter));
 
-        BigDecimal userPointAfter = pointsBefore.add(appliedWinnings);
-        Assertions.assertThat(userPointAfter).isEqualTo(validWagerResponse.userPointBalance());
+        // points change
+        BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(2, RoundingMode.FLOOR);
+        BigDecimal responseDifference = validWagerResponse.userPointBalance()
+                .subtract(pointsBefore).setScale(2, RoundingMode.FLOOR);
+        assertEquals(0, difference.compareTo(responseDifference));
+
+        // ticket decrement
+        Assertions.assertThat(validWagerResponse.userTicketBalance()).isEqualTo(0L);
+        Assertions.assertThat(userAfter.getTicketBalance()).isEqualTo(0L);
     }
 }

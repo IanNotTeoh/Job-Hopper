@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LuckyWarrenServiceTest {
@@ -50,6 +50,15 @@ class LuckyWarrenServiceTest {
         when(dailyTicketService.getUserTicketBalance(anyLong())).thenReturn(2L);
 
         luckyWarrenService = Mockito.spy(new LuckyWarrenService(pointsService, dailyTicketService, userService));
+
+        when(pointsService.getUserPoints(anyLong()))
+                .thenAnswer(inv -> validUser.getPoints());
+
+        doAnswer(mock -> {
+            BigDecimal amount = mock.getArgument(10);
+            validUser.setPoints(validUser.getPoints().add(amount));
+            return null;
+        }).when(pointsService).changeUserPoints(anyLong(), any(BigDecimal.class));
     }
 
     static Stream<Arguments> rangeOfValidSelectedNumbers() {
@@ -71,7 +80,7 @@ class LuckyWarrenServiceTest {
         LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(wagerAmount, 1L, userSelectedNumbers);
         ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
         Assertions.assertNotNull(validWagerResponse);
-        Assertions.assertEquals(10,validWagerResponse.drawnSystemNumbers().size());
+        Assertions.assertEquals(10, validWagerResponse.drawnSystemNumbers().size());
     }
 
     /**
@@ -85,43 +94,43 @@ class LuckyWarrenServiceTest {
                         List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
                         List.of(15, 8, 22, 3, 19, 10, 5, 2, 1, 7),
                         List.of(1, 2, 3, 5, 7, 8, 10),
-                        7, new BigDecimal("5"), new BigDecimal("250"), new BigDecimal("200")
+                        7, new BigDecimal("200")
                 ),
                 Arguments.of(
                         List.of(4, 5, 6),
                         List.of(4, 9, 11, 22, 30, 5, 27, 14, 33, 6),
                         List.of(4, 5, 6),
-                        3, new BigDecimal("3"), new BigDecimal("150"), new BigDecimal("100")
+                        3, new BigDecimal("100")
                 ),
                 Arguments.of(
                         List.of(23, 34, 1, 3, 6, 17),
                         List.of(40, 6, 17, 18, 21, 1, 3, 14, 8, 9),
                         List.of(1, 3, 6, 17),
-                        4, new BigDecimal("1"), new BigDecimal("50"), new BigDecimal("0")
+                        4, new BigDecimal("0")
                 ),
                 Arguments.of(
                         List.of(32, 3, 1),
                         List.of(2, 3, 4, 11, 15, 28, 39, 32, 19, 1),
                         List.of(32, 3, 1),
-                        3, new BigDecimal("3"), new BigDecimal("150"), new BigDecimal("100")
+                        3, new BigDecimal("100")
                 ),
                 Arguments.of(
                         List.of(8, 29, 10),
                         List.of(12, 18, 29, 8, 10, 24, 30, 31, 33, 37),
                         List.of(8, 29, 10),
-                        3, new BigDecimal("3"), new BigDecimal("150"), new BigDecimal("100")
+                        3, new BigDecimal("100")
                 ),
                 Arguments.of(
                         List.of(5, 20),
                         List.of(7, 12, 18, 22, 5, 24, 30, 35, 37, 40),
                         List.of(5),
-                        1, new BigDecimal("0.1"), new BigDecimal("5.0"), new BigDecimal("-45.0")
+                        1, new BigDecimal("-45.0")
                 ),
                 Arguments.of(
                         List.of(6, 9, 17, 40, 2),
                         List.of(6, 9, 2, 12, 15, 20, 21, 23, 25, 30),
                         List.of(6, 9, 2),
-                        3, new BigDecimal("0.5"), new BigDecimal("25"), new BigDecimal("-25")
+                        3, new BigDecimal("-25")
                 )
         );
     }
@@ -132,25 +141,21 @@ class LuckyWarrenServiceTest {
                                                          List<Integer> systemDrawnNumbers,
                                                          List<Integer> matchedNumbers,
                                                          int matchedCount,
-                                                         BigDecimal multiplier,
-                                                         BigDecimal rawWinnings,
                                                          BigDecimal appliedWinnings) {
         BigDecimal wagerAmount = new BigDecimal("50");
         LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(wagerAmount, 1L, userSelectedNumbers);
+        BigDecimal pointsBefore = pointsService.getUserPoints(1L);
         when(luckyWarrenService.drawSystemNumbers()).thenReturn(systemDrawnNumbers);
 
         ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
         Assertions.assertNotNull(validWagerResponse);
 
         Assertions.assertEquals(matchedNumbers, validWagerResponse.matchedNumbers());
-        Assertions.assertEquals(matchedCount, validWagerResponse.matchedNumbersCount());
+        Assertions.assertEquals(matchedCount, validWagerResponse.matchedNumbers().size());
 
-        Assertions.assertEquals(multiplier.setScale(2, RoundingMode.FLOOR),
-                validWagerResponse.multiplier().setScale(2, RoundingMode.FLOOR));
+        BigDecimal pointsAfter = validUser.getPoints();
 
-        Assertions.assertEquals(rawWinnings.setScale(2, RoundingMode.FLOOR),
-                validWagerResponse.rawWinnings().setScale(2, RoundingMode.FLOOR));
-        Assertions.assertEquals(appliedWinnings.setScale(2, RoundingMode.FLOOR),
-                validWagerResponse.appliedWinnings().setScale(2, RoundingMode.FLOOR));
+        BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(2, RoundingMode.FLOOR);
+        Assertions.assertEquals(appliedWinnings.setScale(2, RoundingMode.FLOOR), difference);
     }
 }

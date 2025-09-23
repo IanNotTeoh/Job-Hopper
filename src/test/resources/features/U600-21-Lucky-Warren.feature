@@ -48,26 +48,24 @@ Scenario: AC9: Blue Sky Scenario
     When I select numbers "<selections>"
     And I start the game
     Then I see <matchCount> matches
-    And the multiplier is <multiplier>
-    And the raw winnings are <rawWinnings> and the applied winnings are <appliedWinnings>
+    And my calculated winnings are <appliedWinnings>
     Examples:
-      | selections                       | drawn                                  | matchCount | multiplier | rawWinnings | appliedWinnings |
-      | [1,2,3,4,5,6,7,8,9,10]          | [15,8,22,3,19,10,5,2,1,7]              | 7          | 5          | 250         | 200             |
-      | [4,5,6]                          | [4,9,11,22,30,5,27,14,33,6]            | 3          | 3          | 150         | 100             |
-      | [23,34,1,6,3,17]                 | [40,6,17,18,21,1,3,14,8,9]             | 4          | 1          | 50          | 0               |
-      | [6,9,17,40,2]                    | [6,9,2,12,15,20,21,23,25,30]           | 3          | 0.5        | 25          | -25             |
+      | selections                       | drawn                                  | matchCount | appliedWinnings |
+      | [1,2,3,4,5,6,7,8,9,10]           | [15,8,22,3,19,10,5,2,1,7]              | 7          | 200             |
+      | [4,5,6]                          | [4,9,11,22,30,5,27,14,33,6]            | 3          | 100             |
+      | [23,34,1,6,3,17]                 | [40,6,17,18,21,1,3,14,8,9]             | 4          | 0               |
+      | [6,9,17,40,2]                    | [6,9,2,12,15,20,21,23,25,30]           | 3          | -25             |
 
 
   Scenario Outline: AC17 - payout computed from wager and pay table multiplier
     Given the system will draw "<drawn>"
     When I select numbers "<selections>"
     And I start the game
-    Then the multiplier is <multiplier>
-    And the raw winnings are <rawWinnings> and the applied winnings are <appliedWinnings>
+    Then my calculated winnings are <appliedWinnings>
     Examples:
-      | selections             | drawn                                  | multiplier | rawWinnings | appliedWinnings |
-      | [5,20]                 | [7,12,18,22,5,24,30,35,37,40]          | 0.1        | 5           | -45             |
-      | [8,29,10]              | [12,18,29,8,10,24,30,31,33,37]         | 3          | 150         | 100             |
+      | selections             | drawn                                 | appliedWinnings |
+      | [5,20]                 | [7,12,18,22,5,24,30,35,37,40]         | -45             |
+      | [8,29,10]              | [12,18,29,8,10,24,30,31,33,37]        | 100             |
 
 
 Scenario: AC18 - Loading lucky warren page

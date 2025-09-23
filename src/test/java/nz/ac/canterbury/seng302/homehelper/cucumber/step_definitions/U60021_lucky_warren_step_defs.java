@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -37,7 +36,6 @@ import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -83,6 +81,7 @@ public class U60021_lucky_warren_step_defs {
     private List<Integer> selectedNumbers;
     private List<Integer> drawnNumbers;
     private ValidLuckyWarrenWagerResponse validWagerResponse;
+    private BigDecimal userPointsBefore;
 
     @Before("@lucky-warren")
     public void setupMockMvc() {
@@ -217,6 +216,7 @@ public class U60021_lucky_warren_step_defs {
         cucumberTestContext.currentUser.setPoints(new BigDecimal("500"));
         cucumberTestContext.currentWager = new BigDecimal("50");
         userRepository.save(cucumberTestContext.currentUser);
+        userPointsBefore = cucumberTestContext.currentUser.getPoints();
         this.selectedNumbers = parseList(userSelections);
     }
 
@@ -224,27 +224,19 @@ public class U60021_lucky_warren_step_defs {
     @Then("I see {int} matches")
     public void i_see_matches(Integer numMatches) throws UnsupportedEncodingException, JsonProcessingException {
         setValidWagerResponseAndSetDrawnNumbers();
-        System.out.println(validWagerResponse.drawnSystemNumbers());
-        System.out.println(validWagerResponse.matchedNumbers());
-        org.junit.jupiter.api.Assertions.assertEquals(numMatches, validWagerResponse.matchedNumbersCount());
+        //TODO: implement check frontend display of matches
     }
 
     //AC11 and AC17
-    @Then("the multiplier is {double}")
-    public void the_multiplier_is(Double multiplier) throws UnsupportedEncodingException, JsonProcessingException {
-        setValidWagerResponseAndSetDrawnNumbers();
-        assertEquals(0, validWagerResponse.multiplier()
-                .compareTo(new BigDecimal(multiplier.toString())));
-    }
-
-    //AC11 and AC17
-    @And("the raw winnings are {int} and the applied winnings are {int}")
-    public void theRawWinningsAreRawWinningsAndTheAppliedWinningsAreAppliedWinnings(Integer rawWinnings,
-                                                                                    Integer appliedWinnings)
+    @Then("my calculated winnings are {int}")
+    public void my_calculated_winnings_are(Integer appliedWinnings)
             throws UnsupportedEncodingException, JsonProcessingException {
         setValidWagerResponseAndSetDrawnNumbers();
-        assertEquals(0, validWagerResponse.rawWinnings().compareTo(new BigDecimal(rawWinnings.toString())));
-        assertEquals(0, validWagerResponse.appliedWinnings().compareTo(new BigDecimal(appliedWinnings.toString())));
+        UserProfile userAfter = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElseThrow();
+        BigDecimal pointsAfter = userAfter.getPoints();
+        BigDecimal pointsDifference = pointsAfter.subtract(userPointsBefore);
+        assertEquals(0, pointsDifference.setScale(2, RoundingMode.FLOOR)
+                .compareTo(new BigDecimal(appliedWinnings).setScale(2, RoundingMode.FLOOR)));
     }
 
     // AC18

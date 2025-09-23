@@ -53,8 +53,6 @@ public class LuckyWarrenController {
         }
         try {
             ValidLuckyWarrenWagerResponse outcome = luckyWarrenService.playRound(wagerRequest);
-            logger.info("Lucky Warren result - {} matched numbers giving {} multiplier and {} winnings",
-                    outcome.matchedNumbers(), outcome.multiplier(), outcome.rawWinnings());
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {
             logger.warn("Error playing Lucky Warren occurred: {}", e.getMessage());

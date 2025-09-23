@@ -95,7 +95,7 @@ public class LuckyWarrenService {
             pointsService.changeUserPoints(userId, rawWinnings);
         }
 
-        BigDecimal appliedWinnings = rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
+        rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
         BigDecimal newUserPointBalance = pointsService.getUserPoints(userId);
         Long updatedTickets = dailyTicketService.getUserTicketBalance(userId);
 
@@ -103,11 +103,7 @@ public class LuckyWarrenService {
                 newUserPointBalance,
                 updatedTickets,
                 drawnNumbers,
-                matchedNumbers,
-                matchedNumbersCount,
-                multiplier,
-                rawWinnings,
-                appliedWinnings
+                matchedNumbers
         );
     }
 
