@@ -22,13 +22,14 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60018_point_shop_personalisation_step_defs {
@@ -207,5 +208,31 @@ public class U60018_point_shop_personalisation_step_defs {
     public void i_can_see_a_button_to_equip_the_colour_theme() throws Exception {
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         Assertions.assertTrue(html.contains("id=\"equip-theme\""));
+    }
+
+    @Given("I have enough points for a ticket")
+    public void canAffordTicket() {
+        cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(500));
+        userService.updateUser(cucumberTestContext.currentUser);
+    }
+
+    @When("I purchase a ticket")
+    public void ticketPurchaseHappens() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
+                        post("/buy/ticket/" + cucumberTestContext.currentUser.getUid()))
+                .andExpect(flash().attributeExists("openTicketTab"))
+                .andExpect(flash().attribute("openTicketTab", true))
+                .andExpect(status().isFound()).andReturn();
+    }
+
+    @Then("I see that my ticket amount has been updated")
+    public void ticketAmountHasBeenUpdated() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + +cucumberTestContext.currentUser.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("shop"))
+                .andExpect(status().isOk()).andReturn();
+
+        Assertions.assertEquals(1L, cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("tickets"));
+        Assertions.assertTrue(cucumberTestContext.currentMvcResult.getResponse().getContentAsString().contains("My Tickets: 1"));
     }
 }

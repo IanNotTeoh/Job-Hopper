@@ -88,7 +88,6 @@ public class PointsShopController {
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
             model.addAttribute("points", user.get().getPoints().setScale(2, RoundingMode.FLOOR));
-            model.addAttribute("points", user.get().getPoints());
             if (openTicketTab != null) {
                 model.addAttribute("openTicketTab", openTicketTab);
             }
@@ -165,6 +164,7 @@ public class PointsShopController {
                 userService.updateUser(currentUser);
             } else {
                 addErrorFields(redirectAttributes, errors);
+                redirectAttributes.addFlashAttribute("failedTicket", true);
             }
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
