@@ -1,5 +1,5 @@
 :root {
-    --PRIMARY: #915cbc;;
+    --PRIMARY: #915cbc;
     --SECONDARY: #ffffff;
     --DANGER: #bd0d0d;
     --BACKGROUND: #f7e3f6;
@@ -7,7 +7,7 @@
 
     --PRIMARY_BUTTON: #e8a3e5;
     --SECONDARY_BUTTON: #c8af53;
-    --SECONDARY_DARK_BUTTON: #b39d4a;;
+    --SECONDARY_DARK_BUTTON: #b39d4a;
     --CANCEL_BUTTON: #7a6f6f;
     --FOCUS_COLOUR: #5E9ED6;
 }
