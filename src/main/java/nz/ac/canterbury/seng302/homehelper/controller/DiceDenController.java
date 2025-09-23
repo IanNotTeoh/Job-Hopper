@@ -60,7 +60,7 @@ public class DiceDenController {
             DiceDenWagerResponse outcome = diceDenService.handleValidDiceDenRequest(wagerRequest);
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {
-            logger.warn("Error spinning the wheel occurred: {}", e.getMessage());
+            logger.warn("Error: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).body(new InvalidDiceDenWagerResponse(e.getMessage()));
         }
     }
