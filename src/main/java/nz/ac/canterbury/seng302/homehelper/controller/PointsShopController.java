@@ -164,6 +164,7 @@ public class PointsShopController {
                 userService.updateUser(currentUser);
             } else {
                 addErrorFields(redirectAttributes, errors);
+                redirectAttributes.addFlashAttribute("failedTicket", true);
             }
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");

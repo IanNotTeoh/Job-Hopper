@@ -137,7 +137,7 @@
                 </div>
                 <div class="alert alert-danger mt-2 w-100"
                      role="alert"
-                     th:if="${failedThemeId == null and purchaseErrorMessage != null and #strings.trim(purchaseErrorMessage) != ''}">
+                     th:if="${failedTicket != null and failedTicket == true and purchaseErrorMessage != null and #strings.trim(purchaseErrorMessage) != ''}">
                     <span th:utext="${purchaseErrorMessage}"></span>
                 </div>
             </div>

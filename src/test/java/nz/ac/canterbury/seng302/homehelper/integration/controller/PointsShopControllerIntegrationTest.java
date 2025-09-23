@@ -171,7 +171,8 @@ class PointsShopControllerIntegrationTest {
                 .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()))
                 .andExpect(flash().attributeExists("openTicketTab"))
                 .andExpect(flash().attribute("openTicketTab", true))
-                .andExpect(flash().attributeExists("purchaseErrorMessage"));
+                .andExpect(flash().attributeExists("purchaseErrorMessage"))
+                .andExpect(flash().attributeExists("failedTicket"));
 
         currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
