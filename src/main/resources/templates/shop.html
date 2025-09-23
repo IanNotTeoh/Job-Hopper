@@ -9,7 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/allRenovations.css}"/>
     <link rel="stylesheet" th:href="@{/css/pagination.css}">
     <link rel="stylesheet" th:href="@{/css/pointsShop.css}">
-    <script th:src="@{/javascript/buyThemesModal.js}"></script>
+    <script th:src="@{/javascript/buyModal.js}"></script>
 </head>
 
 <body class="no-x-overflow pb-5" id="pageWithNavbar">
@@ -100,7 +100,14 @@
                         <div class="modal-header">
                             <h5 class="modal-title" id="h5Title">Confirm purchase</h5>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body small text-muted pb-1">
+                            <span class="text-muted me-2 mb-1">Your current
+                                point
+                                balance:</span>
+                            <span
+                                  th:text="${points}">0</span>
+                        </div>
+                        <div class="modal-body pt-1">
                             Are you sure you want to buy
                             "<span class="product-name fw-semibold"></span>" for
                             <span class="product-cost"></span> points?
