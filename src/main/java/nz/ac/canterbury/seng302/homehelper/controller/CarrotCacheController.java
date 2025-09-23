@@ -108,6 +108,24 @@ public class CarrotCacheController {
     }
 
     @PostMapping("carrot-wager/cashout/{gameId}")
-    public ResponseEntity<ValidCarrotWagerCashoutRequest> cashoutCarrotCache(@PathVariable UUID gameId, @RequestBody ValidCarrotWagerCashoutRequest request) {
+    public ResponseEntity<CarrotCacheClickResponse> cashoutCarrotCache(@PathVariable UUID gameId,
+                                                                             @RequestBody ValidCarrotWagerCashoutRequest request) {
+        logger.info("POST /carrot-wagercashout/{}", gameId);
+        CarrotGame game = null;
+        try {
+            game = carrotCacheSessionService.getCarrotCacheSession(gameId);
+        } catch (Exception e) {
+            logger.warn("Game not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorClickResponse("Game not found"));
+        }
+        assert game != null;
+        Long ownerId = game.getConnectedUser().getUid();
+        boolean loggedIn = sessionValidator.isUserLoggedIn(ownerId);
+        if (!loggedIn) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorClickResponse("Please login first"));
+        }
+
+        CarrotCacheClickResponse outcome = carrotCacheSessionService.handleGameWon(game);
+        return ResponseEntity.ok(outcome);
     }
 }

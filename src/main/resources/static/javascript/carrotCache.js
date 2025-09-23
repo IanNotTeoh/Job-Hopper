@@ -283,7 +283,7 @@ wagerForm.addEventListener('submit', async (event) => {
         await submitWagerRequest();
     }
 })
-wagerForm.addEvenListener('cashout', async (event) => {
+document.getElementById("cashoutButton").addEventListener("click", async (event) => {
     event.preventDefault();
     hideCarrotCacheError();
 
@@ -303,7 +303,11 @@ wagerForm.addEvenListener('cashout', async (event) => {
                 gameId: currentGameId
             })
         });
-        const carrotCacheWagerResponse = await res.json();
+        const cashoutResponse = await res.json();
+        const pointValue = Number(cashoutResponse.userPointBalance) || 0;
+        navbarPointDisplay.textContent = pointValue.toFixed(0);
+        pointBalance.textContent = pointValue.toFixed(0);
+
     } catch (err) {
         //todo
     }
