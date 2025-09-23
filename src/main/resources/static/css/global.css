@@ -684,6 +684,7 @@ span.requiredText {
 
 .ticket-icon,
 .coin-icon,
+.trophy-icon,
 .bi-info-circle-fill {
     color: var(--CASINO-GOLD-LITE) !important;
 }
