@@ -10,6 +10,8 @@ const ticketBalance = document.getElementById("ticketBalance");
 const buttonContainer = document.getElementById("kenoGrid");
 const selectedButtons = new Set();
 const drawnSystemNumbers= new Set();
+const matchedNumbers = new Set();
+const message = "";
 const MAX_SELECTION_NUMBER = 10;
 import {animation} from "./luckyWarrenAnimation.js";
 
@@ -170,18 +172,23 @@ async function submitRequest() {
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
                 drawnSystemNumbers: Array.from(drawnSystemNumbers),
-                selectedNumbers: Array.from(selectedButtons)
+                matchedNumbers: Array.from(matchedNumbers),
+                selectedNumbers: Array.from(selectedButtons),
+                message: message
             })
         });
         const luckyWarrenWagerResponse = await res.json();
-        console.log("Full response:", luckyWarrenWagerResponse);
 
-        console.log("bing", luckyWarrenWagerResponse.drawnSystemNumbers)
-        animation(luckyWarrenWagerResponse.drawnSystemNumbers);
         if (!res.ok) {
             betButton.disabled = false;
             showLuckyWarrenError(luckyWarrenWagerResponse.errorMessage);
         } else {
+            animation(
+                luckyWarrenWagerResponse.drawnSystemNumbers,
+                luckyWarrenWagerResponse.matchedNumbers,
+                luckyWarrenWagerResponse.message,
+                luckyWarrenWagerResponse.selectedNumbers
+            );
             updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance,
                 luckyWarrenWagerResponse.userTicketBalance);
             betButton.disabled = false;

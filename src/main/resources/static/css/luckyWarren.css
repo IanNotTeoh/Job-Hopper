@@ -216,7 +216,7 @@ body {
     position: absolute;
     left: 50%;
     aspect-ratio: 1 / 1;
-    background: linear-gradient(180deg, #C89A2A, #A87F1E);
+    background: linear-gradient(180deg, #8a0202, #833734);
     color: white;
     border-radius: 10px;
     border: 2px solid #FFF6D1;
@@ -228,8 +228,12 @@ body {
     box-shadow: 2px 5px rgba(0,0,0,0.25), inset 0 0 3px rgba(255,255,255,0.25);
 }
 
+.gameCard.match {
+    background: linear-gradient(180deg, #11830b, #42783d);
+}
+
 .card-text {
-    font-size: 30vw;
+    font-size: 5vw;
     font-weight: bold;
     color: white;
     text-align: center;
@@ -247,4 +251,11 @@ body {
     opacity: 1;
     pointer-events: none;
     align-items: center;
+}
+
+#resultText {
+    font-size: 1vw;
+    color: white;
+    text-align: center;
+    opacity: 1;
 }

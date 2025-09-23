@@ -2,22 +2,31 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 
 const overlayEl = document.getElementById("animationOverlay");
 const cardsStage = document.getElementById('cards');
+const text = document.getElementById("resultText");
 
+let nonMatchedNumbers = [];
 let cards = []
 
-function createCards(selectedNumbers) {
-    for (let i = 0; i < selectedNumbers.length; i++) {
-        let card = document.createElement("div");
-        card.className = "gameCard";
+function createCards(drawnNumbers, matchedNumbers) {
+    function createCardsFromList(inputList, classString) {
+        for (let i = 0; i < inputList.length; i++) {
+            let card = document.createElement("div");
+            card.className = classString;
 
-        let text = document.createElement("div");
-        text.className = "cardText";
-        text.textContent = selectedNumbers[i];
-        card.appendChild(text);
+            let text = document.createElement("div");
+            text.className = "card-text";
+            text.textContent = inputList[i];
+            card.appendChild(text);
 
-        cardsStage.appendChild(card);
-        cards.push(card);
+            cardsStage.appendChild(card);
+            cards.push(card);
+        }
     }
+
+    nonMatchedNumbers = drawnNumbers.filter(num => !matchedNumbers.includes(num));
+    createCardsFromList(nonMatchedNumbers, "gameCard");
+    createCardsFromList(matchedNumbers, "gameCard match");
+
     return cards;
 }
 
@@ -29,19 +38,32 @@ function clearCards() {
     cards = [];
 }
 
-export function animation(selectedNumbers) {
-    createCards(selectedNumbers);
+export function animation(drawnNumbers, matchedNumbers, message, selectedButtons) {
+    createCards(drawnNumbers, matchedNumbers);
 
     const timeline = gsap.timeline({
         onStart: () => {
             overlayEl.style.display = "block"; // makes the animation layer visible
         },
         onComplete: () => {
-            // overlayEl.style.display = "none";
-            // clearCards(selectedNumbers);
+            overlayEl.style.display = "none";
+            clearCards(drawnNumbers);
+            text.textContent = message;
+
+            document.querySelectorAll(".btn-keno").forEach(btn => {
+                // Reset background to unselected
+                gsap.set(btn, { background: "linear-gradient(180deg, #4B5665, #46515F)" });
+
+                btn.setAttribute("aria-pressed", "false");
+            });
+
+            selectedButtons.clear();
         }
     })
     cards.forEach(card => {
+        const number = parseInt(card.textContent);
+        const btn = document.querySelector(`.btn-keno[data-number="${number}"]`);
+
         // 1. start offscreen at the bottom
         gsap.set(card, {
             xPercent: -50,
@@ -58,22 +80,32 @@ export function animation(selectedNumbers) {
             scale: 1,
             opacity: 1,
             y: window.innerHeight * 0.5,
-            duration: 1,
+            duration: 0.1,
             ease: "power2.out",
             rotation: 360
         })
 
             // 3. hold at top for 1 second
-            .to(card, {duration: 1})
+            .to(card, {
+                duration: 0.1,
+                onStart: () => {
+                    // update the button color when this card appears
+                    if (matchedNumbers.includes(number)) {
+                        gsap.to(btn, { background: "linear-gradient(180deg, #11830b, #42783d)", duration: 0.2 });
+                    } else {
+                        gsap.to(btn, { background: "linear-gradient(180deg, #8a0202, #833734)", duration: 0.2 });
+                    }
+                }
+            })
 
             // 4. fade/scale out or fly away
             .to(card, {
                 opacity: 0,
                 scale: 0.2,
                 y: -100,
-                duration: 0.5,
+                duration: 0.1,
                 ease: "power1.in",
-            });
+            })
     });
 }
 
