@@ -447,7 +447,9 @@ public class ProfileController {
     @PostMapping("/theme")
     public ResponseEntity<String> setUserTheme(@RequestBody UserThemeRequest userThemeRequest) {
         logger.info("POST /theme");
-
+        if (!sessionValidator.isUserLoggedIn(userThemeRequest.userId())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         UserProfile user = userService.getUserById(userThemeRequest.userId()).orElse(null);
         Theme newActiveTheme = themeService.getThemeById(userThemeRequest.themeId()).orElse(null);
 
