@@ -1,61 +1,26 @@
 gsap.registerPlugin(gsap.MotionPathPlugin)
 
-const buttonContainer = document.getElementById("kenoGrid");
-const overlayEl = document.getElementById("winOverlay");
-const winTextAnimationContainer = document.getElementById("winText");
+const overlayEl = document.getElementById("animationOverlay");
 const cardsStage = document.getElementById('cards');
 
 let cards = []
-export function animation(selectedNumbers) {
-    createCard(selectedNumbers)
-    spawnCards(selectedNumbers)
-    clearCards();
 
+function createCards(selectedNumbers) {
+    for (let i = 0; i < selectedNumbers.length; i++) {
+        let card = document.createElement("div");
+        card.className = "gameCard";
 
+        let text = document.createElement("div");
+        text.className = "cardText";
+        text.textContent = selectedNumbers[i];
+        card.appendChild(text);
 
-    gsap.set(winTextAnimationContainer, {
-        xPercent: -50,         // <-------- here is initiates the jackpot text
-        yPercent: -50,
-        transformOrigin: "50% 50%",
-        willChange: "transform"
-    })
-
-    const timeline = gsap.timeline({ // creates a gsap animation timeline
-        onStart: () => { // this runs code at the start of the animation timeline
-            overlayEl.style.display = "block"; // makes the jackpot animation layer visible
-            spawnCards(selectedNumbers); //spawn coins
-        },
-        onComplete: () => { // code runs once the timeline as a whole stops playing
-            overlayEl.style.display = "none";
-            clearCards(selectedNumbers);
-        }
-    })
-    timeline.fromTo(winTextAnimationContainer, // this here animates the jackpot text and rabbit
-        {scale: 0.1, opacity: 0},
-        {
-            scale: 1,
-            opacity: 1,
-            y: '-20vh',
-            duration: 100000000000,
-            rotation: 720,
-            ease: "elastic.out(1, 0.4)",
-            transformOrigin: "center center"
-        }
-    );
-
+        cardsStage.appendChild(card);
+        cards.push(card);
+    }
+    return cards;
 }
 
-function createCard(selectedNumbers) {
-    let card = document.createElement("div")
-    card.setAttribute("class", "gameCard")
-    cardsStage.appendChild(card)
-    cards.push(card);
-    return card
-}
-
-/**
- * For each coin in the list of coins on screen, kill their tween (animation) and then remove them from the html
- */
 function clearCards() {
     for (let card of cards) {
         gsap.killTweensOf(card);
@@ -64,20 +29,52 @@ function clearCards() {
     cards = [];
 }
 
+export function animation(selectedNumbers) {
+    createCards(selectedNumbers);
 
+    const timeline = gsap.timeline({
+        onStart: () => {
+            overlayEl.style.display = "block"; // makes the animation layer visible
+        },
+        onComplete: () => {
+            // overlayEl.style.display = "none";
+            // clearCards(selectedNumbers);
+        }
+    })
+    cards.forEach(card => {
+        // 1. start offscreen at the bottom
+        gsap.set(card, {
+            xPercent: -50,
+            yPercent: -50,
+            y: window.innerHeight + 100,
+            scale: 0.1,
+            opacity: 0,
+            rotation: 0,
+            transformOrigin: "center center"
+        });
 
-/**
- * for each coin in the list of coins, animate them
- */
-function spawnCards(selectedNumbers) {
-    for (let i = 0; i < selectedNumbers.length; i++) {
-        let card = createCard();
-        animateCard(card)
-    }
-}
+        // 2. animate up into view
+        timeline.to(card, {
+            scale: 1,
+            opacity: 1,
+            y: window.innerHeight * 0.5,
+            duration: 1,
+            ease: "power2.out",
+            rotation: 360
+        })
 
-function animateCard(card) {
-    gsap.set(card,{x: 100,y: 100, scale: 1})
+            // 3. hold at top for 1 second
+            .to(card, {duration: 1})
+
+            // 4. fade/scale out or fly away
+            .to(card, {
+                opacity: 0,
+                scale: 0.2,
+                y: -100,
+                duration: 0.5,
+                ease: "power1.in",
+            });
+    });
 }
 
 
