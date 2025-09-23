@@ -39,7 +39,8 @@
                         </div>
                         <div class="d-flex justify-content-start">
                             <p class="white-text d-flex align-items-center gap-2">
-                                <svg aria-hidden="true" class="ticket-icon" fill="none" height="20" stroke="currentColor"
+                                <svg aria-hidden="true" class="ticket-icon" fill="none" height="20"
+                                     stroke="currentColor"
                                      stroke-width="3" viewBox="0 0 64 64" width="20" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M58.13,37.74,16.62,54.46,14.69,49s4.08-2.13,2.74-5.84-6.19-2.9-6.19-2.9L9.35,34.64,51,18.21l2.06,4.87S48.62,25.79,50,29.63s6.25,2.94,6.25,2.94Z"/>
                                     <line stroke-dasharray="9 4" x1="18.5" x2="20.77" y1="31.04" y2="36.18"/>
@@ -70,17 +71,23 @@
 • Reveal all carrot tiles without a bomb for the max payout.">
                             <i class="bi bi-info-circle-fill casino-tooltip"></i>
                         </button>
+
                         <form class="position-relative" id="carrotCacheForm">
                             <label class="form-label h6 fw-semibold white-text" for="wagerAmount">Wager Amount</label>
                             <input class="form-control mb-2 w-100" id="wagerAmount"
                                    maxlength="1000" name="wagerAmount">
                             <button class="btn btn-primary bet-button w-100" id="carrotBetButton" type="submit">Bet
                             </button>
-                            <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheErrorDisplay"></div>
-                            <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none"
+                        </form>
+                        <form class="position-relative d-none" id="cashoutForm">
+                            <output aria-live="polite" class="alert alert-secondary mt-4 w-100"
                                     id="carrotCacheStatusDisplay"
                             ></output>
+                            <button class="btn btn-primary bet-button w-100" id="cashoutButton" type="submit">
+                                Cashout
+                            </button>
                         </form>
+                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheErrorDisplay"></div>
                     </div>
                 </div>
 
