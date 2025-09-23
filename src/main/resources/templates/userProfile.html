@@ -151,17 +151,19 @@
                     </div>
                     <div aria-labelledby="v-pills-themes-tab" class="tab-pane fade" id="v-pills-themes" role="tabpanel">
                         <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
-                            <div class="col d-flex justify-content-center" th:each="theme : ${ownedThemes}">
+                            <div class="col d-flex justify-content-center" th:each="themeDTO : ${ownedThemes}">
                                 <div class="card border-0 shadow-0 d-flex flex-column p-3">
                                     <div class="theme-image-container h-75">
                                         <img alt="Theme Pic"
                                              class="w-100 h-100 object-fit-contain rounded-top"
-                                             th:src="@{${theme != null ? theme.imagePath : '/images/Default.png'}}"/>
+                                             th:src="@{${themeDTO != null ? themeDTO.getThemeImagePath() : '/images/Default.png'}}"/>
                                     </div>
                                     <div class="card-body d-flex flex-column">
                                         <div class="mt-auto d-flex justify-content-center">
                                             <button class="btn custom-primary-button equip-theme-btn w-100"
-                                                    th:attr="data-theme-id=${theme.id}, data-user-id=${userId}"
+                                                    th:attr="data-theme-id=${themeDTO.getThemeId()}, data-user-id=${userId}"
+                                                    th:disabled="${themeDTO.getActive()}"
+                                                    th:text="${themeDTO.getActive()} ? 'Equipped' : 'Equip'"
                                                     type="button">
                                                 Equip
                                             </button>

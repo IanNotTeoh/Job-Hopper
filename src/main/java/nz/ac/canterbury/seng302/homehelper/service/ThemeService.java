@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.dto.UserThemeDTO;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.ThemeRepository;
@@ -74,6 +75,23 @@ public class ThemeService {
             return false;
         } else {
             return userProfile.getThemes().contains(theme);
+        }
+    }
+
+    /**
+     * Returns a list of user owned themes in the form of {@link UserThemeDTO} for ease of display for model attributes
+     *
+     * @param userProfile the user
+     * @return a list of {@link UserThemeDTO} for the user owned themes
+     */
+    public List<UserThemeDTO> getUserThemeDTOs(UserProfile userProfile) {
+        if (userProfile == null) {
+            return null;
+        } else {
+            List<Theme> themes = userProfile.getThemes();
+            return themes.stream()
+                    .map(theme -> new UserThemeDTO(theme, userProfile.getActiveTheme()))
+                    .toList();
         }
     }
 }

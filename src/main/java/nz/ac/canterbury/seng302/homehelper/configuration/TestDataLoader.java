@@ -87,6 +87,7 @@ public class TestDataLoader {
      */
     private void createThemes() {
         List<Theme> themesToAdd = new ArrayList<>();
+        themesToAdd.add(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE));
         themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE));
         themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png", DEEP_OCEAN_THEME_FILE));
         themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png", STRAWBERRY_THEME_FILE));
@@ -96,7 +97,6 @@ public class TestDataLoader {
         themesToAdd.add(new Theme("Royal", 50, "/images/Royal.png", ROYAL_THEME_FILE));
         themesToAdd.add(new Theme("Slay", 100, "/images/Slay.png", SLAY_THEME_FILE));
         themesToAdd.add(new Theme("Snow", 50, "/images/Snow.png", SNOW_THEME_FILE));
-        themesToAdd.add(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE));
 
         for (Theme theme : themesToAdd) {
             if (themeService.getThemeByName(theme.getName()).isEmpty()) {
