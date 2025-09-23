@@ -115,7 +115,7 @@ public class CarrotCacheController {
      * @return a response entity containing a {@link CarrotCacheClickResponse} indicating the cashout outcome,
      *         or an error response if the game is not found or the user is unauthorized
      */
-    @PostMapping("carrot-wager/cashout/{gameId}")
+    @PostMapping("/carrot-wager/cashout/{gameId}")
     public ResponseEntity<CarrotCacheClickResponse> cashoutCarrotCache(@PathVariable UUID gameId) {
         logger.info("POST /carrot-wagercashout/{}", gameId);
         CarrotGame game = null;
