@@ -38,8 +38,8 @@ Feature: Dice Den
   Scenario: AC8 - No Tickets, Cannot Roll
     Given I have 0 tickets
     When I click the Roll button
-    Then the roll is blocked, and I see an error message similar to “You need at least 1 ticket to roll”
-
+    Then the roll is blocked, and I see an error message similar to "You need at least 1 ticket to play"
+#this fails
   Scenario: AC9 - Roll Execution With Tickets and Points
     Given I have at least 1 ticket and have selected a wagered point amount that is less than or equal to my current point balance
     When I click the Roll button

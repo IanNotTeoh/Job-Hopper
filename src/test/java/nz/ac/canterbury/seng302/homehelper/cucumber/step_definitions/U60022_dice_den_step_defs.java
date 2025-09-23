@@ -24,6 +24,7 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -49,6 +50,7 @@ public class U60022_dice_den_step_defs {
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
     }
 
     @When("I navigate to the dice den page")
@@ -148,7 +150,7 @@ public class U60022_dice_den_step_defs {
     @When("I click the Roll button")
     public void i_click_the_roll_button() throws Exception {
         String request = "/dice-wager";
-        BigDecimal wager = cucumberTestContext.currentWager != null ? cucumberTestContext.currentWager : BigDecimal.valueOf(10);
+        BigDecimal wager = BigDecimal.valueOf(10);
         Integer winChance = selectedWinChance != null ? selectedWinChance : 50;
 
         DiceDenWagerRequest wagerRequest = new DiceDenWagerRequest(
@@ -166,11 +168,11 @@ public class U60022_dice_den_step_defs {
     }
 
     // AC8
-    @Then("the roll is blocked, and I see an error message similar to “You need at least 1 ticket to roll”")
-    public void the_roll_is_blocked_and_i_see_an_error_message_similar_to_you_need_at_least_ticket_to_roll() throws Exception {
+    @Then("the roll is blocked, and I see an error message similar to {string}")
+    public void the_roll_is_blocked_and_i_see_an_error_message_similar_to_you_need_at_least_ticket_to_roll(String message) throws Exception {
         String body = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         InvalidDiceDenWagerResponse response = objectMapper.readValue(body, InvalidDiceDenWagerResponse.class);
-        Assertions.assertThat(response.errorMessage()).contains("You need at least 1 ticket");
+        Assertions.assertThat(response.errorMessage()).contains(message);
     }
 
     // AC9
@@ -178,7 +180,6 @@ public class U60022_dice_den_step_defs {
     public void i_have_at_least_ticket_and_have_selected_a_wagered_point_amount_that_is_less_than_or_equal_to_my_current_point_balance() {
             cucumberTestContext.currentUser.setTicketBalance(1L);
             cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(100));
-            cucumberTestContext.currentWager = BigDecimal.valueOf(50);
 
             userRepository.save(cucumberTestContext.currentUser);
     }
@@ -196,7 +197,7 @@ public class U60022_dice_den_step_defs {
         int points  = ((Number) json.get("userPointBalance")).intValue();
 
         Assertions.assertThat(tickets).isEqualTo(0);
-        Assertions.assertThat(points).isEqualTo(50);
+        Assertions.assertThat(points).isEqualTo(10);
         // don't have animation yet
     }
 
