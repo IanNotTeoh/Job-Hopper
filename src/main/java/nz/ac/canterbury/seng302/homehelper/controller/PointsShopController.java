@@ -34,7 +34,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addError
 @Controller
 public class PointsShopController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
-    public static final int THEME_COST = 500;
+    public static final int TICKET_COST = 500;
     private final UserService userService;
     private final SessionValidator sessionValidator;
     private final PurchaseValidator purchaseValidator;
@@ -91,7 +91,7 @@ public class PointsShopController {
             if (openTicketTab != null) {
                 model.addAttribute("openTicketTab", openTicketTab);
             }
-            logger.info("GET /shop/" + userId);
+            logger.info("GET /shop/{}", userId);
             return "shop";
         }
         return REDIRECT_LOGIN;
@@ -157,9 +157,9 @@ public class PointsShopController {
 
         UserProfile currentUser = userService.getUserById(userId).orElse(null);
         if (currentUser != null) {
-            errors = purchaseValidator.validateFunds(THEME_COST, currentUser.getPoints(), errors);
+            errors = purchaseValidator.validateFunds(TICKET_COST, currentUser.getPoints(), errors);
             if (errors.isEmpty()) {
-                currentUser.setPoints(currentUser.getPoints().subtract(BigDecimal.valueOf(THEME_COST)));
+                currentUser.setPoints(currentUser.getPoints().subtract(BigDecimal.valueOf(TICKET_COST)));
                 dailyTicketService.grantOneTicketToUser(userId);
                 userService.updateUser(currentUser);
             } else {
