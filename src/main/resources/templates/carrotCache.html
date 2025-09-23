@@ -74,11 +74,13 @@
 
                         <form class="position-relative" id="carrotCacheForm">
                             <label class="form-label h6 fw-semibold white-text" for="wagerAmount">Wager Amount</label>
+                            <p class="floor-wins-msg">Note: Final winnings are floored.</p>
                             <input class="form-control mb-2 w-100" id="wagerAmount"
                                    maxlength="1000" name="wagerAmount">
                             <button class="btn btn-primary bet-button w-100" id="carrotBetButton" type="submit">Bet
                             </button>
                         </form>
+
                         <form class="position-relative d-none" id="cashoutForm">
                             <output aria-live="polite" class="alert alert-secondary mt-4 w-100"
                                     id="carrotCacheStatusDisplay"
