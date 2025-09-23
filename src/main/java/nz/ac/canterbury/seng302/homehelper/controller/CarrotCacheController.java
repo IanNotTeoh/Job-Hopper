@@ -132,7 +132,7 @@ public class CarrotCacheController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorClickResponse("Please login first"));
         }
 
-        CarrotCacheClickResponse outcome = carrotCacheSessionService.handleGameWon(game);
+        CarrotCacheClickResponse outcome = carrotCacheSessionService.handleGameWon(game, true);
         return ResponseEntity.ok(outcome);
     }
 }

@@ -4,6 +4,7 @@ const cashoutForm = document.getElementById("cashoutForm");
 const cashoutButton = document.getElementById("cashoutButton");
 const carrotCacheStatus = document.getElementById("carrotCacheStatusDisplay");
 const carrotCacheErrorDisplay = document.getElementById("carrotCacheErrorDisplay");
+const carrotCacheResult = document.getElementById("carrotCacheResult");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const carrotWagerInput = document.getElementById("wagerAmount");
@@ -71,17 +72,21 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
     if (payload.status === "WON") {
         revealBoard(payload.revealedTiles);
         hideCarrotCacheError();
+        displayCarrotResults(payload.resultMessage);
         setTimeout(() => {
             resetGridUI();
-        }, 2000);
+            removeCarrotResultDisplay();
+        }, 5000);
         return;
     }
     if (payload.status === "LOST") {
         revealBoard(payload.revealedTiles);
         hideCarrotCacheError();
+        displayCarrotResults(payload.resultMessage);
         setTimeout(() => {
             resetGridUI();
-        }, 2000);
+            removeCarrotResultDisplay();
+        }, 5000);
     }
 }
 
@@ -286,7 +291,7 @@ wagerForm.addEventListener('submit', async (event) => {
 document.getElementById("cashoutButton").addEventListener("click", async (event) => {
     event.preventDefault();
     hideCarrotCacheError();
-
+    lockGrid(true);
     // call to backend to cashout
     try {
         betButton.disabled = true;
@@ -307,9 +312,14 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
         const pointValue = Number(cashoutResponse.userPointBalance) || 0;
         navbarPointDisplay.textContent = pointValue.toFixed(0);
         pointBalance.textContent = pointValue.toFixed(0);
-
+        displayCarrotResults(cashoutResponse.resultMessage);
+        setTimeout(() => {
+            resetGridUI();
+            removeCarrotResultDisplay();
+        }, 5000);
     } catch (err) {
-        //todo
+        const message = err?.message || String(err) || "Network error. Please try again.";
+        showCarrotCacheError(message);
     }
 });
 
@@ -325,3 +335,15 @@ grid.addEventListener('click', async (event) => {
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
     await submitWagerRequest();
 });
+
+function displayCarrotResults(msg) {
+    carrotCacheResult.textContent = msg;
+    carrotCacheResult.classList.remove("d-none");
+}
+
+function removeCarrotResultDisplay() {
+    carrotCacheResult.textContent = "";
+    carrotCacheResult.classList.add("d-none");
+}
+
+

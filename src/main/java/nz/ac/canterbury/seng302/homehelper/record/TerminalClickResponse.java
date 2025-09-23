@@ -16,5 +16,6 @@ import java.util.List;
  */
 public record TerminalClickResponse(CarrotGameStatus status,
                                     List<Integer> revealedTiles,
-                                    BigDecimal userPointBalance) implements CarrotCacheClickResponse {
+                                    BigDecimal userPointBalance,
+                                    String resultMessage) implements CarrotCacheClickResponse {
 }
