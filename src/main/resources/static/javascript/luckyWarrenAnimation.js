@@ -38,7 +38,7 @@ function clearCards() {
     cards = [];
 }
 
-export function animation(drawnNumbers, matchedNumbers, message, selectedButtons) {
+export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
     createCards(drawnNumbers, matchedNumbers);
 
     const timeline = gsap.timeline({
@@ -46,18 +46,21 @@ export function animation(drawnNumbers, matchedNumbers, message, selectedButtons
             overlayEl.style.display = "block"; // makes the animation layer visible
         },
         onComplete: () => {
-            overlayEl.style.display = "none";
-            clearCards(drawnNumbers);
-            text.textContent = message;
+            gsap.delayedCall(0.05, () => {  // wait for last to() to finish
+                overlayEl.style.display = "none";
+                clearCards(drawnNumbers);
+                text.textContent = message;
 
-            document.querySelectorAll(".btn-keno").forEach(btn => {
-                // Reset background to unselected
-                gsap.set(btn, { background: "linear-gradient(180deg, #4B5665, #46515F)" });
+                document.querySelectorAll(".btn-keno").forEach(btn => { // reset all buttons back to original
+                    gsap.set(btn, {clearProps: "background"});
+                    btn.setAttribute("aria-pressed", "false");
+                    btn.disabled = false;
+                });
 
-                btn.setAttribute("aria-pressed", "false");
+                if (typeof onComplete === "function") { // enable bet button
+                    onComplete();
+                }
             });
-
-            selectedButtons.clear();
         }
     })
     cards.forEach(card => {
@@ -91,9 +94,9 @@ export function animation(drawnNumbers, matchedNumbers, message, selectedButtons
                 onStart: () => {
                     // update the button color when this card appears
                     if (matchedNumbers.includes(number)) {
-                        gsap.to(btn, { background: "linear-gradient(180deg, #11830b, #42783d)", duration: 0.2 });
+                        gsap.to(btn, {background: "linear-gradient(180deg, #11830b, #42783d)", duration: 0.2});
                     } else {
-                        gsap.to(btn, { background: "linear-gradient(180deg, #8a0202, #833734)", duration: 0.2 });
+                        gsap.to(btn, {background: "linear-gradient(180deg, #8a0202, #833734)", duration: 0.2});
                     }
                 }
             })

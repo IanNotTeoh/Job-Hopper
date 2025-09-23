@@ -9,7 +9,7 @@ const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
 const buttonContainer = document.getElementById("kenoGrid");
 const selectedButtons = new Set();
-const drawnSystemNumbers= new Set();
+const drawnSystemNumbers = new Set();
 const matchedNumbers = new Set();
 const message = "";
 const MAX_SELECTION_NUMBER = 10;
@@ -187,11 +187,13 @@ async function submitRequest() {
                 luckyWarrenWagerResponse.drawnSystemNumbers,
                 luckyWarrenWagerResponse.matchedNumbers,
                 luckyWarrenWagerResponse.message,
-                luckyWarrenWagerResponse.selectedNumbers
+                () => {
+                    betButton.disabled = false;
+                }
             );
             updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance,
                 luckyWarrenWagerResponse.userTicketBalance);
-            betButton.disabled = false;
+            selectedButtons.clear();
         }
     } catch (err) {
         betButton.disabled = false;
