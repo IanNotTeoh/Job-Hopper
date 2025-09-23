@@ -60,8 +60,16 @@ body {
     filter: invert(1) !important;
 }
 
+.casino-right-column-section {
+    background: var(--casino-bg-dark);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
 .casino-left-column-section {
-    background: linear-gradient(180deg, #4B5665, var(--casino-slate-2));
+    background: var(--casino-slate-2);
     border-radius: 0.5rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     margin: 0.75rem;

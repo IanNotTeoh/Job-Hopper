@@ -133,7 +133,7 @@ public class ValidationMessages {
     public static final String INVALID_WAGER_REQUEST = "Invalid Wager Request";
     public static final String MAX_WARREN_SELECTION_REACHED = "You have reached the maximum grid numbers you can select";
     public static final String INSUFFICIENT_WARREN_SELECTION = "You must select at least 1 grid number";
-    public static final String WIN_CHANCE_RANGE = "Your slider value must be in the range of 1 and 99 inclusive";
+    public static final String WIN_CHANCE_RANGE = "Your slider value must be in the range of 2 and 98 inclusive";
 
     /**
      * Purchase errors

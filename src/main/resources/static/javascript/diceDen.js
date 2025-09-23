@@ -43,16 +43,22 @@ function convertWagerTextToBigInt(wagerText) {
 
 // Adjust winnings, multiplier display depending on wager amount and win chance
 function updateGameValues() {
-    const winChance = parseInt(winChanceSlider.value, 10);
+    const winChance = invertSlider(winChanceSlider)
     if (isNaN(winChance)) return;
-
-    winChanceDisplay.textContent = winChance;
+    winChanceDisplay.textContent = winChance.toString();
     const multiplier = (100 / winChance) * 0.99;
     multiplierDisplay.textContent = `x${multiplier.toFixed(2)}`;
 
     const wagerAmount = parseFloat(diceWagerInput.value) || 0;
     const potentialWinnings = Math.floor(wagerAmount * multiplier);
     winningsDisplay.textContent = `Winnings: ${potentialWinnings}`;
+}
+
+function invertSlider(slider) {
+    const min = parseInt(slider.min, 10) || 0;
+    const max = parseInt(slider.max, 10) || 100;
+    const rawValue = parseInt(slider.value, 10);
+    return max - rawValue + min;
 }
 
 function validateDiceDenWager(rawWagerText) {
@@ -106,7 +112,7 @@ function validateDiceDenWager(rawWagerText) {
         }
     }
 
-    const value = parseInt(winChance.value, 10);
+    const value = invertSlider(winChanceSlider);
     if (isNaN(value)) {
         pushUniqueErrorMsg(NOT_A_NUMBER);
         return false;
@@ -125,7 +131,6 @@ async function submitRequest() {
 
     try {
         betButton.disabled = true;
-
         const url = prefix + "/dice-wager";
         const res = await fetch(url, {
             method: "POST",
@@ -136,7 +141,7 @@ async function submitRequest() {
             body: JSON.stringify({
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
-                winChanceSlider: parseInt(winChanceSlider.value, 10)
+                winChanceSlider: invertSlider(winChanceSlider)
             })
         });
         const diceDenWagerResponse = await res.json();

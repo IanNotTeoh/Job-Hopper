@@ -9,7 +9,6 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
     <link rel="stylesheet" th:href="@{/css/diceDen.css}"/>
-    <script th:src="@{/javascript/slider.js}"></script>
     <script lang="javascript" th:src="@{/webjars/jquery/jquery.min.js}"></script>
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 
@@ -91,7 +90,7 @@
                     </div>
 
                     <div class="col-12 col-lg-7 order-1 order-lg-2">
-                        <div class="card px-3 py-5 px-lg-6 casino-left-column-section winnings-card">
+                        <div class="card px-3 py-5 px-lg-6 casino-right-column-section winnings-card">
                             <div class="d-flex align-items-center justify-content-center mb-3">
                                 <svg class="bi bi-trophy trophy-icon me-2" fill="currentColor" height="25"
                                      viewBox="0 0 25 25" width="25" xmlns="http://www.w3.org/2000/svg">
@@ -103,15 +102,15 @@
                             </div>
                             <input class="form-range" id="rollThresholdRange" max="98" min="2" step="1" type="range"
                                    value="50">
-                        </div>
-                        <div class="card px-3 py-3 px-lg-6 casino-left-column-section d-flex justify-content-between align-items-center">
-                            <div>
+                            <div class="px-3 py-3 px-lg-6 d-flex justify-content-between align-items-center">
+                                <div>
                             <span class="form-label white-text mb-0 me-lg-5">
                                 Win Chance: <span id="rangeValue">50</span>%
                             </span>
-                                <span class="form-label white-text mb-0 mw-lg-5">
+                                    <span class="form-label white-text mb-0 mw-lg-5">
                                 Multiplier: <span id="multiplierValue">x1.98</span>
                             </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -122,6 +121,7 @@
 </div>
 <!-- Confirmation Modal For a High Wager -->
 <div th:replace="~{fragments/confirmWager :: confirmWager}"></div>
+<script th:src="@{/javascript/slider.js}"></script>
 <script th:src="@{/javascript/diceDen.js}"></script>
 <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
 </body>
