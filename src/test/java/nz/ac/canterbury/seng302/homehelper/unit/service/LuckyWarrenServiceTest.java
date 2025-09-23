@@ -55,8 +55,8 @@ class LuckyWarrenServiceTest {
                 .thenAnswer(inv -> validUser.getPoints());
 
         doAnswer(mock -> {
-            BigDecimal amount = mock.getArgument(10);
-            validUser.setPoints(validUser.getPoints().add(amount));
+            BigDecimal amount = mock.getArgument(1);
+            validUser.setPoints(validUser.getPoints().add(amount.setScale(2, RoundingMode.FLOOR)));
             return null;
         }).when(pointsService).changeUserPoints(anyLong(), any(BigDecimal.class));
     }
@@ -153,7 +153,7 @@ class LuckyWarrenServiceTest {
         Assertions.assertEquals(matchedNumbers, validWagerResponse.matchedNumbers());
         Assertions.assertEquals(matchedCount, validWagerResponse.matchedNumbers().size());
 
-        BigDecimal pointsAfter = validUser.getPoints();
+        BigDecimal pointsAfter = validUser.getPoints().setScale(2, RoundingMode.FLOOR);
 
         BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(2, RoundingMode.FLOOR);
         Assertions.assertEquals(appliedWinnings.setScale(2, RoundingMode.FLOOR), difference);

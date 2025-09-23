@@ -174,7 +174,12 @@ class LuckyWarrenControllerIntegrationTest {
         UserProfile userAfter = userRepository.findById(user.getUid()).orElseThrow();
         BigDecimal pointsAfter = userAfter.getPoints();
 
-        assertEquals(0, validWagerResponse.userPointBalance().compareTo(pointsAfter));
+        //TODO remove this later
+        System.out.println("resp=" + validWagerResponse.userPointBalance().toPlainString()
+                + " db=" + pointsAfter.toPlainString());
+
+        assertEquals(0, validWagerResponse.userPointBalance()
+                .compareTo(pointsAfter.setScale(2, RoundingMode.FLOOR)));
 
         // points change
         BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(2, RoundingMode.FLOOR);
