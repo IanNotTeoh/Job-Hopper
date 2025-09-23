@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationRecordController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobApplicationService;
@@ -21,7 +20,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -30,6 +28,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -58,8 +57,6 @@ class RenovationControllerDeleteIntegrationTest {
     @Autowired
     private RenovationService renovationService;
     @Autowired
-    private RenovationRecordController renovationRecordController;
-    @Autowired
     private JobRepository jobRepository;
     @Autowired
     private JobPostingService jobPostingService;
@@ -75,7 +72,6 @@ class RenovationControllerDeleteIntegrationTest {
 
     @BeforeEach
     void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationRecordController).build();
         if (currentUserProfile != null &&
                 currentUserProfile.getEmail() != null &&
                 userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
@@ -105,7 +101,7 @@ class RenovationControllerDeleteIntegrationTest {
 
     @Test
     void DeleteRenovation_UserIsInvalid_LoginErrorShown() throws Exception {
-        mockMvc.perform(post("/renovation/2/delete/1"))
+        mockMvc.perform(post("/renovation/2/delete/1").with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("loggedInError"));
     }
@@ -115,7 +111,7 @@ class RenovationControllerDeleteIntegrationTest {
         RenovationRecord userRecord = saveRecords(currentUserProfile);
 
         Assertions.assertNotNull(renovationService.getRenovationRecord(userRecord.getName(), Math.toIntExact(userRecord.getRenovationId())));
-        MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete/" + userRecord.getRenovationId()))
+        MvcResult result = mockMvc.perform(post("/renovation/" + userId + "/delete/" + userRecord.getRenovationId()).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/redirect-all-renovations"))
                 .andReturn();
@@ -123,7 +119,8 @@ class RenovationControllerDeleteIntegrationTest {
         Assertions.assertNotNull(modelAndView);
         List<RenovationRecord> modelRecords = (List<RenovationRecord>) modelAndView.getModel().get("navRenovationRecords");
         Assertions.assertNull(modelRecords);
-        Assertions.assertNull(renovationService.getRenovationRecord("Record1", 1));
+        Assertions.assertNull(renovationService.getRenovationRecord(userRecord.getName(),
+                Math.toIntExact(userRecord.getRenovationId())));
     }
 
     @Test
