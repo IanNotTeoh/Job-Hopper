@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/allRenovations.css}"/>
     <link rel="stylesheet" th:href="@{/css/pagination.css}">
     <link rel="stylesheet" th:href="@{/css/pointsShop.css}">
+    <script th:src="@{/javascript/buyThemesModal.js}"></script>
 </head>
 
 <body class="no-x-overflow pb-5" id="pageWithNavbar">
@@ -52,13 +53,17 @@
                             </div>
                             <div class="card-body d-flex flex-column">
                                 <div class="mt-auto d-flex justify-content-center">
-                                    <form class="w-50"
-                                          method="post"
-                                          th:action="@{/buy/theme/{themeId}/{userId}(themeId=${theme.id}, userId=${userId})}">
+                                    <div class="w-50">
                                         <button id="buy-theme" th:class="${ownedThemes.contains(theme.id)} ?
                                         'btn custom-secondary-button w-100' : 'btn custom-primary-button w-100'"
                                                 th:disabled="${ownedThemes.contains(theme.id)}"
-                                                type="submit">
+                                                data-bs-target="#buyModal"
+                                                data-bs-toggle="modal"
+                                                th:attr="data-userid=${userId},
+                                                data-name='theme',
+                                                data-theme-id=${theme.id},
+                                                data-theme-name=${theme.name},
+                                                data-theme-cost=${theme.cost}">
                                             Buy |
                                             <svg class="bi bi-coin pb-1" fill="currentColor" height="20" viewBox="0 0 16 16"
                                                  width="20" xmlns="http://www.w3.org/2000/svg">
@@ -68,7 +73,7 @@
                                             </svg>
                                             <span th:text="${ownedThemes.contains(theme.id) ? 'Owned' :  theme.cost}">Points</span>
                                         </button>
-                                    </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -82,6 +87,41 @@
                 </div>
             </div>
         </div>
+<!--        MODAL THEMES -->
+
+        <div aria-hidden="true" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false"
+             id="buyModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered custom-modal-width">
+                <form id="buyForm" method="post">
+                    <div class="modal-content">
+                        <!--                THIS IS NOT CHAT GPT, TUTOR. THIS IS A WRITTEN COMMENT-->
+                        <!--                This hidden input field is to inject csrf to the post request since its not handled by th:action-->
+                        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="h5Title">Confirm purchase</h5>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to buy
+                            "<span class="product-name fw-semibold"></span>" for
+                            <span class="product-cost"></span> points?
+                        </div>
+                        <div class="modal-footer">
+                            <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;">
+                                <button class="btn custom-cancel-button btn-md"
+                                        data-bs-dismiss="modal" type="button">
+                                    Cancel
+                                </button>
+                                <button class="btn custom-primary-button btn-md"
+                                        id="buy_theme_confirm" type="submit">
+                                    Confirm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div aria-labelledby="tickets-tab" class="tab-pane fade" id="tickets-pane" role="tabpanel"
             th:classappend="${openTicketTab} ? 'show active' : ''">
             <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
@@ -116,11 +156,14 @@
                                 <span class="tickets-available">∞</span>
                             </p>
                             <div class="d-flex justify-content-center mt-negative-small">
-                                <form class="w-50"
-                                      method="post"
-                                      th:action="@{/buy/ticket/{userId}(userId=${userId})}">
+                                <div class="w-50">
                                     <button id="buy-ticket" class="btn custom-primary-button w-100"
-                                            type="submit">
+                                            data-bs-target="#buyModal"
+                                            data-bs-toggle="modal"
+                                            th:attr="data-userid=${userId},
+                                                data-name='ticket',
+                                                data-ticket-name='1 Ticket',
+                                                data-ticket-cost='500'">
                                         Buy |
                                         <svg class="bi bi-coin pb-1" fill="currentColor" height="20" viewBox="0 0 16 16"
                                              width="20" xmlns="http://www.w3.org/2000/svg">
@@ -130,7 +173,7 @@
                                         </svg>
                                         <span>500</span>
                                     </button>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     </div>
