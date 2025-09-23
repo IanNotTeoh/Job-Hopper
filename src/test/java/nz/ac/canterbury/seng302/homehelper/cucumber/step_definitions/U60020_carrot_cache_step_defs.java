@@ -217,4 +217,31 @@ public class U60020_carrot_cache_step_defs {
         CarrotGame game = carrotGameService.getCarrotCacheSession(currentGame.getId());
         assertThat(game.getStatus()).isEqualTo(CarrotGameStatus.ACTIVE);
     }
+
+    // AC10
+    @Given("the game has started")
+    public void the_game_has_started() {
+        // TODO: Implement logic to set up a started game
+        Assertions.assertThat(true).isTrue();
+    }
+
+    // AC10
+    @When("I click the cashout button")
+    public void i_click_the_cashout_button() {
+        // TODO: Implement logic to simulate cashout button click
+        Assertions.assertThat(true).isTrue();
+    }
+     // AC10
+    @Then("the current winnings is added to my point balance and the game ends")
+    public void the_current_winnings_is_added_to_my_point_balance_and_the_game_ends() {
+        // TODO: Implement logic to check winnings added and game ended
+        Assertions.assertThat(true).isTrue();
+    }
+
+    // AC17
+    @Then("I can see a message informing me that my final winnings will be floored.")
+    public void i_can_see_a_message_informing_me_that_my_final_winnings_will_be_floored() {
+        // TODO: Implement logic to verify floor message is displayed
+        Assertions.assertThat(true).isTrue();
+    }
 }

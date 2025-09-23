@@ -107,9 +107,16 @@ public class CarrotCacheController {
         return ResponseEntity.ok(outcome);
     }
 
+    /**
+     * Cashes out the current Carrot Cache game session.
+     * Validates the game session and user login before processing the cashout.
+     *
+     * @param gameId the unique identifier for the Carrot Cache game session
+     * @return a response entity containing a {@link CarrotCacheClickResponse} indicating the cashout outcome,
+     *         or an error response if the game is not found or the user is unauthorized
+     */
     @PostMapping("carrot-wager/cashout/{gameId}")
-    public ResponseEntity<CarrotCacheClickResponse> cashoutCarrotCache(@PathVariable UUID gameId,
-                                                                             @RequestBody ValidCarrotWagerCashoutRequest request) {
+    public ResponseEntity<CarrotCacheClickResponse> cashoutCarrotCache(@PathVariable UUID gameId) {
         logger.info("POST /carrot-wagercashout/{}", gameId);
         CarrotGame game = null;
         try {
