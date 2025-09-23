@@ -1,5 +1,8 @@
 const grid = document.querySelector('.carrot-cache-grid');
-const carrotCacheForm = document.getElementById("carrotCacheForm");
+const wagerForm = document.getElementById("carrotCacheForm");
+const cashoutForm = document.getElementById("cashoutForm");
+const cashoutButton = document.getElementById("cashoutButton");
+const carrotCacheStatus = document.getElementById("carrotCacheStatusDisplay");
 const carrotCacheErrorDisplay = document.getElementById("carrotCacheErrorDisplay");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
@@ -8,21 +11,110 @@ const betButton = document.getElementById("carrotBetButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+let currentGameId = null;
+
+document.addEventListener("DOMContentLoaded", function () {
+    lockGrid(true)
+})
 
 async function handleTileClick(btn, buttonNumber) {
+    if (!currentGameId)
+        return showCarrotCacheError("No active game. Place a wager first.");
     lockGrid(true);
+    cashoutButton.disabled = true;
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const header = document.querySelector('meta[name="_csrf_header"]').content;
 
     try {
-        const win = Math.random() < 0.5;
-
-        btn.classList.add('revealed', win ? 'reveal-win' : 'reveal-lose');
-        btn.textContent = '';
-        btn.setAttribute('aria-pressed', 'true');
-        btn.disabled = true;
-    } finally {
-        lockGrid(false);
+        const url = prefix + "/carrot-wager/" + currentGameId + "/click";
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [header]: token
+            },
+            body: JSON.stringify({
+                tileIndex: buttonNumber,
+            })
+        });
+        const payload = await res.json();
+        if (!res.ok) {
+            return showCarrotCacheError(payload.errorMessage);
+        }
+        handleCarrotCachePayload(payload,btn, buttonNumber);
+    } catch (err) {
+        cashoutButton.disabled = false;
+        hideCashoutFormAndShowBetForm();
+        const message = err?.message || String(err) || "Network error. Please try again.";
+        showCarrotCacheError(message);
     }
 }
+
+function handleCarrotCachePayload(payload, btn, buttonNumber) {
+    if (payload.status === "ACTIVE") {
+        if (buttonNumber !== payload.tileIndexClicked) {
+            hideCashoutFormAndShowBetForm()
+            return showCarrotCacheError(
+                "An error has occurred. Please try again later."
+            );
+        } else {
+            revealSingle(btn, payload.tileOutcome);
+            carrotCacheStatus.textContent = "Current Winnings: " + payload.currentWinnings;
+            hideCarrotCacheError();
+            lockGrid(false);
+            cashoutButton.disabled = false;
+            return;
+        }
+    }
+    if (payload.status === "WON") {
+        revealBoard(payload.revealedTiles);
+        hideCarrotCacheError();
+        setTimeout(() => {
+            resetGridUI();
+        }, 2000);
+        return;
+    }
+    if (payload.status === "LOST") {
+        revealBoard(payload.revealedTiles);
+        hideCarrotCacheError();
+        setTimeout(() => {
+            resetGridUI();
+        }, 2000);
+    }
+}
+
+
+function resetGridUI() {
+    grid.querySelectorAll('.hidden-cache-button').forEach(b => {
+        b.classList.remove('revealed', 'reveal-win', 'reveal-lose');
+        b.textContent = "?";
+        b.removeAttribute('aria-pressed');
+        b.disabled = false;
+    });
+    currentGameId = null;
+    lockGrid(true);
+    betButton.disabled = false;
+    cashoutButton.disabled = false;
+    hideCashoutFormAndShowBetForm();
+}
+
+function revealSingle(btn, isBomb) {
+    btn.classList.add('revealed', isBomb ? 'reveal-lose' : 'reveal-win');
+    btn.textContent = '';
+    btn.setAttribute('aria-pressed', 'true');
+    btn.disabled = true;
+}
+
+function revealBoard(board) {
+    if (!Array.isArray(board) || board.length !== 25) return;
+
+    grid.querySelectorAll('.hidden-cache-button').forEach(b => {
+        const idx = Number(b.dataset.number) - 1;
+        const v = board[idx];
+        if (v === 0 || v === 1) revealSingle(b, v);
+    });
+}
+
 
 /**
  * This just locks all the grid buttons for carrot cache
@@ -58,20 +150,24 @@ function updatePointTicketDisplay(newPointToDisplay, newTicketToDisplay) {
     ticketBalance.textContent = newTicketToDisplay;
 }
 
-grid.addEventListener('click', async (event) => {
-    const clickedButton = event.target.closest('button.hidden-cache-button');
-    if (!clickedButton || clickedButton.disabled || clickedButton.classList.contains('revealed')) return;
-
-    const buttonNumber = Number(clickedButton.dataset.number);
-    await handleTileClick(clickedButton, buttonNumber);
-});
-
 function convertWagerTextToBigInt(wagerText) {
     const [intPart, deciRawPart = ""] = wagerText.split("."); // split into 47 and 5
     const deciPartTwoDigits = (deciRawPart + "00").slice(0, 2); // 5 becomes 500 then "50"
 
     // here BigInt represents numbers in cents so 100n is equal to 1
     return (BigInt(intPart) * 100n) + BigInt(deciPartTwoDigits); // 47 * 100 => 4700 + 50 == 4750n== 47.5
+}
+
+function hideBetFormAndActivateCashoutDisplay() {
+    wagerForm.classList.add("d-none");
+    cashoutForm.classList.remove("d-none");
+    carrotCacheStatus.textContent = "Current Winnings: 0";
+}
+
+function hideCashoutFormAndShowBetForm() {
+    wagerForm.classList.remove("d-none");
+    carrotCacheStatus.textContent = "";
+    cashoutForm.classList.add("d-none");
 }
 
 function validateCarrotCacheWager(rawWagerText) {
@@ -126,7 +222,7 @@ function validateCarrotCacheWager(rawWagerText) {
     return errors;
 }
 
-async function submitRequest() {
+async function submitWagerRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = carrotWagerInput.value.trim();
@@ -152,17 +248,21 @@ async function submitRequest() {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
+            carrotWagerInput.value = "";
+            currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
+            hideBetFormAndActivateCashoutDisplay();
             betButton.disabled = false;
+            lockGrid(false)
         }
     } catch (err) {
         betButton.disabled = false;
-        showCarrotCacheError("Network error. Please try again.");
-        console.error(err);
+        const message = err?.message || String(err) || "Network error. Please try again.";
+        showCarrotCacheError(message);
     }
 }
 
-carrotCacheForm.addEventListener('submit', async (event) => {
+wagerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     hideCarrotCacheError();
 
@@ -181,10 +281,19 @@ carrotCacheForm.addEventListener('submit', async (event) => {
     if (ratio >= 70) {
         new bootstrap.Modal(document.getElementById('confirmWager')).show();
     } else {
-        await submitRequest();
+        await submitWagerRequest();
     }
 })
 
+grid.addEventListener('click', async (event) => {
+    const clickedButton = event.target.closest('button.hidden-cache-button');
+    if (!clickedButton || clickedButton.disabled || clickedButton.classList.contains('revealed')) return;
+
+    const buttonNumber = Number(clickedButton.dataset.number);
+    await handleTileClick(clickedButton, buttonNumber);
+});
+
+
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
-    await submitRequest();
+    await submitWagerRequest();
 });
