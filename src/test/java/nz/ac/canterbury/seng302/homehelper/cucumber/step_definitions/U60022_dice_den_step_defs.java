@@ -180,7 +180,6 @@ public class U60022_dice_den_step_defs {
     public void i_have_at_least_ticket_and_have_selected_a_wagered_point_amount_that_is_less_than_or_equal_to_my_current_point_balance() {
             cucumberTestContext.currentUser.setTicketBalance(1L);
             cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(100));
-
             userRepository.save(cucumberTestContext.currentUser);
     }
 

@@ -115,7 +115,7 @@ public class WagerValidator {
     public String validateDiceDenRoundRequest(Long userId, BigDecimal wagerAmount, int winChance) {
         String errorMessage = "";
         errorMessage = conjoinErrorMessage(errorMessage, validateWagerRequest(userId, wagerAmount));
-        if (winChance > 2 || winChance < 98) {
+        if (winChance < 2 || winChance > 98) {
             errorMessage = conjoinErrorMessage(errorMessage, WIN_CHANCE_RANGE);
         }
         return errorMessage;
