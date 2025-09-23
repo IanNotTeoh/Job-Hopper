@@ -1,14 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
@@ -18,11 +22,14 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60018_point_shop_personalisation_step_defs {
@@ -38,9 +45,21 @@ public class U60018_point_shop_personalisation_step_defs {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private SessionValidator sessionValidator;
+
     @Before("@point-shop-personalisation")
     public void setupMockMvc() {
         cucumberTestContext.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        when(sessionValidator.isUserAuthenticated()).thenReturn(true);
+        when(sessionValidator.isUserLoggedIn(anyLong())).thenReturn(true);
+    }
+
+    @After("@point-shop-personalisation")
+    public void cleanUp() {
+        userRepository.deleteAll();
     }
 
     @Given("I can see the navigation bar")
@@ -164,5 +183,56 @@ public class U60018_point_shop_personalisation_step_defs {
                 .count();
 
         Assertions.assertEquals(1, count);
+    }
+
+    @Given("I have purchased a colour theme with name {string}")
+    public void i_have_purchased_a_colour_theme_with_properties_name_price_image(String name) throws Exception {
+        Theme theme = themeService.getThemeByName(name).orElse(null);
+        Assertions.assertNotNull(theme);
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc
+                .perform(post("/buy/theme/" + theme.getId() + "/" + cucumberTestContext.currentUser.getUid())
+                        .param("themeId", theme.getId().toString())
+                        .param("userId", cucumberTestContext.currentUser.getUid().toString()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/shop/" + cucumberTestContext.currentUser.getUid()))
+                .andReturn();
+    }
+
+    @Then("I can see the colour theme with image {string}")
+    public void i_can_see_the_colour_theme_with_properties_name_price_image(String imgPath) throws Exception {
+        String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertTrue(html.contains(imgPath));
+    }
+
+    @Then("I can see a button to equip the colour theme")
+    public void i_can_see_a_button_to_equip_the_colour_theme() throws Exception {
+        String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        Assertions.assertTrue(html.contains("id=\"equip-theme\""));
+    }
+
+    @Given("I have enough points for a ticket")
+    public void canAffordTicket() {
+        cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(500));
+        userService.updateUser(cucumberTestContext.currentUser);
+    }
+
+    @When("I purchase a ticket")
+    public void ticketPurchaseHappens() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
+                        post("/buy/ticket/" + cucumberTestContext.currentUser.getUid()))
+                .andExpect(flash().attributeExists("openTicketTab"))
+                .andExpect(flash().attribute("openTicketTab", true))
+                .andExpect(status().isFound()).andReturn();
+    }
+
+    @Then("I see that my ticket amount has been updated")
+    public void ticketAmountHasBeenUpdated() throws Exception {
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + +cucumberTestContext.currentUser.getUid()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("shop"))
+                .andExpect(status().isOk()).andReturn();
+
+        Assertions.assertEquals(1L, cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("tickets"));
+        Assertions.assertTrue(cucumberTestContext.currentMvcResult.getResponse().getContentAsString().contains("My Tickets: 1"));
     }
 }
