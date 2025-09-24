@@ -118,7 +118,7 @@ class DiceControllerTest {
                         .with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.errorMessage").value("Your slider value must be in the range of 1 and 99 inclusive"));
+                .andExpect(jsonPath("$.errorMessage").value("Your slider value must be in the range of 2 and 98 inclusive"));
     }
     @Test
     void submitDiceDenWager_validationError_returns400_probabilityMoreThan1() throws Exception {
@@ -132,6 +132,6 @@ class DiceControllerTest {
                         .with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.errorMessage").value("Your slider value must be in the range of 1 and 99 inclusive"));
+                .andExpect(jsonPath("$.errorMessage").value("Your slider value must be in the range of 2 and 98 inclusive"));
     }
 }

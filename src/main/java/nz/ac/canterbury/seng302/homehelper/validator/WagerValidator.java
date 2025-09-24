@@ -12,7 +12,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
 @Service
 public class WagerValidator {
     private final UserRepository userRepository;
-    private final BigDecimal MAX_WAGER_AMOUNT = new BigDecimal("999999999999999");
+    private static final BigDecimal MAX_WAGER_AMOUNT = new BigDecimal("999999999999999");
 
     public WagerValidator(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -115,7 +115,7 @@ public class WagerValidator {
     public String validateDiceDenRoundRequest(Long userId, BigDecimal wagerAmount, int winChance) {
         String errorMessage = "";
         errorMessage = conjoinErrorMessage(errorMessage, validateWagerRequest(userId, wagerAmount));
-        if (winChance < 1 || winChance > 99) {
+        if (winChance < 2 || winChance > 98) {
             errorMessage = conjoinErrorMessage(errorMessage, WIN_CHANCE_RANGE);
         }
         return errorMessage;

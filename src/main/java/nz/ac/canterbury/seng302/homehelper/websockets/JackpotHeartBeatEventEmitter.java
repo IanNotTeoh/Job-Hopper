@@ -25,7 +25,7 @@ import static nz.ac.canterbury.seng302.homehelper.utility.WebsocketTopics.JACKPO
 public class JackpotHeartBeatEventEmitter {
     private final SpinService spinService;
     private final SimpMessagingTemplate messenger;
-    private final AtomicReference<BigDecimal> lastSentJackpotAmount = new AtomicReference<>(BigDecimal.ZERO.setScale(2, RoundingMode.FLOOR));
+    private final AtomicReference<BigDecimal> lastSentJackpotAmount = new AtomicReference<>(BigDecimal.ZERO.setScale(0, RoundingMode.FLOOR));
     Logger logger = LoggerFactory.getLogger(JackpotHeartBeatEventEmitter.class);
 
 
@@ -46,7 +46,7 @@ public class JackpotHeartBeatEventEmitter {
             if (currentAmount.compareTo(previousSentAmount) != 0) {
                 lastSentJackpotAmount.set(currentAmount);
                 logger.info("firing jackpotDisplayHeartBeat {}", currentAmount);
-                messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount.setScale(2, RoundingMode.FLOOR)));
+                messenger.convertAndSend(JACKPOT_DISPLAY_TOPIC, new JackpotPoolUpdate(currentAmount.setScale(0, RoundingMode.FLOOR)));
             }
         } catch (Exception e) {
             logger.error("Error occurred while sending jackpotDisplayHeartBeat: {}", e.getMessage());
