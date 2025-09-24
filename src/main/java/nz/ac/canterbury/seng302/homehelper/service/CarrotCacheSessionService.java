@@ -73,6 +73,7 @@ public class CarrotCacheSessionService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
         CarrotGame carrotGameSession = new CarrotGame(user, wagerPoints,
                 NUMBER_OF_BOOMS);
+        // TODO: PROPER BOMB COUNT PASSING FROM DROPDOWN ELEMENT
         carrotGameRepository.save(carrotGameSession);
         return carrotGameSession;
 
@@ -119,7 +120,7 @@ public class CarrotCacheSessionService {
      */
     public CarrotCacheClickResponse playClick(CarrotGame game, int indexClickTile) {
         int arrayIndex = indexClickTile - 1;
-        //TODO: CHANGE PROBALILITY T4 PEOPLE
+        //TODO: CHANGE PROBABILITY T4 PEOPLE
         boolean isBomb = random.nextBoolean();
 
         game.setOneRevealedTile(arrayIndex, isBomb ? 1 : 0);

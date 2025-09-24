@@ -86,6 +86,9 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
+.carrot-cache-dropdown {
+    /*TODO: Fill in with proper styling*/
+}
 
 .carrot-cache-grid {
     display: grid;
