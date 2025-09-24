@@ -221,3 +221,59 @@
 .card-img-fixed-height {
     height: 250px;
 }
+
+body {
+    background: linear-gradient(180deg, #1A2330, var(--CASINO-SLATE-3));
+    color: var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar,
+body.gambling-page #navbar * {
+    background-color: var(--CASINO-SLATE-1) !important;
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .nav-link {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-menu {
+    background-color: var(--CASINO-SLATE-1) !important;
+    border: 2px solid var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar .dropdown-item {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-item:hover {
+    background-color: var(--CASINO-WHITE) !important;
+    color: var(--CASINO-SLATE-1) !important;
+}
+
+.game-card {
+    background: linear-gradient(180deg, #36404D, var(--CASINO-SLATE-1));
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    color: var(--CASINO-WHITE) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.game-card h5 {
+    color: var(--CASINO-WHITE) !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+}
+
+body.gambling-page h2.fw-bold {
+    color: var(--CASINO-WHITE) !important;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    margin-bottom: 2rem;
+}
