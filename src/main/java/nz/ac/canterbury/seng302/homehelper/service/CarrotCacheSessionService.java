@@ -172,8 +172,8 @@ public class CarrotCacheSessionService {
         List<Integer> allRevealedTiles = revealRemainingTilesRandomly(game);
         carrotGameRepository.delete(game);
         UserProfile connectedUser = game.getConnectedUser();
-        String resultMessage = "Boom! You lost "+ game.getWinnings().setScale(0, RoundingMode.FLOOR)
-                + " points.\nThe garden explodes… no carrots for you.";
+        String resultMessage = "Boom! You lost your winnings and your wager"
+                + "\nThe garden explodes… no carrots for you.";
         return new TerminalClickResponse(CarrotGameStatus.LOST, allRevealedTiles,
                 connectedUser.getPoints(), resultMessage);
     }
