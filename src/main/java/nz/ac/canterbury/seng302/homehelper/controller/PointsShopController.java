@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.PurchaseValidator;
@@ -14,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -32,19 +34,23 @@ import static nz.ac.canterbury.seng302.homehelper.utility.AddAttributes.addError
 @Controller
 public class PointsShopController {
     public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final int TICKET_COST = 500;
     private final UserService userService;
     private final SessionValidator sessionValidator;
     private final PurchaseValidator purchaseValidator;
     private final ThemeService themeService;
+    private final DailyTicketService dailyTicketService;
     Logger logger = LoggerFactory.getLogger(PointsShopController.class);
 
     @Autowired
     public PointsShopController(UserService userService, SessionValidator sessionValidator,
-                                PurchaseValidator purchaseValidator, ThemeService themeService) {
+                                PurchaseValidator purchaseValidator, ThemeService themeService,
+                                DailyTicketService dailyTicketService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.themeService = themeService;
         this.purchaseValidator = purchaseValidator;
+        this.dailyTicketService = dailyTicketService;
     }
 
     /**
@@ -69,6 +75,7 @@ public class PointsShopController {
      */
     @GetMapping("/shop/{id}")
     public String getPointsShop(@PathVariable("id") Long userId,
+                                @RequestParam(required = false) Boolean openTicketTab,
                                 Model model) {
         Optional<UserProfile> user = this.userService.getUserById(userId);
         if (sessionValidator.isUserLoggedIn(userId) && user.isPresent()) {
@@ -80,8 +87,11 @@ public class PointsShopController {
             model.addAttribute("tickets", user.get().getTicketBalance());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
-            model.addAttribute("points", user.get().getPoints().setScale(2, RoundingMode.FLOOR));
-            logger.info("GET /shop/" + userId);
+            model.addAttribute("points", user.get().getPoints().setScale(0, RoundingMode.FLOOR));
+            if (openTicketTab != null) {
+                model.addAttribute("openTicketTab", openTicketTab);
+            }
+            logger.info("GET /shop/{}", userId);
             return "shop";
         }
         return REDIRECT_LOGIN;
@@ -123,6 +133,43 @@ public class PointsShopController {
         } else {
             redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
         }
+        return "redirect:/shop/" + userId;
+    }
+
+    /**
+     * Handles the purchase of a ticket by a user. Validates the user's session, checks if the user exists,
+     * validates the purchase against the user's available points, and updates their ticket amount upon successful purchase.
+     * If any errors occur during the process, they are added to the redirect attributes for the client to handle.
+     *
+     * @param userId             the ID of the user attempting to buy the ticket
+     * @param redirectAttributes used to store error messages or any feedback messages for redirection
+     * @return a redirect URL to the points shop page of the user
+     */
+    @PostMapping("/buy/ticket/{userId}")
+    public String buyTicket(
+            @PathVariable("userId") Long userId,
+            RedirectAttributes redirectAttributes) {
+
+        Map<String, String> errors = new HashMap<>();
+        if (!sessionValidator.isUserLoggedIn(userId)) {
+            return REDIRECT_LOGIN;
+        }
+
+        UserProfile currentUser = userService.getUserById(userId).orElse(null);
+        if (currentUser != null) {
+            errors = purchaseValidator.validateFunds(TICKET_COST, currentUser.getPoints(), errors);
+            if (errors.isEmpty()) {
+                currentUser.setPoints(currentUser.getPoints().subtract(BigDecimal.valueOf(TICKET_COST)));
+                dailyTicketService.grantOneTicketToUser(userId);
+                userService.updateUser(currentUser);
+            } else {
+                addErrorFields(redirectAttributes, errors);
+                redirectAttributes.addFlashAttribute("failedTicket", true);
+            }
+        } else {
+            redirectAttributes.addFlashAttribute("unexpectedError", "Unexpected error occurred while purchasing.");
+        }
+        redirectAttributes.addFlashAttribute("openTicketTab", true);
         return "redirect:/shop/" + userId;
     }
 }
