@@ -12,7 +12,6 @@ import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
@@ -142,7 +141,8 @@ public class U60018_point_shop_personalisation_step_defs {
     }
 
     @Given("the points shop contains a theme with properties {string} {int} {string}")
-    public void the_points_shop_contains_a_theme_with_properties(String name, Integer price, String imagePath) throws Exception {
+    public void the_points_shop_contains_a_theme_with_properties(String name,
+                                                                 Integer price, String imagePath) {
         Theme theme = new Theme(name, price, imagePath);
         if (themeService.getThemeByName(theme.getName()).isEmpty()) {
             themeService.saveTheme(theme);
