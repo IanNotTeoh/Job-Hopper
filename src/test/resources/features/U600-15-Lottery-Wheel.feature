@@ -37,7 +37,7 @@ Feature: Lottery Wheel
     And I have 1 tickets
     And I wagered "10" points
     When I rolled a 0x
-    Then the spin result is displayed as "You rolled a 0x, you've lost 10.00 points."
+    Then the spin result is displayed as "You rolled a 0x, you've lost 10 points."
     And my point balance is updated to 40
 
   Scenario: AC7.2 - Result of the positive spin is shown and point balance is updated
@@ -45,7 +45,7 @@ Feature: Lottery Wheel
     And I have 1 tickets
     And I wagered "10" points
     When I rolled a 2x
-    Then the spin result is displayed as "You rolled a 2x, you've gained 10.00 points."
+    Then the spin result is displayed as "You rolled a 2x, you've gained 10 points."
     And my point balance is updated to 60
 
   Scenario: AC8 - Loss points added to jackpot pool

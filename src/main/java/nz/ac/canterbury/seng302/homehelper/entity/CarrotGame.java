@@ -107,11 +107,6 @@ public class CarrotGame {
         this.updatedAt = Instant.now();
     }
 
-    public boolean isInactive(Duration maxIdle) {
-        if (updatedAt == null) return false;
-        return updatedAt.isBefore(Instant.now().minus(maxIdle));
-    }
-
     public CarrotGameStatus getStatus() {
         return status;
     }

@@ -16,6 +16,7 @@ body::-webkit-scrollbar {
     --FOCUS_COLOUR: #5E9ED6;
 
     --CASINO-BG-DARK: #1C2633;
+    --CASINO-GREY: #7a7a7a;
     --CASINO-BG-MID: #202B39;
     --CASINO-SLATE-1: #323C49;
     --CASINO-SLATE-2: #46515F;
@@ -683,6 +684,13 @@ span.requiredText {
 
 .ticket-icon,
 .coin-icon,
+.trophy-icon,
 .bi-info-circle-fill {
     color: var(--CASINO-GOLD-LITE) !important;
+}
+
+.floor-wins-msg {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    color: #d6d6d6;
 }

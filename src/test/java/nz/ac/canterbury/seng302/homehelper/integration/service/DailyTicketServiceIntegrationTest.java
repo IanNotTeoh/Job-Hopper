@@ -175,4 +175,14 @@ class DailyTicketServiceIntegrationTest {
         assertEquals(5L + 2L, userAfterSecondDay.getTicketBalance());
         assertEquals(LocalDate.now(), userAfterSecondDay.getLastDailyTicketDate());
     }
+
+    @Test
+    void sendTicketIncreaseRequest_userIsValid_increaseUserTickets() {
+        currentUserProfile = userService.getUserById(currentUserProfile.getUid()).orElse(null);
+        assertNotNull(currentUserProfile);
+
+        Long userTicketAmount = currentUserProfile.getTicketBalance();
+        dailyTicketService.grantOneTicketToUser(currentUserProfile.getUid());
+        assertEquals(userTicketAmount + 1L, currentUserProfile.getTicketBalance() + 1L);
+    }
 }

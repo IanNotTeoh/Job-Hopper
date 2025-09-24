@@ -109,8 +109,8 @@ body {
 }
 
 .hidden-cache-button.revealed {
-    color: transparent;
-    background: transparent;
+    color: transparent !important;
+    background: transparent!important;
     box-shadow: none;
     cursor: default;
     border: 0 !important;
@@ -134,7 +134,8 @@ body {
     background-image: url('../images/bomb.svg');
 }
 
-#carrotCacheErrorDisplay {
+#carrotCacheErrorDisplay,
+#carrotCacheResult {
     white-space: pre-line;
 }
 
