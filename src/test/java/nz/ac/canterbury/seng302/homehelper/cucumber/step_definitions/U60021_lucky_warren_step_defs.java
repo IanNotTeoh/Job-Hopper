@@ -19,16 +19,13 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.WagerValidator;
 import org.assertj.core.api.Assertions;
-
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.web.servlet.MockMvc;
-
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -39,22 +36,28 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60021_lucky_warren_step_defs {
 
+    @Mock
+    PointsService pointsService;
+    @Mock
+    DailyTicketService dailyTicketService;
+    @Mock
+    UserService userService;
     @Autowired
     private MockMvc mockMvc;
     @Autowired
     private CucumberTestContext cucumberTestContext;
-
     @Autowired
     private AuthenticationManager authenticationManager;
     @Autowired
@@ -67,17 +70,8 @@ public class U60021_lucky_warren_step_defs {
     private SessionValidator sessionValidator;
     @Autowired
     private WagerValidator wagerValidator;
-
     @Autowired
     private LuckyWarrenService luckyWarrenService;
-
-    @Mock
-    PointsService pointsService;
-    @Mock
-    DailyTicketService dailyTicketService;
-    @Mock
-    UserService userService;
-
     private List<Integer> selectedNumbers;
     private List<Integer> drawnNumbers;
     private ValidLuckyWarrenWagerResponse validWagerResponse;
@@ -235,8 +229,8 @@ public class U60021_lucky_warren_step_defs {
         UserProfile userAfter = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElseThrow();
         BigDecimal pointsAfter = userAfter.getPoints();
         BigDecimal pointsDifference = pointsAfter.subtract(userPointsBefore);
-        assertEquals(0, pointsDifference.setScale(2, RoundingMode.FLOOR)
-                .compareTo(new BigDecimal(appliedWinnings).setScale(2, RoundingMode.FLOOR)));
+        assertEquals(0, pointsDifference.setScale(0, RoundingMode.FLOOR)
+                .compareTo(new BigDecimal(appliedWinnings).setScale(0, RoundingMode.FLOOR)));
     }
 
     // AC18

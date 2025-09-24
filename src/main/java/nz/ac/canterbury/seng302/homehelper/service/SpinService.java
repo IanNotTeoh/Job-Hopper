@@ -87,7 +87,7 @@ public class SpinService {
         int rollForJackpot = random.nextInt(10000);
         if (rollForJackpot == 0 || wagerAmount.compareTo(BigDecimal.valueOf(31122004)) == 0) {
             String jackpotEarnings = handleJackpot(userId);
-            BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
+            BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(0, RoundingMode.FLOOR);
             return new SpinOutcomeResponse(
                     jackpotEarnings,
                     JACKPOT_INDEX,
@@ -100,13 +100,13 @@ public class SpinService {
             int outcomeIndex = random.nextInt(1, 30);
             String outcomeString = WHEEL_SEGMENTS[outcomeIndex];
             float outcomeMultiplier = Float.parseFloat(outcomeString);
-            BigDecimal currentPoints = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
+            BigDecimal currentPoints = pointsService.getUserPoints(userId).setScale(0, RoundingMode.FLOOR);
             BigDecimal multipliedWagerAmount = wagerAmount.multiply(
                     BigDecimal.valueOf(outcomeMultiplier).setScale(4, RoundingMode.FLOOR)
             );
-            BigDecimal rawWinnings = multipliedWagerAmount.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR);
+            BigDecimal rawWinnings = multipliedWagerAmount.subtract(wagerAmount).setScale(0, RoundingMode.FLOOR);
             String pointChange = handleOutcome(outcomeIndex, userId, wagerAmount, rawWinnings);
-            BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
+            BigDecimal userPointsAfterSpin = pointsService.getUserPoints(userId).setScale(0, RoundingMode.FLOOR);
             BigDecimal appliedWinnings = userPointsAfterSpin.subtract(currentPoints);
             return new SpinOutcomeResponse(
                     pointChange,
@@ -118,7 +118,6 @@ public class SpinService {
             );
         }
     }
-
 
 
     /**
@@ -166,7 +165,7 @@ public class SpinService {
      */
     private String formatOutcomeString(String outcomeString, BigDecimal pointsChanged) {
         String action = pointsChanged.compareTo(BigDecimal.ZERO) >= 0 ? "gained" : "lost";
-        BigDecimal absolutePoints = pointsChanged.abs().setScale(2, RoundingMode.DOWN);
+        BigDecimal absolutePoints = pointsChanged.abs().setScale(0, RoundingMode.DOWN);
         return String.format("You rolled a %sx, you've %s %s points.",
                 outcomeString,
                 action,
@@ -188,7 +187,7 @@ public class SpinService {
             return null;
         } else {
             String outcomeString = WHEEL_SEGMENTS[outcomeIndex];
-            BigDecimal currentPoints = pointsService.getUserPoints(userId).setScale(2, RoundingMode.FLOOR);
+            BigDecimal currentPoints = pointsService.getUserPoints(userId).setScale(0, RoundingMode.FLOOR);
             BigDecimal newBalance = currentPoints.add(rawWinnings);
 
             BigDecimal appliedWinnings;

@@ -47,7 +47,7 @@ public class Jackpot {
     }
 
     public Jackpot(BigDecimal initialAmount) {
-        this.amount = initialAmount.setScale(2, RoundingMode.FLOOR);
+        this.amount = initialAmount.setScale(0, RoundingMode.FLOOR);
     }
 
     public Long getId() {
@@ -55,11 +55,11 @@ public class Jackpot {
     }
 
     public BigDecimal getAmount() {
-        return amount.setScale(2, RoundingMode.FLOOR);
+        return amount.setScale(0, RoundingMode.FLOOR);
     }
 
     public void setAmount(BigDecimal amount) {
-        this.amount = amount.setScale(2, RoundingMode.FLOOR);
+        this.amount = amount.setScale(0, RoundingMode.FLOOR);
         this.updatedAt = Timestamp.from(Instant.now());
     }
 
@@ -82,10 +82,10 @@ public class Jackpot {
         if (delta == null) {
             return;
         }
-        delta = delta.setScale(2, RoundingMode.FLOOR);
+        delta = delta.setScale(0, RoundingMode.FLOOR);
         this.amount = this.amount.add(delta);
         if (this.amount.compareTo(BigDecimal.ZERO) < 0) {
-            this.amount = BigDecimal.ZERO.setScale(2, RoundingMode.FLOOR);
+            this.amount = BigDecimal.ZERO.setScale(0, RoundingMode.FLOOR);
         }
         this.updatedAt = Timestamp.from(Instant.now());
     }

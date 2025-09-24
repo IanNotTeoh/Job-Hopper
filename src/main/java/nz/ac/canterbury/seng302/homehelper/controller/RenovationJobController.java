@@ -903,7 +903,7 @@ public class RenovationJobController {
      */
     private JobPosting createJobPostingObject(Job job, String numWorkers, String jobPoints) {
         int jobWorkers = Integer.parseInt(numWorkers.trim());
-        BigDecimal pointValue = new BigDecimal(jobPoints.trim()).setScale(2, RoundingMode.FLOOR);
+        BigDecimal pointValue = new BigDecimal(jobPoints.trim()).setScale(0, RoundingMode.FLOOR);
         return jobPostingService.createJobPosting(job, jobWorkers, pointValue);
     }
 

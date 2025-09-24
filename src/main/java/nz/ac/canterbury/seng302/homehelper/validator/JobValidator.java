@@ -117,14 +117,13 @@ public class JobValidator {
      * @param errors    Map<String, String> of errors
      */
     public void validateJobPostDate(String dateInput, Map<String, String> errors) {
-        if(dateInput == null || dateInput.isBlank()) {
+        if (dateInput == null || dateInput.isBlank()) {
             return;
         }
         LocalDate validatedLocalDate = jobService.returnFormattedLocalDate(dateInput);
-        if(validatedLocalDate == null) {
+        if (validatedLocalDate == null) {
             addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, INVALID_DATE_FORMAT);
-        }
-        else if (validatedLocalDate.isBefore(LocalDate.now())) {
+        } else if (validatedLocalDate.isBefore(LocalDate.now())) {
             addErrorsToMap(errors, RENOVATION_JOB_DATE_ERROR_ATTRIBUTE, DATE_IN_PAST_ERROR);
         }
     }
@@ -326,7 +325,7 @@ public class JobValidator {
         if (!errors.containsKey(JOB_POINTS_ERROR_ATTRIBUTE)
                 && !errors.containsKey(JOB_NUM_WORKERS_ERROR_ATTRIBUTE)) {
 
-            BigDecimal pointsPerWorker = new BigDecimal(jobPoints).setScale(2, RoundingMode.FLOOR);
+            BigDecimal pointsPerWorker = new BigDecimal(jobPoints).setScale(0, RoundingMode.FLOOR);
             BigDecimal workers = new BigDecimal(numWorkers);
             BigDecimal totalSpendForJob = pointsPerWorker.multiply(workers);
             if (totalSpendForJob.compareTo(userPoints) > 0) {

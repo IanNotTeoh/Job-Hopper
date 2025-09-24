@@ -7,14 +7,12 @@ import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.LuckyWarrenService;
 import nz.ac.canterbury.seng302.homehelper.service.PointsService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -38,28 +36,8 @@ class LuckyWarrenServiceTest {
     DailyTicketService dailyTicketService;
     @Mock
     UserService userService;
-
-    private LuckyWarrenService luckyWarrenService;
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!", BigDecimal.valueOf(50));
-
-    @BeforeEach
-    void setUp() {
-        validUser.setTicketBalance(3L);
-        when(userService.getUserById(anyLong())).thenReturn(Optional.of(validUser));
-        when(pointsService.getUserPoints(anyLong())).thenReturn(BigDecimal.valueOf(50));
-        when(dailyTicketService.getUserTicketBalance(anyLong())).thenReturn(2L);
-
-        luckyWarrenService = Mockito.spy(new LuckyWarrenService(pointsService, dailyTicketService, userService));
-
-        when(pointsService.getUserPoints(anyLong()))
-                .thenAnswer(inv -> validUser.getPoints());
-
-        doAnswer(mock -> {
-            BigDecimal amount = mock.getArgument(1);
-            validUser.setPoints(validUser.getPoints().add(amount.setScale(2, RoundingMode.FLOOR)));
-            return null;
-        }).when(pointsService).changeUserPoints(anyLong(), any(BigDecimal.class));
-    }
+    private LuckyWarrenService luckyWarrenService;
 
     static Stream<Arguments> rangeOfValidSelectedNumbers() {
         return Stream.of(
@@ -71,16 +49,6 @@ class LuckyWarrenServiceTest {
                 Arguments.of(List.of(5, 20)),
                 Arguments.of(List.of(6, 9, 17, 40, 2))
         );
-    }
-
-    @ParameterizedTest
-    @MethodSource("rangeOfValidSelectedNumbers")
-    void TestPlayRound_ValidInputs_SystemDrawsTenNumbers(List<Integer> userSelectedNumbers) {
-        BigDecimal wagerAmount = new BigDecimal("50");
-        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(wagerAmount, 1L, userSelectedNumbers);
-        ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
-        Assertions.assertNotNull(validWagerResponse);
-        Assertions.assertEquals(10, validWagerResponse.drawnSystemNumbers().size());
     }
 
     /**
@@ -135,6 +103,35 @@ class LuckyWarrenServiceTest {
         );
     }
 
+    @BeforeEach
+    void setUp() {
+        validUser.setTicketBalance(3L);
+        when(userService.getUserById(anyLong())).thenReturn(Optional.of(validUser));
+        when(pointsService.getUserPoints(anyLong())).thenReturn(BigDecimal.valueOf(50));
+        when(dailyTicketService.getUserTicketBalance(anyLong())).thenReturn(2L);
+
+        luckyWarrenService = Mockito.spy(new LuckyWarrenService(pointsService, dailyTicketService, userService));
+
+        when(pointsService.getUserPoints(anyLong()))
+                .thenAnswer(inv -> validUser.getPoints());
+
+        doAnswer(mock -> {
+            BigDecimal amount = mock.getArgument(1);
+            validUser.setPoints(validUser.getPoints().add(amount.setScale(0, RoundingMode.FLOOR)));
+            return null;
+        }).when(pointsService).changeUserPoints(anyLong(), any(BigDecimal.class));
+    }
+
+    @ParameterizedTest
+    @MethodSource("rangeOfValidSelectedNumbers")
+    void TestPlayRound_ValidInputs_SystemDrawsTenNumbers(List<Integer> userSelectedNumbers) {
+        BigDecimal wagerAmount = new BigDecimal("50");
+        LuckyWarrenWagerRequest wagerRequest = new LuckyWarrenWagerRequest(wagerAmount, 1L, userSelectedNumbers);
+        ValidLuckyWarrenWagerResponse validWagerResponse = luckyWarrenService.playRound(wagerRequest);
+        Assertions.assertNotNull(validWagerResponse);
+        Assertions.assertEquals(10, validWagerResponse.drawnSystemNumbers().size());
+    }
+
     @ParameterizedTest
     @MethodSource("validSelectedAndSystemDrawnNumbers")
     void TestPlayRound_ValidInputs_SystemDrawsTenNumbers(List<Integer> userSelectedNumbers,
@@ -153,9 +150,9 @@ class LuckyWarrenServiceTest {
         Assertions.assertEquals(matchedNumbers, validWagerResponse.matchedNumbers());
         Assertions.assertEquals(matchedCount, validWagerResponse.matchedNumbers().size());
 
-        BigDecimal pointsAfter = validUser.getPoints().setScale(2, RoundingMode.FLOOR);
+        BigDecimal pointsAfter = validUser.getPoints().setScale(0, RoundingMode.FLOOR);
 
-        BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(2, RoundingMode.FLOOR);
-        Assertions.assertEquals(appliedWinnings.setScale(2, RoundingMode.FLOOR), difference);
+        BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(0, RoundingMode.FLOOR);
+        Assertions.assertEquals(appliedWinnings.setScale(0, RoundingMode.FLOOR), difference);
     }
 }
