@@ -69,8 +69,8 @@ public class WagerValidator {
      * selected numbers are within the allowed range, and that there are no insufficient or excessive
      * selections.
      *
-     * @param userId the ID of the user making the request
-     * @param wagerAmount the amount being wagered
+     * @param userId          the ID of the user making the request
+     * @param wagerAmount     the amount being wagered
      * @param selectedNumbers the list of numbers selected by the user
      * @return a string containing error messages if validation fails, or an empty string if the request is valid
      */
@@ -83,6 +83,40 @@ public class WagerValidator {
         }
         if (selectedNumbers.isEmpty()) {
             errorMessage = conjoinErrorMessage(errorMessage, INSUFFICIENT_WARREN_SELECTION);
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates that the given tile index is within the allowed range (1–24).
+     *
+     * @param tilePressIndex the 1-based index of the tile pressed
+     * @return an error message if invalid, or an empty string if valid
+     */
+    public String validateTileIndex(int tilePressIndex) {
+        String errorMessage = "";
+        if (tilePressIndex < 1 || tilePressIndex > 25) {
+            errorMessage =INVALID_TILE_INDEX;
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates the request for a Dice Den round by checking the provided user ID, wager amount,
+     * and winChance The validation includes ensuring the user's wager is valid, that the
+     * selected numbers are within the allowed range, and that there are no insufficient or excessive
+     * selections.
+     *
+     * @param userId      the ID of the user making the request
+     * @param wagerAmount the amount being wagered
+     * @param winChance   the chance for the user to win
+     * @return a string containing error messages if validation fails, or an empty string if the request is valid
+     */
+    public String validateDiceDenRoundRequest(Long userId, BigDecimal wagerAmount, int winChance) {
+        String errorMessage = "";
+        errorMessage = conjoinErrorMessage(errorMessage, validateWagerRequest(userId, wagerAmount));
+        if (winChance < 2 || winChance > 98) {
+            errorMessage = conjoinErrorMessage(errorMessage, WIN_CHANCE_RANGE);
         }
         return errorMessage;
     }
