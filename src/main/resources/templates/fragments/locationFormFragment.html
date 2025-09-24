@@ -8,11 +8,12 @@
         <!-- Street Address -->
         <div class="mb-3">
             <label class="form-label h5 fw-semibold" for="streetAddress">Street Address <span
-                    class="requiredText">*</span></label>
+                    class="requiredText" id="streetAddress-required">*</span></label>
             <div class="autocomplete-container" id="autocomplete-container">
                 <input autocomplete="off" autofocus class="form-control" data-cy="streetAddress"
                        id="streetAddress"
                        maxlength="1000"
+                       oninput="checkInput(this,'streetAddress-required')"
                        placeholder="e.g., 45 Greyrat Street" th:name="streetAddress" th:value="${streetAddress}"
                        type="text">
                 <small class="form-text text-muted">
@@ -43,9 +44,11 @@
 
         <!-- City -->
         <div class="mb-3">
-            <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
+            <label class="form-label h5 fw-semibold" for="city">City
+                <span class="requiredText" id="city-required">*</span></label>
             <input autocomplete="off" autofocus
                    class="form-control" data-cy="city" id="city" maxlength="1000" placeholder="e.g., Sharia"
+                   oninput="checkInput(this,'city-required')"
                    th:name="city" th:value="${city}" type="text">
         </div>
         <div class="alert alert-danger mt-2"
@@ -55,9 +58,11 @@
 
         <!-- Postcode -->
         <div class="mb-3">
-            <label class="form-label h5 fw-semibold" for="postcode">Postcode <span class="requiredText">*</span></label>
+            <label class="form-label h5 fw-semibold" for="postcode">Postcode
+                <span class="requiredText" id="postcode-required">*</span></label>
             <input autocomplete="off" autofocus class="form-control" data-cy="postcode" id="postcode"
                    maxlength="1000"
+                   oninput="checkInput(this,'postcode-required')"
                    placeholder="e.g., 1011 "
                    th:name="postcode" th:value="${postcode}" type="text">
         </div>
@@ -68,9 +73,11 @@
 
         <!-- Country -->
         <div class="mb-3">
-            <label class="form-label h5 fw-semibold" for="country">Country <span class="requiredText">*</span></label>
+            <label class="form-label h5 fw-semibold" for="country">Country
+                <span class="requiredText" id="country-required">*</span></label>
             <input autocomplete="off" autofocus class="form-control" data-cy="country" id="country"
                    maxlength="1000"
+                   oninput="checkInput(this,'country-required')"
                    placeholder="e.g., New Zealand"
                    th:name="country" th:value="${country}" type="text">
         </div>
