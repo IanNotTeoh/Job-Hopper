@@ -326,6 +326,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
         navbarPointDisplay.textContent = pointValue.toFixed(0);
         pointBalance.textContent = pointValue.toFixed(0);
         displayCarrotResults(cashoutResponse.resultMessage);
+        revealBoard(cashoutResponse.revealedTiles)
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
