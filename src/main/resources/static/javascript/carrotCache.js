@@ -4,6 +4,7 @@ const cashoutForm = document.getElementById("cashoutForm");
 const cashoutButton = document.getElementById("cashoutButton");
 const carrotCacheStatus = document.getElementById("carrotCacheStatusDisplay");
 const carrotCacheErrorDisplay = document.getElementById("carrotCacheErrorDisplay");
+const carrotCacheResult = document.getElementById("carrotCacheResult");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const carrotWagerInput = document.getElementById("wagerAmount");
@@ -11,7 +12,11 @@ const betButton = document.getElementById("carrotBetButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
+const token = document.querySelector('meta[name="_csrf"]').content;
+const header = document.querySelector('meta[name="_csrf_header"]').content;
 let currentGameId = null;
+let hasMadeBet = false;
+let hasMadeSelection = false;
 
 document.addEventListener("DOMContentLoaded", function () {
     lockGrid(true)
@@ -24,7 +29,11 @@ async function handleTileClick(btn, buttonNumber) {
     cashoutButton.disabled = true;
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
-
+    hasMadeSelection = true;
+    if (hasMadeBet) {
+        hideBetFormAndActivateCashoutDisplay();
+        betButton.disabled = false;
+    }
     try {
         const url = prefix + "/carrot-wager/" + currentGameId + "/click";
         const res = await fetch(url, {
@@ -41,7 +50,7 @@ async function handleTileClick(btn, buttonNumber) {
         if (!res.ok) {
             return showCarrotCacheError(payload.errorMessage);
         }
-        handleCarrotCachePayload(payload,btn, buttonNumber);
+        handleCarrotCachePayload(payload, btn, buttonNumber);
     } catch (err) {
         cashoutButton.disabled = false;
         hideCashoutFormAndShowBetForm();
@@ -69,17 +78,21 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
     if (payload.status === "WON") {
         revealBoard(payload.revealedTiles);
         hideCarrotCacheError();
+        displayCarrotResults(payload.resultMessage);
         setTimeout(() => {
             resetGridUI();
-        }, 2000);
+            removeCarrotResultDisplay();
+        }, 5000);
         return;
     }
     if (payload.status === "LOST") {
         revealBoard(payload.revealedTiles);
         hideCarrotCacheError();
+        displayCarrotResults(payload.resultMessage);
         setTimeout(() => {
             resetGridUI();
-        }, 2000);
+            removeCarrotResultDisplay();
+        }, 5000);
     }
 }
 
@@ -96,6 +109,7 @@ function resetGridUI() {
     betButton.disabled = false;
     cashoutButton.disabled = false;
     hideCashoutFormAndShowBetForm();
+    hasMadeBet = false;
 }
 
 function revealSingle(btn, isBomb) {
@@ -168,6 +182,8 @@ function hideCashoutFormAndShowBetForm() {
     wagerForm.classList.remove("d-none");
     carrotCacheStatus.textContent = "";
     cashoutForm.classList.add("d-none");
+    hasMadeBet = false;
+    hasMadeSelection = false;
 }
 
 function validateCarrotCacheWager(rawWagerText) {
@@ -223,10 +239,7 @@ function validateCarrotCacheWager(rawWagerText) {
 }
 
 async function submitWagerRequest() {
-    const token = document.querySelector('meta[name="_csrf"]').content;
-    const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = carrotWagerInput.value.trim();
-
     try {
         betButton.disabled = true;
 
@@ -248,11 +261,14 @@ async function submitWagerRequest() {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
+            hasMadeBet = true;
+            if (hasMadeSelection) {
+                hideBetFormAndActivateCashoutDisplay();
+                betButton.disabled = false;
+            }
             carrotWagerInput.value = "";
             currentGameId = carrotCacheWagerResponse.gameId;
             updatePointTicketDisplay(carrotCacheWagerResponse.userPointBalance, carrotCacheWagerResponse.userTicketBalance);
-            hideBetFormAndActivateCashoutDisplay();
-            betButton.disabled = false;
             lockGrid(false)
         }
     } catch (err) {
@@ -284,6 +300,41 @@ wagerForm.addEventListener('submit', async (event) => {
         await submitWagerRequest();
     }
 })
+document.getElementById("cashoutButton").addEventListener("click", async (event) => {
+    event.preventDefault();
+    hideCarrotCacheError();
+    lockGrid(true);
+    // call to backend to cashout
+    try {
+        betButton.disabled = true;
+        cashoutButton.disabled = true;
+
+        const url = prefix + "/carrot-wager/cashout/" + currentGameId;
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [header]: token
+            },
+            body: JSON.stringify({
+                userID: userId,
+                gameId: currentGameId
+            })
+        });
+        const cashoutResponse = await res.json();
+        const pointValue = Number(cashoutResponse.userPointBalance) || 0;
+        navbarPointDisplay.textContent = pointValue.toFixed(0);
+        pointBalance.textContent = pointValue.toFixed(0);
+        displayCarrotResults(cashoutResponse.resultMessage);
+        setTimeout(() => {
+            resetGridUI();
+            removeCarrotResultDisplay();
+        }, 5000);
+    } catch (err) {
+        const message = err?.message || String(err) || "Network error. Please try again.";
+        showCarrotCacheError(message);
+    }
+});
 
 grid.addEventListener('click', async (event) => {
     const clickedButton = event.target.closest('button.hidden-cache-button');
@@ -297,3 +348,15 @@ grid.addEventListener('click', async (event) => {
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
     await submitWagerRequest();
 });
+
+function displayCarrotResults(msg) {
+    carrotCacheResult.textContent = msg;
+    carrotCacheResult.classList.remove("d-none");
+}
+
+function removeCarrotResultDisplay() {
+    carrotCacheResult.textContent = "";
+    carrotCacheResult.classList.add("d-none");
+}
+
+
