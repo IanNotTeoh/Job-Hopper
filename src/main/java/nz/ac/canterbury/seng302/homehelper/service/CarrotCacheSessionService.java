@@ -150,11 +150,8 @@ public class CarrotCacheSessionService {
         logger.info("current winnings after: " + currentWinnings);
         game.setWinnings(currentWinnings);
         if (carrotsLeft == 0) {
-            game.markWon();
-            payOutWinnings(game.getConnectedUser().getUid(), currentWinnings, game.getWager());
-            List<Integer> allRevealedTiles = revealRemainingTilesRandomly(game);
-            carrotGameRepository.delete(game);
-            return new TerminalClickResponse(CarrotGameStatus.WON, allRevealedTiles);
+            return handleGameWon(game, false);
+
         } else {
             carrotGameRepository.save(game);
             return new ActiveClickResponse(CarrotGameStatus.ACTIVE, indexClickTile, false, currentWinnings);
@@ -174,7 +171,11 @@ public class CarrotCacheSessionService {
         game.setWinnings(BigDecimal.ZERO);
         List<Integer> allRevealedTiles = revealRemainingTilesRandomly(game);
         carrotGameRepository.delete(game);
-        return new TerminalClickResponse(CarrotGameStatus.LOST, allRevealedTiles);
+        UserProfile connectedUser = game.getConnectedUser();
+        String resultMessage = "Boom! You lost your winnings and your wager"
+                + "\nThe garden explodes… no carrots for you.";
+        return new TerminalClickResponse(CarrotGameStatus.LOST, allRevealedTiles,
+                connectedUser.getPoints(), resultMessage);
     }
 
     /**
@@ -230,5 +231,27 @@ public class CarrotCacheSessionService {
      */
     private void payOutWinnings(Long userId, BigDecimal winnings, BigDecimal wager) {
         this.pointsService.changeUserPoints(userId, winnings.add(wager).setScale(0, RoundingMode.FLOOR));
+    }
+
+    /**
+     * Makes a game end by deleting game session, and runs method to update users new points
+     * For game winning or cash out
+     * @param game session object
+     * @param isCashOut to return the correct result message depending on game status
+     * @return the end of game click response
+     */
+    public TerminalClickResponse handleGameWon(CarrotGame game, Boolean isCashOut) {
+        BigDecimal currentWinnings = game.getWinnings();
+        game.markWon();
+        UserProfile connectedUser = game.getConnectedUser();
+        payOutWinnings(connectedUser.getUid(), currentWinnings, game.getWager());
+        List<Integer> allRevealedTiles = revealRemainingTilesRandomly(game);
+        carrotGameRepository.delete(game);
+        String resultMessage = isCashOut ? "Smart rabbit!" : "Carrot queen!";
+        resultMessage += " You won " + currentWinnings.setScale(0, RoundingMode.FLOOR) + " points!";
+        resultMessage += isCashOut ? "\nYou hopped away with your carrots safely" : "\nYou dodged every bomb!";
+
+        return new TerminalClickResponse(CarrotGameStatus.WON, allRevealedTiles,
+                connectedUser.getPoints(), resultMessage);
     }
 }
