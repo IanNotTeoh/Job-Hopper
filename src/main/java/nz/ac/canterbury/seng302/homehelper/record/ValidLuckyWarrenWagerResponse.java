@@ -16,6 +16,7 @@ public record ValidLuckyWarrenWagerResponse(
         BigDecimal userPointBalance,
         long userTicketBalance,
         List<Integer> drawnSystemNumbers,
-        List<Integer> matchedNumbers
+        List<Integer> matchedNumbers,
+        String resultMessage
         ) implements LuckyWarrenWagerResponse {
 }

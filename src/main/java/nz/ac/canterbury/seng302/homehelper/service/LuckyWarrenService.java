@@ -95,15 +95,17 @@ public class LuckyWarrenService {
             pointsService.changeUserPoints(userId, rawWinnings);
         }
 
-        rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
+        BigDecimal appliedWinnings = rawWinnings.subtract(wagerPoints).setScale(2, RoundingMode.FLOOR);
         BigDecimal newUserPointBalance = pointsService.getUserPoints(userId);
         Long updatedTickets = dailyTicketService.getUserTicketBalance(userId);
+        String resultMessage = createResultMessage(appliedWinnings, matchedNumbersCount);
 
         return new ValidLuckyWarrenWagerResponse(
                 newUserPointBalance,
                 updatedTickets,
                 drawnNumbers,
-                matchedNumbers
+                matchedNumbers,
+                resultMessage
         );
     }
 
@@ -160,5 +162,20 @@ public class LuckyWarrenService {
             }
         }
         return matches;
+    }
+
+    /**
+     * Create game end result message depending on if user won or lost points
+     * @param appliedWinnings the total winnings/loss points
+     * @return formatted message to display on frontend
+     */
+    private String createResultMessage(BigDecimal appliedWinnings, Integer matchedNumbersCount) {
+        if (appliedWinnings.compareTo(BigDecimal.ZERO) > 0) {
+            return "Lucky days!\nYou matched "+matchedNumbersCount+" numbers\nYou won " + appliedWinnings + " points!";
+        } else if (appliedWinnings.compareTo(BigDecimal.ZERO) < 0) {
+            return "No luck this time.\nYou matched "+matchedNumbersCount+"\nYou lost " + appliedWinnings.abs() + " points";
+        } else {
+            return "You broke even with 0 points and "+matchedNumbersCount+" numbers!";
+        }
     }
 }
