@@ -251,7 +251,7 @@ public class U60015_lottery_wheel_step_defs {
 
     @Then("the jackpot pool resets to zero")
     public void jackpot_resets_to_zero() {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(BigDecimal.ZERO.setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(BigDecimal.ZERO.setScale(0, RoundingMode.UNNECESSARY));
     }
 
     @When("I navigate to the Rabbit Hole page")
