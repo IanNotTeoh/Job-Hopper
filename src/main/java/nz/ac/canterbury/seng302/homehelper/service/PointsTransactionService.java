@@ -69,7 +69,7 @@ public class PointsTransactionService {
      */
     public void updateUserLevel(UserProfile user, BigDecimal numberOfPoints) {
         int level = numberOfPoints
-                .divide(BigDecimal.valueOf(1000), 0, RoundingMode.DOWN)
+                .divide(BigDecimal.valueOf(100), 0, RoundingMode.DOWN)
                 .intValue();
         level = Math.min(level, MAX_LEVEL);
         level = Math.max(level, MIN_LEVEL);
