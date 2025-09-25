@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -255,6 +256,20 @@ public class UserService {
     public void incrementTicketBalance(UserProfile user, int numberOfTickets) {
         user.setTicketBalance(user.getTicketBalance() + numberOfTickets);
         userRepository.save(user);
+    }
 
+
+    /**
+     * Get the number of points required to reach the next level
+     *
+     * @param user the user we get the points and level from
+     * @param pointsPerLevel the points required to level up between each level
+     * @return points to the next level unless user level is at the max of 50
+     * in which case it returns a string informing the user of this
+     */
+    public String getPointsToNextLevel(UserProfile user, int pointsPerLevel) {
+        BigDecimal pointsInCurrentLevel = user.getPoints().remainder(BigDecimal.valueOf(pointsPerLevel));
+        BigDecimal pointsToNextLevel = BigDecimal.valueOf(pointsPerLevel).subtract(pointsInCurrentLevel);
+        return user.getLevel() < 50 ? pointsToNextLevel.toPlainString() : "You are at the maximum level.";
     }
 }
