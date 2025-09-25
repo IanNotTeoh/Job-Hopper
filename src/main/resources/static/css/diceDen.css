@@ -117,3 +117,27 @@ body {
     font-weight: bold;
     border: 2px solid var(--CASINO-GREY);
 }
+
+
+#animationOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9990; /* one lower than the rest of the animation elements */
+    display: none;
+    opacity: 1;
+    pointer-events: none;
+    align-items: center;
+}
+
+.diceDenSVG {
+    width: 25vw;
+    height: auto;
+    left: 50%;
+    top: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+}

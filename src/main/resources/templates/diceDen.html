@@ -16,6 +16,9 @@
 </head>
 <body id="pageWithNavbar" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div id="animationOverlay">
+    <img alt="Dice Den" class="diceDenSVG" id="diceDenSVG" th:src="@{/images/diceDen.svg}">
+</div>
 <div class="d-flex align-items-center justify-content-center custom-main-container py-4 py-lg-5">
     <div class="container p-2 p-lg-5 p-md-5 p-xl-5">
         <div class="card shadow casino-card w-100">

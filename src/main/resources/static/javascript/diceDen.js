@@ -1,3 +1,5 @@
+gsap.registerPlugin(gsap.MotionPathPlugin)
+
 const diceDenForm = document.getElementById("diceForm");
 const diceDenErrorDisplay = document.getElementById("diceDenErrorDisplay");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
@@ -130,6 +132,8 @@ async function submitRequest() {
     const rawWagerText = diceWagerInput.value.trim();
 
     try {
+        startDiceAnimation();
+
         betButton.disabled = true;
         const url = prefix + "/dice-wager";
         const res = await fetch(url, {
@@ -191,3 +195,29 @@ diceDenForm.addEventListener('submit', async (event) => {
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
     await submitRequest();
 });
+
+function startDiceAnimation() {
+    const overlay = document.getElementById("animationOverlay");
+    const diceImage = document.getElementById("diceDenSVG");
+
+    gsap.set(overlay, { display: "flex" });
+    gsap.set(diceImage, {         // <-------- here is initiates the rabbit
+        xPercent: -50,
+        yPercent: -50,
+        transformOrigin: "50% 50%",
+        transformPerspective: 800,
+        scale: 0.1,
+        opacity: 0,
+        willChange: "transform"
+    });
+   gsap.to(diceImage,
+        {
+            opacity: 1,
+            scale: 1,
+            rotationY: 1080,        // full 3D spin on Y axis
+            rotationX: 360,         // tilt spin on X axis
+            duration: 5,
+            ease: "elastic.out(1, 0.4)",
+        });
+
+}
