@@ -46,10 +46,13 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
             overlayEl.style.display = "block"; // makes the animation layer visible
         },
         onComplete: () => {
-            gsap.delayedCall(0.05, () => {  // wait for last to() to finish
+            gsap.delayedCall(2, () => {  // Delay reset so user can see result
                 overlayEl.style.display = "none";
                 clearCards(drawnNumbers);
-                text.textContent = message;
+
+                const resultDisplay = document.getElementById("luckyWarrenStatusDisplay");
+                resultDisplay.textContent = message;
+                resultDisplay.classList.remove("d-none");
 
                 document.querySelectorAll(".btn-keno").forEach(btn => { // reset all buttons back to original
                     gsap.set(btn, {clearProps: "background"});
@@ -83,12 +86,12 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
             scale: 1,
             opacity: 1,
             y: window.innerHeight * 0.5,
-            duration: 0.5,
+            duration: 0.25,
             ease: "power2.out",
             rotation: 360
         })
 
-            // 3. hold at top for .5 second
+            // 3. hold at top for .25 second
             .to(card, {
                 duration: .5,
                 onStart: () => {
@@ -106,7 +109,7 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
                 opacity: 0,
                 scale: 0.2,
                 y: -100,
-                duration: 0.5,
+                duration: 0.25,
                 ease: "power1.in",
             })
     });

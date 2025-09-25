@@ -218,13 +218,10 @@ public class U60021_lucky_warren_step_defs {
     @Then("I see {int} matches")
     public void i_see_matches(Integer numMatches) throws UnsupportedEncodingException, JsonProcessingException {
         setValidWagerResponseAndSetDrawnNumbers();
-        //TODO: implement check frontend display of matches
+
     }
 
     //AC11 and AC17
-    @And("the raw winnings are {int} and the applied winnings are {int}")
-    public void the_raw_winnings_are_raw_winnings_and_the_applied_winnings_are_applied_winnings(Integer rawWinnings,
-                                                                                    Integer appliedWinnings)
     @Then("my calculated winnings are {int}")
     public void my_calculated_winnings_are(Integer appliedWinnings)
             throws UnsupportedEncodingException, JsonProcessingException {
@@ -292,21 +289,35 @@ public class U60021_lucky_warren_step_defs {
     }
 
     @And("I can see my points updated by {int} and a success message is shown")
-    public void i_can_see_my_points_updated_by_and_a_success_message_is_shown(Integer appliedWinnings) throws UnsupportedEncodingException {
+    public void i_can_see_my_points_updated_by_and_a_success_message_is_shown(Integer appliedWinnings) throws UnsupportedEncodingException, JsonProcessingException {
         MockHttpServletResponse response = cucumberTestContext.currentMvcResult.getResponse();
         String responseJson = response.getContentAsString();
-        assertTrue(responseJson.contains(
-                cucumberTestContext.currentUser.getPoints().add(BigDecimal.valueOf(appliedWinnings)).toString()));
-        //assertTrue(responseJson.contains("msg in T7"));
+        ValidLuckyWarrenWagerResponse responseObj =
+                objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
+
+        assertEquals(
+                cucumberTestContext.currentUser.getPoints().add(BigDecimal.valueOf(appliedWinnings)).setScale(0),
+                responseObj.userPointBalance().setScale(0)
+        );
+
+        assertTrue(responseObj.resultMessage().contains("Lucky days!\nYou matched"));
     }
 
 
-    @And("I can see my updated points and a loss message is shown")
-    public void i_can_see_my_updated_points_and_a_loss_message_is_show() throws UnsupportedEncodingException {
+    @And("I can see my points updated by 0 and a loss message is shown")
+    public void i_can_see_my_updated_points_and_a_loss_message_is_show() throws UnsupportedEncodingException, JsonProcessingException {
         MockHttpServletResponse response = cucumberTestContext.currentMvcResult.getResponse();
         String responseJson = response.getContentAsString();
-        assertTrue(responseJson.contains(cucumberTestContext.currentUser.getPoints().add(BigDecimal.valueOf(-50)).toString()));
-        //assertTrue(responseJson.contains("msg in T7"))
+        ValidLuckyWarrenWagerResponse responseObj =
+                objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
+
+        String expectedBalance = cucumberTestContext.currentUser.getPoints()
+                .subtract(cucumberTestContext.currentWager)
+                .setScale(0, RoundingMode.UNNECESSARY)
+                .toPlainString();
+
+        assertTrue(responseJson.contains(expectedBalance));
+        assertTrue(responseObj.resultMessage().contains("No luck this time.\nYou matched"));
     }
 
     //AC22

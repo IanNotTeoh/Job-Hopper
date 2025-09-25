@@ -254,8 +254,5 @@ body {
 }
 
 #resultText {
-    font-size: 1vw;
-    color: white;
-    text-align: center;
-    opacity: 1;
+    white-space: pre-line;
 }
