@@ -20,11 +20,16 @@
         <span id="currentUserId" style="display:none;" th:data-user-id="${userId}" th:data-job-posting-id="${jobPostingId}"></span>
 
         <div class="d-flex align-items-center">
+
             <!-- Title -->
             <a class="navbar-brand fs-1 fw-bold px-lg-5 px-md-3 px-2"
-               th:href="@{/main}">JobHopper</a>
+               th:href="@{/main}">
+                <img alt="Job Hopper Logo"
+                     class="img-fluid " id="jobHopperWhiteLogo"
+                     th:src="@{'/images/jobHopperWhiteLogo.png'}">
+            </a>
             <!-- Bell visible only on mobile -->
-            <a class="notificationsIcon nav-link p-0 d-lg-none me-2" th:href="@{/notifications}">
+            <a class="notificationsIcon nav-link ps-5 d-lg-none me-2" th:href="@{/notifications}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
                      viewBox="0 0 16 16" class="bell">
                     <path d="M8 16a2 2 0 0 0 1.985-1.75H6.015A2 2 0 0 0 8 16m6-6c0-1.098-.402-2.125-1.07-2.906V6a5.002 5.002 0 0 0-4-4.9V1a1 1 0 1 0-2 0v.1a5.002 5.002 0 0 0-4 4.9v1.094A4.978 4.978 0 0 0 2 10v1l-.854.854A.5.5 0 0 0 1.5 13h13a.5.5 0 0 0 .354-.854L14 11z"/>
@@ -35,15 +40,13 @@
                       th:text="${notificationCount > 99 ? '99+' : notificationCount}">
                 </span>
             </a>
-
+            <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
+                    class="navbar-toggler"
+                    data-bs-target="#globalNavBarDropdown" data-bs-toggle="collapse" type="button">
+                <span class="navbar-toggler-icon"></span>
+            </button>
         </div>
-
-        <button aria-controls="globalNavBarDropdown" aria-expanded="false" aria-label="Toggle navbar"
-                class="navbar-toggler"
-                data-bs-target="#globalNavBarDropdown" data-bs-toggle="collapse" type="button">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-start justify-content-lg-end" id="globalNavBarDropdown">
+        <div class="collapse navbar-collapse justify-content-start justify-content-lg-end mt-2" id="globalNavBarDropdown">
 
             <ul class="navbar-nav d-flex align-items-start align-items-lg-center align-items-md-start text-start gap-2 pe-5 ps-md-1">
                 <li class="nav-item active">
