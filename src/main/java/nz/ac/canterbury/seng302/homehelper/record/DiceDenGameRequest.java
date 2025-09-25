@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * @param userID      the user spinning
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record DiceDenWagerRequest(
+public record DiceDenGameRequest(
         BigDecimal wagerPoints,
         Long userID,
         int winChance

@@ -141,7 +141,7 @@ async function submitRequest() {
             body: JSON.stringify({
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
-                winChanceSlider: invertSlider(winChanceSlider)
+                winChance: invertSlider(winChanceSlider)
             })
         });
         const diceDenWagerResponse = await res.json();

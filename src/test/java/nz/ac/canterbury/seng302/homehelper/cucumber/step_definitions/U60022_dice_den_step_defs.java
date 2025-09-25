@@ -1,14 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.*;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.record.DiceDenWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidDiceDenWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
+import nz.ac.canterbury.seng302.homehelper.record.DiceDenGameRequest;
+import nz.ac.canterbury.seng302.homehelper.record.InvalidDiceDenGameResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.assertj.core.api.Assertions;
@@ -19,7 +16,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.util.Map;
 
@@ -89,7 +85,7 @@ public class U60022_dice_den_step_defs {
         String request = "/dice-wager";
         cucumberTestContext.currentWager = null;
         try { cucumberTestContext.currentWager = new BigDecimal(wager); } catch (NumberFormatException ignored) {}
-        DiceDenWagerRequest wagerRequest = new DiceDenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
+        DiceDenGameRequest wagerRequest = new DiceDenGameRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
                         .with(csrf())
@@ -104,7 +100,7 @@ public class U60022_dice_den_step_defs {
     @Then("I receive an error and the dice den game does not start.")
     public void i_receive_an_error_and_the_dice_den_game_does_not_start() throws Exception {
         String body = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        InvalidDiceDenWagerResponse response = objectMapper.readValue(body, InvalidDiceDenWagerResponse.class);
+        InvalidDiceDenGameResponse response = objectMapper.readValue(body, InvalidDiceDenGameResponse.class);
         assertNotNull(response);
         Assertions.assertThat(response.errorMessage()).isNotBlank();
     }
@@ -115,7 +111,7 @@ public class U60022_dice_den_step_defs {
         String request = "/dice-wager";
         cucumberTestContext.currentWager = BigDecimal.valueOf(100);
         cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(50));
-        DiceDenWagerRequest wagerRequest = new DiceDenWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
+        DiceDenGameRequest wagerRequest = new DiceDenGameRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
 
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post(request, cucumberTestContext.currentUser.getUid())
                         .with(csrf())
@@ -153,7 +149,7 @@ public class U60022_dice_den_step_defs {
         BigDecimal wager = BigDecimal.valueOf(10);
         Integer winChance = selectedWinChance != null ? selectedWinChance : 50;
 
-        DiceDenWagerRequest wagerRequest = new DiceDenWagerRequest(
+        DiceDenGameRequest wagerRequest = new DiceDenGameRequest(
                 wager,
                 cucumberTestContext.currentUser.getUid(),
                 winChance
@@ -171,7 +167,7 @@ public class U60022_dice_den_step_defs {
     @Then("the roll is blocked, and I see an error message similar to {string}")
     public void the_roll_is_blocked_and_i_see_an_error_message_similar_to_you_need_at_least_ticket_to_roll(String message) throws Exception {
         String body = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        InvalidDiceDenWagerResponse response = objectMapper.readValue(body, InvalidDiceDenWagerResponse.class);
+        InvalidDiceDenGameResponse response = objectMapper.readValue(body, InvalidDiceDenGameResponse.class);
         Assertions.assertThat(response.errorMessage()).contains(message);
     }
 
