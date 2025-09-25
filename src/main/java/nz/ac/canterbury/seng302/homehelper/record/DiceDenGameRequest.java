@@ -5,10 +5,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 
 /**
- * The structure of the body of the dice-wager /POST request
+ * Represents the structure of a request for a Dice Den game.
  *
- * @param wagerPoints the amount of points wagered by the user
- * @param userID      the user spinning
+ * @param wagerPoints the amount of points the user chooses to wager
+ * @param userID      the unique identifier of the user making the request
+ * @param winChance   the percentage chance to win, specified as an integer
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record DiceDenGameRequest(
