@@ -50,8 +50,8 @@ public class ThemeService {
      *
      * @param theme the Theme object to be saved
      */
-    public void saveTheme(Theme theme) {
-        themeRepository.save(theme);
+    public Theme saveTheme(Theme theme) {
+        return themeRepository.save(theme);
     }
 
     /**

@@ -35,6 +35,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ProfileControllerEquipThemeIntegrationTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
+    // its 2L since addUser by default creates the DEFAULT THEME IF NOT PRESENT (only a case in tests due to lack of
+    // test data loader)
+    private final Long carrotThemeId = 2L;
     private UserProfile currentUserProfile;
     @Autowired
     private MockMvc mockMvc;
@@ -90,7 +93,7 @@ class ProfileControllerEquipThemeIntegrationTest {
 
     @Test
     void TestEquipTheme_UserNotLoggedIn_ErrorReturned() throws Exception {
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         UserProfile userProfile = buyTheme(firstTheme, currentUserProfile);
         MvcResult equipThemeResponse = equipTheme(firstTheme, userProfile);
 
@@ -101,7 +104,7 @@ class ProfileControllerEquipThemeIntegrationTest {
     @Test
     void TestEquipTheme_UserDoesNotOwnTheme_ErrorReturned() throws Exception {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         MvcResult equipThemeResponse = equipTheme(firstTheme, currentUserProfile);
 
         Assertions.assertNotNull(equipThemeResponse);
@@ -112,7 +115,7 @@ class ProfileControllerEquipThemeIntegrationTest {
     @Test
     void TestEquipTheme_UserDoesOwnTheme_ConfirmationReturned() throws Exception {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         UserProfile userProfile = buyTheme(firstTheme, currentUserProfile);
         MvcResult equipThemeResponse = equipTheme(firstTheme, userProfile);
 

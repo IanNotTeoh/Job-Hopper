@@ -91,10 +91,10 @@ class PointsShopControllerIntegrationTest {
     @Transactional
     void PostBuyTheme_ValidInputs_ReturnPointsShopPageWithOwnedTheme() throws Exception {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
-        int initialSize = currentUserProfile.getThemes().size();
         currentUserProfile.setPoints(BigDecimal.valueOf(100));
-        userService.addUser(currentUserProfile);
+        currentUserProfile = userService.addUser(currentUserProfile);
         Long themeId = themeService.getAllThemes().get(1).getId();
+        int initialSize = currentUserProfile.getThemes().size();
 
         mockMvc.perform(post("/buy/theme/" + themeId + "/" + currentUserProfile.getUid())
                         .with(csrf()))

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -85,7 +88,11 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
-        user.getThemes().add(themeService.getThemeByName("Default").orElse(null));
+        Theme defaultTheme = themeService.getThemeByName("Default").orElse(null);
+        if (defaultTheme == null) {
+            defaultTheme = themeService.saveTheme(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE));
+        }
+        user.getThemes().add(defaultTheme);
         return userRepository.save(user);
     }
 

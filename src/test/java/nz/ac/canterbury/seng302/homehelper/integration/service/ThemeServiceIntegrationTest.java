@@ -24,6 +24,9 @@ import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ThemeServiceIntegrationTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
+    // its 2L since addUser by default creates the DEFAULT THEME IF NOT PRESENT (only a case in tests due to lack of
+    // test data loader)
+    private final Long carrotThemeId = 2L;
     private UserProfile currentUserProfile;
     @Autowired
     private UserService userService;
@@ -64,7 +67,7 @@ class ThemeServiceIntegrationTest {
 
     @Test
     void TestDoesUserOwnTheme_UserIsNull_FalseReturned() {
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         Assertions.assertFalse(themeService.doesUserOwnTheme(null, firstTheme));
     }
 
@@ -75,13 +78,13 @@ class ThemeServiceIntegrationTest {
 
     @Test
     void TestDoesUserOwnTheme_UserDoesNot_FalseReturned() {
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         Assertions.assertFalse(themeService.doesUserOwnTheme(currentUserProfile, firstTheme));
     }
 
     @Test
     void TestDoesUserOwnTheme_UserDoes_TrueReturned() {
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         UserProfile userProfile = buyTheme(firstTheme, currentUserProfile);
         Assertions.assertTrue(themeService.doesUserOwnTheme(userProfile, firstTheme));
     }
@@ -93,7 +96,7 @@ class ThemeServiceIntegrationTest {
 
     @Test
     void TestUserThemeDTO_UserNotNull_UserThemesReturnedAsDTO() {
-        Theme firstTheme = themeService.getThemeById(1L).orElseThrow();
+        Theme firstTheme = themeService.getThemeById(carrotThemeId).orElseThrow();
         UserProfile userProfile = buyTheme(firstTheme, currentUserProfile);
         List<UserThemeDTO> userThemeDTOS = themeService.getUserThemeDTOs(userProfile);
         Assertions.assertNotNull(userThemeDTOS);
