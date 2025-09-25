@@ -132,8 +132,6 @@ async function submitRequest() {
     const rawWagerText = diceWagerInput.value.trim();
 
     try {
-        startDiceAnimation();
-
         betButton.disabled = true;
         const url = prefix + "/dice-wager";
         const res = await fetch(url, {
@@ -161,6 +159,7 @@ async function submitRequest() {
             updatePointTicketDisplay(userPoints, tickets);
             betButton.disabled = false;
 
+            startDiceAnimation(drawnNumber);
             // Todo: add animation & display userPoints - wager
             // Todo: add winnings to displayed userPoints (after animation has finished)
             // user points on backend have already been updated with the winnings,
@@ -210,14 +209,16 @@ document.getElementById('confirmHighWager').addEventListener('click', async () =
     await submitRequest();
 });
 
-function startDiceAnimation() {
+function startDiceAnimation(drawnNumber) {
     const overlay = document.getElementById("animationOverlay");
     const diceImage = document.getElementById("diceDenSVG");
+    const drawnNumberLabel = document.getElementById("drawnNumberLabel");
+    drawnNumberLabel.textContent = drawnNumber;
 
-    // make overlay visible and center it with flex
     gsap.set(overlay, { display: "flex" });
 
     gsap.set(diceImage, {
+        position: "fixed",
         xPercent: -50,
         yPercent: -50,
         transformOrigin: "50% 50%",
@@ -225,6 +226,14 @@ function startDiceAnimation() {
         opacity: 0,
         rotation: 0,
         willChange: "transform"
+    });
+    gsap.set(drawnNumberLabel, {
+        position: "fixed",
+        xPercent: -50,
+        yPercent: -50,
+        transformOrigin: "50% 50%",
+        opacity: 0,
+        scale: 0.9
     });
 
     const tl = gsap.timeline({
@@ -237,12 +246,22 @@ function startDiceAnimation() {
         duration: 0.8,
         opacity: 1,
         scale: 1,
-        rotation: 540,
+        rotation: 600,
         ease: "linear"
     });
     tl.to(diceImage, {
         duration: 1,
         rotation: "+=0",
+        ease: "linear"
+    });
+    tl.to(drawnNumberLabel, {
+        duration: 0.25,
+        opacity: 1,
+        ease: "linear"
+    }, "<");
+    tl.to(drawnNumberLabel, {
+        duration: 0.25,
+        opacity: 0,
         ease: "linear"
     });
     tl.to(diceImage, {
@@ -251,5 +270,5 @@ function startDiceAnimation() {
         scale: 0.1,
         rotation: "+=360",
         ease: "linear"
-    });
+    }, "<");
 }
