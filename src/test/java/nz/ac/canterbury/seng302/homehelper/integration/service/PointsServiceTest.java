@@ -210,7 +210,7 @@ class PointsServiceTest {
     @Test
     void testChangePoints_positiveValue_increasesUserLevel() {
         Long userId = userProfile.getUid();
-        pointsService.changeUserPoints(userId, BigDecimal.valueOf(25000));
+        pointsService.changeUserPoints(userId, BigDecimal.valueOf(2500));
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
@@ -222,12 +222,12 @@ class PointsServiceTest {
         Long userId = userProfile.getUid();
 
         UserProfile dbUser = userRepository.findById(userId).orElseThrow();
-        dbUser.setPoints(BigDecimal.valueOf(50000));
+        dbUser.setPoints(BigDecimal.valueOf(5000));
         pointsTransactionService.updateUserLevel(dbUser, dbUser.getPoints());
         userService.updateUser(dbUser);
         Assertions.assertEquals(50, dbUser.getLevel());
 
-        pointsService.changeUserPoints(userId, BigDecimal.valueOf(-25000));
+        pointsService.changeUserPoints(userId, BigDecimal.valueOf(-2500));
 
         Optional<UserProfile> user = userRepository.findById(userId);
         Assertions.assertFalse(user.isEmpty());
