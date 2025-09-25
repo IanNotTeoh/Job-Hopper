@@ -81,7 +81,7 @@ class CarrotCacheControllerTest {
     }
 
     public MvcResult wagerForUser(BigDecimal wagerAmount, Long userId) throws Exception {
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(wagerAmount, userId);
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(wagerAmount, userId, 3);
         return mockMvc.perform(post("/carrot-wager").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(wagerRequest)))
@@ -195,7 +195,7 @@ class CarrotCacheControllerTest {
         setRandomReturning(false);
         UserProfile owner = userRepository.save(createUserProfile());
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
-                BigDecimal.TEN, owner.getUid());
+                BigDecimal.TEN, owner.getUid(), 3);
 
         mockMvc.perform(post("/carrot-wager/{gameId}/click", game.getId())
                         .with(csrf())
@@ -215,7 +215,7 @@ class CarrotCacheControllerTest {
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal wagerAmount = owner.getPoints();
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
-                BigDecimal.TEN, owner.getUid());
+                BigDecimal.TEN, owner.getUid(), 3);
         game.setNumberOfCarrotsRemaining(1);
         game.setNumberOfBombsRemaining(24);
         carrotGameRepository.save(game);
@@ -247,7 +247,7 @@ class CarrotCacheControllerTest {
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal expectedFinal = owner.getPoints();
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
-                BigDecimal.TEN, owner.getUid());
+                BigDecimal.TEN, owner.getUid(), 3);
 
         mockMvc.perform(post("/carrot-wager/{gameId}/click", game.getId())
                         .with(csrf())

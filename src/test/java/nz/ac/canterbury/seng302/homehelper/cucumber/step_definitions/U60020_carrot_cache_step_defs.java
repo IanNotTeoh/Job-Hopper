@@ -93,7 +93,7 @@ public class U60020_carrot_cache_step_defs {
 
     @When("I press bet on carrot cache")
     public void i_press_bet() throws Exception {
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
         cucumberTestContext.currentMvcResult =
                 cucumberTestContext.mockMvc.perform(post("/carrot-wager")
                                 .with(csrf())
@@ -121,7 +121,7 @@ public class U60020_carrot_cache_step_defs {
 
     @Given("I bet {bigdecimal} points and the Carrot Cache game has started")
     public void i_bet_points_and_the_carrot_cache_game_has_started(BigDecimal points) {
-        currentGame = carrotGameService.createCarrotCacheSession(points,cucumberTestContext.currentUser.getUid());
+        currentGame = carrotGameService.createCarrotCacheSession(points,cucumberTestContext.currentUser.getUid(), 3);
     }
 
     @When("I click a tile that contains a {string}")

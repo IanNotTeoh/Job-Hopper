@@ -16,7 +16,6 @@ import java.util.*;
 
 @Service
 public class CarrotCacheSessionService {
-    private static final int NUMBER_OF_BOOMS = 13;
     private final PointsService pointsService;
     private final DailyTicketService dailyTicketService;
     private final UserService userService;
@@ -44,10 +43,11 @@ public class CarrotCacheSessionService {
     public CarrotCacheWagerResponse handleValidCarrotWagerRequest(CarrotCacheWagerRequest carrotCacheWagerRequest) {
         Long userId = carrotCacheWagerRequest.userID();
         BigDecimal wagerPoints = carrotCacheWagerRequest.wagerPoints();
+        int bombCount = carrotCacheWagerRequest.bombCount();
         try {
             pointsService.changeUserPoints(userId, wagerPoints.negate());
             CarrotGame carrotGameSession =
-                    createCarrotCacheSession(wagerPoints, userId);
+                    createCarrotCacheSession(wagerPoints, userId, bombCount);
             String sessionNumber = carrotGameSession.getId().toString();
             return new ValidCarrotWagerResponse(sessionNumber,
                     pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
@@ -68,11 +68,11 @@ public class CarrotCacheSessionService {
      * @throws IllegalArgumentException if the user does not exist
      */
     public CarrotGame createCarrotCacheSession(BigDecimal wagerPoints,
-                                               Long userId) {
+                                               Long userId, int bombCount) {
         UserProfile user = userService.getUserById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
         CarrotGame carrotGameSession = new CarrotGame(user, wagerPoints,
-                NUMBER_OF_BOOMS);
+                bombCount);
         // TODO: PROPER BOMB COUNT PASSING FROM DROPDOWN ELEMENT
         carrotGameRepository.save(carrotGameSession);
         return carrotGameSession;

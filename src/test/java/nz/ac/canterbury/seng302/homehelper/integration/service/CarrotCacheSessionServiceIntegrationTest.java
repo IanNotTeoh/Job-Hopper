@@ -70,14 +70,14 @@ class CarrotCacheSessionServiceIntegrationTest {
     void createSession_userNotFound_ExceptionCatch() {
         long missingUserId = Long.MAX_VALUE;
         assertThrows(IllegalArgumentException.class, () ->
-                carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, missingUserId)
+                carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, missingUserId, 3)
         );
     }
 
     @Test
     void createSession_userFound_success() {
         CarrotGame game = assertDoesNotThrow(() ->
-                carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid())
+                carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3)
         );
         assertNotNull(game.getId());
         assertTrue(game.isActive());
@@ -93,7 +93,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     void playOneClick_hitBomb_gameLost() {
         setRandomReturning(true);
         CarrotGame game = carrotCacheSessionService
-                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                    .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
 
         CarrotCacheClickResponse response =
                 carrotCacheSessionService.playClick(game, 1);
@@ -115,7 +115,7 @@ class CarrotCacheSessionServiceIntegrationTest {
         setRandomReturning(true);
 
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
 
         carrotCacheSessionService.playClick(game, 1);
         IllegalArgumentException exception = assertThrows(
@@ -129,7 +129,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     void playOneClick_hitCarrot_gameInProgress() {
         setRandomReturning(false);
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         CarrotCacheClickResponse response = carrotCacheSessionService.playClick(game, 1);
         assertTrue(response instanceof ActiveClickResponse);
         ActiveClickResponse active = (ActiveClickResponse) response;
@@ -158,7 +158,7 @@ class CarrotCacheSessionServiceIntegrationTest {
         setRandomReturning(false);
 
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         game.setNumberOfCarrotsRemaining(1);
         game.setNumberOfBombsRemaining(24);
         carrotGameRepository.save(game);
@@ -181,7 +181,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     void playOneClick_hitCarrot_gameWonNotInDB() {
         setRandomReturning(false);
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         game.setNumberOfCarrotsRemaining(1);
         game.setNumberOfBombsRemaining(24);
         carrotGameRepository.save(game);
@@ -197,7 +197,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     @Test
     void deletingGameSession_doesNotDeleteUser() {
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.ONE, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.ONE, userProfile.getUid(), 3);
         carrotGameRepository.delete(game);
         assertTrue(userRepository.findById(userProfile.getUid()).isPresent());
     }
@@ -205,7 +205,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     @Test
     void revealedTiles_persistedAndRestoredCorrectly() {
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         game.setOneRevealedTile(2, 1);
         CarrotGame saved = carrotGameRepository.save(game);
         CarrotGame loaded = carrotGameRepository.findById(saved.getId()).orElseThrow();
@@ -217,7 +217,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     void winGame_increasesWinnings_andCreditsUserPoints() {
         setRandomReturning(false);
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         BigDecimal wager = game.getWager();
         BigDecimal startingPoints = userRepository.findById(userProfile.getUid())
                 .orElseThrow()
@@ -249,7 +249,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     void LoseGame_increasesWinnings_andCreditsUserPoints() {
         setRandomReturning(false);
         CarrotGame game = carrotCacheSessionService
-                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid());
+                .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         BigDecimal wager = game.getWager();
         BigDecimal startingPoints = userRepository.findById(userProfile.getUid())
                 .orElseThrow()
@@ -283,7 +283,7 @@ class CarrotCacheSessionServiceIntegrationTest {
         setRandomReturning(true);
         long uid = userProfile.getUid();
         BigDecimal wager = BigDecimal.TEN;
-        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(wager, uid);
+        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(wager, uid, 3);
         BigDecimal startingPoints = userRepository.findById(uid)
                 .orElseThrow()
                 .getPoints();

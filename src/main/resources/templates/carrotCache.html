@@ -57,7 +57,7 @@
                         <div>
                             <!--TODO: INSERT SVG OF BOMB, DO STYLING-->
                             <span>Number of Bombs: </span>
-                            <select class="carrot-cache-dropdown" aria-label="Bomb Number Selector">
+                            <select id="bombSelector" class="carrot-cache-dropdown" aria-label="Bomb Number Selector">
                                 <option value="1">1</option>
                                 <option value="2">2</option>
                                 <option selected value="3">3</option>
@@ -84,6 +84,7 @@
                                 <option value="24">24</option>
                             </select>
                         </div>
+                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheBombsErrorDisplay"></div>
                     </div>
                     <div class="casino-left-column-section position-relative">
                         <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
@@ -118,7 +119,7 @@
                                 Cashout
                             </button>
                         </form>
-                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheErrorDisplay"></div>
+                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheWagerErrorDisplay"></div>
                     </div>
                 </div>
 
