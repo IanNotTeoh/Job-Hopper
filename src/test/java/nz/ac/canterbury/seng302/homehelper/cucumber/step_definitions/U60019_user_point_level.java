@@ -85,7 +85,7 @@ public class U60019_user_point_level {
 
     @When("My points increase")
     public void my_points_increase() {
-        pointsService.changeUserPoints(cucumberTestContext.currentUser.getUid(), BigDecimal.valueOf(2000));
+        pointsService.changeUserPoints(cucumberTestContext.currentUser.getUid(), BigDecimal.valueOf(200));
     }
 
     @Then("my level increases")
