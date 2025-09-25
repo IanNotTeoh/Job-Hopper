@@ -73,7 +73,7 @@ public class UserProfile {
     @JoinColumn(name = "location_id")
     private Location location;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_theme",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -86,7 +86,7 @@ public class UserProfile {
      * <p>
      * If it is null, the default theme is assumed to be used
      */
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "active_theme_id", foreignKey = @ForeignKey(name = "fk_user_active_theme"))
     private Theme activeTheme;
 
