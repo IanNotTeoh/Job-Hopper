@@ -80,7 +80,7 @@ public class UserService {
     }
 
     /**
-     * Adds a user to persistence, hashes and set the password and set the date of creation
+     * Adds a user to persistence, hashes and set the password and set the date of creation and user's theme
      *
      * @param user object to persist
      * @return the saved user object

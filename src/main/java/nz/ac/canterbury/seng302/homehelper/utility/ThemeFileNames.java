@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
+/**
+ * This class stores all the constants for the theme css files.
+ * */
 public final class ThemeFileNames {
     public static final String DEFAULT_THEME_FILE = "/css/themes/default.css";
     public static final String ROYAL_THEME_FILE = "/css/themes/royal.css";

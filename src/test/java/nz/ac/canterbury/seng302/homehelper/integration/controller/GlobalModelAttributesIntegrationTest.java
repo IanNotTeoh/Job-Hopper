@@ -175,7 +175,7 @@ class GlobalModelAttributesIntegrationTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("pageAccessScenarios")
     @WithMockUser(username = "testemail@example.com", roles = "USER")
-    void GlobalModelAttributes_UserUsesDefaultTheme_ActiveThemeAttributeIsPresent(String view, String url, Boolean shouldItShow) throws Exception {
+    void GlobalModelAttributes_UserUsesDefaultTheme_ActiveThemeAttributeIsPresent(String view, String url) throws Exception {
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
                 "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
         user = userService.addUser(user);
@@ -199,7 +199,7 @@ class GlobalModelAttributesIntegrationTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("pageAccessScenarios")
     @WithMockUser(username = "testemail@example.com", roles = "USER")
-    void GlobalModelAttributes_UserUsesUniqueTheme_ActiveThemeAttributeIsPresent(String view, String url, Boolean shouldItShow) throws Exception {
+    void GlobalModelAttributes_UserUsesUniqueTheme_ActiveThemeAttributeIsPresent(String view, String url) throws Exception {
         Theme royalTheme = themeRepository.save(new Theme("Royal", 50, "/images/Royal.png", ROYAL_THEME_FILE));
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
                 "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");

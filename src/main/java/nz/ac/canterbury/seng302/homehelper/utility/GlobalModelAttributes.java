@@ -99,6 +99,12 @@ public class GlobalModelAttributes {
         model.addAttribute("loggedIn", loggedIn);
     }
 
+    /**
+     * Global spring population of the  user's active theme
+     *
+     * @param auth authentication of the current user
+     * @return the active theme
+     */
     @ModelAttribute("activeTheme")
     public String addActiveTheme(Authentication auth) {
         if (auth == null || !auth.isAuthenticated() || auth.getName() == null || auth.getName().equalsIgnoreCase("anonymousUser"))
