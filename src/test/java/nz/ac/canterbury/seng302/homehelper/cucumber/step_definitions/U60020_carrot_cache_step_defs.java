@@ -31,8 +31,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 import java.util.Random;
+
+import static nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus.WON;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -60,9 +63,8 @@ public class U60020_carrot_cache_step_defs {
     private CarrotCacheSessionService carrotGameService;
     @Autowired
     private CarrotCacheSessionService carrotCacheSessionService;
-
     private CarrotGame currentGame =null;
-
+    private BigDecimal prevUserPointBalance;
 
     @Before("@carrot-cache")
     public void setupMockMvc() {
@@ -180,7 +182,7 @@ public class U60020_carrot_cache_step_defs {
     public void theGameIsFinished() throws UnsupportedEncodingException, JsonProcessingException {
         String json = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         TerminalClickResponse res = objectMapper.readValue(json, TerminalClickResponse.class);
-        assertThat(res.status()).isIn(CarrotGameStatus.WON, CarrotGameStatus.LOST);
+        assertThat(res.status()).isIn(WON, CarrotGameStatus.LOST);
         java.util.UUID id = currentGame.getId();
         assertThatThrownBy(() -> carrotGameService.getCarrotCacheSession(id))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -216,5 +218,55 @@ public class U60020_carrot_cache_step_defs {
         assertThat(res.status()).isEqualTo(CarrotGameStatus.ACTIVE);
         CarrotGame game = carrotGameService.getCarrotCacheSession(currentGame.getId());
         assertThat(game.getStatus()).isEqualTo(CarrotGameStatus.ACTIVE);
+    }
+
+    // AC10
+    @Given("the game has started")
+    public void the_game_has_started() throws Exception {
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        cucumberTestContext.currentMvcResult =
+                cucumberTestContext.mockMvc.perform(post("/carrot-wager")
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(wagerRequest)))
+                .andReturn();
+    }
+
+    // AC10
+    @When("I click the cashout button")
+    public void i_click_the_cashout_button() throws Exception {
+        prevUserPointBalance = cucumberTestContext.currentUser.getPoints();
+        currentGame = carrotGameService.createCarrotCacheSession(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/carrot-wager/cashout/" + currentGame.getId())
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(wagerRequest)))
+        .andReturn();
+    }
+
+     // AC10
+    @Then("the current winnings is added to my point balance and the game ends")
+    public void the_current_winnings_is_added_to_my_point_balance_and_the_game_ends() throws Exception {
+        String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
+        TerminalClickResponse cashoutResponse = objectMapper.readValue(responseJson, TerminalClickResponse.class);
+
+        Assertions.assertThat(cashoutResponse).isNotNull();
+        Assertions.assertThat(cashoutResponse).isInstanceOf(TerminalClickResponse.class);
+        assertThat(cashoutResponse.status()).isEqualTo(WON);
+        UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
+        assert user != null;
+        assertThat(cashoutResponse.userPointBalance()).isEqualByComparingTo(user.getPoints());
+        assertThat(prevUserPointBalance).isLessThan(user.getPoints());
+    }
+
+    // AC17
+    @Then("I can see a message informing me that my final winnings will be floored.")
+    public void i_can_see_a_message_informing_me_that_my_final_winnings_will_be_floored() throws Exception {
+        String expectedMessage = "Note: Final winnings are floored.";
+        String html = cucumberTestContext.currentMvcResult
+            .getResponse()
+            .getContentAsString();
+        assertTrue(html.contains(expectedMessage));
     }
 }

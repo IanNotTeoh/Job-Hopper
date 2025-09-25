@@ -87,7 +87,7 @@ public class PointsShopController {
             model.addAttribute("tickets", user.get().getTicketBalance());
             model.addAttribute("ownedThemes", user.get().getThemes() != null ?
                     convertToThemeIds(user.get().getThemes()) : new ArrayList<>());
-            model.addAttribute("points", user.get().getPoints().setScale(2, RoundingMode.FLOOR));
+            model.addAttribute("points", user.get().getPoints().setScale(0, RoundingMode.FLOOR));
             if (openTicketTab != null) {
                 model.addAttribute("openTicketTab", openTicketTab);
             }
