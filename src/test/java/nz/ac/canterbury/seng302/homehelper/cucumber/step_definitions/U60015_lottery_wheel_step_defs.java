@@ -230,7 +230,7 @@ public class U60015_lottery_wheel_step_defs {
         SpinOutcomeResponse spinOutcomeResponse =
                 objectMapper.readValue(responseJson, SpinOutcomeResponse.class);
         Assertions.assertThat(spinOutcomeResponse).isNotNull();
-        Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(spinOutcomeResponse.userPoints()).isEqualTo(BigDecimal.valueOf(updatedPoints).setScale(0, RoundingMode.UNNECESSARY));
 
         UserProfile user = userRepository.findById(cucumberTestContext.currentUser.getUid()).orElse(null);
         Assertions.assertThat(user).isNotNull();
@@ -251,7 +251,7 @@ public class U60015_lottery_wheel_step_defs {
 
     @Then("the jackpot pool resets to zero")
     public void jackpot_resets_to_zero() {
-        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(BigDecimal.ZERO.setScale(2, RoundingMode.UNNECESSARY));
+        Assertions.assertThat(jackpotTransactionService.getCurrentJackpotAmount()).isEqualTo(BigDecimal.ZERO.setScale(0, RoundingMode.UNNECESSARY));
     }
 
     @When("I navigate to the Rabbit Hole page")

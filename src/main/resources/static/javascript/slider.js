@@ -1,12 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const range = document.getElementById("rollThresholdRange");
     const rangeValue = document.getElementById("rangeValue");
-    const winChanceValue = document.getElementById("winChanceValue");
-
-    function updateLabels() {
-        rangeValue.textContent = range.value;
-        winChanceValue.textContent = 100-range.value + "%";
-    }
 
     function updateColour() {
         const value = (range.value - range.min) / (range.max - range.min) * 100;

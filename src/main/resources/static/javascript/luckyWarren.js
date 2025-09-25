@@ -176,7 +176,8 @@ async function submitRequest() {
             betButton.disabled = false;
             showLuckyWarrenError(luckyWarrenWagerResponse.errorMessage);
         } else {
-            updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance, luckyWarrenWagerResponse.userTicketBalance);
+            updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance,
+                luckyWarrenWagerResponse.userTicketBalance);
             betButton.disabled = false;
         }
     } catch (err) {

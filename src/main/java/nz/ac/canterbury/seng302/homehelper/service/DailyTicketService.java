@@ -61,6 +61,30 @@ public class DailyTicketService {
         }
     }
 
+    /**
+     * Takes in a user id and attempts to grant a ticket to the user. If the transaction fails,
+     * retry the transaction, up to 5 attempts.
+     *
+     * @param userId the user id
+     */
+    @Transactional
+    public void grantOneTicketToUser(long userId) {
+        int attempt = 0;
+        while (true) {
+            try {
+                UserProfile user = userRepository.findById(userId).orElse(null);
+                if (user != null) {
+                    long currentTicketCount = user.getTicketBalance();
+                    user.setTicketBalance(currentTicketCount + 1);
+                    userRepository.save(user);
+                }
+                return;
+            } catch (OptimisticLockException e) {
+                if (++attempt >= MAX_RETRIES) throw e;
+            }
+        }
+    }
+
 
     /**
      * Gets the user ticket balance, 0 if the user is null

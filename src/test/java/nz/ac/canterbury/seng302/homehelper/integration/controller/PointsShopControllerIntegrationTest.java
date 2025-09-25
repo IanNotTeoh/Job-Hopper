@@ -20,7 +20,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,13 +85,18 @@ class PointsShopControllerIntegrationTest {
     @Test
     void GetPointsShopPage_ValidUser_PointsShopPageShown() throws Exception {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
-        mockMvc.perform(get("/shop/" + currentUserProfile.getUid())
-                        .param("tickets", currentUserProfile.getTicketBalance().toString())
-                        .param("themes", themeService.getAllThemes().toString())
-                        .param("ownedThemes", currentUserProfile.getThemes().toString())
-                        .param("points", currentUserProfile.getPoints().toString()))
+
+        mockMvc.perform(get("/shop/{uid}", currentUserProfile.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("shop"));
+                .andExpect(view().name("shop"))
+                .andExpect(model().attributeExists("themes"))
+                .andExpect(model().attributeExists("ownedThemes"))
+                .andExpect(model().attributeExists("tickets"))
+                .andExpect(model().attributeExists("points"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Carrot")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Deep Ocean")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Strawberry")));
+
     }
 
     @Test
@@ -134,5 +138,48 @@ class PointsShopControllerIntegrationTest {
         currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
         Assertions.assertEquals(initialSize, currentUserProfile.getThemes().size());
+    }
+
+    @Test
+    @Transactional
+    void PostBuyTicket_ValidInputs_ReturnPointsShopPageWithExtraTicket() throws Exception {
+        when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
+        Long userTicketAmount = currentUserProfile.getTicketBalance();
+        currentUserProfile.setPoints(BigDecimal.valueOf(1000));
+        userRepository.save(currentUserProfile);
+
+        mockMvc.perform(post("/buy/ticket/" + currentUserProfile.getUid())
+                        .with(csrf()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()))
+                .andExpect(flash().attributeExists("openTicketTab"))
+                .andExpect(flash().attribute("openTicketTab", true));
+        currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
+        Assertions.assertNotNull(currentUserProfile);
+        Assertions.assertEquals(userTicketAmount + 1L, currentUserProfile.getTicketBalance());
+    }
+
+    @Test
+    @Transactional
+    void PostBuyTicket_InvalidInputs_ReturnPointsShopPageWithExtraTicket() throws Exception {
+        currentUserProfile.setPoints(BigDecimal.ZERO);
+        userRepository.save(currentUserProfile);
+
+        when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
+
+        Long userTicketAmount = currentUserProfile.getTicketBalance();
+
+        mockMvc.perform(post("/buy/ticket/" + currentUserProfile.getUid())
+                        .with(csrf()))
+                .andExpect(status().isFound())
+                .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()))
+                .andExpect(flash().attributeExists("openTicketTab"))
+                .andExpect(flash().attribute("openTicketTab", true))
+                .andExpect(flash().attributeExists("purchaseErrorMessage"))
+                .andExpect(flash().attributeExists("failedTicket"));
+
+        currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
+        Assertions.assertNotNull(currentUserProfile);
+        Assertions.assertEquals(userTicketAmount, currentUserProfile.getTicketBalance());
     }
 }
