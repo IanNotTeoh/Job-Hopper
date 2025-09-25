@@ -126,13 +126,30 @@ function validateDiceDenWager(rawWagerText) {
     return errors;
 }
 
+// Disables bet button slider and input area
+function setUIDisabled(disabled) {
+    betButton.disabled = disabled;
+    diceWagerInput.disabled = disabled;
+    winChanceSlider.disabled = disabled;
+}
+
+// resets game elements of wager input, slider to default values
+function resetGameElements(){
+    setUIDisabled(false);
+    diceWagerInput.value = "";
+    winningsDisplay.textContent = "Winnings: 0";
+    winChanceSlider.value = 50;
+    updateGameValues();
+    hideDiceDenError();
+}
+
 async function submitRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = diceWagerInput.value.trim();
 
     try {
-        betButton.disabled = true;
+        setUIDisabled(true);
         const url = prefix + "/dice-wager";
         const res = await fetch(url, {
             method: "POST",
@@ -149,7 +166,7 @@ async function submitRequest() {
         const diceDenResponse = await res.json();
 
         if (!res.ok) {
-            betButton.disabled = false;
+            setUIDisabled(false);
             showDiceDenError(diceDenResponse.errorMessage);
         } else {
             const userPoints =diceDenResponse.userPointBalance
@@ -157,20 +174,21 @@ async function submitRequest() {
             const drawnNumber = diceDenResponse.drawnNumber
             const winnings = diceDenResponse.winnings
             updatePointTicketDisplay(userPoints, tickets);
-            betButton.disabled = false;
 
-            startDiceAnimation(drawnNumber);
-            // Todo: add animation & display userPoints - wager
-            // Todo: add winnings to displayed userPoints (after animation has finished)
-            // user points on backend have already been updated with the winnings,
-            // we just delay the front end display of adding the winnings to the old user point value
             console.log(diceDenResponse.resultMessage)
             console.log("Random Drawn Number: " + drawnNumber)
             console.log("Winnings: " + winnings)
 
+            await startDiceAnimation(drawnNumber);
+
+            // Todo: add winnings to displayed userPoints (after animation has finished)
+            // user points on backend have already been updated with the winnings,
+            // we just delay the front end display of adding the winnings to the old user point value
+
             if (diceDenResponse.status === "WON") {
                 updatePointTicketDisplay(userPoints+winnings,tickets)}
         }
+        resetGameElements();
     } catch (err) {
         betButton.disabled = false;
         showDiceDenError(err.message);
@@ -210,65 +228,108 @@ document.getElementById('confirmHighWager').addEventListener('click', async () =
 });
 
 function startDiceAnimation(drawnNumber) {
-    const overlay = document.getElementById("animationOverlay");
-    const diceImage = document.getElementById("diceDenSVG");
-    const drawnNumberLabel = document.getElementById("drawnNumberLabel");
-    drawnNumberLabel.textContent = drawnNumber;
+    return new Promise((res) => {
+        const overlay = document.getElementById("animationOverlay");
+        const diceImage = document.getElementById("diceDenSVG");
+        const diceImageOutline = document.getElementById("diceDenOutlineSVG");
+        const drawnNumberLabel = document.getElementById("drawnNumberLabel");
+        drawnNumberLabel.textContent = drawnNumber;
 
-    gsap.set(overlay, { display: "flex" });
+        gsap.set(overlay, { display: "flex" });
 
-    gsap.set(diceImage, {
-        position: "fixed",
-        xPercent: -50,
-        yPercent: -50,
-        transformOrigin: "50% 50%",
-        scale: 0.1,
-        opacity: 0,
-        rotation: 0,
-        willChange: "transform"
-    });
-    gsap.set(drawnNumberLabel, {
-        position: "fixed",
-        xPercent: -50,
-        yPercent: -50,
-        transformOrigin: "50% 50%",
-        opacity: 0,
-        scale: 0.9
-    });
+        gsap.set(diceImage, {
+            position: "fixed",
+            xPercent: -50,
+            yPercent: -50,
+            transformOrigin: "50% 50%",
+            scale: 0.1,
+            opacity: 0,
+            rotation: 0,
+            willChange: "transform"
+        });
+        gsap.set(diceImageOutline, {
+            position: "fixed",
+            xPercent: -50,
+            yPercent: -50,
+            transformOrigin: "50% 50%",
+            scale: 0.1,
+            opacity: 0,
+            rotation: 0,
+            willChange: "transform"
+        });
+        gsap.set(drawnNumberLabel, {
+            position: "fixed",
+            xPercent: -50,
+            yPercent: -50,
+            transformOrigin: "50% 50%",
+            opacity: 0,
+            scale: 0.9
+        });
 
-    const tl = gsap.timeline({
-        onComplete() {
-            gsap.set(overlay, { display: "none" });
-        }
-    });
+        const tl = gsap.timeline({
+            onComplete() {
+                gsap.set(overlay, { display: "none" });
+                res();
+            }
+        });
+        // zoom into frame
+        tl.add("in")
+            .to([diceImage, diceImageOutline], {
+                duration: 0.8,
+                opacity: 1,
+                scale: 1,
+                rotation: 600,
+                ease: "linear"
+            }, "in");
 
-    tl.to(diceImage, {
-        duration: 0.8,
-        opacity: 1,
-        scale: 1,
-        rotation: 600,
-        ease: "linear"
+        // stop spin, show number
+        tl.to([diceImage, diceImageOutline], {
+            duration: 0.8,
+            opacity: 1,
+            scale: 1,
+            rotation: 600,
+            ease: "linear"
+        });
+
+        // hold spin and fade out outline
+        tl.add("hold")
+            .to(diceImage, {
+                duration: 0.4,
+                rotation: "+=0",
+                ease: "none"
+            }, "hold")
+            .to(diceImageOutline, {
+                duration: 0.12,
+                opacity: 0,
+                ease: "power1.out"
+            }, "hold+=0.05");
+
+        // show number then fade
+        tl.add("number")
+            .to(drawnNumberLabel, {
+                duration: 0.25,
+                opacity: 1,
+                ease: "power2.out"
+            }, "number")
+            .to({}, { duration: 1 }) // keeps num visible for longer
+            .to(drawnNumberLabel, {
+                duration: 0.25,
+                opacity: 0,
+                ease: "power1.in"
+            });
+
+        // ease back out
+        tl.to(drawnNumberLabel, {
+            duration: 0.25,
+            opacity: 0,
+            ease: "power2.out"
+        });
+        tl.to(diceImage, {
+            duration: 1,
+            opacity: 0,
+            scale: 0.1,
+            rotation: "+=360",
+            ease: "linear"
+        }, "<");
     });
-    tl.to(diceImage, {
-        duration: 1,
-        rotation: "+=0",
-        ease: "linear"
-    });
-    tl.to(drawnNumberLabel, {
-        duration: 0.25,
-        opacity: 1,
-        ease: "linear"
-    }, "<");
-    tl.to(drawnNumberLabel, {
-        duration: 0.25,
-        opacity: 0,
-        ease: "linear"
-    });
-    tl.to(diceImage, {
-        duration: 1,
-        opacity: 0,
-        scale: 0.1,
-        rotation: "+=360",
-        ease: "linear"
-    }, "<");
 }

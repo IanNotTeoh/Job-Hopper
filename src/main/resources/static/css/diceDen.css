@@ -13,6 +13,12 @@
     --casino-muted: #d8d8d8;
 }
 
+html, body {
+    height: 100%;
+    margin: 0;            /* kill default UA body margin (8px) */
+    padding: 0;
+}
+
 body {
     background: linear-gradient(180deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
     color: var(--casino-white);
@@ -133,6 +139,15 @@ body {
 }
 
 .diceDenSVG {
+    width: 25vw;
+    height: auto;
+    left: 50%;
+    top: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9997;
+}
+.diceDenOutlineSVG {
     width: 25vw;
     height: auto;
     left: 50%;
