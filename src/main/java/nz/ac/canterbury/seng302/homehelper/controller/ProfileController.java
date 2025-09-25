@@ -20,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -62,7 +61,7 @@ public class ProfileController {
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, JobService jobService, JobPostingService jobPostingService, ThemeService themeService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, FileUploadValidator fileUploadValidation, LocationService locationService, LocationValidator locationValidator, JobService jobService, JobPostingService jobPostingService, ThemeService themeService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
@@ -456,7 +455,7 @@ public class ProfileController {
         if (user != null && newActiveTheme != null && themeService.doesUserOwnTheme(user, newActiveTheme)) {
             user.setActiveTheme(newActiveTheme);
             userService.updateUser(user);
-            return ResponseEntity.ok(newActiveTheme.getStylePath());
+            return ResponseEntity.ok(newActiveTheme.getName() + " equipped");
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid theme");
     }

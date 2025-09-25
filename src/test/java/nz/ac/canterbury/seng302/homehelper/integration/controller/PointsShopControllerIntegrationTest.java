@@ -1,11 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.configuration.DailyTicketOnLoginSuccessHandler;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.ThemeRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -17,9 +14,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,24 +35,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PointsShopControllerIntegrationTest {
     private static final String VALID_USER_PASSWORD = "Password123!";
     private UserProfile currentUserProfile;
-    @MockBean
-    private AuthenticationManager authenticationManager;
     @Autowired
     private MockMvc mockMvc;
     @Autowired
-    private UserRepository userRepository;
-    @Autowired
     private UserService userService;
+    @Autowired
+    private ThemeService themeService;
     @MockBean
     private SessionValidator sessionValidator;
     @MockBean
     private JavaMailSender javaMailSender;
-    @Autowired
-    private DailyTicketOnLoginSuccessHandler dailyTicketOnLoginSuccessHandler;
-    @Autowired
-    private ThemeRepository themeRepository;
-    @Autowired
-    private ThemeService themeService;
 
     void initialiseThemes() {
         List<Theme> themesToAdd = new ArrayList<>();
@@ -74,7 +63,7 @@ class PointsShopControllerIntegrationTest {
     void setup() {
         if (currentUserProfile != null &&
                 currentUserProfile.getEmail() != null &&
-                userRepository.findByEmail(currentUserProfile.getEmail()).isPresent()) {
+                userService.getUserByEmail(currentUserProfile.getEmail()).isPresent()) {
             return;
         }
         String uniqueEmail = "poishoconinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
@@ -96,7 +85,6 @@ class PointsShopControllerIntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Carrot")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Deep Ocean")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Strawberry")));
-
     }
 
     @Test
@@ -105,14 +93,14 @@ class PointsShopControllerIntegrationTest {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
         int initialSize = currentUserProfile.getThemes().size();
         currentUserProfile.setPoints(BigDecimal.valueOf(100));
-        userRepository.save(currentUserProfile);
+        userService.addUser(currentUserProfile);
         Long themeId = themeService.getAllThemes().get(1).getId();
 
         mockMvc.perform(post("/buy/theme/" + themeId + "/" + currentUserProfile.getUid())
                         .with(csrf()))
                 .andExpect(status().isFound())
                 .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()));
-        currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
+        currentUserProfile = userService.getUserByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
         Assertions.assertEquals(initialSize + 1, currentUserProfile.getThemes().size());
     }
@@ -121,7 +109,7 @@ class PointsShopControllerIntegrationTest {
     @Transactional
     void PostBuyTheme_InvalidInputs_ReturnPointsShopPageWithError() throws Exception {
         currentUserProfile.setPoints(BigDecimal.ZERO);
-        userRepository.save(currentUserProfile);
+        userService.addUser(currentUserProfile);
 
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
 
@@ -135,7 +123,7 @@ class PointsShopControllerIntegrationTest {
                 .andExpect(flash().attributeExists("failedThemeId"))
                 .andExpect(flash().attribute("failedThemeId", themeId));
 
-        currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
+        currentUserProfile = userService.getUserByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
         Assertions.assertEquals(initialSize, currentUserProfile.getThemes().size());
     }
@@ -146,7 +134,7 @@ class PointsShopControllerIntegrationTest {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
         Long userTicketAmount = currentUserProfile.getTicketBalance();
         currentUserProfile.setPoints(BigDecimal.valueOf(1000));
-        userRepository.save(currentUserProfile);
+        userService.addUser(currentUserProfile);
 
         mockMvc.perform(post("/buy/ticket/" + currentUserProfile.getUid())
                         .with(csrf()))
@@ -154,7 +142,7 @@ class PointsShopControllerIntegrationTest {
                 .andExpect(view().name("redirect:/shop/" + currentUserProfile.getUid()))
                 .andExpect(flash().attributeExists("openTicketTab"))
                 .andExpect(flash().attribute("openTicketTab", true));
-        currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
+        currentUserProfile = userService.getUserByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
         Assertions.assertEquals(userTicketAmount + 1L, currentUserProfile.getTicketBalance());
     }
@@ -163,7 +151,7 @@ class PointsShopControllerIntegrationTest {
     @Transactional
     void PostBuyTicket_InvalidInputs_ReturnPointsShopPageWithExtraTicket() throws Exception {
         currentUserProfile.setPoints(BigDecimal.ZERO);
-        userRepository.save(currentUserProfile);
+        userService.addUser(currentUserProfile);
 
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
 
@@ -178,7 +166,7 @@ class PointsShopControllerIntegrationTest {
                 .andExpect(flash().attributeExists("purchaseErrorMessage"))
                 .andExpect(flash().attributeExists("failedTicket"));
 
-        currentUserProfile = userRepository.findByEmail(currentUserProfile.getEmail()).orElse(null);
+        currentUserProfile = userService.getUserByEmail(currentUserProfile.getEmail()).orElse(null);
         Assertions.assertNotNull(currentUserProfile);
         Assertions.assertEquals(userTicketAmount, currentUserProfile.getTicketBalance());
     }
