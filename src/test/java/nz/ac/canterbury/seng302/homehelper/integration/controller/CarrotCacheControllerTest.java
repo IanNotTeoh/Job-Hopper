@@ -268,7 +268,7 @@ class CarrotCacheControllerTest {
         setRandomReturning(false);
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal wagerAmount = owner.getPoints();
-        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, owner.getUid());
+        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, owner.getUid(), 3);
         game.setNumberOfCarrotsRemaining(1);
         game.setNumberOfBombsRemaining(24);
         carrotGameRepository.save(game);

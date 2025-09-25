@@ -223,7 +223,7 @@ public class U60020_carrot_cache_step_defs {
     // AC10
     @Given("the game has started")
     public void the_game_has_started() throws Exception {
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
         cucumberTestContext.currentMvcResult =
                 cucumberTestContext.mockMvc.perform(post("/carrot-wager")
                     .with(csrf())
@@ -236,8 +236,8 @@ public class U60020_carrot_cache_step_defs {
     @When("I click the cashout button")
     public void i_click_the_cashout_button() throws Exception {
         prevUserPointBalance = cucumberTestContext.currentUser.getPoints();
-        currentGame = carrotGameService.createCarrotCacheSession(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        currentGame = carrotGameService.createCarrotCacheSession(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/carrot-wager/cashout/" + currentGame.getId())
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)

@@ -142,8 +142,8 @@ class CarrotCacheSessionServiceIntegrationTest {
         // persisted game state
         game = carrotCacheSessionService.getCarrotCacheSession(game.getId());
         assertEquals(0, game.getRevealedTiles().get(0));
-        assertEquals(13, game.getNumberOfBombsRemaining());
-        assertEquals(11, game.getNumberOfCarrotsRemaining());
+        assertEquals(3, game.getNumberOfBombsRemaining());
+        assertEquals(21, game.getNumberOfCarrotsRemaining());
         assertEquals(CarrotGameStatus.ACTIVE, game.getStatus());
         assertTrue(
                 game.getRevealedTiles()

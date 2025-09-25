@@ -245,6 +245,22 @@ function validateCarrotCacheWager(rawWagerText) {
     return errors;
 }
 
+function validateCarrotCacheBombs(rawBombsInput) {
+    const errors = [];
+    const pushUniqueErrorMsg = (msg) => {
+        if (!errors.includes(msg)) errors.push(msg);
+    };
+
+    const BOMB_ERROR_MSG = "The chosen number of bombs is invalid.";
+    const bombCountNumber = Number(rawBombsInput);
+
+    if (!Number.isInteger(bombCountNumber) || bombCountNumber > 24 || bombCountNumber < 1) {
+        pushUniqueErrorMsg(BOMB_ERROR_MSG);
+    }
+
+    return errors;
+}
+
 async function submitWagerRequest() {
     const rawWagerText = carrotWagerInput.value.trim();
     const rawBombCount = bombCounter.value.trim();
@@ -298,20 +314,19 @@ wagerForm.addEventListener('submit', async (event) => {
     const rawWagerText = carrotWagerInput.value.trim();
     const rawBombsInput = bombCounter.value.trim();
     const wagerErrors = validateCarrotCacheWager(rawWagerText);
-    //const bombsErrors = validateCarrotCacheBombs(rawBombsInput);
+    const bombsErrors = validateCarrotCacheBombs(rawBombsInput);
 
     if (wagerErrors.length) {
         showCarrotCacheError(carrotCacheWagerErrorDisplay, wagerErrors.join("\n"));
+    } else { hideCarrotCacheError(carrotCacheWagerErrorDisplay); }
+
+    if (bombsErrors.length) {
+        showCarrotCacheError(carrotCacheBombsErrorDisplay, bombsErrors.join("\n"));
+    } else { hideCarrotCacheError(carrotCacheBombsErrorDisplay); }
+
+    if (wagerErrors.length || bombsErrors.length) {
         return;
     }
-
-/*    if (bombsErrors.length) {
-        showCarrotCacheError(carrotCacheBombsErrorDisplay, bombsErrors.join("\n"));
-    }*/
-
-/*    if (wagerErrors.length || bombsErrors.length) {
-        return;
-    }*/
 
     // Check if user is placing a big wager
     const wagerInCents = convertWagerTextToBigInt(rawWagerText);
@@ -325,7 +340,8 @@ wagerForm.addEventListener('submit', async (event) => {
 })
 document.getElementById("cashoutButton").addEventListener("click", async (event) => {
     event.preventDefault();
-    hideCarrotCacheError();
+    hideCarrotCacheError(carrotCacheWagerErrorDisplay);
+    hideCarrotCacheError(carrotCacheBombsErrorDisplay);
     lockGrid(true);
     // call to backend to cashout
     try {
