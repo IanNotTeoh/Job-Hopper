@@ -163,6 +163,15 @@ class CarrotCacheControllerTest {
     }
 
     @Test
+    void cashoutGameNotFound_randomGameId_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        mockMvc.perform(post("/carrot-wager/cashout/{gameId}",id).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString((new ClickTileRequest(1))))).andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.errorMessage").value("Game " + "not found"));
+    }
+
+    @Test
     void userNotLoggedIn_returns401() throws Exception {
         UserProfile user =createUserProfile();
         UserProfile owner = userRepository.save(user);
@@ -174,6 +183,18 @@ class CarrotCacheControllerTest {
                         .content(objectMapper.writeValueAsString(new ClickTileRequest(1))))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.errorMessage").value("Please login first"));
+    }
+
+    @Test
+    void cashout_userNotLoggedIn_returns401() throws Exception {
+        UserProfile user =createUserProfile();
+        UserProfile owner = userRepository.save(user);
+        CarrotGame game = carrotGameRepository.save(new CarrotGame(owner, BigDecimal.TEN, 10));
+        mockMvc.perform(post("/carrot-wager/cashout/{gameId}", game.getId())
+            .with(csrf())
+            .with(user("someoneelse@site.com")))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.errorMessage").value("Please login first"));
     }
 
     @Test
@@ -209,6 +230,7 @@ class CarrotCacheControllerTest {
                 .andExpect(jsonPath("$.currentWinnings").value(0.5));
         assertTrue(carrotGameRepository.findCarrotGameByUUID(game.getId()).isPresent());
     }
+
     @Test
     void tileClick_wonGame_ok200() throws Exception {
         setRandomReturning(false);
@@ -239,6 +261,30 @@ class CarrotCacheControllerTest {
                 .getPoints();
         assertEquals(0, actualFinal.compareTo(expectedFinal));
 
+    }
+
+    @Test
+    void cashout_wonGame_ok200() throws Exception {
+        setRandomReturning(false);
+        UserProfile owner = userRepository.save(createUserProfile());
+        BigDecimal wagerAmount = owner.getPoints();
+        CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, owner.getUid());
+        game.setNumberOfCarrotsRemaining(1);
+        game.setNumberOfBombsRemaining(24);
+        carrotGameRepository.save(game);
+
+        mockMvc.perform(post("/carrot-wager/cashout/{gameId}", game.getId())
+                .with(csrf())
+                .with(user(owner.getEmail())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("WON"))
+            .andExpect(jsonPath("$.revealedTiles").isArray())
+            .andExpect(jsonPath("$.revealedTiles", hasSize(25)));
+        assertTrue(carrotGameRepository.findCarrotGameByUUID(game.getId()).isEmpty());
+        BigDecimal expectedDelta = BigDecimal.TEN.add(BigDecimal.valueOf(0.5)).setScale(0, RoundingMode.FLOOR);
+        BigDecimal expectedFinal = wagerAmount.add(expectedDelta);
+        BigDecimal actualFinal = userRepository.findById(owner.getUid()).orElseThrow().getPoints();
+        assertEquals(0, actualFinal.compareTo(expectedFinal));
     }
 
     @Test

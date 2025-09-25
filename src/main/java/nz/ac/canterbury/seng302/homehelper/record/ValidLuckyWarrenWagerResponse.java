@@ -11,21 +11,12 @@ import java.util.List;
  * @param userTicketBalance updated user ticket balance
  * @param drawnSystemNumbers the 10 unique numbers the system drew
  * @param matchedNumbers subset of drawn numbers the user selected
- * @param matchedNumbersCount size of matchedNumbers
- * @param multiplier payout multiplier derived from payout table
- * @param rawWinnings wager * multiplier, floored to 2dp
- * @param appliedWinnings rawWinnings - wager, the amount the user receives, floored to 2dp
- * @param message message for note that winnings are floored
  */
 public record ValidLuckyWarrenWagerResponse(
         BigDecimal userPointBalance,
         long userTicketBalance,
         List<Integer> drawnSystemNumbers,
         List<Integer> matchedNumbers,
-        int matchedNumbersCount,
-        BigDecimal multiplier,
-        BigDecimal rawWinnings,
-        BigDecimal appliedWinnings,
-        String message
+        String resultMessage
         ) implements LuckyWarrenWagerResponse {
 }

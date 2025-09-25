@@ -81,3 +81,12 @@ Feature: Carrot Cache
     When I click a tile that contains a "carrot"
     Then my displayed winnings equal 100.00 + 0.5
     And the game remains in progress
+
+  Scenario: AC10 - Cashout or Win
+    Given the game has started
+    When I click the cashout button
+    Then the current winnings is added to my point balance and the game ends
+
+  Scenario: AC17 - Floor message
+    When I navigate to the Carrot Cache page
+    Then I can see a message informing me that my final winnings will be floored.

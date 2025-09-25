@@ -20,8 +20,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultMatcher;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,13 +84,18 @@ class PointsShopControllerIntegrationTest {
     @Test
     void GetPointsShopPage_ValidUser_PointsShopPageShown() throws Exception {
         when(sessionValidator.isUserLoggedIn(currentUserProfile.getUid())).thenReturn(true);
-        mockMvc.perform(get("/shop/" + currentUserProfile.getUid())
-                        .param("tickets", currentUserProfile.getTicketBalance().toString())
-                        .param("themes", themeService.getAllThemes().toString())
-                        .param("ownedThemes", currentUserProfile.getThemes().toString())
-                        .param("points", currentUserProfile.getPoints().toString()))
+
+        mockMvc.perform(get("/shop/{uid}", currentUserProfile.getUid()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("shop"));
+                .andExpect(view().name("shop"))
+                .andExpect(model().attributeExists("themes"))
+                .andExpect(model().attributeExists("ownedThemes"))
+                .andExpect(model().attributeExists("tickets"))
+                .andExpect(model().attributeExists("points"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Carrot")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Deep Ocean")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Strawberry")));
+
     }
 
     @Test

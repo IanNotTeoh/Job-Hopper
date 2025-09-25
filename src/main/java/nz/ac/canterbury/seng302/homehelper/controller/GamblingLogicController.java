@@ -62,7 +62,7 @@ public class GamblingLogicController {
         }
         try {
             dailyTicketService.deductOneTicketFromUser(spinRequest.userID());
-            SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints().setScale(2, RoundingMode.FLOOR));
+            SpinOutcomeResponse outcome = spinService.spinForUser(spinRequest.userID(), spinRequest.wagerPoints().setScale(0, RoundingMode.FLOOR));
             logger.info("result is {} and index is {}", outcome.result(), outcome.segmentIndex());
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {

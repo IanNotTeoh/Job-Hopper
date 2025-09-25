@@ -106,4 +106,33 @@ public class CarrotCacheController {
         CarrotCacheClickResponse outcome = carrotCacheSessionService.playClick(game, clickLocation.tileIndex());
         return ResponseEntity.ok(outcome);
     }
+
+    /**
+     * Cashes out the current Carrot Cache game session.
+     * Validates the game session and user login before processing the cashout.
+     *
+     * @param gameId the unique identifier for the Carrot Cache game session
+     * @return a response entity containing a {@link CarrotCacheClickResponse} indicating the cashout outcome,
+     *         or an error response if the game is not found or the user is unauthorized
+     */
+    @PostMapping("/carrot-wager/cashout/{gameId}")
+    public ResponseEntity<CarrotCacheClickResponse> cashoutCarrotCache(@PathVariable UUID gameId) {
+        logger.info("POST /carrot-wagercashout/{}", gameId);
+        CarrotGame game = null;
+        try {
+            game = carrotCacheSessionService.getCarrotCacheSession(gameId);
+        } catch (Exception e) {
+            logger.warn("Game not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorClickResponse("Game not found"));
+        }
+        assert game != null;
+        Long ownerId = game.getConnectedUser().getUid();
+        boolean loggedIn = sessionValidator.isUserLoggedIn(ownerId);
+        if (!loggedIn) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorClickResponse("Please login first"));
+        }
+
+        CarrotCacheClickResponse outcome = carrotCacheSessionService.handleGameWon(game, true);
+        return ResponseEntity.ok(outcome);
+    }
 }

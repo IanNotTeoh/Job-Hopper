@@ -2,11 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.record.*;
+import nz.ac.canterbury.seng302.homehelper.record.InvalidLuckyWarrenWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.LuckyWarrenWagerRequest;
+import nz.ac.canterbury.seng302.homehelper.record.ValidLuckyWarrenWagerResponse;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-
 import org.assertj.core.api.Assertions;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static nz.ac.canterbury.seng302.homehelper.utility.ValidationMessages.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -47,12 +48,24 @@ class LuckyWarrenControllerIntegrationTest {
     private JavaMailSender mailSender;
     private List<Integer> selectedNumbers = List.of(1, 2, 3);
 
+    static Stream<Arguments> rangeOfValidSelectedNumbers() {
+        return Stream.of(
+                Arguments.of(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
+                Arguments.of(List.of(4, 5, 6)),
+                Arguments.of(List.of(23, 34, 1, 6, 3, 17)),
+                Arguments.of(List.of(32, 3, 1)),
+                Arguments.of(List.of(8, 29, 10)),
+                Arguments.of(List.of(5, 20)),
+                Arguments.of(List.of(6, 9, 17, 40, 2))
+        );
+    }
+
     private UserProfile createUserProfile() {
         String uniqueEmail = "grey.rat+" + java.util.UUID.randomUUID() + "@gmail.com";
         return new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, USER_POINTS);
     }
 
-    private void saveUserWithValidPointsAndTickets(UserProfile user){
+    private void saveUserWithValidPointsAndTickets(UserProfile user) {
         user.setTicketBalance(1L);
         user.setPoints(BigDecimal.valueOf(100L));
         saveUser(user);
@@ -145,18 +158,6 @@ class LuckyWarrenControllerIntegrationTest {
         Assertions.assertThat(wagerErrorResponse.errorMessage()).isEqualTo(MAX_WARREN_SELECTION_REACHED);
     }
 
-    static Stream<Arguments> rangeOfValidSelectedNumbers() {
-        return Stream.of(
-                Arguments.of(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
-                Arguments.of(List.of(4, 5, 6)),
-                Arguments.of(List.of(23, 34, 1, 6, 3, 17)),
-                Arguments.of(List.of(32, 3, 1)),
-                Arguments.of(List.of(8, 29, 10)),
-                Arguments.of(List.of(5, 20)),
-                Arguments.of(List.of(6, 9, 17, 40, 2))
-        );
-    }
-
     @ParameterizedTest
     @MethodSource("rangeOfValidSelectedNumbers")
     void TestWagerDeduction_ValidWagerPlayRound_CorrectResponseValues(List<Integer> userSelectedNumbers) throws Exception {
@@ -168,18 +169,22 @@ class LuckyWarrenControllerIntegrationTest {
         String responseJson = wagerForUser(wagerAmount, user.getUid(), userSelectedNumbers).getResponse().getContentAsString();
         ValidLuckyWarrenWagerResponse validWagerResponse =
                 objectMapper.readValue(responseJson, ValidLuckyWarrenWagerResponse.class);
-
         Assertions.assertThat(validWagerResponse).isNotNull();
 
-        BigDecimal multiplier = validWagerResponse.multiplier();
-        BigDecimal rawWinnings = validWagerResponse.rawWinnings();
-        BigDecimal appliedWinnings = validWagerResponse.appliedWinnings();
+        UserProfile userAfter = userRepository.findById(user.getUid()).orElseThrow();
+        BigDecimal pointsAfter = userAfter.getPoints();
 
-        BigDecimal calculatedRawWinnings = multiplier.multiply(wagerAmount).setScale(2, RoundingMode.FLOOR);
-        Assertions.assertThat(calculatedRawWinnings).isEqualTo(rawWinnings);
-        Assertions.assertThat(calculatedRawWinnings.subtract(wagerAmount).setScale(2, RoundingMode.FLOOR)).isEqualTo(appliedWinnings);
+        assertEquals(0, validWagerResponse.userPointBalance()
+                .compareTo(pointsAfter.setScale(0, RoundingMode.FLOOR)));
 
-        BigDecimal userPointAfter = pointsBefore.add(appliedWinnings);
-        Assertions.assertThat(userPointAfter).isEqualTo(validWagerResponse.userPointBalance());
+        // points change
+        BigDecimal difference = pointsAfter.subtract(pointsBefore).setScale(0, RoundingMode.FLOOR);
+        BigDecimal responseDifference = validWagerResponse.userPointBalance()
+                .subtract(pointsBefore).setScale(0, RoundingMode.FLOOR);
+        assertEquals(0, difference.compareTo(responseDifference));
+
+        // ticket decrement
+        Assertions.assertThat(validWagerResponse.userTicketBalance()).isEqualTo(0L);
+        Assertions.assertThat(userAfter.getTicketBalance()).isEqualTo(0L);
     }
 }

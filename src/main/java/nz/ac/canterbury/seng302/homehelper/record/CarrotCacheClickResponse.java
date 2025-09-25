@@ -12,5 +12,5 @@ package nz.ac.canterbury.seng302.homehelper.record;
  * This sealed interface ensures callers handle all possible response shapes explicitly.
  */
 public sealed interface CarrotCacheClickResponse permits ActiveClickResponse ,
-        TerminalClickResponse,ErrorClickResponse{
+        TerminalClickResponse,ErrorClickResponse {
 }
