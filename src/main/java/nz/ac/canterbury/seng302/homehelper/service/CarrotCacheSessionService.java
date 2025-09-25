@@ -73,7 +73,6 @@ public class CarrotCacheSessionService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
         CarrotGame carrotGameSession = new CarrotGame(user, wagerPoints,
                 bombCount);
-        // TODO: PROPER BOMB COUNT PASSING FROM DROPDOWN ELEMENT
         carrotGameRepository.save(carrotGameSession);
         return carrotGameSession;
 
@@ -121,7 +120,19 @@ public class CarrotCacheSessionService {
     public CarrotCacheClickResponse playClick(CarrotGame game, int indexClickTile) {
         int arrayIndex = indexClickTile - 1;
         //TODO: CHANGE PROBABILITY T4 PEOPLE
-        boolean isBomb = random.nextBoolean();
+        int remainingCarrots = game.getNumberOfCarrotsRemaining();
+        int remainingBombs = game.getNumberOfBombsRemaining();
+        int tilesRemaining = remainingCarrots + remainingBombs;
+        int tilesRando = random.nextInt(tilesRemaining);
+
+        if (remainingCarrots < ((25 - remainingBombs) / 2) && tilesRando > 0) {
+            tilesRando -= 1;
+            logger.info("luck bias factor triggered");
+        }
+        boolean isBomb = (tilesRando < game.getNumberOfBombsRemaining());
+        logger.info("tiles remaining: " + game.getRevealedTiles() + ", count: " + tilesRemaining);
+        logger.info("tiles rando value is: " + tilesRando);
+        logger.info("with " + game.getNumberOfBombsRemaining() + " bombs, this cell is " + isBomb);
 
         game.setOneRevealedTile(arrayIndex, isBomb ? 1 : 0);
         if (isBomb) {
