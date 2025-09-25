@@ -523,6 +523,7 @@ public class ProfileController {
         model.addAttribute("fromJobDetail", fromJobDetail);
         model.addAttribute("backLink", referer);
         model.addAttribute("level", loggedInUser.getLevel());
+        model.addAttribute("pointsToNextLevel", userService.getPointsToNextLevel(loggedInUser, 100));
         model.addAttribute("ownedThemes", themeService.getUserThemeDTOs(loggedInUser));
         model.addAttribute("showThemesTab", loggedInUser.getThemes().size() > 1);
         model.addAttribute("userId", loggedInUser.getUid());
