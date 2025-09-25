@@ -45,46 +45,75 @@ public class DiceDenService {
         }
     }
 
+    /**
+     * Handles the logic for a dice roll in the Dice Den game. Determines the outcome of the game
+     * (win or loss) based on a random draw number, the user's selected win chance, and wagered points.
+     * Updates the user's profile accordingly and generates a response indicating the result of the game.
+     *
+     * @param diceDenGameRequest the request containing the user's details, wagered points, and win chance
+     * @return a {@link DiceDenGameResponse} that encapsulates the outcome of the dice roll, including
+     *         the result (win or loss), updated user balances, and a result message
+     */
     public DiceDenGameResponse handleDiceRoll(DiceDenGameRequest diceDenGameRequest) {
         int drawNumber = drawNumber();
-        int userSelected = diceDenGameRequest.winChance();
-        DiceDenGameResponse result= null;
-        long userId = diceDenGameRequest.userID();
-        UserProfile userProfile = userService.getUserById(userId)
-                .orElseThrow(() -> new NoSuchElementException("User not found with id: " + userId));
+        int chances = diceDenGameRequest.winChance();
+        int userSelected = 100 - chances;
+        UserProfile userProfile = userService.getUserById(diceDenGameRequest.userID()).orElseThrow(() -> new NoSuchElementException("User not found with id: " + diceDenGameRequest.userID()));
+
+        DiceDenGameResponse result;
         if (drawNumber >= userSelected) {
-            result= handleWinGame(userProfile, diceDenGameRequest.wagerPoints(),userSelected,drawNumber);
+            result= handleWinGame(userProfile, diceDenGameRequest.wagerPoints(),chances,drawNumber);
         } else {
             result =handleLostGame(userProfile ,drawNumber);
         }
         return result;
     }
 
-    public DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int userSelected, int drawNumber) {
+    /**
+     * Handles the logic for processing a winning scenario in the Dice Den game. Calculates the winnings
+     * based on the wagered points, win chance, and predefined multiplier formula. Updates the user's
+     * point balance with the winnings and generates a response indicating the successful outcome of the game.
+     *
+     * @param userProfile The user's profile which contains their current point balance and other details.
+     * @param wagerPoints The number of points the user wagered in the game.
+     * @param chances The win chance selected by the user (expressed as a percentage).
+     * @param drawNumber The randomly generated number used to determine the outcome of the game.
+     * @return A {@link DiceDenGameResponse} encapsulating the details of the win, including the winnings,
+     *         updated user balances, and a success message.
+     */
+    public DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int chances, int drawNumber) {
+        BigDecimal selected = BigDecimal.valueOf(chances);
+        BigDecimal multiplier = BigDecimal.valueOf(100).divide(selected, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("0.99"));
+        BigDecimal winnings = multiplier.multiply(wagerPoints).setScale(0, RoundingMode.FLOOR);
 
-        BigDecimal userPointsBeforeWin = userProfile.getPoints();
-        BigDecimal factor = new BigDecimal("0.99");
-        BigDecimal base = BigDecimal.valueOf(100);
-        BigDecimal selected = BigDecimal.valueOf(userSelected);
-        BigDecimal multiplier = base
-                .divide(selected, 4, RoundingMode.HALF_UP)
-                .multiply(factor);
-       BigDecimal winnings = multiplier.multiply(wagerPoints)
-                .setScale(0, RoundingMode.FLOOR);
-        userProfile.setPoints(userPointsBeforeWin.add(winnings));
+        userProfile.setPoints(userProfile.getPoints().add(winnings));
         userService.updateUser(userProfile);
         String winMessage = "What a roll!\n" + winnings + " points hopping straight to you!";
-        return new ValidDiceDenResponse(userPointsBeforeWin,userProfile.getTicketBalance(),winnings,HopRollGameStatus.WON, winMessage,drawNumber);
+
+        return new ValidDiceDenResponse(userProfile.getPoints(),userProfile.getTicketBalance(),winnings,HopRollGameStatus.WON, winMessage,drawNumber);
     }
+
+    /**
+     * Handles the outcome of a lost game in the Dice Den. Generates a response indicating
+     * that the user has not won any points, with a corresponding message and game result.
+     *
+     * @param userProfile The user's profile which contains their current point balance and other details.
+     * @param drawNumber  The randomly generated number used to determine the outcome of the game.
+     * @return A {@link DiceDenGameResponse} encapsulating the details of the loss, including the
+     *         updated user balances, the loss message, and the game status.
+     */
     public DiceDenGameResponse handleLostGame(UserProfile userProfile , int drawNumber) {
         String loseMessage = "Tough roll… no points this time.\nBetter luck on the next hop!";
         return new ValidDiceDenResponse(userProfile.getPoints(),userProfile.getTicketBalance(),BigDecimal.ZERO,HopRollGameStatus.LOST, loseMessage,drawNumber);
     }
 
-    private  int drawNumber() {
+    /**
+     * Generates a random number between 1 and 100 (inclusive).
+     *
+     * @return a randomly generated integer between 1 and 100
+     */
+    private int drawNumber() {
         SecureRandom random = new SecureRandom();
         return random.nextInt(100) + 1;
     }
-
-
 }
