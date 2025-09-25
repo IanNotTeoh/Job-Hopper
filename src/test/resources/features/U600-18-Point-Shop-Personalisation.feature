@@ -66,3 +66,9 @@ Feature: Point Shop Personalisation
     | name      |
     | "Carrot3" |
     | "Snow2"   |
+
+  Scenario: AC17 - Buying tickets
+    Given I go to the points shop page
+    And I have enough points for a ticket
+    When I purchase a ticket
+    Then I see that my ticket amount has been updated
