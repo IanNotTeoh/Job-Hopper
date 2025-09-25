@@ -200,24 +200,42 @@ function startDiceAnimation() {
     const overlay = document.getElementById("animationOverlay");
     const diceImage = document.getElementById("diceDenSVG");
 
+    // make overlay visible and center it with flex
     gsap.set(overlay, { display: "flex" });
-    gsap.set(diceImage, {         // <-------- here is initiates the rabbit
+
+    gsap.set(diceImage, {
         xPercent: -50,
         yPercent: -50,
         transformOrigin: "50% 50%",
-        transformPerspective: 800,
         scale: 0.1,
         opacity: 0,
+        rotation: 0,
         willChange: "transform"
     });
-   gsap.to(diceImage,
-        {
-            opacity: 1,
-            scale: 1,
-            rotationY: 1080,        // full 3D spin on Y axis
-            rotationX: 360,         // tilt spin on X axis
-            duration: 5,
-            ease: "elastic.out(1, 0.4)",
-        });
 
+    const tl = gsap.timeline({
+        onComplete() {
+            gsap.set(overlay, { display: "none" });
+        }
+    });
+
+    tl.to(diceImage, {
+        duration: 0.8,
+        opacity: 1,
+        scale: 1,
+        rotation: 540,
+        ease: "linear"
+    });
+    tl.to(diceImage, {
+        duration: 1,
+        rotation: "+=0",
+        ease: "linear"
+    });
+    tl.to(diceImage, {
+        duration: 1,
+        opacity: 0,
+        scale: 0.1,
+        rotation: "+=360",
+        ease: "linear"
+    });
 }
