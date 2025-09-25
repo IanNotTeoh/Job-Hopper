@@ -11,7 +11,10 @@ const ticketBalance = document.getElementById("ticketBalance");
 const spinErrorDisplay = document.getElementById("spinErrorDisplay");
 const JACKPOT_MAX = 1000000000;
 const POINT_MAX = 1000000000;
-
+const winSFX = document.getElementById("win-sfx");
+const majorWinSFX = document.getElementById("major-win-sfx");
+const loseSFX = document.getElementById("lose-sfx");
+const spinSFX = document.getElementById("wheel-spin-sfx");
 
 const NUM_OF_SEGMENTS = 30;
 const SEGMENT_ANGLE = 360 / NUM_OF_SEGMENTS;
@@ -23,6 +26,7 @@ let isSpinning = false;
 // the current rotation of the wheel
 let currentRotation = 0;
 let preSpinTween = null;
+let sfxType = null; // track which sound to play
 
 /**
  * This function makes the wheel spin endlessly while it waits for the spin result response from the server
@@ -35,6 +39,7 @@ function startPreSpinTween() {
         ease: "none",
         repeat: -1 // this here makes it spin for eternity
     });
+    playSFX("spin")
 }
 
 /**
@@ -82,6 +87,9 @@ function updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDi
     currentRotation = normalizedCurrentAngle;
     isSpinning = false;
     spinButton.disabled = false;
+    if (sfxType) {
+        playSFX(sfxType);
+    }
 }
 
 /**
@@ -236,6 +244,29 @@ function validateWheelWager(rawWagerText) {
     return errors;
 }
 
+function playSFX(type) {
+    // Reset audio
+    [winSFX, majorWinSFX, loseSFX, spinSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch(type) {
+        case "win":
+            winSFX.play();
+            break;
+        case "majorWin":
+            majorWinSFX.play();
+            break;
+        case "lose":
+            loseSFX.play();
+            break;
+        case "spin":
+            spinSFX.play()
+            break;
+    }
+}
+
 /**
  * Listens for the press of the "spin" button and posts a POST request for /spin to the server
  * While waiting for response it calls startPreSpinTween()
@@ -301,14 +332,22 @@ spinForm.addEventListener("submit", async (e) => {
         }
         const currentPoints = parseFloat(pointBalance.textContent.replace(/,/g, '')) || 0;
         let message;
-        if (data.appliedWinnings > 0) {
+        if(data.result.includes("WON THE JACKPOT")) {
             message = `You won ${data.appliedWinnings} points!`;
+            sfxType = "majorWin"
+        }
+        else if (data.appliedWinnings > 0) {
+            message = `You won ${data.appliedWinnings} points!`;
+            sfxType = "win"
         } else if (data.appliedWinnings === 0 && data.rawWinnings > 0) {
             message = `No winnings (you are already at max points).`;
+            sfxType = "win"
         } else if (data.appliedWinnings < 0) {
             message = `You lost ${Math.abs(data.appliedWinnings)} points.`;
+            sfxType = "lose"
         } else if (data.result.includes("WON THE JACKPOT") && currentPoints === POINT_MAX) {
             message = data.result + " No winnings (you are already at max points)."
+            sfxType = "majorWin";
         } else {
             message = data.result;
         }
