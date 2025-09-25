@@ -107,8 +107,15 @@
                                                         data-bs-toggle="tooltip"
                                                         data-bs-trigger="hover focus click"
                                                         tabindex="0"
-                                                        th:title="'Levels &#10;- Level up by gaining more points. &#10;- Gain +1 daily ticket per level. &#10;&#10;Current daily ticket amount ' + ${level}">
-                                                    <i class="bi bi-info-circle-fill secondary"></i>
+                                                        th:title="
+                                                                |Levels
+                                                                &#10;- Gain points to level up.
+                                                                - Losing points results in &nbsp&nbspdeleveling.
+                                                                - Gain +1 daily ticket per &nbsp&nbsplevel.
+                                                                &#10;Points to next level: &#10;${pointsToNextLevel}
+                                                                &#10;Current daily ticket amount: ${level}|
+                                                                ">
+                                                    <i class="bi bi-info-circle-fill gray"></i>
                                                 </button>
                                             </p>
                                             <p th:text="${level}"></p>
