@@ -47,30 +47,32 @@ public class DiceDenService {
 
     public DiceDenGameResponse handleDiceRoll(DiceDenGameRequest diceDenGameRequest) {
         int drawNumber = drawNumber();
-        int userSelected = diceDenGameRequest.winChance();
+        int chances = diceDenGameRequest.winChance();
+        int userSelected = 100 - chances;
         DiceDenGameResponse result= null;
         long userId = diceDenGameRequest.userID();
         UserProfile userProfile = userService.getUserById(userId)
                 .orElseThrow(() -> new NoSuchElementException("User not found with id: " + userId));
         if (drawNumber >= userSelected) {
-            result= handleWinGame(userProfile, diceDenGameRequest.wagerPoints(),userSelected,drawNumber);
+            result= handleWinGame(userProfile, diceDenGameRequest.wagerPoints(),chances,drawNumber);
         } else {
             result =handleLostGame(userProfile ,drawNumber);
         }
         return result;
     }
 
-    public DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int userSelected, int drawNumber) {
+    public DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int chances, int drawNumber) {
 
         BigDecimal userPointsBeforeWin = userProfile.getPoints();
         BigDecimal factor = new BigDecimal("0.99");
         BigDecimal base = BigDecimal.valueOf(100);
-        BigDecimal selected = BigDecimal.valueOf(userSelected);
-        BigDecimal multiplier = base
-                .divide(selected, 4, RoundingMode.HALF_UP)
-                .multiply(factor);
+        BigDecimal selected = BigDecimal.valueOf(chances);
+        BigDecimal multiplier =
+                        base.divide(selected, 4, RoundingMode.HALF_UP)
+                                .multiply(factor);
        BigDecimal winnings = multiplier.multiply(wagerPoints)
                 .setScale(0, RoundingMode.FLOOR);
+
         userProfile.setPoints(userPointsBeforeWin.add(winnings));
         userService.updateUser(userProfile);
         String winMessage = "What a roll!\n" + winnings + " points hopping straight to you!";

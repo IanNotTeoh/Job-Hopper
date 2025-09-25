@@ -150,8 +150,21 @@ async function submitRequest() {
             betButton.disabled = false;
             showDiceDenError(diceDenWagerResponse.errorMessage);
         } else {
-            updatePointTicketDisplay(diceDenWagerResponse.userPointBalance, diceDenWagerResponse.userTicketBalance);
+            const userPoints =diceDenWagerResponse.userPointBalance
+            const tickets= diceDenWagerResponse.userTicketBalance
+            updatePointTicketDisplay(userPoints, tickets);
             betButton.disabled = false;
+            // Todo: add animation here so once is done we show result message
+            const resultMessage= diceDenWagerResponse.resultMessage
+            console.log(resultMessage)
+            const drawnNumber =diceDenWagerResponse.drawnNumber
+            console.log(drawnNumber)
+            const winnings = diceDenWagerResponse.winnings
+            console.log(winnings)
+            const status = diceDenWagerResponse.status
+            if (status === "WON") {
+                updatePointTicketDisplay(userPoints+winnings,tickets)}
+
         }
     } catch (err) {
         betButton.disabled = false;
