@@ -200,6 +200,6 @@ public class U60022_dice_den_step_defs {
     @Then("I can see a message informing me that my final winnings will be rounded down.")
     public void i_can_see_a_message_informing_me_that_my_final_winnings_will_be_rounded_down() throws Exception {
         String body = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        Assertions.assertThat(body).contains("Final winnings are rounded.");
+        Assertions.assertThat(body).contains("Final winnings are rounded down.");
     }
 }
