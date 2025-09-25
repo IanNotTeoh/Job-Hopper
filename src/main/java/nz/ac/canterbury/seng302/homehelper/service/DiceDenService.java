@@ -82,15 +82,16 @@ public class DiceDenService {
      *         updated user balances, and a success message.
      */
     public DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int chances, int drawNumber) {
+        BigDecimal pointsBeforeWin = userProfile.getPoints();
         BigDecimal selected = BigDecimal.valueOf(chances);
         BigDecimal multiplier = BigDecimal.valueOf(100).divide(selected, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("0.99"));
         BigDecimal winnings = multiplier.multiply(wagerPoints).setScale(0, RoundingMode.FLOOR);
 
-        userProfile.setPoints(userProfile.getPoints().add(winnings));
+        userProfile.setPoints(pointsBeforeWin.add(winnings));
         userService.updateUser(userProfile);
         String winMessage = "What a roll!\n" + winnings + " points hopping straight to you!";
 
-        return new ValidDiceDenResponse(userProfile.getPoints(),userProfile.getTicketBalance(),winnings,HopRollGameStatus.WON, winMessage,drawNumber);
+        return new ValidDiceDenResponse(pointsBeforeWin,userProfile.getTicketBalance(),winnings,HopRollGameStatus.WON, winMessage,drawNumber);
     }
 
     /**
@@ -112,7 +113,7 @@ public class DiceDenService {
      *
      * @return a randomly generated integer between 1 and 100
      */
-    private int drawNumber() {
+    public int drawNumber() {
         SecureRandom random = new SecureRandom();
         return random.nextInt(100) + 1;
     }
