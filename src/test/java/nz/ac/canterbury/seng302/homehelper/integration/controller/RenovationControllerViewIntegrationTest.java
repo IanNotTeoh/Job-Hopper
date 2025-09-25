@@ -95,7 +95,7 @@ class RenovationControllerViewIntegrationTest {
         }
 
         String uniqueEmail = "renconvieinttest+" + java.util.UUID.randomUUID() + "@gmail.com";
-        userProfile = userService.addUser(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
+        userProfile = userRepository.save(new UserProfile("Grey rat", "Lucy", uniqueEmail, VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 userProfile.getEmail(), VALID_USER_PASSWORD, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
 
