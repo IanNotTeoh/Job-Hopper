@@ -443,6 +443,12 @@ public class ProfileController {
         return "updatePassword.html";
     }
 
+    /**
+     * The post request endpoint for front end to call to set the user's active theme to another theme
+     *
+     * @param userThemeRequest {@link UserThemeRequest} which contains the uid and theme id
+     * @return an OK response with the new theme name as content
+     */
     @PostMapping("/theme")
     public ResponseEntity<String> setUserTheme(@RequestBody UserThemeRequest userThemeRequest) {
         logger.info("POST /theme");
