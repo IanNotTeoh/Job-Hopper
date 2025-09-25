@@ -83,14 +83,14 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
             scale: 1,
             opacity: 1,
             y: window.innerHeight * 0.5,
-            duration: 0.1,
+            duration: 0.5,
             ease: "power2.out",
             rotation: 360
         })
 
-            // 3. hold at top for 1 second
+            // 3. hold at top for .5 second
             .to(card, {
-                duration: 0.1,
+                duration: .5,
                 onStart: () => {
                     // update the button color when this card appears
                     if (matchedNumbers.includes(number)) {
@@ -106,7 +106,7 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
                 opacity: 0,
                 scale: 0.2,
                 y: -100,
-                duration: 0.1,
+                duration: 0.5,
                 ease: "power1.in",
             })
     });
