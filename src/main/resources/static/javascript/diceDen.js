@@ -13,6 +13,7 @@ const winningsDisplay = document.getElementById('profitAmount');
 const winChanceDisplay = document.getElementById('rangeValue');
 const winChanceSlider = document.getElementById('rollThresholdRange');
 const multiplierDisplay = document.getElementById('multiplierValue');
+const sliderValueDisplay = document.getElementById('sliderValue');
 
 /**
  * shows the error message
@@ -45,6 +46,10 @@ function convertWagerTextToBigInt(wagerText) {
 
 // Adjust winnings, multiplier display depending on wager amount and win chance
 function updateGameValues() {
+    const raw = parseInt(winChanceSlider.value, 10);
+    if (Number.isFinite(raw)) {
+        sliderValueDisplay.textContent = raw.toString();   // <-- show raw value
+    }
     const winChance = invertSlider(winChanceSlider)
     if (isNaN(winChance)) return;
     winChanceDisplay.textContent = winChance.toString();
@@ -139,6 +144,7 @@ function resetGameElements(){
     diceWagerInput.value = "";
     winningsDisplay.textContent = "Winnings: 0";
     winChanceSlider.value = 50;
+    sliderValueDisplay.value = 50;
     updateGameValues();
     hideDiceDenError();
 }
@@ -284,7 +290,7 @@ function startDiceAnimation(drawnNumber) {
 
         // stop spin, show number
         tl.to([diceImage, diceImageOutline], {
-            duration: 0.8,
+            duration: 0.1,
             opacity: 1,
             scale: 1,
             rotation: 600,
@@ -299,7 +305,7 @@ function startDiceAnimation(drawnNumber) {
                 ease: "none"
             }, "hold")
             .to(diceImageOutline, {
-                duration: 0.12,
+                duration: 0.1,
                 opacity: 0,
                 ease: "power1.out"
             }, "hold+=0.05");
