@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.Hibernate;
+
+import java.util.Objects;
 
 @Entity
 @Table(name = "tab_theme")
@@ -62,5 +65,22 @@ public class Theme {
 
     public void setStylePath(String stylePath) {
         this.stylePath = stylePath;
+    }
+
+    @Override
+    public boolean equals(Object otherTheme) {
+        if (this == otherTheme) return true;
+        if (otherTheme == null) return false;
+
+        if (Hibernate.getClass(this) != Hibernate.getClass(otherTheme)) return false;
+
+        Theme other = (Theme) otherTheme;
+        return id != null && Objects.equals(id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        // Good practice: use the class’s hashCode if ID is not yet assigned
+        return getClass().hashCode();
     }
 }

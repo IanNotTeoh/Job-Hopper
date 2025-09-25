@@ -73,10 +73,7 @@ public class UserProfile {
     @JoinColumn(name = "location_id")
     private Location location;
 
-    @ManyToMany(mappedBy = "jobWorkers", fetch = FetchType.LAZY)
-    private List<JobPosting> jobsWorkedOn;
-
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_theme",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -89,7 +86,7 @@ public class UserProfile {
      * <p>
      * If it is null, the default theme is assumed to be used
      */
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "active_theme_id", foreignKey = @ForeignKey(name = "fk_user_active_theme"))
     private Theme activeTheme;
 
@@ -258,10 +255,6 @@ public class UserProfile {
 
     public void setProfilePicFilePath(String imagePath) {
         profilePicFilePath = imagePath;
-    }
-
-    public List<JobPosting> getJobsWorkedOn() {
-        return jobsWorkedOn;
     }
 
     public String getPassword() {
