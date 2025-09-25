@@ -1,3 +1,7 @@
 .tab-pane {
     min-height: 30rem;
 }
+
+.gray {
+    color: var(--CANCEL_BUTTON) !important;
+}
