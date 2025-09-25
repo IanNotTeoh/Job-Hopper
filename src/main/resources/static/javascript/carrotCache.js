@@ -112,6 +112,7 @@ function resetGridUI() {
     currentGameId = null;
     lockGrid(true);
     betButton.disabled = false;
+    bombCounter.disabled = false;
     cashoutButton.disabled = false;
     hideCashoutFormAndShowBetForm();
     hasMadeBet = false;
@@ -329,6 +330,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
     // call to backend to cashout
     try {
         betButton.disabled = true;
+        bombCounter.disabled = true;
         cashoutButton.disabled = true;
 
         const url = prefix + "/carrot-wager/cashout/" + currentGameId;
