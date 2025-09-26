@@ -139,7 +139,7 @@ public class U60018_point_shop_personalisation_step_defs {
 
     @Given("the points shop contains a theme with properties {string} {int} {string}")
     public void the_points_shop_contains_a_theme_with_properties(String name, Integer price, String imagePath) {
-        Theme theme = new Theme(name, price, imagePath, DEFAULT_THEME_FILE);
+        Theme theme = new Theme(name, price, imagePath, DEFAULT_THEME_FILE,null);
         if (themeService.getThemeByName(theme.getName()).isEmpty()) {
             themeService.saveTheme(theme);
         }

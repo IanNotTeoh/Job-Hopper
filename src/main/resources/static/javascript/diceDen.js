@@ -2,6 +2,7 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 
 const diceDenForm = document.getElementById("diceForm");
 const diceDenErrorDisplay = document.getElementById("diceDenErrorDisplay");
+const diceDenStatusDisplay = document.getElementById("diceDenStatusDisplay");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const diceWagerInput = document.getElementById("wagerAmount");
@@ -139,13 +140,17 @@ function setUIDisabled(disabled) {
 }
 
 // resets game elements of wager input, slider to default values
-function resetGameElements(){
+function resetGameElements() {
     setUIDisabled(false);
     diceWagerInput.value = "";
     winningsDisplay.textContent = "Winnings: 0";
     winChanceSlider.value = 50;
     sliderValueDisplay.value = 50;
     updateGameValues();
+    const range = document.getElementById("rollThresholdRange")
+    const value = (range.value - range.min) / (range.max - range.min) * 100;
+    range.style.setProperty('--track-fill',
+        `linear-gradient(to right, var(--CASINO-MUTED) ${value}%, var(--CASINO-GOLD) ${value}%)`);
     hideDiceDenError();
 }
 
@@ -153,10 +158,11 @@ async function submitRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = diceWagerInput.value.trim();
-
+    removeDiceResultDisplay("");
     try {
         setUIDisabled(true);
-        const url = prefix + "/dice-wager";
+        playSFX("roll")
+        const url = prefix + "/hop-n-roll";
         const res = await fetch(url, {
             method: "POST",
             headers: {
@@ -175,24 +181,34 @@ async function submitRequest() {
             setUIDisabled(false);
             showDiceDenError(diceDenResponse.errorMessage);
         } else {
-            const userPoints =diceDenResponse.userPointBalance
-            const tickets= diceDenResponse.userTicketBalance
+            const userPoints = diceDenResponse.userPointBalance
+            const tickets = diceDenResponse.userTicketBalance
             const drawnNumber = diceDenResponse.drawnNumber
             const winnings = diceDenResponse.winnings
             updatePointTicketDisplay(userPoints, tickets);
 
-            console.log(diceDenResponse.resultMessage)
-            console.log("Random Drawn Number: " + drawnNumber)
-            console.log("Winnings: " + winnings)
-
             await startDiceAnimation(drawnNumber);
 
-            // Todo: add winnings to displayed userPoints (after animation has finished)
-            // user points on backend have already been updated with the winnings,
-            // we just delay the front end display of adding the winnings to the old user point value
-
             if (diceDenResponse.status === "WON") {
-                updatePointTicketDisplay(userPoints+winnings,tickets)}
+                const winChance = invertSlider(winChanceSlider)
+                if (isNaN(winChance)) return;
+                winChanceDisplay.textContent = winChance.toString();
+                const multiplier = (100 / winChance) * 0.99;
+                if (multiplier > 3) {
+                    playSFX("majorWin")
+                } else {
+                    playSFX("win")
+                }
+
+                updatePointTicketDisplay(userPoints + winnings, tickets)
+                displayDiceResults(diceDenResponse.resultMessage);
+            }
+
+            if (diceDenResponse.status === "LOST") {
+                playSFX("lose")
+                updatePointTicketDisplay(userPoints + winnings, tickets)
+                displayDiceResults(diceDenResponse.resultMessage);
+            }
         }
         resetGameElements();
     } catch (err) {
@@ -241,40 +257,31 @@ function startDiceAnimation(drawnNumber) {
         const drawnNumberLabel = document.getElementById("drawnNumberLabel");
         drawnNumberLabel.textContent = drawnNumber;
 
-        gsap.set(overlay, { display: "flex" });
+        gsap.set(overlay, {display: "flex"});
 
-        gsap.set(diceImage, {
+        gsap.set([diceImage, diceImageOutline, drawnNumberLabel], {
             position: "fixed",
+            left: "50%",
+            top: "50%",
             xPercent: -50,
             yPercent: -50,
             transformOrigin: "50% 50%",
-            scale: 0.1,
-            opacity: 0,
-            rotation: 0,
             willChange: "transform"
         });
-        gsap.set(diceImageOutline, {
-            position: "fixed",
-            xPercent: -50,
-            yPercent: -50,
-            transformOrigin: "50% 50%",
+
+        gsap.set([diceImage, diceImageOutline], {
             scale: 0.1,
             opacity: 0,
-            rotation: 0,
-            willChange: "transform"
+            rotation: 0
         });
         gsap.set(drawnNumberLabel, {
-            position: "fixed",
-            xPercent: -50,
-            yPercent: -50,
-            transformOrigin: "50% 50%",
             opacity: 0,
             scale: 0.9
         });
 
         const tl = gsap.timeline({
             onComplete() {
-                gsap.set(overlay, { display: "none" });
+                gsap.set(overlay, {display: "none"});
                 res();
             }
         });
@@ -317,7 +324,7 @@ function startDiceAnimation(drawnNumber) {
                 opacity: 1,
                 ease: "power2.out"
             }, "number")
-            .to({}, { duration: 1 }) // keeps num visible for longer
+            .to({}, {duration: 1}) // keeps num visible for longer
             .to(drawnNumberLabel, {
                 duration: 0.25,
                 opacity: 0,
@@ -338,4 +345,42 @@ function startDiceAnimation(drawnNumber) {
             ease: "linear"
         }, "<");
     });
+}
+
+function displayDiceResults(msg) {
+    diceDenStatusDisplay.textContent = msg;
+    diceDenStatusDisplay.classList.remove("d-none");
+}
+
+function removeDiceResultDisplay() {
+    diceDenStatusDisplay.textContent = "";
+    diceDenStatusDisplay.classList.add("d-none");
+}
+
+function playSFX(type) {
+    const winSFX = document.getElementById("win-sfx");
+    const majorWinSFX = document.getElementById("major-win-sfx");
+    const loseSFX = document.getElementById("lose-sfx");
+    const rollSFX = document.getElementById("dice-roll-sfx");
+
+    // Reset audio
+    [winSFX, majorWinSFX, loseSFX, rollSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch (type) {
+        case "win":
+            winSFX.play();
+            break;
+        case "majorWin":
+            majorWinSFX.play();
+            break;
+        case "lose":
+            loseSFX.play();
+            break;
+        case "roll":
+            rollSFX.play()
+            break;
+    }
 }

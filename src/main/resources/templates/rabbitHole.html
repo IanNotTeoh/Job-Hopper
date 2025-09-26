@@ -3,6 +3,7 @@
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>Rabbit Hole</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -11,7 +12,7 @@
     <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
 </head>
 
-<body id="pageWithNavbar" overflow>
+<body id="pageWithNavbar" class="gambling-page">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container my-3 my-lg-5 my-xl-5 ">
     <div class="container text-center ">
@@ -40,17 +41,17 @@
         <div class="col d-flex justify-content-center">
             <div class="card game-card d-flex flex-column w-100">
                 <a class="text-decoration-none d-block w-100"
-                   th:href="@{/rabbit-hole/dice-den}">
+                   th:href="@{/rabbit-hole/hop-n-roll}">
                     <div class="overflow-hidden card-img-fixed-height" id="diceImage">
                         <img alt="Dice Game" class="card-img-top img-fluid w-100 h-100 object-fit-cover"
                              th:src="@{'/images/dice.png'}">
                     </div>
                 </a>
                 <a class="d-flex flex-fill text-decoration-none" style="color: inherit;"
-                   th:href="@{/rabbit-hole/dice-den}">
+                   th:href="@{/rabbit-hole/hop-n-roll}">
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title mb-2 mt-auto">
-                            Dice Den
+                            Hop ‘n’ Roll
                         </h5>
                     </div>
                 </a>

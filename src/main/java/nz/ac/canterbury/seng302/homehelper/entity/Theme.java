@@ -18,17 +18,20 @@ public class Theme {
     private int cost;
     @Column(name = "image_path")
     private String imagePath;
+    @Column(name = "preview_image_path")
+    private String previewPath;
     @Column
     private String stylePath;
 
     public Theme() {
     }
 
-    public Theme(String name, int cost, String imagePath, String stylePath) {
+    public Theme(String name, int cost, String imagePath, String stylePath,String previewPath) {
         this.name = name;
         this.cost = cost;
         this.imagePath = imagePath;
         this.stylePath = stylePath;
+        this.previewPath = previewPath;
     }
 
     public Long getId() {
@@ -45,6 +48,9 @@ public class Theme {
 
     public int getCost() {
         return cost;
+    }
+    public String getPreviewPath() {
+        return previewPath;
     }
 
     public void setCost(int cost) {

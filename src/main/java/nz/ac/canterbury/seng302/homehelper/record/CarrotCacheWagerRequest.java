@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CarrotCacheWagerRequest(
         BigDecimal wagerPoints,
-        Long userID
+        Long userID,
+        int bombCount
 ) {
 }
