@@ -16,6 +16,8 @@
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 
 </head>
+<audio id="lobby-music" th:src="@{/sound/down_the_rabbit_hole.mp3}" preload="auto"></audio>
+
 <body id="pageWithNavbar" class="gambling-page">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
@@ -304,5 +306,6 @@
 
 
 </main>
+<script th:src="@{/javascript/rabbitHole.js}"></script>
 </body>
 </html>

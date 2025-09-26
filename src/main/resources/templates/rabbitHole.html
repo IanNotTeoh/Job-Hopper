@@ -11,6 +11,7 @@
     <link rel="stylesheet" th:href="@{/css/gambling.css}">
     <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
 </head>
+<audio id="lobby-music" th:src="@{/sound/down_the_rabbit_hole.mp3}" preload="auto"></audio>
 
 <body id="pageWithNavbar" class="gambling-page">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
@@ -97,5 +98,6 @@
         </div>
     </div>
 </div>
+<script th:src="@{/javascript/rabbitHole.js}"></script>
 </body>
 </html>
