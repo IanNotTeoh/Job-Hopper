@@ -17,6 +17,7 @@
     <script th:src="@{/javascript/postJobValidation.js}"></script>
     <script th:src="@{/javascript/jobDateFormatter.js}"></script>
     <script th:src="@{/javascript/jobLocationAutocomplete.js}"></script>
+    <script th:src="@{/javascript/inputForm.js}"></script>
 </head>
 
 
@@ -46,7 +47,7 @@
                     <!-- Job Points -->
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
                         <label class="form-label h5 fw-semibold" for="jobPoints">Job Points per Person<span
-                                class="requiredText">*</span></label>
+                                class="requiredText" id="points-required">*</span></label>
                         <input
                                 autocomplete="off"
                                 autofocus
@@ -57,6 +58,7 @@
                                 placeholder="Enter job points"
                                 th:value="${jobPoints != null ? jobPoints : ''}"
                                 type="text"
+                                oninput="checkInput(this,'points-required')"
                         >
                         <div class="alert alert-danger mt-2"
                              role="alert"
@@ -71,7 +73,7 @@
                     <!-- Number of workers -->
                     <div class="col-12 col-md-6">
                         <label class="form-label h5 fw-semibold" for="numWorkers">Number of Workers<span
-                                class="requiredText">*</span></label>
+                                class="requiredText" id="workers-required">*</span></label>
                         <input
                                 autocomplete="off"
                                 class="form-control"
@@ -81,6 +83,7 @@
                                 placeholder="Enter number of workers"
                                 th:value="${numWorkers != null? numWorkers : ''}"
                                 type="text"
+                                oninput="checkInput(this,'workers-required')"
                         >
                         <div class="alert alert-danger mt-2"
                              role="alert"
