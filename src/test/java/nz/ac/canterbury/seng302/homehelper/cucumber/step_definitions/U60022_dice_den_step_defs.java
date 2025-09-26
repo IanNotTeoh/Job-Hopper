@@ -51,7 +51,7 @@ public class U60022_dice_den_step_defs {
 
     @When("I navigate to the dice den page")
     public void i_navigate_to_the_dice_den_page() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/dice-den")
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/hop-n-roll")
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("diceDen"))
@@ -126,7 +126,7 @@ public class U60022_dice_den_step_defs {
     public void i_adjust_the_slider_to_a_higher_value() throws Exception {
         // We cannot execute client-side JS in MockMvc, so simulate the slider selection in this step class
         selectedWinChance = 70;
-        String content = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/dice-den").with(csrf()))
+        String content = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/hop-n-roll").with(csrf()))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
