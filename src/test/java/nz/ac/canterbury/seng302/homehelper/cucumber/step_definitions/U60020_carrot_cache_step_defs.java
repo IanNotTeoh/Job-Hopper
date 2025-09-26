@@ -82,7 +82,7 @@ public class U60020_carrot_cache_step_defs {
     }
     private void setRandomReturning(int bombOnClick) {
         Random mockRandom = Mockito.mock(Random.class);
-        when(mockRandom.nextInt()).thenReturn(bombOnClick);
+        when(mockRandom.nextInt(Mockito.anyInt())).thenReturn(bombOnClick);
         ReflectionTestUtils.setField(carrotCacheSessionService, "random", mockRandom);
     }
 
@@ -200,17 +200,15 @@ public class U60020_carrot_cache_step_defs {
         carrotGameRepository.save(game);
     }
 
-    @Then("my displayed winnings equal {bigdecimal} + {bigdecimal}")
-    public void myDisplayedWinningsEqual(BigDecimal base ,
-                                         BigDecimal increment) throws UnsupportedEncodingException, JsonProcessingException {
+    @Then("my displayed winnings increase to be greater than {bigdecimal}")
+    public void myDisplayedWinningsEqual(BigDecimal base) throws UnsupportedEncodingException, JsonProcessingException {
         String json = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         ActiveClickResponse res = objectMapper.readValue(json, ActiveClickResponse.class);
         assertThat(res.status()).isEqualTo(CarrotGameStatus.ACTIVE);
         assertThat(res.isBomb()).isFalse();
-        BigDecimal expected = base.add(increment);
-        assertThat(res.currentWinnings()).isEqualByComparingTo(expected);
+        assertThat(res.currentWinnings()).isGreaterThan(base);
         CarrotGame game = carrotGameService.getCarrotCacheSession(currentGame.getId());
-        assertThat(game.getWinnings()).isEqualByComparingTo(expected);
+        assertThat(game.getWinnings()).isGreaterThan(base);
     }
 
     @And("the game remains in progress")

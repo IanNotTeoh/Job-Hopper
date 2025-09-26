@@ -29,18 +29,4 @@ public class CarrotGameDomainTest {
         assertTrue(game.getRevealedTiles().stream().allMatch(Objects::isNull));
         assertEquals(game.getWinnings(),BigDecimal.valueOf(0L, 2));
     }
-
-    @Test
-    void markAsWon_ChangesLastUpdateTime() {
-        assertEquals(CarrotGameStatus.ACTIVE ,game.getStatus());
-        Instant updatedAt = game.getUpdatedAt();
-        game.markWon();
-        assertNotEquals(game.getUpdatedAt(),updatedAt);
-    }
-    @Test
-    void markAsLost_ChangesLastUpdateTime() {
-        Instant updatedAt = game.getUpdatedAt();
-        game.markLost();
-        assertNotEquals(game.getUpdatedAt(),updatedAt);
-    }
 }

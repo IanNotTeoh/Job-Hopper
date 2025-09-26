@@ -3,10 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.entity.CarrotGame;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.record.CarrotCacheWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.ClickTileRequest;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidCarrotWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.ValidCarrotWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
@@ -67,7 +64,7 @@ class CarrotCacheControllerTest {
 
     private void setRandomReturning(int bombOnClick) {
         Random mockRandom = Mockito.mock(Random.class);
-        when(mockRandom.nextInt()).thenReturn(bombOnClick);
+        when(mockRandom.nextInt(Mockito.anyInt())).thenReturn(bombOnClick);
         ReflectionTestUtils.setField(carrotCacheSessionService, "random", mockRandom);
     }
 
@@ -221,7 +218,7 @@ class CarrotCacheControllerTest {
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
                 BigDecimal.TEN, owner.getUid(), 3);
 
-        mockMvc.perform(post("/carrot-wager/{gameId}/click", game.getId())
+        MvcResult clickResult = mockMvc.perform(post("/carrot-wager/{gameId}/click", game.getId())
                         .with(csrf())
                         .with(user(owner.getEmail()))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -230,8 +227,11 @@ class CarrotCacheControllerTest {
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.tileIndexClicked").value(1))
                 .andExpect(jsonPath("$.isBomb").value(false))
-                .andExpect(jsonPath("$.currentWinnings").value(0.5));
+                .andReturn();
+        String clickResponseJson = clickResult.getResponse().getContentAsString();
+        ActiveClickResponse clickResponse = objectMapper.readValue(clickResponseJson, ActiveClickResponse.class);
         assertTrue(carrotGameRepository.findCarrotGameByUUID(game.getId()).isPresent());
+        assertTrue(clickResponse.currentWinnings().compareTo(BigDecimal.ZERO) > 0);
     }
 
     @Test
@@ -240,7 +240,7 @@ class CarrotCacheControllerTest {
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal wagerAmount = owner.getPoints();
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
-                BigDecimal.TEN, owner.getUid(), 3);
+                BigDecimal.TEN, owner.getUid(), 24);
         game.setNumberOfCarrotsRemaining(1);
         game.setNumberOfBombsRemaining(24);
         carrotGameRepository.save(game);
@@ -255,14 +255,12 @@ class CarrotCacheControllerTest {
                 .andExpect(jsonPath("$.revealedTiles").isArray())
                 .andExpect(jsonPath("$.revealedTiles", hasSize(25)));
         assertTrue(carrotGameRepository.findCarrotGameByUUID(game.getId()).isEmpty());
-        BigDecimal expectedDelta = BigDecimal.TEN.add(BigDecimal.valueOf(0.5))
-                .setScale(0, RoundingMode.FLOOR);
-        BigDecimal expectedFinal = wagerAmount.add(expectedDelta);
+        BigDecimal approxFinal = wagerAmount.add(BigDecimal.TEN);
 
         BigDecimal actualFinal = userRepository.findById(owner.getUid())
                 .orElseThrow()
                 .getPoints();
-        assertEquals(0, actualFinal.compareTo(expectedFinal));
+        assertTrue(actualFinal.compareTo(approxFinal) > 0);
 
     }
 

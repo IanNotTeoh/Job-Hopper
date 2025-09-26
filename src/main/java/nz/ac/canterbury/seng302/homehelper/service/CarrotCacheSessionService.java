@@ -5,16 +5,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
 import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
-
-import static java.lang.Math.abs;
 
 @Service
 public class CarrotCacheSessionService {
@@ -23,7 +19,6 @@ public class CarrotCacheSessionService {
     private final UserService userService;
     private final CarrotGameRepository carrotGameRepository;
     private final Random random = new Random();
-    private final Logger logger = LoggerFactory.getLogger(CarrotCacheSessionService.class);
 
     @Autowired
     public CarrotCacheSessionService(PointsService pointsService,
@@ -121,7 +116,6 @@ public class CarrotCacheSessionService {
      */
     public CarrotCacheClickResponse playClick(CarrotGame game, int indexClickTile) {
         int arrayIndex = indexClickTile - 1;
-        //TODO: CHANGE PROBABILITY T4 PEOPLE
         int remainingCarrots = game.getNumberOfCarrotsRemaining();
         int remainingBombs = game.getNumberOfBombsRemaining();
         int tilesRemaining = remainingCarrots + remainingBombs;
@@ -129,12 +123,8 @@ public class CarrotCacheSessionService {
 
         if (remainingCarrots < ((25 - remainingBombs) / 2) && tilesRando > 1) {
             tilesRando -= 1;
-            logger.info("luck bias factor triggered");
         }
         boolean isBomb = (tilesRando < game.getNumberOfBombsRemaining());
-        logger.info("tiles remaining: " + game.getRevealedTiles() + ", count: " + tilesRemaining);
-        logger.info("tiles rando value is: " + tilesRando);
-        logger.info("with " + game.getNumberOfBombsRemaining() + " bombs, this cell is " + isBomb);
 
         game.setOneRevealedTile(arrayIndex, isBomb ? 1 : 0);
         if (isBomb) {
@@ -158,10 +148,7 @@ public class CarrotCacheSessionService {
     private CarrotCacheClickResponse handleCarrotClicked(CarrotGame game, int indexClickTile) {
         int carrotsLeft = game.getNumberOfCarrotsRemaining() - 1;
         game.setNumberOfCarrotsRemaining(carrotsLeft);
-        // TODO: T4 people, please implement proper logic to the winnings increment :)
-        logger.info("current winnings before: " + game.getWinnings());
         BigDecimal currentWinnings = game.getWinnings().add(findCarrotCacheWinningsIncrement(game));
-        logger.info("current winnings after: " + currentWinnings);
         game.setWinnings(currentWinnings);
         if (carrotsLeft == 0) {
             return handleGameWon(game, false);
