@@ -26,6 +26,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+document.addEventListener("click", function () {
+    if (lobbyMusic.paused)
+    lobbyMusic.play();
+});
+
 window.addEventListener("beforeunload", function () {
     lobbyMusic.pause();
     sessionStorage.setItem("music-timer", lobbyMusic.currentTime);
