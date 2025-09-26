@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface ThemeRepository extends JpaRepository<Theme, String> {
+public interface ThemeRepository extends JpaRepository<Theme, Long> {
     /**
      * Retrieves a Theme entity from the database based on its name.
      *

@@ -3,7 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
+import nz.ac.canterbury.seng302.homehelper.record.UserThemeRequest;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validator.FileUploadValidator;
 import nz.ac.canterbury.seng302.homehelper.validator.LocationValidator;
@@ -13,17 +15,15 @@ import org.apache.tomcat.util.http.fileupload.FileUploadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -57,12 +57,11 @@ public class ProfileController {
     private final LocationValidator locationValidator;
     private final JobService jobService;
     private final JobPostingService jobPostingService;
-    private final SpinService spinService;
-    private final PointsTransactionService pointsTransactionService;
+    private final ThemeService themeService;
     Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, PasswordEncoder passwordEncoder, FileUploadValidator fileUploadValidation, RenovationService renovationService, LocationService locationService, LocationValidator locationValidator, SpinService spinService, PointsTransactionService pointsTransactionService, JobService jobService, JobPostingService jobPostingService) {
+    public ProfileController(UserService userService, FileUploadService fileUploadService, SessionValidator sessionValidator, UserValidator userValidator, FileUploadValidator fileUploadValidation, LocationService locationService, LocationValidator locationValidator, JobService jobService, JobPostingService jobPostingService, ThemeService themeService) {
         this.userService = userService;
         this.sessionValidator = sessionValidator;
         this.userValidator = userValidator;
@@ -70,10 +69,9 @@ public class ProfileController {
         this.fileUploadValidation = fileUploadValidation;
         this.locationService = locationService;
         this.locationValidator = locationValidator;
-        this.spinService = spinService;
-        this.pointsTransactionService = pointsTransactionService;
         this.jobService = jobService;
         this.jobPostingService = jobPostingService;
+        this.themeService = themeService;
     }
 
     /**
@@ -446,6 +444,29 @@ public class ProfileController {
     }
 
     /**
+     * The post request endpoint for front end to call to set the user's active theme to another theme
+     *
+     * @param userThemeRequest {@link UserThemeRequest} which contains the uid and theme id
+     * @return an OK response with the new theme name as content
+     */
+    @PostMapping("/theme")
+    public ResponseEntity<String> setUserTheme(@RequestBody UserThemeRequest userThemeRequest) {
+        logger.info("POST /theme");
+        if (!sessionValidator.isUserLoggedIn(userThemeRequest.userId())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        UserProfile user = userService.getUserById(userThemeRequest.userId()).orElse(null);
+        Theme newActiveTheme = themeService.getThemeById(userThemeRequest.themeId()).orElse(null);
+
+        if (user != null && newActiveTheme != null && themeService.doesUserOwnTheme(user, newActiveTheme)) {
+            user.setActiveTheme(newActiveTheme);
+            userService.updateUser(user);
+            return ResponseEntity.ok(newActiveTheme.getName() + " equipped");
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid theme");
+    }
+
+    /**
      * Updates the security context holder to hold the new user's email
      *
      * @param email   the newly updated user email
@@ -508,7 +529,8 @@ public class ProfileController {
         model.addAttribute("fromJobDetail", fromJobDetail);
         model.addAttribute("backLink", referer);
         model.addAttribute("level", loggedInUser.getLevel());
-        model.addAttribute("ownedThemes", loggedInUser.getThemes());
+        model.addAttribute("pointsToNextLevel", userService.getPointsToNextLevel(loggedInUser, 100));
+        model.addAttribute("ownedThemes", themeService.getUserThemeDTOs(loggedInUser));
         model.addAttribute("showThemesTab", loggedInUser.getThemes().size() > 1);
         model.addAttribute("userId", loggedInUser.getUid());
     }
