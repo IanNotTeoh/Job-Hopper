@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import static java.lang.Math.abs;
+
 @Entity
 @Table(
         name = "carrot_game",
@@ -48,6 +50,9 @@ public class CarrotGame {
     private int numberOfBombsRemaining;
 
     @Column(nullable = false)
+    private int maxMultiplier;
+
+    @Column(nullable = false)
     private int numberOfCarrotsRemaining;
 
     @Column(nullable = false, precision = 21, scale = 2)
@@ -74,6 +79,7 @@ public class CarrotGame {
         this.connectedUser = Objects.requireNonNull(user);
         this.numberOfBombsRemaining = numberOfBombs;
         this.numberOfCarrotsRemaining = 25 - numberOfBombs;
+        this.maxMultiplier = 26 - (2 * abs(numberOfBombs - (numberOfBombs <= 12 ? 13 : 12)));
         Instant now = Instant.now();
         this.createdAt = now;
         this.updatedAt = now;
@@ -152,6 +158,8 @@ public class CarrotGame {
     public void setNumberOfBombsRemaining(int numberOfBombsRemaining) {
         this.numberOfBombsRemaining = numberOfBombsRemaining;
     }
+
+    public int getMaxMultiplier() { return maxMultiplier; }
 
     public BigDecimal getWinnings() {
         return winnings;

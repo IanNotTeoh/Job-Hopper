@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
+import static java.lang.Math.abs;
+
 @Service
 public class CarrotCacheSessionService {
     private final PointsService pointsService;
@@ -125,7 +127,7 @@ public class CarrotCacheSessionService {
         int tilesRemaining = remainingCarrots + remainingBombs;
         int tilesRando = random.nextInt(tilesRemaining);
 
-        if (remainingCarrots < ((25 - remainingBombs) / 2) && tilesRando > 0) {
+        if (remainingCarrots < ((25 - remainingBombs) / 2) && tilesRando > 1) {
             tilesRando -= 1;
             logger.info("luck bias factor triggered");
         }
@@ -158,7 +160,7 @@ public class CarrotCacheSessionService {
         game.setNumberOfCarrotsRemaining(carrotsLeft);
         // TODO: T4 people, please implement proper logic to the winnings increment :)
         logger.info("current winnings before: " + game.getWinnings());
-        BigDecimal currentWinnings = game.getWinnings().add(BigDecimal.valueOf(0.5));
+        BigDecimal currentWinnings = game.getWinnings().add(findCarrotCacheWinningsIncrement(game));
         logger.info("current winnings after: " + currentWinnings);
         game.setWinnings(currentWinnings);
         if (carrotsLeft == 0) {
@@ -168,6 +170,29 @@ public class CarrotCacheSessionService {
             carrotGameRepository.save(game);
             return new ActiveClickResponse(CarrotGameStatus.ACTIVE, indexClickTile, false, currentWinnings);
         }
+    }
+
+    /**
+     * Logical handling for the amount of winnings returned per-click for valid tiles.
+     * This first calculates a basic linear multiplier for the entire game, and then modifies
+     *  that multiplier for this specific click based on how many carrots have been clicked.
+     * The calculation used for this utilizes a 1/16 scaling factor to make the amount of winnings
+     *  during the game scale up exponentially - hence the 0.125 and 1.75 values used.
+     *
+     * @param game The game instance that we are calculating the current winnings for.
+     * @return A BigDecimal representing the amount to increase the winnings by - if this amount would be
+     *         less than one carrot, it is rounded up.
+     */
+    private BigDecimal findCarrotCacheWinningsIncrement(CarrotGame game) {
+        double maxMultiplier = game.getMaxMultiplier();
+        double totalCarrots = (double) 25 - game.getNumberOfBombsRemaining();
+        double selectedCarrots = totalCarrots - game.getNumberOfCarrotsRemaining();
+
+        double linearMultiplier = maxMultiplier / totalCarrots;
+        double adjustedMultiplier = linearMultiplier * ((0.125) + 1.75 * (selectedCarrots / totalCarrots));
+        BigDecimal adjustedWinnings = BigDecimal.valueOf(adjustedMultiplier).multiply(game.getWager());
+
+        return (adjustedWinnings.compareTo(BigDecimal.ONE) < 0 ? BigDecimal.ONE : adjustedWinnings);
     }
 
     /**
