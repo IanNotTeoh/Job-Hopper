@@ -174,8 +174,7 @@ function revealBoard(board, byBomb, pointsAfterCashout = null) {
     if (byBomb) {
         playSFX('bomb');
     } else if (pointsAfterCashout !== null) {
-        console.log(pointBalance, pointsBeforeCashout)
-        if (pointBalance-pointsBeforeCashout >= wager * 1.8) {
+        if (Number(pointBalance.textContent)-pointsBeforeCashout >= wager * 2) {
             playSFX('cashOutBig');
         } else {
             playSFX('cashOut');
