@@ -65,6 +65,8 @@ public class U60020_carrot_cache_step_defs {
     private CarrotCacheSessionService carrotCacheSessionService;
     private CarrotGame currentGame =null;
     private BigDecimal prevUserPointBalance;
+    private static int BOMB_FALSE = 24;
+    private static int BOMB_TRUE = 0;
 
     @Before("@carrot-cache")
     public void setupMockMvc() {
@@ -78,9 +80,9 @@ public class U60020_carrot_cache_step_defs {
         carrotGameRepository.deleteAll();
         userRepository.deleteAll();
     }
-    private void setRandomReturning(boolean bombOnClick) {
+    private void setRandomReturning(int bombOnClick) {
         Random mockRandom = Mockito.mock(Random.class);
-        when(mockRandom.nextBoolean()).thenReturn(bombOnClick);
+        when(mockRandom.nextInt()).thenReturn(bombOnClick);
         ReflectionTestUtils.setField(carrotCacheSessionService, "random", mockRandom);
     }
 
@@ -129,9 +131,9 @@ public class U60020_carrot_cache_step_defs {
     @When("I click a tile that contains a {string}")
     public void i_click_a_tile_that_contains_a_X(String element)throws Exception{
             if (Objects.equals(element, "carrot")){
-                setRandomReturning(false);}
+                setRandomReturning(BOMB_FALSE);}
             else{
-                setRandomReturning(true);
+                setRandomReturning(BOMB_TRUE);
             }
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
                         post("/carrot-wager/{gameId}/click",currentGame.getId())

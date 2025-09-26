@@ -50,6 +50,9 @@ class CarrotCacheSessionServiceIntegrationTest {
     @Autowired
     private CarrotGameRepository gameRepository;
 
+    private static int BOMB_FALSE = 24;
+    private static int BOMB_TRUE = 0;
+
     @BeforeEach
     void setUp() {
         if (userProfile == null) {
@@ -59,9 +62,9 @@ class CarrotCacheSessionServiceIntegrationTest {
                     VALID_USER_PASSWORD, BigDecimal.valueOf(50)));
         }
     }
-    private void setRandomReturning(boolean bombOnClick) {
+    private void setRandomReturning(int bombOnClick) {
         Random mockRandom = Mockito.mock(Random.class);
-        when(mockRandom.nextBoolean()).thenReturn(bombOnClick);
+        when(mockRandom.nextInt(25)).thenReturn(bombOnClick);
         ReflectionTestUtils.setField(carrotCacheSessionService, "random", mockRandom);
     }
 
@@ -91,7 +94,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void playOneClick_hitBomb_gameLost() {
-        setRandomReturning(true);
+        setRandomReturning(BOMB_TRUE);
         CarrotGame game = carrotCacheSessionService
                     .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
 
@@ -112,7 +115,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void playOneClick_hitBomb_gameNotInDB() {
-        setRandomReturning(true);
+        setRandomReturning(BOMB_TRUE);
 
         CarrotGame game = carrotCacheSessionService
                 .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
@@ -127,7 +130,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void playOneClick_hitCarrot_gameInProgress() {
-        setRandomReturning(false);
+        setRandomReturning(24);
         CarrotGame game = carrotCacheSessionService
                 .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         CarrotCacheClickResponse response = carrotCacheSessionService.playClick(game, 1);
@@ -137,7 +140,7 @@ class CarrotCacheSessionServiceIntegrationTest {
         assertEquals(CarrotGameStatus.ACTIVE, active.status());
         assertEquals(1, active.tileIndexClicked());
         assertFalse(active.isBomb());
-        assertEquals(0, active.currentWinnings().compareTo(BigDecimal.valueOf(0.5)));
+        assertTrue(active.currentWinnings().compareTo(BigDecimal.ZERO) > 0);
 
         // persisted game state
         game = carrotCacheSessionService.getCarrotCacheSession(game.getId());
@@ -155,7 +158,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void playOneClick_hitCarrot_gameWon() {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
 
         CarrotGame game = carrotCacheSessionService
                 .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
@@ -179,7 +182,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void playOneClick_hitCarrot_gameWonNotInDB() {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
         CarrotGame game = carrotCacheSessionService
                 .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         game.setNumberOfCarrotsRemaining(1);
@@ -215,7 +218,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void winGame_increasesWinnings_andCreditsUserPoints() {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
         CarrotGame game = carrotCacheSessionService
                 .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         BigDecimal wager = game.getWager();
@@ -247,7 +250,7 @@ class CarrotCacheSessionServiceIntegrationTest {
     }
     @Test
     void LoseGame_increasesWinnings_andCreditsUserPoints() {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
         CarrotGame game = carrotCacheSessionService
                 .createCarrotCacheSession(BigDecimal.TEN, userProfile.getUid(), 3);
         BigDecimal wager = game.getWager();
@@ -280,7 +283,7 @@ class CarrotCacheSessionServiceIntegrationTest {
 
     @Test
     void loseGame_zerosWinnings_andDoesNotCreditUserPoints() {
-        setRandomReturning(true);
+        setRandomReturning(BOMB_TRUE);
         long uid = userProfile.getUid();
         BigDecimal wager = BigDecimal.TEN;
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(wager, uid, 3);

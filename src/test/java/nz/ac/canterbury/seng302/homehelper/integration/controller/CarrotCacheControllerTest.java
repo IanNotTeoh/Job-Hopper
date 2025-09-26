@@ -62,9 +62,12 @@ class CarrotCacheControllerTest {
     @Autowired
     private CarrotCacheSessionService carrotCacheSessionService;
 
-    private void setRandomReturning(boolean bombOnClick) {
+    private static int BOMB_FALSE = 24;
+    private static int BOMB_TRUE = 0;
+
+    private void setRandomReturning(int bombOnClick) {
         Random mockRandom = Mockito.mock(Random.class);
-        when(mockRandom.nextBoolean()).thenReturn(bombOnClick);
+        when(mockRandom.nextInt()).thenReturn(bombOnClick);
         ReflectionTestUtils.setField(carrotCacheSessionService, "random", mockRandom);
     }
 
@@ -213,7 +216,7 @@ class CarrotCacheControllerTest {
 
     @Test
     void tileClick_activeGame_ok200() throws Exception {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
         UserProfile owner = userRepository.save(createUserProfile());
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
                 BigDecimal.TEN, owner.getUid(), 3);
@@ -233,7 +236,7 @@ class CarrotCacheControllerTest {
 
     @Test
     void tileClick_wonGame_ok200() throws Exception {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal wagerAmount = owner.getPoints();
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
@@ -265,7 +268,7 @@ class CarrotCacheControllerTest {
 
     @Test
     void cashout_wonGame_ok200() throws Exception {
-        setRandomReturning(false);
+        setRandomReturning(BOMB_FALSE);
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal wagerAmount = owner.getPoints();
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(BigDecimal.TEN, owner.getUid(), 3);
@@ -289,7 +292,7 @@ class CarrotCacheControllerTest {
 
     @Test
     void tileClick_lostGame_ok200() throws Exception {
-        setRandomReturning(true);
+        setRandomReturning(BOMB_TRUE);
         UserProfile owner = userRepository.save(createUserProfile());
         BigDecimal expectedFinal = owner.getPoints();
         CarrotGame game = carrotCacheSessionService.createCarrotCacheSession(
