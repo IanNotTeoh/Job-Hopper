@@ -158,9 +158,14 @@ async function submitRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = warrenWagerInput.value.trim();
-
     try {
         betButton.disabled = true;
+
+        const userPointsBefore = Number(navbarPointDisplay.textContent);
+        const wagerPoints = Number(rawWagerText);
+        const tempPoints = userPointsBefore - wagerPoints;
+        const tempTickets = Number(ticketBalance.textContent) - 1;
+        updatePointTicketDisplay(tempPoints, tempTickets);
 
         const url = prefix + "/warren-wager";
         const res = await fetch(url, {
@@ -186,7 +191,6 @@ async function submitRequest() {
         } else {
             luckyWarrenStatusDisplay.textContent = "";
             luckyWarrenStatusDisplay.classList.add("d-none");
-            updatePointTicketDisplay(navbarPointDisplay - warrenWagerInput, luckyWarrenWagerResponse.userTicketBalance);
             animation(
                 luckyWarrenWagerResponse.drawnSystemNumbers,
                 luckyWarrenWagerResponse.matchedNumbers,

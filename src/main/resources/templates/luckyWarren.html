@@ -93,14 +93,16 @@
                                     placeholder=""
                                     th:value="${wageAmount}"
                                     type="text">
-                            <div id="resultText" class="pt-3"></div>
+                            <div class="pt-3" id="resultText"></div>
                             <button
                                     class="btn bet-button btn-lg mt-3 w-100" id="warrenBetButton"
                                     type="submit">Start Game
                             </button>
 
-                            <div class="alert alert-danger mt-2 w-100 d-none" id="luckyWarrenErrorDisplay"></div>
-                            <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none"
+                            <div class="alert alert-danger mt-2 w-100 d-none text-center"
+                                 id="luckyWarrenErrorDisplay"></div>
+                            <output aria-live="polite"
+                                    class="alert alert-secondary mt-2 w-100 d-none text-center"
                                     id="luckyWarrenStatusDisplay"
                             ></output>
                         </form>
@@ -300,7 +302,7 @@
 
     <!-- Confirmation Modal For a High Wager -->
     <div th:replace="~{fragments/confirmWager :: confirmWager}"></div>
-    <script type="module" th:src="@{/javascript/luckyWarren.js}"></script>
+    <script th:src="@{/javascript/luckyWarren.js}" type="module"></script>
 
 
 </main>
