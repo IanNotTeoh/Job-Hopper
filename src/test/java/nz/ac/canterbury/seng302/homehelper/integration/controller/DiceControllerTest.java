@@ -68,7 +68,7 @@ class DiceControllerTest {
 
     @Test
     void submitDiceDenWager_notLoggedIn_returns401_andSkipsServices() throws Exception {
-        mockMvc.perform(post("/dice-wager")
+        mockMvc.perform(post("/hop-n-roll")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(42L, 100, 0.5))
                         .with(csrf()))
@@ -83,7 +83,7 @@ class DiceControllerTest {
         user.setTicketBalance(0L);
         user.setPoints(BigDecimal.valueOf(100.000));
         saveUser(user);
-        mockMvc.perform(post("/dice-wager")
+        mockMvc.perform(post("/hop-n-roll")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(user.getUid(), 50, 20))
                         .with(csrf()))
@@ -97,7 +97,7 @@ class DiceControllerTest {
         user.setTicketBalance(3L);
         user.setPoints(BigDecimal.valueOf(100.000));
         saveUser(user);
-        mockMvc.perform(post("/dice-wager")
+        mockMvc.perform(post("/hop-n-roll")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(user.getUid(), 2000000, 20))
                         .with(csrf()))
@@ -112,7 +112,7 @@ class DiceControllerTest {
         user.setTicketBalance(3L);
         user.setPoints(BigDecimal.valueOf(100.000));
         saveUser(user);
-        mockMvc.perform(post("/dice-wager")
+        mockMvc.perform(post("/hop-n-roll")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(user.getUid(), 70, 0.1))
                         .with(csrf()))
@@ -126,7 +126,7 @@ class DiceControllerTest {
         user.setTicketBalance(3L);
         user.setPoints(BigDecimal.valueOf(100.000));
         saveUser(user);
-        mockMvc.perform(post("/dice-wager")
+        mockMvc.perform(post("/hop-n-roll")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(user.getUid(), 70, 100))
                         .with(csrf()))

@@ -48,9 +48,9 @@ class PointsShopControllerIntegrationTest {
 
     void initialiseThemes() {
         List<Theme> themesToAdd = new ArrayList<>();
-        themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE));
-        themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png", DEEP_OCEAN_THEME_FILE));
-        themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png", STRAWBERRY_THEME_FILE));
+        themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE,null));
+        themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png", DEEP_OCEAN_THEME_FILE,null));
+        themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png", STRAWBERRY_THEME_FILE,null));
 
         for (Theme theme : themesToAdd) {
             if (themeService.getThemeByName(theme.getName()).isEmpty()) {

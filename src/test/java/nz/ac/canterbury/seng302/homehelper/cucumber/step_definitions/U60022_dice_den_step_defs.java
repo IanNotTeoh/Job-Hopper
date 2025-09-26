@@ -60,7 +60,7 @@ public class U60022_dice_den_step_defs {
 
     @When("I navigate to the dice den page")
     public void i_navigate_to_the_dice_den_page() throws Exception {
-        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/dice-den")
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/hop-n-roll")
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("diceDen"))
@@ -91,7 +91,7 @@ public class U60022_dice_den_step_defs {
     // AC2
     @And("I enter an invalid wager of {string} \\(not a positive whole number of at least one point) and try to start the dice den game.")
     public void i_enter_an_invalid_wager_of_not_a_positive_whole_number_of_at_least_one_point_and_try_to_start_the_dice_den_game(String wager) throws Exception {
-        String request = "/dice-wager";
+        String request = "/hop-n-roll";
         cucumberTestContext.currentWager = null;
         try {
             cucumberTestContext.currentWager = new BigDecimal(wager);
@@ -120,7 +120,7 @@ public class U60022_dice_den_step_defs {
     // AC3
     @And("I enter a wager larger than my current point balance and try to start the dice den game")
     public void i_enter_a_wager_larger_than_my_current_point_balance_and_try_to_start_the_dice_den_game() throws Exception {
-        String request = "/dice-wager";
+        String request = "/hop-n-roll";
         cucumberTestContext.currentWager = BigDecimal.valueOf(100);
         cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(50));
         DiceDenGameRequest wagerRequest = new DiceDenGameRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
@@ -138,7 +138,7 @@ public class U60022_dice_den_step_defs {
     public void i_adjust_the_slider_to_a_higher_value() throws Exception {
         // We cannot execute client-side JS in MockMvc, so simulate the slider selection in this step class
         selectedWinChance = 70;
-        String content = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/dice-den").with(csrf()))
+        String content = cucumberTestContext.mockMvc.perform(get("/rabbit-hole/hop-n-roll").with(csrf()))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -148,7 +148,7 @@ public class U60022_dice_den_step_defs {
 
     // AC4, AC5
     @Then("I see that the win chance changes to 70.")
-    public void i_see_that_the_win_chance_decreases_to() throws Exception {
+    public void i_see_that_the_win_chance_decreases_to(){
         // Since server-rendered HTML cannot reflect client-side slider changes without JS, verify we captured 70
         assertNotNull(selectedWinChance);
         Assertions.assertThat(selectedWinChance).isEqualTo(70);
@@ -157,7 +157,7 @@ public class U60022_dice_den_step_defs {
     // AC8
     @When("I click the Roll button")
     public void i_click_the_roll_button() throws Exception {
-        String request = "/dice-wager";
+        String request = "/hop-n-roll";
         BigDecimal wager = BigDecimal.valueOf(10);
         int winChance = selectedWinChance != null ? selectedWinChance : 50;
 

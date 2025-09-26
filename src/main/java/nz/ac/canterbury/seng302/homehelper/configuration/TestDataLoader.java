@@ -87,16 +87,16 @@ public class TestDataLoader {
      */
     private void createThemes() {
         List<Theme> themesToAdd = new ArrayList<>();
-        themesToAdd.add(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE));
-        themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE));
-        themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png", DEEP_OCEAN_THEME_FILE));
-        themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png", STRAWBERRY_THEME_FILE));
-        themesToAdd.add(new Theme("Forest", 100, "/images/Forest.png", FOREST_THEME_FILE));
-        themesToAdd.add(new Theme("Honey", 20, "/images/Honey.png", HONEY_THEME_FILE));
-        themesToAdd.add(new Theme("Ice", 100, "/images/Ice.png", ICE_THEME_FILE));
-        themesToAdd.add(new Theme("Royal", 50, "/images/Royal.png", ROYAL_THEME_FILE));
-        themesToAdd.add(new Theme("Slay", 100, "/images/Slay.png", SLAY_THEME_FILE));
-        themesToAdd.add(new Theme("Snow", 50, "/images/Snow.png", SNOW_THEME_FILE));
+        themesToAdd.add(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE,null));
+        themesToAdd.add(new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE,"/images/carrot_preview.png"));
+        themesToAdd.add(new Theme("Deep Ocean", 50, "/images/Deep Ocean.png", DEEP_OCEAN_THEME_FILE,"/images/deep_ocean_preview.png"));
+        themesToAdd.add(new Theme("Strawberry", 50, "/images/Strawberry.png", STRAWBERRY_THEME_FILE,"/images/strawberry_preview.png"));
+        themesToAdd.add(new Theme("Forest", 100, "/images/Forest.png", FOREST_THEME_FILE,"/images/forest_preview.png"));
+        themesToAdd.add(new Theme("Honey", 20, "/images/Honey.png", HONEY_THEME_FILE,"/images/honey_preview.png"));
+        themesToAdd.add(new Theme("Ice", 100, "/images/Ice.png", ICE_THEME_FILE,"/images/ice_preview.png"));
+        themesToAdd.add(new Theme("Royal", 50, "/images/Royal.png", ROYAL_THEME_FILE,"/images/royal_preview.png"));
+        themesToAdd.add(new Theme("Slay", 100, "/images/Slay.png", SLAY_THEME_FILE,"/images/slay_preview.png"));
+        themesToAdd.add(new Theme("Snow", 50, "/images/Snow.png", SNOW_THEME_FILE, "/images/snow_preview.png"));
 
         for (Theme theme : themesToAdd) {
             if (themeService.getThemeByName(theme.getName()).isEmpty()) {
