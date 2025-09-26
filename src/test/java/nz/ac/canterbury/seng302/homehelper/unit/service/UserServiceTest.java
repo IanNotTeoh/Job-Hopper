@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.SendEmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
@@ -21,24 +20,22 @@ import java.time.LocalDateTime;
 import java.util.concurrent.ScheduledExecutorService;
 
 @SpringBootTest
-public class UserServiceTest {
+class UserServiceTest {
     UserProfile validUser = new UserProfile("John", "Walker", "johnwalker@gmail.com", "johnpic", "ThisIsATest123!", BigDecimal.valueOf(50));
     @MockBean
     private SendEmailService sendEmailService;
     @MockBean
     private ScheduledExecutorService scheduledExecutorService;
-    @MockBean
-    private LocationRepository locationRepository;
     @Autowired
     private ThemeService themeService;
 
     @Test
-    public void AddUser_ValidUser_UserAddedToRepo() {
+    void AddUser_ValidUser_UserAddedToRepo() {
         UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository, themeService);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, themeService);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);
@@ -58,12 +55,12 @@ public class UserServiceTest {
 
 
     @Test
-    public void GenerateResetCode_ValidUser_CodeAddedToUserInRepo() {
+    void GenerateResetCode_ValidUser_CodeAddedToUserInRepo() {
         UserRepository userProfileRepositorySpy = Mockito.mock(UserRepository.class);
         Mockito.doAnswer(invocationOnMock -> invocationOnMock.getArgument(0)).when(userProfileRepositorySpy).save(Mockito.any(UserProfile.class));
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, locationRepository, themeService);
+        UserService userService = new UserService(userProfileRepositorySpy, passwordEncoder, sendEmailService, scheduledExecutorService, themeService);
         userService.addUser(validUser);
 
         ArgumentCaptor<UserProfile> userProfileCaptor = ArgumentCaptor.forClass(UserProfile.class);

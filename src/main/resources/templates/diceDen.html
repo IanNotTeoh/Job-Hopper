@@ -16,6 +16,11 @@
 </head>
 <body id="pageWithNavbar" class="gambling-page" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+<div id="animationOverlay">
+    <img alt="Dice Den" class="diceDenSVG" id="diceDenSVG" th:src="@{/images/diceDen.svg}">
+    <img alt="Dice Den" class="diceDenOutlineSVG" id="diceDenOutlineSVG" th:src="@{/images/diceDenOutline.svg}">
+    <div class="text-black" id="drawnNumberLabel"></div>
+</div>
 <div class="d-flex align-items-center justify-content-center custom-main-container py-4 py-lg-5">
     <div class="container p-2 p-lg-5 p-md-5 p-xl-5">
         <div class="card shadow casino-card w-100">
@@ -64,19 +69,22 @@
                                     data-bs-trigger="hover focus click"
                                     tabindex="0"
                                     title="Dice Den
-                • Each spin costs 1 ticket
+                • Each roll costs 1 ticket
                 • Earn tickets by:
                    – Logging in daily
                    – Helping complete another user's job
                 • Place your points as a wager to multiply them
-                • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing
-                • Winnings will be rounded down">
+                • Set your risk level with the slider (2–98):
+                   – Lower value = higher win chance, smaller rewards
+                   – Higher value = lower win chance, bigger rewards
+                • Click Roll to play. The dice animation will show your result.">
                                 <i class="bi bi-info-circle-fill casino-tooltip"></i>
                             </button>
                             <form class="position-relative" id="diceForm">
                                 <label class="white-text h6" for="wagerAmount">Wager Amount</label>
+                                <p class="floor-wins-msg">Note: Final winnings are rounded down.</p>
                                 <input autofocus class="form-control" data-cy="wagerAmount" id="wagerAmount"
-                                       maxlength="160"
+                                       maxlength="19"
                                        name="wageAmount" placeholder="" type="text" value="">
                                 <button class="btn bet-button btn-lg mt-3 w-100" id="diceWagerButton" type="submit">
                                     Roll
@@ -102,7 +110,12 @@
                             </div>
                             <input class="form-range" id="rollThresholdRange" max="98" min="2" step="1" type="range"
                                    value="50">
-                            <div class="px-3 py-3 px-lg-6 d-flex justify-content-center align-items-center mt-2">
+                            <div class="d-flex justify-content-center align-items-center mt-3">
+                                 <span class="form-label white-text mb-0 me-3">
+                                    Current Slider Value: <span id="sliderValue">50</span>
+                                </span>
+                            </div>
+                            <div class="px-3 py-3 px-lg-6 d-flex justify-content-center align-items-center">
                                 <span class="form-label white-text mb-0 me-3">
                                     Win Chance: <span id="rangeValue">50</span>%
                                 </span>
