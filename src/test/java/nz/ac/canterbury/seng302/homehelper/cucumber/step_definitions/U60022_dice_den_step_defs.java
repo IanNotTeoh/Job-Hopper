@@ -82,7 +82,7 @@ public class U60022_dice_den_step_defs {
     // AC2
     @And("I enter an invalid wager of {string} \\(not a positive whole number of at least one point) and try to start the dice den game.")
     public void i_enter_an_invalid_wager_of_not_a_positive_whole_number_of_at_least_one_point_and_try_to_start_the_dice_den_game(String wager) throws Exception {
-        String request = "/dice-wager";
+        String request = "/hop-n-roll";
         cucumberTestContext.currentWager = null;
         try { cucumberTestContext.currentWager = new BigDecimal(wager); } catch (NumberFormatException ignored) {}
         DiceDenGameRequest wagerRequest = new DiceDenGameRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
@@ -108,7 +108,7 @@ public class U60022_dice_den_step_defs {
     // AC3
     @And("I enter a wager larger than my current point balance and try to start the dice den game")
     public void i_enter_a_wager_larger_than_my_current_point_balance_and_try_to_start_the_dice_den_game() throws Exception {
-        String request = "/dice-wager";
+        String request = "/hop-n-roll";
         cucumberTestContext.currentWager = BigDecimal.valueOf(100);
         cucumberTestContext.currentUser.setPoints(BigDecimal.valueOf(50));
         DiceDenGameRequest wagerRequest = new DiceDenGameRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 50);
@@ -136,7 +136,7 @@ public class U60022_dice_den_step_defs {
 
     // AC4, AC5
     @Then("I see that the win chance changes to 70.")
-    public void i_see_that_the_win_chance_decreases_to() throws Exception {
+    public void i_see_that_the_win_chance_decreases_to(){
         // Since server-rendered HTML cannot reflect client-side slider changes without JS, verify we captured 70
         assertNotNull(selectedWinChance);
         Assertions.assertThat(selectedWinChance).isEqualTo(70);
