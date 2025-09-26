@@ -15,6 +15,12 @@
 
     <title>Hop 'n' Roll</title>
 </head>
+
+<audio id="lose-sfx" preload="auto" th:src="@{/sound/mixkit-losing-drums-2023.wav}"></audio>
+<audio id="win-sfx" preload="auto" th:src="@{/sound/mixkit-magical-coin-win-1936.wav}"></audio>
+<audio id="major-win-sfx" preload="auto" th:src="@{/sound/playful-casino-slot-machine-jackpot-3-183921.mp3}"></audio>
+<audio id="dice-roll-sfx" preload="auto" th:src="@{/sound/rpg-dice-rolling-95182.mp3}"></audio>
+
 <body id="pageWithNavbar" class="gambling-page" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div id="animationOverlay">
