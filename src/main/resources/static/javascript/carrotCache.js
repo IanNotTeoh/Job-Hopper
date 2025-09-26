@@ -111,7 +111,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
-        }, 5000);
+        }, 2000);
         return;
     }
     if (payload.status === "LOST") {
@@ -122,7 +122,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
-        }, 5000);
+        }, 2000);
     }
 }
 

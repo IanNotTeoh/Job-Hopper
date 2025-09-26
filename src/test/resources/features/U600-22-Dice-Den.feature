@@ -45,6 +45,11 @@ Feature: Dice Den
     When I click the Roll button
     Then 1 ticket is deducted from my balance, the selected points are deducted from my total, and a smooth rolling animation begins.
 
+  Scenario: AC10 - Roll outcome display
+    Given I have at least 1 ticket and have selected a wagered point amount that is less than or equal to my current point balance
+    When I click the Roll button
+    Then The number from 2 - 98 that was randomly (or seemingly randomly) selected is displayed and my point balance is updated.
+
   Scenario: AC14 - Winnings Rounded Information
     When I navigate to the dice den page
     Then I can see a message informing me that my final winnings will be rounded down.
