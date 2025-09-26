@@ -91,7 +91,7 @@ public class UserService {
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
         Theme defaultTheme = themeService.getThemeByName("Default").orElse(null);
         if (defaultTheme == null) {
-            defaultTheme = themeService.saveTheme(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE));
+            defaultTheme = themeService.saveTheme(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE,null));
         }
         user.getThemes().add(defaultTheme);
         return userRepository.save(user);

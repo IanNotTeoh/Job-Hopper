@@ -58,7 +58,7 @@ public class PurchaseValidatorTest {
 
     @Test
     void CheckForPreexistingTheme_DuplicateTheme_ErrorsAdded() {
-        Theme theme = new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE);
+        Theme theme = new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE,null);
 
         UserProfile userProfile = new UserProfile();
         userProfile.getThemes().add(theme);
