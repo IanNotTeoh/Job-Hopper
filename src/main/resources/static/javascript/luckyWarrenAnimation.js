@@ -3,9 +3,39 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 const overlayEl = document.getElementById("animationOverlay");
 const cardsStage = document.getElementById('cards');
 const text = document.getElementById("resultText");
-
+const matchSFX = document.getElementById("matchSFX");
+const bonkSFX = document.getElementById("bonkSFX");
+const winSFX = document.getElementById("major-win-sfx");
+const minorWinSFX = document.getElementById("minor-win-sfx");
+const loseSFX = document.getElementById("loseSFX");
 let nonMatchedNumbers = [];
 let cards = []
+
+export function playSFX(type) {
+    // Reset audio
+    [bonkSFX, matchSFX, winSFX, loseSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch(type) {
+        case "bonkSFX":
+            bonkSFX.play()
+            break;
+        case "matchSFX":
+            matchSFX.play()
+            break;
+        case "winSFX":
+            winSFX.play()
+            break;
+        case "minorWinSFX":
+            minorWinSFX.play()
+            break;
+        case "loseSFX":
+            loseSFX.play()
+            break;
+    }
+}
 
 function createCards(drawnNumbers, matchedNumbers) {
     function createCardsFromList(inputList, classString) {
@@ -52,6 +82,7 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
 
                 const resultDisplay = document.getElementById("luckyWarrenStatusDisplay");
                 resultDisplay.textContent = message;
+                playSFX()
                 resultDisplay.classList.remove("d-none");
 
                 document.querySelectorAll(".btn-keno").forEach(btn => { // reset all buttons back to original
@@ -98,8 +129,10 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
                     // update the button color when this card appears
                     if (matchedNumbers.includes(number)) {
                         gsap.to(btn, {background: "linear-gradient(180deg, #11830b, #42783d)", duration: 0.2});
+                        playSFX("matchSFX");
                     } else {
                         gsap.to(btn, {background: "linear-gradient(180deg, #8a0202, #833734)", duration: 0.2});
+                        playSFX("bonkSFX");
                     }
                 }
             })
