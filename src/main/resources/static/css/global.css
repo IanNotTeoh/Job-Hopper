@@ -658,7 +658,7 @@ span.requiredText {
 #rollThresholdRange::-webkit-slider-runnable-track {
     height: 0.5rem;
     border-radius: 0.25rem;
-    background: var(--track-fill, grey);
+    background: var(--track-fill, #dc1d1d);
 }
 
 /* Firefox */

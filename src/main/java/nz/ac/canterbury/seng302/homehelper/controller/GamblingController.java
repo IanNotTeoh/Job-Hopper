@@ -128,9 +128,9 @@ public class GamblingController {
      *
      * @return the dice den page, if the user is not logged in, redirect to log in
      */
-    @GetMapping("/rabbit-hole/dice-den")
+    @GetMapping("/rabbit-hole/hop-n-roll")
     public String getDiceDenPage(Model model) {
-        logger.info("GET /rabbit-hole/dice-den");
+        logger.info("GET /rabbit-hole/hop-n-roll");
         Optional<UserProfile> userProfileOptional = getLoggedInUser();
         if (userProfileOptional.isEmpty()) return REDIRECT_LOGIN;
         model.addAttribute("pointBalance", userProfileOptional.get().getPoints().setScale(0, RoundingMode.FLOOR));

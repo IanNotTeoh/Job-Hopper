@@ -41,9 +41,9 @@ public class DiceDenController {
      * @return returns a {@link DiceDenGameResponse} on success, containing the updated user ticket and point balance
      * after the wager deduction, as well as the id of the newly created game session id.
      */
-    @PostMapping("/dice-wager")
+    @PostMapping("/hop-n-roll")
     public ResponseEntity<DiceDenGameResponse> submitDiceDenWager(@RequestBody DiceDenGameRequest wagerRequest) {
-        logger.info("POST /dice-wager user={} wager={}, winChance={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.winChance());
+        logger.info("POST /hop-n-roll user={} wager={}, winChance={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.winChance());
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(wagerRequest.userID());
         if (!isLoggedIn) {
             return ResponseEntity
