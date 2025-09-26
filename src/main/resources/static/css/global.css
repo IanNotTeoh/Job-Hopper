@@ -8,7 +8,7 @@ body::-webkit-scrollbar {
     --SECONDARY: #ffffff;
     --DANGER: #bd0d0d;
     --BACKGROUND: #f5f7fa;
-    --CARD_BACKGROUND: #f5f7fa;
+    --CARD_BACKGROUND: white;
 
     --PRIMARY_BUTTON: #86a767;
     --SECONDARY_BUTTON: #dcbe76;
