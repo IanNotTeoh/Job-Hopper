@@ -23,9 +23,9 @@ public class Jackpot {
      * Enforce a single logical row (“GLOBAL_JACKPOT”) at the DB level
      */
     @Column(name = "singleton_key", nullable = false, updatable = false, unique = true)
-    private String singletonKey = "GLOBAL_JACKPOT";
+    private final String singletonKey = "GLOBAL_JACKPOT";
 
-    @Column(name = "amount", nullable = false, precision = 23, scale = 2)
+    @Column(name = "amount", nullable = false, precision = 19)
     private BigDecimal amount;
 
     /**

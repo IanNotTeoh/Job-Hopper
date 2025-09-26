@@ -243,7 +243,6 @@ function validateWheelWager(rawWagerText) {
     }
     return errors;
 }
-
 function playSFX(type) {
     // Reset audio
     [winSFX, majorWinSFX, loseSFX, spinSFX].forEach(sfx => {
@@ -267,32 +266,13 @@ function playSFX(type) {
     }
 }
 
-/**
- * Listens for the press of the "spin" button and posts a POST request for /spin to the server
- * While waiting for response it calls startPreSpinTween()
- *
- * Once it receives a response, it stops the pre spin, and calls resolveToSegmentIndex(segment, result)
- */
-spinForm.addEventListener("submit", async (e) => {
-    let lastPoolBeforeSpin = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
-
-    const token = document.querySelector('meta[name="_csrf"]').content;
-    const header = document.querySelector('meta[name="_csrf_header"]').content;
-    e.preventDefault();
-
-    if (isSpinning) return;
-
-    showSpinStatus("Spinning…");
-    hideError();
-
-    const rawWagerText = wagerInput.value.trim();
-    const errors = validateWheelWager(rawWagerText);
-    if (errors.length) {
-        showError(errors.join("\n"));
-        return;
-    }
-
+async function submitSpinRequest() {
     try {
+        const token = document.querySelector('meta[name="_csrf"]').content;
+        const header = document.querySelector('meta[name="_csrf_header"]').content;
+        let lastPoolBeforeSpin = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
+        const rawWagerText = wagerInput.value.trim();
+
         spinButton.disabled = true;
 
         startPreSpinTween();
@@ -332,29 +312,25 @@ spinForm.addEventListener("submit", async (e) => {
         }
         const currentPoints = parseFloat(pointBalance.textContent.replace(/,/g, '')) || 0;
         let message;
-        if(data.result.includes("WON THE JACKPOT")) {
-            message = `You won ${data.appliedWinnings} points!`;
-            sfxType = "majorWin"
-        }
-        else if (data.appliedWinnings > 0) {
-            message = `You won ${data.appliedWinnings} points!`;
+        if (data.appliedWinnings > 0) {
+            message = data.result;
             sfxType = "win"
         } else if (data.appliedWinnings === 0 && data.rawWinnings > 0) {
             message = `No winnings (you are already at max points).`;
             sfxType = "win"
         } else if (data.appliedWinnings < 0) {
-            message = `You lost ${Math.abs(data.appliedWinnings)} points.`;
+            message = data.result;
             sfxType = "lose"
         } else if (data.result.includes("WON THE JACKPOT") && currentPoints === POINT_MAX) {
-            message = data.result + " No winnings (you are already at max points)."
-            sfxType = "majorWin";
+            message = data.result + "No winnings (you are already at max points)."
+            sfxType = "majorWin"
         } else {
             message = data.result;
         }
 
         const currentJackpot = parseFloat((document.getElementById("jackpotPool")?.textContent || "0").replace(/,/g, '')) || 0;
-        if (currentJackpot >= JACKPOT_MAX && !data.result.includes("WON THE JACKPOT")) {
-            message = message ? `${message} Jackpot is at max.` : `Jackpot is at max.`;
+        if (currentJackpot >= JACKPOT_MAX && data.segmentIndex !== 0 && data.appliedWinnings < 0) {
+            message = message ? `${message} \n Jackpot is at max.` : `Jackpot is at max.`;
         }
 
         stopPreSpin();
@@ -367,4 +343,41 @@ spinForm.addEventListener("submit", async (e) => {
         showError("Network error. Please try again.");
         console.error(err);
     }
+}
+
+/**
+ * Listens for the press of the "spin" button and posts a POST request for /spin to the server
+ * While waiting for response it calls startPreSpinTween()
+ *
+ * Once it receives a response, it stops the pre spin, and calls resolveToSegmentIndex(segment, result)
+ */
+spinForm.addEventListener("submit", async (e) => {
+    let lastPoolBeforeSpin = parseInt(jackpotPoolText.textContent.replace(/,/g, '')) || 0;
+
+    e.preventDefault();
+
+    if (isSpinning) return;
+
+    showSpinStatus("Spinning…");
+    hideError();
+
+    const rawWagerText = wagerInput.value.trim();
+    const errors = validateWheelWager(rawWagerText);
+    if (errors.length) {
+        showError(errors.join("\n"));
+        return;
+    }
+    // Check if user is placing a big wager
+    const wagerInCents = convertWagerTextToBigInt(rawWagerText);
+    const userPointsInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
+    const ratio = Number(wagerInCents * 100n / userPointsInCents); // percent integer
+    if (ratio >= 70) {
+        new bootstrap.Modal(document.getElementById('confirmWager')).show();
+    } else {
+        await submitSpinRequest();
+    }
+});
+
+document.getElementById('confirmHighWager').addEventListener('click', async () => {
+    await submitSpinRequest();
 });

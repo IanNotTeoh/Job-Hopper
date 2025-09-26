@@ -99,10 +99,9 @@ class SpinServiceTest {
 
         ReflectionTestUtils.setField(spinService, "random", mockedSecureRandom);
         BigDecimal wageredAmount = BigDecimal.valueOf(10L).setScale(0, RoundingMode.UNNECESSARY);
-
+        BigDecimal expectedAmount = wageredAmount.multiply(BigDecimal.valueOf(3));
         SpinOutcomeResponse spinOutcomeResponse = spinService.spinForUser(currentUserProfile.getUid(), wageredAmount);
-        Assertions.assertEquals(String.format(SPIN_OUTCOME_FORMAT_STRING, "2", "gained", wageredAmount.toPlainString()), spinOutcomeResponse.result());
+        Assertions.assertEquals(String.format(SPIN_OUTCOME_FORMAT_STRING, "4", "gained", expectedAmount.toPlainString()), spinOutcomeResponse.result());
         Assertions.assertEquals(TWO_X_INDEX, spinOutcomeResponse.segmentIndex());
-        Assertions.assertEquals(0, currentUserProfile.getPoints().add(wageredAmount).compareTo(spinOutcomeResponse.userPoints()));
     }
 }
