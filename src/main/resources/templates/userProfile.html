@@ -3,12 +3,14 @@
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>User Profile</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
     <link rel="stylesheet" th:href="@{/css/userProfile.css}"/>
-
+    <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
 </head>
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
@@ -22,12 +24,12 @@
                 &lt; Return to main
             </a>
             <a class="btn custom-cancel-button-outline btn-md" id="outlinePrimary2"
-               th:if="${fromJobDetail}"
-               th:href="${backLink}">
+               th:href="${backLink}"
+               th:if="${fromJobDetail}">
                 &lt; Return to Job
             </a>
             <a class="btn custom-secondary-button btn-md" id="secondary"
-               th:if="${myProfile}" th:href="@{/profile/redirect-edit-profile}">
+               th:href="@{/profile/redirect-edit-profile}" th:if="${myProfile}">
                 <svg class="bi bi-pencil-square me-2" fill="currentColor"
                      height="25" viewBox="0 0 16 16"
                      width="25" xmlns="http://www.w3.org/2000/svg">
@@ -46,18 +48,9 @@
                     <a aria-controls="v-pills-home" aria-selected="true"
                        class="nav-link active flex-fill text-center" data-bs-toggle="pill" href="#v-pills-home"
                        id="v-pills-home-tab" role="tab">Profile</a>
-                    <a aria-controls="v-pills-profile" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-profile"
-                       id="v-pills-profile-tab" role="tab">About Me</a>
-                    <a aria-controls="v-pills-messages" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-messages"
-                       id="v-pills-messages-tab" role="tab">Jobs Completed</a>
-                    <a aria-controls="v-pills-settings" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-settings"
-                       id="v-pills-settings-tab" role="tab">Reviews</a>
-                    <a th:if="${showThemesTab}" aria-controls="v-pills-themes" aria-selected="false"
-                       class="nav-link flex-fill text-center" data-bs-toggle="pill" href="#v-pills-themes"
-                       id="v-pills-themes-tab" role="tab">Themes</a>
+                    <a aria-controls="v-pills-themes" aria-selected="false" class="nav-link flex-fill text-center"
+                       data-bs-toggle="pill" href="#v-pills-themes" id="v-pills-themes-tab"
+                       role="tab" th:if="${showThemesTab}">Themes</a>
                 </div>
             </div>
 
@@ -151,31 +144,24 @@
                         </div>
                     </div>
                     <!-- Other tabs -->
-                    <div aria-labelledby="v-pills-profile-tab" class="tab-pane card fade" id="v-pills-profile"
-                         role="tabpanel">
-                    </div>
-                    <div aria-labelledby="v-pills-messages-tab" class="tab-pane card fade" id="v-pills-messages"
-                         role="tabpanel">
-                    </div>
-                    <div aria-labelledby="v-pills-settings-tab" class="tab-pane card fade" id="v-pills-settings"
-                         role="tabpanel">
-                    </div>
                     <div aria-labelledby="v-pills-themes-tab" class="tab-pane fade" id="v-pills-themes" role="tabpanel">
                         <div class="row justify-content-center row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 mt-3">
-                            <div class="col d-flex justify-content-center" th:each="theme : ${ownedThemes}">
+                            <div class="col d-flex justify-content-center" th:each="themeDTO : ${ownedThemes}">
                                 <div class="card border-0 shadow-0 d-flex flex-column p-3">
                                     <div class="theme-image-container h-75">
                                         <img alt="Theme Pic"
-                                             th:src="@{${theme != null ? theme.imagePath : '/images/Default.png'}}"
-                                             class="w-100 h-100 object-fit-contain rounded-top" />
+                                             class="w-100 h-100 object-fit-contain rounded-top"
+                                             th:src="@{${themeDTO != null ? themeDTO.getThemeImagePath() : '/images/Default.png'}}"/>
                                     </div>
                                     <div class="card-body d-flex flex-column">
                                         <div class="mt-auto d-flex justify-content-center">
-                                            <form class="w-50" method="get" th:action="@{/profile/{userId}(userId=${userId})}">
-                                                <button id="equip-theme" class="btn custom-primary-button w-100" type="submit">
-                                                    Equip
-                                                </button>
-                                            </form>
+                                            <button class="btn custom-primary-button equip-theme-btn w-100"
+                                                    th:attr="data-theme-id=${themeDTO.getThemeId()}, data-user-id=${userId}"
+                                                    th:disabled="${themeDTO.getActive()}"
+                                                    th:text="${themeDTO.getActive()} ? 'Equipped' : 'Equip'"
+                                                    type="button">
+                                                Equip
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -187,7 +173,8 @@
         </div>
     </div>
 </div>
-
+<!--we put it here so it loads after all the theme buttons are loaded-->
+<script th:src="@{/javascript/equipTheme.js}"></script>
 <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
 </body>
 </html>

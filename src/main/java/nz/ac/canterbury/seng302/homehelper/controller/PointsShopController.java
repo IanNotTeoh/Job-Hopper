@@ -62,7 +62,9 @@ public class PointsShopController {
     private List<Long> convertToThemeIds(List<Theme> themes) {
         List<Long> ids = new ArrayList<>();
         for (Theme theme : themes) {
-            ids.add(theme.getId());
+            if (theme != null) {
+                ids.add(theme.getId());
+            }
         }
         return ids;
     }
