@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport">
@@ -12,10 +12,16 @@
     <link rel="stylesheet" th:href="@{/css/luckyWarren.css}">
     <script th:src="@{/javascript/enableToolTipDisplay.js}"></script>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
+    <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 
 </head>
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
+
+<!--hidden win animation overlay-->
+<div id="animationOverlay">
+    <div id="cards"></div>
+</div>
 
 <main class="container py-4 py-lg-5">
     <div class="card card-containing-others p-2 p-lg-5 p-md-5 p-xl-5">
@@ -84,6 +90,7 @@
                                     placeholder=""
                                     th:value="${wageAmount}"
                                     type="text">
+                            <div id="resultText" class="pt-3"></div>
                             <button
                                     class="btn bet-button btn-lg mt-3 w-100" id="warrenBetButton"
                                     type="submit">Start Game
@@ -273,14 +280,14 @@
             <!--           right hand and top in small screens , 5x8 table             -->
             <div class="col-12 col-lg-8 order-1 order-lg-2">
                 <div class="card card-40-grid p-3 p-md-3 h-100">
-                    <div class="keno-grid" id="kenoGrid">
+                    <div class="keno-grid" id="kenoGrid" th:attr="data-number=${number}">
                         <button
-                                type="button"
+                                aria-pressed="false"
                                 class="btn btn-keno "
+                                th:attr="data-number=${number}"
                                 th:each="number : ${#numbers.sequence(1,40)}"
                                 th:text="${number}"
-                                th:attr="data-number=${number}"
-                                aria-pressed="false">
+                                type="button">
                         </button>
                     </div>
                 </div>
@@ -290,7 +297,8 @@
 
     <!-- Confirmation Modal For a High Wager -->
     <div th:replace="~{fragments/confirmWager :: confirmWager}"></div>
-    <script th:src="@{/javascript/luckyWarren.js}"></script>
+    <script type="module" th:src="@{/javascript/luckyWarren.js}"></script>
+
 
 </main>
 </body>

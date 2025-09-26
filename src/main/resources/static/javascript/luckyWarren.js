@@ -8,9 +8,13 @@ const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
 const buttonContainer = document.getElementById("kenoGrid");
+const luckyWarrenStatusDisplay = document.getElementById("luckyWarrenStatusDisplay");
 const selectedButtons = new Set();
+const drawnSystemNumbers = new Set();
+const matchedNumbers = new Set();
+const resultMessage = "";
 const MAX_SELECTION_NUMBER = 10;
-
+import {animation} from "./luckyWarrenAnimation.js";
 
 /**
  * Handles clicks on Keno number buttons.
@@ -45,6 +49,7 @@ buttonContainer.addEventListener('click', (event) => {
             checkMaxSelection(false);
         }
     }
+
     function checkMaxSelection(increase) {
         if (selectedButtons.size >= 10 && increase) {
             document.querySelectorAll(".btn-keno").forEach(btn => {
@@ -167,7 +172,10 @@ async function submitRequest() {
             body: JSON.stringify({
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
-                selectedNumbers: Array.from(selectedButtons)
+                drawnSystemNumbers: Array.from(drawnSystemNumbers),
+                matchedNumbers: Array.from(matchedNumbers),
+                selectedNumbers: Array.from(selectedButtons),
+                resultMessage: resultMessage
             })
         });
         const luckyWarrenWagerResponse = await res.json();
@@ -176,9 +184,20 @@ async function submitRequest() {
             betButton.disabled = false;
             showLuckyWarrenError(luckyWarrenWagerResponse.errorMessage);
         } else {
-            updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance,
-                luckyWarrenWagerResponse.userTicketBalance);
-            betButton.disabled = false;
+            luckyWarrenStatusDisplay.textContent = "";
+            luckyWarrenStatusDisplay.classList.add("d-none");
+            updatePointTicketDisplay(navbarPointDisplay - warrenWagerInput, luckyWarrenWagerResponse.userTicketBalance);
+            animation(
+                luckyWarrenWagerResponse.drawnSystemNumbers,
+                luckyWarrenWagerResponse.matchedNumbers,
+                luckyWarrenWagerResponse.resultMessage,
+                () => {
+                    betButton.disabled = false;
+                    updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance,
+                        luckyWarrenWagerResponse.userTicketBalance);
+                }
+            );
+            selectedButtons.clear();
         }
     } catch (err) {
         betButton.disabled = false;

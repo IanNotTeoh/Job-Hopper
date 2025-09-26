@@ -112,7 +112,9 @@ body {
     color: var(--CASINO-WHITE);
     background: linear-gradient(180deg, #4B5665, var(--CASINO-SLATE-2));
     box-shadow: 0 0 10px rgba(0, 0, 0, 1);
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-weight: 700;
     font-size: 1.5rem;
 }
@@ -133,12 +135,14 @@ body {
     background: linear-gradient(180deg, var(--CASINO-SLATE-1), var(--CASINO-SLATE-1));
     color: var(--CASINO-MUTED);
     cursor: not-allowed;
-    box-shadow:inset 0 1px 7px 3px rgba(0, 0, 0, 1);
+    box-shadow: inset 0 1px 7px 3px rgba(0, 0, 0, 1);
     opacity: 0.6;
 }
 
 .keno-grid {
-    display: grid; align-items: center; justify-content: center;
+    display: grid;
+    align-items: center;
+    justify-content: center;
     gap: 1rem;
     grid-template-columns: repeat(8, 1fr);
 }
@@ -148,36 +152,107 @@ body {
         gap: 0.25rem;
         grid-template-columns: repeat(8, 1fr);
     }
+
     .btn-keno {
         aspect-ratio: 1 / 1;
         font-size: 1rem !important;
         padding: 0;
     }
+
     .container {
-        max-width: 720px!important;
+        max-width: 720px !important;
     }
+
     .payout-table th, .payout-table td {
         font-size: .65rem;
     }
 }
+
 @media (max-width: 1000px) {
     .keno-grid {
         gap: 0.25rem;
         grid-template-columns: repeat(8, 1fr);
     }
+
     .btn-keno {
         aspect-ratio: 1 / 1;
         font-size: 1.5rem;
         padding: 0;
     }
+
     .container, .container-md, .container-sm {
-        max-width: 720px!important;
+        max-width: 720px !important;
     }
+
     .payout-table th, .payout-table td {
         font-size: 1rem;
     }
 }
 
 #luckyWarrenErrorDisplay {
+    white-space: pre-line;
+}
+
+#cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+#cardTextContainer {
+    z-index: 9998;
+    pointer-events: none;
+}
+
+#cardTextContainer svg {
+    width: 100%;
+    height: auto;
+    max-width: 80vw;
+}
+
+.gameCard {
+    width: 10vw;
+    position: absolute;
+    left: 50%;
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(180deg, #8a0202, #833734);
+    color: white;
+    border-radius: 10px;
+    border: 2px solid #FFF6D1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 2vw;
+    box-shadow: 2px 5px rgba(0,0,0,0.25), inset 0 0 3px rgba(255,255,255,0.25);
+}
+
+.gameCard.match {
+    background: linear-gradient(180deg, #11830b, #42783d);
+}
+
+.card-text {
+    font-size: 5vw;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    pointer-events: none;
+}
+
+#animationOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9990; /* one lower than the rest of the animation elements */
+    display: none;
+    opacity: 1;
+    pointer-events: none;
+    align-items: center;
+}
+
+#resultText {
     white-space: pre-line;
 }
