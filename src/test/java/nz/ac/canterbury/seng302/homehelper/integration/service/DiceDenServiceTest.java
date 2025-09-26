@@ -9,8 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.DiceDenService;
 import nz.ac.canterbury.seng302.homehelper.service.PointsService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -88,7 +86,7 @@ class DiceDenServiceTest {
         BigDecimal zero = BigDecimal.valueOf(0);
         assertEquals(six,validDiceDenResponse.userPointBalance());
         assertEquals(validDiceDenResponse.winnings(),zero);
-        assertEquals(validDiceDenResponse.status(), HopRollGameStatus.LOST);
+        assertEquals(HopRollGameStatus.LOST,validDiceDenResponse.status());
 
         UserProfile userDb= userService.getUserById(user.getUid()).get();
         assertEquals(userDb.getPoints() , six);
@@ -106,14 +104,14 @@ class DiceDenServiceTest {
                 2
         );
         DiceDenGameResponse resp = diceDenService.handleValidDiceDenRequest(req);
-        assertTrue(resp instanceof ValidDiceDenResponse);
+        assertInstanceOf(ValidDiceDenResponse.class, resp);
         ValidDiceDenResponse validDiceDenResponse = (ValidDiceDenResponse) resp;
-        assertEquals(validDiceDenResponse.status(), HopRollGameStatus.WON);
+        assertEquals(HopRollGameStatus.WON,validDiceDenResponse.status());
         BigDecimal six = BigDecimal.valueOf(6);
         BigDecimal win = BigDecimal.valueOf(198);
         assertEquals(six,validDiceDenResponse.userPointBalance());
         assertEquals(validDiceDenResponse.winnings(),win);
         UserProfile userDb= userService.getUserById(user.getUid()).get();
-        assertEquals(userDb.getPoints() , six.add(win));
+        assertEquals(six.add(win), userDb.getPoints());
     }
 }
