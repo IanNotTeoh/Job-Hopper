@@ -15,7 +15,7 @@
 
 html, body {
     height: 100%;
-    margin: 0;            /* kill default UA body margin (8px) */
+    margin: 0; /* kill default UA body margin (8px) */
     padding: 0;
 }
 
@@ -99,7 +99,8 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
-#diceDenErrorDisplay {
+#diceDenErrorDisplay,
+#diceDenStatusDisplay {
     white-space: pre-line;
 }
 
@@ -147,6 +148,7 @@ body {
     pointer-events: none;
     z-index: 9997;
 }
+
 .diceDenOutlineSVG {
     width: 25vw;
     height: auto;
@@ -161,12 +163,36 @@ body {
     position: fixed;
     left: 50%;
     top: 50%;
-    transform: translate(-50%,-50%);
+    transform: translate(-50%, -50%);
     z-index: 9999;
     color: #fff;
     font-size: clamp(32px, 8vw, 120px);
     font-weight: 800;
-    text-shadow: 0 2px 6px rgba(0,0,0,.45);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .45);
     pointer-events: none;
     opacity: 0;
+}
+
+body.gambling-page #navbar,
+body.gambling-page #navbar * {
+    background-color: var(--casino-slate-1) !important;
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .nav-link {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-menu {
+    background-color: var(--casino-slate-1) !important;
+    border: 2px solid var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar .dropdown-item {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-item:hover {
+    background-color: var(--CASINO-WHITE) !important;
+    color: var(--casino-slate-1) !important;
 }

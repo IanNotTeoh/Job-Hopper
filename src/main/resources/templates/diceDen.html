@@ -5,6 +5,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
@@ -14,7 +15,13 @@
 
     <title>Dice Den</title>
 </head>
-<body id="pageWithNavbar" style="overflow-x: hidden;">
+
+<audio id="lose-sfx" preload="auto" th:src="@{/sound/mixkit-losing-drums-2023.wav}"></audio>
+<audio id="win-sfx" preload="auto" th:src="@{/sound/mixkit-magical-coin-win-1936.wav}"></audio>
+<audio id="major-win-sfx" preload="auto" th:src="@{/sound/playful-casino-slot-machine-jackpot-3-183921.mp3}"></audio>
+<audio id="dice-roll-sfx" preload="auto" th:src="@{/sound/rpg-dice-rolling-95182.mp3}"></audio>
+
+<body id="pageWithNavbar" class="gambling-page" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div id="animationOverlay">
     <img alt="Dice Den" class="diceDenSVG" id="diceDenSVG" th:src="@{/images/diceDen.svg}">
@@ -26,7 +33,7 @@
         <div class="card shadow casino-card w-100">
             <div class="card-body casino-card p-0">
                 <div class="row g-0 p-2">
-                <!-- Left: controls -->
+                    <!-- Left: controls -->
                     <div class="col-12 col-lg-5 order-2 order-lg-1 casino-card full-bg-col align-items-center">
                         <div class="casino-left-column-section">
                             <div class="d-flex justify-content-start">
@@ -119,7 +126,7 @@
                                 <span class="form-label white-text mb-0 me-3">
                                     Win Chance: <span id="rangeValue">50</span>%
                                 </span>
-                                                            <span class="form-label white-text mb-0">
+                                <span class="form-label white-text mb-0">
                                     Multiplier: <span id="multiplierValue">x1.98</span>
                                 </span>
                             </div>
