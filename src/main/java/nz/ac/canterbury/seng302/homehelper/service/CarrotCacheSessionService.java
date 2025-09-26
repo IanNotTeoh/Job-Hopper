@@ -192,7 +192,7 @@ public class CarrotCacheSessionService {
         double adjustedMultiplier = linearMultiplier * ((0.125) + 1.75 * (selectedCarrots / totalCarrots));
         BigDecimal adjustedWinnings = BigDecimal.valueOf(adjustedMultiplier).multiply(game.getWager());
 
-        return (adjustedWinnings.compareTo(BigDecimal.ONE) < 0 ? BigDecimal.ONE : adjustedWinnings);
+        return (adjustedWinnings.compareTo(BigDecimal.ONE) < 0 ? BigDecimal.ONE : adjustedWinnings.setScale(2, RoundingMode.HALF_DOWN));
     }
 
     /**
