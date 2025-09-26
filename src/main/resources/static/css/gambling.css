@@ -275,6 +275,28 @@ body.gambling-page h2.fw-bold {
     background: linear-gradient(180deg, #36404D, var(--CASINO-SLATE-1));
 }
 
+.custom-gambling-modal-title {
+    color: var(--CASINO-MUTED) !important;
+    font-weight: bold !important;
+}
+
+.custom-gambling-modal-header {
+    border-bottom: 1px solid var(--CASINO-SLATE-2) !important;
+}
+
+.custom-gambling-modal-content {
+    background-color: var(--CASINO-SLATE-1) !important;
+    color: var(--CASINO-MUTED) !important;
+}
+
+.custom-gambling-modal-body {
+    border-top: 1px solid var(--CASINO-SLATE-2) !important;
+}
+
+.custom-gambling-modal-footer {
+    border-top: 1px solid var(--CASINO-SLATE-1) !important;
+}
+
 @media (min-width: 992px) {
     .casino-left-column-section {
         margin-top: -.85rem;
