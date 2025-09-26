@@ -21,6 +21,8 @@
     <audio id="minor-win-sfx" th:src="@{/sound/minorWin.mp3}" preload="auto"></audio>
 
 </head>
+<audio id="lobby-music" th:src="@{/sound/down_the_rabbit_hole.mp3}" preload="auto"></audio>
+
 <body id="pageWithNavbar" class="gambling-page">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
@@ -309,5 +311,6 @@
 
 
 </main>
+<script th:src="@{/javascript/rabbitHole.js}"></script>
 </body>
 </html>
