@@ -162,13 +162,13 @@ public class CarrotCacheSessionService {
     /**
      * Logical handling for the amount of winnings returned per-click for valid tiles.
      * This first calculates a basic linear multiplier for the entire game, and then modifies
-     *  that multiplier for this specific click based on how many carrots have been clicked.
+     * that multiplier for this specific click based on how many carrots have been clicked.
      * The calculation used for this utilizes a 1/16 scaling factor to make the amount of winnings
-     *  during the game scale up exponentially - hence the 0.125 and 1.75 values used.
+     * during the game scale up exponentially - hence the 0.125 and 1.75 values used.
      *
      * @param game The game instance that we are calculating the current winnings for.
      * @return A BigDecimal representing the amount to increase the winnings by - if this amount would be
-     *         less than one carrot, it is rounded up.
+     * less than one carrot, it is rounded up.
      */
     private BigDecimal findCarrotCacheWinningsIncrement(CarrotGame game) {
         double maxMultiplier = game.getMaxMultiplier();
@@ -179,7 +179,7 @@ public class CarrotCacheSessionService {
         double adjustedMultiplier = linearMultiplier * ((0.125) + 1.75 * (selectedCarrots / totalCarrots));
         BigDecimal adjustedWinnings = BigDecimal.valueOf(adjustedMultiplier).multiply(game.getWager());
 
-        return (adjustedWinnings.compareTo(BigDecimal.ONE) < 0 ? BigDecimal.ONE : adjustedWinnings.setScale(2, RoundingMode.HALF_DOWN));
+        return adjustedWinnings.setScale(2, RoundingMode.HALF_DOWN);
     }
 
     /**
@@ -260,7 +260,8 @@ public class CarrotCacheSessionService {
     /**
      * Makes a game end by deleting game session, and runs method to update users new points
      * For game winning or cash out
-     * @param game session object
+     *
+     * @param game      session object
      * @param isCashOut to return the correct result message depending on game status
      * @return the end of game click response
      */
