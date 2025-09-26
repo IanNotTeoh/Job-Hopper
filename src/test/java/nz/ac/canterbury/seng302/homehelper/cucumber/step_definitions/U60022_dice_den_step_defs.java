@@ -145,7 +145,7 @@ public class U60022_dice_den_step_defs {
     // AC8
     @When("I click the Roll button")
     public void i_click_the_roll_button() throws Exception {
-        String request = "/dice-wager";
+        String request = "/hop-n-roll";
         BigDecimal wager = BigDecimal.valueOf(10);
         Integer winChance = selectedWinChance != null ? selectedWinChance : 50;
 
