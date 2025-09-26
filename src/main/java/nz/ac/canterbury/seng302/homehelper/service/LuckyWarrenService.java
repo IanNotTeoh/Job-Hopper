@@ -83,7 +83,7 @@ public class LuckyWarrenService {
         chargeTicketAndWager(userId, wagerPoints);
 
         List<Integer> selectedNumbers = request.selectedNumbers();
-        List<Integer> drawnNumbers = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        List<Integer> drawnNumbers = drawSystemNumbers();
         List<Integer> matchedNumbers = findMatches(selectedNumbers, drawnNumbers);
         int matchedNumbersCount = matchedNumbers.size();
         BigDecimal multiplier = getMultiplier(selectedNumbers.size(), matchedNumbersCount);
