@@ -6,6 +6,7 @@ const text = document.getElementById("resultText");
 const matchSFX = document.getElementById("matchSFX");
 const bonkSFX = document.getElementById("bonkSFX");
 const winSFX = document.getElementById("major-win-sfx");
+const minorWinSFX = document.getElementById("minor-win-sfx");
 const loseSFX = document.getElementById("loseSFX");
 let nonMatchedNumbers = [];
 let cards = []
@@ -26,6 +27,9 @@ export function playSFX(type) {
             break;
         case "winSFX":
             winSFX.play()
+            break;
+        case "minorWinSFX":
+            minorWinSFX.play()
             break;
         case "loseSFX":
             loseSFX.play()

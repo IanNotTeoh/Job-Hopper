@@ -240,9 +240,13 @@ function playSound(luckyWarrenWagerResponse, wagerPoints, userPointsBefore) {
     console.info("winnings: " + winnings);
     console.info("wager: " + wagerPoints);
 
-    if ((wagerPoints * 3) < winnings) {
+    if (winnings > wagerPoints * 3) {
         playSFX('winSFX')
+    } else if (winnings > 0) {
+        console.log("minor winnings");
+        playSFX('minorWinSFX')
     } else {
+        console.log("lose");
         playSFX('loseSFX')
     }
 }
