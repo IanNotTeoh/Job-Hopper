@@ -14,7 +14,7 @@ const drawnSystemNumbers = new Set();
 const matchedNumbers = new Set();
 const resultMessage = "";
 const MAX_SELECTION_NUMBER = 10;
-import {animation} from "./luckyWarrenAnimation.js";
+import {animation, playSFX} from "./luckyWarrenAnimation.js";
 
 /**
  * Handles clicks on Keno number buttons.
@@ -197,6 +197,7 @@ async function submitRequest() {
                 luckyWarrenWagerResponse.resultMessage,
                 () => {
                     betButton.disabled = false;
+                    playSound(luckyWarrenWagerResponse, wagerPoints, userPointsBefore);
                     updatePointTicketDisplay(luckyWarrenWagerResponse.userPointBalance,
                         luckyWarrenWagerResponse.userTicketBalance);
                 }
@@ -232,6 +233,23 @@ luckyWarrenForm.addEventListener('submit', async (event) => {
         await submitRequest();
     }
 })
+
+function playSound(luckyWarrenWagerResponse, wagerPoints, userPointsBefore) {
+    let winnings = luckyWarrenWagerResponse.userPointBalance - userPointsBefore;
+
+    console.info("winnings: " + winnings);
+    console.info("wager: " + wagerPoints);
+
+    if (winnings > wagerPoints * 3) {
+        playSFX('winSFX')
+    } else if (winnings > 0) {
+        console.log("minor winnings");
+        playSFX('minorWinSFX')
+    } else {
+        console.log("lose");
+        playSFX('loseSFX')
+    }
+}
 
 document.getElementById('confirmHighWager').addEventListener('click', async () => {
     await submitRequest();
