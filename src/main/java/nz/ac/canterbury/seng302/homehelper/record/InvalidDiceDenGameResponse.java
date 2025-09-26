@@ -5,5 +5,5 @@ package nz.ac.canterbury.seng302.homehelper.record;
  *
  * @param errorMessage error message to be displayed
  */
-public record InvalidDiceDenWagerResponse(String errorMessage) implements DiceDenWagerResponse {
+public record InvalidDiceDenGameResponse(String errorMessage) implements DiceDenGameResponse {
 }

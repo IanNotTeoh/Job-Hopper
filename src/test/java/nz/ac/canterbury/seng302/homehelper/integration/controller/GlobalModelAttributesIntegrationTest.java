@@ -1,8 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.ThemeRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,14 +18,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.stream.Stream;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.ROYAL_THEME_FILE;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -41,6 +48,12 @@ class GlobalModelAttributesIntegrationTest {
     @Autowired
     private RenovationRepository renovationRepository;
 
+    @Autowired
+    private ThemeRepository themeRepository;
+
+    @Autowired
+    private JobService jobService;
+
     @MockBean
     private JavaMailSender javaMailSender;
 
@@ -51,8 +64,21 @@ class GlobalModelAttributesIntegrationTest {
                 Arguments.of("View All Renovations", "/renovation/all/%d", true),
                 Arguments.of("Edit Profile Page", "/profile/%d/edit-profile", true),
                 Arguments.of("Update Password Page", "/profile/edit-profile/update-password/%d", true),
-                Arguments.of("View Renovation Record", "/renovation/%d/view/%d", true)
+                Arguments.of("View Renovation Record", "/renovation/%d/view/%d", true),
+                Arguments.of("Edit Renovation Record", "/renovation/%d/edit/%d", true),
+                Arguments.of("Shop Page", "/shop/%d", true),
+                Arguments.of("Notification Page", "/notifications", true),
+                Arguments.of("Job Details Page", "/renovation/%d/job/%d", true),
+                Arguments.of("Post Job Page", "/job/post/%d/%d", true)
         );
+    }
+
+    private boolean isRenovationPage(String page) {
+        return page.equals("View Renovation Record") || page.equals("Edit Renovation Record");
+    }
+
+    private boolean isJobPage(String page) {
+        return page.equals("Job Details Page") || page.equals("Post Job Page");
     }
 
     @Test
@@ -116,18 +142,9 @@ class GlobalModelAttributesIntegrationTest {
         UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
                 "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
         user = userService.addUser(user);
-        RenovationRecord recordTest = new RenovationRecord("Kitchen Upgrade", "New cabinets", user);
-        renovationRepository.save(recordTest);
-        if (!view.equals("View Renovation Record")) {
-
-            mockMvc.perform(get(String.format(url, user.getUid())))
-                    .andExpect(status().isOk())
-                    .andExpect(model().attribute("loggedIn", shouldItShow))
-                    .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
-                    .andExpect(model().attribute("userId", user.getUid()))
-                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
-                    .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
-        } else {
+        RenovationRecord recordTest = renovationRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", user));
+        Job job = jobService.createJob("Test Job", "Description", new ArrayList<>(), "03/09/2083", recordTest);
+        if (isRenovationPage(view)) {
             mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
                     .andExpect(status().isOk())
                     .andExpect(model().attribute("loggedIn", shouldItShow))
@@ -135,8 +152,73 @@ class GlobalModelAttributesIntegrationTest {
                     .andExpect(model().attribute("userId", user.getUid().intValue()))
                     .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
                     .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
+
+        } else if (isJobPage(view)) {
+            mockMvc.perform(get(String.format(url, user.getUid(), job.getJobId())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("loggedIn", shouldItShow))
+                    .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
+                    .andExpect(model().attribute("userId", user.getUid()))
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                    .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
+        } else {
+            mockMvc.perform(get(String.format(url, user.getUid())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("loggedIn", shouldItShow))
+                    .andExpect(model().attribute("navProfileImage", userService.getUserProfilePicPath(user)))
+                    .andExpect(model().attribute("userId", user.getUid()))
+                    .andExpect(model().attribute("navRenovationRecords", hasSize(1)))
+                    .andExpect(model().attribute("points", user.getPoints().setScale(0, RoundingMode.UNNECESSARY)));
         }
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("pageAccessScenarios")
+    @WithMockUser(username = "testemail@example.com", roles = "USER")
+    void GlobalModelAttributes_UserUsesDefaultTheme_ActiveThemeAttributeIsPresent(String view, String url) throws Exception {
+        UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
+        user = userService.addUser(user);
+        RenovationRecord recordTest = renovationRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", user));
+        Job job = jobService.createJob("Test Job", "Description", new ArrayList<>(), "03/09/2083", recordTest);
+        if (isRenovationPage(view)) {
+            mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("activeTheme", DEFAULT_THEME_FILE));
+        } else if (isJobPage(view)) {
+            mockMvc.perform(get(String.format(url, user.getUid(), job.getJobId())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("activeTheme", DEFAULT_THEME_FILE));
+        } else {
+            mockMvc.perform(get(String.format(url, user.getUid())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("activeTheme", DEFAULT_THEME_FILE));
+        }
+    }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("pageAccessScenarios")
+    @WithMockUser(username = "testemail@example.com", roles = "USER")
+    void GlobalModelAttributes_UserUsesUniqueTheme_ActiveThemeAttributeIsPresent(String view, String url) throws Exception {
+        Theme royalTheme = themeRepository.save(new Theme("Royal", 50, "/images/Royal.png", ROYAL_THEME_FILE,"/images/royal_preview.png"));
+        UserProfile user = new UserProfile("Test", "User", "testemail@example.com",
+                "D:\\Users\\Markus\\Pictures\\Skink02.png", "1234Test!");
+        user.setActiveTheme(royalTheme);
+        user = userService.addUser(user);
+        RenovationRecord recordTest = renovationRepository.save(new RenovationRecord("Kitchen Upgrade", "New cabinets", user));
+        Job job = jobService.createJob("Test Job", "Description", new ArrayList<>(), "03/09/2083", recordTest);
+        if (isRenovationPage(view)) {
+            mockMvc.perform(get(String.format(url, user.getUid(), recordTest.getRenovationId())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("activeTheme", ROYAL_THEME_FILE));
+        } else if (isJobPage(view)) {
+            mockMvc.perform(get(String.format(url, user.getUid(), job.getJobId())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("activeTheme", ROYAL_THEME_FILE));
+        } else {
+            mockMvc.perform(get(String.format(url, user.getUid())))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("activeTheme", ROYAL_THEME_FILE));
+        }
+    }
 }

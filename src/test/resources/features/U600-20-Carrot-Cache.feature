@@ -79,7 +79,7 @@ Feature: Carrot Cache
     Given I bet 5.00 points and the Carrot Cache game has started
     And my current winnings are 100.00
     When I click a tile that contains a "carrot"
-    Then my displayed winnings equal 100.00 + 0.5
+    Then my displayed winnings increase to be greater than 100.00
     And the game remains in progress
 
   Scenario: AC10 - Cashout or Win

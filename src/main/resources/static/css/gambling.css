@@ -77,25 +77,9 @@
     margin-inline: auto;
 }
 
-.wager-button {
-    color: #5699e3;
-    border: 2px solid #5699e3;
-    background-color: transparent;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.wager-button:hover {
-    background-color: #5699e3;
-    color: white;
-    transform: scale(1.1);
-}
-
 .wheel-column {
-    background-color: #001A59;
-    /*background-color: #DDE3EC;*/
+    background: var(--CASINO-BG-DARK);
+    border-radius: 0.375rem;
 }
 
 .gambling-wheel {
@@ -179,41 +163,6 @@
     pointer-events: none;
 }
 
-.jackpot-left-column-section {
-    background-color: #DDE3EC;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    margin: 0.75rem;
-    padding: 1rem;
-}
-
-.jackpot-pool-section {
-    background-color: #001A59;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    margin: 0.75rem;
-    padding: 1rem;
-}
-
-.jackpot-pool-text {
-    color: #D4AF37 !important;
-}
-
-.spin-button {
-    background-color: #5699e3;
-    color: white;
-    transition: background-color 0.3s ease-in-out,
-    color 0.3s ease-in-out,
-    transform 0.2s ease,
-    border 0.3s ease-in-out;
-}
-
-.spin-button:hover {
-    background-color: #001A59;
-    color: white;
-    transform: scale(1.1);
-}
-
 #spinErrorDisplay {
     white-space: pre-line;
 }
@@ -221,3 +170,108 @@
 .card-img-fixed-height {
     height: 250px;
 }
+
+body {
+    background: linear-gradient(180deg, var(--CASINO-BG-MID), var(--CASINO-BG-DARK));
+    color: var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar,
+body.gambling-page #navbar * {
+    background-color: var(--CASINO-SLATE-1) !important;
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .nav-link {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-menu {
+    background-color: var(--CASINO-SLATE-1) !important;
+    border: 2px solid var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar .dropdown-item {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-item:hover {
+    background-color: var(--CASINO-WHITE) !important;
+    color: var(--CASINO-SLATE-1) !important;
+}
+
+.game-card {
+    background: linear-gradient(180deg, #36404D, var(--CASINO-SLATE-1));
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    color: var(--CASINO-WHITE) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.game-card h5 {
+    color: var(--CASINO-WHITE) !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+}
+
+body.gambling-page h2.fw-bold {
+    color: var(--CASINO-WHITE) !important;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    margin-bottom: 2rem;
+}
+
+.jackpot-left-column-section,
+.jackpot-pool-section {
+    background: var(--CASINO-SLATE-2);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin: 0.75rem;
+    padding: 1rem;
+}
+
+.spin-button, .wager-button {
+    background: linear-gradient(180deg, var(--CASINO-GOLD-LITE), var(--CASINO-GOLD));
+    color: var(--CASINO-WHITE);
+    font-weight: bold;
+    transition: background-color .25s ease,
+    transform .12s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.spin-button:hover, .wager-button:hover {
+    background: linear-gradient(180deg, var(--CASINO-GOLD), var(--CASINO-GOLD-DARK));
+    transform: scale(1.05);
+}
+
+.jackpot-pool-text,
+.balanceDisplay span,
+.wager-text {
+    color: var(--CASINO-WHITE) !important;
+}
+
+.casino-left-column-section {
+    background: var(--CASINO-SLATE-1);
+}
+
+.card.game-border {
+    border: 1rem solid var(--CASINO-SLATE-1);
+    border-radius: 0.375rem;
+    overflow: hidden;
+    background: linear-gradient(180deg, #36404D, var(--CASINO-SLATE-1));
+}
+
+@media (min-width: 992px) {
+    .casino-left-column-section {
+        margin-top: -.85rem;
+    }
+}
+

@@ -5,8 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
 import nz.ac.canterbury.seng302.homehelper.record.*;
 import nz.ac.canterbury.seng302.homehelper.repository.CarrotGameRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,13 +14,11 @@ import java.util.*;
 
 @Service
 public class CarrotCacheSessionService {
-    private static final int NUMBER_OF_BOOMS = 13;
     private final PointsService pointsService;
     private final DailyTicketService dailyTicketService;
     private final UserService userService;
     private final CarrotGameRepository carrotGameRepository;
     private final Random random = new Random();
-    private final Logger logger = LoggerFactory.getLogger(CarrotCacheSessionService.class);
 
     @Autowired
     public CarrotCacheSessionService(PointsService pointsService,
@@ -44,10 +40,11 @@ public class CarrotCacheSessionService {
     public CarrotCacheWagerResponse handleValidCarrotWagerRequest(CarrotCacheWagerRequest carrotCacheWagerRequest) {
         Long userId = carrotCacheWagerRequest.userID();
         BigDecimal wagerPoints = carrotCacheWagerRequest.wagerPoints();
+        int bombCount = carrotCacheWagerRequest.bombCount();
         try {
             pointsService.changeUserPoints(userId, wagerPoints.negate());
             CarrotGame carrotGameSession =
-                    createCarrotCacheSession(wagerPoints, userId);
+                    createCarrotCacheSession(wagerPoints, userId, bombCount);
             String sessionNumber = carrotGameSession.getId().toString();
             return new ValidCarrotWagerResponse(sessionNumber,
                     pointsService.getUserPoints(userId), dailyTicketService.getUserTicketBalance(userId));
@@ -68,11 +65,11 @@ public class CarrotCacheSessionService {
      * @throws IllegalArgumentException if the user does not exist
      */
     public CarrotGame createCarrotCacheSession(BigDecimal wagerPoints,
-                                               Long userId) {
+                                               Long userId, int bombCount) {
         UserProfile user = userService.getUserById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
         CarrotGame carrotGameSession = new CarrotGame(user, wagerPoints,
-                NUMBER_OF_BOOMS);
+                bombCount);
         carrotGameRepository.save(carrotGameSession);
         return carrotGameSession;
 
@@ -119,8 +116,15 @@ public class CarrotCacheSessionService {
      */
     public CarrotCacheClickResponse playClick(CarrotGame game, int indexClickTile) {
         int arrayIndex = indexClickTile - 1;
-        //TODO: CHANGE PROBALILITY T4 PEOPLE
-        boolean isBomb = random.nextBoolean();
+        int remainingCarrots = game.getNumberOfCarrotsRemaining();
+        int remainingBombs = game.getNumberOfBombsRemaining();
+        int tilesRemaining = remainingCarrots + remainingBombs;
+        int tilesRando = random.nextInt(tilesRemaining);
+
+        if (remainingCarrots < ((25 - remainingBombs) / 2) && tilesRando > 1) {
+            tilesRando -= 1;
+        }
+        boolean isBomb = (tilesRando < game.getNumberOfBombsRemaining());
 
         game.setOneRevealedTile(arrayIndex, isBomb ? 1 : 0);
         if (isBomb) {
@@ -144,10 +148,7 @@ public class CarrotCacheSessionService {
     private CarrotCacheClickResponse handleCarrotClicked(CarrotGame game, int indexClickTile) {
         int carrotsLeft = game.getNumberOfCarrotsRemaining() - 1;
         game.setNumberOfCarrotsRemaining(carrotsLeft);
-        // TODO: T4 people, please implement proper logic to the winnings increment :)
-        logger.info("current winnings before: " + game.getWinnings());
-        BigDecimal currentWinnings = game.getWinnings().add(BigDecimal.valueOf(0.5));
-        logger.info("current winnings after: " + currentWinnings);
+        BigDecimal currentWinnings = game.getWinnings().add(findCarrotCacheWinningsIncrement(game));
         game.setWinnings(currentWinnings);
         if (carrotsLeft == 0) {
             return handleGameWon(game, false);
@@ -156,6 +157,29 @@ public class CarrotCacheSessionService {
             carrotGameRepository.save(game);
             return new ActiveClickResponse(CarrotGameStatus.ACTIVE, indexClickTile, false, currentWinnings);
         }
+    }
+
+    /**
+     * Logical handling for the amount of winnings returned per-click for valid tiles.
+     * This first calculates a basic linear multiplier for the entire game, and then modifies
+     * that multiplier for this specific click based on how many carrots have been clicked.
+     * The calculation used for this utilizes a 1/16 scaling factor to make the amount of winnings
+     * during the game scale up exponentially - hence the 0.125 and 1.75 values used.
+     *
+     * @param game The game instance that we are calculating the current winnings for.
+     * @return A BigDecimal representing the amount to increase the winnings by - if this amount would be
+     * less than one carrot, it is rounded up.
+     */
+    private BigDecimal findCarrotCacheWinningsIncrement(CarrotGame game) {
+        double maxMultiplier = game.getMaxMultiplier();
+        double totalCarrots = (double) 25 - game.getNumberOfBombsRemaining();
+        double selectedCarrots = totalCarrots - game.getNumberOfCarrotsRemaining();
+
+        double linearMultiplier = maxMultiplier / totalCarrots;
+        double adjustedMultiplier = linearMultiplier * ((0.125) + 1.75 * (selectedCarrots / totalCarrots));
+        BigDecimal adjustedWinnings = BigDecimal.valueOf(adjustedMultiplier).multiply(game.getWager());
+
+        return adjustedWinnings.setScale(2, RoundingMode.HALF_DOWN);
     }
 
     /**
@@ -236,7 +260,8 @@ public class CarrotCacheSessionService {
     /**
      * Makes a game end by deleting game session, and runs method to update users new points
      * For game winning or cash out
-     * @param game session object
+     *
+     * @param game      session object
      * @param isCashOut to return the correct result message depending on game status
      * @return the end of game click response
      */

@@ -5,6 +5,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>Home Helper Main</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -14,13 +15,13 @@
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 </head>
 
+<body id="pageWithNavbar" class="gambling-page" style="overflow-x: hidden;">
 <audio id="bet-sfx" th:src="@{/sound/bet.mp3}" preload="auto"></audio>
 <audio id="bomb-sfx" th:src="@{/sound/bomb.mp3}" preload="auto"></audio>
 <audio id="carrot-sfx" th:src="@{/sound/carrot.mp3}" preload="auto"></audio>
 <audio id="cash-out-sfx" th:src="@{/sound/cashout.mp3}" preload="auto"></audio>
 <audio id="cash-out-big-sfx" th:src="@{/sound/playful-casino-slot-machine-jackpot-3-183921.mp3}" preload="auto"></audio>
 
-<body id="pageWithNavbar" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container my-5">
     <div class="card shadow casino-card w-100">
@@ -59,8 +60,37 @@
                                 <span id="ticketBalance" th:text="${ticketBalance}"></span>
                             </p>
                         </div>
+                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheBombsErrorDisplay"></div>
                     </div>
                     <div class="casino-left-column-section position-relative">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <img alt="Bomb icon" class="img-responsive mb-2" id="bombIcon" th:src="@{'/images/bomb.svg'}">
+                                <span class="text-white">Number of Bombs:</span>
+
+                                <!-- Bomb dropdown -->
+                                <div class="dropdown" id="bombDropdownWrap">
+                                    <button class="btn carrot-cache-dropdown dropdown-toggle"
+                                            id="bombDropdownBtn"
+                                            type="button"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            aria-haspopup="listbox">
+                                        <span class="me-1" id="bombDropdownLabel">3</span>
+                                    </button>
+
+                                    <!-- Scrollable bomb menu -->
+                                    <ul class="carrot-dropdown-menu dropdown-menu p-0 " aria-labelledby="bombDropdownBtn" role="listbox">
+                                        <li th:each="n : ${#numbers.sequence(1,24)}">
+                                            <button class="dropdown-item py-2" type="button"
+                                                    th:text="${n}" th:data-value="${n}" role="option"></button>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <input type="hidden" id="bombCounter" name="bombCounter" value="3">
+                            </div>
+                        </div>
                         <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
                                 data-bs-container="body"
                                 data-bs-placement="left"
@@ -69,7 +99,8 @@
                                 tabindex="0"
                                 title="Carrot Cache
 • Set your wager and choose bombs (1–24) on a 5×5 (25 tiles) grid.
-• More bombs = higher risk & higher multiplier (more volatility).
+• More bombs = higher risk per click & higher multiplier per carrot (more volatility).
+• An even spread of carrots and bombs is the hardest to win, but has the best max payout!
 • Click tiles to reveal carrots (good) or bombs (bad).
 • Hit a bomb: round ends, payout = 0, wager lost.
 • Reveal a carrot: winnings increase—keep going or stop.
@@ -77,10 +108,11 @@
 • Reveal all carrot tiles without a bomb for the max payout.">
                             <i class="bi bi-info-circle-fill casino-tooltip"></i>
                         </button>
-
+                    </div>
+                    <div class="casino-left-column-section position-relative">
                         <form class="position-relative" id="carrotCacheForm">
                             <label class="form-label h6 fw-semibold white-text" for="wagerAmount">Wager Amount</label>
-                            <p class="floor-wins-msg">Note: Final winnings are floored.</p>
+                            <p class="floor-wins-msg">Note: Final winnings are rounded down.</p>
                             <input class="form-control mb-2 w-100" id="wagerAmount"
                                    maxlength="1000" name="wagerAmount">
                             <button class="btn btn-primary bet-button w-100" id="carrotBetButton" type="submit">Bet
@@ -95,7 +127,7 @@
                                 Cashout
                             </button>
                         </form>
-                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheErrorDisplay"></div>
+                        <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheWagerErrorDisplay"></div>
                         <output aria-live="polite" class="alert alert-secondary mt-2 w-100 d-none" id="carrotCacheResult">
                         </output>
                     </div>

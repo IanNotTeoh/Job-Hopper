@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
-import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
 
 /**
  * Service class for User, defined by the {@link Service} annotation.
@@ -34,7 +36,7 @@ public class UserService {
     private final ThemeService themeService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository, ThemeService themeService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, ThemeService themeService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.sendEmailService = sendEmailService;
@@ -65,8 +67,8 @@ public class UserService {
         this.userRepository.updateUserProfileById(firstName, lastName, email, id);
     }
 
-    public void updateUser(UserProfile userProfile) {
-        this.userRepository.saveAndFlush(userProfile);
+    public UserProfile updateUser(UserProfile userProfile) {
+        return this.userRepository.saveAndFlush(userProfile);
     }
 
     public Optional<UserProfile> getUserById(Long id) {
@@ -78,7 +80,7 @@ public class UserService {
     }
 
     /**
-     * Adds a user to persistence, hashes and set the password and set the date of creation
+     * Adds a user to persistence, hashes and set the password and set the date of creation and user's theme
      *
      * @param user object to persist
      * @return the saved user object
@@ -87,7 +89,11 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
         user.setCreatedTimestamp(LocalDateTime.now().toLocalDate());
-        user.getThemes().add(themeService.getThemeByName("Default").orElse(null));
+        Theme defaultTheme = themeService.getThemeByName("Default").orElse(null);
+        if (defaultTheme == null) {
+            defaultTheme = themeService.saveTheme(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE,null));
+        }
+        user.getThemes().add(defaultTheme);
         return userRepository.save(user);
     }
 
@@ -190,7 +196,7 @@ public class UserService {
         UserProfile user = userRepository.findByEmail(email).orElse(null);
         if (user != null) {
             UUID resetCode = user.getResetPasswordCode();
-            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordMessage(resetCode)).thenRun(() -> scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
+            sendEmailService.sendHtmlEmail(email, subject, sendEmailService.createResetPasswordMessage(resetCode)).thenRun(() -> this.scheduleDeletePasswordResetCode(resetCode, Duration.ofMinutes(10)));
         }
     }
 
@@ -217,7 +223,10 @@ public class UserService {
 
         String encodedPassword = passwordEncoder.encode(newPassword);
         updateUserPasswordById(userId, encodedPassword);
-        this.sendEmailService.sendEmail(getUserById(userId).get().getEmail(), "HomeHelper Password updated successfully!", messageContent);
+        UserProfile user = getUserById(userId).orElse(null);
+        if (user != null) {
+            this.sendEmailService.sendEmail(user.getEmail(), "HomeHelper Password updated successfully!", messageContent);
+        }
     }
 
     /**

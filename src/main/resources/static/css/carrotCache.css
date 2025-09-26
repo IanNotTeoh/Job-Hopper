@@ -13,6 +13,12 @@
     --casino-muted: #d8d8d8;
 }
 
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
 body {
     background: linear-gradient(180deg, var(--casino-bg-mid), var(--casino-bg-dark));
     color: var(--casino-white);
@@ -86,6 +92,48 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
+.carrot-dropdown-menu {
+    max-height: 12rem;
+    overflow-y: auto;
+    background: var(--casino-slate-1);
+    border: 2px solid var(--casino-gold);
+    border-radius: 8px;
+}
+
+.carrot-dropdown-menu .dropdown-item {
+    color: var(--casino-white);
+    padding: .25rem .5rem;
+    white-space: nowrap;
+}
+
+.carrot-dropdown-menu .dropdown-item:hover,
+.carrot-dropdown-menu .dropdown-item:focus {
+    background: var(--casino-slate-2);
+    color: var(--casino-white);
+}
+
+.btn.carrot-cache-dropdown {
+    background: var(--casino-white);
+    border: 2px solid var(--casino-gold);
+    border-radius: 8px;
+    font-weight: bold;
+    padding: 6px 12px;
+}
+
+#bombDropdownWrap .dropdown-menu {
+    min-width: 6rem;
+    width: 6rem;
+}
+#bombDropdownWrap .dropdown-item {
+    padding: .25rem .5rem;
+    font-size: .9rem;
+}
+
+.carrot-dropdown-menu .dropdown-item:active,
+.carrot-dropdown-menu .dropdown-item[aria-selected="true"] {
+    background: var(--CASINO-GREY) !important;
+    color: var(--casino-bg-dark) !important;
+}
 
 .carrot-cache-grid {
     display: grid;
@@ -147,4 +195,34 @@ body {
     .hidden-cache-button {
         font-size: 1rem;
     }
+}
+
+
+body.gambling-page #navbar,
+body.gambling-page #navbar * {
+    background-color: var(--casino-slate-1) !important;
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .nav-link {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-menu {
+    background-color: var(--casino-slate-1) !important;
+    border: 2px solid var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar .dropdown-item {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-item:hover {
+    background-color: var(--CASINO-WHITE) !important;
+    color: var(--casino-slate-1) !important;
+}
+
+#bombIcon{
+    width: 1.7rem;
+    height: 1.7rem;
 }
