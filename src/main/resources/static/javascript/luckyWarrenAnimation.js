@@ -3,22 +3,25 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 const overlayEl = document.getElementById("animationOverlay");
 const cardsStage = document.getElementById('cards');
 const text = document.getElementById("resultText");
-const loseSFX = document.getElementById("lose-sfx");
+const matchSFX = document.getElementById("matchSFX");
+const bonkSFX = document.getElementById("bonkSFX");
 
-let sfxType = null;
 let nonMatchedNumbers = [];
 let cards = []
 
-export function playSFX(type) {
+function playSFX(type) {
     // Reset audio
-    [loseSFX].forEach(sfx => {
+    [bonkSFX, matchSFX].forEach(sfx => {
         sfx.pause();
         sfx.currentTime = 0;
     });
 
     switch(type) {
-        case "loseSFX":
-            loseSFX.play()
+        case "bonkSFX":
+            bonkSFX.play()
+            break;
+        case "matchSFX":
+            matchSFX.play()
             break;
     }
 }
@@ -114,10 +117,10 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
                     // update the button color when this card appears
                     if (matchedNumbers.includes(number)) {
                         gsap.to(btn, {background: "linear-gradient(180deg, #11830b, #42783d)", duration: 0.2});
-                        playSFX("winSFX");
+                        playSFX("matchSFX");
                     } else {
                         gsap.to(btn, {background: "linear-gradient(180deg, #8a0202, #833734)", duration: 0.2});
-                        playSFX("loseSFX");
+                        playSFX("bonkSFX");
                     }
                 }
             })
