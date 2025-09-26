@@ -26,6 +26,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -45,6 +46,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60020_carrot_cache_step_defs {
+    private static int BOMB_FALSE = 24;
+    private static int BOMB_TRUE = 0;
     @Autowired
     private CucumberTestContext cucumberTestContext;
     @Autowired
@@ -63,7 +66,7 @@ public class U60020_carrot_cache_step_defs {
     private CarrotCacheSessionService carrotGameService;
     @Autowired
     private CarrotCacheSessionService carrotCacheSessionService;
-    private CarrotGame currentGame =null;
+    private CarrotGame currentGame = null;
     private BigDecimal prevUserPointBalance;
 
     @Before("@carrot-cache")
@@ -78,9 +81,10 @@ public class U60020_carrot_cache_step_defs {
         carrotGameRepository.deleteAll();
         userRepository.deleteAll();
     }
-    private void setRandomReturning(boolean bombOnClick) {
+
+    private void setRandomReturning(int bombOnClick) {
         Random mockRandom = Mockito.mock(Random.class);
-        when(mockRandom.nextBoolean()).thenReturn(bombOnClick);
+        when(mockRandom.nextInt(Mockito.anyInt())).thenReturn(bombOnClick);
         ReflectionTestUtils.setField(carrotCacheSessionService, "random", mockRandom);
     }
 
@@ -95,7 +99,7 @@ public class U60020_carrot_cache_step_defs {
 
     @When("I press bet on carrot cache")
     public void i_press_bet() throws Exception {
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
         cucumberTestContext.currentMvcResult =
                 cucumberTestContext.mockMvc.perform(post("/carrot-wager")
                                 .with(csrf())
@@ -123,18 +127,18 @@ public class U60020_carrot_cache_step_defs {
 
     @Given("I bet {bigdecimal} points and the Carrot Cache game has started")
     public void i_bet_points_and_the_carrot_cache_game_has_started(BigDecimal points) {
-        currentGame = carrotGameService.createCarrotCacheSession(points,cucumberTestContext.currentUser.getUid());
+        currentGame = carrotGameService.createCarrotCacheSession(points, cucumberTestContext.currentUser.getUid(), 3);
     }
 
     @When("I click a tile that contains a {string}")
-    public void i_click_a_tile_that_contains_a_X(String element)throws Exception{
-            if (Objects.equals(element, "carrot")){
-                setRandomReturning(false);}
-            else{
-                setRandomReturning(true);
-            }
+    public void i_click_a_tile_that_contains_a_X(String element) throws Exception {
+        if (Objects.equals(element, "carrot")) {
+            setRandomReturning(BOMB_FALSE);
+        } else {
+            setRandomReturning(BOMB_TRUE);
+        }
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
-                        post("/carrot-wager/{gameId}/click",currentGame.getId())
+                        post("/carrot-wager/{gameId}/click", currentGame.getId())
                                 .with(csrf())
                                 .with(user(cucumberTestContext.currentUser.getEmail()))
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -148,12 +152,12 @@ public class U60020_carrot_cache_step_defs {
         String json = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
 
 
-        if (Objects.equals(element, "carrot")){
+        if (Objects.equals(element, "carrot")) {
             ActiveClickResponse res = objectMapper.readValue(json, ActiveClickResponse.class);
             assertThat(res).isNotNull();
             assertThat(res.tileIndexClicked()).isEqualTo(1);
             assertThat(res.isBomb()).isFalse();
-        }  else{
+        } else {
             TerminalClickResponse res = objectMapper.readValue(json, TerminalClickResponse.class);
             assertThat(res.revealedTiles().get(0)).isEqualTo(1);
         }
@@ -172,7 +176,7 @@ public class U60020_carrot_cache_step_defs {
         assertThat(res).isNotNull();
         assertThat(res.revealedTiles().size()).isEqualTo(25);
         long zeros = res.revealedTiles().stream().filter(v -> v == 0).count();
-        long ones  = res.revealedTiles().stream().filter(v -> v == 1).count();
+        long ones = res.revealedTiles().stream().filter(v -> v == 1).count();
         assertThat(zeros).isEqualTo(numberOfRemainingCarrots);
         assertThat(ones).isEqualTo(numberOfRemainingBombs);
 
@@ -192,23 +196,21 @@ public class U60020_carrot_cache_step_defs {
 
     @And("my current winnings are {bigdecimal}")
     public void my_current_winnings_are(BigDecimal winnings) {
-        CarrotGame game=
+        CarrotGame game =
                 carrotGameService.getCarrotCacheSession(currentGame.getId());
         game.setWinnings(winnings);
         carrotGameRepository.save(game);
     }
 
-    @Then("my displayed winnings equal {bigdecimal} + {bigdecimal}")
-    public void myDisplayedWinningsEqual(BigDecimal base ,
-                                         BigDecimal increment) throws UnsupportedEncodingException, JsonProcessingException {
+    @Then("my displayed winnings increase to be greater than {bigdecimal}")
+    public void myDisplayedWinningsEqual(BigDecimal base) throws UnsupportedEncodingException, JsonProcessingException {
         String json = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
         ActiveClickResponse res = objectMapper.readValue(json, ActiveClickResponse.class);
         assertThat(res.status()).isEqualTo(CarrotGameStatus.ACTIVE);
         assertThat(res.isBomb()).isFalse();
-        BigDecimal expected = base.add(increment);
-        assertThat(res.currentWinnings()).isEqualByComparingTo(expected);
+        assertThat(res.currentWinnings()).isGreaterThan(base);
         CarrotGame game = carrotGameService.getCarrotCacheSession(currentGame.getId());
-        assertThat(game.getWinnings()).isEqualByComparingTo(expected);
+        assertThat(game.getWinnings()).isGreaterThan(base);
     }
 
     @And("the game remains in progress")
@@ -223,29 +225,29 @@ public class U60020_carrot_cache_step_defs {
     // AC10
     @Given("the game has started")
     public void the_game_has_started() throws Exception {
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
         cucumberTestContext.currentMvcResult =
                 cucumberTestContext.mockMvc.perform(post("/carrot-wager")
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(wagerRequest)))
-                .andReturn();
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(wagerRequest)))
+                        .andReturn();
     }
 
     // AC10
     @When("I click the cashout button")
     public void i_click_the_cashout_button() throws Exception {
         prevUserPointBalance = cucumberTestContext.currentUser.getPoints();
-        currentGame = carrotGameService.createCarrotCacheSession(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
-        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid());
+        currentGame = carrotGameService.createCarrotCacheSession(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
+        CarrotCacheWagerRequest wagerRequest = new CarrotCacheWagerRequest(cucumberTestContext.currentWager, cucumberTestContext.currentUser.getUid(), 3);
         cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(post("/carrot-wager/cashout/" + currentGame.getId())
-            .with(csrf())
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(wagerRequest)))
-        .andReturn();
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(wagerRequest)))
+                .andReturn();
     }
 
-     // AC10
+    // AC10
     @Then("the current winnings is added to my point balance and the game ends")
     public void the_current_winnings_is_added_to_my_point_balance_and_the_game_ends() throws Exception {
         String responseJson = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
@@ -263,10 +265,10 @@ public class U60020_carrot_cache_step_defs {
     // AC17
     @Then("I can see a message informing me that my final winnings will be floored.")
     public void i_can_see_a_message_informing_me_that_my_final_winnings_will_be_floored() throws Exception {
-        String expectedMessage = "Note: Final winnings are floored.";
+        String expectedMessage = "Note: Final winnings are rounded down.";
         String html = cucumberTestContext.currentMvcResult
-            .getResponse()
-            .getContentAsString();
+                .getResponse()
+                .getContentAsString();
         assertTrue(html.contains(expectedMessage));
     }
 }

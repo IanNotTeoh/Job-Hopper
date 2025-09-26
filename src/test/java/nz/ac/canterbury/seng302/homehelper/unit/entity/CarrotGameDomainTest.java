@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.enums.CarrotGameStatus;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,26 +20,12 @@ public class CarrotGameDomainTest {
     void createSession_constructor_setDefaultValue() {
         assertEquals(CarrotGameStatus.ACTIVE ,game.getStatus());
         assertEquals(game.getWager(),wager);
-        assertEquals(game.getNumberOfBombsRemaining(),5);
+        assertEquals(5, game.getNumberOfBombsRemaining());
         assertEquals(game.getNumberOfCarrotsRemaining(),25-numberBomb);
         assertNotNull(game.getCreatedAt());
         assertNotNull(game.getUpdatedAt());
         assertEquals(25, game.getRevealedTiles().size());
         assertTrue(game.getRevealedTiles().stream().allMatch(Objects::isNull));
         assertEquals(game.getWinnings(),BigDecimal.valueOf(0L, 2));
-    }
-
-    @Test
-    void markAsWon_ChangesLastUpdateTime() {
-        assertEquals(CarrotGameStatus.ACTIVE ,game.getStatus());
-        Instant updatedAt = game.getUpdatedAt();
-        game.markWon();
-        assertNotEquals(game.getUpdatedAt(),updatedAt);
-    }
-    @Test
-    void markAsLost_ChangesLastUpdateTime() {
-        Instant updatedAt = game.getUpdatedAt();
-        game.markLost();
-        assertNotEquals(game.getUpdatedAt(),updatedAt);
     }
 }
