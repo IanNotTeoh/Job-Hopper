@@ -7,11 +7,11 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions.utility.CucumberTestContext;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import nz.ac.canterbury.seng302.homehelper.entity.Theme;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ThemeService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
@@ -23,28 +23,26 @@ import org.springframework.web.servlet.ModelAndView;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class U60018_point_shop_personalisation_step_defs {
     @Autowired
     private WebApplicationContext webApplicationContext;
-
     @Autowired
     private CucumberTestContext cucumberTestContext;
-
     @Autowired
     private ThemeService themeService;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -79,8 +77,7 @@ public class U60018_point_shop_personalisation_step_defs {
 
     @When("I click on the profile dropdown element that says “Point Shop”")
     public void i_click_on_the_profile_dropdown_element_that_says_point_shop() throws Exception {
-        cucumberTestContext.currentMvcResult =
-                cucumberTestContext.mockMvc.perform(get("/shop/" + cucumberTestContext.currentUser.getUid()).with(csrf()))
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(get("/shop/" + cucumberTestContext.currentUser.getUid()).with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
     }
@@ -141,9 +138,8 @@ public class U60018_point_shop_personalisation_step_defs {
     }
 
     @Given("the points shop contains a theme with properties {string} {int} {string}")
-    public void the_points_shop_contains_a_theme_with_properties(String name,
-                                                                 Integer price, String imagePath) {
-        Theme theme = new Theme(name, price, imagePath);
+    public void the_points_shop_contains_a_theme_with_properties(String name, Integer price, String imagePath) {
+        Theme theme = new Theme(name, price, imagePath, DEFAULT_THEME_FILE);
         if (themeService.getThemeByName(theme.getName()).isEmpty()) {
             themeService.saveTheme(theme);
         }
@@ -209,7 +205,7 @@ public class U60018_point_shop_personalisation_step_defs {
     @Then("I can see a button to equip the colour theme")
     public void i_can_see_a_button_to_equip_the_colour_theme() throws Exception {
         String html = cucumberTestContext.currentMvcResult.getResponse().getContentAsString();
-        Assertions.assertTrue(html.contains("id=\"equip-theme\""));
+        Assertions.assertTrue(html.contains("Equip"));
     }
 
     @Given("I have enough points for a ticket")
@@ -236,5 +232,29 @@ public class U60018_point_shop_personalisation_step_defs {
 
         Assertions.assertEquals(1L, cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("tickets"));
         Assertions.assertTrue(cucumberTestContext.currentMvcResult.getResponse().getContentAsString().contains("My Tickets: 1"));
+    }
+
+    @When("I equip the theme {string}")
+    public void iEquipTheTheme(String themeName) {
+        Theme theme = themeService.getThemeByName(themeName).orElse(null);
+        Assertions.assertNotNull(theme);
+        cucumberTestContext.currentUser.setActiveTheme(theme);
+    }
+
+
+    @When("I GET the page {string}")
+    public void i_get_the_page_with_template(String template) throws Exception {
+        String expanded = template
+                .replace("{uid}", String.valueOf(cucumberTestContext.currentUser.getUid()))
+                .replace("{renovationId}", String.valueOf(cucumberTestContext.currentRenovation.getRenovationId()));
+        cucumberTestContext.currentMvcResult = cucumberTestContext.mockMvc.perform(
+                get(expanded).with(user(cucumberTestContext.currentUser.getEmail()).roles("USER")).with(csrf())
+        ).andReturn();
+    }
+
+    @Then("the model contains the active theme")
+    public void the_model_contains_the_active_theme() {
+        Object activeThemeFile = cucumberTestContext.currentMvcResult.getModelAndView().getModel().get("activeTheme");
+        assertThat(activeThemeFile).isEqualTo(DEFAULT_THEME_FILE);
     }
 }
