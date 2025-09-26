@@ -157,6 +157,7 @@ async function submitRequest() {
     removeDiceResultDisplay("");
     try {
         setUIDisabled(true);
+        playSFX("roll")
         const url = prefix + "/dice-wager";
         const res = await fetch(url, {
             method: "POST",
@@ -186,11 +187,22 @@ async function submitRequest() {
 
 
             if (diceDenResponse.status === "WON") {
+                const winChance = invertSlider(winChanceSlider)
+                if (isNaN(winChance)) return;
+                winChanceDisplay.textContent = winChance.toString();
+                const multiplier = (100 / winChance) * 0.99;
+                if (multiplier > 3) {
+                    playSFX("majorWin")
+                } else {
+                    playSFX("win")
+                }
+
                 updatePointTicketDisplay(userPoints + winnings, tickets)
                 displayDiceResults(diceDenResponse.resultMessage);
             }
 
             if (diceDenResponse.status === "LOST") {
+                playSFX("lose")
                 updatePointTicketDisplay(userPoints + winnings, tickets)
                 displayDiceResults(diceDenResponse.resultMessage);
             }
@@ -340,4 +352,32 @@ function displayDiceResults(msg) {
 function removeDiceResultDisplay() {
     diceDenStatusDisplay.textContent = "";
     diceDenStatusDisplay.classList.add("d-none");
+}
+
+function playSFX(type) {
+    const winSFX = document.getElementById("win-sfx");
+    const majorWinSFX = document.getElementById("major-win-sfx");
+    const loseSFX = document.getElementById("lose-sfx");
+    const rollSFX = document.getElementById("dice-roll-sfx");
+
+    // Reset audio
+    [winSFX, majorWinSFX, loseSFX, rollSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch (type) {
+        case "win":
+            winSFX.play();
+            break;
+        case "majorWin":
+            majorWinSFX.play();
+            break;
+        case "lose":
+            loseSFX.play();
+            break;
+        case "roll":
+            rollSFX.play()
+            break;
+    }
 }
