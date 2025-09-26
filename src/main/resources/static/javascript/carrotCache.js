@@ -16,6 +16,13 @@ const ticketBalance = document.getElementById("ticketBalance");
 const bombCounter = document.getElementById("bombCounter");
 const token = document.querySelector('meta[name="_csrf"]').content;
 const header = document.querySelector('meta[name="_csrf_header"]').content;
+const betSFX = document.getElementById("bet-sfx");
+const bombSFX = document.getElementById("bomb-sfx");
+const carrotSFX = document.getElementById("carrot-sfx");
+const cashOutSFX = document.getElementById("cash-out-sfx");
+const cashOutBigSFX = document.getElementById("cash-out-big-sfx");
+let pointsBeforeCashout = 0;
+let wager = 0;
 let currentGameId = null;
 let hasMadeBet = false;
 let hasMadeSelection = false;
@@ -104,7 +111,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         }
     }
     if (payload.status === "WON") {
-        revealBoard(payload.revealedTiles);
+        revealBoard(payload.revealedTiles, false);
         hideCarrotCacheError(carrotCacheWagerErrorDisplay);
         hideCarrotCacheError(carrotCacheBombsErrorDisplay);
         displayCarrotResults(payload.resultMessage);
@@ -115,7 +122,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         return;
     }
     if (payload.status === "LOST") {
-        revealBoard(payload.revealedTiles);
+        revealBoard(payload.revealedTiles, true);
         hideCarrotCacheError(carrotCacheWagerErrorDisplay);
         hideCarrotCacheError(carrotCacheBombsErrorDisplay);
         displayCarrotResults(payload.resultMessage);
@@ -143,21 +150,36 @@ function resetGridUI() {
     hasMadeBet = false;
 }
 
-function revealSingle(btn, isBomb) {
-    btn.classList.add('revealed', isBomb ? 'reveal-lose' : 'reveal-win');
+function revealSingle(btn, isBomb, playSound = true) {
+    if (isBomb) {
+        btn.classList.add('revealed', 'reveal-lose');
+    } else {
+        btn.classList.add('revealed', 'reveal-win');
+        if (playSound) playSFX('carrot');
+    }
     btn.textContent = '';
     btn.setAttribute('aria-pressed', 'true');
     btn.disabled = true;
 }
 
-function revealBoard(board) {
+function revealBoard(board, byBomb, pointsAfterCashout = null) {
     if (!Array.isArray(board) || board.length !== 25) return;
 
     grid.querySelectorAll('.hidden-cache-button').forEach(b => {
         const idx = Number(b.dataset.number) - 1;
         const v = board[idx];
-        if (v === 0 || v === 1) revealSingle(b, v);
+        if (v === 0 || v === 1) revealSingle(b, v, false);
     });
+
+    if (byBomb) {
+        playSFX('bomb');
+    } else if (pointsAfterCashout !== null) {
+        if (Number(pointBalance.textContent)-pointsBeforeCashout >= wager * 2) {
+            playSFX('cashOutBig');
+        } else {
+            playSFX('cashOut');
+        }
+    }
 }
 
 
@@ -291,6 +313,7 @@ async function submitWagerRequest() {
     const rawBombCount = bombCounter.value.trim();
     try {
         betButton.disabled = true;
+        pointsBeforeCashout = Number(navbarPointDisplay.textContent);
         bombCounter.disabled = true;
 
         const url = prefix + "/carrot-wager";
@@ -313,7 +336,9 @@ async function submitWagerRequest() {
             bombCounter.disabled = false;
             showCarrotCacheError(carrotCacheWagerErrorDisplay, carrotCacheWagerResponse.errorMessage);
         } else {
+            playSFX('bet')
             hasMadeBet = true;
+            wager = Number(carrotWagerInput.value.trim())
             if (hasMadeSelection) {
                 hideBetFormAndActivateCashoutDisplay();
                 betButton.disabled = false;
@@ -391,7 +416,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
         navbarPointDisplay.textContent = pointValue.toFixed(0);
         pointBalance.textContent = pointValue.toFixed(0);
         displayCarrotResults(cashoutResponse.resultMessage);
-        revealBoard(cashoutResponse.revealedTiles)
+        revealBoard(cashoutResponse.revealedTiles, false, pointValue)
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
@@ -425,4 +450,27 @@ function removeCarrotResultDisplay() {
     carrotCacheResult.classList.add("d-none");
 }
 
+function playSFX(type) {
+    [betSFX, bombSFX, carrotSFX, cashOutSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch(type) {
+        case "bet":
+            betSFX.play();
+            break;
+        case "bomb":
+            bombSFX.play();
+            break;
+        case "carrot":
+            carrotSFX.play();
+            break;
+        case "cashOut":
+            cashOutSFX.play()
+            break;
+        case "cashOutBig":
+            cashOutBigSFX.play()
+    }
+}
 
