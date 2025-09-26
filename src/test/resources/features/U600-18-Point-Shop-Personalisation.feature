@@ -52,9 +52,9 @@ Feature: Point Shop Personalisation
     Then I can see the colour theme with image <image path>
 
     Examples:
-    | name      | image path           |
-    | "Carrot2" | "/images/Carrot.png" |
-    | "Snow"    | "/images/Snow.png"   |
+      | name      | image path           |
+      | "Carrot2" | "/images/Carrot.png" |
+      | "Snow"    | "/images/Snow.png"   |
 
   Scenario Outline: AC14 - Equip theme button exists
     Given the points shop contains a theme with properties <name> 0 "/images/Carrot.png"
@@ -63,9 +63,28 @@ Feature: Point Shop Personalisation
     Then I can see a button to equip the colour theme
 
     Examples:
-    | name      |
-    | "Carrot3" |
-    | "Snow2"   |
+      | name      |
+      | "Carrot3" |
+      | "Snow2"   |
+
+  Scenario Outline: AC16 - Color theme is applied to pages
+    Given the points shop contains a theme with properties "Royal" 0 "/images/Carrot.png"
+    And I have purchased a colour theme with name "Royal"
+    And I have a renovation record
+    When I equip the theme "Royal"
+    And I GET the page "<url>"
+    And the model contains the active theme
+    Examples:
+      | url                                         |
+      | /main                                       |
+      | /renovation/new/{uid}                       |
+      | /renovation/all/{uid}                       |
+      | /profile/{uid}/edit-profile                 |
+      | /profile/edit-profile/update-password/{uid} |
+      | /renovation/{uid}/view/{renovationId}       |
+      | /renovation/{uid}/edit/{renovationId}       |
+      | /shop/{uid}                                 |
+      | /notifications                              |
 
   Scenario: AC17 - Buying tickets
     Given I go to the points shop page

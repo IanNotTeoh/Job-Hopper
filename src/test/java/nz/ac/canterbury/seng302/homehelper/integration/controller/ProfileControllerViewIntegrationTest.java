@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -112,7 +113,7 @@ class ProfileControllerViewIntegrationTest {
     @Test
     void ViewUserProfile1_UserLoggedInIsUser1_User1ProfileShown() throws Exception {
         UserProfile savedUser = saveUser1();
-        mockMvc.perform(get("/profile/" + savedUser.getUid()))
+        mockMvc.perform(get("/profile/" + savedUser.getUid()).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name(("userProfile")))
                 .andExpect(model().attribute("firstName", validUser.getFirstName()))
@@ -127,7 +128,7 @@ class ProfileControllerViewIntegrationTest {
     void ViewUserProfile1_UserLoggedIn_User2ProfileShown() throws Exception {
         saveUser1();
         UserProfile savedUser = saveUser2();
-        mockMvc.perform(get("/profile/" + savedUser.getUid()))
+        mockMvc.perform(get("/profile/" + savedUser.getUid()).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name(("userProfile")))
                 .andExpect(model().attribute("firstName", savedUser.getFirstName()))
@@ -149,7 +150,7 @@ class ProfileControllerViewIntegrationTest {
         String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
 
         mockMvc.perform(get("/profile/" + applicant.getUid())
-                        .header("Referer", refererUrl))
+                        .header("Referer", refererUrl).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("userProfile"))
                 .andExpect(model().attribute("myProfile", false))
@@ -166,7 +167,7 @@ class ProfileControllerViewIntegrationTest {
         jobApplicationService.createApplication(jobPosting.getJobPostingId(), "please hire me", applicant.getUid());
         String refererUrl = "/local/renovation/job/" + jobPosting.getAssociatedJob().getJobId();
         mockMvc.perform(get("/profile/" + jobOwner.getUid())
-                        .header("Referer", refererUrl))
+                        .header("Referer", refererUrl).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("userProfile"))
                 .andExpect(model().attribute("myProfile", true))
