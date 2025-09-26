@@ -1,10 +1,9 @@
 :root {
     --PRIMARY: #eb8e8e;
     --SECONDARY: #f1eee7;
-    --DANGER: #bd0d0d;
+    --DANGER: #dc2626;
     --BACKGROUND: #eceae5;
 
-    --PRIMARY_BUTTON: #dc2626;
     --SECONDARY_BUTTON: #cac88f;
     --SECONDARY_DARK_BUTTON: #a88b45;
     --CANCEL_BUTTON: #7a6f6f;
