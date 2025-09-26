@@ -66,7 +66,7 @@
                                                 data-theme-id=${theme.id},
                                                 data-theme-name=${theme.name},
                                                 data-theme-cost=${theme.cost},
-                                                data-image-url=${theme.imagePath}">
+                                                data-image-url=${theme.previewPath}">
                                             Buy |
                                             <svg class="bi bi-coin pb-1" fill="currentColor" height="20"
                                                  viewBox="0 0 16 16"
@@ -115,10 +115,10 @@
                             Are you sure you want to buy
                             "<span class="product-name fw-semibold"></span>" for
                             <span class="product-cost"></span> points?
-                            <img alt="Theme Pic"
-                                 class="img-fluid card-img-top w-100 h-100 object-fit-contain"
-                                 th:if="${theme != null and theme.imagePath != null}"
-                                 th:src="@{${theme.imagePath}}" />
+                            <img id="modalThemeImage"
+                                 alt="Theme Pic"
+                                 class="img-fluid card-img-top w-100 h-100 object-fit-contain d-none" />
+
                         </div>
                         <div class="modal-footer">
                             <div class="d-flex justify-content-end gap-3 mt-3 w-100 px-3" style="height: 50px;">
