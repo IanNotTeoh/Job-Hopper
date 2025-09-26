@@ -85,10 +85,10 @@ Home page link: http://localhost:8080/index
 - Hover over More Run/Debug
 - Click run 'Tests' in 'homehelper.test' with Coverage
 - If a pop-up asks for unit, integration or cucumber the type you want to see
-- If you would like to change the tests you are running (unit/integration/cucumber):
+- If you would like to change the tests you are running (unit/integration/cucumber/end-to-end):
     - Click on the elephant next to the green run arrow at the top of Intellij
     - Click edit configurations
-    - Under run enter either ':integration', ':unit' or ':cucumber'
+    - Under run enter either ':integration', ':unit', ':cucumber', or ':end2end'
     - Press apply then run
 
 ## Contributors
