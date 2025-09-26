@@ -14,7 +14,7 @@ const drawnSystemNumbers = new Set();
 const matchedNumbers = new Set();
 const resultMessage = "";
 const MAX_SELECTION_NUMBER = 10;
-import {animation} from "./luckyWarrenAnimation.js";
+import {animation, playSFX} from "./luckyWarrenAnimation.js";
 
 /**
  * Handles clicks on Keno number buttons.
