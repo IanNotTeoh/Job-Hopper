@@ -141,22 +141,36 @@ async function submitRequest() {
             body: JSON.stringify({
                 userID: userId,
                 wagerPoints: rawWagerText, // Server backend will automatically do new BigDecimal(String)
-                winChanceSlider: invertSlider(winChanceSlider)
+                winChance: invertSlider(winChanceSlider)
             })
         });
-        const diceDenWagerResponse = await res.json();
+        const diceDenResponse = await res.json();
 
         if (!res.ok) {
             betButton.disabled = false;
-            showDiceDenError(diceDenWagerResponse.errorMessage);
+            showDiceDenError(diceDenResponse.errorMessage);
         } else {
-            updatePointTicketDisplay(diceDenWagerResponse.userPointBalance, diceDenWagerResponse.userTicketBalance);
+            const userPoints =diceDenResponse.userPointBalance
+            const tickets= diceDenResponse.userTicketBalance
+            const drawnNumber = diceDenResponse.drawnNumber
+            const winnings = diceDenResponse.winnings
+            updatePointTicketDisplay(userPoints, tickets);
             betButton.disabled = false;
+
+            // Todo: add animation & display userPoints - wager
+            // Todo: add winnings to displayed userPoints (after animation has finished)
+            // user points on backend have already been updated with the winnings,
+            // we just delay the front end display of adding the winnings to the old user point value
+            console.log(diceDenResponse.resultMessage)
+            console.log("Random Drawn Number: " + drawnNumber)
+            console.log("Winnings: " + winnings)
+
+            if (diceDenResponse.status === "WON") {
+                updatePointTicketDisplay(userPoints+winnings,tickets)}
         }
     } catch (err) {
         betButton.disabled = false;
-        showDiceDenError("Network error. Please try again.");
-        console.error(err);
+        showDiceDenError(err.message);
     }
 }
 
