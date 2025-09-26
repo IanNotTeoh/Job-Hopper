@@ -54,7 +54,7 @@ public class DiceDenService {
      * @return a {@link DiceDenGameResponse} that encapsulates the outcome of the dice roll, including
      *         the result (win or loss), updated user balances, and a result message
      */
-    public DiceDenGameResponse handleDiceRoll(DiceDenGameRequest diceDenGameRequest) {
+    private DiceDenGameResponse handleDiceRoll(DiceDenGameRequest diceDenGameRequest) {
         int drawNumber = drawNumber();
         int chances = diceDenGameRequest.winChance();
         int userSelected = 100 - chances;
@@ -81,14 +81,13 @@ public class DiceDenService {
      * @return A {@link DiceDenGameResponse} encapsulating the details of the win, including the winnings,
      *         updated user balances, and a success message.
      */
-    public DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int chances, int drawNumber) {
+    private DiceDenGameResponse handleWinGame(UserProfile userProfile, BigDecimal wagerPoints, int chances, int drawNumber) {
         BigDecimal pointsBeforeWin = userProfile.getPoints();
         BigDecimal selected = BigDecimal.valueOf(chances);
         BigDecimal multiplier = BigDecimal.valueOf(100).divide(selected, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("0.99"));
         BigDecimal winnings = multiplier.multiply(wagerPoints).setScale(0, RoundingMode.FLOOR);
 
-        userProfile.setPoints(pointsBeforeWin.add(winnings));
-        userService.updateUser(userProfile);
+        pointsService.changeUserPoints(userProfile.getUid(),winnings);
         String winMessage = "What a roll!\n" + winnings + " points hopping straight to you!";
 
         return new ValidDiceDenResponse(pointsBeforeWin,userProfile.getTicketBalance(),winnings,HopRollGameStatus.WON, winMessage,drawNumber);
@@ -103,7 +102,7 @@ public class DiceDenService {
      * @return A {@link DiceDenGameResponse} encapsulating the details of the loss, including the
      *         updated user balances, the loss message, and the game status.
      */
-    public DiceDenGameResponse handleLostGame(UserProfile userProfile , int drawNumber) {
+    private DiceDenGameResponse handleLostGame(UserProfile userProfile , int drawNumber) {
         String loseMessage = "Tough roll… no points this time.\nBetter luck on the next hop!";
         return new ValidDiceDenResponse(userProfile.getPoints(),userProfile.getTicketBalance(),BigDecimal.ZERO,HopRollGameStatus.LOST, loseMessage,drawNumber);
     }
