@@ -64,19 +64,19 @@
                                     data-bs-trigger="hover focus click"
                                     tabindex="0"
                                     title="Dice Den
-                • Each spin costs 1 ticket
+                • Each roll costs 1 ticket
                 • Earn tickets by:
                    – Logging in daily
                    – Helping complete another user's job
                 • Place your points as a wager to multiply them
-                • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing
-                • Winnings will be rounded down">
+                • Choose a risk level — higher risk means higher potential rewards, but greater chance of losing">
                                 <i class="bi bi-info-circle-fill casino-tooltip"></i>
                             </button>
                             <form class="position-relative" id="diceForm">
                                 <label class="white-text h6" for="wagerAmount">Wager Amount</label>
+                                <p class="floor-wins-msg">Note: Final winnings are rounded down.</p>
                                 <input autofocus class="form-control" data-cy="wagerAmount" id="wagerAmount"
-                                       maxlength="160"
+                                       maxlength="19"
                                        name="wageAmount" placeholder="" type="text" value="">
                                 <button class="btn bet-button btn-lg mt-3 w-100" id="diceWagerButton" type="submit">
                                     Roll

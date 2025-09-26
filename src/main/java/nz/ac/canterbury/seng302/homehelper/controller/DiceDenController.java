@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.record.DiceDenWagerRequest;
-import nz.ac.canterbury.seng302.homehelper.record.DiceDenWagerResponse;
-import nz.ac.canterbury.seng302.homehelper.record.InvalidDiceDenWagerResponse;
+import nz.ac.canterbury.seng302.homehelper.record.DiceDenGameRequest;
+import nz.ac.canterbury.seng302.homehelper.record.DiceDenGameResponse;
+import nz.ac.canterbury.seng302.homehelper.record.InvalidDiceDenGameResponse;
 import nz.ac.canterbury.seng302.homehelper.service.DailyTicketService;
 import nz.ac.canterbury.seng302.homehelper.service.DiceDenService;
 import nz.ac.canterbury.seng302.homehelper.validator.SessionValidator;
@@ -38,30 +38,30 @@ public class DiceDenController {
      * The post request for the user to submit their wager for a game of dice den
      *
      * @param wagerRequest contains the user id and the amount of points wagered
-     * @return returns a {@link DiceDenWagerResponse} on success, containing the updated user ticket and point balance
+     * @return returns a {@link DiceDenGameResponse} on success, containing the updated user ticket and point balance
      * after the wager deduction, as well as the id of the newly created game session id.
      */
     @PostMapping("/dice-wager")
-    public ResponseEntity<DiceDenWagerResponse> submitDiceDenWager(@RequestBody DiceDenWagerRequest wagerRequest) {
+    public ResponseEntity<DiceDenGameResponse> submitDiceDenWager(@RequestBody DiceDenGameRequest wagerRequest) {
         logger.info("POST /dice-wager user={} wager={}, winChance={}", wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.winChance());
         boolean isLoggedIn = this.sessionValidator.isUserLoggedIn(wagerRequest.userID());
         if (!isLoggedIn) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
-                    .body(new InvalidDiceDenWagerResponse(NOT_LOGGED_IN));
+                    .body(new InvalidDiceDenGameResponse(NOT_LOGGED_IN));
         }
-
         String errorMessage = wagerValidator.validateDiceDenRoundRequest(wagerRequest.userID(), wagerRequest.wagerPoints(), wagerRequest.winChance());
         if (!errorMessage.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidDiceDenWagerResponse(errorMessage));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InvalidDiceDenGameResponse(errorMessage));
         }
         try {
             dailyTicketService.deductOneTicketFromUser(wagerRequest.userID());
-            DiceDenWagerResponse outcome = diceDenService.handleValidDiceDenRequest(wagerRequest);
+            DiceDenGameResponse outcome = diceDenService.handleValidDiceDenRequest(wagerRequest);
+
             return ResponseEntity.ok(outcome);
         } catch (Exception e) {
             logger.warn("Error: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(new InvalidDiceDenWagerResponse(e.getMessage()));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(new InvalidDiceDenGameResponse(e.getMessage()));
         }
     }
 }
