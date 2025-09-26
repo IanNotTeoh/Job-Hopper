@@ -13,7 +13,7 @@
     <script lang="javascript" th:src="@{/webjars/jquery/jquery.min.js}"></script>
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 
-    <title>Dice Den</title>
+    <title>Hop 'n' Roll</title>
 </head>
 
 <audio id="lose-sfx" preload="auto" th:src="@{/sound/mixkit-losing-drums-2023.wav}"></audio>
@@ -24,8 +24,8 @@
 <body id="pageWithNavbar" class="gambling-page" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div id="animationOverlay">
-    <img alt="Dice Den" class="diceDenSVG" id="diceDenSVG" th:src="@{/images/diceDen.svg}">
-    <img alt="Dice Den" class="diceDenOutlineSVG" id="diceDenOutlineSVG" th:src="@{/images/diceDenOutline.svg}">
+    <img alt="Hop 'n' Roll" class="diceDenSVG" id="diceDenSVG" th:src="@{/images/diceDen.svg}">
+    <img alt="Hop 'n' Roll" class="diceDenOutlineSVG" id="diceDenOutlineSVG" th:src="@{/images/diceDenOutline.svg}">
     <div class="text-black" id="drawnNumberLabel"></div>
 </div>
 <div class="d-flex align-items-center justify-content-center custom-main-container py-4 py-lg-5">

@@ -147,6 +147,10 @@ function resetGameElements() {
     winChanceSlider.value = 50;
     sliderValueDisplay.value = 50;
     updateGameValues();
+    const range = document.getElementById("rollThresholdRange")
+    const value = (range.value - range.min) / (range.max - range.min) * 100;
+    range.style.setProperty('--track-fill',
+        `linear-gradient(to right, var(--CASINO-MUTED) ${value}%, var(--CASINO-GOLD) ${value}%)`);
     hideDiceDenError();
 }
 
@@ -158,7 +162,7 @@ async function submitRequest() {
     try {
         setUIDisabled(true);
         playSFX("roll")
-        const url = prefix + "/dice-wager";
+        const url = prefix + "/hop-n-roll";
         const res = await fetch(url, {
             method: "POST",
             headers: {
@@ -184,7 +188,6 @@ async function submitRequest() {
             updatePointTicketDisplay(userPoints, tickets);
 
             await startDiceAnimation(drawnNumber);
-
 
             if (diceDenResponse.status === "WON") {
                 const winChance = invertSlider(winChanceSlider)
