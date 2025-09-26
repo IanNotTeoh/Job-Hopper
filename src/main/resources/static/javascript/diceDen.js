@@ -2,6 +2,7 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 
 const diceDenForm = document.getElementById("diceForm");
 const diceDenErrorDisplay = document.getElementById("diceDenErrorDisplay");
+const diceDenStatusDisplay = document.getElementById("diceDenStatusDisplay");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const diceWagerInput = document.getElementById("wagerAmount");
@@ -139,7 +140,7 @@ function setUIDisabled(disabled) {
 }
 
 // resets game elements of wager input, slider to default values
-function resetGameElements(){
+function resetGameElements() {
     setUIDisabled(false);
     diceWagerInput.value = "";
     winningsDisplay.textContent = "Winnings: 0";
@@ -153,7 +154,7 @@ async function submitRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = diceWagerInput.value.trim();
-
+    removeDiceResultDisplay("");
     try {
         setUIDisabled(true);
         const url = prefix + "/dice-wager";
@@ -175,24 +176,24 @@ async function submitRequest() {
             setUIDisabled(false);
             showDiceDenError(diceDenResponse.errorMessage);
         } else {
-            const userPoints =diceDenResponse.userPointBalance
-            const tickets= diceDenResponse.userTicketBalance
+            const userPoints = diceDenResponse.userPointBalance
+            const tickets = diceDenResponse.userTicketBalance
             const drawnNumber = diceDenResponse.drawnNumber
             const winnings = diceDenResponse.winnings
             updatePointTicketDisplay(userPoints, tickets);
 
-            console.log(diceDenResponse.resultMessage)
-            console.log("Random Drawn Number: " + drawnNumber)
-            console.log("Winnings: " + winnings)
-
             await startDiceAnimation(drawnNumber);
 
-            // Todo: add winnings to displayed userPoints (after animation has finished)
-            // user points on backend have already been updated with the winnings,
-            // we just delay the front end display of adding the winnings to the old user point value
 
             if (diceDenResponse.status === "WON") {
-                updatePointTicketDisplay(userPoints+winnings,tickets)}
+                updatePointTicketDisplay(userPoints + winnings, tickets)
+                displayDiceResults(diceDenResponse.resultMessage);
+            }
+
+            if (diceDenResponse.status === "LOST") {
+                updatePointTicketDisplay(userPoints + winnings, tickets)
+                displayDiceResults(diceDenResponse.resultMessage);
+            }
         }
         resetGameElements();
     } catch (err) {
@@ -241,7 +242,7 @@ function startDiceAnimation(drawnNumber) {
         const drawnNumberLabel = document.getElementById("drawnNumberLabel");
         drawnNumberLabel.textContent = drawnNumber;
 
-        gsap.set(overlay, { display: "flex" });
+        gsap.set(overlay, {display: "flex"});
 
         gsap.set(diceImage, {
             position: "fixed",
@@ -274,7 +275,7 @@ function startDiceAnimation(drawnNumber) {
 
         const tl = gsap.timeline({
             onComplete() {
-                gsap.set(overlay, { display: "none" });
+                gsap.set(overlay, {display: "none"});
                 res();
             }
         });
@@ -317,7 +318,7 @@ function startDiceAnimation(drawnNumber) {
                 opacity: 1,
                 ease: "power2.out"
             }, "number")
-            .to({}, { duration: 1 }) // keeps num visible for longer
+            .to({}, {duration: 1}) // keeps num visible for longer
             .to(drawnNumberLabel, {
                 duration: 0.25,
                 opacity: 0,
@@ -338,4 +339,14 @@ function startDiceAnimation(drawnNumber) {
             ease: "linear"
         }, "<");
     });
+}
+
+function displayDiceResults(msg) {
+    diceDenStatusDisplay.textContent = msg;
+    diceDenStatusDisplay.classList.remove("d-none");
+}
+
+function removeDiceResultDisplay() {
+    diceDenStatusDisplay.textContent = "";
+    diceDenStatusDisplay.classList.add("d-none");
 }
