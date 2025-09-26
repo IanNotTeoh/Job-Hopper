@@ -18,6 +18,9 @@ const betSFX = document.getElementById("bet-sfx");
 const bombSFX = document.getElementById("bomb-sfx");
 const carrotSFX = document.getElementById("carrot-sfx");
 const cashOutSFX = document.getElementById("cash-out-sfx");
+const cashOutBigSFX = document.getElementById("cash-out-big-sfx");
+let pointsBeforeCashout = 0;
+let wager = 0;
 let currentGameId = null;
 let hasMadeBet = false;
 let hasMadeSelection = false;
@@ -128,7 +131,7 @@ function revealSingle(btn, isBomb, playSound = true) {
     btn.disabled = true;
 }
 
-function revealBoard(board, byBomb) {
+function revealBoard(board, byBomb, pointsAfterCashout = null) {
     if (!Array.isArray(board) || board.length !== 25) return;
 
     grid.querySelectorAll('.hidden-cache-button').forEach(b => {
@@ -138,9 +141,14 @@ function revealBoard(board, byBomb) {
     });
 
     if (byBomb) {
-        playSFX('bomb')
-    } else {
-        playSFX('cashOut');
+        playSFX('bomb');
+    } else if (pointsAfterCashout !== null) {
+        console.log(pointBalance, pointsBeforeCashout)
+        if (pointBalance-pointsBeforeCashout >= wager * 1.8) {
+            playSFX('cashOutBig');
+        } else {
+            playSFX('cashOut');
+        }
     }
 }
 
@@ -257,6 +265,7 @@ async function submitWagerRequest() {
     const rawWagerText = carrotWagerInput.value.trim();
     try {
         betButton.disabled = true;
+        pointsBeforeCashout = Number(navbarPointDisplay.textContent);
 
         const url = prefix + "/carrot-wager";
         const res = await fetch(url, {
@@ -278,6 +287,7 @@ async function submitWagerRequest() {
         } else {
             playSFX('bet')
             hasMadeBet = true;
+            wager = Number(carrotWagerInput.value.trim())
             if (hasMadeSelection) {
                 hideBetFormAndActivateCashoutDisplay();
                 betButton.disabled = false;
@@ -342,7 +352,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
         navbarPointDisplay.textContent = pointValue.toFixed(0);
         pointBalance.textContent = pointValue.toFixed(0);
         displayCarrotResults(cashoutResponse.resultMessage);
-        revealBoard(cashoutResponse.revealedTiles, false)
+        revealBoard(cashoutResponse.revealedTiles, false, pointValue)
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
@@ -395,6 +405,8 @@ function playSFX(type) {
         case "cashOut":
             cashOutSFX.play()
             break;
+        case "cashOutBig":
+            cashOutBigSFX.play()
     }
 }
 
