@@ -5,13 +5,14 @@ const cardsStage = document.getElementById('cards');
 const text = document.getElementById("resultText");
 const matchSFX = document.getElementById("matchSFX");
 const bonkSFX = document.getElementById("bonkSFX");
-
+const winSFX = document.getElementById("major-win-sfx");
+const loseSFX = document.getElementById("loseSFX");
 let nonMatchedNumbers = [];
 let cards = []
 
-function playSFX(type) {
+export function playSFX(type) {
     // Reset audio
-    [bonkSFX, matchSFX].forEach(sfx => {
+    [bonkSFX, matchSFX, winSFX, loseSFX].forEach(sfx => {
         sfx.pause();
         sfx.currentTime = 0;
     });
@@ -22,6 +23,12 @@ function playSFX(type) {
             break;
         case "matchSFX":
             matchSFX.play()
+            break;
+        case "winSFX":
+            winSFX.play()
+            break;
+        case "loseSFX":
+            loseSFX.play()
             break;
     }
 }
@@ -71,6 +78,7 @@ export function animation(drawnNumbers, matchedNumbers, message, onComplete) {
 
                 const resultDisplay = document.getElementById("luckyWarrenStatusDisplay");
                 resultDisplay.textContent = message;
+                playSFX()
                 resultDisplay.classList.remove("d-none");
 
                 document.querySelectorAll(".btn-keno").forEach(btn => { // reset all buttons back to original
