@@ -5,6 +5,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>Lucky Warren</title>
 
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
@@ -15,7 +16,7 @@
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 
 </head>
-<body id="pageWithNavbar">
+<body id="pageWithNavbar" class="gambling-page">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 
 <!--hidden win animation overlay-->

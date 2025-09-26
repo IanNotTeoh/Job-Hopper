@@ -3,6 +3,7 @@
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>Rabbit Hole</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -11,7 +12,7 @@
     <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
 </head>
 
-<body id="pageWithNavbar" overflow>
+<body id="pageWithNavbar" class="gambling-page">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container my-3 my-lg-5 my-xl-5 ">
     <div class="container text-center ">

@@ -141,20 +141,20 @@ body {
 
 @media (max-width: 992px) {
     .btn {
-        font-size: 0.9rem;
+        font-size: 1rem;
     }
 }
 
 
 @media (max-width: 768px) {
     .btn {
-        font-size: 0.8rem;
+        font-size: 1rem;
     }
 }
 
 @media (max-width: 576px) {
     .btn {
-        font-size: 0.75rem;
+        font-size: 1rem;
     }
 }
 

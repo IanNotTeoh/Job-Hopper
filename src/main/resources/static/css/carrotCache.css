@@ -86,7 +86,6 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
-
 .carrot-cache-grid {
     display: grid;
     gap: 1rem;
@@ -147,4 +146,29 @@ body {
     .hidden-cache-button {
         font-size: 1rem;
     }
+}
+
+
+body.gambling-page #navbar,
+body.gambling-page #navbar * {
+    background-color: var(--casino-slate-1) !important;
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .nav-link {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-menu {
+    background-color: var(--casino-slate-1) !important;
+    border: 2px solid var(--CASINO-WHITE);
+}
+
+body.gambling-page #navbar .dropdown-item {
+    color: var(--CASINO-WHITE) !important;
+}
+
+body.gambling-page #navbar .dropdown-item:hover {
+    background-color: var(--CASINO-WHITE) !important;
+    color: var(--casino-slate-1) !important;
 }

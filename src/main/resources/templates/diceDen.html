@@ -5,6 +5,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}"/>
@@ -14,7 +15,7 @@
 
     <title>Dice Den</title>
 </head>
-<body id="pageWithNavbar" style="overflow-x: hidden;">
+<body id="pageWithNavbar" class="gambling-page" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div id="animationOverlay">
     <img alt="Dice Den" class="diceDenSVG" id="diceDenSVG" th:src="@{/images/diceDen.svg}">
