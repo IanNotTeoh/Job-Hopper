@@ -2,9 +2,9 @@
 function checkInput(inputElement, requiredTextId) {
     var requiredText = document.getElementById(requiredTextId);
     if (inputElement.value.trim() !== "") {
-        requiredText.style.display = "none";
+        requiredText.classList.add("hidden-required");
     } else {
-        requiredText.style.display = "inline"; //  show required * again if empty input
+        requiredText.classList.remove("hidden-required");
     }
 }
 document.addEventListener("DOMContentLoaded", function () {

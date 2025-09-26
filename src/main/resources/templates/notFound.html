@@ -3,9 +3,11 @@
 <head th:data-context-path="${appContextPath}">
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>Error 404 Not Found</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
 </head>
 <body id="pageWithNavbar">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>

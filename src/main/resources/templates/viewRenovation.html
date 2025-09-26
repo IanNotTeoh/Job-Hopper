@@ -6,6 +6,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>View Record</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}"/>
@@ -18,6 +19,7 @@
     <link rel="stylesheet" th:href="@{/css/renovationProfile.css}">
     <link rel="stylesheet" th:href="@{/css/jobsCard.css}">
     <link rel="stylesheet" th:href="@{/css/iconSelector.css}">
+    <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
 </head>
 <body id="pageWithNavbar"
       th:with="paginationBaseUrl=~{/renovation/{id}/view/{recordId}(id=${userId}, recordId=${recordId})},

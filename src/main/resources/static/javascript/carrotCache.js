@@ -22,6 +22,13 @@ document.addEventListener("DOMContentLoaded", function () {
     lockGrid(true)
 })
 
+window.addEventListener("beforeunload", function (e) {
+    if (hasMadeBet || hasMadeSelection) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
 async function handleTileClick(btn, buttonNumber) {
     if (!currentGameId)
         return showCarrotCacheError("No active game. Place a wager first.");
@@ -82,7 +89,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
-        }, 5000);
+        }, 2000);
         return;
     }
     if (payload.status === "LOST") {
@@ -92,7 +99,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
-        }, 5000);
+        }, 2000);
     }
 }
 

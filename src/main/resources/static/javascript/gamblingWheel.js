@@ -11,7 +11,10 @@ const ticketBalance = document.getElementById("ticketBalance");
 const spinErrorDisplay = document.getElementById("spinErrorDisplay");
 const JACKPOT_MAX = 1000000000;
 const POINT_MAX = 1000000000;
-
+const winSFX = document.getElementById("win-sfx");
+const majorWinSFX = document.getElementById("major-win-sfx");
+const loseSFX = document.getElementById("lose-sfx");
+const spinSFX = document.getElementById("wheel-spin-sfx");
 
 const NUM_OF_SEGMENTS = 30;
 const SEGMENT_ANGLE = 360 / NUM_OF_SEGMENTS;
@@ -23,6 +26,7 @@ let isSpinning = false;
 // the current rotation of the wheel
 let currentRotation = 0;
 let preSpinTween = null;
+let sfxType = null; // track which sound to play
 
 /**
  * This function makes the wheel spin endlessly while it waits for the spin result response from the server
@@ -35,6 +39,7 @@ function startPreSpinTween() {
         ease: "none",
         repeat: -1 // this here makes it spin for eternity
     });
+    playSFX("spin")
 }
 
 /**
@@ -82,6 +87,9 @@ function updateDisplayAndStopWheelAnimation(result, pointsToDisplay, ticketsToDi
     currentRotation = normalizedCurrentAngle;
     isSpinning = false;
     spinButton.disabled = false;
+    if (sfxType) {
+        playSFX(sfxType);
+    }
 }
 
 /**
@@ -192,12 +200,11 @@ function validateWheelWager(rawWagerText) {
         if (!errors.includes(msg)) errors.push(msg);
     };
 
-    const FORMAT_ERROR_MSG = "Your wager must be a non-zero positive whole number.";
-    const WAGER_TOO_LARGE_ERROR = "Your wager must not exceed your current balance or exceed the limit of 999,999,999,999,999.";
-    const INSUFFICIENT_TICKETS_ERROR_MSG = "You must have at least 1 ticket to place a wager.";
-    const validWagerRegex = /^[1-9][0-9]*$/.test(rawWagerText); // digits only, and optionally 1–2 dp
-    const rawTicketBalance = ticketBalance?.textContent?.trim() ?? "";
-    const ticketBalanceValue = Number(rawTicketBalance.replace(/[^\d.-]/g, ""));
+    const FORMAT_ERROR_MSG = "Your wager must be at least one point and can have up to two decimal places.";
+    const MAX_WAGER_ERROR_MSG = "Your wager cannot exceed the maximum wager limit of 999,999,999,999,999.99";
+    const EXCEED_BALANCE_ERROR_MSG = "Your wager must not exceed your current balance.";
+    const validWagerRegex = /^\d+(?:\.\d{1,2})?$/.test(rawWagerText); // digits only, and optionally 1–2 dp
+    const userPointBalanceInCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
 
     if (rawWagerText.length === 0) {
         pushUniqueErrorMsg(FORMAT_ERROR_MSG);
@@ -215,7 +222,7 @@ function validateWheelWager(rawWagerText) {
         if (wagerAmountInCents !== null) { // means the input is numerically valid, but has too much decimal places
             const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
             if (wagerAmountInCents > userBalanceCents) {
-                pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
+                pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
             }
         }
         return errors;
@@ -226,16 +233,37 @@ function validateWheelWager(rawWagerText) {
             pushUniqueErrorMsg(FORMAT_ERROR_MSG);
         }
         const userBalanceCents = convertWagerTextToBigInt(navbarPointDisplay.textContent);
-        const limit = 999999999999999n;
-        if (wagerAmountInCents > userBalanceCents || wagerAmountInCents > limit) {
-            pushUniqueErrorMsg(WAGER_TOO_LARGE_ERROR);
+        if (wagerAmountInCents > userBalanceCents) {
+            pushUniqueErrorMsg(EXCEED_BALANCE_ERROR_MSG);
+        }
+        const intPart = rawWagerText.split(".")[0] || "";
+        if (intPart.length > 15) {
+            pushUniqueErrorMsg(MAX_WAGER_ERROR_MSG);
         }
     }
-
-    if (!(Number.isFinite(ticketBalanceValue) && ticketBalanceValue >= 1)) {
-        pushUniqueErrorMsg(INSUFFICIENT_TICKETS_ERROR_MSG);
-    }
     return errors;
+}
+function playSFX(type) {
+    // Reset audio
+    [winSFX, majorWinSFX, loseSFX, spinSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch(type) {
+        case "win":
+            winSFX.play();
+            break;
+        case "majorWin":
+            majorWinSFX.play();
+            break;
+        case "lose":
+            loseSFX.play();
+            break;
+        case "spin":
+            spinSFX.play()
+            break;
+    }
 }
 
 async function submitSpinRequest() {
@@ -286,12 +314,16 @@ async function submitSpinRequest() {
         let message;
         if (data.appliedWinnings > 0) {
             message = data.result;
+            sfxType = "win"
         } else if (data.appliedWinnings === 0 && data.rawWinnings > 0) {
             message = `No winnings (you are already at max points).`;
+            sfxType = "win"
         } else if (data.appliedWinnings < 0) {
             message = data.result;
+            sfxType = "lose"
         } else if (data.result.includes("WON THE JACKPOT") && currentPoints === POINT_MAX) {
             message = data.result + "No winnings (you are already at max points)."
+            sfxType = "majorWin"
         } else {
             message = data.result;
         }
