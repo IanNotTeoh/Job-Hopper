@@ -87,61 +87,71 @@
     height: 100%;
     border-radius: 50%;
     background-image: conic-gradient(
-        /*ChatGPT helped to generate the segments*/ /* Segment 0  - jackpot */ gold 0deg 12deg,
-                /* Segment 1  - 0x */ gray 12deg 24deg,
-                /* Segment 2  - 2x */ lightgreen 24deg 36deg,
-                /* Segment 3  - 0x */ gray 36deg 48deg,
-                /* Segment 4  - 4x */ orange 48deg 60deg,
-                /* Segment 5  - 0x */ gray 60deg 72deg,
-                /* Segment 6  - 2x */ lightgreen 72deg 84deg,
-                /* Segment 7  - 0x */ gray 84deg 96deg,
-                /* Segment 8  - 4x */ orange 96deg 108deg,
-                /* Segment 9  - 0x */ gray 108deg 120deg,
-                /* Segment 10 - 2x */ lightgreen 120deg 132deg,
-                /* Segment 11 - 0x */ gray 132deg 144deg,
-                /* Segment 12 - 4x */ orange 144deg 156deg,
-                /* Segment 13 - 0x */ gray 156deg 168deg,
-                /* Segment 14 - 3x */ purple 168deg 180deg,
-                /* Segment 15 - 0x */ gray 180deg 192deg,
-                /* Segment 16 - 2x */ lightgreen 192deg 204deg,
-                /* Segment 17 - 0x */ gray 204deg 216deg,
-                /* Segment 18 - 4x */ orange 216deg 228deg,
-                /* Segment 19 - 0x */ gray 228deg 240deg,
-                /* Segment 20 - 2x */ lightgreen 240deg 252deg,
-                /* Segment 21 - 0x */ gray 252deg 264deg,
-                /* Segment 22 - 4x */ orange 264deg 276deg,
-                /* Segment 23 - 0x */ gray 276deg 288deg,
-                /* Segment 24 - 5x */ #b10026 288deg 300deg,
-                /* Segment 25 - 0x */ gray 300deg 312deg,
-                /* Segment 26 - 4x */ orange 312deg 324deg,
-                /* Segment 27 - 0x */ gray 324deg 336deg,
-                /* Segment 28 - 2x */ lightgreen 336deg 348deg,
-                /* Segment 29 - 0x */ gray 348deg 360deg
+        /*ChatGPT helped to generate the segments*/ /* Segment 0  - jackpot */ #ff9b00 0deg 12deg,
+                /* Segment 1  - 0x */ var(--CASINO-SLATE-1) 12deg 24deg,
+                /* Segment 2  - 2x */ #007dbb 24deg 36deg,
+                /* Segment 3  - 0x */ var(--CASINO-SLATE-1) 36deg 48deg,
+                /* Segment 4  - 4x */ #00ae5b 48deg 60deg,
+                /* Segment 5  - 0x */ var(--CASINO-SLATE-1) 60deg 72deg,
+                /* Segment 6  - 2x */ #007dbb 72deg 84deg,
+                /* Segment 7  - 0x */ var(--CASINO-SLATE-1) 84deg 96deg,
+                /* Segment 8  - 4x */ #00ae5b 96deg 108deg,
+                /* Segment 9  - 0x */ var(--CASINO-SLATE-1) 108deg 120deg,
+                /* Segment 10 - 2x */ #007dbb 120deg 132deg,
+                /* Segment 11 - 0x */ var(--CASINO-SLATE-1) 132deg 144deg,
+                /* Segment 12 - 4x */ #00ae5b 144deg 156deg,
+                /* Segment 13 - 0x */ var(--CASINO-SLATE-1) 156deg 168deg,
+                /* Segment 14 - 3x */ #e73a2a 168deg 180deg,
+                /* Segment 15 - 0x */ var(--CASINO-SLATE-1) 180deg 192deg,
+                /* Segment 16 - 2x */ #007dbb 192deg 204deg,
+                /* Segment 17 - 0x */ var(--CASINO-SLATE-1) 204deg 216deg,
+                /* Segment 18 - 4x */ #00ae5b 216deg 228deg,
+                /* Segment 19 - 0x */ var(--CASINO-SLATE-1) 228deg 240deg,
+                /* Segment 20 - 2x */ #007dbb 240deg 252deg,
+                /* Segment 21 - 0x */ var(--CASINO-SLATE-1) 252deg 264deg,
+                /* Segment 22 - 4x */ #00ae5b 264deg 276deg,
+                /* Segment 23 - 0x */ var(--CASINO-SLATE-1) 276deg 288deg,
+                /* Segment 24 - 5x */ purple 288deg 300deg,
+                /* Segment 25 - 0x */ var(--CASINO-SLATE-1) 300deg 312deg,
+                /* Segment 26 - 4x */ #00ae5b 312deg 324deg,
+                /* Segment 27 - 0x */ var(--CASINO-SLATE-1) 324deg 336deg,
+                /* Segment 28 - 2x */ #007dbb 336deg 348deg,
+                /* Segment 29 - 0x */ var(--CASINO-SLATE-1) 348deg 360deg
     );
+    --ring: 10%;
+}
+
+.gambling-wheel::after {
+    content: "";
+    position: absolute;
+    inset: var(--ring);
+    background: var(--CASINO-BG-DARK);
+    border-radius: 50%;
+    z-index: 1;
 }
 
 .badge-jackpot {
-    border-bottom-color: gold !important;
+    border-bottom-color: #ff9b00 !important;
 }
 
 .badge-0x {
-    border-bottom-color: gray !important;
+    border-bottom-color: var(--CASINO-SLATE-1) !important;
 }
 
 .badge-2x {
-    border-bottom-color: lightgreen !important;
+    border-bottom-color: #007dbb !important;
 }
 
 .badge-4x {
-    border-bottom-color: orange !important;
+    border-bottom-color: #00ae5b !important;
 }
 
 .badge-3x {
-    border-bottom-color: purple !important;
+    border-bottom-color: #e73a2a !important;
 }
 
 .badge-5x {
-    border-bottom-color: #b10026 !important;
+    border-bottom-color: purple !important;
 }
 
 /*pointer made with the aid of chat gpt*/
