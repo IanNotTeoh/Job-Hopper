@@ -7,8 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
         range.style.setProperty('--track-fill',
             `linear-gradient(to right, var(--CASINO-MUTED) ${value}%, var(--CASINO-GOLD) ${value}%)`);
     }
-
     updateColour();
     range.addEventListener("input", updateColour)
-    range.addEventListener("input", updateLabels)
 });
