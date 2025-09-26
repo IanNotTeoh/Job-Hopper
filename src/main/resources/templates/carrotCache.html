@@ -14,6 +14,11 @@
     <script th:src="@{/webjars/gsap/3.12.7/dist/gsap.min.js}"></script>
 </head>
 
+<audio id="bet-sfx" th:src="@{/sound/bet.mp3}" preload="auto"></audio>
+<audio id="bomb-sfx" th:src="@{/sound/bomb.mp3}" preload="auto"></audio>
+<audio id="carrot-sfx" th:src="@{/sound/carrot.mp3}" preload="auto"></audio>
+<audio id="cash-out-sfx" th:src="@{/sound/cashout.mp3}" preload="auto"></audio>
+
 <body id="pageWithNavbar" style="overflow-x: hidden;">
 <header th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="container my-5">

@@ -14,6 +14,10 @@ const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
 const token = document.querySelector('meta[name="_csrf"]').content;
 const header = document.querySelector('meta[name="_csrf_header"]').content;
+const betSFX = document.getElementById("bet-sfx");
+const bombSFX = document.getElementById("bomb-sfx");
+const carrotSFX = document.getElementById("carrot-sfx");
+const cashOutSFX = document.getElementById("cash-out-sfx");
 let currentGameId = null;
 let hasMadeBet = false;
 let hasMadeSelection = false;
@@ -76,7 +80,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         }
     }
     if (payload.status === "WON") {
-        revealBoard(payload.revealedTiles);
+        revealBoard(payload.revealedTiles, false);
         hideCarrotCacheError();
         displayCarrotResults(payload.resultMessage);
         setTimeout(() => {
@@ -86,7 +90,7 @@ function handleCarrotCachePayload(payload, btn, buttonNumber) {
         return;
     }
     if (payload.status === "LOST") {
-        revealBoard(payload.revealedTiles);
+        revealBoard(payload.revealedTiles, true);
         hideCarrotCacheError();
         displayCarrotResults(payload.resultMessage);
         setTimeout(() => {
@@ -112,21 +116,32 @@ function resetGridUI() {
     hasMadeBet = false;
 }
 
-function revealSingle(btn, isBomb) {
-    btn.classList.add('revealed', isBomb ? 'reveal-lose' : 'reveal-win');
+function revealSingle(btn, isBomb, playSound = true) {
+    if (isBomb) {
+        btn.classList.add('revealed', 'reveal-lose');
+    } else {
+        btn.classList.add('revealed', 'reveal-win');
+        if (playSound) playSFX('carrot');
+    }
     btn.textContent = '';
     btn.setAttribute('aria-pressed', 'true');
     btn.disabled = true;
 }
 
-function revealBoard(board) {
+function revealBoard(board, byBomb) {
     if (!Array.isArray(board) || board.length !== 25) return;
 
     grid.querySelectorAll('.hidden-cache-button').forEach(b => {
         const idx = Number(b.dataset.number) - 1;
         const v = board[idx];
-        if (v === 0 || v === 1) revealSingle(b, v);
+        if (v === 0 || v === 1) revealSingle(b, v, false);
     });
+
+    if (byBomb) {
+        playSFX('bomb')
+    } else {
+        playSFX('cashOut');
+    }
 }
 
 
@@ -261,6 +276,7 @@ async function submitWagerRequest() {
             betButton.disabled = false;
             showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
         } else {
+            playSFX('bet')
             hasMadeBet = true;
             if (hasMadeSelection) {
                 hideBetFormAndActivateCashoutDisplay();
@@ -326,7 +342,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
         navbarPointDisplay.textContent = pointValue.toFixed(0);
         pointBalance.textContent = pointValue.toFixed(0);
         displayCarrotResults(cashoutResponse.resultMessage);
-        revealBoard(cashoutResponse.revealedTiles)
+        revealBoard(cashoutResponse.revealedTiles, false)
         setTimeout(() => {
             resetGridUI();
             removeCarrotResultDisplay();
@@ -360,4 +376,25 @@ function removeCarrotResultDisplay() {
     carrotCacheResult.classList.add("d-none");
 }
 
+function playSFX(type) {
+    [betSFX, bombSFX, carrotSFX, cashOutSFX].forEach(sfx => {
+        sfx.pause();
+        sfx.currentTime = 0;
+    });
+
+    switch(type) {
+        case "bet":
+            betSFX.play();
+            break;
+        case "bomb":
+            bombSFX.play();
+            break;
+        case "carrot":
+            carrotSFX.play();
+            break;
+        case "cashOut":
+            cashOutSFX.play()
+            break;
+    }
+}
 
