@@ -8,6 +8,7 @@
     <title>Edit Job</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
     <script th:src="@{/javascript/jobRooms.js}"></script>
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/imagePreview.js}"></script>
@@ -34,8 +35,8 @@
             <h3 class="card-title mt-1" id="h5Title">Edit Job:</h3>
             <form enctype="multipart/form-data"
                   id="jobForm"
-                  onsubmit="event.preventDefault(); validateJobForm();"
                   method="post"
+                  onsubmit="event.preventDefault(); validateJobForm();"
                   th:action="@{/renovation/{id}/job/edit/{recordId}/{jobId} (id=${userId}, recordId=${recordId}, jobId=${jobId})}">
                 <!--Job name input-->
                 <div class="mb-3">

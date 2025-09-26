@@ -8,21 +8,22 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <script lang="javascript" th:href="@{/webjars/bootstrap/js/bootstrap.js}"></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
     <script th:src="@{/javascript/renovationRooms.js}"></script>
     <script th:src="@{/javascript/inputForm.js}"></script>
     <script th:src="@{/javascript/dropdownArrowToggle.js}"></script>
 </head>
-<body >
+<body>
 <header class="custom-nav-bar" th:insert="~{fragments/navbarFragment.html :: navbar}"></header>
 <div class="d-flex justify-content-center align-items-start w-100">
     <div class="card container-fluid mb-5 w-75 pb-5 pt-5 px-3 px-md-5 px-lg-6" id="form">
         <h1 class="mb-5 text-center">New renovation record</h1>
         <form method="post"
-              th:action="@{/renovation/new/{id} (id=${userId})}" >
+              th:action="@{/renovation/new/{id} (id=${userId})}">
             <div class="mb-3">
                 <label class="form-label h5 fw-semibold" for="name"> Name <span
                         class="requiredText"
-                                                                 id="name-required">*</span></label>
+                        id="name-required">*</span></label>
                 <input autofocus class="form-control" data-cy="name" id="name" maxlength="110"
                        oninput="checkInput(this,'name-required')" placeholder="Add Name..." th:name="name"
                        th:value="*{name}"
@@ -60,9 +61,9 @@
                         <input autofocus class="form-control rounded-start-3"
                                id="name_room" maxlength="110"
                                placeholder="Add a name for your room..." type="text">
-                        <button type="button" id="addInput"
-                                class="btn custom-secondary-button btn-md fw-semibold"
-                                onclick="addRoom()">
+                        <button class="btn custom-secondary-button btn-md fw-semibold" id="addInput"
+                                onclick="addRoom()"
+                                type="button">
                             Add Room
                         </button>
                     </div>
@@ -74,13 +75,13 @@
                 </div>
 
                 <div class="mb-3">
-                        <label class="form-label h5 fw-semibold" id="roomTitle" style="display:
+                    <label class="form-label h5 fw-semibold" id="roomTitle" style="display:
                     none">Room
-                            List</label>
-                        <ul id="list-container" style="list-style-type: none; padding: 0;">
-                            <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
-                                th:text="${room != null and room.getClass().simpleName == 'Room'} ? ${room.name} : ${room}"></li>
-                        </ul>
+                        List</label>
+                    <ul id="list-container" style="list-style-type: none; padding: 0;">
+                        <li th:each="room : ${rooms}" th:id="'room-' + ${room}"
+                            th:text="${room != null and room.getClass().simpleName == 'Room'} ? ${room.name} : ${room}"></li>
+                    </ul>
                 </div>
             </div>
             <div class="alert alert-danger mt-2 custom-error"
@@ -92,7 +93,7 @@
                data-bs-target="#locationSection" data-bs-toggle="collapse" id="locationToggle">
                 <label class="form-label h4 fw-semibold"
                        id="locationToggleText"
-                        style="color: var(--SECONDARY_DARK_BUTTON)">
+                       style="color: var(--SECONDARY_DARK_BUTTON)">
                     Edit Location</label>
                 <span class="dropdown-arrow" id="locationToggleArrow">&#9660;</span>
             </p>
@@ -102,12 +103,13 @@
             <input autofocus id="locationHasError" th:if="${hasLocationError}"
                    type="hidden" value="true"/>
 
-            <div class="mt-4 d-flex justify-content-around gap-1" >
+            <div class="mt-4 d-flex justify-content-around gap-1">
                 <button class="btn custom-primary-button btn-lg px-4 px-md-5 px-lg-6"
-                        id ="primary"
-                        type="submit">Create </button>
+                        id="primary"
+                        type="submit">Create
+                </button>
                 <a class="btn custom-cancel-button btn-lg px-4 px-md-5 px-lg-6" id="secondary"
-                   th:href="@{/renovation/all/{id}(id=${userId})}" tabindex="0">Cancel</a>
+                   tabindex="0" th:href="@{/renovation/all/{id}(id=${userId})}">Cancel</a>
             </div>
         </form>
     </div>
