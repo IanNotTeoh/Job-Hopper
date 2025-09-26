@@ -13,7 +13,7 @@ const betButton = document.getElementById("carrotBetButton");
 const navbarPointDisplay = document.getElementById("navBarPointsDisplay");
 const pointBalance = document.getElementById("pointBalance");
 const ticketBalance = document.getElementById("ticketBalance");
-const bombCounter = document.getElementById("bombSelector");
+const bombCounter = document.getElementById("bombCounter");
 const token = document.querySelector('meta[name="_csrf"]').content;
 const header = document.querySelector('meta[name="_csrf_header"]').content;
 let currentGameId = null;
@@ -22,6 +22,24 @@ let hasMadeSelection = false;
 
 document.addEventListener("DOMContentLoaded", function () {
     lockGrid(true)
+    const menu = document.querySelector("#bombDropdownWrap .dropdown-menu");
+    const label = document.getElementById("bombDropdownLabel");
+
+
+    if (!menu || !label || !bombCounter) return;
+    label.textContent = bombCounter.value || "3";
+
+    // Setting the bomb counter
+    menu.addEventListener("click", (e) => {
+        const btn = e.target.closest(".dropdown-item");
+        if (!btn) return;
+        const val = btn.dataset.value || btn.textContent.trim();
+        bombCounter.value = val;
+        label.textContent = val;
+        menu.querySelectorAll(".dropdown-item.active").forEach(option => option.classList.remove("active"));
+        btn.classList.add("active");
+        bombCounter.dispatchEvent(new Event("change", { bubbles: true }));
+    });
 })
 
 window.addEventListener("beforeunload", function (e) {
@@ -293,7 +311,7 @@ async function submitWagerRequest() {
         if (!res.ok) {
             betButton.disabled = false;
             bombCounter.disabled = false;
-            showCarrotCacheError(carrotCacheWagerResponse.errorMessage);
+            showCarrotCacheError(carrotCacheWagerErrorDisplay, carrotCacheWagerResponse.errorMessage);
         } else {
             hasMadeBet = true;
             if (hasMadeSelection) {
@@ -380,7 +398,7 @@ document.getElementById("cashoutButton").addEventListener("click", async (event)
         }, 5000);
     } catch (err) {
         const message = err?.message || String(err) || "Network error. Please try again.";
-        showCarrotCacheError(message);
+        showCarrotCacheError(carrotCacheWagerErrorDisplay, message);
     }
 });
 

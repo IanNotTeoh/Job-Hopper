@@ -53,40 +53,37 @@
                                 <span id="ticketBalance" th:text="${ticketBalance}"></span>
                             </p>
                         </div>
-
-                        <div>
-                            <!--TODO: INSERT SVG OF BOMB, DO STYLING-->
-                            <span>Number of Bombs: </span>
-                            <select id="bombSelector" class="carrot-cache-dropdown" aria-label="Bomb Number Selector">
-                                <option value="1">1</option>
-                                <option value="2">2</option>
-                                <option selected value="3">3</option>
-                                <option value="4">4</option>
-                                <option value="5">5</option>
-                                <option value="6">6</option>
-                                <option value="7">7</option>
-                                <option value="8">8</option>
-                                <option value="9">9</option>
-                                <option value="10">10</option>
-                                <option value="11">11</option>
-                                <option value="12">12</option>
-                                <option value="13">13</option>
-                                <option value="14">14</option>
-                                <option value="15">15</option>
-                                <option value="16">16</option>
-                                <option value="17">17</option>
-                                <option value="18">18</option>
-                                <option value="19">19</option>
-                                <option value="20">20</option>
-                                <option value="21">21</option>
-                                <option value="22">22</option>
-                                <option value="23">23</option>
-                                <option value="24">24</option>
-                            </select>
-                        </div>
                         <div class="alert alert-danger mt-2 w-100 d-none" id="carrotCacheBombsErrorDisplay"></div>
                     </div>
                     <div class="casino-left-column-section position-relative">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <img alt="Bomb icon" class="img-responsive mb-2" id="bombIcon" th:src="@{'/images/bomb.svg'}">
+                                <span class="text-white">Number of Bombs:</span>
+
+                                <!-- Bomb dropdown -->
+                                <div class="dropdown" id="bombDropdownWrap">
+                                    <button class="btn carrot-cache-dropdown dropdown-toggle"
+                                            id="bombDropdownBtn"
+                                            type="button"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            aria-haspopup="listbox">
+                                        <span class="me-1" id="bombDropdownLabel">3</span>
+                                    </button>
+
+                                    <!-- Scrollable bomb menu -->
+                                    <ul class="carrot-dropdown-menu dropdown-menu p-0 " aria-labelledby="bombDropdownBtn" role="listbox">
+                                        <li th:each="n : ${#numbers.sequence(1,24)}">
+                                            <button class="dropdown-item py-2" type="button"
+                                                    th:text="${n}" th:data-value="${n}" role="option"></button>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <input type="hidden" id="bombCounter" name="bombCounter" value="3">
+                            </div>
+                        </div>
                         <button class="btn btn-link p-0 position-absolute top-0 end-0 m-2"
                                 data-bs-container="body"
                                 data-bs-placement="left"
@@ -103,10 +100,11 @@
 • Reveal all carrot tiles without a bomb for the max payout.">
                             <i class="bi bi-info-circle-fill casino-tooltip"></i>
                         </button>
-
+                    </div>
+                    <div class="casino-left-column-section position-relative">
                         <form class="position-relative" id="carrotCacheForm">
                             <label class="form-label h6 fw-semibold white-text" for="wagerAmount">Wager Amount</label>
-                            <p class="floor-wins-msg">Note: Final winnings are floored.</p>
+                            <p class="floor-wins-msg">Note: Final winnings are rounded down.</p>
                             <input class="form-control mb-2 w-100" id="wagerAmount"
                                    maxlength="1000" name="wagerAmount">
                             <button class="btn btn-primary bet-button w-100" id="carrotBetButton" type="submit">Bet
