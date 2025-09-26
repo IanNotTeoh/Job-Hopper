@@ -24,6 +24,13 @@ document.addEventListener("DOMContentLoaded", function () {
     lockGrid(true)
 })
 
+window.addEventListener("beforeunload", function (e) {
+    if (hasMadeBet || hasMadeSelection) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
 async function handleTileClick(btn, buttonNumber) {
     if (!currentGameId)
         return showCarrotCacheError(carrotCacheWagerErrorDisplay, "No active game. Place a wager first.");

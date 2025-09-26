@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+<script th:src="@{/javascript/inputForm.js}"></script>
 <body>
 <div th:fragment="jobLocationFields">
     <div class="location-section-body">
@@ -31,13 +32,16 @@
 
         <!-- City -->
         <div class="mb-3">
-            <label class="form-label h5 fw-semibold" for="city">City <span class="requiredText">*</span></label>
+            <label class="form-label h5 fw-semibold" for="city">City
+                <span th:attr="disabled=${editable != null and !editable} ? 'disabled' : null"
+                      class="requiredText" id="city-required">*</span></label>
             <input autocomplete="off" autofocus class="form-control" data-cy="city" id="city" maxlength="1000"
                    placeholder="e.g., Sharia"
                    th:attr="disabled=${editable != null and !editable} ? 'disabled' : null"
                    th:name="city"
                    th:value="${city}"
                    type="text"
+                   oninput="checkInput(this,'city-required')"
             />
             <input th:if="${editable != null and !editable}" th:name="city" th:value="${city}" type="hidden"/>
         </div>
