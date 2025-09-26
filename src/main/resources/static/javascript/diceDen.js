@@ -244,31 +244,22 @@ function startDiceAnimation(drawnNumber) {
 
         gsap.set(overlay, {display: "flex"});
 
-        gsap.set(diceImage, {
+        gsap.set([diceImage, diceImageOutline, drawnNumberLabel], {
             position: "fixed",
+            left: "50%",
+            top: "50%",
             xPercent: -50,
             yPercent: -50,
             transformOrigin: "50% 50%",
-            scale: 0.1,
-            opacity: 0,
-            rotation: 0,
             willChange: "transform"
         });
-        gsap.set(diceImageOutline, {
-            position: "fixed",
-            xPercent: -50,
-            yPercent: -50,
-            transformOrigin: "50% 50%",
+
+        gsap.set([diceImage, diceImageOutline], {
             scale: 0.1,
             opacity: 0,
-            rotation: 0,
-            willChange: "transform"
+            rotation: 0
         });
         gsap.set(drawnNumberLabel, {
-            position: "fixed",
-            xPercent: -50,
-            yPercent: -50,
-            transformOrigin: "50% 50%",
             opacity: 0,
             scale: 0.9
         });
