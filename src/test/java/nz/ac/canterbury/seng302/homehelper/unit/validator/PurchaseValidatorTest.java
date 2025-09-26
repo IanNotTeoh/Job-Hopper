@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.stream.Stream;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.CARROT_THEME_FILE;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class PurchaseValidatorTest {
@@ -57,7 +58,7 @@ public class PurchaseValidatorTest {
 
     @Test
     void CheckForPreexistingTheme_DuplicateTheme_ErrorsAdded() {
-        Theme theme = new Theme("Carrot", 100, "/images/Carrot.png");
+        Theme theme = new Theme("Carrot", 100, "/images/Carrot.png", CARROT_THEME_FILE);
 
         UserProfile userProfile = new UserProfile();
         userProfile.getThemes().add(theme);

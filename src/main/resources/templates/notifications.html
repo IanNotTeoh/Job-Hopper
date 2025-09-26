@@ -14,6 +14,7 @@
     <script defer th:src="@{/javascript/notificationsPanelToggle.js}"></script>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/notification.css}">
+    <link id="theme-css" rel="stylesheet" th:href="@{${activeTheme}}"/>
     <title>Notifications</title>
 </head>
 <body>
@@ -36,8 +37,8 @@
                     <div th:if="${notificationsToday == null or #lists.isEmpty(notificationsToday)}">
                         <p class="mb-0" data-empty-notif>No notifications today</p>
                     </div>
-                    <div th:if="${notificationsToday != null and !#lists.isEmpty(notificationsToday)}"
-                         th:each="notificationToday : ${notificationsToday}">
+                    <div th:each="notificationToday : ${notificationsToday}"
+                         th:if="${notificationsToday != null and !#lists.isEmpty(notificationsToday)}">
                         <div class="row mx-0">
                             <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
                                 notification=${notificationToday},
@@ -65,8 +66,8 @@
                     <div th:if="${notificationsYesterday == null or #lists.isEmpty(notificationsYesterday)}">
                         <p class="mb-0">No notifications from yesterday</p>
                     </div>
-                    <div th:if="${notificationsYesterday != null and !#lists.isEmpty(notificationsYesterday)}"
-                         th:each="notificationYesterday : ${notificationsYesterday}">
+                    <div th:each="notificationYesterday : ${notificationsYesterday}"
+                         th:if="${notificationsYesterday != null and !#lists.isEmpty(notificationsYesterday)}">
                         <div class="row mx-0">
                             <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
                                 notification=${notificationYesterday},
@@ -94,8 +95,8 @@
                     <div th:if="${notificationsOlder == null or #lists.isEmpty(notificationsOlder)}">
                         <p class="mb-0">No older notifications</p>
                     </div>
-                    <div th:if="${notificationsOlder != null and !#lists.isEmpty(notificationsOlder)}"
-                         th:each="notificationOlder : ${notificationsOlder}">
+                    <div th:each="notificationOlder : ${notificationsOlder}"
+                         th:if="${notificationsOlder != null and !#lists.isEmpty(notificationsOlder)}">
                         <div class="row mx-0">
                             <div th:replace="~{fragments/jobNotification :: jobNotificationComponent(
                                 notification=${notificationOlder},

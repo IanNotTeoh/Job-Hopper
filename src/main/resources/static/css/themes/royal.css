@@ -1,0 +1,13 @@
+:root {
+    --PRIMARY: #8e4747;
+    --SECONDARY: #eae2cf;
+    --DANGER: #bd0d0d;
+    --BACKGROUND: #eceae5;
+    --CARD_BACKGROUND: #fcfbf8;
+
+    --PRIMARY_BUTTON: #8e4747;
+    --SECONDARY_BUTTON: #dcbe76;
+    --SECONDARY_DARK_BUTTON: #a88b45;
+    --CANCEL_BUTTON: #7a6f6f;
+    --FOCUS_COLOUR: #5E9ED6;
+}
