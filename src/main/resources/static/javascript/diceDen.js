@@ -2,6 +2,7 @@ gsap.registerPlugin(gsap.MotionPathPlugin)
 
 const diceDenForm = document.getElementById("diceForm");
 const diceDenErrorDisplay = document.getElementById("diceDenErrorDisplay");
+const diceDenStatusDisplay = document.getElementById("diceDenStatusDisplay");
 const userId = document.getElementById('currentUserId')?.dataset.userId;
 const prefix = document.head.getAttribute('data-context-path') || "";
 const diceWagerInput = document.getElementById("wagerAmount");
@@ -153,7 +154,7 @@ async function submitRequest() {
     const token = document.querySelector('meta[name="_csrf"]').content;
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     const rawWagerText = diceWagerInput.value.trim();
-
+    removeDiceResultDisplay("");
     try {
         setUIDisabled(true);
         playSFX("roll")
@@ -182,18 +183,10 @@ async function submitRequest() {
             const winnings = diceDenResponse.winnings
             updatePointTicketDisplay(userPoints, tickets);
 
-            console.log(diceDenResponse.resultMessage)
-            console.log("Random Drawn Number: " + drawnNumber)
-            console.log("Winnings: " + winnings)
-
             await startDiceAnimation(drawnNumber);
 
-            // Todo: add winnings to displayed userPoints (after animation has finished)
-            // user points on backend have already been updated with the winnings,
-            // we just delay the front end display of adding the winnings to the old user point value
 
             if (diceDenResponse.status === "WON") {
-                updatePointTicketDisplay(userPoints + winnings, tickets)
                 const winChance = invertSlider(winChanceSlider)
                 if (isNaN(winChance)) return;
                 winChanceDisplay.textContent = winChance.toString();
@@ -203,10 +196,15 @@ async function submitRequest() {
                 } else {
                     playSFX("win")
                 }
+
+                updatePointTicketDisplay(userPoints + winnings, tickets)
+                displayDiceResults(diceDenResponse.resultMessage);
             }
 
             if (diceDenResponse.status === "LOST") {
                 playSFX("lose")
+                updatePointTicketDisplay(userPoints + winnings, tickets)
+                displayDiceResults(diceDenResponse.resultMessage);
             }
         }
         resetGameElements();
@@ -258,31 +256,22 @@ function startDiceAnimation(drawnNumber) {
 
         gsap.set(overlay, {display: "flex"});
 
-        gsap.set(diceImage, {
+        gsap.set([diceImage, diceImageOutline, drawnNumberLabel], {
             position: "fixed",
+            left: "50%",
+            top: "50%",
             xPercent: -50,
             yPercent: -50,
             transformOrigin: "50% 50%",
-            scale: 0.1,
-            opacity: 0,
-            rotation: 0,
             willChange: "transform"
         });
-        gsap.set(diceImageOutline, {
-            position: "fixed",
-            xPercent: -50,
-            yPercent: -50,
-            transformOrigin: "50% 50%",
+
+        gsap.set([diceImage, diceImageOutline], {
             scale: 0.1,
             opacity: 0,
-            rotation: 0,
-            willChange: "transform"
+            rotation: 0
         });
         gsap.set(drawnNumberLabel, {
-            position: "fixed",
-            xPercent: -50,
-            yPercent: -50,
-            transformOrigin: "50% 50%",
             opacity: 0,
             scale: 0.9
         });
@@ -353,6 +342,16 @@ function startDiceAnimation(drawnNumber) {
             ease: "linear"
         }, "<");
     });
+}
+
+function displayDiceResults(msg) {
+    diceDenStatusDisplay.textContent = msg;
+    diceDenStatusDisplay.classList.remove("d-none");
+}
+
+function removeDiceResultDisplay() {
+    diceDenStatusDisplay.textContent = "";
+    diceDenStatusDisplay.classList.add("d-none");
 }
 
 function playSFX(type) {

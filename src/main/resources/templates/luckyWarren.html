@@ -5,6 +5,7 @@
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="icon" sizes="any" th:href="@{/favicon.ico}">
     <title>Lucky Warren</title>
 
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
@@ -96,10 +97,10 @@
                                     type="submit">Start Game
                             </button>
 
-                            <div class="alert alert-danger mt-2 w-100 d-none text-center"
+                            <div class="alert alert-danger mt-2 w-100 d-none"
                                  id="luckyWarrenErrorDisplay"></div>
                             <output aria-live="polite"
-                                    class="alert alert-secondary mt-2 w-100 d-none text-center"
+                                    class="alert alert-secondary mt-2 w-100 d-none"
                                     id="luckyWarrenStatusDisplay"
                             ></output>
                         </form>
