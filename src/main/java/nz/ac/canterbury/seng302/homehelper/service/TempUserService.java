@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.TempUser;
+import nz.ac.canterbury.seng302.homehelper.entity.Theme;
 import nz.ac.canterbury.seng302.homehelper.entity.UserProfile;
 import nz.ac.canterbury.seng302.homehelper.repository.LocationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TempUserRepository;
@@ -22,6 +23,8 @@ import java.util.Random;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.ThemeFileNames.DEFAULT_THEME_FILE;
+
 /**
  * Service class for TempUserService, defined by the @link{Service} annotation.
  * This class links automatically with @link{TempUserRepository},@link{UserRepository}, @link{PasswordEncoder},@{SendEmailService}, @link{ScheduledExecutorService} see the @link{Autowired} annotation below
@@ -32,6 +35,7 @@ public class TempUserService {
     private final TempUserRepository tempUserRepository;
     private final LocationRepository locationRepository;
     private final UserRepository userRepository;
+    private final ThemeService themeService;
     private final SendEmailService sendEmailService;
     private final ScheduledExecutorService scheduledExecutorService;
     private final Integer UNIQUE_CODE_MAX = 900000;
@@ -39,13 +43,14 @@ public class TempUserService {
     Logger logger = LoggerFactory.getLogger(TempUserService.class);
 
     @Autowired
-    public TempUserService(TempUserRepository tempUserRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
+    public TempUserService(TempUserRepository tempUserRepository, ThemeService themeService, UserRepository userRepository, PasswordEncoder passwordEncoder, SendEmailService sendEmailService, ScheduledExecutorService scheduledExecutorService, LocationRepository locationRepository) {
         this.tempUserRepository = tempUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.sendEmailService = sendEmailService;
         this.scheduledExecutorService = scheduledExecutorService;
         this.locationRepository = locationRepository;
+        this.themeService = themeService;
     }
 
     public TempUser getTempUserByEmail(String email) {
@@ -70,7 +75,12 @@ public class TempUserService {
             user.setLocation(tempUser.getLocation());
         }
         this.tempUserRepository.deleteTempUserByUniqueCode(uniqueCode);
-        this.userRepository.save(user);
+        Theme defaultTheme = themeService.getThemeByName("Default").orElse(null);
+        if (defaultTheme == null) {
+            defaultTheme = themeService.saveTheme(new Theme("Default", 0, "/images/Default.png", DEFAULT_THEME_FILE, null));
+        }
+        user.getThemes().add(defaultTheme);
+        userRepository.save(user);
     }
 
     /**

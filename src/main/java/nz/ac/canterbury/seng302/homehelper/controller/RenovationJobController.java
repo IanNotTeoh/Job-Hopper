@@ -361,6 +361,7 @@ public class RenovationJobController {
                 }
             }
             boolean jobImagesUploaded = isJobImagesUploaded(jobImages);
+            logger.info("hina " + existingImages);
             existingImages = getExistingImagesAndValidate(existingImages, jobImages, jobImagesUploaded, errors);
 
             if (errors.isEmpty()) {
